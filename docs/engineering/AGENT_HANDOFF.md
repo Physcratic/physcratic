@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Account erasure permit qualification (29 November 2026)
+
+The owner approved independent encrypted custody and a one-use database permit for implementation and disposable testing. Migration 0027 extends the existing eraser after 0026. The [operator procedure](../../scripts/account-deletion-authorization/README.md) covers the live-side boundary. The [isolated rehearsal](../../scripts/account-deletion-restore/README.md) covers recovered keys, fenced permits and independently authorized restoration. Preserve the accepted retrospective baseline and keep both release flags off. The personal completions workstream owns its existing 0025 installation and activation procedure.
+
 ## Phase 5B release review (29 November 2026)
 
 [Draft PR #283](https://github.com/Physcratic/physcratic/pull/283) reconciles main `c8831e2`, including the Vercel Git deployment exclusions from [#287](https://github.com/Physcratic/physcratic/pull/287) and the Studio PDF drop changes from [#278](https://github.com/Physcratic/physcratic/pull/278). Its 0027 migration rejects a missing 0024 Tally reference. The stacked [custody and recovery follow-up #284](https://github.com/Physcratic/physcratic/pull/284) changes the same uninstalled 0027 migration. Review the stack before authorizing 0027 installation. Keep both release flags off. The [closing checklist](ACCOUNT_DELETION_READINESS.md#minimum-owner-evidence-to-close-phase-5b) covers two-founder support, manual Tally, independent custody and remaining provider and recovery checks.
