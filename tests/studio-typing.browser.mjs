@@ -6,6 +6,7 @@
 // Run: node --import tsx tests/studio-typing.browser.mjs   (CHROMIUM_PATH and AUTHORING_BROWSER_TOOLS optional)
 import assert from "node:assert/strict";
 import { goStep } from "./studio-steps.helpers.mjs";
+import axeSettle from "./axe-settle.cjs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -16,6 +17,7 @@ const require = createRequire(import.meta.url);
 const browserTools = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, "package.json")) : require;
 const { chromium } = browserTools("playwright");
 const { default: AxeBuilder } = browserTools("@axe-core/playwright");
+axeSettle.settleAxeBuilder(AxeBuilder);
 const { build } = createRequire(require.resolve("tsx"))("esbuild");
 const temp = await mkdtemp(join(tmpdir(), "physcratic-studio-typing-"));
 
