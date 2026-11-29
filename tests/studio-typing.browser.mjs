@@ -1,0 +1,440 @@
+// Typing shortcuts in Studio, in real Chromium against the real SimpleEditor with an in-memory draft (no API, no database).
+// 8a: $ in a text field ends the text and opens an equation after it, Escape or the right arrow at its end goes on into the
+// text, Backspace in the new empty equation puts a real $ back. 8b: Backspace right after a conversion in the equation field
+// turns it back into the letters typed, and that spot does not convert again. At 375 and 1440 in light and dark, with axe and
+// the keyboard only. Each rule is also checked against a build with that rule broken, and must fail there.
+// Run: node --import tsx tests/studio-typing.browser.mjs   (CHROMIUM_PATH and AUTHORING_BROWSER_TOOLS optional)
+import assert from "node:assert/strict";
+import { goStep } from "./studio-steps.helpers.mjs";
+import axeSettle from "./axe-settle.cjs";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+const require = createRequire(import.meta.url);
+const browserTools = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, "package.json")) : require;
+const { chromium } = browserTools("playwright");
+const { default: AxeBuilder } = browserTools("@axe-core/playwright");
+axeSettle.settleAxeBuilder(AxeBuilder);
+const { build } = createRequire(require.resolve("tsx"))("esbuild");
+const temp = await mkdtemp(join(tmpdir(), "physcratic-studio-typing-"));
+
+// Each mutation breaks one rule in the source before it is bundled. The check for that rule must fail on it.
+const MUTATIONS = {
+  dollar: [["components/authoring/rich-math-text.tsx", 'if ((e.key === "$" && collapsedInBox()) || (e.altKey', 'if ((e.altKey'], ["components/authoring/rich-math-text.tsx", 'event.data !== "$"', "true"]],
+  leave: [["components/authoring/rich-math-text.tsx", "live.position === live.lastOffset", "false"]],
+  dollarBack: [["components/authoring/rich-math-text.tsx", "              dollarBack();", "              closeEditor(true);"]],
+  hintDollar: [["components/authoring/editor-fields.tsx", "const at = dollarInsertedAt(span.text, e.target.value);", "const at = -1;"]],
+  hintLeave: [["components/authoring/editor-fields.tsx", "const next = textAfter(block.spans, si);", "const next = { spans: block.spans, index: si };"]],
+  hintBack: [["components/authoring/editor-fields.tsx", "const back = undoDollar(block.spans, si);", "const back = { spans: block.spans, index: -1, caret: 0 };"]],
+  keep: [["components/physics/math-answer-field.tsx", "                kept = keptAtCaret(convertible);", "                kept = null;"]],
+  undo: [["components/physics/math-answer-field.tsx", "if (!back) return;", "return;"]],
+  // A $ over a selection opens an equation again, in the question box and in a text block.
+  selRich: [["components/authoring/rich-math-text.tsx", "      if (!collapsedInBox()) return;\n", ""], ["components/authoring/rich-math-text.tsx", '(e.key === "$" && collapsedInBox())', '(e.key === "$")']],
+  selText: [["components/authoring/editor-fields.tsx", "                          onChange={(e) => {\n                            // A $ typed at a caret", "                          onKeyDown={(e) => { const el = e.currentTarget; if (e.key === \"$\" && el.selectionStart !== el.selectionEnd) { e.preventDefault(); openEquation(block, si, el.selectionStart); } }}\n                          onChange={(e) => {\n                            // A $ typed at a caret"]],
+  // The guards that keep a second quick $ from making a second equation, or a maths dollar sign.
+  doubleDollar: [["components/authoring/rich-math-text.tsx", "if (dollar && pending && !pending.dataset.latex?.trim()) return;", ""], ["components/authoring/rich-math-text.tsx", 'inField && e.key === "$" && editing?.chip === fresh.current', 'false && e.key === "$"']],
+  // The composition guards: a $ while a word is being composed stays a $.
+  composeRich: [["components/authoring/rich-math-text.tsx", ' || event.isComposing) return;', ") return;"]],
+  composeText: [["components/authoring/editor-fields.tsx", " && !(e.nativeEvent as InputEvent).isComposing && openEquation(block, si, at)", " && openEquation(block, si, at)"]],
+};
+
+async function bundle(name, edits) {
+  const out = join(temp, `${name}.js`);
+  const byFile = new Map();
+  for (const [file, from, to] of edits) byFile.set(file, [...(byFile.get(file) ?? []), [from, to]]);
+  await build({
+    entryPoints: ["tests/simple-options-harness.tsx"], outfile: out, bundle: true, platform: "browser", jsx: "automatic",
+    alias: { "@": process.cwd() }, define: { "process.env.NODE_ENV": '"development"', "process.env": "{}" }, logLevel: "silent",
+    plugins: [{
+      name: "mutate",
+      setup(b) {
+        b.onLoad({ filter: /\.(tsx|ts)$/ }, async (args) => {
+          const rel = args.path.slice(process.cwd().length + 1);
+          const changes = byFile.get(rel);
+          if (!changes) return undefined;
+          let source = await readFile(args.path, "utf8");
+          for (const [from, to] of changes) {
+            assert.equal(source.split(from).length, 2, `mutation ${name}: "${from}" is in ${rel} once`);
+            source = source.replace(from, to);
+          }
+          return { contents: source, loader: "tsx" };
+        });
+      },
+    }],
+  });
+}
+
+let browser, server;
+try {
+  await bundle("real", []);
+  for (const [name, edits] of Object.entries(MUTATIONS)) await bundle(name, edits);
+  execFileSync("node_modules/.bin/tailwindcss", ["-i", "app/globals.css", "-o", join(temp, "style.css")], { stdio: "pipe" });
+  server = createServer(async (req, res) => {
+    const url = new URL(req.url, "http://x");
+    if (url.pathname.endsWith(".js") || url.pathname === "/style.css") {
+      res.setHeader("Content-Type", url.pathname.endsWith("js") ? "application/javascript" : "text/css");
+      return res.end(await readFile(join(temp, url.pathname.slice(1))));
+    }
+    if (url.pathname.startsWith("/api/")) { res.writeHead(404); return res.end("{}"); }
+    const theme = url.searchParams.get("theme") === "light" ? "light" : "dark";
+    const script = `${url.searchParams.get("build") ?? "real"}.js`;
+    res.setHeader("Content-Type", "text/html");
+    res.end(`<!doctype html><html lang="en" class="${theme}"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio typing test</title><style>:root{--font-plex-sans:Arial,sans-serif}body{font-family:Arial,sans-serif}</style><link rel="stylesheet" href="/style.css"></head><body class="bg-background text-foreground"><div id="root"></div><script src="/${script}"></script></body></html>`);
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true, args: ["--no-sandbox"] });
+  let checks = 0;
+  const errors = [];
+
+  async function open({ width = 1440, theme = "dark", build: name = "real", step = "Question", query = "" } = {}) {
+    const context = await browser.newContext({ viewport: { width, height: 1000 }, hasTouch: width < 500 });
+    // A problem with a picture opens in the files view. This keeps the text view, which has the steps.
+    await context.addInitScript(() => sessionStorage.setItem("physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001", "text"));
+    const page = await context.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${origin}/?state=draft&theme=${theme}&build=${name}${query}`);
+    await page.locator("#simple-title").waitFor({ state: "attached" });
+    if (step !== "Question") await goStep(page, step);
+    return { context, page };
+  }
+  const question = (page) => page.getByRole("textbox", { name: "What's the question?" }).first();
+  const equation = (page) => page.locator('[role="group"] math-field').first();
+  /** The saved spans of part a's question. */
+  const spans = (page) => page.evaluate(() => window.__draft.content.sections[0].parts[0].blocks.find((b) => b.kind === "text")?.spans ?? []);
+  const active = (page) => page.evaluate(() => ({ tag: document.activeElement?.tagName ?? "", span: document.activeElement?.getAttribute("data-span") ?? "", role: document.activeElement?.getAttribute("role") ?? "" }));
+  const waitField = async (page) => {
+    await equation(page).waitFor();
+    await page.waitForFunction(() => document.activeElement?.tagName === "MATH-FIELD");
+  };
+  const mathValue = (page) => equation(page).evaluate((el) => el.value);
+  /** Typed into the question box: "ab", the caret between a and b, then $. */
+  async function startEquation(page, keys = "ab", left = 1) {
+    await question(page).click();
+    await page.keyboard.type(keys);
+    for (let i = 0; i < left; i++) await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("$");
+    await waitField(page);
+  }
+
+  // Each rule as a check. It throws when the rule does not hold.
+  const rules = {
+    // $ in the middle: a text, an equation, b. Focus in the equation, the status said, no $ anywhere.
+    async dollar(page) {
+      await startEquation(page);
+      assert.equal((await active(page)).tag, "MATH-FIELD", "focus is in the equation field");
+      await page.getByRole("status").filter({ hasText: "Equation field" }).first().waitFor();
+      await page.keyboard.type("x");
+      await page.keyboard.press("Escape");
+      const saved = await spans(page);
+      assert.deepEqual(saved, [{ kind: "text", text: "a" }, { kind: "math", latex: "x" }, { kind: "text", text: "b" }], `split around the caret ${JSON.stringify(saved)}`);
+      assert.ok(!(await question(page).innerText()).includes("$"), "no $ is left in the text");
+    },
+    // The right arrow at the end of the equation goes on into the text after it, and typing lands there.
+    async leave(page) {
+      await startEquation(page);
+      await page.keyboard.type("v");
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "textbox");
+      await page.keyboard.type("y");
+      await question(page).blur();
+      const saved = await spans(page);
+      assert.deepEqual(saved, [{ kind: "text", text: "a" }, { kind: "math", latex: "v" }, { kind: "text", text: "yb" }], `typing goes after the equation ${JSON.stringify(saved)}`);
+    },
+    // Backspace in the new empty equation: a real $ at the caret, focus back in the text.
+    async dollarBack(page) {
+      await startEquation(page);
+      await page.keyboard.press("Backspace");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "textbox");
+      await page.keyboard.type("5");
+      await question(page).blur();
+      const saved = await spans(page);
+      assert.deepEqual(saved, [{ kind: "text", text: "a$5b" }], `a real $ came back at the caret ${JSON.stringify(saved)}`);
+      assert.equal(await page.locator('[role="group"] math-field').count(), 0, "the equation is gone");
+    },
+    // The same in a hint: $ splits the text, Escape goes on, Backspace in a new empty one puts the $ back.
+    async hintDollar(page) {
+      const id = await hintId(page);
+      const hint = page.locator(`textarea[data-span="${id}:0"]`);
+      await hint.click();
+      await hint.press("End");
+      for (let i = 0; i < 2; i++) await hint.press("ArrowLeft");
+      await page.keyboard.press("$");
+      await page.waitForFunction((k) => document.activeElement?.getAttribute("data-span") === k, `${id}:1`);
+      await page.getByRole("status").filter({ hasText: "Equation field" }).first().waitFor();
+      await page.keyboard.type("h");
+      const block = await page.evaluate((bid) => window.__draft.privateParts.flatMap((p) => p.hints).find((b) => b.id === bid).spans, id);
+      assert.deepEqual(block, [{ kind: "text", text: "Hint" }, { kind: "math", latex: "h" }, { kind: "text", text: " a" }], `hint split ${JSON.stringify(block)}`);
+    },
+    async hintLeave(page) {
+      await rules.hintDollar(page);
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => /:2$/.test(document.activeElement?.getAttribute("data-span") ?? ""), null, { timeout: 2000 }).catch(() => {});
+      const now = await active(page);
+      assert.ok(now.tag === "TEXTAREA" && now.span.endsWith(":2"), `Escape goes to the text after the equation ${JSON.stringify(now)}`);
+    },
+    async hintBack(page) {
+      const id = await hintId(page);
+      const hint = page.locator(`textarea[data-span="${id}:0"]`);
+      await hint.click();
+      await hint.press("End");
+      // A phone keyboard sends the text with no key press.
+      await page.keyboard.insertText("$");
+      await page.waitForFunction((k) => document.activeElement?.getAttribute("data-span") === k, `${id}:1`);
+      await page.keyboard.press("Backspace");
+      await page.waitForFunction((k) => document.activeElement?.getAttribute("data-span") === k, `${id}:0`);
+      await page.keyboard.type("!");
+      const block = await page.evaluate((bid) => window.__draft.privateParts.flatMap((p) => p.hints).find((b) => b.id === bid).spans, id);
+      assert.deepEqual(block, [{ kind: "text", text: "Hint a$!" }], `hint $ came back ${JSON.stringify(block)}`);
+    },
+    // 8b: mu converts, Backspace gives back m and u, and they stay letters after the pause the field waits for names.
+    async keep(page) {
+      await startEquation(page, "", 0);
+      await page.keyboard.type("mu");
+      assert.equal(await mathValue(page), "\\mu", "mu converts");
+      await page.keyboard.press("Backspace");
+      await page.waitForTimeout(900);
+      assert.equal(await mathValue(page), "mu", "Backspace gave back the letters, and they did not convert again");
+    },
+    // 8b: Backspace right after an arrow shortcut gives back the two keys typed.
+    async undo(page) {
+      await startEquation(page, "", 0);
+      await page.keyboard.type("->");
+      assert.equal(await mathValue(page), "\\to", "-> converts");
+      await page.keyboard.press("Backspace");
+      assert.equal(await mathValue(page), "->", "Backspace gave back -> as typed");
+    },
+    // A $ over a selection in the question and worked solution boxes types a $, opens no equation, and Ctrl+Z gives the text back.
+    async selRich(page) {
+      for (const [step, name] of [["Question", "What's the question?"], ["Worked solution", "Worked solution (required)"]]) {
+        if (step !== "Question") await goStep(page, step);
+        const box = page.getByRole("textbox", { name }).first();
+        await box.click();
+        await page.keyboard.type("abcd");
+        await page.keyboard.press("Shift+ArrowLeft");
+        await page.keyboard.press("Shift+ArrowLeft");
+        await page.keyboard.press("$");
+        await page.waitForTimeout(400);
+        assert.equal(await page.locator('[role="group"] math-field').count(), 0, `${name}: no equation opens over a selection`);
+        assert.equal((await box.innerText()).trim(), "ab$", `${name}: the $ replaced the selection`);
+        await page.keyboard.press("Control+z");
+        await page.waitForTimeout(200);
+        assert.equal((await box.innerText()).trim(), "abcd", `${name}: Ctrl+Z gives the selected text back`);
+        await box.blur();
+      }
+    },
+    // The same in each kind of text block: extra question text, a hint, extra solution text and a section's shared text.
+    async selText(page) {
+      for (const [step, value] of [["Question", "Extra a"], ["Worked solution", "Hint a"], ["Worked solution", "Solution end"], ["Details", "Section text"]]) {
+        await goStep(page, step);
+        const key = await page.evaluate((v) => [...document.querySelectorAll("[data-studio-step]:not([hidden]) textarea[data-span]")].find((t) => t.value === v)?.getAttribute("data-span"), value);
+        assert.ok(key, `${value}: the text block is on ${step}`);
+        const field = page.locator(`textarea[data-span="${key}"]`);
+        const groups = page.locator("details").filter({ has: field });
+        for (let i = 0; i < (await groups.count()); i++) {
+          const group = groups.nth(i);
+          if (!(await group.evaluate((el) => el.open))) await group.locator("summary").first().click();
+        }
+        await field.click();
+        await field.press("End");
+        await field.press("Shift+ArrowLeft");
+        await field.press("Shift+ArrowLeft");
+        await page.keyboard.press("$");
+        await page.waitForTimeout(300);
+        const blockId = key.split(":")[0];
+        assert.equal(await page.locator(`textarea[data-span^="${blockId}:"]`).count(), 1, `${value}: no equation opens over a selection`);
+        assert.equal(await field.inputValue(), `${value.slice(0, -2)}$`, `${value}: the $ replaced the selection`);
+        await page.keyboard.press("Control+z");
+        await page.waitForTimeout(200);
+        assert.equal(await field.inputValue(), value, `${value}: Ctrl+Z gives the selected text back`);
+      }
+    },
+    // Two quick $ presses: one equation, and no $ left in the text or typed into the equation.
+    async doubleDollar(page) {
+      await question(page).click();
+      await page.keyboard.type("ab");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("$");
+      await page.keyboard.press("$");
+      await waitField(page);
+      await page.waitForTimeout(300);
+      await page.keyboard.press("$");
+      await page.keyboard.press("Escape");
+      await question(page).blur();
+      assert.ok((await page.locator("[data-math-id]").count()) <= 1, "two quick presses make at most one equation");
+      assert.ok(!(await question(page).innerText()).includes("$"), "two quick presses leave no $ in the text or the equation");
+    },
+    // A $ that arrives while a word is being composed (predictive text) stays a $ in the question box.
+    async composeRich(page) {
+      await question(page).click();
+      await page.keyboard.type("ab");
+      await question(page).evaluate((el) => el.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: "$", isComposing: true, bubbles: true, cancelable: true })));
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Input.imeSetComposition", { text: "$", selectionStart: 1, selectionEnd: 1 });
+      await cdp.send("Input.insertText", { text: "$" });
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator('[role="group"] math-field').count(), 0, "a composed $ opens no equation");
+      assert.ok((await question(page).innerText()).includes("ab$"), "a composed $ stays a $");
+    },
+    // The same in a hint.
+    async composeText(page) {
+      const id = await hintId(page);
+      const field = page.locator(`textarea[data-span="${id}:0"]`);
+      await field.click();
+      await field.press("End");
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Input.imeSetComposition", { text: "$", selectionStart: 1, selectionEnd: 1 });
+      await page.waitForTimeout(200);
+      await cdp.send("Input.insertText", { text: "$" });
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator(`textarea[data-span^="${id}:"]`).count(), 1, "a composed $ opens no equation in a hint");
+      assert.equal(await field.inputValue(), "Hint a$", "a composed $ stays a $ in a hint");
+    },
+  };
+  /** Part a's first hint, a text block with "Hint a". */
+  const hintId = (page) => page.evaluate(() => window.__draft.privateParts.flatMap((p) => p.hints).find((b) => b.kind === "text").id);
+  const hintsStep = { step: "Worked solution", query: "&blocks=2" };
+  const openFor = async (name, options) => {
+    const hint = name.startsWith("hint") || name === "composeText";
+    const opened = await open({ ...(hint ? hintsStep : name === "selText" ? { query: "&blocks=2" } : {}), ...options });
+    if (hint) {
+      const id = await hintId(opened.page);
+      const more = opened.page.locator("details").filter({ has: opened.page.locator(`textarea[data-span="${id}:0"]`) }).last();
+      if (!(await more.evaluate((el) => el.open))) await more.locator("summary").first().click();
+    }
+    return opened;
+  };
+
+  // 1. Every rule at 375 and 1440, light and dark, keyboard only, with axe on the open equation.
+  for (const width of [375, 1440]) {
+    for (const theme of ["light", "dark"]) {
+      const tag = `${width} ${theme}`;
+      for (const [name, check] of Object.entries(rules)) {
+        const { context, page } = await openFor(name, { width, theme });
+        await check(page);
+        checks++;
+        await context.close();
+      }
+      // axe with the equation open from $, and no sideways scroll.
+      const { context, page } = await open({ width, theme });
+      await startEquation(page);
+      const violations = (await new AxeBuilder({ page }).analyze()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }));
+      assert.deepEqual(violations, [], `${tag}: axe with the equation open`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${tag}: no sideways scroll`);
+      checks += 2;
+      await context.close();
+    }
+  }
+
+  // 2. More 8a cases at 1440 dark: $ at the start and the end, next to an equation, Escape, phone text.
+  {
+    const { context, page } = await open();
+    await question(page).click();
+    await page.keyboard.press("$");
+    await waitField(page);
+    await page.keyboard.type("F");
+    await page.keyboard.press("Escape");
+    await page.keyboard.type(" acts");
+    await page.keyboard.press("$");
+    await waitField(page);
+    await page.keyboard.type("t");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "textbox");
+    // Right after an equation, another $ makes a second equation beside it.
+    await page.keyboard.press("$");
+    await waitField(page);
+    await page.keyboard.type("s");
+    await page.keyboard.press("Escape");
+    await question(page).blur();
+    assert.deepEqual(await spans(page), [{ kind: "math", latex: "F" }, { kind: "text", text: " acts" }, { kind: "math", latex: "t" }, { kind: "math", latex: "s" }], "start, end and next to an equation");
+    checks++;
+    await context.close();
+  }
+  {
+    // A phone keyboard: the $ arrives as text with no key press. 375 with touch.
+    const { context, page } = await open({ width: 375 });
+    await question(page).click();
+    await page.keyboard.type("ab");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.insertText("$");
+    await waitField(page);
+    await page.keyboard.insertText("x");
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await spans(page), [{ kind: "text", text: "a" }, { kind: "math", latex: "x" }, { kind: "text", text: "b" }], "phone text $ splits too");
+    checks++;
+    await context.close();
+  }
+  {
+    // Not in the title, the source or the tag fields.
+    const { context, page } = await open();
+    await goStep(page, "Details");
+    await page.locator("#simple-title").fill("");
+    await page.locator("#simple-title").pressSequentially("Cost $5");
+    assert.equal(await page.locator("#simple-title").inputValue(), "Cost $5", "the title keeps its $");
+    const fields = page.locator('[data-studio-step]:not([hidden]) input[type="text"], [data-studio-step]:not([hidden]) input:not([type]), [data-studio-step]:not([hidden]) textarea');
+    const count = await fields.count();
+    for (let i = 0; i < count; i++) {
+      const field = fields.nth(i);
+      if (!(await field.isVisible()) || !(await field.isEditable())) continue;
+      await field.fill("");
+      await field.pressSequentially("a$b");
+      assert.equal(await field.inputValue(), "a$b", `a Details field keeps its $ (${await field.getAttribute("id")})`);
+      await field.fill("");
+      checks++;
+    }
+    assert.equal(await page.locator('[role="group"] math-field').count(), 0, "no equation opened from Details");
+    await context.close();
+  }
+
+  // 3. More 8b cases at 1440 dark: another key or a caret move makes it final, arrows and comparisons undo too.
+  {
+    const { context, page } = await open();
+    await startEquation(page, "", 0);
+    const reset = async () => { await equation(page).evaluate((el) => { el.value = ""; }); };
+    await page.keyboard.type("pi2");
+    await page.keyboard.press("Backspace");
+    assert.equal(await mathValue(page), "\\pi", "convert, another key, Backspace: the conversion stays");
+    await reset();
+    await page.keyboard.type("alpha");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Backspace");
+    assert.equal(await mathValue(page), "", "convert, a caret move, Backspace: an ordinary Backspace");
+    for (const [typed, converted] of [["->", "\\to"], ["<=", "\\le"], ["theta", "\\theta"], ["xx", "\\times"]]) {
+      await reset();
+      await page.keyboard.type(typed);
+      assert.equal(await mathValue(page), converted, `${typed} converts`);
+      await page.keyboard.press("Backspace");
+      await page.waitForTimeout(700);
+      assert.equal(await mathValue(page), typed, `${typed}: Backspace gives back what was typed`);
+      checks++;
+    }
+    checks += 2;
+    await context.close();
+  }
+
+  // 4. Mutation checks: each rule must fail with that rule broken.
+  for (const [name, check] of Object.entries(rules)) {
+    const { context, page } = await openFor(name, { build: name });
+    page.setDefaultTimeout(3000);
+    let failed = false;
+    try {
+      await check(page);
+    } catch {
+      failed = true;
+    }
+    assert.ok(failed, `mutation ${name}: the check fails when the rule is broken`);
+    checks++;
+    await context.close();
+  }
+
+  assert.deepEqual(errors, [], "no page errors");
+  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and every rule fails on its mutation.`);
+} finally {
+  await browser?.close();
+  server?.close();
+  await rm(temp, { recursive: true, force: true });
+}

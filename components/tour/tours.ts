@@ -86,7 +86,7 @@ export const tours: Record<TourId, Tour> = {
     steps: [
       { id: "main", targets: ["studio-main"], title: "The main question", text: "Put the setup every part shares here, if you have one. You can add equations and an image too.", reveal: "question" },
       { id: "question", targets: ["studio-question"], title: "Part a", text: "Then type the first question, just like you would write it.", reveal: "question" },
-      { id: "equation", targets: ["studio-equation"], title: "Equations", text: "Press Equation, or type [[$]], to drop a formula into your text. Click a formula to change it.", reveal: "question" },
+      { id: "equation", targets: ["studio-equation"], title: "Equations", text: "Press Equation, or type [[$]], to drop a formula into your text, and click a formula to change it. Press Backspace right after an automatic change, such as $ or a Greek letter, to undo it.", reveal: "question" },
       { id: "typing", targets: ["studio-equation"], title: "Type it like you say it", text: "Inside an equation, type sin and it turns into the function. Type [[\\theta]] and press Space to get [[θ]].", reveal: "question" },
       { id: "picture", targets: ["studio-image"], title: "An image", text: "Got a diagram? Add an image here, or paste or drop one in.", reveal: "question" },
       { id: "answer", targets: ["studio-answer"], title: "Final Answer (Solution)", text: "This is the answer we check students against. We find the symbols for you.", reveal: "answer" },

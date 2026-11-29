@@ -101,6 +101,33 @@ export interface ConvertResult {
   changed: boolean;
   /** A name at the caret that could still become a longer one. Ask again after a pause, or when typing moves on. */
   pending: boolean;
+  /** The kept letters where they are now, or null once they are gone or changed. */
+  keep: KeptRun | null;
+}
+
+/**
+ * Letters that Backspace turned back from a conversion (mu after \mu). They stay letters, so that spot does not convert again.
+ * `lastOffset` is the length of the field when `start` was right, so an edit before them can be followed.
+ */
+export interface KeptRun {
+  start: number;
+  letters: string;
+  lastOffset: number;
+}
+
+/** The plain letters just before the caret, which an undo has just put back. */
+export function keptAtCaret(field: ConvertibleField): KeptRun | null {
+  let start = field.position;
+  while (start > 0 && letter.test(field.getValue(start - 1, start, "latex"))) start--;
+  if (start === field.position) return null;
+  return { start, letters: field.getValue(start, field.position, "latex"), lastOffset: field.lastOffset };
+}
+
+/** Finds kept letters again after an edit: where they were, or moved by the edit when it came before them. */
+function findKept(keep: KeptRun, atoms: readonly string[], first: number): number {
+  const at = (start: number) => start >= first && atoms.slice(start - first, start - first + keep.letters.length).join("") === keep.letters;
+  const moved = keep.start + (first + atoms.length - keep.lastOffset);
+  return at(keep.start) ? keep.start : at(moved) ? moved : -1;
 }
 
 /** The atoms are read this far back from the end. Longer fields are rare, and an answer is a short expression. */
@@ -111,14 +138,16 @@ const WINDOW = 600;
  * command. A run that is part of a longer word, or is a declared symbol, is left. With `settled` false, a name at the caret
  * that a longer name starts with (sin, as sinh may follow) is left for now and reported as pending.
  */
-export function convertPlainNames(field: ConvertibleField, declared: readonly string[], settled: boolean): ConvertResult {
-  const none: ConvertResult = { changed: false, pending: false };
+export function convertPlainNames(field: ConvertibleField, declared: readonly string[], settled: boolean, kept: KeptRun | null = null): ConvertResult {
   const caret = field.position;
   const last = field.lastOffset;
   const first = Math.max(0, last - WINDOW);
   const atoms: string[] = [];
   for (let offset = first; offset < last; offset++) atoms.push(field.getValue(offset, offset + 1, "latex"));
   const table = nameTable(declared);
+  const keptAt = kept ? findKept(kept, atoms, first) : -1;
+  let keep: KeptRun | null = kept && keptAt >= 0 ? { start: keptAt, letters: kept.letters, lastOffset: last } : null;
+  const none: ConvertResult = { changed: false, pending: false, keep };
 
   const plan: Replacement[] = [];
   let pending = false;
@@ -145,6 +174,8 @@ export function convertPlainNames(field: ConvertibleField, declared: readonly st
         continue;
       }
     }
+    // A run with kept letters in it stays as typed.
+    if (keep && start < keep.start + keep.letters.length && end > keep.start) { i = j; continue; }
     const tokens = planRun(spelled, declared);
     const caretHere = caret === end;
     if (tokens) {
@@ -181,10 +212,35 @@ export function convertPlainNames(field: ConvertibleField, declared: readonly st
       scrollIntoView: false,
     });
     const shift = field.lastOffset - before;
+    if (keep && item.end <= keep.start) keep = { ...keep, start: keep.start + shift };
     if (intoSlot) where = field.position;
     else if (where >= item.end) where += shift;
     else if (where > item.start) where = item.start + (item.end - item.start) + shift;
   }
   field.position = Math.max(0, Math.min(where, field.lastOffset));
-  return { changed: true, pending };
+  return { changed: true, pending, keep: keep && { ...keep, lastOffset: field.lastOffset } };
+}
+
+/**
+ * Backspace straight after a conversion turns it back into the letters typed. Any other key, or a caret move, makes it final.
+ * Values are the field's LaTeX and offsets its caret.
+ */
+export class ConversionUndo {
+  private last: { before: string | null; caret: number; after: string; position: number } | null = null;
+  /** A conversion changed `before` (caret at `caret`) into `after` (caret at `position`). A null `before` is one the field's own undo takes back. */
+  converted(before: string | null, caret: number, after: string, position: number) {
+    this.last = { before, caret, after, position };
+  }
+  settle() {
+    this.last = null;
+  }
+  moved(position: number) {
+    if (this.last && this.last.position !== position) this.last = null;
+  }
+  /** What Backspace goes back to, or null for an ordinary Backspace. Either way the conversion is final afterwards. */
+  backspace(value: string, position: number): { value: string | null; caret: number } | null {
+    const last = this.last;
+    this.last = null;
+    return last && last.after === value && last.position === position ? { value: last.before, caret: last.caret } : null;
+  }
 }

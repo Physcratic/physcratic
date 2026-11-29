@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { convertPlainNames, mayGrow, planRun, type ConvertibleField } from "../components/physics/mathfield-convert";
+import { ConversionUndo, convertPlainNames, keptAtCaret, mayGrow, planRun, type ConvertibleField } from "../components/physics/mathfield-convert";
 
 /** A stand-in for a MathLive field: one entry per atom, and a plain letter is one atom that reads as that letter. */
 class FakeField implements ConvertibleField {
@@ -100,7 +100,7 @@ test("it never converts twice", () => {
 test("a name that a longer one starts with waits while it may still grow, then converts", () => {
   const field = typed("sin");
   const first = run(field, [], false);
-  assert.deepEqual(first, { changed: false, pending: true });
+  assert.deepEqual(first, { changed: false, pending: true, keep: null });
   assert.equal(field.text, "sin");
   assert.equal(run(field, [], true).changed, true, "after a pause it is settled");
   assert.equal(field.text, "\\sin");
@@ -132,7 +132,7 @@ test("log10 becomes base 10, and log alone becomes log", () => {
   run(hundred);
   assert.equal(hundred.text, "\\log100");
   const growing = typed("log1");
-  assert.deepEqual(run(growing, [], false), { changed: false, pending: true });
+  assert.deepEqual(run(growing, [], false), { changed: false, pending: true, keep: null });
 });
 
 test("the caret keeps its place when a name is converted before it or around it", () => {
@@ -165,4 +165,61 @@ test("a name on the object prototype is not a function", () => {
 test("a group boundary between letters keeps them apart", () => {
   const field = new FakeField(["", "s", "i", "", "n", ""]);
   assert.equal(run(field).changed, false);
+});
+
+/** Converts the way the Studio equation field does, and remembers it for Backspace. */
+function convertAndRemember(field: FakeField, undo: ConversionUndo) {
+  const before = field.text;
+  const caret = field.position;
+  const result = run(field);
+  if (result.changed) undo.converted(before, caret, field.text, field.position);
+  return result;
+}
+
+test("Backspace right after a conversion gives back the letters typed, and that spot does not convert again", () => {
+  const field = typed("mu");
+  const undo = new ConversionUndo();
+  convertAndRemember(field, undo);
+  assert.equal(field.text, "\\mu");
+  const back = undo.backspace(field.text, field.position);
+  assert.deepEqual(back, { value: "mu", caret: 2 });
+  field.atoms = Array.from(back!.value);
+  field.position = back!.caret;
+  const kept = keptAtCaret(field);
+  assert.deepEqual(kept, { start: 0, letters: "mu", lastOffset: 2 });
+  assert.equal(convertPlainNames(field, [], true, kept).changed, false);
+  assert.deepEqual(field.atoms, ["m", "u"], "mu stays two letters");
+  assert.equal(undo.backspace(field.text, field.position), null, "a second Backspace is an ordinary one");
+});
+
+test("convert, then another key or a caret move, then Backspace does not undo", () => {
+  const key = typed("pi");
+  const undo = new ConversionUndo();
+  convertAndRemember(key, undo);
+  undo.settle();
+  assert.equal(undo.backspace(key.text, key.position), null, "another key made it final");
+  const moved = typed("pi");
+  convertAndRemember(moved, undo);
+  undo.moved(0);
+  assert.equal(undo.backspace(moved.text, moved.position), null, "a caret move made it final");
+  const changed = typed("pi");
+  convertAndRemember(changed, undo);
+  changed.atoms.push("x");
+  changed.position = 2;
+  assert.equal(undo.backspace(changed.text, changed.position), null, "the field changed since");
+});
+
+test("kept letters are followed across edits before them, and other names still convert", () => {
+  const field = new FakeField(["m", "u"]);
+  let kept = keptAtCaret(field);
+  field.atoms.unshift("p", "i", "+");
+  field.position = 3;
+  const result = convertPlainNames(field, [], true, kept);
+  assert.deepEqual(field.atoms, ["\\pi", "+", "m", "u"], "pi converts, mu stays letters");
+  assert.deepEqual(result.keep, { start: 2, letters: "mu", lastOffset: 4 });
+  kept = result.keep;
+  field.atoms.push("x");
+  assert.equal(convertPlainNames(field, [], true, kept).changed, false, "letters typed right after them join the kept run");
+  field.atoms = ["n", "u"];
+  assert.equal(convertPlainNames(field, [], true, kept).keep, null, "once the letters change, the keep ends");
 });

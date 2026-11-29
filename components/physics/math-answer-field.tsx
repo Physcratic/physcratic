@@ -8,7 +8,7 @@ import { cleanLatex, paletteItems, plainInsertion, type PaletteItem } from "./an
 import { enableTouchKeyboard, focusSink, isTouchDevice, releasePrimedKeyboard } from "./mathfield-touch";
 import { MathPad, useKeyboardDock, type PadMode } from "./math-pad";
 import { shortcutsFor } from "./math-typing";
-import { convertPlainNames, type ConvertibleField } from "./mathfield-convert";
+import { ConversionUndo, convertPlainNames, keptAtCaret, type ConvertibleField, type KeptRun } from "./mathfield-convert";
 import { LatexAnswerPreview } from "./latex-answer-preview";
 
 /** How long a name that a longer one starts with (sin, as sinh may follow) waits before it turns into the command. */
@@ -38,6 +38,7 @@ export function MathAnswerField({
   loadTimeoutMs,
   checkSymbols = true,
   padMode = "answer",
+  undoConversions = false,
 }: {
   id: string;
   /** The id of the visible label. */
@@ -68,6 +69,8 @@ export function MathAnswerField({
   checkSymbols?: boolean;
   /** "answer" hides the buttons the checker cannot read. "full" shows them all (Studio text and solution fields). */
   padMode?: PadMode;
+  /** Backspace straight after a name or symbol turned into maths turns it back into the letters typed (Studio equations). */
+  undoConversions?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const field = useRef<MathfieldElement | null>(null);
@@ -131,6 +134,13 @@ export function MathAnswerField({
         // command, so this does not depend on key presses. A name that a longer one starts with (sin, sinh) waits a moment.
         let converting = false;
         let composingNow = false;
+        // Backspace after a conversion. MathLive 0.111 has the rule for its own shortcuts but never applies it, because a shortcut
+        // ends with a plain undo step. Its undo stack still holds the letters as typed one step back, so its own undo takes a
+        // shortcut back, and a conversion made here is taken back here. The letters put back are kept, so they stay letters.
+        const undo = new ConversionUndo();
+        let kept: KeptRun | null = null;
+        let lastKey = "";
+        const convertible = element as unknown as ConvertibleField;
         const convert = (settled: boolean) => {
           if (converting || composingNow || element.mode === "latex" || element.disabled) return;
           try {
@@ -140,10 +150,14 @@ export function MathAnswerField({
           }
           converting = true;
           try {
-            const result = convertPlainNames(element as unknown as ConvertibleField, declared.current, settled);
+            const before = element.value;
+            const caret = element.position;
+            const result = convertPlainNames(convertible, declared.current, settled, kept);
+            kept = result.keep;
             if (result.changed) {
               reported.current = cleanLatex(element.value);
               change.current(reported.current);
+              if (undoConversions) undo.converted(before, caret, element.value, element.position);
             }
             clearTimeout(settleTimer);
             if (result.pending) settleTimer = window.setTimeout(() => convert(true), NAME_SETTLE_MS);
@@ -154,7 +168,51 @@ export function MathAnswerField({
           }
         };
         element.addEventListener("input", () => convert(false));
-        element.addEventListener("selection-change", () => convert(false));
+        element.addEventListener("selection-change", () => {
+          undo.moved(element.position);
+          convert(false);
+        });
+        if (undoConversions) {
+          // MathLive saves an undo step as it edits, during the key press, and its input events can come later. A key that did not
+          // end up as itself before the caret was a shortcut (u after m is \\mu, > after - is \\to).
+          element.addEventListener("undo-state-change", (event) => {
+            if (!lastKey || (event as CustomEvent<{ type?: string }>).detail?.type !== "snapshot" || element.mode === "latex") return;
+            const pos = element.position;
+            if (pos > 0 && element.getValue(pos - 1, pos, "latex") !== lastKey) {
+              lastKey = "";
+              undo.converted(null, 0, element.value, pos);
+            }
+          });
+          element.addEventListener(
+            "keydown",
+            (event) => {
+              if (event.key !== "Backspace" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || element.mode === "latex") {
+                undo.settle();
+                // Brackets, powers, fractions and spaces make structure, not a conversion.
+                lastKey = event.key.length === 1 && !/[\s()[\]{}^_/\\]/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey ? event.key : "";
+                return;
+              }
+              const back = undo.backspace(element.value, element.position);
+              if (!back) return;
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              converting = true;
+              try {
+                if (back.value === null) element.executeCommand("undo");
+                else {
+                  element.value = back.value;
+                  element.position = back.caret;
+                }
+                kept = keptAtCaret(convertible);
+              } finally {
+                converting = false;
+              }
+              reported.current = cleanLatex(element.value);
+              change.current(reported.current);
+            },
+            true,
+          );
+        }
         element.addEventListener("focusout", () => convert(true));
         element.addEventListener("compositionstart", () => { composingNow = true; }, true);
         element.addEventListener("compositionend", () => { composingNow = false; clearTimeout(settleTimer); settleTimer = window.setTimeout(() => convert(false), 60); }, true);
