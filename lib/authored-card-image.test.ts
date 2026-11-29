@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import test from "node:test";
+import test, { mock } from "node:test";
 import { Pool } from "pg";
 import { authoredCardImage, authoredCardImageSchema, authoredCardImageSrc, clampCardAlt } from "./authored-card-image";
-import { createAuthoredLibraryApi, restrictionTableMissing } from "./authored-library-api";
+import { createAuthoredLibraryApi, gateWarningIntervalMs, restrictionTableMissing } from "./authored-library-api";
 import { authoredLibraryPageSchema } from "./authored-library-contracts";
 import { collectionEntrySchema } from "./unified-arena";
 
@@ -107,14 +107,43 @@ test("without the restriction table nobody is restricted, so every image shows a
   }
 });
 
-test("any other failed restriction check shows no image, keeps the list and logs one warning with no personal data", async () => {
+// The warning limit is per process, so each test runs on its own mocked clock, far past real time and past each other.
+let clockBase = Date.now() + 10 * 365 * 24 * 3600_000;
+function mockedClock() {
+  clockBase += 24 * 3600_000;
+  mock.timers.enable({ apis: ["Date"], now: clockBase });
+}
+
+test("any other failed restriction check shows no image, keeps the list and logs one warning with no personal data", async (t) => {
+  mockedClock();
+  t.after(() => mock.timers.reset());
   const [a, b] = ids();
   for (const [second, code] of [["denied", "42501"], ["fail", "unknown"]] as const) {
     const [page, warned] = await warnings(() => list(fakePool(second, [a, b])));
     assert.equal(page.problems.length, 2, `${second}: the list does not fail`);
     assert.ok(page.problems.every((p) => p.image === undefined), second);
     assert.deepEqual(warned, [["Community card images hidden, restriction check failed", code]], `${second}: once per list, never per card`);
+    mock.timers.tick(gateWarningIntervalMs);
   }
+});
+
+test("the closed gate warns at most once a minute per process, then again after the window", async (t) => {
+  mockedClock();
+  t.after(() => mock.timers.reset());
+  const [a, b] = ids();
+  const [, burst] = await warnings(async () => {
+    for (let i = 0; i < 20; i++) {
+      await list(fakePool("denied", [a, b]));
+      mock.timers.tick(1000);
+    }
+  });
+  assert.deepEqual(burst, [["Community card images hidden, restriction check failed", "42501"]], "twenty closed checks within the minute log once");
+  mock.timers.tick(gateWarningIntervalMs - 20_000 - 1);
+  const [, stillInside] = await warnings(() => list(fakePool("fail", [a, b])));
+  assert.equal(stillInside.length, 0, "one millisecond before the window ends");
+  mock.timers.tick(1);
+  const [, after] = await warnings(() => list(fakePool("fail", [a, b])));
+  assert.deepEqual(after, [["Community card images hidden, restriction check failed", "unknown"]], "the next window logs again");
 });
 
 test("an image is returned only for problems the restriction check allows, and a failed check shows none but keeps the list", async () => {

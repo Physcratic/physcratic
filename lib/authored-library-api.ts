@@ -50,6 +50,17 @@ export function restrictionTableMissing(error: unknown): boolean {
   return sqlErrors(error).some((e) => e.code === "42P01" && e.message.includes("community_restriction"));
 }
 
+// The closed gate logs at most once a minute per process, so a page of card image requests logs once. Only the
+// SQLSTATE, never ids, names or query text.
+export const gateWarningIntervalMs = 60_000;
+let lastGateWarning = Number.NEGATIVE_INFINITY;
+function warnGateClosed(code: string) {
+  const now = Date.now();
+  if (now - lastGateWarning < gateWarningIntervalMs) return;
+  lastGateWarning = now;
+  console.warn("Community card images hidden, restriction check failed", code);
+}
+
 /**
  * Which of these published problems may show an image. A problem removed by staff, or by an author who is restricted
  * (a banned author keeps their published problems), shows none. Restrictions exist only in migration 0019, and staff
@@ -71,8 +82,7 @@ export async function imageAllowed(pool: Queryable, ids: string[]): Promise<Set<
     return new Set(rows.map((row) => row.problemId));
   } catch (error) {
     if (restrictionTableMissing(error)) return new Set(ids);
-    // One warning per check, never per card. Only the SQLSTATE, no ids, names or query text.
-    console.warn("Community card images hidden, restriction check failed", sqlErrors(error)[0]?.code ?? "unknown");
+    warnGateClosed(sqlErrors(error)[0]?.code ?? "unknown");
     return new Set();
   }
 }
