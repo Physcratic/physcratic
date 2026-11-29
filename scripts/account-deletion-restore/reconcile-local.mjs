@@ -6,6 +6,7 @@ import { readCaseRecord } from '../account-deletion-authorization/case-record.mj
 const database = 'physcratic_restore_test';
 const hex = /^[a-f0-9]{64}$/;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+const reference = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/;
 const providers = {
   author: /^(author-media|solution-evidence)\/[A-Za-z0-9/_.-]+$/,
   profile: /^community-profile-media\/[a-f0-9-]{36}\.webp$/,
@@ -22,6 +23,8 @@ const errors = [
   'Restored permit fence is missing or differs from approval',
   'Continuing publication rights differ from independent approval',
   'Expected cleanup obligation or upload hold is absent',
+  'Restored upload hold differs from the source generation',
+  'Source file disposition differs from restored state',
   'Operator-approved deletion policy is missing',
   'Mixed evidence requires adjudication',
   'Evidence changed during review',
@@ -52,6 +55,15 @@ function matches(pattern, value) {
   return typeof value === 'string' && pattern.exec(value)?.[0] === value;
 }
 
+function registeredPath(file) {
+  return typeof file?.provider === 'string' && Object.hasOwn(providers, file.provider)
+    && matches(providers[file.provider], file.pathname) && file.pathname.length <= 512 && !file.pathname.includes('..');
+}
+
+function pathKey({ provider, pathname }) {
+  return `${provider}:${pathname}`;
+}
+
 function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
 }
@@ -78,10 +90,10 @@ function main() {
   const baseKeys = ['version', 'caseId', 'deletionRecord', 'approvedAt', 'expiresAt', 'containerId',
     'database', 'subjectId', 'subjectFingerprint', 'publications', 'cleanup'];
   const legacy = a?.version === 1;
-  const targetKeys = [...baseKeys, 'databaseOid', 'targetRevision', 'recoveryPermitEpoch', 'sourceAuthorization', 'tallyReferences'];
+  const targetKeys = [...baseKeys, 'databaseOid', 'targetRevision', 'recoveryPermitEpoch', 'sourceAuthorization', 'tallyReferences', 'sourceFiles'];
   requireCondition((legacy ? !intentPath && shape(a, baseKeys) : a?.version === 2 && !!intentPath && !!caseKeyPath && shape(a, targetKeys))
     && matches(uuid, a.caseId)
-    && matches(/^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/, a.deletionRecord)
+    && matches(reference, a.deletionRecord)
     && matches(/^synthetic-[A-Za-z0-9-]{1,100}$/, a.subjectId) && matches(hex, a.subjectFingerprint)
     && a.containerId === containerId && a.database === database, 'Approval does not match the disposable target or schema');
   const utc = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
@@ -96,11 +108,8 @@ function main() {
     && new Set(a.publications.map(p => p.problemId)).size === a.publications.length,
   'Invalid publication approval inventory');
   requireCondition(Array.isArray(a.cleanup) && a.cleanup.length <= 1000
-    && a.cleanup.every(o => shape(o, ['provider', 'pathname', 'held']) && typeof o.provider === 'string'
-      && Object.hasOwn(providers, o.provider)
-      && matches(providers[o.provider], o.pathname) && o.pathname.length <= 512 && !o.pathname.includes('..')
-      && typeof o.held === 'boolean')
-    && new Set(a.cleanup.map(o => o.provider + ':' + o.pathname)).size === a.cleanup.length,
+    && a.cleanup.every(o => shape(o, ['provider', 'pathname', 'held']) && registeredPath(o) && typeof o.held === 'boolean')
+    && new Set(a.cleanup.map(pathKey)).size === a.cleanup.length,
   'Invalid cleanup approval inventory');
 
   if (!legacy) {
@@ -114,7 +123,7 @@ function main() {
       && shape(provenance, ['caseId', 'intentSha256', 'outcome', 'evidenceRef', 'decision']) && matches(uuid, provenance.caseId)
       && provenance.caseId !== a.caseId && matches(hex, provenance.intentSha256)
       && ['receipt-confirmed', 'arming-unknown', 'execution-unknown'].includes(provenance.outcome)
-      && matches(/^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/, provenance.evidenceRef)
+      && matches(reference, provenance.evidenceRef)
       && provenance.decision === (provenance.outcome === 'receipt-confirmed' ? 'reconcile-confirmed' : 'adjudicated-reapply'),
     'Invalid source authorization or target binding');
     const intent = readCaseRecord(intentPath, caseKeyPath, provenance.intentSha256);
@@ -130,13 +139,30 @@ function main() {
       && Date.parse(intent.expiresUtc) > Date.parse(intent.recordedUtc)
       && Date.parse(intent.expiresUtc) - Date.parse(intent.recordedUtc) <= 86_400_000,
     'External arm intent and signed approval differ');
+    const paths = intent.scope.paths;
+    requireCondition(paths.length <= 1000 && paths.every(p => registeredPath(p)
+      && typeof p.revision_dependency === 'boolean'
+      && (p.held ? matches(hex, p.hold_sha256) : p.hold_sha256 === null))
+      && new Set(paths.map(pathKey)).size === paths.length, 'Invalid source pathname inventory');
+    requireCondition(Array.isArray(a.sourceFiles) && a.sourceFiles.length === paths.length
+      && a.sourceFiles.every(f => shape(f, ['provider', 'pathname', 'disposition', 'evidenceRef'])
+        && registeredPath(f) && matches(reference, f.evidenceRef)
+        && ['restore-outbox', 'retained-revision', 'external-pending', 'external-resolved'].includes(f.disposition))
+      && new Set(a.sourceFiles.map(pathKey)).size === a.sourceFiles.length,
+    'Signed dispositions must cover every source pathname exactly once');
+    const sourceFiles = new Map(a.sourceFiles.map(f => [pathKey(f), f]));
+    const cleanup = new Map(a.cleanup.map(f => [pathKey(f), f]));
+    a.verifiedSourceFiles = paths.map(p => {
+      const file = sourceFiles.get(pathKey(p));
+      requireCondition(file, 'Signed dispositions must cover every source pathname exactly once');
+      const job = cleanup.get(pathKey(p));
+      requireCondition(file.disposition === 'restore-outbox' ? job?.held === p.held
+        : !p.held && !job && (file.disposition !== 'retained-revision' || p.revision_dependency),
+      'Restored authorization differs from independent approval');
+      return { ...file, hold_sha256: p.hold_sha256 };
+    });
     a.verifiedIntentScopeSha256 = intent.scopeSha256;
     a.verifiedIntentProblemIds = intent.scope.publications.map(p => p.id);
-    a.verifiedIntentHolds = intent.scope.paths.filter(p => p.held)
-      .map(({ provider, pathname }) => ({ provider, pathname }));
-    requireCondition(a.verifiedIntentHolds.every(p => !a.cleanup.some(o =>
-      o.provider === p.provider && o.pathname === p.pathname && !o.held)),
-    'Restored authorization differs from independent approval');
   }
 
   const read = localDocker(['inspect', '--type=container', containerId]);

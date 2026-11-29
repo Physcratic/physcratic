@@ -186,6 +186,16 @@ BEGIN
   RAISE EXCEPTION 'Authorized restored account does not match';
  END IF;
 
+ -- Compare the exact reservation generation, including a missing or new hold.
+ -- Use the same UTC JSON representation as account_deletion_scope in 0027.
+ IF EXISTS (
+   SELECT FROM jsonb_to_recordset(approved->'verifiedSourceFiles') AS f(provider text,pathname text,hold_sha256 text)
+   LEFT JOIN public.account_deletion_pending_upload h USING (provider,pathname)
+   WHERE encode(sha256(convert_to(to_jsonb(h)::text,'UTF8')),'hex') IS DISTINCT FROM f.hold_sha256
+ ) THEN
+  RAISE EXCEPTION 'Restored upload hold differs from the source generation';
+ END IF;
+
  SELECT encode(sha256(convert_to(jsonb_build_array(id, "createdAt")::text,'UTF8')),'hex')
  INTO actual_fingerprint FROM public."user" WHERE id=subject FOR UPDATE;
  SELECT r.actor_tag, r.expires_at INTO receipt_actor_tag, receipt_expires_at
@@ -313,11 +323,25 @@ BEGIN
  THEN
   RAISE EXCEPTION 'Expected cleanup obligation or upload hold is absent';
  END IF;
- IF EXISTS (SELECT FROM jsonb_to_recordset(approved->'verifiedIntentHolds') AS expected(provider text,pathname text)
-            WHERE NOT EXISTS (SELECT FROM public.account_deletion_pending_upload h
-                               WHERE h.provider=expected.provider AND h.pathname=expected.pathname))
- THEN
-  RAISE EXCEPTION 'Expected cleanup obligation or upload hold is absent';
+ -- External dispositions carry exact post-checkpoint paths in independent
+ -- custody. They cannot stand in for a restored registry row or pending job.
+ IF EXISTS (
+   SELECT FROM jsonb_to_recordset(approved->'verifiedSourceFiles') AS f(provider text,pathname text,disposition text)
+   WHERE (f.disposition='restore-outbox' AND NOT EXISTS (
+     SELECT FROM public.account_deletion_outbox o JOIN public.account_deletion_receipt_store r ON r.id=o.deletion_id
+     WHERE r.nonce=receipt_subject_nonce AND o.provider=f.provider AND o.pathname=f.pathname AND o.state<>'complete'
+   )) OR (f.disposition='retained-revision' AND NOT EXISTS (
+     SELECT FROM public.author_media m JOIN public.author_revision_media rm ON rm.media_id=m.id
+     WHERE f.provider='author' AND m.pathname=f.pathname AND m.state='ready' AND m.problem_id=ANY(owned)
+   )) OR (f.disposition IN ('external-pending','external-resolved') AND (
+     EXISTS (SELECT FROM public.account_deletion_outbox o WHERE o.provider=f.provider AND o.pathname=f.pathname AND o.state<>'complete')
+     OR (f.provider='author' AND (EXISTS (SELECT FROM public.author_media m WHERE m.pathname=f.pathname)
+                             OR EXISTS (SELECT FROM public.solution_evidence e WHERE e.pathname=f.pathname)))
+     OR (f.provider='profile' AND EXISTS (SELECT FROM public.community_profile_media m WHERE m.pathname=f.pathname))
+     OR (f.provider='medal' AND EXISTS (SELECT FROM public.community_medal_claim m WHERE m.pathname=f.pathname))
+   ))
+ ) THEN
+  RAISE EXCEPTION 'Source file disposition differs from restored state';
  END IF;
  IF approved->>'version'='2' AND EXISTS (
    SELECT FROM public.account_deletion_outbox o JOIN public.account_deletion_receipt_store r ON r.id=o.deletion_id

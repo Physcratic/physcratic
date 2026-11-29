@@ -7,6 +7,7 @@ on:
       - 'scripts/account-deletion-authorization/**'
       - 'scripts/account-deletion-restore/**'
       - 'scripts/authoring-release-production/package/test-fixture.mjs'
+      - 'scripts/phase-c-offline/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
 permissions:
@@ -32,3 +33,17 @@ jobs:
         run: |
           docker pull postgres:18.7-alpine
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0027 --lost-arm
+          bash scripts/account-deletion-restore/rehearse-local.sh --post-0027 --lost-erase --post-checkpoint-file
+  windows-offline-safety:
+    name: Offline transport safety on Windows
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: python -B scripts/phase-c-offline/run.py safety

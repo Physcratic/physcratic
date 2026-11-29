@@ -1,5 +1,3 @@
-# Execution roadmap
-
 ## Account erasure recovery qualification (29 November 2026)
 
 Use the [0027 permit and encrypted custody procedure](../../scripts/account-deletion-authorization/README.md) with the approved 0026 transport package. Qualify actual custody, provider cleanup, Tally matching and restore isolation before release. Production installation, grants and activation require separate approval. Once the operational erasure and recovery gates pass, hand their evidence to personal completions for its separate 0025 release.

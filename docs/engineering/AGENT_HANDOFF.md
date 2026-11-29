@@ -2,7 +2,7 @@
 
 ## Account erasure permit qualification (29 November 2026)
 
-The owner approved independent encrypted custody and a one-use database permit for implementation and disposable testing. Migration 0027 extends the existing eraser after 0026. The [operator procedure](../../scripts/account-deletion-authorization/README.md) covers the live-side boundary. The [isolated rehearsal](../../scripts/account-deletion-restore/README.md) covers recovered keys, fenced permits and independently authorized restoration. Preserve the accepted retrospective baseline and keep both release flags off. The personal completions workstream owns its existing 0025 installation and activation procedure.
+The owner approved independent encrypted custody and a one-use database permit for implementation and disposable testing. Migration 0027 extends the existing eraser after 0026. [PR #284](https://github.com/Physcratic/physcratic/pull/284) is stacked on the reconciled #283 branch. The [operator procedure](../../scripts/account-deletion-authorization/README.md) requires independent case and key recovery, manual Tally matching and traffic fencing. The [isolated rehearsal](../../scripts/account-deletion-restore/README.md) covers every recorded source pathname, including files created after its checkpoint, and checks the exact upload hold generation. Keep both release flags off. Hand the independently accepted operational evidence to the personal completions workstream for its separate 0025 release.
 
 ## Phase 5B release review (29 November 2026)
 
