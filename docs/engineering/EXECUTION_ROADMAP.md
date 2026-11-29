@@ -1,3 +1,7 @@
+## Progress availability wording (29 November 2026)
+
+Code-only branch codex/progress-availability distinguishes deliberately disabled Practice/Arena persistence from failed progress reads and narrows the guest history promise to viewing saved checks. Existing boolean source availability remains unchanged for complete dashboard totals. Focused API/gate/render tests, typecheck and scoped lint pass; full local and exact-head CI results belong to the PR. Keep all saving/deletion gates and provider settings unchanged. Next: review final verification and the focused PR, with any merge/Production release requiring separate owner approval.
+
 ## Deployment instructions corrected after Goldfish review (29 November 2026)
 
 The owner approved correcting the deployment documentation and running a fresh implementation review. AGENTS.md, CLAUDE.md, CONTRIBUTING.md and the favourite activation checklist now reflect the 28 November operator observation: main automatically creates Production deployments and assigns custom domains. A merge can release immediately and requires explicit owner Production release approval in addition to exact-head CI. Earlier dated manual-deployment statements are historical assumptions, superseded by this entry. No provider setting change is authorized or performed.
