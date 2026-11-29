@@ -6,6 +6,7 @@ import { ratingBands } from "../lib/rating-bands"
 import { publishableDraftSchema, authoredDraftSchema, authoredDocumentSchema, publicAuthoredContent } from "../lib/problem-authoring";
 import type { EditorDraft } from "../lib/problem-authoring-editor";
 import { editorDraftSchema, newProblem, draftPayload, setPartAnswerMode } from "../lib/problem-authoring-editor";
+import { blockerField, publishBlockers } from "../components/authoring/publish-blockers";
 import {
   ADAPTED_RIGHTS_TEXT,
   addContextPicture,
@@ -49,6 +50,7 @@ import {
   checkNumberLikeStudent,
   ensureSimpleShape,
   setSimpleAnswerMode,
+  DEFAULT_ANSWER_MODE,
   isHandGraded,
   knownUnit,
   movePart,
@@ -621,11 +623,18 @@ test("a difficulty rating from 0 to 4,000 is required to publish, in Simple and 
   assert.deepEqual(simpleIssues(d).map((i) => i.field), ["difficulty"]);
 });
 
-test("upload-first checklist accepts manual keys and optional solutions, retaining private-key validation", () => {
+test("PDF mode has the same answer rules as the steps: a new part asks for its answer until one is typed or hand-grading is picked", () => {
   const d: EditorDraft = { ...structuredClone(newProblem()), problemId: crypto.randomUUID(), version: 1, state: "draft", slug: "" };
   ensureSimpleShape(d); d.content.title = "Moving Cart"; setDifficulty(d, "1200"); setRights(d, true);
   d.content.attachments = [{ id: crypto.randomUUID(), purpose: "statement-pdf" }];
-  assert.deepEqual(simpleIssues(d, {}, true), []);
+  const id = allParts(d)[0].part.id;
+  assert.deepEqual(simpleIssues(d, {}, true), [{ field: `answer:${id}`, message: "Add the final answer." }]);
+  applyAnswer(d, id, readAnswer("v t"), "v t");
+  assert.equal(privateFor(d, id).key?.kind, "expression");
+  assert.deepEqual(simpleIssues(d, {}, true), [], "an expression typed in PDF mode is a complete answer");
+  assert.deepEqual(simpleIssues(d, { [id]: "v+" }, true).map((i) => i.field), [`answer:${id}`], "an unreadable one blocks, as in the steps");
+  setSimpleAnswerMode(d, id, "manual");
+  assert.deepEqual(simpleIssues(d, {}, true, new Set([id])), [], "hand-grading the author picked publishes without an answer");
   // A statement PDF counts as the statement, as on the server, so no question text is asked for.
   assert.equal(simpleIssues(d).some(i => i.field.startsWith("question:")), false);
   d.privateParts[0].key = null; assert.equal(simpleIssues(d, {}, true).some(i => i.field.startsWith("answer:")), true);
@@ -673,11 +682,16 @@ test("a hand-graded part publishes without a final answer, and an empty numeric 
   const d = easyDraft("9.8");
   const id = allParts(d)[0].part.id;
   applyAnswer(d, id, readAnswer(""), "");
-  assert.deepEqual(privateFor(d, id).key, { kind: "manual" });
-  // A new part is manual until an answer is typed, so it still asks for one. Only choosing hand-grading does not.
+  // A cleared box goes back to the default: an expression with no answer yet, never hand-grading.
+  assert.equal(privateFor(d, id).key, null);
+  assert.equal(allParts(d)[0].part.answerMode, "expression");
   assert.deepEqual(fieldsOf(d), [`answer:${id}`]);
+  assert.deepEqual(simpleIssues(d, {}, false, new Set([id])).map((i) => i.field), [`answer:${id}`], "a stale mark does not hand-grade an expression part");
+  assert.equal(serverAccepts(d), false, "the server asks for it too");
+  // Only picking hand-grading does.
+  setSimpleAnswerMode(d, id, "manual");
   assert.deepEqual(simpleIssues(d, {}, false, new Set([id])), []);
-  assert.deepEqual(fieldsOf(withState(d, "published")), [`answer:${id}`], "a published problem does not hand-grade a cleared box by itself");
+  assert.deepEqual(fieldsOf(withState(d, "published")), [`answer:${id}`], "an unmarked manual key still asks");
   assert.equal(isHandGraded(d, id), false);
   assert.equal(isHandGraded(d, id, new Set([id])), true);
   assert.equal(isHandGraded(withState(d, "archived"), id), false);
@@ -795,8 +809,9 @@ test("on a published problem a new part and a cleared answer ask for the final a
   applyAnswer(d, first, readAnswer(""), "");
   assert.equal(answerMessage(d, first), "Add the final answer.", "a cleared box is not hand-graded by itself");
   assert.equal(boxOwnsAnswer(privateFor(d, first)), true, "a cleared box keeps the box");
-  assert.equal(serverAccepts(d), true, "the server would publish both with no answer, so Simple has to ask");
+  assert.equal(serverAccepts(d), false, "both have no answer yet, so the server asks too");
   const marked = new Set([first, added]);
+  for (const id of marked) setSimpleAnswerMode(d, id, "manual");
   assert.deepEqual(simpleIssues(d, {}, false, marked), []);
   assert.equal(serverAccepts(d), true);
 });
@@ -1130,4 +1145,69 @@ test("a text block added to the shared setup before there is a main question sta
   assert.deepEqual(sharedSetupBlocks(next), [added]);
   const math = { id: uuid(), kind: "math" as const, latex: "x" };
   assert.deepEqual(withSharedSetupBlocks([], [math]), [math], "an equation does not become the main question");
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Phase 9a: a new part starts as an expression
+// ---------------------------------------------------------------------------------------------------------------
+const draftSaves = (d: EditorDraft) => authoredDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(d) }).success;
+
+test("a new draft and every new part start as an expression with no answer yet, and the draft saves", () => {
+  const d = blank();
+  addPart(d);
+  addSection(d);
+  assert.equal(DEFAULT_ANSWER_MODE, "expression");
+  for (const { part } of allParts(d)) {
+    assert.equal(part.answerMode, "expression", "the answer type is Expression");
+    assert.equal(privateFor(d, part.id).key, null, "nothing is saved as the answer until one is typed");
+    assert.equal(boxOwnsAnswer(privateFor(d, part.id)), true, "the answer box shows");
+  }
+  // Autosave runs authoredDraftSchema first. An expression with an empty answer would stop it.
+  assert.equal(draftSaves(d), true);
+  assert.equal(editorDraftSchema.safeParse(d).success, true, "the local recovery copy reads back");
+  // Publish asks for each answer on the Answer step.
+  assert.deepEqual(publishBlockers(d).filter((b) => b.code === "part-needs-key").map((b) => blockerField(b, d)), allParts(d).map(({ part }) => `answer:${part.id}`));
+});
+
+test("picking Expression in the answer type list, or clearing the box, leaves a draft that still saves", () => {
+  const d = easyDraft("9.8", "m/s^2");
+  const id = allParts(d)[0].part.id;
+  setSimpleAnswerMode(d, id, "expression");
+  assert.equal(privateFor(d, id).key, null);
+  assert.equal(draftSaves(d), true);
+  applyAnswer(d, id, readAnswer("g sin(theta)"), "g sin(theta)");
+  assert.equal(privateFor(d, id).key?.kind, "expression");
+  applyAnswer(d, id, readAnswer(""), "");
+  assert.equal(draftSaves(d), true, "a cleared box saves");
+  // Hints and the worked solution are kept through every change.
+  assert.ok(privateFor(d, id).solution.length > 0);
+});
+
+test("a saved draft keeps its answer type: ensureSimpleShape and reading it back change nothing", () => {
+  for (const kind of ["numeric", "manual", "expression"] as const) {
+    const d = easyDraft(kind === "numeric" ? "9.8" : "g t");
+    const id = allParts(d)[0].part.id;
+    if (kind === "manual") setSimpleAnswerMode(d, id, "manual");
+    const saved = editorDraftSchema.parse(JSON.parse(JSON.stringify(d)));
+    ensureSimpleShape(saved);
+    assert.equal(allParts(saved)[0].part.answerMode, kind, kind);
+    assert.deepEqual(privateFor(saved, id).key, privateFor(d, id).key, kind);
+  }
+  // An unmarked manual key from before this change stays manual until the author types an answer.
+  const old = blank();
+  const oldId = allParts(old)[0].part.id;
+  setPartAnswerMode(old, oldId, "manual");
+  ensureSimpleShape(old);
+  assert.equal(privateFor(old, oldId).key?.kind, "manual");
+});
+
+test("the manual ungraded choice is still selectable and saves as manual", () => {
+  const d = easyDraft("9.8");
+  const id = allParts(d)[0].part.id;
+  setSimpleAnswerMode(d, id, "manual");
+  assert.deepEqual(privateFor(d, id).key, { kind: "manual" });
+  assert.equal(allParts(d)[0].part.answerMode, "manual");
+  assert.equal(draftSaves(d), true);
+  assert.equal(serverAccepts(d), true, "a part the author hand-grades publishes without an answer");
+  assert.equal(isHandGraded(d, id, new Set([id])), true);
 });

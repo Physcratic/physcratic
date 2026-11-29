@@ -82,40 +82,45 @@ try {
     await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "numeric");
     await page.keyboard.press("Control+a");
     await page.keyboard.press("Backspace");
-    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "manual");
+    // A cleared box goes back to the default: an expression with no answer yet, never hand-grading.
+    await page.waitForFunction(() => window.__draft.privateParts[0].key === null && window.__draft.content.sections[0].parts[0].answerMode === "expression");
     assert.equal(await box.evaluate((el) => el.isConnected), true, `${state}: the box stays mounted after it is cleared`);
     assert.equal(await boxFocused(page), true, `${state}: focus stays in the box`);
-    await page.getByText("Publish needs a final answer here.").waitFor();
     assert.equal(await page.getByText("Students explain this part and nothing is checked automatically.").count(), 0);
+    // Phase 9a: the explain button and its sentence are gone. The choice is in the answer type list.
+    assert.equal(await page.getByRole("button", { name: "Students explain, no automatic check" }).count(), 0, `${state}: no explain button`);
+    assert.equal(await page.getByText("Publish needs a final answer here.").count(), 0, `${state}: no sentence about it`);
     // The box was typed in, so Simple asks for the answer next to it.
     await page.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
-    // Marking it hand-graded clears the message, and the inverse brings the box back with focus.
-    await page.getByRole("button", { name: "Students explain, no automatic check" }).click();
+    // Picking hand-grading in the list clears the message, and the inverse brings the box back with focus.
+    await moreOptions(page);
+    assert.equal(await answerType(page).inputValue(), "expression", `${state}: the list shows Expression`);
+    await answerType(page).selectOption({ label: "Students explain, no automatic check" });
     await page.getByText("Students explain this part and nothing is checked automatically.").waitFor();
+    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "manual");
     assert.equal(await page.getByRole("alert").filter({ hasText: "Add the final answer." }).count(), 0, `${state}: marked parts publish`);
-    assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Type a final answer instead");
     await page.getByRole("button", { name: "Type a final answer instead" }).click();
     await page.locator('math-field[id$="-a"]').waitFor();
     await page.waitForFunction(() => document.activeElement?.tagName === "MATH-FIELD");
-    await page.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
+    await page.waitForFunction(() => window.__draft.privateParts[0].key === null, null, { timeout: 5000 });
+    assert.equal(await answerType(page).inputValue(), "expression", `${state}: back to Expression`);
     checks++;
     await context.close();
   }
 
-  // 1b. The final answer is Simple's own ask, not the server's, so the bar does not count it. Publish with nothing else
-  // left still asks for it: it opens Answer, shows the message and puts focus in the box.
+  // 1b. A cleared answer has no answer yet, so the server asks for it too: the bar counts it on Answer, and its item
+  // opens Answer, shows the message and puts focus in the box.
   for (const state of ["draft", "published"]) {
     const { context, page } = await open(state, { extra: "&ready=1" });
     // A saved answer opens as a plain box until it is edited.
     const answerBox = page.locator('[data-simple-field^="a:"]').getByRole("textbox").first();
     await answerBox.fill("");
-    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "manual");
+    await page.waitForFunction(() => window.__draft.privateParts[0].key === null);
     await goStep(page, "Details");
     await page.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/).check();
-    for (let i = 0; i < 50 && (await barStatus(page)) !== "Ready to publish"; i++) await page.waitForTimeout(100);
-    assert.equal(await barStatus(page), "Ready to publish", `${state}: the final answer is not counted`);
-    await goStep(page, "Review");
-    await page.getByRole("button", { name: /^Publish/ }).last().click();
+    for (let i = 0; i < 50 && (await barStatus(page)) !== "1 thing left"; i++) await page.waitForTimeout(100);
+    assert.equal(await barStatus(page), "1 thing left", `${state}: the missing answer is counted`);
+    await publish(page, "Answer");
     await page.getByRole("heading", { level: 2, name: "Answer", exact: true }).waitFor();
     await page.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
     await page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-simple-field^="a:"]')), null, { timeout: 5000 });
@@ -127,9 +132,11 @@ try {
   {
     const { context, page } = await open();
     await moreOptions(page);
+    // A new part is already an expression. Picking it again keeps the default, with no answer yet.
+    assert.equal(await answerType(page).inputValue(), "expression", "a new part is an expression");
     await answerType(page).selectOption("expression");
     assert.deepEqual(await confirmsAsked(page), [], "nothing was configured, so no confirm");
-    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "expression");
+    await page.waitForFunction(() => window.__draft.privateParts[0].key === null && window.__draft.content.sections[0].parts[0].answerMode === "expression");
     const box = await page.locator('math-field[id$="-a"]').elementHandle();
     await page.locator('math-field[id$="-a"]').click();
     for (const ch of "x+1") {

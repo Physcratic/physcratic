@@ -26,7 +26,140 @@ async function fieldsOnTheirSteps(page, tag) {
     assert.ok(kinds.has(want), `${tag}: the check covers ${want} (${[...kinds].join(", ")})`);
 }
 
+/** Phase 9a: no explain button and no sentence about it, the choice is in the answer type list, and a new part is an expression. */
+async function answerTypeChecks(part, tag) {
+  assert.equal(await part.getByRole("button", { name: "Students explain, no automatic check" }).count(), 0, `${tag}: the explain button is gone`);
+  assert.equal(await part.getByText("Publish needs a final answer here.").count(), 0, `${tag}: so is its sentence`);
+  const list = part.getByLabel("Answer type", { exact: true });
+  assert.equal(await list.inputValue(), "expression", `${tag}: the answer type is Expression`);
+  const options = await list.locator("option").evaluateAll((all) => all.map((o) => [o.value, o.textContent]));
+  assert.deepEqual(options.find(([v]) => v === "manual"), ["manual", "Students explain, no automatic check"], `${tag}: the choice is in the list`);
+}
+
+/** Types into the final answer of one part. */
+async function typeAnswer(page, part, text) {
+  const field = part.locator("math-field").first();
+  await field.waitFor({ timeout: 20000 });
+  await field.evaluate((el) => el.focus());
+  await page.waitForTimeout(300);
+  await page.keyboard.type(text);
+}
+
+/**
+ * Phase 9a: an expression is typed in the final answer in the steps and in PDF mode, and PDF mode has the same field.
+ * In PDF mode there are no steps, so the check is that every answer field is one fieldStep() puts on Answer, and that
+ * every publish blocker points at a field that is on the page.
+ */
+async function expressionInBothModes({ browser, origin, pool, AxeBuilder, width, theme, n }) {
+  const tag = `${width} ${theme} answer`;
+  const owner = `pdf-studio-${n}-${theme}`;
+  await pool.query('INSERT INTO "user"(id) VALUES($1) ON CONFLICT DO NOTHING', [owner]);
+  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 800 : 1000 } });
+  await context.addCookies([{ name: "studio_author", value: owner, url: origin }]);
+  await context.addInitScript((t) => {
+    localStorage.setItem("physcratic.tour.studio.v1", "seen");
+    addEventListener("DOMContentLoaded", () => document.documentElement.classList.toggle("dark", t === "dark"), { once: true });
+  }, theme);
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await autoConfirm(page);
+  const axe = async (label) => {
+    const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    assert.deepEqual(result.violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(" ")}`), [], `${tag} ${label}: axe`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${tag} ${label}: no sideways scroll`);
+  };
+  const { fieldStep } = await import("../components/authoring/studio-steps.ts");
+  const { publishBlockers, blockerField } = await import("../components/authoring/publish-blockers.ts");
+  const { issueTarget } = await import("../components/authoring/simple-model.ts");
+  await page.goto(origin);
+  await page.getByRole("button", { name: "New problem", exact: true }).click();
+  const region = (name) => page.getByRole("region", { name, exact: true });
+  const first = page.getByRole("region", { name: /^(Part a|Question and answer)$/, exact: true });
+  await first.getByRole("textbox", { name: "What's the question?" }).click();
+  await page.keyboard.type("A cart moves at speed v for a time t. How far does it go?");
+  await page.waitForURL((url) => url.searchParams.has("draft"));
+  const id = new URL(page.url()).searchParams.get("draft");
+  const draft = async () => (await context.request.get(`${origin}/api/authored-problems/drafts/${id}`)).json();
+  const saved = async (check, label) => {
+    const end = Date.now() + 20000;
+    for (;;) {
+      const d = await draft();
+      if (check(d) && (await page.getByRole("status").allTextContents()).some((t) => t.includes("All changes saved"))) return d;
+      assert.ok(Date.now() < end, `${tag}: ${label}`);
+      await page.waitForTimeout(100);
+    }
+  };
+  // The draft saved with an expression part and no answer yet. Autosave did not stop on it.
+  let d = await saved((x) => x.content.sections[0].parts[0].answerMode === "expression" && x.privateParts[0].key === null, "the new draft saves as an expression");
+  assert.equal(await page.getByText("Complete the highlighted validation fields before saving.", { exact: false }).count(), 0, `${tag}: autosave did not stop`);
+
+  // The steps: type an expression.
+  await goStep(page, "Answer");
+  await answerTypeChecks(first, tag);
+  await typeAnswer(page, first, "2x");
+  d = await saved((x) => x.privateParts[0].key?.kind === "expression" && x.privateParts[0].key.expected.length > 0, "the expression saves in the steps");
+  assert.deepEqual(d.privateParts[0].key.variables.map((v) => v.name), ["x"], `${tag}: the symbol is read from the expression`);
+  const typed = d.privateParts[0].key.expected;
+  await axe("steps Answer");
+
+  // PDF mode: the same field, with the answer kept.
+  await goStep(page, "Details");
+  const whole = page.locator('summary[aria-label="More options for the whole problem"]');
+  if (!(await whole.evaluate((el) => el.parentElement.open))) await whole.click();
+  await page.getByLabel("Upload PDFs instead", { exact: true }).check();
+  await page.getByRole("navigation", { name: "Steps" }).waitFor({ state: "detached" });
+  // A saved answer opens as a plain box until it is edited, in both modes.
+  const box = first.locator('[data-simple-field^="a:"]').getByLabel("Final Answer (Solution)", { exact: true }).first();
+  await box.waitFor({ timeout: 20000 });
+  assert.equal(await box.evaluate((el) => el.value), typed, `${tag}: PDF mode shows the saved expression in the same field`);
+  assert.equal(await page.getByText("Answer key", { exact: true }).count(), 0, `${tag}: no old answer panel`);
+  assert.equal(await page.getByLabel("Expected expression", { exact: true }).count(), 0, `${tag}: the box owns the expression`);
+  await answerTypeChecks(first, `${tag} PDF`);
+
+  // A new part in PDF mode is an expression too, and the blocker for its answer points at its field.
+  await page.getByRole("button", { name: "Add part b", exact: true }).click();
+  const second = region("Part b");
+  await second.waitFor();
+  d = await saved((x) => x.privateParts.length === 2, "part b saves");
+  const b = d.content.sections.flatMap((s) => s.parts)[1].id;
+  assert.equal(d.content.sections.flatMap((s) => s.parts)[1].answerMode, "expression", `${tag}: PDF mode part b is an expression`);
+  const blockers = publishBlockers({ ...d, state: "draft", slug: "" });
+  assert.ok(blockers.some((x) => x.code === "part-needs-key" && x.partId === b), `${tag}: part b needs an answer`);
+  const targets = await page.evaluate(() => [...document.querySelectorAll("[data-simple-field]")].map((el) => el.getAttribute("data-simple-field")));
+  for (const x of blockers) {
+    const target = issueTarget(blockerField(x, { ...d, state: "draft", slug: "" }));
+    if (target === "review") continue; // Review is a step. PDF mode lists those under Publish.
+    assert.ok(targets.includes(target), `${tag}: the ${x.code} blocker points at ${target}, which is on the PDF mode page`);
+  }
+  // Every answer field in PDF mode is one fieldStep() puts on the Answer step.
+  const answerTargets = targets.filter((t) => /^[au]:/.test(t));
+  assert.ok(answerTargets.includes(`a:${b}`), `${tag}: part b has its answer field`);
+  for (const t of answerTargets) assert.equal(fieldStep(`${t.startsWith("a:") ? "answer" : "units"}:${t.slice(2)}`), "answer", `${tag}: ${t} is an Answer step field`);
+  await typeAnswer(page, second, "3y");
+  d = await saved((x) => x.privateParts.find((p) => p.partId === b)?.key?.kind === "expression", "the expression saves in PDF mode");
+  assert.deepEqual(d.privateParts.find((p) => p.partId === b).key.variables.map((v) => v.name), ["y"], `${tag}: PDF mode reads the symbol`);
+  await axe("PDF Answer");
+
+  // The manual ungraded choice is still in the list, and it saves.
+  const more = second.locator('summary[aria-label="More options for part b"]');
+  if (!(await more.evaluate((el) => el.parentElement.open))) await more.click();
+  await second.getByLabel("Answer type", { exact: true }).selectOption({ label: "Students explain, no automatic check" });
+  await second.getByText("Students explain this part and nothing is checked automatically.").waitFor();
+  d = await saved((x) => x.privateParts.find((p) => p.partId === b)?.key?.kind === "manual", "manual saves");
+  assert.equal(d.content.sections.flatMap((s) => s.parts)[1].answerMode, "manual");
+  const a = d.content.sections[0].parts[0].id;
+  assert.equal(d.privateParts.find((p) => p.partId === a).key.kind, "expression", `${tag}: part a keeps its type`);
+  await axe("PDF manual");
+  assert.deepEqual(errors, [], `${tag}: no page errors`);
+  await context.close();
+}
+
 export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder }) {
+  {
+    let n = 9400;
+    for (const width of [375, 1440]) for (const theme of ["light", "dark"]) await expressionInBothModes({ browser, origin, pool, AxeBuilder, width, theme, n: n++ });
+  }
   let n = 9300;
   for (const width of [375, 1440]) for (const theme of ["light", "dark"]) {
     const tag = `${width} ${theme}`;
@@ -76,11 +209,12 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     }
     assert.equal(await items.nth(0).getAttribute("aria-current"), "step");
     assert.match((await items.nth(0).innerText()).replace(/\s+/g, " "), /^Question 1 thing left$/, `${tag}: Question says what is left in words`);
+    assert.match((await items.nth(1).innerText()).replace(/\s+/g, " "), /^Answer 1 thing left$/, `${tag}: a new part has no answer yet`);
     assert.match((await items.nth(3).innerText()).replace(/\s+/g, " "), /^Details 2 things left$/);
     if (width < 768) await toggle.click();
 
     // The bar: what is left, Back and Next. Publish waits on Review.
-    assert.equal(await barStatus(page), "3 things left");
+    assert.equal(await barStatus(page), "4 things left");
     assert.equal(await studioBar(page).getByRole("button", { name: "Back", exact: true }).isDisabled(), true, `${tag}: no Back on the first step`);
     assert.equal(await publish().count(), 0);
     await noSideways("Question");
@@ -95,7 +229,7 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     const id = new URL(page.url()).searchParams.get("draft");
     await page.getByText("All changes saved").first().waitFor();
     assert.equal(await currentStep(page), "Question", `${tag}: the step is kept while the author edits and it saves`);
-    assert.equal(await barStatus(page), "2 things left", `${tag}: the title came from the question, the rating and the tick are left`);
+    assert.equal(await barStatus(page), "3 things left", `${tag}: the title came from the question, the answer, the rating and the tick are left`);
 
     // Next moves focus to the step heading and scrolls to the top.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -107,6 +241,7 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     assert.ok(top >= 0 && top < 400, `${tag}: the step starts at the top (${top})`);
     await noSideways("Answer");
     await axe("Answer");
+    await answerTypeChecks(part, tag);
 
     // The bar never covers a focused equation field. Put the field under the bar, then focus it.
     const field = part.locator("math-field").first();
@@ -129,6 +264,8 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     assert.ok(Math.abs(parseFloat(cover.padding) - cover.bar) < 1, `${tag}: the scroll padding is the bar's height ${JSON.stringify(cover)}`);
     await page.keyboard.type("12");
     await part.getByLabel("Unit (optional)").fill("N");
+    await page.getByText("All changes saved").first().waitFor();
+    assert.equal(await barStatus(page), "2 things left", `${tag}: the answer is in`);
 
     await next().click();
     await page.getByRole("heading", { level: 2, name: "Worked solution", exact: true }).waitFor();
@@ -240,5 +377,6 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     }
     await context.close();
   }
+  console.log("PASS Studio steps, Phase 9a: an expression typed in the final answer in the steps and in PDF mode at 375 and 1440 in light and dark, no explain button, the choice in the answer type list, blockers on PDF mode fields.");
   console.log("PASS Studio steps: five steps at 375 and 1440 in light and dark, rail and phone stepper, bar text and list, Publish only with nothing left, focus on each step, bar never over a focused equation field, keyboard, axe on every step, no sideways scroll, Publish to a Simple ask, the tour across steps.");
 }

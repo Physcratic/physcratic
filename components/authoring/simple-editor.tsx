@@ -16,10 +16,8 @@ import { MediaImage, useAuthorMediaUpload } from "./media-controls";
 import { RichMathText } from "./rich-math-text";
 import { MediaAttachments } from "./media-controls";
 import { PROBLEM_OPTIONS_ERROR_ID, ProblemMoreOptions, SIMPLE_TEXT_SCOPE } from "./simple-more-options";
-import { AnswerPanel } from "./answer-panel";
 import { BlocksEditor } from "./editor-fields";
 import { useConfirm } from "./confirm-sheet";
-import { setPartAnswerMode } from "@/lib/problem-authoring-editor";
 import { REVEAL_EVENT } from "@/components/tour/tours";
 import { StepButton, StepNav, StudioBar, type StepStatus } from "./studio-flow";
 import { STEP_NAMES, STUDIO_STEPS, blockerJump, fieldStep, stepSummary, type StudioStep } from "./studio-steps";
@@ -49,6 +47,7 @@ import {
   problemOptionsHaveContent,
   pictureOf,
   setSimpleAnswerMode,
+  setDefaultAnswer,
   privateFor,
   readAnswer,
   removeContextPicture,
@@ -774,21 +773,13 @@ function PartEditor({
   const needsOptions =
     step === "question" ? !!optionsIssue
     : step === "worked-solution" ? entry.hints.length > 0 || !!solutionOptionsIssue
-    : partNeedsAnswerOptions(draft, partId) || handGraded || (!owns && !!answerIssue);
+    : partNeedsAnswerOptions(draft, partId) || handGraded || (!owns && !!answerIssue) || (fileFirst && (entry.hints.length > 0 || entry.solution.length > 0 || !!optionsIssue));
   const [optionsOpen, setOptionsOpen] = useState(needsOptions);
   useEffect(() => { if (needsOptions) setOptionsOpen(true); }, [needsOptions]);
   const section = draft.content.sections.find((s) => s.parts.some((p) => p.id === partId))!;
   const position = section.parts.findIndex((p) => p.id === partId);
   const optionsRef = useRef<HTMLDivElement>(null);
-  const noteRef = useRef<HTMLDivElement>(null);
-  const confirm = useConfirm();
   const [focusBox, setFocusBox] = useState(false);
-  function chooseExplain() {
-    if (key?.kind !== "manual") edit((d) => setSimpleAnswerMode(d, partId, "manual"));
-    onForgetTyped();
-    onHandGraded(true);
-    requestAnimationFrame(() => noteRef.current?.querySelector<HTMLElement>("button")?.focus());
-  }
   const upload = useImageUpload(provisional, (mediaId) =>
     edit((d) => replacePicture(d, partId, mediaId)),
   );
@@ -890,17 +881,7 @@ function PartEditor({
       </>)}
       </>}
 
-      {fileFirst ? <div className="space-y-3" data-simple-field={`a:${partId}`}>
-        <h3 className={labelClass}>Answer key</h3>
-        <AnswerPanel compact entry={entry} mode={part.answerMode} onChange={value => edit(d => { d.privateParts = [...d.privateParts.filter(p => p.partId !== partId), value]; })} onMode={async mode => {
-          if (mode === part.answerMode && entry.key) return;
-          if (entry.key && !(await confirm({ title: "Change answer type?", message: "This replaces the current answer configuration. Hints and solution remain.", confirmLabel: "Change answer type", danger: true }))) return;
-          edit(d => setPartAnswerMode(d, partId, mode));
-        }} />
-        {!entry.key && <Button type="button" variant="outline" onClick={() => edit(d => setPartAnswerMode(d, partId, part.answerMode))}>Set answer configuration</Button>}
-        {answerIssue && <ErrorLine id={`${base}-key-error`}>{answerIssue}</ErrorLine>}
-      </div> : <>
-      {show("worked-solution") && <div className="space-y-3" data-tour={first ? "studio-solution" : undefined}>
+      {!fileFirst && show("worked-solution") && <div className="space-y-3" data-tour={first ? "studio-solution" : undefined}>
         <p id={`${base}-s-label`} className={labelClass}>{draft.state === "draft" ? "Worked solution (required)" : "Worked solution"}</p>
         <div data-simple-field={`s:${partId}`} onBlur={() => touch(`solution:${partId}`)}>
           <RichMathText
@@ -919,11 +900,11 @@ function PartEditor({
       </div>}
 
       {show("answer") && <div className="space-y-3" data-tour={first ? "studio-answer" : undefined}>
-        {!owns ? <div ref={noteRef} className="space-y-3" data-simple-field={`a:${partId}`}>
+        {!owns ? <div className="space-y-3" data-simple-field={`a:${partId}`}>
           <p className={labelClass}>Final Answer (Solution)</p>
           <p className="text-base">{key?.kind === "manual" ? "Students explain this part and nothing is checked automatically." : "This part uses answer settings in More options."}</p>
           <div className="flex flex-wrap gap-2">
-            {key?.kind === "manual" && <Button type="button" variant="outline" className="min-h-11 border-2" onClick={() => { setFocusBox(true); onHandGraded(false); }}>Type a final answer instead</Button>}
+            {key?.kind === "manual" && <Button type="button" variant="outline" className="min-h-11 border-2" onClick={() => { setFocusBox(true); onHandGraded(false); edit((d) => setDefaultAnswer(d, partId)); }}>Type a final answer instead</Button>}
             <Button type="button" variant="outline" className="min-h-11 border-2" onClick={() => { setOptionsOpen(true); requestAnimationFrame(() => optionsRef.current?.querySelector<HTMLElement>("select")?.focus()); }}>Show answer settings</Button>
           </div>
           {answerIssue && <ErrorLine id={`${base}-a-error`}>{answerIssue}</ErrorLine>}
@@ -947,10 +928,6 @@ function PartEditor({
           />
         </div>
         {answerIssue && <ErrorLine id={`${base}-a-error`}>{answerIssue}</ErrorLine>}
-        {read.kind === "empty" && <div className="space-y-2">
-          <p className="text-base text-muted-foreground">Publish needs a final answer here. If students should explain instead, with nothing checked automatically, choose the button below.</p>
-          <Button type="button" variant="outline" className="min-h-11 border-2" onClick={chooseExplain}>Students explain, no automatic check</Button>
-        </div>}
         {read.kind === "number" && key?.kind === "numeric" && (
           <div className="space-y-2 pt-1">
             <label htmlFor={`${base}-u`} className={labelClass}>Unit (optional)</label>
@@ -986,7 +963,6 @@ function PartEditor({
         </>}
       </div>}
 
-      </>}
       {!fileFirst && show("worked-solution") && disclosure(solutionOptionsName, `w:${partId}`, solutionOptionsIssue, <>
         <BlocksEditor
           scope="solution"
@@ -1005,7 +981,7 @@ function PartEditor({
         />
       </>)}
       {show("answer") && <TryAnswer draft={draft} partId={partId} label={letter} tour={first} />}
-      {!fileFirst && show("answer") && <div ref={optionsRef}><PartOptions
+      {show("answer") && <div ref={optionsRef} data-simple-field={fileFirst ? `o:${partId}` : undefined}><PartOptions
         part={part}
         si={draft.content.sections.indexOf(section)}
         pi={position}
@@ -1020,11 +996,13 @@ function PartEditor({
         </summary>}
         answer={{
           boxOwns: owns,
-          solutionElsewhere: true,
+          // PDF mode has no Worked solution step, so its hints and typed solution stay here.
+          solutionElsewhere: !fileFirst,
           manualLabel: "Students explain, no automatic check",
-          placeholder: (!key || key.kind === "manual") && !handGraded ? "Set by the final answer above" : undefined,
+          // A manual key the author did not pick, saved before expressions became the default, waits for the box.
+          placeholder: key?.kind === "manual" && !handGraded ? "Set by the final answer above" : undefined,
           hideManualButton: true,
-          hintsElsewhere: true,
+          hintsElsewhere: !fileFirst,
           onChosen: (mode) => onHandGraded(mode === "manual"),
           setMode: setSimpleAnswerMode,
           // Simple text is 16px.
