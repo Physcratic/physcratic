@@ -1,5 +1,6 @@
 // Real random-discovery card. Storage and account cookies are synthetic. All API requests are forbidden.
 import assert from 'node:assert/strict';
+import { settleAxe } from './axe-settle.mjs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -9,6 +10,7 @@ import { tmpdir } from 'node:os';
 const require = createRequire(import.meta.url);
 const external = createRequire(join(process.env.AUTHORING_BROWSER_TOOLS || '/tmp/physcratic-editor-test', 'package.json'));
 const { chromium } = external('playwright'), { default: AxeBuilder } = external('@axe-core/playwright');
+settleAxe(AxeBuilder);
 const { build } = createRequire(require.resolve('tsx'))('esbuild');
 const arena = JSON.parse(await readFile('lib/arena/index.json', 'utf8')).problems;
 const temp = await mkdtemp(join(tmpdir(), 'physcratic-discovery-'));
