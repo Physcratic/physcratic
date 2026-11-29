@@ -191,12 +191,20 @@ export function RichMathText({
     if (!el) return;
     const onBeforeInput = (event: InputEvent) => {
       if (event.inputType !== "insertText" || event.data !== "$" || event.isComposing) return;
+      // Over a selection the browser types the $ in place of it, so Ctrl+Z gives the text back.
+      if (!collapsedInBox()) return;
       event.preventDefault();
       dollarKey.current();
     };
     el.addEventListener("beforeinput", onBeforeInput);
     return () => el.removeEventListener("beforeinput", onBeforeInput);
   }, []);
+
+  /** The cursor is a caret in the box, with nothing selected. */
+  function collapsedInBox() {
+    const selection = document.getSelection();
+    return !!selection && selection.rangeCount > 0 && selection.isCollapsed;
+  }
 
   /** Inserts nodes at the saved cursor, or at the end. Leaves the cursor after them. */
   function insertAtCursor(nodes: Node[]) {
@@ -349,7 +357,7 @@ export function RichMathText({
             if ((e.nativeEvent as InputEvent).inputType?.startsWith("format")) e.preventDefault();
           }}
           onKeyDown={(e) => {
-            if (e.key === "$" || (e.altKey && e.code === "Equal")) {
+            if ((e.key === "$" && collapsedInBox()) || (e.altKey && e.code === "Equal")) {
               e.preventDefault();
               insertEquation(e.key === "$");
             } else if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {

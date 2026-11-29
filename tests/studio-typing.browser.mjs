@@ -23,7 +23,7 @@ const temp = await mkdtemp(join(tmpdir(), "physcratic-studio-typing-"));
 
 // Each mutation breaks one rule in the source before it is bundled. The check for that rule must fail on it.
 const MUTATIONS = {
-  dollar: [["components/authoring/rich-math-text.tsx", 'if (e.key === "$" || (e.altKey', 'if ((e.altKey'], ["components/authoring/rich-math-text.tsx", 'event.data !== "$"', "true"]],
+  dollar: [["components/authoring/rich-math-text.tsx", 'if ((e.key === "$" && collapsedInBox()) || (e.altKey', 'if ((e.altKey'], ["components/authoring/rich-math-text.tsx", 'event.data !== "$"', "true"]],
   leave: [["components/authoring/rich-math-text.tsx", "live.position === live.lastOffset", "false"]],
   dollarBack: [["components/authoring/rich-math-text.tsx", "              dollarBack();", "              closeEditor(true);"]],
   hintDollar: [["components/authoring/editor-fields.tsx", "const at = dollarInsertedAt(span.text, e.target.value);", "const at = -1;"]],
@@ -31,6 +31,14 @@ const MUTATIONS = {
   hintBack: [["components/authoring/editor-fields.tsx", "const back = undoDollar(block.spans, si);", "const back = { spans: block.spans, index: -1, caret: 0 };"]],
   keep: [["components/physics/math-answer-field.tsx", "                kept = keptAtCaret(convertible);", "                kept = null;"]],
   undo: [["components/physics/math-answer-field.tsx", "if (!back) return;", "return;"]],
+  // A $ over a selection opens an equation again, in the question box and in a text block.
+  selRich: [["components/authoring/rich-math-text.tsx", "      if (!collapsedInBox()) return;\n", ""], ["components/authoring/rich-math-text.tsx", '(e.key === "$" && collapsedInBox())', '(e.key === "$")']],
+  selText: [["components/authoring/editor-fields.tsx", "                          onChange={(e) => {\n                            // A $ typed at a caret", "                          onKeyDown={(e) => { const el = e.currentTarget; if (e.key === \"$\" && el.selectionStart !== el.selectionEnd) { e.preventDefault(); openEquation(block, si, el.selectionStart); } }}\n                          onChange={(e) => {\n                            // A $ typed at a caret"]],
+  // The guards that keep a second quick $ from making a second equation, or a maths dollar sign.
+  doubleDollar: [["components/authoring/rich-math-text.tsx", "if (dollar && pending && !pending.dataset.latex?.trim()) return;", ""], ["components/authoring/rich-math-text.tsx", 'inField && e.key === "$" && editing?.chip === fresh.current', 'false && e.key === "$"']],
+  // The composition guards: a $ while a word is being composed stays a $.
+  composeRich: [["components/authoring/rich-math-text.tsx", ' || event.isComposing) return;', ") return;"]],
+  composeText: [["components/authoring/editor-fields.tsx", " && !(e.nativeEvent as InputEvent).isComposing && openEquation(block, si, at)", " && openEquation(block, si, at)"]],
 };
 
 async function bundle(name, edits) {
@@ -199,13 +207,100 @@ try {
       await page.keyboard.press("Backspace");
       assert.equal(await mathValue(page), "->", "Backspace gave back -> as typed");
     },
+    // A $ over a selection in the question and worked solution boxes types a $, opens no equation, and Ctrl+Z gives the text back.
+    async selRich(page) {
+      for (const [step, name] of [["Question", "What's the question?"], ["Worked solution", "Worked solution (required)"]]) {
+        if (step !== "Question") await goStep(page, step);
+        const box = page.getByRole("textbox", { name }).first();
+        await box.click();
+        await page.keyboard.type("abcd");
+        await page.keyboard.press("Shift+ArrowLeft");
+        await page.keyboard.press("Shift+ArrowLeft");
+        await page.keyboard.press("$");
+        await page.waitForTimeout(400);
+        assert.equal(await page.locator('[role="group"] math-field').count(), 0, `${name}: no equation opens over a selection`);
+        assert.equal((await box.innerText()).trim(), "ab$", `${name}: the $ replaced the selection`);
+        await page.keyboard.press("Control+z");
+        await page.waitForTimeout(200);
+        assert.equal((await box.innerText()).trim(), "abcd", `${name}: Ctrl+Z gives the selected text back`);
+        await box.blur();
+      }
+    },
+    // The same in each kind of text block: extra question text, a hint, extra solution text and a section's shared text.
+    async selText(page) {
+      for (const [step, value] of [["Question", "Extra a"], ["Worked solution", "Hint a"], ["Worked solution", "Solution end"], ["Details", "Section text"]]) {
+        await goStep(page, step);
+        const key = await page.evaluate((v) => [...document.querySelectorAll("[data-studio-step]:not([hidden]) textarea[data-span]")].find((t) => t.value === v)?.getAttribute("data-span"), value);
+        assert.ok(key, `${value}: the text block is on ${step}`);
+        const field = page.locator(`textarea[data-span="${key}"]`);
+        const groups = page.locator("details").filter({ has: field });
+        for (let i = 0; i < (await groups.count()); i++) {
+          const group = groups.nth(i);
+          if (!(await group.evaluate((el) => el.open))) await group.locator("summary").first().click();
+        }
+        await field.click();
+        await field.press("End");
+        await field.press("Shift+ArrowLeft");
+        await field.press("Shift+ArrowLeft");
+        await page.keyboard.press("$");
+        await page.waitForTimeout(300);
+        const blockId = key.split(":")[0];
+        assert.equal(await page.locator(`textarea[data-span^="${blockId}:"]`).count(), 1, `${value}: no equation opens over a selection`);
+        assert.equal(await field.inputValue(), `${value.slice(0, -2)}$`, `${value}: the $ replaced the selection`);
+        await page.keyboard.press("Control+z");
+        await page.waitForTimeout(200);
+        assert.equal(await field.inputValue(), value, `${value}: Ctrl+Z gives the selected text back`);
+      }
+    },
+    // Two quick $ presses: one equation, and no $ left in the text or typed into the equation.
+    async doubleDollar(page) {
+      await question(page).click();
+      await page.keyboard.type("ab");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("$");
+      await page.keyboard.press("$");
+      await waitField(page);
+      await page.waitForTimeout(300);
+      await page.keyboard.press("$");
+      await page.keyboard.press("Escape");
+      await question(page).blur();
+      assert.ok((await page.locator("[data-math-id]").count()) <= 1, "two quick presses make at most one equation");
+      assert.ok(!(await question(page).innerText()).includes("$"), "two quick presses leave no $ in the text or the equation");
+    },
+    // A $ that arrives while a word is being composed (predictive text) stays a $ in the question box.
+    async composeRich(page) {
+      await question(page).click();
+      await page.keyboard.type("ab");
+      await question(page).evaluate((el) => el.dispatchEvent(new InputEvent("beforeinput", { inputType: "insertText", data: "$", isComposing: true, bubbles: true, cancelable: true })));
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Input.imeSetComposition", { text: "$", selectionStart: 1, selectionEnd: 1 });
+      await cdp.send("Input.insertText", { text: "$" });
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator('[role="group"] math-field').count(), 0, "a composed $ opens no equation");
+      assert.ok((await question(page).innerText()).includes("ab$"), "a composed $ stays a $");
+    },
+    // The same in a hint.
+    async composeText(page) {
+      const id = await hintId(page);
+      const field = page.locator(`textarea[data-span="${id}:0"]`);
+      await field.click();
+      await field.press("End");
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Input.imeSetComposition", { text: "$", selectionStart: 1, selectionEnd: 1 });
+      await page.waitForTimeout(200);
+      await cdp.send("Input.insertText", { text: "$" });
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator(`textarea[data-span^="${id}:"]`).count(), 1, "a composed $ opens no equation in a hint");
+      assert.equal(await field.inputValue(), "Hint a$", "a composed $ stays a $ in a hint");
+    },
   };
   /** Part a's first hint, a text block with "Hint a". */
   const hintId = (page) => page.evaluate(() => window.__draft.privateParts.flatMap((p) => p.hints).find((b) => b.kind === "text").id);
   const hintsStep = { step: "Worked solution", query: "&blocks=2" };
   const openFor = async (name, options) => {
-    const opened = await open({ ...(name.startsWith("hint") ? hintsStep : {}), ...options });
-    if (name.startsWith("hint")) {
+    const hint = name.startsWith("hint") || name === "composeText";
+    const opened = await open({ ...(hint ? hintsStep : name === "selText" ? { query: "&blocks=2" } : {}), ...options });
+    if (hint) {
       const id = await hintId(opened.page);
       const more = opened.page.locator("details").filter({ has: opened.page.locator(`textarea[data-span="${id}:0"]`) }).last();
       if (!(await more.evaluate((el) => el.open))) await more.locator("summary").first().click();
@@ -234,7 +329,7 @@ try {
     }
   }
 
-  // 2. More 8a cases at 1440 dark: $ at the start and the end, next to an equation, two quick presses, Escape, phone text.
+  // 2. More 8a cases at 1440 dark: $ at the start and the end, next to an equation, Escape, phone text.
   {
     const { context, page } = await open();
     await question(page).click();
@@ -255,21 +350,6 @@ try {
     await page.keyboard.press("Escape");
     await question(page).blur();
     assert.deepEqual(await spans(page), [{ kind: "math", latex: "F" }, { kind: "text", text: " acts" }, { kind: "math", latex: "t" }, { kind: "math", latex: "s" }], "start, end and next to an equation");
-    checks++;
-    await context.close();
-  }
-  {
-    const { context, page } = await open();
-    await question(page).click();
-    await page.keyboard.type("ab");
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("$");
-    await page.keyboard.press("$");
-    await waitField(page);
-    await page.keyboard.press("Escape");
-    await question(page).blur();
-    assert.equal(await page.locator("[data-math-id]").count() <= 1, true, "two quick presses make at most one equation");
-    assert.ok(!(await question(page).innerText()).includes("$"), "two quick presses leave no $ in the text");
     checks++;
     await context.close();
   }
@@ -352,7 +432,7 @@ try {
   }
 
   assert.deepEqual(errors, [], "no page errors");
-  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and every rule fails on its mutation.`);
+  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and every rule fails on its mutation.`);
 } finally {
   await browser?.close();
   server?.close();

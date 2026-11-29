@@ -6,15 +6,15 @@ export type DollarSpan = { kind: "text"; text: string } | { kind: "math"; latex:
 const isEmptyMath = (span: DollarSpan | undefined) => span?.kind === "math" && span.latex.trim() === "";
 
 /**
- * Splits the text span at `index` around the caret (or the selection from `start` to `end`, which the $ replaces). The text
- * before stays, an empty equation follows, and the text after moves after it. An empty piece is left out. Returns the new spans
- * and where the equation is. A second $ next to an equation that is still empty opens that one again instead of a new one.
+ * Splits the text span at `index` around the caret. The text before stays, an empty equation follows, and the text after moves
+ * after it. An empty piece is left out. Returns the new spans and where the equation is. A second $ next to an equation that is
+ * still empty opens that one again instead of a new one. Only a caret splits: a $ typed over a selection stays a $.
  */
-export function splitForEquation(spans: readonly DollarSpan[], index: number, start: number, end = start): { spans: DollarSpan[]; math: number } {
+export function splitForEquation(spans: readonly DollarSpan[], index: number, caret: number): { spans: DollarSpan[]; math: number } {
   const span = spans[index];
   if (span?.kind !== "text") return { spans: [...spans], math: -1 };
-  const before = span.text.slice(0, start);
-  const after = span.text.slice(Math.max(start, end));
+  const before = span.text.slice(0, caret);
+  const after = span.text.slice(caret);
   if (!before && isEmptyMath(spans[index - 1])) {
     const next = [...spans];
     if (after) next[index] = { kind: "text", text: after };
@@ -59,7 +59,8 @@ export function textAfter(spans: readonly DollarSpan[], math: number): { spans: 
 
 /**
  * Where a single $ went in, comparing a text box before and after an edit, or -1. A phone keyboard often sends no key for $,
- * so the change itself is read. Pasted text with more in it than one $ is not a $ press.
+ * so the change itself is read. Pasted text with more in it than one $ is not a $ press, and neither is a $ that replaced a
+ * selection: the text then grows by less than one character.
  */
 export function dollarInsertedAt(before: string, after: string): number {
   if (after.length !== before.length + 1) return -1;

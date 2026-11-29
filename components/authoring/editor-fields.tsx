@@ -279,8 +279,8 @@ export function BlocksEditor({
       if (el && caret !== undefined) el.setSelectionRange(caret, caret);
     });
   /** $ in a text span: the text ends, an empty equation follows with focus, and the rest of the text moves after it. */
-  const openEquation = (block: Extract<EditorBlock, { kind: "text" }>, si: number, start: number, end = start) => {
-    const split = splitForEquation(block.spans, si, start, end);
+  const openEquation = (block: Extract<EditorBlock, { kind: "text" }>, si: number, at: number) => {
+    const split = splitForEquation(block.spans, si, at);
     if (split.math < 0 || split.spans.length > 100) return false;
     setSpans(block, split.spans);
     fresh.current = `${block.id}:${split.math}`;
@@ -401,12 +401,9 @@ export function BlocksEditor({
                           value={span.text}
                           maxLength={12000}
                           data-span={`${block.id}:${si}`}
-                          onKeyDown={(e) => {
-                            // A $ over a selection. A plain $ is read from the change, which also covers phone keyboards.
-                            const el = e.currentTarget;
-                            if (e.key === "$" && !e.nativeEvent.isComposing && el.selectionStart !== el.selectionEnd && openEquation(block, si, el.selectionStart, el.selectionEnd)) e.preventDefault();
-                          }}
                           onChange={(e) => {
+                            // A $ typed at a caret opens an equation, read from the change so phone keyboards count too. A $ that
+                            // replaced a selection changes the length by less than one, so it stays a $ and Ctrl+Z gives the text back.
                             const at = dollarInsertedAt(span.text, e.target.value);
                             if (at >= 0 && !(e.nativeEvent as InputEvent).isComposing && openEquation(block, si, at)) return;
                             onChange(

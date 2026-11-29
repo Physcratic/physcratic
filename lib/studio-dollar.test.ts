@@ -17,8 +17,14 @@ test("$ at the end ends the text with an equation and no empty text", () => {
   assert.deepEqual(splitForEquation([t("speed ")], 0, 6), { spans: [t("speed "), m("")], math: 1 });
 });
 
-test("$ over a selection replaces the selected text", () => {
-  assert.deepEqual(splitForEquation([t("abcdef")], 0, 2, 4), { spans: [t("ab"), m(""), t("ef")], math: 1 });
+test("a $ typed over a selection is not a $ press, so it stays a $", () => {
+  // "b" selected in "abc", or "bc" in "abcd", replaced by $.
+  assert.equal(dollarInsertedAt("abc", "a$c"), -1);
+  assert.equal(dollarInsertedAt("abcd", "a$d"), -1);
+  // The whole text selected.
+  assert.equal(dollarInsertedAt("ab", "$"), -1);
+  // One character after a selection of one: same length, never read as an insertion.
+  assert.equal(dollarInsertedAt("a", "$"), -1);
 });
 
 test("$ next to an existing equation keeps that equation and adds a new one beside it", () => {
