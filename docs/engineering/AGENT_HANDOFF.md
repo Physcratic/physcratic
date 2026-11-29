@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Forward-only erasure custody qualification (29 November 2026)
+
+Canonical 0027 from #283 remains immutable. The 0028 successor carries forward the reviewed #284 behavior and preserves its draft evidence. Both release flags stay off. [The installer and operator procedure](../../scripts/account-deletion-authorization/README.md#install-custody-hardening-while-deletion-is-off) record the legacy permit and receipt boundaries. The [isolated restore procedure](../../scripts/account-deletion-restore/README.md) requires the exact merged 0027 and 0028 ledger pins on a hardened target. The latest progress availability change adds a read-only response marker and optional response metadata. The existing progress persistence graph and erasure responsibilities still apply.
+
+The independent 0025 package stays with its workstream. The recorded `e094482d76b472f3caa1207a476a22d3a6ed3590` installer pin remains unavailable from origin. Preserve the original pin and keep evidence and approval separate. Existing PDF and staging Blob token evidence carries forward for the same writer, registry and verified binding. Owner custody, Tally, fenced provider restore and the separate release approvals remain open.
+
 ## Progress availability wording (29 November 2026)
 
 Branch codex/progress-availability starts from c8831e2. The practice progress gate supplies an explicit disabled response marker before loading private bindings. Combined progress adds optional sourceStates while retaining the existing boolean sources used by dashboard totals. Disabled saving is explained without a retry, genuine source failures remain retryable, and the guest history card offers viewing saved checks without promising that sign-in enables Practice/Arena saving. Community persistence and all release gates are unchanged. Focused API/gate/render tests, typecheck and scoped lint pass. Broader local verification and final-head CI status belong to the PR. No SQL, settings, activation or deployment. The delayed-history hypothesis remains reproduction-only and outside this fix.

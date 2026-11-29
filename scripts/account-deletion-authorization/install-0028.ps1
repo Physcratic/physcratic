@@ -1,0 +1,84 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidateSet('Install','Verify')][string]$Action,
+    [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$PackageCommit,
+    [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{64}$')][string]$ManifestSha256,
+    [Parameter(Mandatory)][string]$Plan,
+    [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{64}$')][string]$PlanSha256
+)
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+$utf8 = [Text.UTF8Encoding]::new($false, $true)
+$commit = & git -C $root rev-parse HEAD
+if ($LASTEXITCODE -ne 0 -or $commit -cne $PackageCommit) { throw 'Wrong package checkout.' }
+$changes = & git -C $root status --porcelain
+if ($LASTEXITCODE -ne 0 -or $changes) { throw 'Use a clean checkout. Keep the private plan outside it.' }
+
+function Read-PinnedFile([string]$Path, [string]$Expected) {
+    $bytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Path).Path)
+    $actual = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+    if ($actual -cne $Expected) { throw 'Reviewed file checksum mismatch.' }
+    $utf8.GetString($bytes)
+}
+$canonical = 'migrations/0027_account_deletion_authorization.up.sql'
+$migration = 'migrations/0028_account_deletion_custody.up.sql'
+$wrapper = 'scripts/account-deletion-authorization/install-0028.sql'
+$required = @($canonical,$migration,$wrapper)
+$pinned = @{}
+$manifest = Read-PinnedFile (Join-Path $PSScriptRoot 'PACKAGE_SHA256SUMS') $ManifestSha256
+foreach ($line in ($manifest.TrimEnd("`n") -split "`n")) {
+    if ($line -cnotmatch '^([a-f0-9]{64})  ([A-Za-z0-9./_-]+)$' -or $Matches[2].Contains('..') -or $Matches[2].StartsWith('/')) {
+        throw 'Invalid manifest row.'
+    }
+    $digest, $path = $Matches[1], $Matches[2]
+    if ($pinned.ContainsKey($path)) { throw 'Duplicate manifest row.' }
+    $pinned[$path] = $digest
+    $content = Read-PinnedFile (Join-Path $root $path) $digest
+    if ($path -ceq $migration) { $up = $content }
+    if ($path -ceq $wrapper) { $sql = $content }
+}
+foreach ($path in $required) {
+    if (!$pinned.ContainsKey($path)) { throw 'Incomplete manifest.' }
+}
+if ($pinned[$canonical] -cne 'de7fa4287c32f05c5c636be537ff1b09fa9d8f1df50e0d881d63906479c8f0e4') {
+    throw 'Canonical 0027 checksum mismatch.'
+}
+
+$target = ConvertFrom-Json -InputObject (Read-PinnedFile $Plan $PlanSha256)
+foreach ($key in 'database','loginRole','migrationOwner') {
+    if ($target.$key -cnotmatch '^[A-Za-z0-9_-]{1,63}$') { throw "Invalid $key." }
+}
+if ($target.endpoint -cnotmatch '^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$' -or $target.endpoint -match '(?:^|[.-])pooler(?:[.-]|$)' -or
+    [string]$target.port -notmatch '^[0-9]{1,5}$' -or $target.port -lt 1 -or $target.port -gt 65535 -or
+    [string]$target.serverVersion -notmatch '^[0-9]{6}$' -or $target.ledgerSha256 -cnotmatch '^[a-f0-9]{64}$') {
+    throw 'Use the approved direct target, server version and ledger digest.'
+}
+foreach ($key in 'endpointEvidence','ownerApproval','recoveryEvidence','erasureFenceEvidence','legacyCaseReviewEvidence') {
+    if ($target.$key -isnot [string] -or !$target.$key.Trim()) { throw "Missing $key." }
+}
+if ($target.deletionOff -isnot [bool] -or !$target.deletionOff) { throw 'Attest that deletion is off.' }
+$window = [string]$target.windowEndsUtc
+if ($target.windowEndsUtc -is [datetime]) { $window = $target.windowEndsUtc.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") }
+$end = [DateTimeOffset]::ParseExact($window, "yyyy-MM-dd'T'HH:mm:ss'Z'",
+    [Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal)
+if ($Action -eq 'Install' -and $end -le [DateTimeOffset]::UtcNow) { throw 'Approved installation window has ended.' }
+
+foreach ($name in 'PGSERVICE','PGSERVICEFILE','PGHOSTADDR','PGOPTIONS','PGPASSWORD','PGSSLNEGOTIATION') {
+    if (Test-Path -LiteralPath "Env:$name") { throw "Clear $name." }
+}
+if ($env:PGSSLMODE -cne 'verify-full' -or !$env:PGSSLROOTCERT -or
+    !(Test-Path -LiteralPath $env:PGSSLROOTCERT -PathType Leaf)) { throw 'Set verify-full and the reviewed CA file.' }
+$body = [regex]::Match($up, '\ABEGIN;\n(?<body>[\s\S]*)\nCOMMIT;\n\z')
+$marker = '-- INSERT VERIFIED 0028 TRANSACTION BODY HERE'
+if (!$body.Success -or [regex]::Matches($sql,[regex]::Escape($marker)).Count -ne 1) { throw 'Unexpected migration transaction wrapper.' }
+$sql = $sql.Replace($marker, $(if ($Action -eq 'Install') { $body.Groups['body'].Value } else { '' }))
+
+$psql = (Get-Command psql -CommandType Application | Select-Object -First 1).Source
+$connection = "host=$($target.endpoint) port=$($target.port) dbname=$($target.database) user=$($target.loginRole) sslmode=verify-full gssencmode=disable connect_timeout=5"
+$arguments = @('-X','-w','-qAt','-v','ON_ERROR_STOP=1','-d',$connection,"--set=install=$($Action -eq 'Install')",
+    "--set=database=$($target.database)","--set=login=$($target.loginRole)","--set=owner=$($target.migrationOwner)",
+    "--set=version=$($target.serverVersion)","--set=expected_ledger=$($target.ledgerSha256)",
+    "--set=window_ends=$window","--set=migration_sha=$($pinned[$migration])","--set=source_commit=$PackageCommit",
+    '--command=\conninfo','--file=-')
+$sql | & $psql @arguments
+if ($LASTEXITCODE -ne 0) { throw 'Outcome unconfirmed. Inspect the approved target and ledger independently before retrying.' }

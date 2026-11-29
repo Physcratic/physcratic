@@ -41,7 +41,7 @@ DECLARE
  source_receipt boolean := false;
  source_row jsonb;
  receipt_subject_nonce text;
- post_0027 boolean;
+ post_0028 boolean;
  companion_definitions text;
  authorization_definitions text;
  trigger_definitions text;
@@ -57,12 +57,14 @@ DECLARE
  outcome jsonb;
  edit text[];
 BEGIN
- post_0027 := EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id ~ '^0027($|_)');
- IF (approved->>'version'='1' AND post_0027)
+ post_0028 := EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id ~ '^0028($|_)');
+ IF post_0028 IS DISTINCT FROM EXISTS (
+      SELECT FROM public.physcratic_production_migrations WHERE id ~ '^0027($|_)')
+    OR (approved->>'version'='1' AND post_0028)
     OR (approved->>'version'='2' AND (
-        (approved->>'targetRevision'='0027') IS DISTINCT FROM post_0027
+        (approved->>'targetRevision'='0028') IS DISTINCT FROM post_0028
         OR NOT EXISTS (SELECT FROM pg_database WHERE datname=current_database() AND oid=(approved->>'databaseOid')::oid)))
-    OR EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id ~ '^00(2[89]|[3-9][0-9])($|_)')
+    OR EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id ~ '^00(29|[3-9][0-9])($|_)')
  THEN
   RAISE EXCEPTION 'Installed erasure revision is not reviewed';
  END IF;
@@ -79,22 +81,35 @@ BEGIN
  WHERE c.relnamespace='public'::regnamespace AND t.tgenabled IN ('O','A')
  AND t.tgname IN ('account_deletion_guard_continuing_display','account_deletion_reserve_upload','account_deletion_preserve_upload');
 
- IF post_0027 THEN
+ IF post_0028 THEN
   SELECT encode(sha256(convert_to(string_agg(pg_get_functiondef(p.oid), E'\n' ORDER BY p.proname),'UTF8')),'hex')
   INTO authorization_definitions FROM pg_proc p
   WHERE p.pronamespace='public'::regnamespace AND p.proowner=current_user::regrole AND p.proname IN (
    'account_deletion_open_request','account_deletion_scope','account_deletion_arm_scope',
-   'account_deletion_arm','account_deletion_disarm');
+   'account_deletion_arm','account_deletion_disarm','account_deletion_fence_restored_permits');
   IF (SELECT count(*) FROM public.physcratic_production_migrations WHERE id ~ '^0027($|_)')<>1
      OR NOT EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id='0027_account_deletion_authorization'
        AND sha256='de7fa4287c32f05c5c636be537ff1b09fa9d8f1df50e0d881d63906479c8f0e4' AND result='verified')
+     OR (SELECT count(*) FROM public.physcratic_production_migrations WHERE id ~ '^0028($|_)')<>1
+     OR NOT EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id='0028_account_deletion_custody'
+       AND sha256='82d90f965cdf65ee532c0ec55bee2fd4785e38ec55c4b2c91de24396a0bccea6' AND result='verified')
      OR encode(sha256(convert_to(definition,'UTF8')),'hex') <> 'c4aa4d374391e1667234e7fd9a1624b86f083e41b75ed59bbfbe95ce0cd8f0cf'
-     OR authorization_definitions IS DISTINCT FROM '7a439ef20dd8f374331bb98c6ede98a3bff1603faa99b2cebdb6cea726b33584'
+     OR authorization_definitions IS DISTINCT FROM '4c63a4c9302d664edbca504d75f22a4f1f280f19ad30c89c28f414a7aaadae01'
+     OR obj_description(to_regprocedure('public.account_deletion_fence_restored_permits()'),'pg_proc')
+       IS DISTINCT FROM '0028_account_deletion_custody'
      OR NOT EXISTS (SELECT FROM pg_attribute WHERE attrelid='public.account_deletion_receipt_store'::regclass
                      AND attname='arm_intent_sha256' AND NOT attisdropped AND atttypid='text'::regtype)
+     OR NOT EXISTS (SELECT FROM pg_constraint c JOIN pg_attribute a
+       ON a.attrelid=c.conrelid AND c.conkey=ARRAY[a.attnum]
+       WHERE c.conrelid='public.account_deletion_receipt_store'::regclass AND c.contype='u' AND c.convalidated
+         AND NOT a.attisdropped AND a.attname='arm_intent_sha256')
      OR (SELECT count(*) FROM pg_attribute WHERE attrelid='public.account_deletion_request'::regclass AND NOT attisdropped
            AND attname IN ('arm_intent_sha256','armed_scope_sha256','armed_until','revoked_arm_intents'))<>4
   THEN RAISE EXCEPTION 'Installed erasure revision is not reviewed'; END IF;
+  IF (SELECT permit_epoch::text FROM public.account_deletion_policy)
+     IS DISTINCT FROM approved->>'recoveryPermitEpoch' THEN
+   RAISE EXCEPTION 'Restored permit fence is missing or differs from approval';
+  END IF;
 
   -- Only the disposable recovery transaction uses the pre-gate routine body.
   -- The independent approval and the recorded source intent replace live proof.
@@ -182,6 +197,16 @@ BEGIN
   RAISE EXCEPTION 'Authorized restored account does not match';
  END IF;
 
+ -- Compare the exact reservation generation, including a missing or new hold.
+ -- Use the same UTC JSON representation as account_deletion_scope in 0028.
+ IF EXISTS (
+   SELECT FROM jsonb_to_recordset(approved->'verifiedSourceFiles') AS f(provider text,pathname text,hold_sha256 text)
+   LEFT JOIN public.account_deletion_pending_upload h USING (provider,pathname)
+   WHERE encode(sha256(convert_to(to_jsonb(h)::text,'UTF8')),'hex') IS DISTINCT FROM f.hold_sha256
+ ) THEN
+  RAISE EXCEPTION 'Restored upload hold differs from the source generation';
+ END IF;
+
  SELECT encode(sha256(convert_to(jsonb_build_array(id, "createdAt")::text,'UTF8')),'hex')
  INTO actual_fingerprint FROM public."user" WHERE id=subject FOR UPDATE;
  SELECT r.actor_tag, r.expires_at INTO receipt_actor_tag, receipt_expires_at
@@ -189,7 +214,7 @@ BEGIN
  already_reconciled := FOUND;
  receipt_subject_nonce := approval_nonce;
 
- IF source_case IS NOT NULL AND post_0027 THEN
+ IF source_case IS NOT NULL AND post_0028 THEN
   SELECT to_jsonb(r) INTO source_row FROM public.account_deletion_receipt_store r WHERE r.id=source_case;
   IF FOUND THEN
    IF already_reconciled OR source_row->>'arm_intent_sha256' IS DISTINCT FROM source_intent
@@ -254,7 +279,7 @@ BEGIN
   outcome := pg_temp.restore_erasure_execute(subject, approval_nonce);
   DROP FUNCTION pg_temp.restore_erasure_execute(text,text);
 
-  IF post_0027 THEN
+  IF post_0028 THEN
    UPDATE public.account_deletion_receipt_store SET arm_intent_sha256=source_intent WHERE nonce=approval_nonce;
   END IF;
   IF coalesce(outcome->>'state','') NOT IN ('complete','database-erased-cleanup-pending') THEN
@@ -308,6 +333,26 @@ BEGIN
                               WHERE h.provider=expected.provider AND h.pathname=expected.pathname)))
  THEN
   RAISE EXCEPTION 'Expected cleanup obligation or upload hold is absent';
+ END IF;
+ -- External dispositions carry exact post-checkpoint paths in independent
+ -- custody. They cannot stand in for a restored registry row or pending job.
+ IF EXISTS (
+   SELECT FROM jsonb_to_recordset(approved->'verifiedSourceFiles') AS f(provider text,pathname text,disposition text)
+   WHERE (f.disposition='restore-outbox' AND NOT EXISTS (
+     SELECT FROM public.account_deletion_outbox o JOIN public.account_deletion_receipt_store r ON r.id=o.deletion_id
+     WHERE r.nonce=receipt_subject_nonce AND o.provider=f.provider AND o.pathname=f.pathname AND o.state<>'complete'
+   )) OR (f.disposition='retained-revision' AND NOT EXISTS (
+     SELECT FROM public.author_media m JOIN public.author_revision_media rm ON rm.media_id=m.id
+     WHERE f.provider='author' AND m.pathname=f.pathname AND m.state='ready' AND m.problem_id=ANY(owned)
+   )) OR (f.disposition IN ('external-pending','external-resolved') AND (
+     EXISTS (SELECT FROM public.account_deletion_outbox o WHERE o.provider=f.provider AND o.pathname=f.pathname AND o.state<>'complete')
+     OR (f.provider='author' AND (EXISTS (SELECT FROM public.author_media m WHERE m.pathname=f.pathname)
+                             OR EXISTS (SELECT FROM public.solution_evidence e WHERE e.pathname=f.pathname)))
+     OR (f.provider='profile' AND EXISTS (SELECT FROM public.community_profile_media m WHERE m.pathname=f.pathname))
+     OR (f.provider='medal' AND EXISTS (SELECT FROM public.community_medal_claim m WHERE m.pathname=f.pathname))
+   ))
+ ) THEN
+  RAISE EXCEPTION 'Source file disposition differs from restored state';
  END IF;
  IF approved->>'version'='2' AND EXISTS (
    SELECT FROM public.account_deletion_outbox o JOIN public.account_deletion_receipt_store r ON r.id=o.deletion_id

@@ -6,6 +6,7 @@ import {pool} from '../db';
 import {isSubmissionOrigin} from '../submission-server';
 import {createAccountDeletionApi} from './api';
 import {deletionReply} from './contracts';
+import {accountDeletionSchemaReady} from './schema';
 const connectionString=process.env.ACCOUNT_DELETION_DATABASE_URL;
 if(!connectionString)throw Error('Dedicated deletion connection is not configured');
 const deletionPool=new Pool({connectionString,max:2,connectionTimeoutMillis:3000,statement_timeout:20000});
@@ -15,8 +16,6 @@ const handleAccountDeletion=createAccountDeletionApi({pool:deletionPool,origin:i
 });
 
 export async function accountDeletionApi(request:Request){
- const {rows}=await deletionPool.query(`SELECT
-   to_regprocedure('public.account_deletion_arm(uuid,text,text,text,timestamp with time zone)') IS NOT NULL AS ready`);
- if(!rows[0]?.ready)return deletionReply({error:'Account deletion is unavailable.'},503);
+ if(!await accountDeletionSchemaReady(deletionPool))return deletionReply({error:'Account deletion is unavailable.'},503);
  return handleAccountDeletion(request);
 }
