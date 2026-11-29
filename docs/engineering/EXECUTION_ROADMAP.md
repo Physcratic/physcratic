@@ -1,3 +1,7 @@
+## Account erasure custody after canonical 0027 (29 November 2026)
+
+Use the [forward-only 0028 transition and custody procedure](../../scripts/account-deletion-authorization/README.md#install-custody-hardening-while-deletion-is-off) after canonical 0027. Review the 0028 source, exact checks and ledger package before any installation. Keep flags off and carry the independently accepted operational erasure and recovery evidence to the separate 0025 workstream.
+
 ## Progress availability wording (29 November 2026)
 
 Code-only branch codex/progress-availability distinguishes deliberately disabled Practice/Arena persistence from failed progress reads and narrows the guest history promise to viewing saved checks. Existing boolean source availability remains unchanged for complete dashboard totals. Focused API/gate/render tests, typecheck and scoped lint pass; full local and exact-head CI results belong to the PR. Keep all saving/deletion gates and provider settings unchanged. Next: review final verification and the focused PR, with any merge/Production release requiring separate owner approval.

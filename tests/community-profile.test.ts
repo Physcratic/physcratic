@@ -20,6 +20,9 @@ test("profile rendering uses only approved fields and escapes biography and disp
 test("disabled profile settings preserve accessible appearance choices and never render inert profile fields", () => {
   const html = renderToStaticMarkup(createElement(AccountSettings, { profilesEnabled: false, mediaEnabled: false }));
   assert.match(html, /Account Settings/); assert.match(html, /Community profiles are not available yet/);
+  assert.doesNotMatch(html, />Your account</);
+  assert.match(html, /src="\/logo-mark-128\.png"/);
+  assert.match(html, /src="\/icon-512\.png"/);
   for (const value of ["light", "dark", "system"]) assert.ok(html.includes(`value="${value}"`));
   assert.doesNotMatch(html, /id="profile-handle"|id="avatar-file"|Create profile/);
   assert.match(html, /Settings sections/); assert.match(html, /Appearance/);
