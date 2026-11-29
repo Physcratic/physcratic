@@ -2,7 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "codex/phase5b-release-review": false
+      "main": false,
+      "chore/manual-production-deployments": false,
+      "codex/phase5b-release-review": false,
+      "codex/erasure-recovery-custody-review": false
     }
   }
 }
