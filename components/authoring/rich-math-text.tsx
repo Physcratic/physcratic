@@ -147,6 +147,9 @@ export function RichMathText({
   const [editing, setEditing] = useState<{ chip: string; latex: string } | null>(null);
   const editLabel = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // The equation $ just made, while it is still empty. Backspace there turns it back into a $.
+  const fresh = useRef("");
+  const [announce, setAnnounce] = useState("");
   const isEmpty = spans.length === 0 || spans.every((s) => s.kind === "text" && !s.text);
 
   // Draw the spans when they change from outside (opening a draft, switching mode, restoring work).
@@ -178,6 +181,21 @@ export function RichMathText({
     };
     document.addEventListener("selectionchange", onSelection);
     return () => document.removeEventListener("selectionchange", onSelection);
+  }, []);
+
+  // A phone keyboard often sends no key for $, only the text. Read it here, before it goes into the box.
+  const dollarKey = useRef<() => void>(() => {});
+  dollarKey.current = () => insertEquation(true);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const onBeforeInput = (event: InputEvent) => {
+      if (event.inputType !== "insertText" || event.data !== "$" || event.isComposing) return;
+      event.preventDefault();
+      dollarKey.current();
+    };
+    el.addEventListener("beforeinput", onBeforeInput);
+    return () => el.removeEventListener("beforeinput", onBeforeInput);
   }, []);
 
   /** Inserts nodes at the saved cursor, or at the end. Leaves the cursor after them. */
@@ -217,14 +235,40 @@ export function RichMathText({
     chip.dataset.open = "true";
     setEditing({ chip: chip.dataset.mathId!, latex: chip.dataset.latex ?? "" });
   }
-  function insertEquation() {
+  function insertEquation(dollar = false) {
     const el = box.current;
     if (!el || disabled) return;
-    primeKeyboard();
+    // A second quick $ while the new equation is still loading and empty opens no second one.
+    const pending = fresh.current ? el.querySelector<HTMLElement>(`[data-math-id="${fresh.current}"]`) : null;
+    if (dollar && pending && !pending.dataset.latex?.trim()) return;
+    // The cursor is read before openChip readies the phone keyboard, which takes the focus for a moment.
     const chip = makeChip("", crypto.randomUUID());
     insertAtCursor([chip]);
     emit();
     openChip(chip);
+    fresh.current = dollar ? chip.dataset.mathId! : "";
+    // Cleared first, so the same words are read again on the next equation.
+    setAnnounce("");
+    requestAnimationFrame(() => setAnnounce("Equation field"));
+  }
+  /** Backspace in the empty equation $ just made: the equation goes and a real $ takes its place, with the cursor after it. */
+  function dollarBack() {
+    const chip = currentChip();
+    const el = box.current;
+    fresh.current = "";
+    setEditing(null);
+    if (!chip || !el) return;
+    const dollar = document.createTextNode("$");
+    chip.replaceWith(dollar);
+    const range = document.createRange();
+    range.setStart(dollar, 1);
+    range.collapse(true);
+    saved.current = range.cloneRange();
+    emit();
+    el.focus();
+    const selection = document.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
   }
   function currentChip(): HTMLElement | null {
     return editing ? (box.current?.querySelector(`[data-math-id="${editing.chip}"]`) as HTMLElement | null) : null;
@@ -233,6 +277,7 @@ export function RichMathText({
     const chip = currentChip();
     if (!chip) return;
     fillChip(chip, latex);
+    if (latex.trim()) fresh.current = "";
     chip.dataset.open = "true";
     setEditing((e) => (e ? { ...e, latex } : e));
     emit();
@@ -244,6 +289,7 @@ export function RichMathText({
     const live = panel.current?.querySelector("math-field") as (HTMLElement & { value?: string }) | null | undefined;
     if (chip && live?.value !== undefined) fillChip(chip, cleanLatex(live.value));
     setEditing(null);
+    fresh.current = "";
     if (!chip || !el) return;
     chip.removeAttribute("data-open");
     const range = document.createRange();
@@ -278,6 +324,7 @@ export function RichMathText({
 
   return (
     <div className="space-y-3">
+      <p className="sr-only" role="status">{announce}</p>
       <div className="relative grid">
         <div
           ref={box}
@@ -304,7 +351,7 @@ export function RichMathText({
           onKeyDown={(e) => {
             if (e.key === "$" || (e.altKey && e.code === "Equal")) {
               e.preventDefault();
-              insertEquation();
+              insertEquation(e.key === "$");
             } else if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
               e.preventDefault();
               const br = document.createElement("br");
@@ -356,7 +403,7 @@ export function RichMathText({
         data-tour={buttonTour}
         onPointerDown={(e) => e.preventDefault()}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={insertEquation}
+        onClick={() => insertEquation()}
       >
         <Sigma aria-hidden="true" className="mr-2 size-4" />
         Equation
@@ -368,11 +415,27 @@ export function RichMathText({
           aria-labelledby={editLabel}
           className="space-y-3 rounded-lg border-2 border-ring bg-card p-4"
           onKeyDownCapture={(e) => {
-            // MathLive keeps the keys it uses, so Escape is caught on the way in.
+            // MathLive keeps the keys it uses, so these are caught on the way in.
+            const live = panel.current?.querySelector("math-field") as (HTMLElement & { value?: string; position?: number; lastOffset?: number; mode?: string; selectionIsCollapsed?: boolean }) | null | undefined;
+            const inField = !!live && e.target instanceof Node && live.contains(e.target);
+            const plainKey = !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey;
             if (e.key === "Escape") {
               e.preventDefault();
               e.stopPropagation();
               closeEditor(false);
+            } else if (inField && e.key === "ArrowRight" && plainKey && live.mode !== "latex" && live.selectionIsCollapsed && live.position === live.lastOffset) {
+              // The right arrow at the end of the equation goes on into the text after it.
+              e.preventDefault();
+              e.stopPropagation();
+              closeEditor(false);
+            } else if (inField && e.key === "$" && editing?.chip === fresh.current && !live.value?.trim()) {
+              // A second quick $ (as in $$) keeps the one new equation.
+              e.preventDefault();
+              e.stopPropagation();
+            } else if (inField && e.key === "Backspace" && plainKey && editing?.chip === fresh.current && !live.value?.trim()) {
+              e.preventDefault();
+              e.stopPropagation();
+              dollarBack();
             }
           }}
         >
@@ -388,6 +451,7 @@ export function RichMathText({
             maxLength={2000}
             autoFocus
             loadWithValue
+            undoConversions
             checkSymbols={false}
             padMode="full"
             placeholder=""

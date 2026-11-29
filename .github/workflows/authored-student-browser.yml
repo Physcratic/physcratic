@@ -18,6 +18,9 @@ on:
       - 'tests/authored-expression.browser.mjs'
       - 'tests/authored-student-harness.tsx'
       - 'tests/simple-options*'
+      - 'tests/studio-typing*'
+      - 'lib/studio-dollar.ts'
+      - 'components/physics/mathfield-convert.ts'
       - 'tests/confirm-sheet*'
       - 'tests/colour-themes*'
       - 'lib/colour-theme.ts'
@@ -82,6 +85,10 @@ jobs:
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
         run: node --import tsx tests/simple-options.browser.mjs
+      - name: Studio typing shortcuts, $ to an equation and Backspace undo, at 375px and 1440px with axe and mutations
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
+        run: node --import tsx tests/studio-typing.browser.mjs
       - name: Studio confirm sheet, focus, Escape and axe at 1440px and 375px
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools

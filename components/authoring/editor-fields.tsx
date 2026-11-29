@@ -12,6 +12,7 @@ import katex from "katex";
 import { ArrowDown, ArrowUp, Plus, Sigma, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextareaPad } from "@/components/physics/math-pad";
+import { dollarInsertedAt, splitForEquation, textAfter, undoDollar, type DollarSpan } from "@/lib/studio-dollar";
 import {
   moveItem,
   newBlock,
@@ -119,10 +120,15 @@ function EquationInput({
   value,
   onChange,
   label,
+  span,
+  onKeyDown,
 }: {
   value: string;
   onChange: (v: string) => void;
   label: string;
+  /** Which inline equation this is, so focus can be moved to it. */
+  span?: string;
+  onKeyDown?: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   return (
@@ -138,6 +144,8 @@ function EquationInput({
             className={inputClass}
             value={value}
             maxLength={2000}
+            data-span={span}
+            onKeyDown={onKeyDown}
             onChange={(e) => onChange(e.target.value)}
             spellCheck={false}
           />
@@ -260,6 +268,49 @@ export function BlocksEditor({
   // The sheet answers later than the click, so a block is removed from the blocks and the handler of the latest render.
   const latest = useRef({ blocks, onChange });
   latest.current = { blocks, onChange };
+  // The inline equation $ just made, while it is still empty. Backspace there turns it back into a $.
+  const fresh = useRef("");
+  const setSpans = (block: Extract<EditorBlock, { kind: "text" }>, spans: DollarSpan[]) =>
+    onChange(blocks.map((b) => (b.id === block.id ? { ...block, spans } : b)));
+  const focusSpan = (key: string, caret?: number) =>
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLTextAreaElement>(`[data-span="${CSS.escape(key)}"]`);
+      el?.focus();
+      if (el && caret !== undefined) el.setSelectionRange(caret, caret);
+    });
+  /** $ in a text span: the text ends, an empty equation follows with focus, and the rest of the text moves after it. */
+  const openEquation = (block: Extract<EditorBlock, { kind: "text" }>, si: number, start: number, end = start) => {
+    const split = splitForEquation(block.spans, si, start, end);
+    if (split.math < 0 || split.spans.length > 100) return false;
+    setSpans(block, split.spans);
+    fresh.current = `${block.id}:${split.math}`;
+    // Cleared first, so the same words are read again on a second equation.
+    setNotice("");
+    requestAnimationFrame(() => setNotice("Equation field"));
+    focusSpan(`${block.id}:${split.math}`, 0);
+    return true;
+  };
+  /** Escape, the right arrow at the end, and Backspace in a new empty equation. */
+  const equationKey = (block: Extract<EditorBlock, { kind: "text" }>, si: number, e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    const el = e.currentTarget;
+    const key = `${block.id}:${si}`;
+    const atEnd = el.selectionStart === el.value.length && el.selectionEnd === el.value.length;
+    if (e.key === "Escape" || (e.key === "ArrowRight" && atEnd && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey)) {
+      e.preventDefault();
+      fresh.current = "";
+      const next = textAfter(block.spans, si);
+      if (next.spans.length > 100) return;
+      if (next.spans.length !== block.spans.length) setSpans(block, next.spans);
+      focusSpan(`${block.id}:${next.index}`, 0);
+    } else if (e.key === "Backspace" && el.value === "" && fresh.current === key) {
+      e.preventDefault();
+      fresh.current = "";
+      const back = undoDollar(block.spans, si);
+      if (back.index < 0) return;
+      setSpans(block, back.spans);
+      focusSpan(`${block.id}:${back.index}`, back.caret);
+    } else if (e.key.length === 1 || e.key === "Delete") fresh.current = "";
+  };
   return (
     <div className="space-y-4">
       <p className="sr-only" role="status">
@@ -349,7 +400,15 @@ export function BlocksEditor({
                           rows={3}
                           value={span.text}
                           maxLength={12000}
-                          onChange={(e) =>
+                          data-span={`${block.id}:${si}`}
+                          onKeyDown={(e) => {
+                            // A $ over a selection. A plain $ is read from the change, which also covers phone keyboards.
+                            const el = e.currentTarget;
+                            if (e.key === "$" && !e.nativeEvent.isComposing && el.selectionStart !== el.selectionEnd && openEquation(block, si, el.selectionStart, el.selectionEnd)) e.preventDefault();
+                          }}
+                          onChange={(e) => {
+                            const at = dollarInsertedAt(span.text, e.target.value);
+                            if (at >= 0 && !(e.nativeEvent as InputEvent).isComposing && openEquation(block, si, at)) return;
                             onChange(
                               blocks.map((b) =>
                                 b.id === block.id
@@ -366,8 +425,8 @@ export function BlocksEditor({
                                     }
                                   : b,
                               ),
-                            )
-                          }
+                            );
+                          }}
                         />
                         <Button
                           type="button"
@@ -402,6 +461,8 @@ export function BlocksEditor({
                     <EquationInput
                       label={`${label} inline equation ${si + 1}`}
                       value={span.latex}
+                      span={`${block.id}:${si}`}
+                      onKeyDown={(e) => equationKey(block, si, e)}
                       onChange={(latex) =>
                         onChange(
                           blocks.map((b) =>
