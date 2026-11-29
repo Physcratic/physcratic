@@ -204,3 +204,18 @@ test("Phase 9a: PDF mode keeps a saved numeric answer in the box, with its unit"
   assert.match(html, /Unit \(optional\)/);
   assert.equal(chosen(html), "numeric");
 });
+test("Phase 9a: PDF mode shows a saved manual part as hand-graded, with the choice in the list", () => {
+  const d = pdfDraft();
+  setKey(d, { kind: "manual" });
+  d.content.sections[0].parts[0].answerMode = "manual";
+  const html = render(d);
+  assert.match(html, /Students explain this part and nothing is checked automatically\./);
+  assert.match(html, />Type a final answer instead</);
+  assert.doesNotMatch(html, BOX, "the note replaces the box");
+  assert.equal(chosen(html), "manual");
+  // The steps keep asking for the answer of an unmarked manual part.
+  const steps = draft();
+  setKey(steps, { kind: "manual" });
+  steps.content.sections[0].parts[0].answerMode = "manual";
+  assert.match(render(steps), BOX);
+});

@@ -151,6 +151,15 @@ async function expressionInBothModes({ browser, origin, pool, AxeBuilder, width,
   const a = d.content.sections[0].parts[0].id;
   assert.equal(d.privateParts.find((p) => p.partId === a).key.kind, "expression", `${tag}: part a keeps its type`);
   await axe("PDF manual");
+  // A saved manual part with no mark in this browser (another browser, or saved before this change) still publishes in PDF mode.
+  await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("physcratic.studio.explain.v1:")) localStorage.removeItem(k); });
+  await page.reload();
+  const again = region("Part b");
+  await again.getByText("Students explain this part and nothing is checked automatically.").waitFor();
+  assert.equal(await again.getByLabel("Answer type", { exact: true }).inputValue(), "manual", `${tag}: an unmarked manual part is shown as hand-graded in PDF mode`);
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("alert").first().waitFor();
+  assert.equal(await page.getByText("Add the final answer.", { exact: true }).count(), 0, `${tag}: PDF mode does not ask for its answer`);
   assert.deepEqual(errors, [], `${tag}: no page errors`);
   await context.close();
 }

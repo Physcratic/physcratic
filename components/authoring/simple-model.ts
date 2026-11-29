@@ -540,13 +540,16 @@ export function boxOwnsAnswer(entry: PrivatePart): boolean {
   return key.kind === "expression" && (!key.expected.trim() || readAnswer(key.expected).kind === "expression");
 }
 /**
- * A part is hand-graded only when its key is manual and the author picked that. A new part, or an answer box that was
- * cleared, also holds a manual key, so it still needs a final answer until the author picks hand-grading.
- * `marked` holds the part ids the author picked in this browser. The draft does not say which parts the published
- * revision had, so a problem opened in another browser asks again.
+ * A part is hand-graded only when its key is manual and the author picked that. A new part and a cleared answer box are
+ * an expression with no answer yet, never manual. In the steps, an older manual key still asks for a final answer until
+ * the author picks hand-grading: `marked` holds the part ids the author picked in this browser, and the draft does not
+ * say which parts the published revision had, so a problem opened in another browser asks again. In PDF mode
+ * (`fileFirst`) a saved manual key counts as picked.
  */
-export function isHandGraded(d: EditorDraft, partId: string, marked: ReadonlySet<string> = new Set()): boolean {
-  return privateFor(d, partId).key?.kind === "manual" && marked.has(partId);
+export function isHandGraded(d: EditorDraft, partId: string, marked: ReadonlySet<string> = new Set(), fileFirst = false): boolean {
+  // In PDF mode a saved manual key is the author's choice, as it was in PDF mode's old answer panel, so it publishes as before.
+  // A new part there is an expression, so a manual key only comes from the author picking it.
+  return privateFor(d, partId).key?.kind === "manual" && (fileFirst || marked.has(partId));
 }
 /** Changes the answer type the way More options does, with the same default tolerances as an answer typed in the box. */
 export function setSimpleAnswerMode(d: EditorDraft, partId: string, mode: "numeric" | "expression" | "manual") {
@@ -716,7 +719,7 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
       if (!keyOk) issues.push({ field: `answer:${part.id}`, message: "Complete the answer settings in More options." });
     } else if (read.kind === "empty") {
       // A part the author chose to hand-grade has no final answer and publishes as it is.
-      if (!isHandGraded(d, part.id, handGraded)) issues.push({ field: `answer:${part.id}`, message: "Add the final answer." });
+      if (!isHandGraded(d, part.id, handGraded, fileFirst)) issues.push({ field: `answer:${part.id}`, message: "Add the final answer." });
     } else if (read.kind === "error") issues.push({ field: `answer:${part.id}`, message: read.message });
     else if (!keyOk) issues.push({ field: `answer:${part.id}`, message: "Check the answer settings in More options." });
   }

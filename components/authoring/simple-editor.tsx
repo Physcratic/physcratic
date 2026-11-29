@@ -306,7 +306,7 @@ export function SimpleEditor(props: SimpleProps) {
           touch={touch}
           edit={edit}
           onAnswer={(text) => answerChanged(part.id, text)}
-          handGraded={isHandGraded(draft, part.id, handGraded)}
+          handGraded={isHandGraded(draft, part.id, handGraded, fileFirst)}
           onHandGraded={(on) => markHandGraded(part.id, on)}
           onForgetTyped={() => setTyped((t) => Object.fromEntries(Object.entries(t).filter(([id]) => id !== part.id)))}
           onRemove={async () => {

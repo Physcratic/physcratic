@@ -1211,3 +1211,22 @@ test("the manual ungraded choice is still selectable and saves as manual", () =>
   assert.equal(serverAccepts(d), true, "a part the author hand-grades publishes without an answer");
   assert.equal(isHandGraded(d, id, new Set([id])), true);
 });
+
+test("PDF mode: a saved manual part publishes as before without a mark in this browser, and the steps still ask", () => {
+  const d = blank();
+  const id = allParts(d)[0].part.id;
+  d.content.title = "Moving Cart"; setDifficulty(d, "1200"); setRights(d, true);
+  d.content.attachments = [{ id: uuid(), purpose: "statement-pdf" }];
+  // A manual key saved by PDF mode's old answer panel, or the old default. No hand-graded mark here.
+  setPartAnswerMode(d, id, "manual");
+  assert.deepEqual(simpleIssues(d, {}, true, new Set()), [], "PDF mode publishes it, as on main");
+  assert.equal(isHandGraded(d, id, new Set(), true), true);
+  assert.equal(serverAccepts(d), true);
+  // The steps keep their rule: an unmarked manual key still asks for the answer.
+  assert.deepEqual(simpleIssues(d, {}, false, new Set()).map((i) => i.field).filter((f) => f.startsWith("answer:")), [`answer:${id}`]);
+  assert.equal(isHandGraded(d, id, new Set(), false), false);
+  // Only a manual key counts. A new part in PDF mode is an expression with no answer yet, and still asks.
+  setSimpleAnswerMode(d, id, "expression");
+  assert.equal(isHandGraded(d, id, new Set(), true), false);
+  assert.deepEqual(simpleIssues(d, {}, true, new Set()).map((i) => i.field), [`answer:${id}`]);
+});
