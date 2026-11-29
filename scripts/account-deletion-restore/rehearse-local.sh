@@ -11,14 +11,21 @@ for option in "$@"; do
   case "$option" in
     --definition-check) definitions=true ;;
     --without-completions) with_completions=false ;;
-    --post-0027) with_authorization=true ;;
+    --post-0028) with_authorization=true ;;
     --lost-arm) scenario=arming-unknown; armed_checkpoint=true ;;
     --lost-erase) scenario=execution-unknown ;;
+    --post-checkpoint-file) post_checkpoint_file=true ;;
     --post-erasure-checkpoint) scenario=execution-unknown; post_erasure_checkpoint=true ;;
+    --pre-0028-checkpoint) pre_0028_checkpoint=true ;;
     --pre-0027-checkpoint) scenario=arming-unknown; pre_0027_checkpoint=true ;;
     *) echo "Unknown option" >&2; exit 1 ;;
   esac
 done
+if [[ "${post_checkpoint_file:-}" == true ]] &&
+   [[ "$with_authorization" != true || "$scenario" != execution-unknown || "${post_erasure_checkpoint:-}" == true ]]; then
+  echo 'The post-checkpoint file scenario requires --post-0028 --lost-erase and a pre-erasure checkpoint' >&2
+  exit 1
+fi
 scratch=$(mktemp -d)
 d=(env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH
    docker --host=unix:///var/run/docker.sock)
@@ -55,19 +62,31 @@ target() { psql_local -d physcratic_restore_test "$@"; }
     if [[ "$with_completions" == false && "$migration" == migrations/0025_* ]]; then continue; fi
     if [[ "$migration" == migrations/0027_* ]] &&
        { [[ "$with_authorization" == false ]] || [[ "${pre_0027_checkpoint:-}" == true ]]; }; then continue; fi
+    if [[ "$migration" == migrations/0028_* ]] &&
+       { [[ "$with_authorization" == false ]] || [[ "${pre_0027_checkpoint:-}" == true || "${pre_0028_checkpoint:-}" == true ]]; }; then continue; fi
     case "$migration" in
-      migrations/0016_*|migrations/0018_*|migrations/0026_*|migrations/0027_*) cat "$migration" ;;
+      migrations/0016_*|migrations/0018_*|migrations/0026_*|migrations/0027_*|migrations/0028_*) cat "$migration" ;;
       *) printf 'BEGIN;\n'; cat "$migration"; printf '\nCOMMIT;\n' ;;
     esac
   done
 } | source_db
 source_db < "$tool/fixture.sql" >/dev/null
-record_0027() {
-  source_db -c "INSERT INTO physcratic_production_migrations(id,sha256,result) VALUES(
-   '0027_account_deletion_authorization','$(sha256sum migrations/0027_account_deletion_authorization.up.sql | cut -d ' ' -f 1)',
-   'verified')"
+record_migration() {
+  local database_command=$1 migration=$2
+  "$database_command" -c "INSERT INTO physcratic_production_migrations(id,sha256,result) VALUES(
+   '$(basename "$migration" .up.sql)','$(sha256sum "$migration" | cut -d ' ' -f 1)','verified')"
 }
-if [[ "$with_authorization" == true && "${pre_0027_checkpoint:-}" != true ]]; then record_0027; fi
+permit_migration=migrations/0027_account_deletion_authorization.up.sql
+custody_migration=migrations/0028_account_deletion_custody.up.sql
+apply_and_record() {
+  local database_command=$1 migration=$2
+  { printf 'SET ROLE restore_owner; SET search_path=public,pg_catalog;\n'; cat "$migration"; } | "$database_command"
+  record_migration "$database_command" "$migration"
+}
+if [[ "$with_authorization" == true && "${pre_0027_checkpoint:-}" != true ]]; then
+  record_migration source_db "$permit_migration"
+  if [[ "${pre_0028_checkpoint:-}" != true ]]; then record_migration source_db "$custody_migration"; fi
+fi
 "${d[@]}" exec "$container" pg_dump -h /var/run/postgresql -U postgres -Fc physcratic_restore_source > "$scratch/pre-erasure.dump"
 "${d[@]}" exec -i "$container" pg_restore -h /var/run/postgresql -U postgres --exit-on-error \
   -d physcratic_restore_test < "$scratch/pre-erasure.dump"
@@ -94,7 +113,7 @@ SET search_path=pg_catalog,public,pg_temp;
 SELECT encode(sha256(convert_to(string_agg(pg_get_functiondef(p.oid), E'\n' ORDER BY p.proname),'UTF8')),'hex')
 FROM pg_proc p WHERE p.pronamespace='public'::regnamespace AND p.proname IN (
  'account_deletion_open_request', 'account_deletion_scope', 'account_deletion_arm_scope',
- 'account_deletion_arm', 'account_deletion_disarm');
+ 'account_deletion_arm', 'account_deletion_disarm', 'account_deletion_fence_restored_permits');
 SQL
   exit
 fi
@@ -109,19 +128,38 @@ WHERE "userId"='synthetic-restore-a';
 SQL
 if [[ "$with_authorization" == true ]]; then
   if [[ "${pre_0027_checkpoint:-}" == true ]]; then
-    { printf 'SET ROLE restore_owner; SET search_path=public,pg_catalog;\n'; cat migrations/0027_account_deletion_authorization.up.sql; } | source_db
-    record_0027
+    apply_and_record source_db "$permit_migration"
+    apply_and_record source_db "$custody_migration"
+  elif [[ "${pre_0028_checkpoint:-}" == true ]]; then
+    apply_and_record source_db "$custody_migration"
+  fi
+  if [[ "${post_checkpoint_file:-}" == true ]]; then
+    source_db <<'SQL'
+SELECT set_config('physcratic.private_upload_token', repeat('b',64), false);
+INSERT INTO solution_evidence(id, "userId", pathname, filename, "mediaType", bytes, sha256)
+VALUES ('40000000-0000-4000-8000-000000000002', 'synthetic-restore-a',
+        'solution-evidence/synthetic-restore/after-checkpoint.png', 'after-checkpoint.png', 'image/png', 1, repeat('b',64));
+SELECT account_deletion_upload_finished('author', 'solution-evidence/synthetic-restore/after-checkpoint.png', repeat('b',64));
+SQL
   fi
   source_case=$(source_db -c "SELECT account_deletion_open_request('synthetic-restore-a','synthetic-source-only','NONFUNCTIONAL-HASH',repeat('d',64))")
   scope=$(source_db -c "SELECT account_deletion_arm_scope('$source_case')")
-  node --input-type=module - "$source_case" "$scope" > "$scratch/intent.json" <<'JS'
+  openssl rand -out "$scratch/source.key" 32
+  cp "$scratch/source.key" "$scratch/recovered.key"
+  node --input-type=module - "$source_case" "$scope" <<'JS' | \
+    node scripts/account-deletion-authorization/case-record.mjs seal "$scratch/intent.enc" "$scratch/source.key" > "$scratch/intent.sha256"
 const [caseId,snapshot] = process.argv.slice(2);
-console.log(JSON.stringify({kind:'account-deletion-arm-intent-v1',caseId,...JSON.parse(snapshot),
+const review=JSON.parse(snapshot);
+console.log(JSON.stringify({kind:'account-deletion-arm-intent-v2',caseId,...review,
  recordedUtc:new Date().toISOString(), expiresUtc:new Date(Date.now()+600_000).toISOString(),
- authorizationRef:'approved-synthetic-case', dispositionRef:'reviewed-synthetic-scope', custodyRef:'independent-test-file'}));
+ authorizationRef:'approved-synthetic-case', dispositionRef:'reviewed-synthetic-scope', custodyRef:'independent-test-file',
+ tallyReview:{subjectFingerprint:review.scope.subjectFingerprint,emailSha256:review.scope.emailSha256,
+  reference:'synthetic-external-search',submissions:[{id:'synthetic-unawarded',kind:'unawarded',dispositionRef:'synthetic-pending-disposition'}]}}));
 JS
-  intent_hash=$(sha256sum "$scratch/intent.json" | cut -d ' ' -f 1)
-  scope_hash=$(node -e 'process.stdout.write(require(process.argv[1]).scopeSha256)' "$scratch/intent.json")
+  intent_hash=$(cat "$scratch/intent.sha256")
+  rm "$scratch/source.key"
+  node scripts/account-deletion-authorization/case-record.mjs verify "$scratch/intent.enc" "$scratch/recovered.key" "$intent_hash"
+  scope_hash=$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).scopeSha256)' "$scope")
   # Discard the arm acknowledgement to model an operator left without a confirmed return.
   source_db -c "SELECT account_deletion_arm('$source_case','synthetic-restore-a','$scope_hash','$intent_hash',now()+interval '10 minutes')" > /dev/null
 fi
@@ -141,14 +179,32 @@ openssl pkey -in "$scratch/reviewer.key" -pubout -out "$scratch/reviewer.pub"
 key_digest=$(sha256sum "$scratch/reviewer.pub" | cut -d ' ' -f 1)
 database_oid=$(target -c "SELECT oid FROM pg_database WHERE datname=current_database()")
 target_version=0026
-if [[ "$with_authorization" == true && "${pre_0027_checkpoint:-}" != true ]]; then target_version=0027; fi
-node --input-type=module - "$container" "$subject" "$rights" "$database_oid" "$target_version" "${source_case:-}" "${intent_hash:-}" "$scenario" > "$scratch/approval.json" <<'JS'
+fenced_epoch=
+if [[ "$with_authorization" == true && "${pre_0027_checkpoint:-}" != true ]]; then
+  target_version=0028
+  if [[ "${pre_0028_checkpoint:-}" == true ]]; then
+    fenced_epoch=00000000-0000-4000-8000-000000000001
+  else
+    fenced_epoch=$(target -c 'SET ROLE restore_owner; SELECT account_deletion_fence_restored_permits()')
+  fi
+fi
+node --input-type=module - "$container" "$subject" "$rights" "$database_oid" "$target_version" "${source_case:-}" "${intent_hash:-}" "$scenario" "$fenced_epoch" "${scope:-}" > "$scratch/approval.json" <<'JS'
 import { randomUUID } from 'node:crypto';
-const [containerId, subjectFingerprint, digest, databaseOid, targetRevision, sourceCase, intentSha256, scenario] = process.argv.slice(2);
+const [containerId, subjectFingerprint, digest, databaseOid, targetRevision, sourceCase, intentSha256, scenario, epoch, scope] = process.argv.slice(2);
+const sourceFiles = scope ? JSON.parse(scope).scope.paths.map(({provider, pathname, revision_dependency}) => {
+  if (revision_dependency) return {provider, pathname, disposition:'retained-revision', evidenceRef:'synthetic-history-review'};
+  if (pathname.endsWith('/after-checkpoint.png')) {
+    return {provider, pathname, disposition:'external-pending', evidenceRef:'synthetic-independent-pending-job'};
+  }
+  return {provider, pathname, disposition:'restore-outbox', evidenceRef:'synthetic-outbox-review'};
+}) : [];
 console.log(JSON.stringify({
   version: sourceCase ? 2 : 1, caseId: randomUUID(), deletionRecord: 'SYNTHETIC-INDEPENDENT-RECEIPT',
-  ...(sourceCase && {databaseOid:Number(databaseOid), targetRevision, tallyReferences:[], sourceAuthorization:{
+  ...(sourceCase && {databaseOid:Number(databaseOid), targetRevision, recoveryPermitEpoch:epoch || null,
+    tallyReferences:['synthetic-unawarded'], sourceFiles, sourceAuthorization:{
     caseId:sourceCase, intentSha256, outcome:scenario==='confirmed' ? 'receipt-confirmed' : scenario,
+    evidenceRef:scenario==='confirmed' ? 'synthetic-source-receipt' : 'synthetic-independent-adjudication',
+    decision:scenario==='confirmed' ? 'reconcile-confirmed' : 'adjudicated-reapply',
   }}),
   approvedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 600_000).toISOString(),
   containerId, database: 'physcratic_restore_test',
@@ -167,7 +223,7 @@ sign() { openssl pkeyutl -sign -rawin -inkey "$scratch/reviewer.key" -in "$1" -o
 sign "$scratch/approval.json" "$scratch/approval.sig"
 reconcile() {
   local extra=()
-  if [[ "$with_authorization" == true ]]; then extra+=("$scratch/intent.json"); fi
+  if [[ "$with_authorization" == true ]]; then extra+=("$scratch/intent.enc" "$scratch/recovered.key"); fi
   node "$tool/reconcile-local.mjs" "$container" "$scratch/${1:-approval}.json" \
     "$scratch/${2:-approval}.sig" "$scratch/reviewer.pub" "${3:-$key_digest}" "${extra[@]}"
 }
@@ -182,12 +238,30 @@ reject() {
   grep -Fq "$expected" "$scratch/rejected.log" || { cat "$scratch/rejected.log" >&2; exit 1; }
 }
 variant() {
-  node --input-type=module - "$scratch/approval.json" "$2" > "$scratch/$1.json" <<'JS'
+  node --input-type=module - "$scratch/approval.json" "$2" "${3:-}" > "$scratch/$1.json" <<'JS'
 import { readFileSync } from 'node:fs';
 const a = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 switch (process.argv[3]) {
-  case 'wrong-revision': a.targetRevision = a.targetRevision === '0027' ? '0026' : '0027'; break;
+  case 'wrong-revision': a.targetRevision = a.targetRevision === '0028' ? '0026' : '0028'; break;
   case 'wrong-intent': a.sourceAuthorization.intentSha256 = '0'.repeat(64); break;
+  case 'set-epoch': a.recoveryPermitEpoch = process.argv[4]; break;
+  case 'wrong-epoch': a.recoveryPermitEpoch = '00000000-0000-4000-8000-000000000001'; break;
+  case 'missing-tally': a.tallyReferences = []; break;
+  case 'hold-downgrade': a.cleanup.find(p => p.held).held = false; break;
+  case 'external-over-job':
+    a.sourceFiles.find(p => p.pathname.endsWith('/pending.png')).disposition = 'external-pending';
+    a.cleanup = a.cleanup.filter(p => !p.pathname.endsWith('/pending.png'));
+    break;
+  case 'external-over-history': a.sourceFiles.find(p => p.disposition === 'retained-revision').disposition = 'external-pending'; break;
+  case 'omitted-source-file': a.sourceFiles = a.sourceFiles.filter(p => !p.pathname.endsWith('/after-checkpoint.png')); break;
+  case 'wrong-source-file':
+    a.sourceFiles.find(p => p.pathname.endsWith('/after-checkpoint.png')).pathname += '.other';
+    break;
+  case 'post-checkpoint-outbox':
+    a.sourceFiles.find(p => p.pathname.endsWith('/after-checkpoint.png')).disposition = 'restore-outbox';
+    a.cleanup.push({provider:'author', pathname:'solution-evidence/synthetic-restore/after-checkpoint.png', held:false});
+    break;
+  case 'unadjudicated': a.sourceAuthorization.outcome = 'execution-unknown'; a.sourceAuthorization.decision = 'reconcile-confirmed'; break;
   case 'wrong-oid': a.databaseOid += 1; break;
   case 'wrong-subject': a.subjectId = 'synthetic-restore-b'; break;
   case 'wrong-container': a.containerId = '0'.repeat(64); break;
@@ -205,6 +279,16 @@ console.log(JSON.stringify(a));
 JS
   sign "$scratch/$1.json" "$scratch/$1.sig"
 }
+
+if [[ "${pre_0028_checkpoint:-}" == true ]]; then
+  reject 'Installed erasure revision is not reviewed' reconcile
+  apply_and_record target "$custody_migration"
+  fenced_epoch=$(target -c 'SET ROLE restore_owner; SELECT account_deletion_fence_restored_permits()')
+  variant upgraded-approval set-epoch "$fenced_epoch"
+  mv "$scratch/upgraded-approval.json" "$scratch/approval.json"
+  mv "$scratch/upgraded-approval.sig" "$scratch/approval.sig"
+  echo 'PASS intermediate 0027 restore refused; exact 0028 target and fresh fence required'
+fi
 
 baseline() {
   target <<'SQL'
@@ -251,16 +335,47 @@ if [[ "$with_authorization" == true ]]; then
   variant wrong-oid wrong-oid
   reject 'Installed erasure revision is not reviewed' reconcile wrong-oid wrong-oid
   variant wrong-revision wrong-revision
-  reject 'Installed erasure revision is not reviewed' reconcile wrong-revision wrong-revision
+  reject 'Invalid source authorization or target binding' reconcile wrong-revision wrong-revision
+  variant missing-tally missing-tally
+  reject 'External arm intent and signed approval differ' reconcile missing-tally missing-tally
+  variant hold-downgrade hold-downgrade
+  reject 'Restored authorization differs from independent approval' reconcile hold-downgrade hold-downgrade
+  variant external-over-job external-over-job
+  reject 'Source file disposition differs from restored state' reconcile external-over-job external-over-job
+  variant external-over-history external-over-history
+  reject 'Source file disposition differs from restored state' reconcile external-over-history external-over-history
+  target -c "UPDATE account_deletion_pending_upload SET token_hash=sha256(convert_to(repeat('b',64),'UTF8')) WHERE pathname LIKE '%/held.png'"
+  reject 'Restored upload hold differs from the source generation' reconcile
+  target -c "UPDATE account_deletion_pending_upload SET token_hash=sha256(convert_to(repeat('a',64),'UTF8')) WHERE pathname LIKE '%/held.png'"
+  target -c "INSERT INTO account_deletion_pending_upload(provider,pathname) VALUES ('author','author-media/synthetic-restore/pending.png')"
+  reject 'Restored upload hold differs from the source generation' reconcile
+  target -c "DELETE FROM account_deletion_pending_upload WHERE pathname='author-media/synthetic-restore/pending.png'"
+  if [[ "${post_checkpoint_file:-}" == true ]]; then
+    for file_case in omitted-source-file wrong-source-file post-checkpoint-outbox; do variant "$file_case" "$file_case"; done
+    reject 'Signed dispositions must cover every source pathname exactly once' reconcile omitted-source-file omitted-source-file
+    reject 'Signed dispositions must cover every source pathname exactly once' reconcile wrong-source-file wrong-source-file
+    reject 'Expected cleanup obligation or upload hold is absent' reconcile post-checkpoint-outbox post-checkpoint-outbox
+    [[ $(source_db -c "SELECT count(*) FROM account_deletion_outbox WHERE pathname LIKE '%/after-checkpoint.png' AND state='pending'") == 1 ]]
+    [[ $(target -c "SELECT count(*) FROM account_deletion_outbox WHERE pathname LIKE '%/after-checkpoint.png'") == 0 ]]
+    echo 'PASS post-checkpoint unheld pathname requires its exact independently signed external disposition'
+  fi
+  variant unadjudicated unadjudicated
+  reject 'Invalid source authorization or target binding' reconcile unadjudicated unadjudicated
+  if [[ "$target_version" == 0028 ]]; then
+    variant wrong-epoch wrong-epoch
+    reject 'Restored permit fence is missing or differs from approval' reconcile wrong-epoch wrong-epoch
+  fi
 fi
 if [[ "${armed_checkpoint:-}" == true ]]; then
+  reject 'Reviewed erasure scope changed' target -c "SELECT account_deletion_execute('synthetic-restore-a','synthetic-source-only','NONFUNCTIONAL-HASH',repeat('d',64))"
+  reject 'Reviewed erasure scope changed' target -c "SELECT account_deletion_arm('$source_case','synthetic-restore-a','$scope_hash','$intent_hash',now()+interval '10 minutes')"
   target -c "UPDATE account_deletion_request SET armed_scope_sha256=repeat('7',64) WHERE id='$source_case'"
   reject 'Restored authorization differs from independent approval' reconcile
   target -c "UPDATE account_deletion_request SET armed_scope_sha256='$scope_hash' WHERE id='$source_case'"
   target -c "SELECT account_deletion_disarm('$source_case','$intent_hash')"
   reject 'Restored authorization differs from independent approval' reconcile
-  target -c "UPDATE account_deletion_request SET revoked_arm_intents='{}' WHERE id='$source_case'"
-  target -c "SELECT account_deletion_arm('$source_case','synthetic-restore-a','$scope_hash','$intent_hash',now()+interval '10 minutes')"
+  # Restore the fixture's original row for the separately approved replay.
+  target -c "UPDATE account_deletion_request SET revoked_arm_intents='{}',arm_intent_sha256='$intent_hash',armed_scope_sha256='$scope_hash',armed_until=now()+interval '10 minutes' WHERE id='$source_case'"
 fi
 if [[ "${post_erasure_checkpoint:-}" == true ]]; then
   target -c "UPDATE account_deletion_receipt_store SET arm_intent_sha256=repeat('8',64) WHERE id='$source_case'"
@@ -359,6 +474,8 @@ SELECT NOT EXISTS(SELECT FROM "user" WHERE id='synthetic-restore-a')
              AND published_revision_id='10000000-0000-4000-8000-000000000001')
  AND EXISTS(SELECT FROM authored_problem WHERE slug='stale-rights'
              AND owner_id='__physcratic_deleted_principal_v1__' AND state='archived' AND published_revision_id IS NULL)
+ AND EXISTS(SELECT FROM author_media m JOIN author_revision_media rm ON rm.media_id=m.id
+            WHERE m.pathname LIKE '%/retained.png' AND m.state='ready')
  AND (SELECT count(*) FROM account_deletion_outbox WHERE state='pending' AND pathname IN (
    'author-media/synthetic-restore/pending.png','solution-evidence/synthetic-restore/held.png'))=2
  AND (SELECT count(*) FROM account_deletion_receipt_store)=2

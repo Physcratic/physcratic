@@ -43,6 +43,12 @@ VALUES ('00000000-0000-4000-8000-000000000001','licensed','synthetic-restore-a')
        ('00000000-0000-4000-8000-000000000002','stale-rights','synthetic-restore-a'),
        ('00000000-0000-4000-8000-000000000003','other-author','synthetic-restore-b'),
        ('00000000-0000-4000-8000-000000000004','private-draft','synthetic-restore-a');
+INSERT INTO author_media(id, problem_id, purpose, pathname, filename, media_type, bytes, sha256, state)
+VALUES ('30000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001',
+        'statement-image','author-media/synthetic-restore/retained.png','retained.png','image/png',1,repeat('a',64),'ready');
+INSERT INTO author_revision_media(revision_id,problem_id,media_id,purpose)
+VALUES ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001',
+        '30000000-0000-4000-8000-000000000001', 'statement-image');
 CREATE TEMP TABLE fixture_revisions AS
 SELECT lpad(n::text, 12, '0') AS suffix,
   ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid AS problem,
@@ -58,6 +64,8 @@ FROM fixture_revisions;
 INSERT INTO authored_revision(id, problem_id, number, content)
 SELECT revision, problem, version, jsonb_build_object('sections', jsonb_build_array(
   jsonb_build_object('parts', jsonb_build_array(jsonb_build_object('id', part, 'answerMode', 'numeric')))))
+  || CASE WHEN suffix='000000000001' THEN '{"attachments":[{"id":"30000000-0000-4000-8000-000000000001","purpose":"statement-image"}]}'::jsonb
+     ELSE '{}'::jsonb END
 FROM fixture_revisions;
 UPDATE authored_problem p SET state='published', published_revision_id=r.revision
 FROM fixture_revisions r WHERE p.id=r.problem AND r.suffix<>'000000000002';
