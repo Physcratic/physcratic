@@ -13,6 +13,7 @@ function unavailable(action: PracticeCheckAction, disabled = false) {
     'Cache-Control': 'private, no-store',
     'Vary': 'Cookie, X-Practice-Account',
     'X-Content-Type-Options': 'nosniff',
+    ...(disabled && action === 'progress' ? { 'X-Practice-Progress-State': 'disabled' } : {}),
   } });
 }
 
