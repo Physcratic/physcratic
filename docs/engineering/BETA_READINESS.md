@@ -1,5 +1,7 @@
 ## Progress availability wording (29 November 2026)
 
+PR #290 code review found that older strict dashboard clients reject an unsolicited sourceStates field. The follow-up makes the field opt-in through the updated history hook's exact capability header, retains the legacy body otherwise and includes the header in Vary. Old/new response parsing and authorization/failure behavior in both modes have focused regression coverage. Final-head CI remains the release qualification authority.
+
 The progress history now distinguishes saving deliberately off from a failed read. An explicit response marker travels through optional sourceStates without replacing boolean sources or changing complete-total semantics. Real failures still offer Retry. Guest copy offers viewing saved answer checks, rather than promising Practice/Arena saving after sign-in. Ten focused API/gate and three rendering checks pass, as do typecheck and scoped zero-warning lint. Broader local checks and remote final-head qualification are recorded in the PR. No migration, settings, activation, SQL or deployment. The separate history request-lifetime hypothesis is not claimed fixed.
 
 ## PDF drop zone in Problem Studio, Phase 6 (28 November 2026)

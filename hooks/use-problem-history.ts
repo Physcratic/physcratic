@@ -10,7 +10,7 @@ export function useProblemHistory() {
   const account = !session.isPending && !session.error ? session.data?.user.id : undefined;
   const result = useSWR<ProblemProgress>(
     account ? ["/api/problem-progress", account] : null,
-    async ([url, actor]: [string, string]) => problemProgressSchema.parse(await fetchJson(url, { headers: { "X-Practice-Account": actor } })),
+    async ([url, actor]: [string, string]) => problemProgressSchema.parse(await fetchJson(url, { headers: { "X-Practice-Account": actor, "X-Progress-Source-States": "1" } })),
     { ...apiReadSWRConfig, keepPreviousData: false },
   );
   return {
