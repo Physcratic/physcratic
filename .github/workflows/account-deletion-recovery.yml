@@ -35,6 +35,8 @@ jobs:
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --lost-arm
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --lost-erase --post-checkpoint-file
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --pre-0028-checkpoint
+      - name: Verify operator status over disposable PostgreSQL TLS
+        run: bash scripts/account-deletion-authorization/status-local.test.sh
   windows-offline-safety:
     name: Offline transport safety on Windows
     runs-on: windows-latest

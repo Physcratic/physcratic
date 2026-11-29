@@ -64,7 +64,19 @@ $recovered = @{IntentFile=$RecoveredCaseFile; KeyFile=$RecoveredKeyFile; IntentS
 & $operator -Action Status @case @recovered
 ```
 
-Preserve ciphertext and status history through lost arming or erasure acknowledgements. The exact active arm can be retried after reconciling its state. A matching receipt from the verified source together with account, credential and session absence supports database confirmation. Missing or expired receipts, unavailable source, changed hashes and unknown responses remain uncertain until independently adjudicated. An exact `Disarm` records revocation in the database. Confirm its outcome before replacing the permit. Track Tally and pending or held object obligations separately even when live database erasure is confirmed. Never clear a hold based on object presence, absence or age.
+Preserve ciphertext and status history through lost arming or erasure acknowledgements. `Status` checks receipts first. It uses the trusted scope routine only for an otherwise current permit and checks the locked request and deadlines again before reporting a match.
+
+| Status | Meaning |
+| --- | --- |
+| `ERASURE_RECEIPT_PRESENT` | The verified source has a matching unexpired receipt and the account, credentials and sessions are absent. Track Tally, file and retained-copy obligations separately. |
+| `RECEIPT_REQUIRES_RECONCILIATION` | A receipt exists but its digest, expiry or account state requires independent reconciliation. |
+| `ARM_MATCH` | The retained intent, stored permit and current database scope agreed at inspection. Execution still requires fresh proof and rechecks the permit. |
+| `ARM_SCOPE_STALE` | The recorded subject or scope differs. An upload hold change or restored permit epoch rotation can cause this. Preserve the intent, disarm the exact digest and review fresh scope. |
+| `ARM_EXPIRED` or `ARM_REVOKED` | The matching permit expired or the exact digest was revoked. |
+| `DIFFERENT_INTENT` or `REQUEST_PRESENT_UNARMED` | The request currently has another permit or has no arm. |
+| `OUTCOME_UNKNOWN` or a failed command | A matching outcome could not be confirmed. Failed or contended scope inspection exits unsuccessfully. Preserve the intent and retry inspection or obtain independent reconciliation. |
+
+An exact `Disarm` records revocation in the database. Confirm its outcome before replacing the permit. Never clear a hold based on object presence, absence or age. The [disposable PowerShell and PostgreSQL regression](status-local.test.sh) exercises the status flow over verified loopback TLS.
 
 ## Restore and release boundary
 

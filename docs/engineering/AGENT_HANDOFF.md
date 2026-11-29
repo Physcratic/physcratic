@@ -2,6 +2,8 @@
 
 ## Forward-only erasure custody qualification (29 November 2026)
 
+On 30 November, the operator status follow-up in [PR #293](https://github.com/Physcratic/physcratic/pull/293) preserved receipt-first reconciliation and made `ARM_MATCH` require live scope confirmation. Review the [operator status meanings](../../scripts/account-deletion-authorization/README.md#prepare-and-use-a-permit) and disposable TLS regression before use. Keep the PR draft and both flags off.
+
 Canonical 0027 from #283 remains immutable. The 0028 successor carries forward the reviewed #284 behavior and preserves its draft evidence. Both release flags stay off. [The installer and operator procedure](../../scripts/account-deletion-authorization/README.md#install-custody-hardening-while-deletion-is-off) record the legacy permit and receipt boundaries. The [isolated restore procedure](../../scripts/account-deletion-restore/README.md) requires the exact merged 0027 and 0028 ledger pins on a hardened target. The latest progress availability change adds a read-only response marker and optional response metadata. The existing progress persistence graph and erasure responsibilities still apply.
 
 The independent 0025 package stays with its workstream. The recorded `e094482d76b472f3caa1207a476a22d3a6ed3590` installer pin remains unavailable from origin. Preserve the original pin and keep evidence and approval separate. Existing PDF and staging Blob token evidence carries forward for the same writer, registry and verified binding. Owner custody, Tally, fenced provider restore and the separate release approvals remain open.

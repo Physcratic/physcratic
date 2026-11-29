@@ -158,6 +158,22 @@ switch ($Action) {
     }
     'Status' {
         Invoke-CaseSql @'
+-- Check a live scope only for an otherwise matching permit. Receipt recovery
+-- must work even after the user and pending request have been erased.
+SELECT NOT EXISTS (SELECT FROM public.account_deletion_receipt_store WHERE id=:'case_id'::uuid)
+   AND EXISTS (SELECT FROM public.account_deletion_request WHERE id=:'case_id'::uuid
+     AND user_id=:'subject' AND arm_intent_sha256=:'intent_sha' AND armed_scope_sha256=:'scope_sha'
+     AND NOT (:'intent_sha'=ANY(revoked_arm_intents))
+     AND least(armed_until,expires_at,:'valid_until'::timestamptz)>clock_timestamp()) AS inspect_scope \gset
+\set scope_matches false
+\if :inspect_scope
+WITH live AS MATERIALIZED (SELECT public.account_deletion_arm_scope(:'case_id'::uuid) AS snapshot)
+SELECT coalesce(snapshot->>'subject'=:'subject' AND snapshot->>'scopeSha256'=:'scope_sha',false) AS scope_matches
+FROM live \gset
+\endif
+
+-- The trusted scope routine holds the subject, request and scope locks until
+-- commit. Re-read the row and time after inspection before reporting a match.
 SELECT CASE
  WHEN EXISTS (SELECT FROM public.account_deletion_receipt_store WHERE id=:'case_id'::uuid
    AND arm_intent_sha256=:'intent_sha' AND expires_at>clock_timestamp())
@@ -167,17 +183,19 @@ SELECT CASE
    THEN 'ERASURE_RECEIPT_PRESENT'
  WHEN EXISTS (SELECT FROM public.account_deletion_receipt_store WHERE id=:'case_id'::uuid)
    THEN 'RECEIPT_REQUIRES_RECONCILIATION'
- WHEN EXISTS (SELECT FROM public.account_deletion_request WHERE id=:'case_id'::uuid AND arm_intent_sha256=:'intent_sha')
-   THEN CASE WHEN EXISTS (SELECT FROM public.account_deletion_request WHERE id=:'case_id'::uuid
-       AND armed_until>transaction_timestamp() AND expires_at>transaction_timestamp()) THEN 'ARM_MATCH' ELSE 'ARM_EXPIRED' END
- WHEN EXISTS (SELECT FROM public.account_deletion_request WHERE id=:'case_id'::uuid AND :'intent_sha'=ANY(revoked_arm_intents))
-   THEN 'ARM_REVOKED'
- WHEN EXISTS (SELECT FROM public.account_deletion_request WHERE id=:'case_id'::uuid AND arm_intent_sha256 IS NOT NULL)
-   THEN 'DIFFERENT_INTENT'
- WHEN EXISTS (SELECT FROM public.account_deletion_request WHERE id=:'case_id'::uuid)
-   THEN 'REQUEST_PRESENT_UNARMED'
+ WHEN :'intent_sha'=ANY(r.revoked_arm_intents) THEN 'ARM_REVOKED'
+ WHEN r.arm_intent_sha256=:'intent_sha' THEN CASE
+   WHEN least(r.armed_until,r.expires_at,:'valid_until'::timestamptz)<=clock_timestamp() THEN 'ARM_EXPIRED'
+   WHEN r.user_id IS DISTINCT FROM :'subject' OR r.armed_scope_sha256 IS DISTINCT FROM :'scope_sha' THEN 'ARM_SCOPE_STALE'
+   WHEN NOT :'inspect_scope'::boolean THEN 'OUTCOME_UNKNOWN'
+   WHEN NOT :'scope_matches'::boolean THEN 'ARM_SCOPE_STALE'
+   ELSE 'ARM_MATCH' END
+ WHEN r.arm_intent_sha256 IS NOT NULL THEN 'DIFFERENT_INTENT'
+ WHEN r.id IS NOT NULL THEN 'REQUEST_PRESENT_UNARMED'
  ELSE 'OUTCOME_UNKNOWN'
-END;
+END
+FROM (VALUES (:'case_id'::uuid)) AS requested(id)
+LEFT JOIN public.account_deletion_request r ON r.id=requested.id;
 '@
     }
 }
