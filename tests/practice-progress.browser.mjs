@@ -97,7 +97,7 @@ try{
   await page.getByRole('link',{name:/A block on an incline.*Practice/}).waitFor();assert.equal(await page.getByRole('link',{name:/A block on an incline.*Practice/}).getAttribute('href'),'/dashboard/problems/incline');
   await grade(page,'1');await waitText(page,'Saved to your account. Your dashboard will update.');await page.getByRole('heading',{name:'All checkable answers correct 1',exact:true}).waitFor();
   await session(page,id+'B');assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'');await page.getByRole('heading',{name:'All checkable answers correct 0',exact:true}).waitFor();
-  await session(page,null);await waitText(page,'Sign in to save progress');await session(page,id);assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'1');
+  await session(page,null);await waitText(page,'Sign in to view progress');assert.ok(await page.getByText('Sign in to view your saved answer checks. Your history stays private.',{exact:true}).count());await session(page,id);assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'1');
   await page.screenshot({path:`work/progress-${mobile?'375':'1440'}-${theme}.png`,fullPage:true});
   const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(axe.violations.filter(v=>['serious','critical'].includes(v.impact)),[]);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

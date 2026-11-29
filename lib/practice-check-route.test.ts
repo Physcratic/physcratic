@@ -27,6 +27,7 @@ test('disabled practice routes reject before loading any database/session bindin
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     assert.equal(response.headers.get('vary'), 'Cookie, X-Practice-Account');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('x-practice-progress-state'), action === 'progress' ? 'disabled' : null);
   }
   assert.equal(loads, 0);
 });
@@ -45,6 +46,7 @@ test('enabled practice route delegates unchanged and safely handles a binding fa
   const failed = createPracticeCheckRoute(() => true, async () => { throw new Error('PRIVATE_BINDING_SENTINEL'); });
   const response = await failed('submit', request);
   assert.equal(response.status, 503);
+  assert.equal(response.headers.get('x-practice-progress-state'), null);
   assert.deepEqual(await response.json(), { error: 'Saved practice checks are temporarily unavailable.', saveState: 'unconfirmed' });
 });
 

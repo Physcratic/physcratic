@@ -20,11 +20,36 @@ test("dashboard combines saved community and practice results using canonical ty
   assert.equal(response.headers.get("cache-control"), "private, no-store");
 });
 test("disabled practice persistence still permits saved community history with explicit partial availability", async () => {
-  const response = await createProblemProgressApi(async () => Response.json({error:"disabled"}, {status:503}), async () => Response.json(community))(request());
+  const response = await createProblemProgressApi(async () => Response.json({error:"disabled"}, {status:503, headers:{"X-Practice-Progress-State":"disabled"}}), async () => Response.json(community))(request());
   const body = await response.json(); assert.equal(body.solvedProblems, 1);
   assert.deepEqual(body.sources, { practice: false, authored: true });
+  assert.deepEqual(body.sourceStates, { practice: "disabled", authored: "available" });
   assert.equal(body.attemptedArenaIds, undefined);
   assert.deepEqual(body.attemptedAuthoredIds, [id]);
+});
+test("only the explicit disabled response marks practice off, and missing sources never become complete totals", async () => {
+  for (const read of [
+    async () => Response.json({error:"Saved practice checks are disabled."}, {status:503}),
+    async () => Response.json({bad:true}),
+    async () => { throw Error("storage unavailable"); },
+  ]) {
+    const response = await createProblemProgressApi(read, async () => Response.json(community))(request());
+    const body = await response.json();
+    assert.deepEqual(body.sourceStates, {practice:"unavailable", authored:"available"});
+    assert.equal(Boolean(body.sources.practice && body.sources.authored), false);
+    assert.equal(body.attemptedArenaIds, undefined);
+    assert.equal(body.savedChecks, community.savedChecks);
+  }
+});
+test("disabled practice never masks failed Community data or account rejection", async () => {
+  for (const status of [401,403,409,503]) {
+    const response = await createProblemProgressApi(
+      async () => Response.json({error:"disabled"}, {status:503, headers:{"X-Practice-Progress-State":"disabled"}}),
+      async () => Response.json({error:"failed"}, {status}),
+    )(request());
+    assert.equal(response.status,status);
+    assert.equal((await response.json()).progress,undefined);
+  }
 });
 test("source failures never claim empty complete progress or expose results across accounts", async () => {
   for (const status of [401, 403, 409, 503]) {

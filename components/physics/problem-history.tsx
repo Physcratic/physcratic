@@ -9,6 +9,7 @@ import { useProblemHistory } from "@/hooks/use-problem-history";
 import { LoadingLines } from "@/components/loading-lines";
 import type { Problem } from "@/lib/physics";
 import { PartsMeter, ProgressCardHeader, SolvedSummary, checkedInLastWeek } from "./progress-summary";
+import { ProgressAvailability } from "./progress-availability";
 
 // Keep the caller signature compatible. Typed canonical links also cover Arena IDs.
 export function ProblemHistory({}: { onOpen: (problem: Problem) => void }) {
@@ -18,10 +19,10 @@ export function ProblemHistory({}: { onOpen: (problem: Problem) => void }) {
     {isLoading ? <LoadingLines label="Loading your saved progress…" /> : error ? <div className="flex flex-col items-start gap-3">
       <p role="alert" className="flex items-start gap-2 text-sm text-danger-ink"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />Your progress could not be loaded. No completion count is available.</p>
       <Button variant="outline" className="min-h-11" onClick={() => mutate()}>Retry progress</Button>
-    </div> : !signedIn ? <Card className="shadow-none"><CardHeader><CardTitle><h2 className="text-base font-medium">Not signed in</h2></CardTitle><CardDescription>Sign in and verify your email to save checked answers. Your history stays private.</CardDescription></CardHeader><CardContent><Button asChild variant="outline" className="min-h-11"><Link href="/sign-in?returnTo=%2Fdashboard">Sign in to save progress</Link></Button></CardContent></Card> : progress ? <>
+    </div> : !signedIn ? <Card className="shadow-none"><CardHeader><CardTitle><h2 className="text-base font-medium">Not signed in</h2></CardTitle><CardDescription>Sign in to view your saved answer checks. Your history stays private.</CardDescription></CardHeader><CardContent><Button asChild variant="outline" className="min-h-11"><Link href="/sign-in?returnTo=%2Fdashboard">Sign in to view progress</Link></Button></CardContent></Card> : progress ? <>
       <SolvedSummary solved={progress.solvedProblems} recent={checkedInLastWeek(progress.progress, Date.now())} />
       <p className="text-sm text-muted-foreground">{progress.savedChecks} saved checks across available collections. The lists use the current version of each problem. Correct answers do not verify your reasoning or independent solving. Checks do not change your rating.</p>
-      {(!progress.sources.practice || !progress.sources.authored) && <div role="status" className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"><p>{!progress.sources.practice ? "Practice and Arena progress is unavailable." : "Community progress is unavailable."} The lists show available saved results.</p><Button variant="outline" className="min-h-11" onClick={() => mutate()}>Retry progress</Button></div>}
+      <ProgressAvailability progress={progress} retry={() => { void mutate(); }} />
       <div className="grid min-w-0 grid-cols-1 gap-6 min-[1100px]:grid-cols-2">
         {(["solved", "in-progress", "not-graded"] as const).map(status => {
           const items = progress.progress.filter(entry => entry.status === status);

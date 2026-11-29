@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Progress availability wording (29 November 2026)
+
+Branch codex/progress-availability starts from c8831e2. The practice progress gate supplies an explicit disabled response marker before loading private bindings. Combined progress adds optional sourceStates while retaining the existing boolean sources used by dashboard totals. Disabled saving is explained without a retry, genuine source failures remain retryable, and the guest history card offers viewing saved checks without promising that sign-in enables Practice/Arena saving. Community persistence and all release gates are unchanged. Focused API/gate/render tests, typecheck and scoped lint pass. Broader local verification and final-head CI status belong to the PR. No SQL, settings, activation or deployment. The delayed-history hypothesis remains reproduction-only and outside this fix.
+
 ## Deployment instructions corrected after Goldfish review (29 November 2026)
 
 The owner approved correcting the deployment documentation and running a fresh implementation review. AGENTS.md, CLAUDE.md, CONTRIBUTING.md and the favourite activation checklist now reflect the 28 November operator observation: main automatically creates Production deployments and assigns custom domains. A merge can release immediately and requires explicit owner Production release approval in addition to exact-head CI. Earlier dated manual-deployment statements are historical assumptions, superseded by this entry. No provider setting change is authorized or performed.
