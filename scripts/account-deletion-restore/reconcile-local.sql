@@ -84,17 +84,21 @@ BEGIN
   INTO authorization_definitions FROM pg_proc p
   WHERE p.pronamespace='public'::regnamespace AND p.proowner=current_user::regrole AND p.proname IN (
    'account_deletion_open_request','account_deletion_scope','account_deletion_arm_scope',
-   'account_deletion_arm','account_deletion_disarm');
+   'account_deletion_arm','account_deletion_disarm','account_deletion_fence_restored_permits');
   IF (SELECT count(*) FROM public.physcratic_production_migrations WHERE id ~ '^0027($|_)')<>1
      OR NOT EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id='0027_account_deletion_authorization'
-       AND sha256='de7fa4287c32f05c5c636be537ff1b09fa9d8f1df50e0d881d63906479c8f0e4' AND result='verified')
+       AND sha256='fb319ac17343f2069df2d4a88833d0fa45ce9041bae5496903bce83b2ad3d4eb' AND result='verified')
      OR encode(sha256(convert_to(definition,'UTF8')),'hex') <> 'c4aa4d374391e1667234e7fd9a1624b86f083e41b75ed59bbfbe95ce0cd8f0cf'
-     OR authorization_definitions IS DISTINCT FROM '7a439ef20dd8f374331bb98c6ede98a3bff1603faa99b2cebdb6cea726b33584'
+     OR authorization_definitions IS DISTINCT FROM '4c63a4c9302d664edbca504d75f22a4f1f280f19ad30c89c28f414a7aaadae01'
      OR NOT EXISTS (SELECT FROM pg_attribute WHERE attrelid='public.account_deletion_receipt_store'::regclass
                      AND attname='arm_intent_sha256' AND NOT attisdropped AND atttypid='text'::regtype)
      OR (SELECT count(*) FROM pg_attribute WHERE attrelid='public.account_deletion_request'::regclass AND NOT attisdropped
            AND attname IN ('arm_intent_sha256','armed_scope_sha256','armed_until','revoked_arm_intents'))<>4
   THEN RAISE EXCEPTION 'Installed erasure revision is not reviewed'; END IF;
+  IF (SELECT permit_epoch::text FROM public.account_deletion_policy)
+     IS DISTINCT FROM approved->>'recoveryPermitEpoch' THEN
+   RAISE EXCEPTION 'Restored permit fence is missing or differs from approval';
+  END IF;
 
   -- Only the disposable recovery transaction uses the pre-gate routine body.
   -- The independent approval and the recorded source intent replace live proof.
@@ -180,6 +184,16 @@ BEGIN
  END IF;
  IF subject !~ '^synthetic-[A-Za-z0-9-]{1,100}$' OR approved->>'database' <> current_database() THEN
   RAISE EXCEPTION 'Authorized restored account does not match';
+ END IF;
+
+ -- Compare the exact reservation generation, including a missing or new hold.
+ -- Use the same UTC JSON representation as account_deletion_scope in 0027.
+ IF EXISTS (
+   SELECT FROM jsonb_to_recordset(approved->'verifiedSourceFiles') AS f(provider text,pathname text,hold_sha256 text)
+   LEFT JOIN public.account_deletion_pending_upload h USING (provider,pathname)
+   WHERE encode(sha256(convert_to(to_jsonb(h)::text,'UTF8')),'hex') IS DISTINCT FROM f.hold_sha256
+ ) THEN
+  RAISE EXCEPTION 'Restored upload hold differs from the source generation';
  END IF;
 
  SELECT encode(sha256(convert_to(jsonb_build_array(id, "createdAt")::text,'UTF8')),'hex')
@@ -308,6 +322,26 @@ BEGIN
                               WHERE h.provider=expected.provider AND h.pathname=expected.pathname)))
  THEN
   RAISE EXCEPTION 'Expected cleanup obligation or upload hold is absent';
+ END IF;
+ -- External dispositions carry exact post-checkpoint paths in independent
+ -- custody. They cannot stand in for a restored registry row or pending job.
+ IF EXISTS (
+   SELECT FROM jsonb_to_recordset(approved->'verifiedSourceFiles') AS f(provider text,pathname text,disposition text)
+   WHERE (f.disposition='restore-outbox' AND NOT EXISTS (
+     SELECT FROM public.account_deletion_outbox o JOIN public.account_deletion_receipt_store r ON r.id=o.deletion_id
+     WHERE r.nonce=receipt_subject_nonce AND o.provider=f.provider AND o.pathname=f.pathname AND o.state<>'complete'
+   )) OR (f.disposition='retained-revision' AND NOT EXISTS (
+     SELECT FROM public.author_media m JOIN public.author_revision_media rm ON rm.media_id=m.id
+     WHERE f.provider='author' AND m.pathname=f.pathname AND m.state='ready' AND m.problem_id=ANY(owned)
+   )) OR (f.disposition IN ('external-pending','external-resolved') AND (
+     EXISTS (SELECT FROM public.account_deletion_outbox o WHERE o.provider=f.provider AND o.pathname=f.pathname AND o.state<>'complete')
+     OR (f.provider='author' AND (EXISTS (SELECT FROM public.author_media m WHERE m.pathname=f.pathname)
+                             OR EXISTS (SELECT FROM public.solution_evidence e WHERE e.pathname=f.pathname)))
+     OR (f.provider='profile' AND EXISTS (SELECT FROM public.community_profile_media m WHERE m.pathname=f.pathname))
+     OR (f.provider='medal' AND EXISTS (SELECT FROM public.community_medal_claim m WHERE m.pathname=f.pathname))
+   ))
+ ) THEN
+  RAISE EXCEPTION 'Source file disposition differs from restored state';
  END IF;
  IF approved->>'version'='2' AND EXISTS (
    SELECT FROM public.account_deletion_outbox o JOIN public.account_deletion_receipt_store r ON r.id=o.deletion_id

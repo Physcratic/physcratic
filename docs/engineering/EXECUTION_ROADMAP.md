@@ -1,3 +1,7 @@
+## Account erasure recovery qualification (29 November 2026)
+
+Use the [0027 permit and encrypted custody procedure](../../scripts/account-deletion-authorization/README.md) with the approved 0026 transport package. Qualify actual custody, provider cleanup, Tally matching and restore isolation before release. Production installation, grants and activation require separate approval. Once the operational erasure and recovery gates pass, hand their evidence to personal completions for its separate 0025 release.
+
 ## Deployment instructions corrected after Goldfish review (29 November 2026)
 
 The owner approved correcting the deployment documentation and running a fresh implementation review. AGENTS.md, CLAUDE.md, CONTRIBUTING.md and the favourite activation checklist now reflect the 28 November operator observation: main automatically creates Production deployments and assigns custom domains. A merge can release immediately and requires explicit owner Production release approval in addition to exact-head CI. Earlier dated manual-deployment statements are historical assumptions, superseded by this entry. No provider setting change is authorized or performed.
