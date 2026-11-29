@@ -1,3 +1,7 @@
+## Settings and public profile branding (30 November 2026)
+
+Remove the redundant Your account label above Account Settings. Reuse the existing theme-aware BrandMark in the text-only Settings and public profile brand links, keeping their destinations and visible names. Homepage, workspace and Learn already use BrandMark. No auth, data, flag or provider changes. Exact-head CI and visual review remain required.
+
 ## Typing shortcuts in Studio, Phase 8 (29 November 2026)
 
 PR #286. In every Simple text block (main question, part question, worked solution, hints and extra text blocks), typing $ at a caret ends the text and opens an empty equation after it with focus and an "Equation field" status. Escape, or the right arrow at the end of the equation, moves into the text after it. Backspace in the new empty equation puts a literal $ back. A $ typed over a selection is never intercepted: the browser replaces the selection with a $, no equation opens, and Ctrl+Z gives the text back. Title, source and tag fields are unchanged. In the Studio equation field, Backspace right after an automatic conversion (a Greek name, sqrt, an arrow, a comparison) turns it back into what was typed, and that spot does not convert again. Any other key or a caret move makes it final. Student answer fields are unchanged. The studio tour's equation card says to press Backspace right after an automatic change to undo it. The Learn guide is unchanged.
