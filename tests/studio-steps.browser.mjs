@@ -292,7 +292,9 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     await studioBar(page).getByRole("button", { name: "2 things left" }).click();
     await studioBar(page).getByRole("button", { name: "Details: Add a difficulty rating from 0 to 4,000." }).click();
     assert.equal(await currentStep(page), "Details", `${tag}: the item opens its step`);
-    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-simple-field")), "difficulty", `${tag}: and focuses its field`);
+    // The editor moves focus a frame after the step opens, so wait for it. It still fails if the field is never focused.
+    const focused = await page.waitForFunction(() => document.activeElement?.getAttribute("data-simple-field") === "difficulty", null, { timeout: 5000 }).then(() => "difficulty", () => page.evaluate(() => document.activeElement?.getAttribute("data-simple-field") ?? null));
+    assert.equal(focused, "difficulty", `${tag}: and focuses its field`);
     await page.keyboard.type("1200");
     await page.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/).check();
     await page.getByText("All changes saved").first().waitFor();
