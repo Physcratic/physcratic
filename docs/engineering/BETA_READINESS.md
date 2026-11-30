@@ -1,3 +1,11 @@
+## Student answer boxes undo conversions, and tour taps stay on the card (30 November 2026)
+
+Branch `claude/student-polish`. No schema, grading, storage or flag change. Backspace right after an automatic conversion (mu becomes the Greek letter) now gives back the letters in the archive answer box (`archive-answer-panel.tsx`) and the authored solve page box (`student-workspace.tsx`) by passing `undoConversions` to `MathAnswerField`. The default stays off because the Studio callers in `simple-editor.tsx` are owned by the Studio work. Plain Backspace is unchanged.
+
+Tour bug: on a phone with the menu open, Skip tour tapped the Settings link and Next hit the menu overlay. Radix sets `pointer-events: none` on the body and the portaled tour card inherited it. The card now has `pointer-events-auto`. Layers and rings are unchanged.
+
+Tests: `tests/mathfield-convert.test.ts` (plain Backspace), `tests/answer-undo.browser.mjs` (archive box at 375 and 1440, the posted answer is the letters), `tests/tour-phone-tap.browser.mjs` (Next and Skip tour at 375 and 390 with the menu open). Each fails with its fix removed. Owner to try on a real phone: the menu open during the tour with Skip tour, and mu then Backspace with a phone keyboard.
+
 ## Browser suite cleanup for the merged Answer step (30 November 2026)
 
 Branch `claude/test-cleanup-answer-step`. Tests only, no app code, schema or flag change. `tests/studio-simple.browser.mjs` now expects "4 things left" on a blank problem, with "Answer: Add the final answer." listed between the question and the details, "2 things left" once the rating is in, and "Answer 1 thing left" on the rail. `tests/problem-authoring.browser.mjs` (the full run, not the PDF-only part) no longer uses the removed answer panel. A new part is checked to start as an expression, the answers are typed in the final answer box, a number makes it a number answer, and the answer type, minimum, hints and worked solution are reached through the part's More options. No assertion was removed or loosened. Both suites pass on a disposable PostgreSQL 16.15, not the 18.6 that CI uses. Neither suite switches theme, so light and dark are covered only by the shared suites they run inside.
