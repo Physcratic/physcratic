@@ -7,7 +7,15 @@ Branch `claude/studio-polish-2`.
 - **PDF mode default:** main already starts every new PDF draft as an expression with no saved answer. Drafts made by a build without #300, such as the local `claude/pdf-drop` branch, hold a manual key that PDF mode shows as the author's pick, and they keep it. The drop suite now checks the default.
 - **Values to leave out:** the renamed Domain exclusions field. Each line is a symbol, != and a number, and test values where the symbol equals it are skipped. The example `x != 0` is run through the real checker in a test.
 - **Tests:** the Answer step cleanup of `problem-authoring.browser.mjs` and `studio-simple.browser.mjs` is #308's, kept as merged. This branch adds no edits to those two suites.
-- **Verified locally:** typecheck, lint, server and UI tests, build. On a throwaway PostgreSQL 16 on loopback: `studio-typing` (102 checks, every mutation fails), `simple-options` (41), `studio-simple`, the full `problem-authoring` run including the PDF drop and PDF studio suites, and the guest and signed-in sweeps at 375, 390, 768 and 1440 in light and dark, 0 failures, lowest text 4.63:1 and border 3.14:1. Hand-made mutations failed their checks: the rights control back, the swap doing nothing, the caret target back, a new part back to manual, the old label.
+- **Verified locally:** typecheck, lint, server and UI tests, build. On a throwaway PostgreSQL 16 on loopback: `studio-typing` (96 checks, every mutation fails), `simple-options` (40), `studio-simple`, the full `problem-authoring` run including the PDF drop and PDF studio suites, and the guest and signed-in sweeps at 375, 390, 768 and 1440 in light and dark, 0 failures, lowest text 4.63:1 and border 3.14:1. Hand-made mutations failed their checks: the rights control back, the swap doing nothing, the caret target back, a new part back to manual, the old label.
+
+## Student answer boxes undo conversions, and tour taps stay on the card (30 November 2026)
+
+Branch `claude/student-polish`. No schema, grading, storage or flag change. Backspace right after an automatic conversion (mu becomes the Greek letter) now gives back the letters in the archive answer box (`archive-answer-panel.tsx`) and the authored solve page box (`student-workspace.tsx`) by passing `undoConversions` to `MathAnswerField`. The default stays off because the Studio callers in `simple-editor.tsx` are owned by the Studio work. Plain Backspace is unchanged.
+
+Tour bug: on a phone with the menu open, Skip tour tapped the Settings link and Next hit the menu overlay. Radix sets `pointer-events: none` on the body and the portaled tour card inherited it. The card now has `pointer-events-auto`. Layers and rings are unchanged.
+
+Tests: `tests/mathfield-convert.test.ts` (plain Backspace), `tests/answer-undo.browser.mjs` (archive box at 375 and 1440, the posted answer is the letters), `tests/tour-phone-tap.browser.mjs` (Next and Skip tour at 375 and 390 with the menu open). Each fails with its fix removed. Owner to try on a real phone: the menu open during the tour with Skip tour, and mu then Backspace with a phone keyboard.
 
 ## Browser suite cleanup for the merged Answer step (30 November 2026)
 
