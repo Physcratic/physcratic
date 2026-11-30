@@ -357,38 +357,38 @@ try {
   // Focus goes back to the moved section, which is now the first one.
   assert.equal(await page.evaluate(() => document.activeElement?.id.startsWith("simple-section-") && document.activeElement.querySelector("input")?.value), "Energy");
   // The first part is now the one in the Energy section: a number with a private worked solution and a picture.
-  // PDF mode has the same final answer box as the steps (Phase 9a). The answer type, hints and typed solution are in the
-  // part's More options.
   const numericPart = page.getByRole("region", { name: "Part b", exact: true });
-  const finalAnswer = async (part, text) => {
-    const box = part.locator('[data-simple-field^="a:"] math-field').first();
-    await box.waitFor({ timeout: 20000 });
-    await box.evaluate((el) => el.focus());
-    await page.waitForTimeout(300);
-    await page.keyboard.type(text);
-    await until(async () => (await box.evaluate((el) => el.value)) === text, `final answer ${text}`);
-  };
-  const partOptions = async (part, letter) => {
-    const summary = part.locator(`summary[aria-label="More options for part ${letter}"]`);
+  // Phase 9a: the files view has the same final answer box as the steps. A new part is an expression with no saved answer yet, and a number typed
+  // in the box makes it a number answer. The box is an equation field.
+  const openOptions = async (part, name) => {
+    const summary = part.locator(`summary[aria-label="${name}"]`);
     if (!(await summary.evaluate((el) => el.parentElement.open))) await summary.click();
   };
-  await finalAnswer(numericPart, "-0.5");
-  await partOptions(numericPart, "b");
-  assert.equal(await numericPart.getByLabel("Answer type", { exact: true }).inputValue(), "numeric", "a number makes a numeric part");
+  const typeAnswer = async (part, text) => {
+    const field = part.locator("math-field").first();
+    await field.waitFor({ timeout: 20000 });
+    await field.evaluate((el) => el.focus());
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Control+a");
+    await page.keyboard.type(text);
+  };
+  assert.equal(await numericPart.getByLabel("Answer type", { exact: true }).inputValue(), "expression", "a new part is an expression");
+  await typeAnswer(numericPart, "-0.5");
+  await until(async () => (await numericPart.getByLabel("Answer type", { exact: true }).inputValue()) === "numeric", "the number makes it a number answer");
   // The Units help line is gone from the editor (Phase 9c). The box is still there, and "1" still means dimensionless.
   assert.equal(await page.getByText(numericUnitsHelp, { exact: true }).count(), 0);
   await numericPart.getByLabel("Unit (optional)", { exact: true }).fill("1");
+  await openOptions(numericPart, "More options for part b");
   await numericPart.getByRole("button", { name: "Add text to worked solution", exact: true }).click();
   await numericPart.getByLabel("Worked solution text 1", { exact: true }).fill("PRIVATE_KEY_SENTINEL");
   await numericPart.getByLabel("Upload image to worked solution", { exact: true }).setInputFiles({ name: "private.png", mimeType: "image/png", buffer: Buffer.from(png) });
   await numericPart.getByLabel("Worked solution image 2 alt text", { exact: true }).fill("Private solution diagram");
   // The second part is in the Motion section: an expression with a symbol.
   const symbolicPart = page.getByRole("region", { name: "Part a", exact: true });
-  await finalAnswer(symbolicPart, "x^2");
-  await partOptions(symbolicPart, "a");
-  assert.equal(await symbolicPart.getByLabel("Answer type", { exact: true }).inputValue(), "expression");
-  // The symbols are found from the answer, so x is already listed.
-  assert.equal(await symbolicPart.getByLabel("Symbol", { exact: true }).inputValue(), "x");
+  assert.equal(await symbolicPart.getByLabel("Answer type", { exact: true }).inputValue(), "expression", "a new part starts as an expression");
+  await typeAnswer(symbolicPart, "x^2");
+  await until(async () => (await symbolicPart.getByRole("list", { name: "Symbols in this answer" }).locator("li").allInnerTexts()).map((t) => t.trim()).join(",") === "x", "the symbol is found");
+  await openOptions(symbolicPart, "More options for part a");
   await symbolicPart.getByLabel("Minimum (optional)", { exact: true }).pressSequentially("-0.5");
   assert.equal(await symbolicPart.getByLabel("Minimum (optional)", { exact: true }).inputValue(), "-0.5");
   await page.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/).check();
@@ -784,8 +784,9 @@ try {
   // library, verified student work, explicit solution authorization and revocation.
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("button", { name: "Add part c", exact: true }).click();
-  await partOptions(page.getByRole("region", { name: "Part c", exact: true }), "c");
-  await page.getByRole("region", { name: "Part c", exact: true }).getByLabel("Answer type", { exact: true }).selectOption("manual");
+  const manualPart = page.getByRole("region", { name: "Part c", exact: true });
+  await openOptions(manualPart, "More options for part c");
+  await manualPart.getByLabel("Answer type", { exact: true }).selectOption("manual");
   await page.getByRole("button", { name: "Save now", exact: true }).click();
   await until(
     async () =>

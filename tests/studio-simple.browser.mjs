@@ -523,7 +523,6 @@ try {
   await f.getByRole("button", { name: /Continue your last draft/ }).waitFor();
   assert.equal((await pool.query("SELECT count(*)::int AS n FROM authored_problem")).rows[0].n, 1 + spacingDrafts, "no draft is created before the first edit");
   // Nothing is filled in. The bar lists what blocks Publish, each item opens its step, and Publish waits on Review.
-  // A new part is an expression with no answer yet (Phase 9a), so the final answer is one of them.
   assert.equal(await barStatus(f), "4 things left");
   await goStep(f, "Review");
   assert.equal(await f.getByRole("button", { name: "Publish", exact: true }).isDisabled(), true, "Publish waits while anything is left");
@@ -558,9 +557,8 @@ try {
   await until(async () => { const c = await savedContent(second); const sp = c?.sections?.[0]?.parts?.[0]?.blocks?.[0]?.spans; return JSON.stringify(sp) === JSON.stringify([{ kind: "text", text: "A cart of mass " }, { kind: "math", latex: "m" }, { kind: "text", text: " rolls down a slope." }]); }, "fast typing saved");
   assert.equal((await pool.query("SELECT count(*)::int AS n FROM authored_problem")).rows[0].n, 2 + spacingDrafts, "exactly one draft per problem");
   log("Fast typing across the first save kept every character.");
-  // With a rating in, the bar names what else blocks Publish on the server. A new part is an expression with no answer yet
-  // (Phase 9a), and the server needs its answer, so the final answer is counted. The worked solution is a nudge on its step:
-  // not counted, and its step is not marked done.
+  // With a rating in, the bar names what else blocks Publish on the server. A new part is an expression with no answer yet, so the
+  // final answer counts, with the tick. The worked solution is still a nudge on its step: not counted, and its step is not marked done.
   await goStep(f, "Details");
   await f.getByLabel("Difficulty rating", { exact: true }).fill("2100");
   await until(async () => (await barStatus(f)) === "2 things left", "the bar counts two");
@@ -568,7 +566,7 @@ try {
   assert.deepEqual((await studioBar(f).getByRole("listitem").allInnerTexts()).map((t) => t.trim()), ["Answer: Add the final answer.", "Details: Tick the box to say you wrote this problem."]);
   await studioBar(f).getByRole("button", { name: "2 things left" }).click();
   const railItem = (name) => f.getByRole("navigation", { name: "Steps" }).getByRole("listitem").filter({ hasText: new RegExp(`^${name}`) });
-  assert.equal((await railItem("Answer").innerText()).replace(/\s+/g, " ").trim(), "Answer 1 thing left", "the answer step counts its missing answer");
+  assert.equal((await railItem("Answer").innerText()).replace(/\s+/g, " ").trim(), "Answer 1 thing left", "the answer step counts the missing final answer");
   assert.equal((await railItem("Worked solution").innerText()).trim(), "Worked solution", "Worked solution is not marked done while Simple asks for something there");
   assert.equal((await railItem("Question").innerText()).replace(/\s+/g, " ").trim(), "Question Done", "the question step is done");
   assert.equal((await pool.query("SELECT count(*)::int AS n FROM authored_problem WHERE state='published'")).rows[0].n >= 1, true);
