@@ -12,6 +12,10 @@ const tools=createRequire(join(process.env.AUTHORING_BROWSER_TOOLS,'package.json
 const {default:AxeBuilder}=tools('@axe-core/playwright');
 const file=(name,buffer,mimeType)=>({name,buffer,mimeType});
 const pdf=statementPdfFixture();
+// PDF mode has the same final answer box as the steps. A new part's box is an equation field. A saved answer opens as a plain box.
+const answerBox=part=>part.locator('[data-simple-field^="a:"]').getByLabel('Final Answer (Solution)',{exact:true}).first();
+const typeAnswer=async(page,part,text)=>{const field=part.locator('math-field').first();await field.waitFor({timeout:20000});await field.evaluate(el=>el.focus());await page.waitForTimeout(300);await page.keyboard.press('Control+a');await page.keyboard.type(text);};
+const openOptions=async(part,name)=>{const s=part.locator(`summary[aria-label="${name}"]`);if(!(await s.evaluate(el=>el.parentElement.open)))await s.click();};
 export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail}) {
  const wait=async(check,label)=>{const end=Date.now()+20000;while(Date.now()<end){if(await check())return;await new Promise(r=>setTimeout(r,50));}throw Error('Timed out: '+label);};
  for(const width of [375,1440])for(const theme of ['light','dark']) {
@@ -47,18 +51,21 @@ export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail})
   assert.equal((await pool.query('SELECT state FROM author_media WHERE id=$1',[oldStatement])).rows[0].state,'ready');
   assert.equal(await page.locator('#simple-title').evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('input[type=checkbox]')) & Node.DOCUMENT_POSITION_FOLLOWING)),true,'title precedes workflow selector');
   const first=page.getByRole('region',{name:/^(Question and answer|Part a)$/,exact:true});
-  await first.getByLabel('Answer type',{exact:true}).selectOption('numeric');await first.getByLabel('Expected value',{exact:true}).fill('2');await first.getByLabel('Units',{exact:true}).fill('m');await first.getByLabel('Relative tolerance',{exact:true}).fill('0');
+  // Phase 9a: no explain button, a new part is an expression, and the choice is in the answer type list.
+  assert.equal(await page.getByRole('button',{name:'Students explain, no automatic check'}).count(),0);assert.equal(await first.getByLabel('Answer type',{exact:true}).inputValue(),'expression');
+  await typeAnswer(page,first,'2');await first.getByLabel('Unit (optional)',{exact:true}).fill('m');await openOptions(first,'More options');await first.getByLabel('Relative tolerance',{exact:true}).fill('0');
   await page.getByRole('button',{name:'Add part b',exact:true}).click();const second=page.getByRole('region',{name:'Part b',exact:true});
-  await second.getByLabel('Answer type',{exact:true}).selectOption('expression');await second.getByLabel('Expected expression',{exact:true}).fill('x+x');await second.getByRole('button',{name:'+ Add variable',exact:true}).click();await second.getByLabel('Symbol',{exact:true}).fill('x');
+  await typeAnswer(page,second,'x+x');
   await page.getByRole('button',{name:'Add part c',exact:true}).click();await page.getByRole('button',{name:'Add part d',exact:true}).click();await page.getByRole('button',{name:'Remove part d',exact:true}).click();
+  const third=page.getByRole('region',{name:'Part c',exact:true});await openOptions(third,'More options for part c');await third.getByLabel('Answer type',{exact:true}).selectOption({label:'Students explain, no automatic check'});await third.getByText('Students explain this part and nothing is checked automatically.').waitFor();
   const saved=()=>wait(async()=>!(await draft()).privateParts.some(p=>p.key===null)&&(await page.getByRole('status').allTextContents()).some(t=>t.includes('All changes saved')),'autosave');await saved();
   await page.evaluate(async()=>{window.scrollTo(0,0);await document.fonts.ready;});
   await wait(async()=>await page.getByText('Synthetic statement page one',{exact:true}).count()===2 && await page.locator('[data-pdf-rendered=true] canvas').count()===2,'both owner PDF previews display their pages after save');
   if(process.env.PDF_STUDIO_SCREENSHOTS){await mkdir(process.env.PDF_STUDIO_SCREENSHOTS,{recursive:true});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:join(process.env.PDF_STUDIO_SCREENSHOTS,`studio-pdf-${width}-${theme}.png`),fullPage:true});}
   // Lost/failed writes remain recoverable and do not silently create a new version.
-  setFail(1);await first.getByLabel('Expected value',{exact:true}).fill('7');await page.getByRole('status',{name:'Problem status',exact:true}).filter({hasText:'Temporary save failure'}).waitFor();
+  setFail(1);await typeAnswer(page,first,'7');await page.getByRole('status',{name:'Problem status',exact:true}).filter({hasText:'Temporary save failure'}).waitFor();
   await page.reload();await page.getByRole('button',{name:'Restore local work',exact:true}).click();await page.getByRole('button',{name:'Save now',exact:true}).click();await saved();
-  assert.equal(await page.getByLabel('Upload PDFs instead',{exact:true}).isChecked(),true);assert.equal(await page.getByLabel('Expected value',{exact:true}).inputValue(),'7');
+  assert.equal(await page.getByLabel('Upload PDFs instead',{exact:true}).isChecked(),true);assert.equal(await answerBox(first).evaluate(el=>el.value),'7');
   const before=await draft();assert.equal(before.content.context.length,0);assert.equal(before.content.sections.flatMap(s=>s.parts).every(p=>p.blocks.length===0),true);assert.equal(before.privateParts.length,3);
   assert.deepEqual(before.content.sections.flatMap(s=>s.parts).map(part=>before.privateParts.find(p=>p.partId===part.id).key.kind),['numeric','expression','manual']);
   await page.getByRole('button',{name:'Student preview',exact:true}).click();const preview=page.getByRole('article',{name:'Student-facing preview',exact:true});await preview.waitFor();

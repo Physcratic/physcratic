@@ -263,10 +263,22 @@ function upsertPrivate(d: EditorDraft, entry: PrivatePart) {
   if (at >= 0) d.privateParts[at] = entry;
   else d.privateParts.push(entry);
 }
+/**
+ * The answer type a new part starts with, and the one a cleared answer box goes back to: an expression with no answer yet.
+ * The key stays null until the author types an answer, because a saved expression must have one. Publish then asks for it
+ * on the Answer step. Hand-grading is only ever the author's own pick in the answer type list.
+ */
+export const DEFAULT_ANSWER_MODE = "expression" as const;
+export function setDefaultAnswer(d: EditorDraft, partId: string) {
+  const ref = allParts(d).find((r) => r.part.id === partId);
+  if (!ref) return;
+  ref.part.answerMode = DEFAULT_ANSWER_MODE;
+  upsertPrivate(d, { ...structuredClone(privateFor(d, partId)), key: null });
+}
 function newPart(d: EditorDraft, position: number): Part {
   const id = crypto.randomUUID();
-  const part: Part = { id, label: partLetter(position), blocks: [], answerMode: "manual" };
-  upsertPrivate(d, { partId: id, key: { kind: "manual" }, hints: [], solution: [] });
+  const part: Part = { id, label: partLetter(position), blocks: [], answerMode: DEFAULT_ANSWER_MODE };
+  upsertPrivate(d, { partId: id, key: null, hints: [], solution: [] });
   return part;
 }
 /** A problem has one section and one part from the start. Further sections are added in More options. */
@@ -505,8 +517,9 @@ export function applyAnswer(d: EditorDraft, partId: string, read: AnswerRead, te
     }
     ref.part.answerMode = "expression";
   } else if (read.kind === "empty") {
-    entry.key = { kind: "manual" };
-    ref.part.answerMode = "manual";
+    // A cleared box goes back to the default, never to hand-grading.
+    entry.key = null;
+    ref.part.answerMode = DEFAULT_ANSWER_MODE;
   } else return; // An unreadable answer changes nothing, and Publish stays blocked.
   upsertPrivate(d, entry);
 }
@@ -527,16 +540,21 @@ export function boxOwnsAnswer(entry: PrivatePart): boolean {
   return key.kind === "expression" && (!key.expected.trim() || readAnswer(key.expected).kind === "expression");
 }
 /**
- * A part is hand-graded only when its key is manual and the author picked that. A new part, or an answer box that was
- * cleared, also holds a manual key, so it still needs a final answer until the author picks hand-grading.
- * `marked` holds the part ids the author picked in this browser. The draft does not say which parts the published
- * revision had, so a problem opened in another browser asks again.
+ * A part is hand-graded only when its key is manual and the author picked that. A new part and a cleared answer box are
+ * an expression with no answer yet, never manual. In the steps, an older manual key still asks for a final answer until
+ * the author picks hand-grading: `marked` holds the part ids the author picked in this browser, and the draft does not
+ * say which parts the published revision had, so a problem opened in another browser asks again. In PDF mode
+ * (`fileFirst`) a saved manual key counts as picked.
  */
-export function isHandGraded(d: EditorDraft, partId: string, marked: ReadonlySet<string> = new Set()): boolean {
-  return privateFor(d, partId).key?.kind === "manual" && marked.has(partId);
+export function isHandGraded(d: EditorDraft, partId: string, marked: ReadonlySet<string> = new Set(), fileFirst = false): boolean {
+  // In PDF mode a saved manual key is the author's choice, as it was in PDF mode's old answer panel, so it publishes as before.
+  // A new part there is an expression, so a manual key only comes from the author picking it.
+  return privateFor(d, partId).key?.kind === "manual" && (fileFirst || marked.has(partId));
 }
 /** Changes the answer type the way More options does, with the same default tolerances as an answer typed in the box. */
 export function setSimpleAnswerMode(d: EditorDraft, partId: string, mode: "numeric" | "expression" | "manual") {
+  // An expression with nothing typed yet is the default. Its key stays null, so the draft still saves.
+  if (mode === "expression") return setDefaultAnswer(d, partId);
   setPartAnswerMode(d, partId, mode);
   const entry = d.privateParts.find((p) => p.partId === partId);
   if (entry?.key?.kind === "numeric") entry.key = { ...entry.key, absTol: DEFAULT_ABS_TOL, relTol: DEFAULT_REL_TOL };
@@ -695,14 +713,13 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
     const typed = part.id in reads ? reads[part.id] : answerText(entry.key);
     const read = readAnswer(typed);
     const keyOk = authoredKeySchema.safeParse(entry.key).success;
-    if (fileFirst) {
-      if (!keyOk) issues.push({ field: `answer:${part.id}`, message: "Complete this part's private answer configuration." });
-    } else if (!boxOwnsAnswer(entry)) {
+    // PDF mode has the same answer box as the steps, so it has the same rules.
+    if (!boxOwnsAnswer(entry)) {
       // A key that the box cannot read is checked the way the server checks it.
       if (!keyOk) issues.push({ field: `answer:${part.id}`, message: "Complete the answer settings in More options." });
     } else if (read.kind === "empty") {
       // A part the author chose to hand-grade has no final answer and publishes as it is.
-      if (!isHandGraded(d, part.id, handGraded)) issues.push({ field: `answer:${part.id}`, message: "Add the final answer." });
+      if (!isHandGraded(d, part.id, handGraded, fileFirst)) issues.push({ field: `answer:${part.id}`, message: "Add the final answer." });
     } else if (read.kind === "error") issues.push({ field: `answer:${part.id}`, message: read.message });
     else if (!keyOk) issues.push({ field: `answer:${part.id}`, message: "Check the answer settings in More options." });
   }

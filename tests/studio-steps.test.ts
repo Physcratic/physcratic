@@ -101,12 +101,16 @@ test("the bar counts exactly what publishBlockers lists, and is empty exactly wh
   assert.deepEqual([0, 1, 2, 7].map(barText), ["Ready to publish", "1 thing left", "2 things left", "7 things left"]);
 });
 
-test("the worked solution and the final answer Simple asks for are nudges, not counted", () => {
+test("the worked solution Simple asks for is a nudge, and a new part's missing answer is a counted blocker on Answer", () => {
   const d = blank();
   const asks = simpleIssues(d).map((i) => i.field.split(":")[0]);
   assert.ok(asks.includes("solution") && asks.includes("answer"), "Simple asks for both");
   const codes = publishBlockers(d).map((b) => b.code);
-  assert.deepEqual(codes, ["missing-statement", "missing-title-or-rights", "missing-difficulty"]);
+  // A new part is an expression with no answer yet, so the server asks for its answer too, on the Answer step.
+  assert.deepEqual(codes, ["missing-statement", "part-needs-key", "missing-title-or-rights", "missing-difficulty"]);
+  const key = publishBlockers(d).find((b) => b.code === "part-needs-key")!;
+  assert.deepEqual(blockerJump(key, d), { step: "answer", field: `answer:${d.privateParts[0].partId}` });
+  assert.equal(stepSummary(d).counts.answer, 1);
 });
 
 test("jumping to a blocker opens the step that holds its field", () => {
