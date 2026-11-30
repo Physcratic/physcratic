@@ -130,6 +130,10 @@ SELECT NOT EXISTS(
  WHERE NOT EXISTS(SELECT FROM pg_attribute a WHERE a.attrelid=format('public.%I',expected.relation)::regclass
    AND a.attname=expected.column_name AND a.atttypid=expected.type_name::regtype AND a.attnotnull=expected.required
    AND NOT a.attisdropped)
+) AND EXISTS(
+ SELECT FROM pg_attribute a JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum
+ WHERE a.attrelid='public.account_deletion_request'::regclass AND a.attname='revoked_arm_intents'
+   AND NOT a.attisdropped AND pg_get_expr(d.adbin,d.adrelid)=$expr$'{}'::text[]$expr$
 ) AND NOT EXISTS(
  SELECT FROM (VALUES
    ('account_deletion_receipt_store','account_deletion_receipt_store_arm_intent_sha256_check',
@@ -148,6 +152,7 @@ SELECT NOT EXISTS(
  SELECT FROM pg_constraint c JOIN pg_attribute a ON a.attrelid=c.conrelid AND c.conkey=ARRAY[a.attnum]
  JOIN pg_index i ON i.indexrelid=c.conindid
  WHERE c.conrelid='public.account_deletion_request'::regclass AND c.contype='u' AND c.convalidated AND c.conenforced
+   AND NOT c.condeferrable AND NOT c.condeferred AND i.indimmediate AND NOT i.indnullsnotdistinct
    AND NOT a.attisdropped AND a.attname='arm_intent_sha256' AND i.indisunique AND i.indisvalid AND i.indisready
 ) AND :'expected_acl'=(
  SELECT encode(sha256(convert_to(jsonb_agg(

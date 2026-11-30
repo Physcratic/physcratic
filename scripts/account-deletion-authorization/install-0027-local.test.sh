@@ -137,6 +137,19 @@ db -c 'SET ROLE pg_monitor; ALTER TABLE account_deletion_request
 reject 'Canonical 0027 catalogue or routine ACL verification failed' -Migration 0027 -Action Verify
 db -c 'SET ROLE pg_monitor; ALTER TABLE account_deletion_request DROP CONSTRAINT account_deletion_arm_fields,
  ADD CONSTRAINT account_deletion_arm_fields CHECK (num_nonnulls(arm_intent_sha256,armed_scope_sha256,armed_until) IN (0,3))'
+db -c "SET ROLE pg_monitor; ALTER TABLE account_deletion_request ALTER COLUMN revoked_arm_intents SET DEFAULT '{changed}'::text[]"
+reject 'Canonical 0027 catalogue or routine ACL verification failed' -Migration 0027 -Action Verify
+db -c 'SET ROLE pg_monitor; ALTER TABLE account_deletion_request ALTER COLUMN revoked_arm_intents DROP DEFAULT'
+reject 'Canonical 0027 catalogue or routine ACL verification failed' -Migration 0027 -Action Verify
+db -c "SET ROLE pg_monitor; ALTER TABLE account_deletion_request ALTER COLUMN revoked_arm_intents SET DEFAULT '{}'::text[]"
+for unique_definition in 'UNIQUE (arm_intent_sha256) DEFERRABLE INITIALLY IMMEDIATE' \
+                         'UNIQUE NULLS NOT DISTINCT (arm_intent_sha256)'; do
+  db -c "SET ROLE pg_monitor; ALTER TABLE account_deletion_request DROP CONSTRAINT account_deletion_request_arm_intent_sha256_key,
+    ADD CONSTRAINT account_deletion_request_arm_intent_sha256_key $unique_definition"
+  reject 'Canonical 0027 catalogue or routine ACL verification failed' -Migration 0027 -Action Verify
+done
+db -c 'SET ROLE pg_monitor; ALTER TABLE account_deletion_request DROP CONSTRAINT account_deletion_request_arm_intent_sha256_key,
+ ADD CONSTRAINT account_deletion_request_arm_intent_sha256_key UNIQUE (arm_intent_sha256)'
 run -Migration 0027 -Action Verify > "$tmp/verify.log"
 python3 - "$plan" "$tmp/verify.log" <<'PY'
 import json,re,sys
