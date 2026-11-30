@@ -594,8 +594,10 @@ try {
   }
   // 14. The rights are the tick only. Saved wording of the author's own is plain text, publishes as saved, and is swapped for the
   // tick through the confirm sheet. Opening such a draft changes nothing in it. At 375 and 1440, with axe.
-  const axe = async (page, label) => {
-    const violations = (await new AxeBuilder({ page }).analyze()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }));
+  const axe = async (page, label, include) => {
+    const builder = new AxeBuilder({ page });
+    if (include) builder.include(include);
+    const violations = (await builder.analyze()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }));
     assert.deepEqual(violations, [], `${label}: axe`);
   };
   const noWordingControl = async (page, label) => {
@@ -645,6 +647,24 @@ try {
       await tick.check();
       await page.waitForFunction(() => window.__draft.content.provenance.rightsDeclaration !== "");
       await axe(page, `${label}, swapped`);
+      checks++;
+      await context.close();
+    }
+    {
+      // An expression's values to leave out: the field's name, and the example line under it as its description.
+      const { context, page } = await open("draft", { width });
+      await page.locator('math-field[id$="-a"]').click();
+      await page.keyboard.type("1/x");
+      await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "expression");
+      await moreOptions(page);
+      const leaveOut = page.getByLabel("Values to leave out", { exact: true });
+      assert.equal(await leaveOut.isVisible(), true, `${width}: the field is there`);
+      assert.equal(await leaveOut.evaluate((el) => document.getElementById(el.getAttribute("aria-describedby"))?.textContent), "One per line, for example x != 0", `${width}: the example is its description`);
+      assert.equal(await page.getByText("Domain exclusions").count(), 0, `${width}: the old name is gone`);
+      await leaveOut.fill("x != 0");
+      await page.waitForFunction(() => window.__draft.privateParts[0].key?.exclusions?.[0] === "x != 0");
+      // The part's More options, where the field is. The answer box above has its own suites.
+      await axe(page, `${width} values to leave out`, '[data-studio-step]:not([hidden]) details:has(summary[aria-label="More options"])');
       checks++;
       await context.close();
     }
