@@ -1,12 +1,14 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Install','Verify')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('Inspect','Install','Verify')][string]$Action,
+    [ValidateSet('0027','0028')][string]$Migration = '0028',
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$PackageCommit,
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{64}$')][string]$ManifestSha256,
     [Parameter(Mandatory)][string]$Plan,
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{64}$')][string]$PlanSha256
 )
 $ErrorActionPreference = 'Stop'
+if ($Action -eq 'Inspect' -and $Migration -ne '0027') { throw 'Inspect is available for canonical 0027 only.' }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
 $commit = & git -C $root rev-parse HEAD
@@ -21,9 +23,9 @@ function Read-PinnedFile([string]$Path, [string]$Expected) {
     $utf8.GetString($bytes)
 }
 $canonical = 'migrations/0027_account_deletion_authorization.up.sql'
-$migration = 'migrations/0028_account_deletion_custody.up.sql'
-$wrapper = 'scripts/account-deletion-authorization/install-0028.sql'
-$required = @($canonical,$migration,$wrapper)
+$upPath = if ($Migration -eq '0027') { $canonical } else { 'migrations/0028_account_deletion_custody.up.sql' }
+$wrapper = "scripts/account-deletion-authorization/install-$Migration.sql"
+$required = @($canonical,$upPath,$wrapper)
 $pinned = @{}
 $manifest = Read-PinnedFile (Join-Path $PSScriptRoot 'PACKAGE_SHA256SUMS') $ManifestSha256
 foreach ($line in ($manifest.TrimEnd("`n") -split "`n")) {
@@ -34,7 +36,7 @@ foreach ($line in ($manifest.TrimEnd("`n") -split "`n")) {
     if ($pinned.ContainsKey($path)) { throw 'Duplicate manifest row.' }
     $pinned[$path] = $digest
     $content = Read-PinnedFile (Join-Path $root $path) $digest
-    if ($path -ceq $migration) { $up = $content }
+    if ($path -ceq $upPath) { $up = $content }
     if ($path -ceq $wrapper) { $sql = $content }
 }
 foreach ($path in $required) {
@@ -50,13 +52,23 @@ foreach ($key in 'database','loginRole','migrationOwner') {
 }
 if ($target.endpoint -cnotmatch '^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$' -or $target.endpoint -match '(?:^|[.-])pooler(?:[.-]|$)' -or
     [string]$target.port -notmatch '^[0-9]{1,5}$' -or $target.port -lt 1 -or $target.port -gt 65535 -or
-    [string]$target.serverVersion -notmatch '^[0-9]{6}$' -or $target.ledgerSha256 -cnotmatch '^[a-f0-9]{64}$') {
+    [string]$target.serverVersion -notmatch '^[0-9]{6}$' -or
+    ($Action -ne 'Inspect' -and $target.ledgerSha256 -cnotmatch '^[a-f0-9]{64}$')) {
     throw 'Use the approved direct target, server version and ledger digest.'
 }
 foreach ($key in 'endpointEvidence','ownerApproval','recoveryEvidence','erasureFenceEvidence','legacyCaseReviewEvidence') {
     if ($target.$key -isnot [string] -or !$target.$key.Trim()) { throw "Missing $key." }
 }
 if ($target.deletionOff -isnot [bool] -or !$target.deletionOff) { throw 'Attest that deletion is off.' }
+if ($Migration -eq '0027') {
+    if ($target.completionsOff -isnot [bool] -or !$target.completionsOff -or
+        $target.writerFenceEvidence -isnot [string] -or !$target.writerFenceEvidence.Trim()) {
+        throw 'Attest that completions are off and the writer fence is active.'
+    }
+    if ($Action -ne 'Inspect' -and $target.routineAclSha256 -cnotmatch '^[a-f0-9]{64}$') {
+        throw 'Supply the independently reviewed predecessor routine ACL digest.'
+    }
+}
 $window = [string]$target.windowEndsUtc
 if ($target.windowEndsUtc -is [datetime]) { $window = $target.windowEndsUtc.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") }
 $end = [DateTimeOffset]::ParseExact($window, "yyyy-MM-dd'T'HH:mm:ss'Z'",
@@ -69,16 +81,17 @@ foreach ($name in 'PGSERVICE','PGSERVICEFILE','PGHOSTADDR','PGOPTIONS','PGPASSWO
 if ($env:PGSSLMODE -cne 'verify-full' -or !$env:PGSSLROOTCERT -or
     !(Test-Path -LiteralPath $env:PGSSLROOTCERT -PathType Leaf)) { throw 'Set verify-full and the reviewed CA file.' }
 $body = [regex]::Match($up, '\ABEGIN;\n(?<body>[\s\S]*)\nCOMMIT;\n\z')
-$marker = '-- INSERT VERIFIED 0028 TRANSACTION BODY HERE'
+$marker = "-- INSERT VERIFIED $Migration TRANSACTION BODY HERE"
 if (!$body.Success -or [regex]::Matches($sql,[regex]::Escape($marker)).Count -ne 1) { throw 'Unexpected migration transaction wrapper.' }
 $sql = $sql.Replace($marker, $(if ($Action -eq 'Install') { $body.Groups['body'].Value } else { '' }))
 
 $psql = (Get-Command psql -CommandType Application | Select-Object -First 1).Source
 $connection = "host=$($target.endpoint) port=$($target.port) dbname=$($target.database) user=$($target.loginRole) sslmode=verify-full gssencmode=disable connect_timeout=5"
 $arguments = @('-X','-w','-qAt','-v','ON_ERROR_STOP=1','-d',$connection,"--set=install=$($Action -eq 'Install')",
+    "--set=inspect=$($Action -eq 'Inspect')","--set=expected_acl=$($target.routineAclSha256)",
     "--set=database=$($target.database)","--set=login=$($target.loginRole)","--set=owner=$($target.migrationOwner)",
     "--set=version=$($target.serverVersion)","--set=expected_ledger=$($target.ledgerSha256)",
-    "--set=window_ends=$window","--set=migration_sha=$($pinned[$migration])","--set=source_commit=$PackageCommit",
+    "--set=window_ends=$window","--set=migration_sha=$($pinned[$upPath])","--set=source_commit=$PackageCommit",
     '--command=\conninfo','--file=-')
 $sql | & $psql @arguments
 if ($LASTEXITCODE -ne 0) { throw 'Outcome unconfirmed. Inspect the approved target and ledger independently before retrying.' }
