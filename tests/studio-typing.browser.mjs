@@ -47,7 +47,7 @@ const MUTATIONS = {
   lateLeave: [["components/authoring/rich-math-text.tsx", "? box.selectionStart === box.value.length && box.selectionEnd === box.value.length", "? false"]],
 };
 /** Rules named late* run on a build that loads the maths field as a separate file, served after LATE_MS. */
-const LATE_MS = 1500;
+const LATE_MS = 700;
 const isLate = (name) => name.startsWith("late");
 
 async function bundle(name, edits, split = false) {
@@ -180,8 +180,9 @@ try {
       assert.ok(now.id.endsWith("-equation") && (now.tag === "INPUT" || now.tag === "MATH-FIELD"), `right after $ the cursor is in the equation ${JSON.stringify(now)}`);
       assert.equal(await page.locator('[role="group"] math-field').count(), 0, "the maths field is still loading");
       await page.getByRole("status").filter({ hasText: "Equation field" }).first().waitFor();
-      const digits = "1234567890".repeat(3);
-      await page.keyboard.type(digits, { delay: 80 });
+      // Typed for longer than the maths field takes to load, so the keys cross the moment it takes over.
+      const digits = "1234567890".repeat(2);
+      await page.keyboard.type(digits, { delay: 60 });
       await waitField(page);
       await page.keyboard.press("Escape");
       await question(page).blur();
@@ -374,6 +375,8 @@ try {
     for (const theme of ["light", "dark"]) {
       const tag = `${width} ${theme}`;
       for (const [name, check] of Object.entries(rules)) {
+        // The late-loading rules are about focus and keys, not colour, so they run once per width.
+        if (isLate(name) && theme === "light") continue;
         const { context, page } = await openFor(name, { width, theme });
         await check(page);
         checks++;

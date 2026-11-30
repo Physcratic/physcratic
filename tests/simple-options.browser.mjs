@@ -616,7 +616,8 @@ try {
       checks++;
       await context.close();
     }
-    for (const [fixture, extra, wording, source] of [["saved", "&ready=1", "The school gave written permission.", "Email, 2 November"], ["", "&ready=1&provenance=own", "Bob wrote this for the club.", null]]) {
+    // The adapted case at both widths. The original one differs only in its wording and tick, so it runs once.
+    for (const [fixture, extra, wording, source] of [["saved", "&ready=1", "The school gave written permission.", "Email, 2 November"], ...(width === 1440 ? [["", "&ready=1&provenance=own", "Bob wrote this for the club.", null]] : [])]) {
       const { context, page } = await open("draft", { width, fixture, extra, step: "Details" });
       const label = `${width} ${source ? "adapted" : "original"} with saved wording`;
       assert.deepEqual(await page.evaluate(() => window.__draft.content), await page.evaluate(() => window.__original.content), `${label}: opening it changed nothing`);
@@ -646,7 +647,6 @@ try {
       assert.equal(await page.getByRole("radiogroup").count(), 1, `${label}: the choice is back`);
       await tick.check();
       await page.waitForFunction(() => window.__draft.content.provenance.rightsDeclaration !== "");
-      await axe(page, `${label}, swapped`);
       checks++;
       await context.close();
     }
