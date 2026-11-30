@@ -150,6 +150,8 @@ export function RichMathText({
   // The equation $ just made, while it is still empty. Backspace there turns it back into a $.
   const fresh = useRef("");
   const [announce, setAnnounce] = useState("");
+  // An equation just opened. Its field takes the cursor as soon as it is drawn, before the next key.
+  const focusField = useRef(false);
   const isEmpty = spans.length === 0 || spans.every((s) => s.kind === "text" && !s.text);
 
   // Draw the spans when they change from outside (opening a draft, switching mode, restoring work).
@@ -169,6 +171,59 @@ export function RichMathText({
     emitted.current = JSON.stringify(next);
     change.current(next);
   }, []);
+
+  // The plain box holds the keys while the maths field loads, and the maths field takes over what it holds.
+  useLayoutEffect(() => {
+    if (!editing || !focusField.current) return;
+    focusField.current = false;
+    document.getElementById(`${id}-equation`)?.focus();
+  }, [editing, id]);
+
+  // When the maths field is ready it replaces the plain box, and takes the cursor a moment later. If the cursor was in the box,
+  // a hidden box holds the keys typed in that moment, and they are typed into the field after what was there.
+  const editingChip = editing?.chip;
+  useEffect(() => {
+    const el = panel.current;
+    if (!editingChip || !el) return;
+    const isBox = (node: EventTarget | null) => node instanceof HTMLInputElement && node.id === `${id}-equation`;
+    let held = isBox(document.activeElement);
+    let holder: HTMLInputElement | null = null;
+    type Field = HTMLElement & { position?: number; lastOffset?: number; executeCommand?: (command: unknown) => boolean };
+    const field = () => el.querySelector("math-field") as Field | null;
+    const onFocus = (event: FocusEvent) => {
+      held = isBox(event.target);
+      const now = field();
+      if (!holder || !now?.contains(event.target as Node)) return;
+      const keys = holder.value;
+      holder.remove();
+      holder = null;
+      // After the field has caught up with the page, so nothing it does next takes these keys out again.
+      queueMicrotask(() => {
+        if (now.lastOffset !== undefined) now.position = now.lastOffset;
+        if (keys) now.executeCommand?.(["typedText", keys, { focus: true, feedback: false, simulateKeystroke: true }]);
+      });
+    };
+    el.addEventListener("focusin", onFocus);
+    const observer = new MutationObserver(() => {
+      if (!field() || el.querySelector(`input[id="${CSS.escape(`${id}-equation`)}"]`)) return;
+      observer.disconnect();
+      const where = document.activeElement;
+      if (!held || (where && where !== document.body && !el.contains(where))) return;
+      holder = document.createElement("input");
+      holder.setAttribute("aria-hidden", "true");
+      holder.tabIndex = -1;
+      holder.autocomplete = "off";
+      holder.style.cssText = "position:fixed;left:0;top:50%;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none";
+      document.body.appendChild(holder);
+      holder.focus({ preventScroll: true });
+    });
+    observer.observe(el, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("focusin", onFocus);
+      holder?.remove();
+    };
+  }, [editingChip, id]);
 
   // Remember the cursor, so the Equation button can drop the equation where it was.
   useEffect(() => {
@@ -239,6 +294,7 @@ export function RichMathText({
   function openChip(chip: HTMLElement) {
     // Phones open their keyboard only for focus that happens during the tap, and the maths field loads a moment later.
     primeKeyboard();
+    focusField.current = true;
     box.current?.querySelectorAll("[data-open]").forEach((c) => c.removeAttribute("data-open"));
     chip.dataset.open = "true";
     setEditing({ chip: chip.dataset.mathId!, latex: chip.dataset.latex ?? "" });
@@ -294,8 +350,11 @@ export function RichMathText({
     const chip = currentChip();
     const el = box.current;
     // MathLive reports a key a moment after it is typed. Take what the field holds now, not the last report.
+    // While it loads, its plain box holds the keys.
+    const plainBox = panel.current?.querySelector<HTMLInputElement>(`input[id="${CSS.escape(`${id}-equation`)}"]`);
     const live = panel.current?.querySelector("math-field") as (HTMLElement & { value?: string }) | null | undefined;
-    if (chip && live?.value !== undefined) fillChip(chip, cleanLatex(live.value));
+    const now = plainBox ? plainBox.value : live?.value;
+    if (chip && now !== undefined) fillChip(chip, cleanLatex(now));
     setEditing(null);
     fresh.current = "";
     if (!chip || !el) return;
@@ -425,22 +484,28 @@ export function RichMathText({
           onKeyDownCapture={(e) => {
             // MathLive keeps the keys it uses, so these are caught on the way in.
             const live = panel.current?.querySelector("math-field") as (HTMLElement & { value?: string; position?: number; lastOffset?: number; mode?: string; selectionIsCollapsed?: boolean }) | null | undefined;
-            const inField = !!live && e.target instanceof Node && live.contains(e.target);
+            // While the maths field loads, the keys go to its plain box, and the same rules apply there.
+            const box = e.target instanceof HTMLInputElement && e.target.id === `${id}-equation` ? e.target : null;
+            const inField = (!!live && e.target instanceof Node && live.contains(e.target)) || !!box;
+            const typed = box ? box.value : live?.value;
+            const atEnd = box
+              ? box.selectionStart === box.value.length && box.selectionEnd === box.value.length
+              : !!live && live.mode !== "latex" && !!live.selectionIsCollapsed && live.position === live.lastOffset;
             const plainKey = !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey;
             if (e.key === "Escape") {
               e.preventDefault();
               e.stopPropagation();
               closeEditor(false);
-            } else if (inField && e.key === "ArrowRight" && plainKey && live.mode !== "latex" && live.selectionIsCollapsed && live.position === live.lastOffset) {
+            } else if (inField && e.key === "ArrowRight" && plainKey && atEnd) {
               // The right arrow at the end of the equation goes on into the text after it.
               e.preventDefault();
               e.stopPropagation();
               closeEditor(false);
-            } else if (inField && e.key === "$" && editing?.chip === fresh.current && !live.value?.trim()) {
+            } else if (inField && e.key === "$" && editing?.chip === fresh.current && !typed?.trim()) {
               // A second quick $ (as in $$) keeps the one new equation.
               e.preventDefault();
               e.stopPropagation();
-            } else if (inField && e.key === "Backspace" && plainKey && editing?.chip === fresh.current && !live.value?.trim()) {
+            } else if (inField && e.key === "Backspace" && plainKey && editing?.chip === fresh.current && !typed?.trim()) {
               e.preventDefault();
               e.stopPropagation();
               dollarBack();
