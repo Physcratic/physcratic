@@ -377,7 +377,8 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("physcratic:tour", { detail: { id: "studio" } })));
     const { tours } = await import("../components/tour/tours.ts");
     const names = { question: "Question", answer: "Answer", "worked-solution": "Worked solution", details: "Details", review: "Review" };
-    for (const step of tours.studio.steps) {
+    // This is the steps mode, so a step that belongs to PDF mode only is not shown.
+    for (const step of tours.studio.steps.filter((s) => !s.modes || s.modes.includes("steps"))) {
       const card = page.locator("[data-tour-card]");
       await card.getByText(step.title, { exact: true }).first().waitFor({ timeout: 8000 });
       await page.locator("[data-tour-ring]").waitFor({ timeout: 8000 });

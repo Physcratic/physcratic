@@ -774,7 +774,8 @@ try {
     assert.deepEqual(two.context.find((b) => b.kind === "text")?.spans, [{ kind: "text", text: "A cart rolls down a ramp." }]);
     // Every step of the Studio tour points at something on the page, in order.
     const { tours, REVEAL_EVENT } = await import("../components/tour/tours.ts");
-    for (const step of tours.studio.steps) {
+    // This problem is in the steps, so a step that belongs to PDF mode only is left out.
+    for (const step of tours.studio.steps.filter((s) => !s.modes || s.modes.includes("steps"))) {
       // The tour opens the Studio step its target is on.
       await tp.evaluate(([event, name]) => window.dispatchEvent(new CustomEvent(event, { detail: name })), [REVEAL_EVENT, step.reveal]);
       await tp.waitForTimeout(100);
