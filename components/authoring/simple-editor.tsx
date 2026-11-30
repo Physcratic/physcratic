@@ -353,13 +353,13 @@ export function SimpleEditor(props: SimpleProps) {
         );
 
   if (fileFirst) return (
-    <fieldset disabled={locked} className="mx-auto min-w-0 max-w-2xl space-y-12 disabled:opacity-70">
+    <fieldset disabled={locked} className="mx-auto min-w-0 max-w-2xl space-y-12 disabled:opacity-70" data-tour-mode="pdf">
       <legend className="sr-only">Problem</legend>
 
       <div className="space-y-4">
       {titleField}
       <p className="text-sm text-muted-foreground">Upload a statement PDF or add images to the parts. Files must be at most 3 MiB. The solution PDF is private until you approve access after publication.</p>
-      <fieldset disabled={provisional} className="min-w-0" data-simple-field="statement"><legend className="sr-only">PDF attachments</legend><MediaAttachments draft={draft} edit={edit} /></fieldset>
+      <fieldset disabled={provisional} className="min-w-0" data-simple-field="statement" data-tour="studio-pdf"><legend className="sr-only">PDF attachments</legend><MediaAttachments draft={draft} edit={edit} /></fieldset>
       </div>
       {metadata}
 
@@ -415,7 +415,7 @@ export function SimpleEditor(props: SimpleProps) {
     </Button>
   );
   return (
-    <div ref={root} className="mx-auto w-full min-w-0 max-w-5xl scroll-mt-4 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
+    <div ref={root} className="mx-auto w-full min-w-0 max-w-5xl scroll-mt-4 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8" data-tour-mode="steps">
       <StepNav step={step} statusOf={statusOf} counts={summary.counts} onGo={(to) => goStep(to)} />
       <div className="min-w-0">
         <fieldset disabled={locked} className="min-w-0 max-w-2xl disabled:opacity-70">

@@ -136,11 +136,14 @@ test("every Studio tour step names the step its target is on", () => {
     "studio-answer": "answer", "studio-try": "answer", "studio-solution": "worked-solution",
     "studio-source": "details", "studio-difficulty": "details", "studio-more": "details", "studio-publish": "review",
   };
-  for (const step of tours.studio.steps) {
+  // PDF mode has no steps, so a step that is only shown there opens none.
+  const stepped = tours.studio.steps.filter((s) => !s.modes || s.modes.includes("steps"));
+  for (const step of tours.studio.steps.filter((s) => !stepped.includes(s))) assert.equal(step.reveal, undefined, `${step.id}: PDF mode only`);
+  for (const step of stepped) {
     assert.ok(STUDIO_STEPS.includes(step.reveal as never), `${step.id} reveals a step`);
     for (const target of step.targets) assert.equal(where[target], step.reveal, `${step.id}: ${target} is on ${step.reveal}`);
   }
   // The tour follows the steps in order.
-  const order = tours.studio.steps.map((s) => STUDIO_STEPS.indexOf(s.reveal as never));
+  const order = stepped.map((s) => STUDIO_STEPS.indexOf(s.reveal as never));
   assert.deepEqual(order, [...order].sort((x, y) => x - y));
 });

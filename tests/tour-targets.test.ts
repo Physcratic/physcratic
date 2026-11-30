@@ -38,7 +38,7 @@ test("each tour has unique step ids and short, plain steps", () => {
     assert.equal(new Set(tour.steps.map((s) => s.id)).size, tour.steps.length, `${id}: unique ids`);
     for (const step of tour.steps) {
       assert.ok(step.targets.length > 0, `${id}/${step.id}: has a target`);
-      for (const text of [step.text, step.compact?.text ?? ""]) {
+      for (const text of [step.text, step.compact?.text ?? "", ...Object.values(step.modeText ?? {})]) {
         const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
         assert.ok(sentences.length <= 2, `${id}/${step.id}: one or two sentences`);
         assert.ok(!/[—–;]/.test(step.title + text), `${id}/${step.id}: no dashes or semicolons`);
@@ -60,7 +60,7 @@ test("every step that points into the sidebar says what to do on a phone, where 
 test("the Welcome tour covers the places the owner asked for, in order", () => {
   const ids = tours.welcome.steps.map((s) => s.id);
   assert.deepEqual(ids, ["library", "topics", "coaching", "settings", "open", "answer", "typing", "palette", "check", "help"]);
-  assert.deepEqual(tours.studio.steps.map((s) => s.id), ["main", "question", "equation", "typing", "picture", "answer", "try", "solution", "source", "difficulty", "more", "publish"]);
+  assert.deepEqual(tours.studio.steps.map((s) => s.id), ["pdf", "main", "question", "equation", "typing", "picture", "answer", "try", "solution", "source", "difficulty", "more", "publish"]);
 });
 
 

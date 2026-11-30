@@ -1,8 +1,12 @@
 /**
  * The two guided tours. A step points at elements by `data-tour` name, never by class or text. It uses the first name
  * that is visible. Under 1024px a step can name its own `compact` targets and text, because the sidebar is a closed menu.
- * A step is never skipped silently: if nothing can be found, the card shows without a ring. tests/tour-targets.test.ts checks every name exists in the source.
+ * In the Welcome tour, if nothing can be found, the card shows without a ring. Problem Studio says its mode with
+ * `data-tour-mode`, and a Studio step can belong to some modes only. A step outside the mode, or one whose target is not
+ * on the page, is skipped and not counted (lib/tour-steps.ts). tests/tour-targets.test.ts checks every name exists in the source.
  */
+import type { TourMode } from "@/lib/tour-steps";
+
 export type TourId = "welcome" | "studio";
 
 export type TourStep = {
@@ -19,6 +23,10 @@ export type TourStep = {
   go?: { label: string; href: string };
   /** The Studio step that shows the target. The tour asks for it before it looks, with REVEAL_EVENT. */
   reveal?: string;
+  /** Only show this step in these modes, read from the page's `data-tour-mode`. Without it the step shows in every mode. */
+  modes?: TourMode[];
+  /** Text for one mode, where the place the step points at reads differently. */
+  modeText?: Partial<Record<TourMode, string>>;
 };
 
 /** Sent with a step name in `detail`. The Simple editor opens that step. */
@@ -84,18 +92,19 @@ export const tours: Record<TourId, Tour> = {
     name: "Write your first problem",
     autoStart: /^\/dashboard\/author\/?$/,
     steps: [
-      { id: "main", targets: ["studio-main"], title: "The main question", text: "Put the setup every part shares here, if you have one. You can add equations and an image too.", reveal: "question" },
-      { id: "question", targets: ["studio-question"], title: "Part a", text: "Then type the first question, just like you would write it.", reveal: "question" },
+      { id: "pdf", targets: ["studio-pdf"], title: "Your PDF", text: "Drop the problem PDF here, or upload it. Add the solution PDF too if you have one.", modes: ["pdf"] },
+      { id: "main", targets: ["studio-main"], title: "The main question", text: "Put the setup every part shares here, if you have one. You can add equations and an image too.", reveal: "question", modes: ["steps"] },
+      { id: "question", targets: ["studio-question"], title: "Part a", text: "Then type the first question, just like you would write it.", reveal: "question", modeText: { pdf: "Add instructions for part a here, if the PDF needs any." } },
       { id: "equation", targets: ["studio-equation"], title: "Equations", text: "Press Equation, or type [[$]], to drop a formula into your text, and click a formula to change it. Press Backspace right after an automatic change, such as $ or a Greek letter, to undo it.", reveal: "question" },
       { id: "typing", targets: ["studio-equation"], title: "Type it like you say it", text: "Inside an equation, type sin and it turns into the function. Type [[\\theta]] and press Space to get [[θ]].", reveal: "question" },
-      { id: "picture", targets: ["studio-image"], title: "An image", text: "Got a diagram? Add an image here, or paste or drop one in.", reveal: "question" },
+      { id: "picture", targets: ["studio-image"], title: "An image", text: "Got a diagram? Add an image here, or paste or drop one in.", reveal: "question", modes: ["steps"] },
       { id: "answer", targets: ["studio-answer"], title: "Final Answer (Solution)", text: "This is the answer we check students against. We find the symbols for you.", reveal: "answer" },
       { id: "try", targets: ["studio-try"], title: "Answer preview", text: "Type an answer here to see what a student would get. Only you see this.", reveal: "answer" },
-      { id: "solution", targets: ["studio-solution"], title: "The worked solution", text: "Write the steps that lead to the answer. Every problem needs one.", reveal: "worked-solution" },
+      { id: "solution", targets: ["studio-solution"], title: "The worked solution", text: "Write the steps that lead to the answer. Every problem needs one.", reveal: "worked-solution", modes: ["steps"] },
       { id: "source", targets: ["studio-source"], title: "Where it's from", text: "Say if you wrote it or adapted it. If you adapted it, add the source.", reveal: "details" },
       { id: "difficulty", targets: ["studio-difficulty"], title: "Difficulty rating", text: "Type a whole number from 0 to 4,000, or pick a band to fill one in. Publish needs it.", reveal: "details" },
       { id: "more", targets: ["studio-more"], title: "More options", text: "Extra sections, PDFs, method tags and your own rights wording are in here. Most problems do not need it.", reveal: "details" },
-      { id: "publish", targets: ["studio-publish"], title: "Publish", text: "Happy with it? Tick the box above and press Publish.", reveal: "review" },
+      { id: "publish", targets: ["studio-publish"], title: "Publish", text: "Check Review, tick the rights box in Details, then press Publish.", reveal: "review", modeText: { pdf: "Tick the rights box above, then press Publish." } },
     ],
   },
 };
