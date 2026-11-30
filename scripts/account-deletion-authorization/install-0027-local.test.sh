@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/../.."
-for command in docker node python3 pwsh; do command -v "$command" >/dev/null; done
+for command in docker grep node python3 pwsh; do command -v "$command" >/dev/null; done
 tmp=$(mktemp -d)
 docker_local=(env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH
   docker --host=unix:///var/run/docker.sock)
@@ -97,13 +97,13 @@ run() {
 reject() {
   local expected=$1
   shift
-  if run "$@" > "$tmp/rejected.log" 2>&1 || ! rg -q "$expected" "$tmp/rejected.log"; then
+  if run "$@" > "$tmp/rejected.log" 2>&1 || ! grep -Fq "$expected" "$tmp/rejected.log"; then
     cat "$tmp/rejected.log" >&2
     return 1
   fi
 }
 run -Migration 0027 -Action Inspect > "$tmp/inspect.log"
-rg -q '^AUTHORIZATION_0027_INSPECTED$' "$tmp/inspect.log"
+grep -Fxq 'AUTHORIZATION_0027_INSPECTED' "$tmp/inspect.log"
 python3 - "$plan" "$tmp/inspect.log" <<'PY'
 import json,re,sys
 plan=json.load(open(sys.argv[1]))
@@ -125,9 +125,9 @@ reject 'Synthetic ledger refusal' -Migration 0027 -Action Install
  AND NOT EXISTS(SELECT FROM public.physcratic_production_migrations WHERE id LIKE '0027%')") == t ]]
 db -c 'SET ROLE pg_monitor; DROP TRIGGER fail_synthetic_ledger ON public.physcratic_production_migrations'
 run -Migration 0027 -Action Install > "$tmp/install.log"
-rg -q '^AUTHORIZATION_0027_COMMITTED$' "$tmp/install.log"
+grep -Fxq 'AUTHORIZATION_0027_COMMITTED' "$tmp/install.log"
 run -Migration 0027 -Action Verify > "$tmp/verify.log"
-rg -q '^AUTHORIZATION_0027_VERIFIED$' "$tmp/verify.log"
+grep -Fxq 'AUTHORIZATION_0027_VERIFIED' "$tmp/verify.log"
 reject '0027 already exists' -Migration 0027 -Action Install
 db -c 'SET ROLE pg_monitor; GRANT EXECUTE ON FUNCTION public.account_deletion_arm_scope(uuid) TO PUBLIC'
 reject 'Canonical 0027 catalogue or routine ACL verification failed' -Migration 0027 -Action Verify
@@ -148,7 +148,7 @@ with open(sys.argv[1],"w") as file:
     json.dump(plan,file)
 PY
 run -Action Install > "$tmp/install-0028.log"
-rg -q '^CUSTODY_0028_COMMITTED$' "$tmp/install-0028.log"
+grep -Fxq 'CUSTODY_0028_COMMITTED' "$tmp/install-0028.log"
 run -Action Verify > "$tmp/verify-0028.log"
-rg -q '^CUSTODY_0028_VERIFIED$' "$tmp/verify-0028.log"
+grep -Fxq 'CUSTODY_0028_VERIFIED' "$tmp/verify-0028.log"
 echo 'PASS canonical 0027 inspect, atomic rollback, exact catalogue and ACL verification, replay refusal and 0028 handoff'
