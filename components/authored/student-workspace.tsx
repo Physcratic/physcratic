@@ -912,6 +912,7 @@ function AnswerFields({
           symbols={symbols}
           maxLength={null}
           upgradeOnBlur
+          undoConversions
           loadTimeoutMs={10000}
           invalid={Boolean(error)}
           describedBy={`${expressionId}-limit`}

@@ -223,3 +223,12 @@ test("kept letters are followed across edits before them, and other names still 
   field.atoms = ["n", "u"];
   assert.equal(convertPlainNames(field, [], true, kept).keep, null, "once the letters change, the keep ends");
 });
+
+test("Backspace with no conversion before it is an ordinary one", () => {
+  const undo = new ConversionUndo();
+  assert.equal(undo.backspace("x+1", 3), null, "nothing was converted");
+  const field = typed("pi");
+  convertAndRemember(field, undo);
+  assert.equal(undo.backspace("other", 1), null, "a different value or caret is not the conversion");
+  assert.equal(undo.backspace(field.text, field.position), null, "and the conversion is final after that");
+});

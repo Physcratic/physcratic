@@ -309,7 +309,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
         aria-describedby={textId}
         data-tour-card=""
         data-tour-missing={missing && !target ? "" : undefined}
-        className="fixed z-[61] max-h-[60dvh] space-y-3 overflow-y-auto rounded-xl border-2 border-primary bg-card p-4 text-card-foreground shadow-lg"
+        className="pointer-events-auto fixed z-[61] max-h-[60dvh] space-y-3 overflow-y-auto rounded-xl border-2 border-primary bg-card p-4 text-card-foreground shadow-lg"
         style={place}
       >
         <p className="sr-only" role="status">{`Step ${position} of ${total}: ${step.title}`}</p>
