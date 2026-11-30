@@ -1,7 +1,8 @@
 // The Studio tour in real Chromium, on the real Simple editor and tour with an in-memory draft (no API, no database).
 // In the five steps and in PDF mode, at 375 and 1440: every card has a ring on a target that is on screen, no card points
 // at nothing, the counter counts only the cards shown, the walk reaches the last card, and Back never lands on a skipped
-// step. ?missing=1 adds a step whose target does not exist: it must be skipped and left out of the count.
+// step. ?missing=1 adds a step whose target does not exist: it must be skipped and left out of the count. In the steps a
+// target drawn 2.5 seconds late is still waited for, and every other card shows within a moment.
 // Run: node --import tsx tests/studio-tour.browser.mjs   (CHROMIUM_PATH optional)
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -46,8 +47,11 @@ try {
 
   for (const width of [375, 1440]) {
     for (const mode of ["steps", "pdf"]) {
-      for (const missing of [false, true]) {
-        const label = `${width} ${mode}${missing ? " with a missing step" : ""}`;
+      // missing: a step whose target does not exist. late: in the steps, the answer preview is drawn 2.5 seconds late.
+      for (const variant of mode === "steps" ? ["", "missing", "late"] : ["", "missing"]) {
+        const missing = variant === "missing";
+        const late = variant === "late";
+        const label = `${width} ${mode}${variant ? ` ${variant}` : ""}`;
         const context = await browser.newContext({ viewport: { width, height: width === 375 ? 800 : 900 } });
         const page = await context.newPage();
         page.on("pageerror", (e) => errors.push(`${label}: ${e.message}`));
@@ -64,7 +68,7 @@ try {
         const titles = [];
         for (let i = 0; i < 20; i++) {
           const began = Date.now();
-          await card.waitFor({ timeout: 4000 });
+          await card.waitFor({ timeout: 12000 });
           // The card is drawn once its target is found. Wait for the ring and the position.
           await page.waitForFunction(() => document.querySelector("[data-tour-ring]") && document.querySelector("[data-tour-card]")?.style.visibility !== "hidden", null, { timeout: 4000 });
           const info = await page.evaluate(() => {
@@ -91,8 +95,14 @@ try {
           ok(info.status === `Step ${n} of ${total}: ${info.title}`, `${label}: status "${info.status}"`);
           ok(info.ring.w > 0 && info.ring.h > 0 && info.ring.bottom > 0 && info.ring.top < info.vh, `${label}: ${info.title} has a ring on screen`);
           ok(info.back === (n > 1), `${label}: Back only after the first card shown (${info.title})`);
-          // The skipped step costs at most its short wait. Any other card shows within a moment.
-          ok(Date.now() - began < (missing ? 3500 : 2500), `${label}: ${info.title} shows without a stall (${Date.now() - began}ms)`);
+          // A step outside the mode is skipped at once, so every card shows within a moment of Next, the first one too.
+          // Only a missing target costs a wait: about 10 seconds in the steps, which wait for a slow page, and 1.5 in PDF mode.
+          // A late target is waited for.
+          const took = Date.now() - began;
+          const afterMissing = missing && titles.at(-2) === "Answer preview";
+          if (afterMissing) ok(mode === "pdf" ? took > 1200 && took < 2500 : took > 9000 && took < 11500, `${label}: ${info.title} after the missing step (${took}ms)`);
+          else if (late && info.title === "Answer preview") ok(took > 2000 && took < 4000, `${label}: the late answer preview is waited for (${took}ms)`);
+          else ok(took < (n === 1 ? 500 : 800), `${label}: ${info.title} shows at once (${took}ms)`);
           if (n === 2) {
             // Back from the second card lands on the first card shown, never on a skipped step.
             await card.getByRole("button", { name: "Back", exact: true }).click();
@@ -107,8 +117,14 @@ try {
             break;
           }
           const before = info.title;
+          // The answer preview disappears for 2.5 seconds as the tour moves to it, like a page that draws it late.
+          if (late && info.title === "Final Answer (Solution)") await page.evaluate(() => {
+            const style = Object.assign(document.createElement("style"), { textContent: '[data-tour="studio-try"]{display:none}' });
+            document.head.append(style);
+            setTimeout(() => style.remove(), 2500);
+          });
           await card.getByRole("button", { name: "Next", exact: true }).click();
-          await page.waitForFunction((t) => document.querySelector("[data-tour-card] p[id]")?.textContent !== t, before, { timeout: 4000 });
+          await page.waitForFunction((t) => document.querySelector("[data-tour-card] p[id]")?.textContent !== t, before, { timeout: 4000, polling: 16 });
         }
         ok(JSON.stringify(titles) === JSON.stringify(expected), `${label}: walk ${titles.join(" > ")}`);
         ok((await card.count()) === 0, `${label}: Done closes it`);

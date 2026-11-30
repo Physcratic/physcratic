@@ -177,13 +177,14 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
       return false;
     };
     if (look()) return;
-    // A slow phone can take several seconds to draw a page, so keep looking for about ten. A page that says its mode is
-    // already drawn, and its step opens at once, so after a moment and a half a target that is not there is not coming.
+    // A slow phone can take several seconds to draw a page, so keep looking for about ten. PDF mode has no steps to open,
+    // its page is already drawn, so there a target still not found after a moment and a half is not coming.
     const moded = readMode() !== null;
+    const short = readMode() === "pdf";
     const timer = setInterval(() => {
       tries++;
       if (look()) clearInterval(timer);
-      else if (tries > (moded ? 10 : 66)) {
+      else if (tries > (short ? 10 : 66)) {
         clearInterval(timer);
         if (moded && base && index !== null) {
           // Skip it and leave it out of the count, so the card never points at nothing.
