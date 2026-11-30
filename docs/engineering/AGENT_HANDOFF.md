@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Account deletion after Production cutover (1 December 2026)
+
+The owner lifted the temporary development freeze after independently verified installation of 0025 through 0028 and accepted the cutover recovery, custody, runtime privilege and smoke checks. Resume account deletion operational qualification with the [manual Tally acceptance](ACCOUNT_DELETION_READINESS.md#one-manual-acceptance-check). The [current checkpoint](ACCOUNT_DELETION_READINESS.md#production-cutover-complete-1-december-2026) records the release gates, flags and 19 unresolved author upload markers. Reuse the completed cutover evidence. Practice checks and personal completions remain with their respective workstreams.
+
+Tally now retains only unresolved submissions in active intake. The [medal disposal policy](EXTERNAL_MEDALS.md#submission-disposal) requires immediate manual Trash after a final decision and records Tally's separate 90-day retention. The reduced Tally check and [dedicated LOGIN qualification](ACCOUNT_DELETION_READINESS.md#dedicated-service-login-qualification) can proceed independently. The Production metadata shows neither saved dedicated service connection key.
+
 ## Off-state 0026 through 0028 cutover preparation (30 November 2026)
 
 Use the [authorization installer sequence](../../scripts/account-deletion-authorization/README.md#install-custody-hardening-while-deletion-is-off) for canonical 0027 after the writer-held 0026 verification. It uses the existing Windows launcher and pins the exact predecessor ledger and routine ACLs. The Account deletion recovery workflow rehearses atomic installation, independent verification, rollback, drift and retry refusal, and the handoff to 0028 on disposable PostgreSQL 18.7. Require separately verified off-state recovery and writer-fence evidence before cutover. Keep historical recovery copies intact and both feature flags off. Service LOGIN credential initialization, independent case and key custody, manual Tally acceptance and live post-erasure recovery remain separate activation gates.
