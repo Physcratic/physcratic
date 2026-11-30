@@ -12,7 +12,8 @@ import { Field, inputClass } from "./editor-fields";
 import { PartOptions } from "./advanced-part-options";
 import { CaptionField, ExtraBlocksGroup, moreBlocksText } from "./simple-blocks";
 import { DifficultyRatingField } from "./difficulty-rating-field";
-import { MediaImage, useAuthorMediaUpload } from "./media-controls";
+import { MediaImage } from "./media-controls";
+import { useImageUpload } from "./image-upload";
 import { RichMathText } from "./rich-math-text";
 import { MediaAttachments } from "./media-controls";
 import { PROBLEM_OPTIONS_ERROR_ID, ProblemMoreOptions, SIMPLE_TEXT_SCOPE } from "./simple-more-options";
@@ -201,7 +202,8 @@ export function SimpleEditor(props: SimpleProps) {
     setAttempted(true);
     if (blocked) {
       // An error that belongs in More options opens it again, even after the author closed it.
-      if (issues.some((issue) => issue.field === "options:problem")) setMoreOpen(true);
+      // In PDF mode the card picture, the main question's picture, is in More options too.
+      if (issues.some((issue) => issue.field === "options:problem" || (fileFirst && issue.field === "picture:main"))) setMoreOpen(true);
       // Every missing item shows its message at once. Focus goes to the one highest on the page.
       const targets = issues.map((issue) => issueTarget(issue.field));
       if (fileFirst) {
@@ -319,7 +321,8 @@ export function SimpleEditor(props: SimpleProps) {
         <Plus aria-hidden="true" className="mr-2 size-5" />
         Add part {partLetter(parts.length)}
       </Button>;
-  const moreOptions = <ProblemMoreOptions draft={draft} edit={edit} open={moreOpen} onOpenChange={setMoreOpen} issue={optionsIssue} pdf={pdfChoice} onUnpublish={draft.state === "published" ? onUnpublish : undefined} />;
+  const moreOptions = <ProblemMoreOptions draft={draft} edit={edit} open={moreOpen} onOpenChange={setMoreOpen} issue={optionsIssue} pdf={pdfChoice} onUnpublish={draft.state === "published" ? onUnpublish : undefined}
+    card={{ provisional, issue: shown("picture:main")?.message, fieldKey: fileFirst ? "p:main" : undefined, onTouch: () => touch("picture:main") }} />;
   const rightsField = rights === "advanced" ? null : (
           <div className="space-y-2">
             <label className="flex min-h-11 items-start gap-3 text-base">
@@ -363,7 +366,7 @@ export function SimpleEditor(props: SimpleProps) {
       </div>
       {metadata}
 
-      <details className="rounded-lg border p-4"><summary className="min-h-11 cursor-pointer text-sm font-medium">Optional typed statement and setup image</summary><div className="pt-4"><MainQuestion draft={draft} edit={edit} provisional={provisional} touch={touch} issue={shown("picture:main")?.message} /></div></details>
+      <details className="rounded-lg border p-4"><summary className="min-h-11 cursor-pointer text-sm font-medium">Optional typed statement</summary><div className="pt-4"><MainQuestion draft={draft} edit={edit} provisional={provisional} touch={touch} withPicture={false} /></div></details>
 
       {partEditors()}
       {addPartButton}
@@ -473,8 +476,9 @@ export function SimpleEditor(props: SimpleProps) {
 /**
  * The main question: the setup every part shares, with equations and an image. Optional.
  * It is stored as the problem's shared context, which the student page already shows above the parts.
+ * Its picture is also the card picture. PDF mode shows only the text here (`withPicture` false) and edits the picture as the card picture in More options.
  */
-function MainQuestion({ draft, edit, provisional, touch, issue }: { draft: EditorDraft; edit: SimpleProps["edit"]; provisional: boolean; touch: (field: string) => void; issue?: string }) {
+function MainQuestion({ draft, edit, provisional, touch, issue, withPicture = true }: { draft: EditorDraft; edit: SimpleProps["edit"]; provisional: boolean; touch: (field: string) => void; issue?: string; withPicture?: boolean }) {
   const id = useId();
   const picture = contextPictureOf(draft);
   const upload = useImageUpload(provisional, (mediaId) =>
@@ -491,10 +495,10 @@ function MainQuestion({ draft, edit, provisional, touch, issue }: { draft: Edito
           onChange={(spans) => edit((d) => setIntro(d, spans))}
           placeholder=""
           minRows={3}
-          onPasteFile={(file) => void upload.addFile(file)}
+          onPasteFile={withPicture ? (file) => void upload.addFile(file) : undefined}
         />
       </div>
-      <ImageField
+      {withPicture && <ImageField
         base={`${id}-image`}
         fieldKey="p:main"
         picture={picture}
@@ -508,25 +512,9 @@ function MainQuestion({ draft, edit, provisional, touch, issue }: { draft: Edito
         onCaption={(caption) => edit((d) => void (d.content.context = withFirstCaption(d.content.context, caption)))}
         onRemove={() => edit((d) => removeContextPicture(d))}
         touch={() => touch("picture:main")}
-      />
+      />}
     </section>
   );
-}
-
-/** Uploads one image and hands its id on. A question box can also pass a pasted or dropped file to `addFile`. */
-function useImageUpload(provisional: boolean, onAdd: (mediaId: string) => void) {
-  const media = useAuthorMediaUpload("statement-image");
-  const [note, setNote] = useState("");
-  async function addFile(file: File) {
-    if (provisional) {
-      setNote("Write your question first, then add the image.");
-      return;
-    }
-    setNote("");
-    const info = await media.upload(file);
-    if (info) onAdd(info.id);
-  }
-  return { media, note, addFile };
 }
 
 /** One image with its description. Used for the main question and for each part. */

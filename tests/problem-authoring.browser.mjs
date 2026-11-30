@@ -311,7 +311,7 @@ try {
   const id = new URL(page.url()).searchParams.get("draft");
   assert.ok(id);
   // The main question holds text with an equation chip, then an equation block in the shared setup, and later its picture.
-  await page.getByText("Optional typed statement and setup image", { exact: true }).click();
+  await page.getByText("Optional typed statement", { exact: true }).click();
   const main = page.getByRole("textbox", { name: "Main question (optional)" });
   await main.click();
   await main.pressSequentially("A pendulum swings through a small angle ");
@@ -406,11 +406,11 @@ try {
     buffer: Buffer.from(bytes),
   });
   await page
-    .getByLabel("Image for the main question", { exact: true })
+    .getByLabel("Card picture file", { exact: true })
     .setInputFiles(uploadFile("diagram.png"));
   await page
-    .locator('section[data-tour="studio-main"]')
-    .getByLabel("Describe the image", { exact: true })
+    .locator('section[data-tour="studio-card-picture"]')
+    .getByLabel("Describe the picture (required)", { exact: true })
     .fill("Pendulum diagram");
   await until(
     async () =>
@@ -424,7 +424,7 @@ try {
     .getAttribute("src");
   mediaStorage.failPut = true;
   await page
-    .getByLabel("Image for the main question", { exact: true })
+    .getByLabel("Card picture file", { exact: true })
     .setInputFiles(uploadFile("failed.png"));
   await until(
     async () =>
@@ -441,15 +441,16 @@ try {
   );
   mediaStorage.failPut = false;
   await page
-    .getByLabel("Image for the main question", { exact: true })
+    .getByLabel("Card picture file", { exact: true })
     .setInputFiles(uploadFile("replacement.png"));
-  const mainPicture = page.locator('section[data-tour="studio-main"]');
+  // In PDF mode the main question's picture is the card picture in More options.
+  const mainPicture = page.locator('section[data-tour="studio-card-picture"]');
   await until(
     async () => ((await mainPicture.locator("img").first().getAttribute("src")) ?? firstMedia) !== firstMedia,
     "replacement",
   );
   // A replaced picture keeps its description.
-  assert.equal(await mainPicture.getByLabel("Describe the image", { exact: true }).inputValue(), "Pendulum diagram");
+  assert.equal(await mainPicture.getByLabel("Describe the picture (required)", { exact: true }).inputValue(), "Pendulum diagram");
   await page
     .getByLabel("Upload problem PDF", { exact: true })
     .setInputFiles(uploadFile("statement.pdf", pdf, "application/pdf"));
@@ -524,8 +525,8 @@ try {
   );
   assert.equal(
     await page
-      .locator('section[data-tour="studio-main"]')
-    .getByLabel("Describe the image", { exact: true })
+      .locator('section[data-tour="studio-card-picture"]')
+    .getByLabel("Describe the picture (required)", { exact: true })
       .inputValue(),
     "Pendulum diagram",
   );
@@ -590,7 +591,7 @@ try {
     finishUpload = resolve;
   });
   await page
-    .getByLabel("Image for the main question", { exact: true })
+    .getByLabel("Card picture file", { exact: true })
     .setInputFiles(uploadFile("conflict-replacement.png"));
   await until(
     async () =>
@@ -617,13 +618,14 @@ try {
         .count()) === 0,
     "upload edit invalidates old comparison",
   );
-  current.content.context[1].mediaId = (
+  // The card picture goes first in the shared context.
+  current.content.context.find((b) => b.kind === "image").mediaId = (
     await mainPicture.locator("img").first().getAttribute("src")
   )
     .split("/")
     .pop();
   current.content.attachments.find((a) => a.purpose === "statement-image").id =
-    current.content.context[1].mediaId;
+    current.content.context.find((b) => b.kind === "image").mediaId;
   await page
     .getByRole("button", {
       name: "Compare with latest server copy",
@@ -649,10 +651,7 @@ try {
     })
     .click();
   // The replacement upload cleared the picture's description in Simple, so it is described again before the save.
-  // The typed statement is closed again after the reload.
-  const typedStatement = page.locator("details", { has: page.locator(":scope > summary", { hasText: "Optional typed statement and setup image" }) });
-  if (!(await typedStatement.evaluate((el) => el.open))) await typedStatement.locator(":scope > summary").click();
-  await mainPicture.getByLabel("Describe the image", { exact: true }).fill("Pendulum diagram");
+  await mainPicture.getByLabel("Describe the picture (required)", { exact: true }).fill("Pendulum diagram");
   await page.getByRole("button", { name: "Save now", exact: true }).click();
   await until(
     async () =>
@@ -750,9 +749,10 @@ try {
   delete previousContent.title;
   delete finalContent.title;
   // Replacing a picture in Simple removes the block and adds a new one, so it has a new id. Classic kept the id. Reported in the Phase 1 notes.
-  assert.equal(finalContent.context[1].kind, "image");
-  assert.equal(finalContent.context[1].mediaId, previousContent.context[1].mediaId);
-  previousContent.context = previousContent.context.map((b, i) => (i === 1 ? { ...b, id: finalContent.context[1].id } : b));
+  // The card picture is first in the shared context.
+  assert.equal(finalContent.context[0].kind, "image");
+  assert.equal(finalContent.context[0].mediaId, previousContent.context[0].mediaId);
+  previousContent.context = previousContent.context.map((b, i) => (i === 0 ? { ...b, id: finalContent.context[0].id } : b));
   // The difficulty rating was added after the earlier read, because Publish needs one.
   delete previousContent.estimatedDifficulty;
   delete finalContent.estimatedDifficulty;
