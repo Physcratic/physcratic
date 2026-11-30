@@ -1,3 +1,7 @@
+## Account deletion operational qualification (1 December 2026)
+
+Use the [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) after the accepted off-state cutover. Qualify the dedicated service LOGINs, a usable post-erasure recovery route, the uncovered Production private-store binding and the staffed manual process before seeking approval for protected synthetic acceptance. Public activation is a separate decision.
+
 ## Account erasure custody after canonical 0027 (29 November 2026)
 
 Use the [forward-only 0028 transition and custody procedure](../../scripts/account-deletion-authorization/README.md#install-custody-hardening-while-deletion-is-off) after canonical 0027. Review the 0028 source, exact checks and ledger package before any installation. Keep flags off and carry the independently accepted operational erasure and recovery evidence to the separate 0025 workstream.
