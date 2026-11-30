@@ -1,6 +1,12 @@
 # Externally verified medals
 
-Students submit certificates in Tally. The owner reviews them there, maps each submission to a Physcratic account and records the verified award through a trusted database connection. Physcratic stores the award, a private submission reference, and the award and revocation audit. It stores no certificate or certificate URL. Tally submissions and their retention are managed separately by the owner.
+Students submit certificates through Tally for temporary verification. The owner reviews them manually, maps the verified submission to a Physcratic account and records the award through a trusted database connection. Physcratic retains only necessary verification metadata, including the award, a private submission reference and the award and revocation audit. Keep certificate files and file links out of Physcratic and avoid making copies or exports.
+
+## Submission disposal
+
+Move each Tally submission to Trash immediately after final acceptance, rejection or failed verification. Confirm the Physcratic award write before treating acceptance as final. Keep active only unresolved submissions awaiting verification. Moving a response to Trash removes it from active submissions and disables its provider-hosted attachment links. Tally retains trashed submissions for 90 days, then permanently deletes them, unless Trash is emptied earlier. If a trashed response is restored, its links can work again. Routine disposal leaves **Empty trash** untouched and records any separately retained copy as its own obligation. [Tally Trash](https://tally.so/help/how-to-delete-and-recover-form-data) [Attachment access](https://tally.so/help/file-uploads)
+
+Use the [manual account erasure check](ACCOUNT_DELETION_READINESS.md#manual-tally-disposition) for any outstanding response that belongs to a verified requester.
 
 ## Operator setup
 
