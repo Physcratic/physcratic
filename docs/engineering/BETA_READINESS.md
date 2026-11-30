@@ -1,3 +1,7 @@
+## Browser suite cleanup for the merged Answer step (30 November 2026)
+
+Branch `claude/test-cleanup-answer-step`. Tests only, no app code, schema or flag change. `tests/studio-simple.browser.mjs` now expects "4 things left" on a blank problem, with "Answer: Add the final answer." listed between the question and the details, "2 things left" once the rating is in, and "Answer 1 thing left" on the rail. `tests/problem-authoring.browser.mjs` (the full run, not the PDF-only part) no longer uses the removed answer panel. A new part is checked to start as an expression, the answers are typed in the final answer box, a number makes it a number answer, and the answer type, minimum, hints and worked solution are reached through the part's More options. No assertion was removed or loosened. Both suites pass on a disposable PostgreSQL 16.15, not the 18.6 that CI uses. Neither suite switches theme, so light and dark are covered only by the shared suites they run inside.
+
 ## Studio tour in PDF mode, Phase 9b (30 November 2026)
 
 Branch `claude/tour-pdf-mode`. Owner report: in PDF mode some tour steps showed and some did not. Cause, seen on the real editor in PDF mode at 1440px before the fix: "The main question" put its ring on the setup box inside the closed "Optional typed statement" disclosure, below the screen, with the card off screen too. "An image" and "The worked solution" have no target in PDF mode, so each waited 10 seconds and then showed a card with no ring. The counter said 12 throughout. The steps mode found all 12 targets.
