@@ -7,6 +7,7 @@ import { REVEAL_EVENT, tours, type TourId, type TourStep } from "./tours";
 import { ringLayer } from "./tour-layer";
 import { TourText } from "./tour-text";
 import { clearRunning, hasSeen, markSeen, readRunning, TOUR_EVENT, writeRunning } from "./tour-storage";
+import { nextShown, outOfMode, parseTourMode, stepApplies, stepCounter, type TourMode } from "@/lib/tour-steps";
 
 type Box = { top: number; left: number; width: number; height: number };
 
@@ -21,9 +22,14 @@ function findTarget(names: readonly string[]): HTMLElement | null {
   }
   return null;
 }
-/** A step as it reads at this width. */
-function effective(step: TourStep, compact: boolean): TourStep {
-  return compact && step.compact ? { ...step, targets: step.compact.targets, text: step.compact.text } : step;
+/** The mode the page says it is in, such as Problem Studio's PDF mode, or null when it does not say. */
+function readMode(): TourMode | null {
+  return parseTourMode(document.querySelector("[data-tour-mode]")?.getAttribute("data-tour-mode"));
+}
+/** A step as it reads at this width and in this mode. */
+function effective(step: TourStep, compact: boolean, mode: TourMode | null): TourStep {
+  const text = (mode && step.modeText?.[mode]) || step.text;
+  return compact && step.compact ? { ...step, targets: step.compact.targets, text: step.compact.text } : { ...step, text };
 }
 const editable = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(el.tagName));
@@ -45,18 +51,22 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
   const [compact, setCompact] = useState(false);
   /** Nothing could be found for this step. The card still shows, without a ring, so no step is skipped silently. */
   const [missing, setMissing] = useState(false);
+  /** The page's mode, and the steps whose target was not on the page. Neither is shown or counted. */
+  const [mode, setMode] = useState<TourMode | null>(null);
+  const [gone, setGone] = useState<ReadonlySet<string>>(() => new Set());
   const card = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLParagraphElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const textId = useId();
   const base: TourStep | undefined = index === null ? undefined : tour.steps[index];
-  const step: TourStep | undefined = base && effective(base, compact);
+  const step: TourStep | undefined = base && effective(base, compact, mode);
   const matches = !!step && (!step.path || step.path.test(pathname));
 
   const finish = useCallback(() => {
     markSeen(tourId);
     clearRunning();
+    setGone(new Set());
     setIndex(null);
     setTarget(null);
     setBox(null);
@@ -78,10 +88,13 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
     [finish, tour.steps.length, tourId],
   );
 
+  /** The next step shown in this mode. */
+  const following = (from: number) => nextShown(tour.steps, mode, from, gone);
   /** The nearest earlier step that belongs on this page and has something to point at. Back never lands on a skipped step. */
   const previous = (from: number) => {
     for (let i = from - 1; i >= 0; i--) {
-      const { path, targets } = effective(tour.steps[i], compact);
+      if (!stepApplies(tour.steps[i], mode, gone)) continue;
+      const { path, targets } = effective(tour.steps[i], compact, mode);
       // A step on another Studio step is not on screen yet. Going back opens it again.
       if ((!path || path.test(pathname)) && (tour.steps[i].reveal || findTarget(targets))) return i;
     }
@@ -130,6 +143,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
       if ((event as CustomEvent<{ id: TourId }>).detail?.id !== tourId) return;
       returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       writeRunning(tourId, 0);
+      setGone(new Set());
       setTarget(null);
       setIndex(0);
     };
@@ -143,8 +157,18 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
     let tries = 0;
     setMissing(false);
     setNarrow(window.innerWidth < 640);
+    // A step that is not part of the page's mode is passed over at once, with nothing drawn, so it never flickers.
+    const skipped = () => {
+      const now = readMode();
+      setMode(now);
+      if (!base || index === null || !outOfMode(base, now)) return false;
+      go(nextShown(tour.steps, now, index, gone));
+      return true;
+    };
+    if (skipped()) return;
     if (base?.reveal) window.dispatchEvent(new CustomEvent(REVEAL_EVENT, { detail: base.reveal }));
     const look = () => {
+      if (skipped()) return true;
       const found = findTarget(step.targets);
       if (found) {
         setTarget(found);
@@ -153,13 +177,20 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
       return false;
     };
     if (look()) return;
-    // A slow phone can take several seconds to draw a page, so keep looking for about ten.
+    // A slow phone can take several seconds to draw a page, so keep looking for about ten. A page that says its mode is
+    // already drawn, and its step opens at once, so after a moment and a half a target that is not there is not coming.
+    const moded = readMode() !== null;
     const timer = setInterval(() => {
       tries++;
       if (look()) clearInterval(timer);
-      else if (tries > 66) {
+      else if (tries > (moded ? 10 : 66)) {
         clearInterval(timer);
-        setMissing(true); // Say what the step is, without a ring. Never skip it silently.
+        if (moded && base && index !== null) {
+          // Skip it and leave it out of the count, so the card never points at nothing.
+          const without = new Set(gone).add(base.id);
+          setGone(without);
+          go(nextShown(tour.steps, readMode(), index, without));
+        } else setMissing(true); // Say what the step is, without a ring. Never skip it silently.
       }
     }, 150);
     return () => clearInterval(timer);
@@ -173,6 +204,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
     setNarrow(small);
     target.scrollIntoView({ block: "center", behavior: "auto" });
     const place = () => {
+      setMode(readMode());
       const rect = target.getBoundingClientRect();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -239,18 +271,18 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
         finish();
       } else if ((event.key === "ArrowRight" || event.key === "ArrowLeft") && !editable(event.target) && !event.altKey && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();
-        if (event.key === "ArrowRight") go(index + 1);
+        if (event.key === "ArrowRight") go(following(index));
         else if (previous(index) >= 0) go(previous(index));
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, matches, finish, go, pathname]);
+  }, [index, matches, finish, go, pathname, mode, gone]);
 
   if (!mounted || index === null || !step || !matches || !((target && box) || missing)) return null;
-  const last = index === tour.steps.length - 1;
-  const total = tour.steps.length;
+  const last = following(index) >= tour.steps.length;
+  const { position, total } = stepCounter(tour.steps, mode, index, gone);
   const place: React.CSSProperties = narrow
     ? { left: 8, right: 8, bottom: 8 }
     : missing && !target
@@ -279,13 +311,13 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
         className="fixed z-[61] max-h-[60dvh] space-y-3 overflow-y-auto rounded-xl border-2 border-primary bg-card p-4 text-card-foreground shadow-lg"
         style={place}
       >
-        <p className="sr-only" role="status">{`Step ${index + 1} of ${total}: ${step.title}`}</p>
+        <p className="sr-only" role="status">{`Step ${position} of ${total}: ${step.title}`}</p>
         <p ref={heading} id={titleId} tabIndex={-1} className="text-lg font-semibold leading-snug outline-none">
           {step.title}
         </p>
         <p id={textId} className="text-base leading-relaxed"><TourText text={step.text} /></p>
         <div className="flex flex-wrap items-center gap-2">
-          {index > 0 && (
+          {position > 1 && (
             <Button type="button" variant="outline" className="min-h-11" disabled={previous(index) < 0} onClick={() => go(previous(index))}>
               Back
             </Button>
@@ -300,7 +332,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
                 setIndex(index + 1);
                 setTarget(null);
                 router.push(step.go.href);
-              } else go(index + 1);
+              } else go(following(index));
             }}
           >
             {step.go ? step.go.label : last ? "Done" : "Next"}
@@ -308,7 +340,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
           <Button type="button" variant="ghost" className="min-h-11" onClick={finish}>
             Skip tour
           </Button>
-          <span className="ml-auto text-sm text-muted-foreground">{index + 1} of {total}</span>
+          <span className="ml-auto text-sm text-muted-foreground">{position} of {total}</span>
         </div>
       </div>
     </>,

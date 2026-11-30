@@ -8,6 +8,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { goStep } from "./studio-steps.helpers.mjs";
 
 const require = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, "package.json")) : createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -104,6 +105,8 @@ async function walk(page, label, { axeOnce = true } = {}) {
     }
     const info = await inspect(page, `${label} step ${titles.length + 1}`);
     titles.push(info.title);
+    ok(new RegExp(`^Step ${titles.length} of \\d+: `).test(info.status), `${label}: the counter counts the cards shown ("${info.status}")`);
+    if (/studio/.test(label)) ok(!(await card(page).evaluate((c) => c.hasAttribute("data-tour-missing"))), `${label}: ${info.title} points at something`);
     if (axeOnce && titles.length === 1) await axeCheck(page, label);
     const next = card(page).getByRole("button", { name: /^(Next|Done|Open one for me)$/ });
     const text = (await next.innerText()).trim();
@@ -173,6 +176,16 @@ for (const theme of ["light", "dark"]) {
       log(`${tag} studio:`, titles.join(" > "));
       ok(titles.join("|") === "The main question|Part a|Equations|Type it like you say it|An image|Final Answer (Solution)|Answer preview|The worked solution|Where it's from|Difficulty rating|More options|Publish", `${tag} studio: all twelve steps (${titles.join(", ")})`);
       ok((await page.evaluate(() => localStorage.getItem("physcratic.tour.studio.v1"))) === "seen", `${tag} studio: remembered as seen`);
+      // PDF mode has no steps. The tour leaves out what is not there and counts only what it shows.
+      await goStep(page, "Details");
+      await page.locator('summary[aria-label="More options for the whole problem"]').click();
+      await page.getByLabel("Upload PDFs instead").check();
+      await page.locator('[data-tour-mode="pdf"]').waitFor();
+      await page.getByRole("button", { name: /^Help: Write your first problem/ }).click();
+      await card(page).waitFor({ timeout: 5000 });
+      const pdfTitles = await walk(page, `${tag} studio pdf`);
+      log(`${tag} studio pdf:`, pdfTitles.join(" > "));
+      ok(pdfTitles.join("|") === "Your PDF|Part a|Equations|Type it like you say it|Final Answer (Solution)|Answer preview|Where it's from|Difficulty rating|More options|Publish", `${tag} studio pdf: ten steps (${pdfTitles.join(", ")})`);
       await page.getByRole("button", { name: /^Help: Write your first problem/ }).click();
       await card(page).waitFor({ timeout: 5000 });
       await page.getByRole("button", { name: "Skip tour" }).click();

@@ -19,6 +19,9 @@ on:
       - 'tests/authored-student-harness.tsx'
       - 'tests/simple-options*'
       - 'tests/studio-typing*'
+      - 'tests/studio-tour*'
+      - 'components/tour/**'
+      - 'lib/tour-steps.ts'
       - 'lib/studio-dollar.ts'
       - 'components/physics/mathfield-convert.ts'
       - 'tests/confirm-sheet*'
@@ -89,6 +92,10 @@ jobs:
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
         run: node --import tsx tests/studio-typing.browser.mjs
+      - name: Studio tour in the steps and in PDF mode at 375px and 1440px, with a missing step
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
+        run: node --import tsx tests/studio-tour.browser.mjs
       - name: Studio confirm sheet, focus, Escape and axe at 1440px and 375px
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
