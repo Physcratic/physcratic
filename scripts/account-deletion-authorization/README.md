@@ -6,11 +6,47 @@
 
 - Approve the exact checkout and `sha256sum -c scripts/account-deletion-authorization/PACKAGE_SHA256SUMS`. Require the reviewed 0024 Tally reference. Install 0026 separately through its [reviewed operator package](../account-deletion-0026/README.md). Verify the eraser, staff and ordinary LOGIN boundaries. The operator acting as the trusted erasure owner may issue permits. The erasure LOGIN can execute the existing gated routine. The staff LOGIN can review evidence and run leased cleanup. The scripts add no service grants.
 - Keep deletion off and fence erasure entry points, old serving code and native auth deletion throughout the cutover. Require canonically installed 0026 and 0027 and the trusted routine owner. Install 0028 through the guarded procedure below. Both deletion endpoints and the case operator require the 0028 schema.
-- Approve a restricted encrypted case location recoverable independently of PostgreSQL, named primary and backup custodians, access controls and retention. Generate a fresh random 32-byte binary key per case using the existing approved key store. Preserve an independently recoverable key copy in separate restricted custody. The encrypted case carries minimal identifiers and obligations. Keep key bytes, password, session and request tokens outside the case file, command line, transcripts and repository.
+- Before service activation, approve a restricted encrypted case location recoverable independently of PostgreSQL, named primary and backup custodians, access controls and retention. Generate a fresh random 32-byte binary key per case using the existing approved key store. Preserve an independently recoverable key copy in separate restricted custody. The encrypted case carries minimal identifiers and obligations. Keep key bytes, password, session and request tokens outside the case file, command line, transcripts and repository.
 
 ## Install custody hardening while deletion is off
 
-Use the existing reviewed 0026 installer and the common advisory lock and ledger procedure for canonical 0027, if separately authorized and absent. The canonical 0027 SHA-256 is `de7fa4287c32f05c5c636be537ff1b09fa9d8f1df50e0d881d63906479c8f0e4`. The #284 replacement was review evidence only. Keep older writers fenced and both feature flags off throughout.
+Keep `ACCOUNT_DELETION_ENABLED` and `PERSONAL_COMPLETIONS_ENABLED` unset, service LOGINs unbound and the upload, cleanup, erasure and DDL fences active throughout. Verify the serving and candidate configuration. Keep `VERCEL_BLOB_RETRIES=0` on the reviewed candidate before opening upgraded-schema uploads. Preserve every unresolved upload marker.
+
+### Off-state recovery prerequisite
+
+Preapprove rollback by transaction abort and repair forward after any committed step. Record the exact current pre-DDL recovery point under the writer fence and demonstrate recovery with access closed. A six-hour Neon history window requires an explicit abort margin and a verified usable point. Preserve existing snapshots and branches. The older copies are historical recovery assets. If the existing Neon project cannot provide a proved first-connection fence, only an independently approved and rehearsed encrypted export to existing offline custody can substitute for the recovery point. Record the production recovery sequence, data-loss limit, role and ACL recovery evidence, and reopen authority before cutover. Verify that the approved point covers all prior erasures and unresolved obligations. If any are missing, require a separately qualified reconciliation path before relying on the point. Live replay of post-checkpoint erasures remains a separate activation gate.
+
+### Install and independently verify 0026
+
+Follow the [0026 target and plan procedure](../account-deletion-0026/README.md#owner-cutover-with-deletion-off). On the verified direct connection, run `Inspect` with the checksum-pinned draft. Review the predecessor ledger, held inventory and both reported digests. Obtain independent approval of the finished plan, its checksum and installation window before `Install`.
+
+```powershell
+$uploadInstaller = '.\scripts\account-deletion-0026\install.ps1'
+$uploadPackage = @{ PackageCommit=$ApprovedPackageCommit; ManifestSha256=$Approved0026Manifest }
+& $uploadInstaller -Action Inspect @uploadPackage -Plan $Draft0026Plan -PlanSha256 $Draft0026PlanSha
+& $uploadInstaller -Action Install @uploadPackage -Plan $Approved0026Plan -PlanSha256 $Approved0026PlanSha
+& $uploadInstaller -Action Verify @uploadPackage -Plan $Approved0026Plan -PlanSha256 $Approved0026PlanSha
+```
+
+Run `Verify` from an independent connection while the original fence and inventory are intact. Proceed to 0027 only after it confirms the exact committed row, acknowledgement grant and held-path backfill. If the install outcome is uncertain, keep the fence and verify before considering a retry.
+
+### Install and independently verify canonical 0027
+
+The canonical 0027 SHA-256 is `de7fa4287c32f05c5c636be537ff1b09fa9d8f1df50e0d881d63906479c8f0e4`. Use the existing PowerShell launcher with `-Migration 0027`. The #284 replacement was review evidence only.
+
+Use the same private direct-target fields documented for 0028 below. Add `completionsOff: true` and `writerFenceEvidence`. For `Inspect`, provide the authority reference for the inspection in `ownerApproval` and checksum the draft. Capture the full predecessor ledger and the routine ACL digest with 0026 verified. Independently approve those outputs, the approved window and actual installation authorization. Record `ledgerSha256` and `routineAclSha256` in the installation plan and approve its new checksum. The ACL digest pins the owner, raw ACL, security mode and function settings of the eraser, request opener and upload acknowledgement. Keep both plans and the audit output outside Git.
+
+```powershell
+$authorizationInstaller = '.\scripts\account-deletion-authorization\install-0028.ps1'
+$package = @{ PackageCommit=$ApprovedPackageCommit; ManifestSha256=$ApprovedAuthorizationManifest }
+& $authorizationInstaller -Migration 0027 -Action Inspect @package -Plan $Draft0027Plan -PlanSha256 $Draft0027PlanSha
+& $authorizationInstaller -Migration 0027 -Action Install @package -Plan $Approved0027Plan -PlanSha256 $Approved0027PlanSha
+& $authorizationInstaller -Migration 0027 -Action Verify @package -Plan $Approved0027Plan -PlanSha256 $Approved0027PlanSha
+```
+
+The installer extracts the single outer transaction from the checksum-verified migration. The common migration lock, DDL, catalogue and ACL assertions, and ledger recording share one transaction. Require `AUTHORIZATION_0027_VERIFIED` from an independent connection before advancing. After a lost acknowledgement use `Verify` first. Preserve the approved plan and halt if commit status cannot be established. The final digest on a successful 0027 verification is the full predecessor ledger for 0028. Use it after review in the distinct 0028 plan.
+
+### Install and independently verify 0028
 
 Before 0028, independently inventory pending requests, active and revoked permit digests, receipts, held uploads and external records. Preserve the exact restricted evidence without copying case data into the repo. Treat uncertain legacy outcomes as uncertain. A duplicate non-null receipt digest stops installation and requires independent adjudication without deleting or relabeling evidence to make the upgrade pass.
 
@@ -28,6 +64,8 @@ $package = @{
 ```
 
 The wrapper verifies the original migration bytes before extracting the single outer transaction. The DDL, assertions and ledger row commit together under the common migration lock. After any lost acknowledgement, use `Verify` on the approved target before considering a retry. An already recorded install is refused. Issue no new grants through this package. The fence function carries an explicit 0028 catalogue marker so both app services and the operator reject the intermediate schema and the superseded test schema. Function signatures, bodies, access and cleanup contracts match the reviewed hardening.
+
+Require `CUSTODY_0028_VERIFIED` from an independent connection, confirm the actual ordinary LOGIN and narrow 0026 grant, attest the final catalogue and flags, and reopen only approved compatible non-erasure writers. Service credentials, custody, Tally acceptance, live erasure recovery and public activation are separate approvals. The Account deletion recovery workflow runs `bash scripts/account-deletion-authorization/install-0027-local.test.sh`. It uses PostgreSQL 18.7 on a networkless container and checks the required client TLS arguments. The existing 0026 rehearsal supplies direct and proxy TLS evidence.
 
 0028 retains every legacy request, permit digest, expiry, revoked digest, receipt, cleanup job and upload hold. Its new epoch and scope make existing 0027 permits stale. Keep old intent files and legacy receipt evidence in restricted custody, including unresolved Tally and Blob dispositions. A legacy receipt can still be recovered with its existing receipt token. Treat it as evidence of the old transaction and its recorded file state. Independently establish custody, external and retained-copy dispositions. An absent or expired receipt calls for independent reconciliation.
 

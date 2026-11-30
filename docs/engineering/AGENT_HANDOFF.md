@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Off-state 0026 through 0028 cutover preparation (30 November 2026)
+
+Use the [authorization installer sequence](../../scripts/account-deletion-authorization/README.md#install-custody-hardening-while-deletion-is-off) for canonical 0027 after the writer-held 0026 verification. It uses the existing Windows launcher and pins the exact predecessor ledger and routine ACLs. The Account deletion recovery workflow rehearses atomic installation, independent verification, rollback, drift and retry refusal, and the handoff to 0028 on disposable PostgreSQL 18.7. Require separately verified off-state recovery and writer-fence evidence before cutover. Keep historical recovery copies intact and both feature flags off. Service LOGIN credential initialization, independent case and key custody, manual Tally acceptance and live post-erasure recovery remain separate activation gates.
+
 ## Phase 5B read-only preflight follow-up (30 November 2026)
 
 The 0026 installer accepts the reviewed direct administrative edge from `cloud_admin` to `neondb_owner` for `physcratic_runtime_app` with ADMIN true, INHERIT false and SET false. It still refuses unapproved direct and indirect membership and effective role access. Keep the migration and memberships intact. Retain the exact owner-side ledger, membership and storage inventory observations with the restricted release evidence. [0026 cutover](../../scripts/account-deletion-0026/README.md#owner-cutover-with-deletion-off)
