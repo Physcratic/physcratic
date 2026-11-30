@@ -1,5 +1,13 @@
 # Agent handoff
 
+## Phase 5B read-only preflight follow-up (30 November 2026)
+
+The 0026 installer accepts the reviewed direct administrative edge from `cloud_admin` to `neondb_owner` for `physcratic_runtime_app` with ADMIN true, INHERIT false and SET false. It still refuses unapproved direct and indirect membership and effective role access. Keep the migration and memberships intact. Retain the exact owner-side ledger, membership and storage inventory observations with the restricted release evidence. [0026 cutover](../../scripts/account-deletion-0026/README.md#owner-cutover-with-deletion-off)
+
+**Personal Completions handoff.** Reconcile the grant approval and audit record separately from the 0025 schema installation. Compare the direct table and column ACLs, grantor and effective access with the reviewed delta. Preserve the existing ACLs and keep the flag off pending independent review. [Reviewed grants](../../scripts/personal-completions/runtime-grants.review.sql) [Effective privilege audit](../../scripts/personal-completions/runtime-delta.readonly.sql)
+
+The 0018 trigger helper `account_deletion_mutation_allowed` is designed to have PUBLIC EXECUTE. The inspection lists roles with effective EXECUTE and uses the second field for grant option. Review provider-managed role privileges separately from the dedicated application erasure and staff LOGINs. Before cutover, verify the actual serving and candidate bindings, service-role permissions, writer fence, held inventory, and the outstanding custody, Tally and fenced restore gates. Keep both flags off. [Role and activation contract](ACCOUNT_DELETION_READINESS.md#activation-sequence-for-the-owner)
+
 ## Forward-only erasure custody qualification (29 November 2026)
 
 On 30 November, the operator status follow-up in [PR #293](https://github.com/Physcratic/physcratic/pull/293) preserved receipt-first reconciliation and made `ARM_MATCH` require live scope confirmation. Review the [operator status meanings](../../scripts/account-deletion-authorization/README.md#prepare-and-use-a-permit) and disposable TLS regression before use. Keep the PR draft and both flags off.
