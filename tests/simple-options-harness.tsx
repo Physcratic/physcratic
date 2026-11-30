@@ -40,6 +40,8 @@ function start(): EditorDraft {
   }
   // &provenance=nosource: rights in the author's own words and a permission with no source, which only the server notices.
   if (params.get("provenance") === "nosource") d.content.provenance = { kind: "authorized", source: "", rightsDeclaration: "The school gave written permission." };
+  // &provenance=own: an original problem saved with rights in the author's own words.
+  if (params.get("provenance") === "own") d.content.provenance = { kind: "original", source: "", rightsDeclaration: "Bob wrote this for the club." };
   // &tags=repeat or many: a method tag listed twice, or thirty-one of them. &topics=repeat: a topic listed twice.
   if (params.get("tags") === "repeat") d.content.methodTags = ["energy-methods", "energy-methods"];
   if (params.get("tags") === "many") d.content.methodTags = Array.from({ length: 31 }, (_, i) => `method ${i}`);

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { moveItem, type EditorDraft } from "@/lib/problem-authoring-editor";
 import { BlocksEditor, Field, inputClass, OrderControls } from "./editor-fields";
 import { useConfirm } from "./confirm-sheet";
-import { ProvenanceFields } from "./advanced-provenance";
 import { OldUploads } from "./media-controls";
 import { UnpublishZone } from "./advanced-unpublish";
 import { SolutionPermissions } from "./solution-permissions";
@@ -126,10 +125,6 @@ export function ProblemMoreOptions({
           <h3 id="simple-methods-h" className={heading}>Method tags</h3>
           <TagPicker kind="method" label="Methods" values={draft.content.methodTags} pickedTopics={draft.content.topicTags} change={(v) => edit((d) => void (d.content.methodTags = v))} />
           <MissingTagNote />
-        </section>
-        <section aria-labelledby="simple-source-h" className="space-y-4">
-          <h3 id="simple-source-h" className={heading}>Source and rights in your own words</h3>
-          <ProvenanceFields provenance={draft.content.provenance} edit={edit} />
         </section>
         <OldUploads draft={draft} />
         {published && !draft.publishedSolutionPolicy && <SolutionPermissions key={draft.problemId} problemId={draft.problemId} />}
