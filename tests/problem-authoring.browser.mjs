@@ -357,25 +357,38 @@ try {
   // Focus goes back to the moved section, which is now the first one.
   assert.equal(await page.evaluate(() => document.activeElement?.id.startsWith("simple-section-") && document.activeElement.querySelector("input")?.value), "Energy");
   // The first part is now the one in the Energy section: a number with a private worked solution and a picture.
+  // PDF mode has the same final answer box as the steps (Phase 9a). The answer type, hints and typed solution are in the
+  // part's More options.
   const numericPart = page.getByRole("region", { name: "Part b", exact: true });
-  await numericPart.getByLabel("Answer type", { exact: true }).selectOption("numeric");
-  await numericPart.getByLabel("Expected value", { exact: true }).fill("");
-  await numericPart.getByLabel("Expected value", { exact: true }).pressSequentially("-0.5");
-  assert.equal(await numericPart.getByLabel("Expected value", { exact: true }).inputValue(), "-0.5");
+  const finalAnswer = async (part, text) => {
+    const box = part.locator('[data-simple-field^="a:"] math-field').first();
+    await box.waitFor({ timeout: 20000 });
+    await box.evaluate((el) => el.focus());
+    await page.waitForTimeout(300);
+    await page.keyboard.type(text);
+    await until(async () => (await box.evaluate((el) => el.value)) === text, `final answer ${text}`);
+  };
+  const partOptions = async (part, letter) => {
+    const summary = part.locator(`summary[aria-label="More options for part ${letter}"]`);
+    if (!(await summary.evaluate((el) => el.parentElement.open))) await summary.click();
+  };
+  await finalAnswer(numericPart, "-0.5");
+  await partOptions(numericPart, "b");
+  assert.equal(await numericPart.getByLabel("Answer type", { exact: true }).inputValue(), "numeric", "a number makes a numeric part");
   // The Units help line is gone from the editor (Phase 9c). The box is still there, and "1" still means dimensionless.
   assert.equal(await page.getByText(numericUnitsHelp, { exact: true }).count(), 0);
-  await numericPart.getByLabel("Units", { exact: true }).fill("1");
-  await numericPart.getByText("Optional hints and worked solution", { exact: true }).click();
+  await numericPart.getByLabel("Unit (optional)", { exact: true }).fill("1");
   await numericPart.getByRole("button", { name: "Add text to worked solution", exact: true }).click();
   await numericPart.getByLabel("Worked solution text 1", { exact: true }).fill("PRIVATE_KEY_SENTINEL");
   await numericPart.getByLabel("Upload image to worked solution", { exact: true }).setInputFiles({ name: "private.png", mimeType: "image/png", buffer: Buffer.from(png) });
   await numericPart.getByLabel("Worked solution image 2 alt text", { exact: true }).fill("Private solution diagram");
   // The second part is in the Motion section: an expression with a symbol.
   const symbolicPart = page.getByRole("region", { name: "Part a", exact: true });
-  await symbolicPart.getByLabel("Answer type", { exact: true }).selectOption("expression");
-  await symbolicPart.getByLabel("Expected expression", { exact: true }).fill("x^2");
-  await symbolicPart.getByRole("button", { name: "+ Add variable", exact: true }).click();
-  await symbolicPart.getByLabel("Symbol", { exact: true }).fill("x");
+  await finalAnswer(symbolicPart, "x^2");
+  await partOptions(symbolicPart, "a");
+  assert.equal(await symbolicPart.getByLabel("Answer type", { exact: true }).inputValue(), "expression");
+  // The symbols are found from the answer, so x is already listed.
+  assert.equal(await symbolicPart.getByLabel("Symbol", { exact: true }).inputValue(), "x");
   await symbolicPart.getByLabel("Minimum (optional)", { exact: true }).pressSequentially("-0.5");
   assert.equal(await symbolicPart.getByLabel("Minimum (optional)", { exact: true }).inputValue(), "-0.5");
   await page.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/).check();
@@ -771,6 +784,7 @@ try {
   // library, verified student work, explicit solution authorization and revocation.
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("button", { name: "Add part c", exact: true }).click();
+  await partOptions(page.getByRole("region", { name: "Part c", exact: true }), "c");
   await page.getByRole("region", { name: "Part c", exact: true }).getByLabel("Answer type", { exact: true }).selectOption("manual");
   await page.getByRole("button", { name: "Save now", exact: true }).click();
   await until(
