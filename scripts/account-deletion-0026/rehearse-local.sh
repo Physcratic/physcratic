@@ -15,11 +15,12 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-"${docker_local[@]}" run --rm -d --name "$container" -e POSTGRES_PASSWORD=synthetic-local-only -p 127.0.0.1::5432 postgres:18.7-alpine >/dev/null
+"${docker_local[@]}" run --rm -d --name "$container" -e POSTGRES_USER=cloud_admin -e POSTGRES_DB=postgres \
+  -e POSTGRES_PASSWORD=synthetic-local-only -p 127.0.0.1::5432 postgres:18.7-alpine >/dev/null
 started=true
-db() { "${docker_local[@]}" exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres "$@"; }
+db() { "${docker_local[@]}" exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U cloud_admin -d postgres "$@"; }
 for attempt in {1..25}; do
-  if "${docker_local[@]}" exec "$container" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+  if "${docker_local[@]}" exec "$container" pg_isready -U cloud_admin -d postgres >/dev/null 2>&1; then break; fi
   sleep 1
 done
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' \
@@ -29,15 +30,16 @@ for path in server.key server.crt; do "${docker_local[@]}" cp "$scratch/$path" "
 db -c "ALTER SYSTEM SET ssl_cert_file='/var/lib/postgresql/server.crt'" -c "ALTER SYSTEM SET ssl_key_file='/var/lib/postgresql/server.key'" \
   -c "ALTER SYSTEM SET ssl='on'" -c 'SELECT pg_reload_conf()' >/dev/null
 db <<'SQL' >/dev/null
-CREATE ROLE synthetic_0026_owner NOLOGIN;
-CREATE ROLE synthetic_0026_operator LOGIN NOINHERIT PASSWORD 'operator-local-only';
-CREATE ROLE synthetic_0026_runtime LOGIN NOINHERIT PASSWORD 'runtime-local-only';
-GRANT synthetic_0026_owner TO synthetic_0026_operator;
-CREATE DATABASE physcratic_0026_test OWNER synthetic_0026_owner;
+CREATE ROLE neondb_owner LOGIN NOINHERIT CREATEROLE PASSWORD 'operator-local-only';
+CREATE ROLE physcratic_runtime_app LOGIN NOINHERIT PASSWORD 'runtime-local-only';
+CREATE ROLE synthetic_0026_admin SUPERUSER LOGIN;
+CREATE ROLE synthetic_0026_extra LOGIN NOINHERIT;
+CREATE ROLE synthetic_0026_bridge NOLOGIN;
+CREATE DATABASE physcratic_0026_test OWNER neondb_owner;
 SQL
 {
   cat <<'SQL'
-SET ROLE synthetic_0026_owner;
+SET ROLE neondb_owner;
 SET search_path=public,pg_catalog;
 CREATE TABLE "user"(id text PRIMARY KEY,name text,email text,"emailVerified" boolean,"createdAt" timestamptz,"updatedAt" timestamptz);
 CREATE TABLE account(id text PRIMARY KEY,"userId" text,"providerId" text,password text);
@@ -67,8 +69,8 @@ SQL
 port=$("${docker_local[@]}" inspect --format '{{(index (index .NetworkSettings.Ports "5432/tcp") 0).HostPort}}' "$container")
 unset PGSERVICE PGSERVICEFILE PGHOSTADDR PGOPTIONS PGPASSWORD PGSSLNEGOTIATION
 export PGSSLMODE=verify-full PGSSLROOTCERT="$scratch/server.crt" PGPASSFILE="$scratch/pass file"
-printf '127.0.0.1:%s:physcratic_0026_test:synthetic_0026_operator:operator-local-only\n' "$port" > "$PGPASSFILE"
-printf '127.0.0.1:%s:physcratic_0026_test:synthetic_0026_runtime:runtime-local-only\n' "$port" >> "$PGPASSFILE"
+printf '127.0.0.1:%s:physcratic_0026_test:neondb_owner:operator-local-only\n' "$port" > "$PGPASSFILE"
+printf '127.0.0.1:%s:physcratic_0026_test:physcratic_runtime_app:runtime-local-only\n' "$port" >> "$PGPASSFILE"
 chmod 600 "$PGPASSFILE"
 plan="$scratch/approved plan.json"
 package=scripts/account-deletion-0026
@@ -78,8 +80,8 @@ export REHEARSAL_PG_PORT="$port"
 python3 - "$plan" <<'PY'
 import datetime,json,os,sys
 plan = dict(providerProject="synthetic",providerBranch="synthetic",endpointEvidence="loopback test",endpoint="127.0.0.1",
-            port=int(os.environ["REHEARSAL_PG_PORT"]),database="physcratic_0026_test",loginRole="synthetic_0026_operator",
-            migrationOwner="synthetic_0026_owner",runtimeRole="synthetic_0026_runtime",serverVersion=180007,
+            port=int(os.environ["REHEARSAL_PG_PORT"]),database="physcratic_0026_test",loginRole="neondb_owner",
+            migrationOwner="neondb_owner",runtimeRole="physcratic_runtime_app",serverVersion=180007,
             ownerApproval="synthetic only",recoveryEvidence="synthetic only",writerFenceEvidence="only local fixture",
             servingConfigEvidence="synthetic only",deletionOff=True,singleAttemptServing=True,
             windowEndsUtc=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ"))
@@ -94,6 +96,53 @@ operate() {
 operate Inspect > "$scratch/inspect.log"
 grep -Eq 'SSL [Cc]onnection.*(true|protocol: TLSv1\.[23])' "$scratch/inspect.log"
 grep -Eq '^ +t +\| +TLSv1\.[23]' "$scratch/inspect.log"
+
+# Model the reviewed cluster-wide administrative edge with synthetic roles.
+membership_change() { db -c "$1" >/dev/null; }
+expect_membership_refusal() {
+  local label=$1
+  if operate Inspect > "$scratch/membership-$label.log" 2>&1; then
+    echo "Expected membership refusal for $label" >&2
+    exit 1
+  fi
+  grep -Eq 'Unexpected (incoming serving LOGIN membership|serving LOGIN attributes, privileges or memberships)' \
+    "$scratch/membership-$label.log" || { cat "$scratch/membership-$label.log"; exit 1; }
+}
+approved_grant='GRANT physcratic_runtime_app TO neondb_owner WITH ADMIN TRUE, INHERIT FALSE, SET FALSE'
+membership_change "$approved_grant"
+operate Inspect > "$scratch/administrative-edge.log"
+[[ $(db -Atc "SELECT pg_has_role('neondb_owner','physcratic_runtime_app','MEMBER')
+ AND NOT pg_has_role('neondb_owner','physcratic_runtime_app','USAGE')
+ AND NOT pg_has_role('neondb_owner','physcratic_runtime_app','SET')") == t ]]
+db -U synthetic_0026_admin -c 'ALTER ROLE cloud_admin RENAME TO synthetic_0026_grantor; CREATE ROLE cloud_admin NOLOGIN' >/dev/null
+expect_membership_refusal wrong-grantor
+db -U synthetic_0026_admin -c 'DROP ROLE cloud_admin; ALTER ROLE synthetic_0026_grantor RENAME TO cloud_admin' >/dev/null
+for variant in 'ADMIN FALSE' 'INHERIT TRUE' 'SET TRUE'; do
+  membership_change "GRANT physcratic_runtime_app TO neondb_owner WITH $variant"
+  expect_membership_refusal "${variant%% *}"
+  membership_change "$approved_grant"
+done
+membership_change 'SET ROLE neondb_owner; GRANT physcratic_runtime_app TO neondb_owner WITH ADMIN FALSE, INHERIT FALSE, SET FALSE'
+expect_membership_refusal additional-grantor
+membership_change 'SET ROLE neondb_owner; REVOKE physcratic_runtime_app FROM neondb_owner'
+membership_change 'GRANT physcratic_runtime_app TO synthetic_0026_extra WITH ADMIN TRUE, INHERIT FALSE, SET FALSE'
+expect_membership_refusal additional-login
+membership_change 'REVOKE physcratic_runtime_app FROM synthetic_0026_extra'
+membership_change 'GRANT physcratic_runtime_app TO synthetic_0026_bridge WITH ADMIN TRUE, INHERIT FALSE, SET FALSE'
+expect_membership_refusal additional-group
+membership_change 'REVOKE physcratic_runtime_app FROM synthetic_0026_bridge'
+membership_change 'GRANT neondb_owner TO synthetic_0026_bridge WITH ADMIN FALSE, INHERIT FALSE, SET FALSE'
+[[ $(db -Atc "SELECT pg_has_role('synthetic_0026_bridge','physcratic_runtime_app','MEMBER')
+ AND NOT pg_has_role('synthetic_0026_bridge','physcratic_runtime_app','USAGE')
+ AND NOT pg_has_role('synthetic_0026_bridge','physcratic_runtime_app','SET')") == t ]]
+expect_membership_refusal indirect-membership
+membership_change 'REVOKE neondb_owner FROM synthetic_0026_bridge'
+membership_change 'GRANT synthetic_0026_bridge TO physcratic_runtime_app WITH ADMIN FALSE, INHERIT TRUE, SET TRUE'
+expect_membership_refusal runtime-is-a-member
+membership_change 'REVOKE synthetic_0026_bridge FROM physcratic_runtime_app'
+operate Inspect > "$scratch/administrative-edge-restored.log"
+echo 'PASS approved administrative edge and refusal of unsafe direct and indirect memberships'
+
 # A separate plaintext compute verifies that the installer relies on
 # client certificate and hostname verification on a TLS-terminating endpoint.
 db -c "ALTER SYSTEM SET ssl='off'" -c 'SELECT pg_reload_conf()' >/dev/null
@@ -130,7 +179,7 @@ for attempt in {1..20}; do
 done
 proxy_port=$(cat "$scratch/tls-proxy.port")
 [[ "$proxy_port" =~ ^[0-9]+$ ]]
-printf '127.0.0.1:%s:physcratic_0026_test:synthetic_0026_operator:operator-local-only
+printf '127.0.0.1:%s:physcratic_0026_test:neondb_owner:operator-local-only
 ' "$proxy_port" >> "$PGPASSFILE"
 direct_plan=$plan
 proxy_plan="$scratch/proxy plan.json"
@@ -191,17 +240,22 @@ db -d physcratic_0026_test -c "UPDATE solution_evidence SET filename='changed.pn
 if operate Install > "$scratch/drift.log" 2>&1; then echo 'Expected inventory drift refusal' >&2; exit 1; fi
 grep -q 'approved schema, ledger or held inventory changed' "$scratch/drift.log"
 db -d physcratic_0026_test -c "UPDATE solution_evidence SET filename='test.png' WHERE pathname='solution-evidence/synthetic/1'" >/dev/null
-db -d physcratic_0026_test -c 'ALTER DEFAULT PRIVILEGES FOR ROLE synthetic_0026_owner GRANT SELECT ON TABLES TO synthetic_0026_runtime' >/dev/null
+db -d physcratic_0026_test -c 'ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner GRANT SELECT ON TABLES TO physcratic_runtime_app' >/dev/null
 if operate Install > "$scratch/acl.log" 2>&1; then echo 'Expected unsafe default ACL refusal' >&2; exit 1; fi
 grep -q 'Unexpected effective acknowledgement or upload-state privilege' "$scratch/acl.log"
-db -d physcratic_0026_test -c 'ALTER DEFAULT PRIVILEGES FOR ROLE synthetic_0026_owner REVOKE SELECT ON TABLES FROM synthetic_0026_runtime' >/dev/null
+db -d physcratic_0026_test -c 'ALTER DEFAULT PRIVILEGES FOR ROLE neondb_owner REVOKE SELECT ON TABLES FROM physcratic_runtime_app' >/dev/null
 if operate Install > "$scratch/late.log" 2>&1; then echo 'Expected ledger failure' >&2; exit 1; fi
 grep -q 'Synthetic late ledger failure' "$scratch/late.log" || { cat "$scratch/late.log"; exit 1; }
 [[ $(db -At -d physcratic_0026_test -c "SELECT (to_regclass('account_deletion_pending_upload') IS NULL AND to_regprocedure('account_deletion_upload_finished(text,text,text)') IS NULL AND NOT EXISTS(SELECT 1 FROM physcratic_production_migrations WHERE id LIKE '0026%'))::text") == true ]]
 db -d physcratic_0026_test -c 'DROP TRIGGER synthetic_refuse_ledger ON physcratic_production_migrations' >/dev/null
 operate Install
 operate Verify
-[[ $(psql -X -w -h 127.0.0.1 -p "$port" -U synthetic_0026_runtime -d physcratic_0026_test -Atc "SELECT
+db -d physcratic_0026_test -c 'GRANT EXECUTE ON FUNCTION public.account_deletion_upload_finished(text,text,text) TO PUBLIC' >/dev/null
+if operate Verify > "$scratch/verify-acl.log" 2>&1; then echo 'Expected PUBLIC EXECUTE refusal' >&2; exit 1; fi
+grep -q 'Unexpected effective acknowledgement or upload-state privilege' "$scratch/verify-acl.log"
+db -d physcratic_0026_test -c 'REVOKE EXECUTE ON FUNCTION public.account_deletion_upload_finished(text,text,text) FROM PUBLIC' >/dev/null
+operate Verify > "$scratch/verify-healthy.log"
+[[ $(psql -X -w -h 127.0.0.1 -p "$port" -U physcratic_runtime_app -d physcratic_0026_test -Atc "SELECT
  has_function_privilege(current_user,'public.account_deletion_upload_finished(text,text,text)','EXECUTE')
  AND NOT has_function_privilege(current_user,'public.account_deletion_execute(text,text,text,text)','EXECUTE')
  AND NOT has_table_privilege(current_user,'public.account_deletion_pending_upload','SELECT')") == t ]]
