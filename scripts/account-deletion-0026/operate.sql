@@ -53,10 +53,27 @@ BEGIN
    OR NOT has_schema_privilege(runtime.oid,'public','USAGE')
    OR has_schema_privilege(runtime.oid,'public','CREATE')
    OR has_database_privilege(runtime.oid,current_database(),'CREATE')
-   OR EXISTS(SELECT 1 FROM pg_roles r WHERE r.oid<>runtime.oid AND pg_has_role(runtime.oid,r.oid,'MEMBER'))
-   OR EXISTS(SELECT 1 FROM pg_roles r WHERE r.oid<>runtime.oid AND r.rolcanlogin AND NOT r.rolsuper
-             AND pg_has_role(r.oid,runtime.oid,'MEMBER')) THEN
+   OR EXISTS(SELECT 1 FROM pg_roles r WHERE r.oid<>runtime.oid AND pg_has_role(runtime.oid,r.oid,'MEMBER')) THEN
   RAISE EXCEPTION 'Unexpected serving LOGIN attributes, privileges or memberships';
+ END IF;
+ -- The approved Neon creator edge is administrative only. Check every direct
+ -- edge by grantor and options, then rule out effective access and indirect paths.
+ IF EXISTS(
+    SELECT FROM pg_auth_members edge WHERE edge.roleid=runtime.oid
+    AND NOT (
+      runtime.rolname='physcratic_runtime_app'
+      AND current_user='neondb_owner' AND session_user=current_user
+      AND edge.member=current_user::regrole
+      AND edge.grantor IS NOT DISTINCT FROM to_regrole('cloud_admin')::oid
+      AND edge.admin_option AND NOT edge.inherit_option AND NOT edge.set_option
+    )
+ ) OR EXISTS(
+    SELECT FROM pg_roles r WHERE r.oid<>runtime.oid AND NOT r.rolsuper
+    AND (pg_has_role(r.oid,runtime.oid,'USAGE')
+         OR pg_has_role(r.oid,runtime.oid,'SET')
+         OR (r.oid<>current_user::regrole AND pg_has_role(r.oid,runtime.oid,'MEMBER')))
+ ) THEN
+  RAISE EXCEPTION 'Unexpected incoming serving LOGIN membership or privilege path';
  END IF;
  IF EXISTS(
   SELECT 1 FROM (VALUES ('public.account_deletion_execute(text,text,text,text)'),
