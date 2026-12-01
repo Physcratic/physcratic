@@ -6,6 +6,17 @@ Privacy is unchanged and enforced by the existing route and gate: only a ready s
 
 Tests: `tests/card-picture.test.ts` (placing, replacing, removing, no duplicate, an existing setup picture as the card picture, statement-image purpose and the alt rule, the control's states) and `tests/card-picture.browser.mjs` (both modes at 375 and 1440 in light and dark, axe, 44px targets, no sideways scroll). `tests/problem-authoring.browser.mjs` follows the moved picture. Mutations caught: appending the card picture instead of prepending it, and `firstImageBlock` skipping the shared context. No migration, schema, route, SQL, flag, env, `lib/problem-authoring.ts`, `lib/authored-card-image-api.ts` or pinned file change.
 
+## Studio authoring polish, Phase 11 batch X (30 November 2026)
+
+Branch `claude/studio-polish-2`.
+
+- **Rights tick only (owner decision):** the problem-level More options no longer has the source and rights fields in the author's own words, and `advanced-provenance.tsx` is gone. A draft saved earlier with its own wording keeps it, still publishes, and shows it as plain text with "Use the tick box instead" through the confirm sheet. Opening it rewrites nothing. An adapted problem keeps its source requirement, including with saved wording. No server schema change.
+- **$ shortcut:** with the maths field loading late, focus stayed in the text box after $ and the next keys landed as text after an empty equation. The cursor now goes into the equation's own box at once, keys typed while it loads and while the field takes over are kept in order, and Backspace, the right arrow and $ keep their #286 rules there. Hints already kept every key.
+- **PDF mode default:** main already starts every new PDF draft as an expression with no saved answer. Drafts made by a build without #300, such as the local `claude/pdf-drop` branch, hold a manual key that PDF mode shows as the author's pick, and they keep it. The drop suite now checks the default.
+- **Values to leave out:** the renamed Domain exclusions field. Each line is a symbol, != and a number, and test values where the symbol equals it are skipped. The example `x != 0` is run through the real checker in a test.
+- **Tests:** the Answer step cleanup of `problem-authoring.browser.mjs` and `studio-simple.browser.mjs` is #308's, kept as merged. This branch adds no edits to those two suites.
+- **Verified locally:** typecheck, lint, server and UI tests, build. On a throwaway PostgreSQL 16 on loopback: `studio-typing` (96 checks, every mutation fails), `simple-options` (40), `studio-simple`, the full `problem-authoring` run including the PDF drop and PDF studio suites, and the guest and signed-in sweeps at 375, 390, 768 and 1440 in light and dark, 0 failures, lowest text 4.63:1 and border 3.14:1. Hand-made mutations failed their checks: the rights control back, the swap doing nothing, the caret target back, a new part back to manual, the old label.
+
 ## Student answer boxes undo conversions, and tour taps stay on the card (30 November 2026)
 
 Branch `claude/student-polish`. No schema, grading, storage or flag change. Backspace right after an automatic conversion (mu becomes the Greek letter) now gives back the letters in the archive answer box (`archive-answer-panel.tsx`) and the authored solve page box (`student-workspace.tsx`) by passing `undoConversions` to `MathAnswerField`. The default stays off because the Studio callers in `simple-editor.tsx` are owned by the Studio work. Plain Backspace is unchanged.

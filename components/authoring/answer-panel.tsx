@@ -2,6 +2,8 @@
 import { BlocksEditor, Field, inputClass, NumberInput } from "./editor-fields";
 import type { EditorDraft } from "@/lib/problem-authoring-editor";
 type Entry = EditorDraft["privateParts"][number];
+/** A line the checker reads: a symbol, != and a number. Test values where the symbol equals that number are skipped. */
+export const EXCLUSION_EXAMPLE = "x != 0";
 export function AnswerPanel({
   entry,
   mode,
@@ -271,7 +273,8 @@ export function AnswerPanel({
             + Add variable
           </button>}
           <Field
-            label="Domain exclusions"
+            label="Values to leave out"
+            help={`One per line, for example ${EXCLUSION_EXAMPLE}`}
           >
             {(id) => (
               <textarea

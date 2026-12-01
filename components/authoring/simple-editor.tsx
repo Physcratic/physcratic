@@ -67,6 +67,7 @@ import {
   setSolution,
   setSourceChoice,
   setSourceText,
+  replaceWordingWithTick,
   setUnits,
   sourceState,
   simpleIssues,
@@ -323,7 +324,25 @@ export function SimpleEditor(props: SimpleProps) {
       </Button>;
   const moreOptions = <ProblemMoreOptions draft={draft} edit={edit} open={moreOpen} onOpenChange={setMoreOpen} issue={optionsIssue} pdf={pdfChoice} onUnpublish={draft.state === "published" ? onUnpublish : undefined}
     card={{ provisional, issue: shown("picture:main")?.message, fieldKey: fileFirst ? "p:main" : undefined, onTouch: () => touch("picture:main") }} />;
-  const rightsField = rights === "advanced" ? null : (
+  const saved = sourceState(draft);
+  // A draft saved earlier with the author's own rights wording keeps it, and it still publishes. It can only be swapped for the tick.
+  const rightsField = saved.choice === "advanced" ? (
+          <div className="space-y-2" data-simple-field="rights">
+            <p className="text-base font-medium">Your rights statement</p>
+            <p className="whitespace-pre-wrap break-words text-base">{saved.wording}</p>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 border-2 text-base"
+              onClick={async () => {
+                if (!(await confirm({ title: "Use the tick box instead?", message: "Your own wording is removed, and you tick the box before you publish.", confirmLabel: "Use the tick box" }))) return;
+                edit((d) => replaceWordingWithTick(d));
+              }}
+            >
+              Use the tick box instead
+            </Button>
+          </div>
+        ) : (
           <div className="space-y-2">
             <label className="flex min-h-11 items-start gap-3 text-base">
               <input
@@ -626,13 +645,9 @@ function ImageField({
 function SourceField({ draft, edit, touch, issue }: { draft: EditorDraft; edit: SimpleProps["edit"]; touch: (field: string) => void; issue?: string }) {
   const id = useId();
   const state = sourceState(draft);
-  if (state.choice === "advanced")
-    return (
-      <div className="space-y-2" data-tour="studio-source">
-        <p className={labelClass}>Where&apos;s it from?</p>
-        {draft.content.provenance.kind === "authorized" && <p className="text-base">Adapted from {draft.content.provenance.source || "another source"}</p>}
-      </div>
-    );
+  // With the author's own saved rights wording the choice stays as saved, and an adapted problem still needs its source.
+  const fixed = state.choice === "advanced";
+  const adapted = state.choice === "adapted" || (fixed && state.adapted);
   const options = [
     { value: "wrote" as const, label: "I wrote it" },
     { value: "adapted" as const, label: "Adapted from" },
@@ -640,7 +655,7 @@ function SourceField({ draft, edit, touch, issue }: { draft: EditorDraft; edit: 
   return (
     <div className="space-y-3" data-tour="studio-source">
       <p id={`${id}-label`} className={labelClass}>Where&apos;s it from?</p>
-      <div role="radiogroup" aria-labelledby={`${id}-label`} className="flex flex-wrap gap-3">
+      {fixed ? <p className="text-base">{adapted ? "Adapted from another source" : "I wrote it"}</p> : <div role="radiogroup" aria-labelledby={`${id}-label`} className="flex flex-wrap gap-3">
         {options.map((option) => {
           const on = state.choice === option.value;
           return (
@@ -653,8 +668,8 @@ function SourceField({ draft, edit, touch, issue }: { draft: EditorDraft; edit: 
             </label>
           );
         })}
-      </div>
-      {state.choice === "adapted" && (
+      </div>}
+      {adapted && (
         <div className="space-y-2">
           <label htmlFor={`${id}-source`} className="block text-base font-medium">Source</label>
           <input
