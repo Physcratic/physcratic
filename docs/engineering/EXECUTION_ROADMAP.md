@@ -1,6 +1,6 @@
 ## Account deletion operational qualification (1 December 2026)
 
-Use the [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) after the accepted off-state cutover. Qualify the dedicated service LOGINs, a usable post-erasure recovery route, the uncovered Production private-store binding and the staffed manual process before seeking approval for protected synthetic acceptance. Public activation is a separate decision.
+Use the [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) after the accepted off-state cutover. Carry forward the [owner-approved operating policy and confirmed founder readiness](ACCOUNT_DELETION_READINESS.md#owner-approved-operating-policy-1-december-2026). Qualify manual Tally and close the remaining service LOGIN, post-erasure recovery and Production private-store binding gates before public activation. Protected synthetic acceptance and public activation require separate approvals.
 
 ## Account erasure custody after canonical 0027 (29 November 2026)
 
