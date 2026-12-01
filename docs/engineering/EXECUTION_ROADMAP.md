@@ -1,3 +1,7 @@
+## Controlled prelaunch persistence (1 December 2026)
+
+Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. Carry forward the accepted Integration and Production evidence within its recorded scope. The [prelaunch policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) keeps both Production persistence flags OFF pending separate activation approval. Unrestricted public persistence still requires qualified erasure and recovery.
+
 ## Account deletion operational qualification (1 December 2026)
 
 Use the [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) after the accepted off-state cutover. Carry forward [owner-approved policy and founder readiness](ACCOUNT_DELETION_READINESS.md#owner-approved-operating-policy-1-december-2026) and [manual Tally acceptance](ACCOUNT_DELETION_READINESS.md#one-manual-acceptance-check). Close the remaining notice, pending-cleanup, service LOGIN, hosted post-erasure recovery and Production release binding gates. Protected synthetic acceptance and public activation require separate approvals.
