@@ -2,7 +2,8 @@
 // 8a: $ in a text field ends the text and opens an equation after it, Escape or the right arrow at its end goes on into the
 // text, Backspace in the new empty equation puts a real $ back. 8b: Backspace right after a conversion in the equation field
 // turns it back into the letters typed, and that spot does not convert again. At 375 and 1440 in light and dark, with axe and
-// the keyboard only. Each rule is also checked against a build with that rule broken, and must fail there.
+// the keyboard only, and with the maths field loading late. Each rule is also checked against a build with that rule broken,
+// and must fail there.
 // Run: node --import tsx tests/studio-typing.browser.mjs   (CHROMIUM_PATH and AUTHORING_BROWSER_TOOLS optional)
 import assert from "node:assert/strict";
 import { goStep } from "./studio-steps.helpers.mjs";
@@ -39,14 +40,23 @@ const MUTATIONS = {
   // The composition guards: a $ while a word is being composed stays a $.
   composeRich: [["components/authoring/rich-math-text.tsx", ' || event.isComposing) return;', ") return;"]],
   composeText: [["components/authoring/editor-fields.tsx", " && !(e.nativeEvent as InputEvent).isComposing && openEquation(block, si, at)", " && openEquation(block, si, at)"]],
+  // The maths field loads late (rules named late* run on a build that loads it as a separate, slow file). Focus waits for it
+  // again, and the plain box it shows meanwhile loses the Backspace and right arrow rules.
+  late: [["components/authoring/rich-math-text.tsx", "    document.getElementById(`${id}-equation`)?.focus();\n", ""]],
+  lateBack: [["components/authoring/rich-math-text.tsx", "const box = e.target instanceof HTMLInputElement && e.target.id === `${id}-equation` ? e.target : null;", "const box = null as HTMLInputElement | null;"]],
+  lateLeave: [["components/authoring/rich-math-text.tsx", "? box.selectionStart === box.value.length && box.selectionEnd === box.value.length", "? false"]],
 };
+/** Rules named late* run on a build that loads the maths field as a separate file, served after LATE_MS. */
+const LATE_MS = 700;
+const isLate = (name) => name.startsWith("late");
 
-async function bundle(name, edits) {
+async function bundle(name, edits, split = false) {
   const out = join(temp, `${name}.js`);
   const byFile = new Map();
   for (const [file, from, to] of edits) byFile.set(file, [...(byFile.get(file) ?? []), [from, to]]);
   await build({
-    entryPoints: ["tests/simple-options-harness.tsx"], outfile: out, bundle: true, platform: "browser", jsx: "automatic",
+    entryPoints: ["tests/simple-options-harness.tsx"], bundle: true, platform: "browser", jsx: "automatic",
+    ...(split ? { outdir: join(temp, name), splitting: true, format: "esm", entryNames: "index", chunkNames: "chunk-[hash]" } : { outfile: out }),
     alias: { "@": process.cwd() }, define: { "process.env.NODE_ENV": '"development"', "process.env": "{}" }, logLevel: "silent",
     plugins: [{
       name: "mutate",
@@ -70,17 +80,21 @@ async function bundle(name, edits) {
 let browser, server;
 try {
   await bundle("real", []);
-  for (const [name, edits] of Object.entries(MUTATIONS)) await bundle(name, edits);
+  await bundle("late-real", [], true);
+  for (const [name, edits] of Object.entries(MUTATIONS)) await bundle(name, edits, isLate(name));
   execFileSync("node_modules/.bin/tailwindcss", ["-i", "app/globals.css", "-o", join(temp, "style.css")], { stdio: "pipe" });
   server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
+    // A late build's maths field, served slowly the way a phone on a slow network gets it.
+    if (/\/chunk-[^/]+\.js$/.test(url.pathname)) await new Promise((r) => setTimeout(r, LATE_MS));
     if (url.pathname.endsWith(".js") || url.pathname === "/style.css") {
       res.setHeader("Content-Type", url.pathname.endsWith("js") ? "application/javascript" : "text/css");
       return res.end(await readFile(join(temp, url.pathname.slice(1))));
     }
     if (url.pathname.startsWith("/api/")) { res.writeHead(404); return res.end("{}"); }
     const theme = url.searchParams.get("theme") === "light" ? "light" : "dark";
-    const script = `${url.searchParams.get("build") ?? "real"}.js`;
+    const name = url.searchParams.get("build") ?? "real";
+    const script = isLate(name) ? `${name}/index.js" type="module` : `${name}.js`;
     res.setHeader("Content-Type", "text/html");
     res.end(`<!doctype html><html lang="en" class="${theme}"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio typing test</title><style>:root{--font-plex-sans:Arial,sans-serif}body{font-family:Arial,sans-serif}</style><link rel="stylesheet" href="/style.css"></head><body class="bg-background text-foreground"><div id="root"></div><script src="/${script}"></script></body></html>`);
   });
@@ -154,6 +168,54 @@ try {
       const saved = await spans(page);
       assert.deepEqual(saved, [{ kind: "text", text: "a$5b" }], `a real $ came back at the caret ${JSON.stringify(saved)}`);
       assert.equal(await page.locator('[role="group"] math-field').count(), 0, "the equation is gone");
+    },
+    // The maths field loads late. Right after $ the cursor is in the new equation, and digits typed straight on, while it
+    // loads and after, all go into it in order.
+    async late(page) {
+      await question(page).click();
+      await page.keyboard.type("ab");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("$");
+      const now = await page.evaluate(() => ({ id: document.activeElement?.id ?? "", tag: document.activeElement?.tagName ?? "" }));
+      assert.ok(now.id.endsWith("-equation") && (now.tag === "INPUT" || now.tag === "MATH-FIELD"), `right after $ the cursor is in the equation ${JSON.stringify(now)}`);
+      assert.equal(await page.locator('[role="group"] math-field').count(), 0, "the maths field is still loading");
+      await page.getByRole("status").filter({ hasText: "Equation field" }).first().waitFor();
+      // Typed for longer than the maths field takes to load, so the keys cross the moment it takes over.
+      const digits = "1234567890".repeat(2);
+      await page.keyboard.type(digits, { delay: 60 });
+      await waitField(page);
+      await page.keyboard.press("Escape");
+      await question(page).blur();
+      const saved = await spans(page);
+      assert.deepEqual(saved, [{ kind: "text", text: "a" }, { kind: "math", latex: digits }, { kind: "text", text: "b" }], `no key lost while it loads ${JSON.stringify(saved)}`);
+    },
+    // Backspace straight after $, while it loads: a real $ at the caret.
+    async lateBack(page) {
+      await question(page).click();
+      await page.keyboard.type("ab");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("$");
+      await page.keyboard.press("Backspace");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "textbox");
+      await page.keyboard.type("5");
+      await question(page).blur();
+      const saved = await spans(page);
+      assert.deepEqual(saved, [{ kind: "text", text: "a$5b" }], `a real $ came back while it loads ${JSON.stringify(saved)}`);
+      assert.equal(await page.locator('[role="group"]').filter({ hasText: "Type your equation" }).count(), 0, "the equation is gone");
+    },
+    // The right arrow at the end, while it loads, goes on into the text.
+    async lateLeave(page) {
+      await question(page).click();
+      await page.keyboard.type("ab");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("$");
+      await page.keyboard.type("7");
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "textbox");
+      await page.keyboard.type("y");
+      await question(page).blur();
+      const saved = await spans(page);
+      assert.deepEqual(saved, [{ kind: "text", text: "a" }, { kind: "math", latex: "7" }, { kind: "text", text: "yb" }], `the right arrow leaves while it loads ${JSON.stringify(saved)}`);
     },
     // The same in a hint: $ splits the text, Escape goes on, Backspace in a new empty one puts the $ back.
     async hintDollar(page) {
@@ -299,7 +361,7 @@ try {
   const hintsStep = { step: "Worked solution", query: "&blocks=2" };
   const openFor = async (name, options) => {
     const hint = name.startsWith("hint") || name === "composeText";
-    const opened = await open({ ...(hint ? hintsStep : name === "selText" ? { query: "&blocks=2" } : {}), ...options });
+    const opened = await open({ ...(hint ? hintsStep : name === "selText" ? { query: "&blocks=2" } : {}), ...(isLate(name) ? { build: "late-real" } : {}), ...options });
     if (hint) {
       const id = await hintId(opened.page);
       const more = opened.page.locator("details").filter({ has: opened.page.locator(`textarea[data-span="${id}:0"]`) }).last();
@@ -313,6 +375,8 @@ try {
     for (const theme of ["light", "dark"]) {
       const tag = `${width} ${theme}`;
       for (const [name, check] of Object.entries(rules)) {
+        // The late-loading rules are about focus and keys, not colour, so they run once per width.
+        if (isLate(name) && theme === "light") continue;
         const { context, page } = await openFor(name, { width, theme });
         await check(page);
         checks++;
@@ -364,6 +428,38 @@ try {
     await page.keyboard.insertText("x");
     await page.keyboard.press("Escape");
     assert.deepEqual(await spans(page), [{ kind: "text", text: "a" }, { kind: "math", latex: "x" }, { kind: "text", text: "b" }], "phone text $ splits too");
+    checks++;
+    await context.close();
+  }
+  for (const width of [375, 1440]) {
+    // The worked solution box is the same box as the question: with the maths field late, keys after $ go into the equation.
+    const { context, page } = await open({ width, build: "late-real", step: "Worked solution" });
+    const box = page.getByRole("textbox", { name: "Worked solution (required)" }).first();
+    await box.click();
+    await page.keyboard.type("so ");
+    await page.keyboard.press("$");
+    await page.keyboard.type("4321", { delay: 80 });
+    await waitField(page);
+    await page.keyboard.type("0");
+    await page.keyboard.press("Escape");
+    await box.blur();
+    const latex = await box.evaluate((el) => [...el.querySelectorAll("[data-math-id]")].map((c) => c.dataset.latex));
+    assert.deepEqual(latex, ["43210"], `${width}: worked solution keeps every key while it loads ${JSON.stringify(latex)}`);
+    checks++;
+    await context.close();
+  }
+  for (const width of [375, 1440]) {
+    // In a hint, keys typed straight after $ go into the new equation.
+    const { context, page } = await openFor("hintFast", { width });
+    const id = await hintId(page);
+    const hint = page.locator(`textarea[data-span="${id}:0"]`);
+    await hint.click();
+    await hint.press("End");
+    // One burst, the way a fast typist or a phone sends it.
+    await page.keyboard.type("$x^2");
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-span") ?? ""), `${id}:1`, "the cursor is in the new equation");
+    const block = await page.evaluate((bid) => window.__draft.privateParts.flatMap((p) => p.hints).find((b) => b.id === bid).spans, id);
+    assert.deepEqual(block, [{ kind: "text", text: "Hint a" }, { kind: "math", latex: "x^2" }], `no key lost ${JSON.stringify(block)}`);
     checks++;
     await context.close();
   }
@@ -432,7 +528,7 @@ try {
   }
 
   assert.deepEqual(errors, [], "no page errors");
-  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and every rule fails on its mutation.`);
+  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, with the maths field loading late the cursor is in the equation right after $ and no key typed meanwhile is lost in the question, the worked solution or a hint, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and every rule fails on its mutation.`);
 } finally {
   await browser?.close();
   server?.close();

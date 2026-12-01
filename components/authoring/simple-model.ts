@@ -313,8 +313,7 @@ export function problemOptionsHaveContent(d: EditorDraft): boolean {
     c.sections.some((s) => s.title.trim() || s.blocks.length) ||
     hiddenBlocks(c.context) > 0 ||
     c.methodTags.length > 0 ||
-    c.attachments.some((a) => a.purpose.endsWith("pdf")) ||
-    sourceState(d).choice === "advanced"
+    c.attachments.some((a) => a.purpose.endsWith("pdf"))
   );
 }
 export function removePart(d: EditorDraft, partId: string) {
@@ -590,19 +589,22 @@ export function unitHint(key: Key): string {
 // ---------------------------------------------------------------------------------------------------------------
 
 export type RightsState = "ticked" | "unticked" | "advanced";
-/** "advanced": the rights were set in More options (permission, or the author's own words). Simple leaves them. */
+/**
+ * "advanced": a draft saved before the rights became the tick only holds the author's own wording. It is kept as it is and
+ * still publishes, until the author replaces it with the tick. Nothing new can be written that way.
+ */
 /** The tick box text when the problem is adapted from somewhere else. The saved rights declaration is exactly this. */
 export const ADAPTED_RIGHTS_TEXT = "I have permission to share this adapted problem on Physcratic.";
 
 export type SourceState =
   | { choice: "wrote"; ticked: boolean }
   | { choice: "adapted"; ticked: boolean; source: string }
-  | { choice: "advanced" };
-/** Where the problem is from, read from the saved provenance. A rights declaration written in More options is kept and not shown as a tick. */
+  | { choice: "advanced"; adapted: boolean; source: string; wording: string };
+/** Where the problem is from, read from the saved provenance. Saved wording of the author's own is kept and not shown as a tick. */
 export function sourceState(d: EditorDraft): SourceState {
   const { kind, source, rightsDeclaration } = d.content.provenance;
   const own = kind === "original" ? RIGHTS_TEXT : ADAPTED_RIGHTS_TEXT;
-  if (rightsDeclaration !== own && rightsDeclaration.trim()) return { choice: "advanced" };
+  if (rightsDeclaration !== own && rightsDeclaration.trim()) return { choice: "advanced", adapted: kind === "authorized", source, wording: rightsDeclaration };
   const ticked = rightsDeclaration === own;
   return kind === "original" ? { choice: "wrote", ticked } : { choice: "adapted", ticked, source };
 }
@@ -620,6 +622,11 @@ export function setSourceChoice(d: EditorDraft, choice: "wrote" | "adapted") {
 export function setSourceText(d: EditorDraft, text: string) {
   if (d.content.provenance.kind !== "authorized") return;
   d.content.provenance = { ...d.content.provenance, source: text.slice(0, 2000) };
+}
+/** The author's own saved wording goes, and the tick box takes its place, not ticked. Where it is from stays. */
+export function replaceWordingWithTick(d: EditorDraft) {
+  if (sourceState(d).choice !== "advanced") return;
+  d.content.provenance = { ...d.content.provenance, rightsDeclaration: "" };
 }
 export function setRights(d: EditorDraft, ticked: boolean) {
   const state = sourceState(d);
@@ -647,13 +654,11 @@ export function setDifficulty(d: EditorDraft, text: string): boolean {
 // ---------------------------------------------------------------------------------------------------------------
 
 const ALT_RULE = "Every image requires descriptive alternative text before publication";
-const PROVENANCE_RULE = "Title and rights provenance required";
 const DUPLICATE_TAGS_RULE = "Duplicate tags";
 const DUPLICATE_TAG: ReadonlySet<IssueCode> = new Set(["duplicate-tag"]);
 /** The plain messages for the whole problem. Each one is shown by Simple itself, so the server's wording is not shown beside it. */
 export const PROBLEM_MESSAGES = {
   images: "Describe each image in the shared setup and sections, in More options.",
-  source: "Say where it's from, in More options.",
   methodRepeated: "Each method tag can only be used once, in More options.",
   methodOther: "Check the method tags in More options. A problem can have up to 30, and each one can be up to 80 characters.",
   topicRepeated: "A topic is listed twice. Switch the repeated topic off and on again.",
@@ -725,7 +730,7 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
   }
   if (!d.content.title.trim()) issues.push({ field: "title", message: "Give it a title, or write the question and we'll make one." });
   const source = sourceState(d);
-  if (source.choice === "adapted" && !source.source.trim()) issues.push({ field: "source", message: "Say where it's from." });
+  if ((source.choice === "adapted" || (source.choice === "advanced" && source.adapted)) && !source.source.trim()) issues.push({ field: "source", message: "Say where it's from." });
   if (rightsState(d) === "unticked")
     issues.push({ field: "rights", message: source.choice === "adapted" ? "Tick the box to say you have permission to share it." : "Tick the box to say you wrote this problem." });
   if (difficultyRating(d) === null) issues.push({ field: "difficulty", message: "Add a difficulty rating from 0 to 4,000." });
@@ -737,7 +742,7 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
   const covered = (pattern: RegExp) => issues.some((i) => pattern.test(i.field));
   const inOptions = (message: string) => issues.push({ field: "options:problem", message });
   if (serverSays("image-needs-alt", ALT_RULE) && !covered(/^(picture|options|solution-options):/)) inOptions(PROBLEM_MESSAGES.images);
-  if (serverSays("missing-title-or-rights", PROVENANCE_RULE) && !covered(/^(title|source|rights)$/)) inOptions(PROBLEM_MESSAGES.source);
+  // The title, the source and the rights tick each have their own field above, so the server's title and rights rule is always one of them.
   // Any tag problem is Simple's to word, so the server's own line is not shown beside it. Only a repeat has a message of its own.
   const tagIssues = (list: "methodTags" | "topicTags") => server.filter((i) => i.path[0] === "content" && i.path[1] === list);
   const method = tagIssues("methodTags");

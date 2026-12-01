@@ -54,12 +54,11 @@ test("More options for the whole problem is one closed row of 44px, in Details a
   assert.equal(opened(render((() => { const d = draft(); setRights(d, true); return d; })())), false, "the tick next to Publish is not saved content");
 });
 
-test("it opens by itself for saved sections, tags, custom rights, PDFs and extra setup", () => {
+test("it opens by itself for saved sections, tags, PDFs and extra setup", () => {
   const cases: [string, (d: EditorDraft) => void][] = [
     ["a second section", (d) => addSection(d)],
     ["a section title", (d) => void (d.content.sections[0].title = "Setup")],
     ["a method tag", (d) => void (d.content.methodTags = ["energy-methods"])],
-    ["custom rights", (d) => void (d.content.provenance = { kind: "original", source: "", rightsDeclaration: "In my own words." })],
     ["a PDF", (d) => void (d.content.attachments = [{ id: crypto.randomUUID(), purpose: "statement-pdf" }])],
     ["extra setup blocks", (d) => void (d.content.context = [block("a"), { id: crypto.randomUUID(), kind: "math", latex: "x" }])],
   ];
@@ -73,10 +72,28 @@ test("it opens by itself for saved sections, tags, custom rights, PDFs and extra
 test("everything for the whole problem is inside it, with Upload PDFs instead moved in", () => {
   const html = render(draft());
   const inside = html.slice(html.indexOf(WHOLE));
-  for (const text of ["Upload PDFs instead", "Shared setup", "Sections", "Method tags", "Source and rights in your own words", "Add a section"]) assert.ok(inside.includes(text), text);
+  for (const text of ["Upload PDFs instead", "Shared setup", "Sections", "Method tags", "Add a section"]) assert.ok(inside.includes(text), text);
   assert.equal(html.slice(0, html.indexOf(WHOLE)).includes("Upload PDFs instead"), false, "no longer in the header");
-  assert.ok(inside.includes("Content provenance"), "the free text source and rights");
+  // The rights are the tick only. Nothing in the editor lets an author write their own rights wording or permission.
+  for (const text of ["Source and rights in your own words", "Content provenance", "Source / permission reference", "Rights declaration"]) assert.equal(html.includes(text), false, text);
   assert.ok(html.indexOf("Where&#x27;s it from?") < html.indexOf(WHOLE), "the source choice with the tick stays outside");
+});
+
+test("saved rights wording shows as plain text with a swap for the tick, and a new problem has only the tick", () => {
+  const fresh = render(draft());
+  assert.match(fresh, /id="simple-rights"/, "a new problem has the tick");
+  assert.doesNotMatch(fresh, /Your rights statement|Use the tick box instead/);
+  for (const [kind, source] of [["original", ""], ["authorized", "Jeff&#x27;s notes"]] as const) {
+    const d = draft();
+    d.content.provenance = { kind, source: source.replace("&#x27;", "'"), rightsDeclaration: "Bob gave written permission." };
+    const html = render(d);
+    assert.doesNotMatch(html, /id="simple-rights"/, `${kind}: no tick over wording of the author's own`);
+    assert.match(html, /<p[^>]*>Bob gave written permission\.<\/p>/, `${kind}: the wording is plain text`);
+    assert.doesNotMatch(html, /<(textarea|input)[^>]*value="Bob gave written permission\."/, `${kind}: and it cannot be edited`);
+    assert.match(html, /<button[^>]*>Use the tick box instead<\/button>/, `${kind}: the swap is there`);
+    assert.equal(html.includes('role="radiogroup"'), false, `${kind}: where it is from stays as saved`);
+    assert.equal(/data-simple-field="source"[^>]*value="Jeff&#x27;s notes"|value="Jeff&#x27;s notes"[^>]*data-simple-field="source"/.test(html), kind === "authorized", `${kind}: an adapted problem keeps its source field`);
+  }
 });
 
 test("Unpublish and solution access appear only when the problem is published", () => {
@@ -131,7 +148,6 @@ const scenarios: { message: string; field: string; change: (d: EditorDraft) => v
   { message: PROBLEM_MESSAGES.images, field: "options:problem", change: (d) => void (d.content.sections[0].blocks = [picture("")]), reach: ["Section 1 context image 1 alt text"] },
   { message: PROBLEM_MESSAGES.images, field: "options:problem", change: (d) => { addSection(d); d.content.sections[1].blocks = [picture(" ")]; }, reach: ["Section 2 context image 1 alt text"] },
   { message: PROBLEM_MESSAGES.images, field: "options:problem", change: (d) => void (d.content.context = [{ id: crypto.randomUUID(), kind: "text", spans: [{ kind: "text", text: "Setup" }] }, picture("Described"), picture("")]), reach: ["Shared setup blocks image 1 alt text"] },
-  { message: PROBLEM_MESSAGES.source, field: "options:problem", change: (d) => void (d.content.provenance = { kind: "authorized", source: "", rightsDeclaration: "By permission." }), reach: ["Source / permission reference", "Rights declaration"] },
   { message: PROBLEM_MESSAGES.methodRepeated, field: "options:problem", change: (d) => void (d.content.methodTags = ["a", "a"]), reach: ["Selected methods"] },
   { message: PROBLEM_MESSAGES.methodOther, field: "options:problem", change: (d) => void (d.content.methodTags = many(31)), reach: ["Selected methods"] },
   { message: PROBLEM_MESSAGES.topicRepeated, field: "topics", change: (d) => void (d.content.topicTags = ["mechanics", "mechanics"]), reach: ['data-simple-field="topics"'] },

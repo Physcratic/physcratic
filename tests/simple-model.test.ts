@@ -19,6 +19,8 @@ import {
   setSourceChoice,
   setSourceText,
   sourceState,
+  rightsState,
+  replaceWordingWithTick,
   RIGHTS_TEXT,
   UNITS,
   addPart,
@@ -535,12 +537,16 @@ test("Where's it from: I wrote it, or Adapted from with a source and its own rig
   // Back to I wrote it: the source goes, the tick goes.
   setSourceChoice(d, "wrote");
   assert.deepEqual(d.content.provenance, { kind: "original", source: "", rightsDeclaration: "" });
-  // A rights declaration written in Advanced is kept, not replaced by a tick.
+  // Rights wording of the author's own, saved before the rights became the tick only, is kept, not replaced by a tick.
   d.content.provenance = { kind: "authorized", source: "A textbook", rightsDeclaration: "The publisher allows it." };
-  assert.deepEqual(sourceState(d), { choice: "advanced" });
+  assert.deepEqual(sourceState(d), { choice: "advanced", adapted: true, source: "A textbook", wording: "The publisher allows it." });
   setSourceChoice(d, "wrote");
   setRights(d, true);
   assert.deepEqual(d.content.provenance, { kind: "authorized", source: "A textbook", rightsDeclaration: "The publisher allows it." });
+  // Its source can still be changed, and an adapted problem still needs one.
+  setSourceText(d, " ");
+  assert.deepEqual(simpleIssues(d).filter((i) => i.field === "source" || i.field === "rights").map((i) => [i.field, i.message]), [["source", "Say where it's from."]]);
+  setSourceText(d, "A textbook");
   // What Simple saves is a valid provenance for the server, which is unchanged.
   const adapted = easyDraft("9.8", "m/s^2");
   setSourceChoice(adapted, "adapted");
@@ -548,6 +554,59 @@ test("Where's it from: I wrote it, or Adapted from with a source and its own rig
   setRights(adapted, true);
   assert.deepEqual(simpleIssues(adapted), []);
   assert.ok(publishableDraftSchema.safeParse({ problemId: adapted.problemId, version: adapted.version, ...draftPayload(adapted) }).success);
+});
+
+test("saved rights wording still publishes as it is, and can only be swapped for the tick", () => {
+  const d = easyDraft("9.8", "m/s^2");
+  d.content.provenance = { kind: "original", source: "", rightsDeclaration: "Written by Bob for the school club." };
+  const before = JSON.stringify(draftPayload(d));
+  assert.equal(rightsState(d), "advanced");
+  assert.deepEqual(simpleIssues(d), [], "it publishes as saved");
+  assert.ok(publishableDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(d) }).success);
+  // Reading it changes nothing, so the saved version is not touched by opening it.
+  sourceState(d);
+  rightsState(d);
+  problemOptionsHaveContent(d);
+  assert.equal(JSON.stringify(draftPayload(d)), before);
+  assert.equal(problemOptionsHaveContent(d), false, "More options no longer holds the rights, so it does not open for them");
+  // The swap keeps where it is from and leaves the tick to the author.
+  replaceWordingWithTick(d);
+  assert.deepEqual(d.content.provenance, { kind: "original", source: "", rightsDeclaration: "" });
+  assert.equal(rightsState(d), "unticked");
+  assert.deepEqual(simpleIssues(d).map((i) => i.field), ["rights"]);
+  setRights(d, true);
+  assert.equal(d.content.provenance.rightsDeclaration, RIGHTS_TEXT);
+  const adapted = easyDraft("9.8", "m/s^2");
+  adapted.content.provenance = { kind: "authorized", source: "Jeff's notes", rightsDeclaration: "Jeff said yes." };
+  replaceWordingWithTick(adapted);
+  assert.deepEqual(adapted.content.provenance, { kind: "authorized", source: "Jeff's notes", rightsDeclaration: "" });
+  setRights(adapted, true);
+  assert.equal(adapted.content.provenance.rightsDeclaration, ADAPTED_RIGHTS_TEXT);
+  // A tick is not wording of the author's own, so the swap leaves it.
+  replaceWordingWithTick(adapted);
+  assert.equal(adapted.content.provenance.rightsDeclaration, ADAPTED_RIGHTS_TEXT);
+});
+
+test("every way the server's title and rights rule can fail is one of Simple's own fields", () => {
+  const shapes = [
+    { kind: "original", source: "", rightsDeclaration: "" },
+    { kind: "original", source: "", rightsDeclaration: "   " },
+    { kind: "original", source: "x", rightsDeclaration: "" },
+    { kind: "authorized", source: "", rightsDeclaration: "" },
+    { kind: "authorized", source: " ", rightsDeclaration: ADAPTED_RIGHTS_TEXT },
+    { kind: "authorized", source: "", rightsDeclaration: RIGHTS_TEXT },
+    { kind: "authorized", source: "", rightsDeclaration: "Jeff said yes." },
+    { kind: "original", source: "", rightsDeclaration: ADAPTED_RIGHTS_TEXT },
+  ] as const;
+  for (const title of ["", " ", "Bob's Ramp"])
+    for (const provenance of shapes) {
+      const d = easyDraft("9.8", "m/s^2");
+      d.content.title = title;
+      d.content.provenance = { ...provenance };
+      const server = !publishableDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(d) }).success;
+      const own = simpleIssues(d).some((i) => ["title", "source", "rights"].includes(i.field));
+      assert.equal(own, server, `${JSON.stringify(title)} ${JSON.stringify(provenance)}`);
+    }
 });
 
 test("Studio keeps band presets and the complete exact-rating scale, and an empty box clears the rating", () => {
@@ -935,7 +994,6 @@ test("More options holds saved content, so it opens for it", () => {
     ["a second section", (d) => addSection(d)],
     ["a method tag", (d) => void (d.content.methodTags = ["energy-methods"])],
     ["a PDF", (d) => void (d.content.attachments = [{ id: uuid(), purpose: "solution-pdf" }])],
-    ["custom rights", (d) => void (d.content.provenance = { kind: "original", source: "", rightsDeclaration: "My own words." })],
     ["extra shared setup blocks", (d) => void (d.content.context = [textBlock("a"), { id: uuid(), kind: "math", latex: "E=mc^2" }])],
   ];
   for (const [name, change] of probes) {

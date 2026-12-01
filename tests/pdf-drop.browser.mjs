@@ -124,6 +124,14 @@ export async function runPdfDropBrowser({ browser, origin, pool, AxeBuilder, sto
     const nameOf = (id) => names.find((r) => r.id === id)?.filename;
     assert.deepEqual(two.map((a) => [a.purpose, nameOf(a.id)]).sort(), [["solution-pdf", "first.pdf"], ["statement-pdf", "second.pdf"]], `${tag}: the chosen file is the statement`);
     await page.getByRole("link", { name: "Open or download Statement PDF", exact: true }).waitFor({ timeout: 20000 });
+    // A new PDF draft starts as an expression with no answer saved yet, never as hand-graded.
+    const saved = (await pool.query("SELECT d.content, (SELECT json_agg(p.data) FROM authored_draft_private_part p WHERE p.problem_id=d.problem_id) AS private FROM authored_draft d WHERE d.problem_id=$1", [twoId])).rows[0];
+    assert.deepEqual(saved.content.sections.flatMap((x) => x.parts).map((x) => x.answerMode), ["expression"], `${tag}: the part is an expression`);
+    assert.deepEqual((saved.private ?? []).map((x) => x.key), (saved.private ?? []).map(() => null), `${tag}: no answer is saved yet`);
+    const firstPart = page.getByRole("region", { name: /^(Part a|Question and answer)$/ }).first();
+    await firstPart.locator('summary[aria-label^="More options"]').first().click();
+    assert.equal(await firstPart.getByLabel("Answer type", { exact: true }).inputValue(), "expression", `${tag}: the answer type shows Expression`);
+    assert.equal(await page.getByText("Students explain this part and nothing is checked automatically.").count(), 0, `${tag}: not hand-graded`);
     await page.getByRole("button", { name: "Back to drafts", exact: true }).click();
     await page.getByRole("heading", { level: 1, name: "Problem Studio", exact: true }).waitFor();
 

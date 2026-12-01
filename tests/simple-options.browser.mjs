@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { autoConfirm, setConfirmMode, confirmsAsked } from "./confirm-sheet.mjs";
 import { barStatus, goStep, studioBar } from "./studio-steps.helpers.mjs";
+import axeSettle from "./axe-settle.cjs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -14,6 +15,8 @@ import { tmpdir } from "node:os";
 const require = createRequire(import.meta.url);
 const browserTools = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, "package.json")) : require;
 const { chromium } = browserTools("playwright");
+const { default: AxeBuilder } = browserTools("@axe-core/playwright");
+axeSettle.settleAxeBuilder(AxeBuilder);
 const { build } = createRequire(require.resolve("tsx"))("esbuild");
 const temp = await mkdtemp(join(tmpdir(), "physcratic-simple-options-"));
 let browser, server;
@@ -200,7 +203,7 @@ try {
   }
   {
     const { context, page } = await open("published", { fixture: "saved", step: "Details" });
-    assert.equal(await isOpen(page), true, "opens by itself with saved sections, a tag and custom rights");
+    assert.equal(await isOpen(page), true, "opens by itself with saved sections and a tag");
     assert.equal(await page.getByRole("navigation", { name: "Sections outline" }).count(), 1);
     await page.getByRole("button", { name: "Unpublish problem" }).click();
     assert.equal(await page.evaluate(() => window.__unpublished), 1);
@@ -216,7 +219,7 @@ try {
     ["published", "published", "", false],
     ["published, an image with no description", "published", "&image=single&ready=1", true],
     ["draft, thirty-one method tags", "draft", "&tags=many&ready=1", true],
-    ["draft, rights with no source", "draft", "&provenance=nosource&ready=1", true],
+    ["draft, a repeated method tag", "draft", "&tags=repeat&ready=1", true],
     ["published, shared setup blocks", "published", "&context=1&ready=1", false],
   ]) {
     const { context, page } = await open(state, { fixture: "saved", width: 390, extra, step: "Details" });
@@ -272,8 +275,8 @@ try {
 
   // 7. Auto-open happens once per Publish attempt. Closing it and typing elsewhere never opens it again.
   {
-    const { context, page } = await open("draft", { fixture: "saved", extra: "&provenance=nosource&ready=1", step: "Details" });
-    assert.equal(await isOpen(page), true, "custom rights open it when the problem loads");
+    const { context, page } = await open("draft", { fixture: "saved", extra: "&tags=repeat&ready=1", step: "Details" });
+    assert.equal(await isOpen(page), true, "saved sections and tags open it when the problem loads");
     await whole(page).click();
     await publish(page);
     await optionsAlert(page).waitFor();
@@ -589,6 +592,97 @@ try {
     checks++;
     await context.close();
   }
+  // 14. The rights are the tick only. Saved wording of the author's own is plain text, publishes as saved, and is swapped for the
+  // tick through the confirm sheet. Opening such a draft changes nothing in it. At 375 and 1440, with axe.
+  const axe = async (page, label, include) => {
+    const builder = new AxeBuilder({ page });
+    if (include) builder.include(include);
+    const violations = (await builder.analyze()).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }));
+    assert.deepEqual(violations, [], `${label}: axe`);
+  };
+  const noWordingControl = async (page, label) => {
+    await page.locator('summary[aria-label="More options for the whole problem"]').evaluate((el) => { el.parentElement.open = true; });
+    for (const name of ["Rights declaration", "Content provenance", "Source / permission reference"]) assert.equal(await page.getByLabel(name).count(), 0, `${label}: no ${name}`);
+    assert.equal(await page.getByText("Source and rights in your own words").count(), 0, `${label}: no own wording section`);
+  };
+  for (const width of [375, 1440]) {
+    {
+      const { context, page } = await open("draft", { width, extra: "&ready=1", step: "Details" });
+      await noWordingControl(page, `${width} new`);
+      const tick = page.getByRole("checkbox", { name: "I wrote this problem and I'm happy to share it on Physcratic." });
+      await tick.check();
+      await page.waitForFunction(() => window.__draft.content.provenance.rightsDeclaration === "I wrote this problem and I'm happy to share it on Physcratic.");
+      await axe(page, `${width} new`);
+      checks++;
+      await context.close();
+    }
+    // The adapted case at both widths. The original one differs only in its wording and tick, so it runs once.
+    for (const [fixture, extra, wording, source] of [["saved", "&ready=1", "The school gave written permission.", "Email, 2 November"], ...(width === 1440 ? [["", "&ready=1&provenance=own", "Bob wrote this for the club.", null]] : [])]) {
+      const { context, page } = await open("draft", { width, fixture, extra, step: "Details" });
+      const label = `${width} ${source ? "adapted" : "original"} with saved wording`;
+      assert.deepEqual(await page.evaluate(() => window.__draft.content), await page.evaluate(() => window.__original.content), `${label}: opening it changed nothing`);
+      assert.equal(await page.getByRole("checkbox", { name: /share/ }).count(), 0, `${label}: no tick over the saved wording`);
+      const shown = page.getByText(wording, { exact: true });
+      assert.equal(await shown.evaluate((el) => el.tagName), "P", `${label}: the wording is plain text`);
+      assert.equal(await page.locator(`textarea, input`).evaluateAll((els, w) => els.some((el) => el.value === w), wording), false, `${label}: and cannot be edited`);
+      assert.equal(await page.getByRole("radiogroup").count(), 0, `${label}: where it is from stays as saved`);
+      if (source) assert.equal(await page.locator('[data-simple-field="source"]').inputValue(), source, `${label}: the source stays editable`);
+      await noWordingControl(page, label);
+      await axe(page, label);
+      // It publishes as it is: nothing is left in the bar.
+      assert.equal(await barStatus(page), "Ready to publish", `${label}: it still publishes`);
+      // Cancel keeps it.
+      await setConfirmMode(page, "cancel");
+      await page.getByRole("button", { name: "Use the tick box instead", exact: true }).click();
+      await page.waitForFunction(() => window.__confirmAsked.length === 1);
+      assert.equal(await shown.count(), 1, `${label}: Cancel keeps the wording`);
+      await setConfirmMode(page, "accept");
+      await page.getByRole("button", { name: "Use the tick box instead", exact: true }).click();
+      const tick = page.getByRole("checkbox", { name: source ? "I have permission to share this adapted problem on Physcratic." : "I wrote this problem and I'm happy to share it on Physcratic." });
+      await tick.waitFor();
+      assert.equal(await tick.isChecked(), false, `${label}: the tick starts off`);
+      assert.deepEqual((await confirmsAsked(page)).map((c) => c.title), ["Use the tick box instead?", "Use the tick box instead?"]);
+      const provenance = await page.evaluate(() => window.__draft.content.provenance);
+      assert.deepEqual(provenance, { kind: source ? "authorized" : "original", source: source ?? "", rightsDeclaration: "" }, `${label}: only the wording went`);
+      assert.equal(await page.getByRole("radiogroup").count(), 1, `${label}: the choice is back`);
+      await tick.check();
+      await page.waitForFunction(() => window.__draft.content.provenance.rightsDeclaration !== "");
+      checks++;
+      await context.close();
+    }
+    {
+      // An expression's values to leave out: the field's name, and the example line under it as its description.
+      const { context, page } = await open("draft", { width });
+      await page.locator('math-field[id$="-a"]').click();
+      await page.keyboard.type("1/x");
+      await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "expression");
+      await moreOptions(page);
+      const leaveOut = page.getByLabel("Values to leave out", { exact: true });
+      assert.equal(await leaveOut.isVisible(), true, `${width}: the field is there`);
+      assert.equal(await leaveOut.evaluate((el) => document.getElementById(el.getAttribute("aria-describedby"))?.textContent), "One per line, for example x != 0", `${width}: the example is its description`);
+      assert.equal(await page.getByText("Domain exclusions").count(), 0, `${width}: the old name is gone`);
+      await leaveOut.fill("x != 0");
+      await page.waitForFunction(() => window.__draft.privateParts[0].key?.exclusions?.[0] === "x != 0");
+      // The part's More options, where the field is. The answer box above has its own suites.
+      await axe(page, `${width} values to leave out`, '[data-studio-step]:not([hidden]) details:has(summary[aria-label="More options"])');
+      checks++;
+      await context.close();
+    }
+    {
+      // Saved wording with an adapted problem and no source: the source is still asked for, next to its field.
+      const { context, page } = await open("draft", { width, extra: "&ready=1&provenance=nosource", step: "Details" });
+      assert.equal(await barStatus(page), "1 thing left", `${width}: the missing source blocks Publish`);
+      await publish(page);
+      await page.getByRole("alert").filter({ hasText: "Say where it's from." }).waitFor();
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-simple-field")), "source", `${width}: focus on the source field`);
+      await page.locator('[data-simple-field="source"]').fill("Jeff's notes");
+      await page.waitForFunction(() => window.__draft.content.provenance.source === "Jeff's notes");
+      assert.equal(await barStatus(page), "Ready to publish", `${width}: with a source it publishes with the saved wording`);
+      checks++;
+      await context.close();
+    }
+  }
+
   assert.deepEqual(errors, []);
   console.log(`Simple options browser checks passed: ${checks}`);
 } finally {
