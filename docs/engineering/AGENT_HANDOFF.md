@@ -2,7 +2,7 @@
 
 ## Account deletion operational qualification (1 December 2026)
 
-The [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) records the observed Neon retained assets and the Production token versus staging token and OIDC boundaries. Reuse the accepted disposable replay and cutover evidence. A usable post-erasure route with first-connection isolation remains open. Owner-side service LOGIN Inspect and provisioning also remain pending. Keep deletion, personal completions and practice checks off, retain single-attempt Blob uploads and preserve all 19 unresolved author upload markers.
+The [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) records the observed Neon retained assets and the Production token versus staging token and OIDC boundaries. The focused application-only restore from a committed synthetic erasure passed. A hosted post-erasure route with first-connection isolation remains open. The owner verified both Production service roles and their ACLs and ruled out the attempted passwords. Secure Neon first-password initialization remains blocked. Keep deletion, personal completions and practice checks off, retain single-attempt Blob uploads and preserve all 19 unresolved author upload markers.
 
 ## Account deletion after Production cutover (1 December 2026)
 
