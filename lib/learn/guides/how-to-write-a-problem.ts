@@ -35,6 +35,6 @@ export const howToWriteAProblem: ArticleDraft = {
     { type: "image", src: `${dir}/studio-library.webp`, alt: "The problem library showing the topic buttons and a single Community card titled Forces on a cart with an Open problem button.", width: 1280, height: 1000, caption: "A published problem in the library." },
 
     { type: "heading", level: 2, text: "More options" },
-    { type: "paragraph", text: "More options, below the parts and inside each part, holds what most problems do not need: extra sections, PDFs, method tags such as Newton’s laws, your own rights wording, hints, tolerances, conditions on symbols and extra text, equations and pictures in the question or the worked solution. Everything you save there is published with the problem." },
+    { type: "paragraph", text: "More options, below the parts and inside each part, holds what most problems do not need: extra sections, PDFs, method tags such as Newton’s laws, hints, tolerances, conditions on symbols and extra text, equations and pictures in the question or the worked solution. Everything you save there is published with the problem." },
   ],
 };
