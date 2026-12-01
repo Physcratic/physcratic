@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Controlled prelaunch persistence (1 December 2026)
+
+The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate approval of the hosted changes. Account deletion and its writer fences stay with their own workstream.
+
 ## Account deletion after Production cutover (1 December 2026)
 
 The owner lifted the temporary development freeze after independently verified installation of 0025 through 0028 and accepted the cutover recovery, custody, runtime privilege and smoke checks. Resume account deletion operational qualification with the [manual Tally acceptance](ACCOUNT_DELETION_READINESS.md#one-manual-acceptance-check). The [current checkpoint](ACCOUNT_DELETION_READINESS.md#production-cutover-complete-1-december-2026) records the release gates, flags and 19 unresolved author upload markers. Reuse the completed cutover evidence. Practice checks and personal completions remain with their respective workstreams.
