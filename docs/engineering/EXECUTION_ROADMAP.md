@@ -4,7 +4,7 @@ Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PE
 
 ## Account deletion operational qualification (1 December 2026)
 
-Use the [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) after the accepted off-state cutover. Carry forward [owner-approved policy and founder readiness](ACCOUNT_DELETION_READINESS.md#owner-approved-operating-policy-1-december-2026) and [manual Tally acceptance](ACCOUNT_DELETION_READINESS.md#one-manual-acceptance-check). Close the remaining notice, pending-cleanup, service LOGIN, hosted post-erasure recovery and Production release binding gates. Protected synthetic acceptance and public activation require separate approvals.
+Use the [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) after the accepted off-state cutover. Carry forward [owner-approved policy and founder readiness](ACCOUNT_DELETION_READINESS.md#owner-approved-operating-policy-1-december-2026), [manual Tally acceptance](ACCOUNT_DELETION_READINESS.md#one-manual-acceptance-check) and [passed credential qualification](ACCOUNT_DELETION_READINESS.md#dedicated-service-login-qualification). Close the remaining notice, pending-cleanup, hosted post-erasure recovery and deployed role and store binding gates. Protected synthetic acceptance and public activation require separate approvals.
 
 ## Account erasure custody after canonical 0027 (29 November 2026)
 

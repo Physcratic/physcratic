@@ -41,11 +41,12 @@ function AccountDeletionWorkspace({accountId,verified}:AccountDeletionProps){
  }
  return <section id="delete-account" aria-labelledby="delete-account-heading" className="space-y-4 rounded-2xl border bg-card p-5 sm:p-7">
   <h2 id="delete-account-heading" className="text-lg font-semibold">Delete account</h2>
-  <p className="text-sm text-muted-foreground">Deletion removes your sign-in and ordinary private account data from the live service. File cleanup can take longer. Approved case evidence or published problems with permission to stay online may be retained.</p>
+  <p className="text-sm text-muted-foreground">Deletion removes your sign-in and ordinary private account data from the live service. File cleanup can take longer. We handle Tally submissions and retained copies separately.</p>
+  <p className="text-sm text-muted-foreground">Keep this browser tab open. Use this same tab to check your receipt for up to 30 days after deletion. If you lose the tab or can’t sign in, use Help with account deletion below.</p>
   {accountId&&<form className="space-y-4" onSubmit={event=>{event.preventDefault();void send();}}>
    <label className="block space-y-2"><span>Current password</span><Input type="password" autoComplete="current-password" value={password} onChange={event=>setPassword(event.target.value)} maxLength={128} required disabled={busy}/></label>
    <label className="block space-y-2"><span>Type DELETE MY ACCOUNT to confirm</span><Input value={confirmation} onChange={event=>setConfirmation(event.target.value)} autoComplete="off" required disabled={busy}/></label>
-   <Button type="submit" variant="destructive" disabled={busy||!verified||confirmation!=='DELETE MY ACCOUNT'||!password}>Permanently delete my account</Button>
+   <Button type="submit" variant="destructive" disabled={busy||!verified||confirmation!=='DELETE MY ACCOUNT'||!password}>Delete my account</Button>
   </form>}
   <p className="text-sm"><Link className="inline-flex min-h-11 items-center underline" href="/sign-in?returnTo=%2Fsettings">Sign in again before deletion</Link></p>
   <p className="text-sm"><Link className="inline-flex min-h-11 items-center underline" href="/privacy#privacy-requests">Help with account deletion</Link></p>
