@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { REVEAL_EVENT, tours, type TourId, type TourStep } from "./tours";
 import { ringLayer } from "./tour-layer";
+import { tourCardEffect, tourTargetEffect } from "./tour-effects";
 import { TourText } from "./tour-text";
 import { clearRunning, hasSeen, markSeen, readRunning, TOUR_EVENT, writeRunning } from "./tour-storage";
 import { nextShown, outOfMode, parseTourMode, stepApplies, stepCounter, type TourMode } from "@/lib/tour-steps";
@@ -296,7 +297,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
         <div
           aria-hidden="true"
           data-tour-ring=""
-          className="pointer-events-none fixed rounded-md ring-2 ring-primary ring-offset-2 ring-offset-background"
+          className={`pointer-events-none fixed rounded-md ring-2 ring-primary ring-offset-2 ring-offset-background ${tourTargetEffect}`}
           data-tour-ring-layer={ringLayer(target)}
           style={{ zIndex: ringLayer(target), top: box.top - 2, left: box.left - 2, width: box.width + 4, height: box.height + 4 }}
         />
@@ -309,7 +310,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
         aria-describedby={textId}
         data-tour-card=""
         data-tour-missing={missing && !target ? "" : undefined}
-        className="pointer-events-auto fixed z-[61] max-h-[60dvh] space-y-3 overflow-y-auto rounded-xl border-2 border-primary bg-card p-4 text-card-foreground shadow-lg"
+        className={`pointer-events-auto fixed z-[61] max-h-[60dvh] space-y-3 overflow-y-auto rounded-xl border-2 border-primary p-4 text-card-foreground ${tourCardEffect}`}
         style={place}
       >
         <p className="sr-only" role="status">{`Step ${position} of ${total}: ${step.title}`}</p>
