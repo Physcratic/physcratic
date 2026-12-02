@@ -38,6 +38,7 @@ test("replacing the card picture keeps one block in its place and never adds a s
   const d = draft();
   setCover(d, uuid());
   setCoverAlt(d, "A ramp");
+  d.content.context = d.content.context.map((b) => (b.kind === "image" ? { ...b, caption: "Figure 1" } : b));
   const before = coverOf(d)!;
   const next = uuid();
   setCover(d, next);
@@ -45,7 +46,8 @@ test("replacing the card picture keeps one block in its place and never adds a s
   assert.equal(images(d.content.context).length, 1);
   assert.equal(after.blockId, before.blockId);
   assert.equal(after.mediaId, next);
-  assert.equal(after.alt, "A ramp", "a replaced picture keeps its description, as the main question's picture box does");
+  assert.equal(after.alt, "", "a new picture never keeps the description written for the old one");
+  assert.equal(d.content.context[0].kind === "image" && d.content.context[0].caption, "", "nor its caption");
   assert.equal(cardMedia(d), next);
 });
 
@@ -59,6 +61,7 @@ test("an existing setup picture already is the card picture and is not duplicate
   setCover(d, next);
   assert.equal(images(d.content.context).length, 1);
   assert.equal(d.content.context[1].kind === "image" && d.content.context[1].mediaId, next, "it keeps its place after the text");
+  assert.equal(coverOf(d)?.alt, "", "the old setup description is cleared for the new picture");
   assert.equal(cardMedia(d), next);
 });
 
@@ -108,7 +111,7 @@ test("Card picture shows its empty state with the file limits", () => {
   assert.match(html, /Upload a card picture/);
   assert.match(html, /PNG, JPEG or WebP, at most 3 MiB\./);
   assert.match(html, /accept="image\/png,image\/jpeg,image\/webp"/);
-  assert.doesNotMatch(html, /Describe the picture/);
+  assert.doesNotMatch(html, /Describe the image \(required\)/);
   assert.doesNotMatch(html, /Remove card picture/);
   assert.match(html, /data-simple-field="p:main"/);
   assert.doesNotMatch(renderToStaticMarkup(createElement(CardPictureView, { state: state(), onFile: () => {}, onAlt: () => {}, onRemove: () => {}, onTouch: () => {} })), /data-simple-field/, "the steps give it no field key");
@@ -117,12 +120,19 @@ test("Card picture shows its empty state with the file limits", () => {
 
 test("Card picture shows an uploaded picture with a required description and Remove", () => {
   const html = render(state({ picture: { blockId: uuid(), mediaId: uuid(), alt: "" }, issue: "Describe the image so everyone can follow it." }));
-  assert.match(html, /Describe the picture \(required\)/);
+  assert.match(html, /Describe the image \(required\)/);
   assert.match(html, /aria-invalid="true"/);
   assert.match(html, /Describe the image so everyone can follow it\./);
   assert.match(html, /Choose a different picture/);
   assert.match(html, /Remove card picture/);
   assert.doesNotMatch(html, /Upload a card picture/);
+});
+
+test("Remove card picture waits while an upload runs, so a late upload cannot set a picture after a removal", () => {
+  const picture = { blockId: uuid(), mediaId: uuid(), alt: "A ramp" };
+  const removeButton = (html: string) => html.match(/<button[^>]*>\s*Remove card picture\s*<\/button>/)?.[0] ?? "";
+  assert.match(removeButton(render(state({ picture, busy: true, locked: true }))), /disabled=""/);
+  assert.doesNotMatch(removeButton(render(state({ picture }))), /disabled=""/, "enabled again when no upload runs");
 });
 
 test("Card picture says when an upload is in progress or failed", () => {

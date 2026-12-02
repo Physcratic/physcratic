@@ -138,7 +138,7 @@ export function CardPictureView({
             <MediaImage mediaId={picture.mediaId} alt={picture.alt} />
           </div>
           <div className="space-y-2">
-            <label htmlFor={`${id}-alt`} className="block text-base font-medium">Describe the picture (required)</label>
+            <label htmlFor={`${id}-alt`} className="block text-base font-medium">Describe the image (required)</label>
             <input
               id={`${id}-alt`}
               className={`${inputClass} border-2`}
@@ -155,7 +155,8 @@ export function CardPictureView({
             <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={locked} aria-describedby={`${id}-limits`} onClick={() => input.current?.click()}>
               Choose a different picture
             </Button>
-            <Button type="button" variant="ghost" className="min-h-11 text-base" onClick={onRemove}>
+            {/* An upload still running would set a new card picture after a removal, so Remove waits for it. */}
+            <Button type="button" variant="ghost" className="min-h-11 text-base" disabled={busy} onClick={onRemove}>
               Remove card picture
             </Button>
           </div>

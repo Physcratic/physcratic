@@ -112,7 +112,7 @@ try {
         // Uploading, then uploaded: it goes first in the shared context, ahead of the main question text.
         await card.getByLabel("Card picture file", { exact: true }).setInputFiles(file);
         await card.getByRole("status").filter({ hasText: "Uploading…" }).waitFor();
-        const alt = card.getByLabel("Describe the picture (required)", { exact: true });
+        const alt = card.getByLabel("Describe the image (required)", { exact: true });
         await alt.waitFor();
         let blocks = await context0(page);
         assert.equal(blocks[0].kind, "image", `${tag}: the card picture is first`);
@@ -123,13 +123,20 @@ try {
         await targets44(card, `${tag} uploaded`);
         await axeClean(page, `${tag} uploaded`);
         checks += 3;
-        // A different picture replaces it in place, never a second one.
+        // A different picture replaces it in place, never a second one. Remove waits while the upload runs, and the new picture asks for a new description.
         const first = blocks[0].mediaId;
         await card.getByLabel("Card picture file", { exact: true }).setInputFiles(file);
+        await card.getByRole("status").filter({ hasText: "Uploading…" }).waitFor();
+        assert.ok(await card.getByRole("button", { name: "Remove card picture", exact: true }).isDisabled(), `${tag}: Remove waits for the upload`);
         await page.waitForFunction((was) => window.__draft.content.context[0]?.mediaId !== was, first);
         blocks = await context0(page);
         assert.equal(blocks.filter((b) => b.kind === "image").length, 1, `${tag}: one picture after a replacement`);
-        checks++;
+        assert.equal(blocks[0].alt, "", `${tag}: the old description is cleared`);
+        assert.equal(await alt.inputValue(), "", `${tag}: the description field is empty`);
+        assert.ok(await card.getByRole("button", { name: "Remove card picture", exact: true }).isEnabled(), `${tag}: Remove is back after the upload`);
+        checks += 5;
+        await alt.fill("A second block on a ramp");
+        blocks = await context0(page);
         // An upload error is said and leaves the picture as it was.
         failNext = 1;
         await card.getByLabel("Card picture file", { exact: true }).setInputFiles(file);
@@ -161,7 +168,7 @@ try {
   for (const pdf of [false, true]) {
     const tag = pdf ? "existing setup picture, PDF mode" : "existing setup picture, steps";
     const { context, page, card } = await open({ width: 1440, theme: "dark", pdf, query: "&blocks=1" });
-    const alt = card.getByLabel("Describe the picture (required)", { exact: true });
+    const alt = card.getByLabel("Describe the image (required)", { exact: true });
     assert.equal(await alt.inputValue(), "A ramp", `${tag}: shown as the card picture`);
     const before = await context0(page);
     assert.equal(before[1].kind, "image");
@@ -170,11 +177,13 @@ try {
     const after = await context0(page);
     assert.equal(after.filter((b) => b.kind === "image").length, 1, `${tag}: one picture`);
     assert.equal(after[1].kind, "image", `${tag}: kept its place after the text`);
-    assert.equal(after[1].alt, "A ramp", `${tag}: kept its description`);
-    checks += 4;
+    assert.equal(after[1].alt, "", `${tag}: the old description is cleared for the new picture`);
+    assert.equal(await page.evaluate(() => window.__draft.content.context[1].caption), "", `${tag}: and its caption`);
+    await alt.fill("A new ramp");
+    checks += 5;
     if (!pdf) {
       await goStep(page, "Question");
-      assert.equal(await page.locator('section[data-tour="studio-main"]').getByLabel("Describe the image", { exact: true }).inputValue(), "A ramp", `${tag}: same block as the main question picture`);
+      assert.equal(await page.locator('section[data-tour="studio-main"]').getByLabel("Describe the image", { exact: true }).inputValue(), "A new ramp", `${tag}: same block as the main question picture`);
       checks++;
     }
     await context.close();
@@ -184,7 +193,7 @@ try {
   {
     const { context, page, card } = await open({ width: 1440, theme: "dark", pdf: true, query: "&context=1&ready=1" });
     await card.getByLabel("Card picture file", { exact: true }).setInputFiles(file);
-    await card.getByLabel("Describe the picture (required)", { exact: true }).waitFor();
+    await card.getByLabel("Describe the image (required)", { exact: true }).waitFor();
     await page.locator('[data-simple-field="o:problem"] > summary').click();
     await page.getByRole("button", { name: "Publish", exact: true }).click();
     await page.waitForFunction(() => document.activeElement?.closest('section[data-tour="studio-card-picture"]') && document.activeElement.tagName === "INPUT");

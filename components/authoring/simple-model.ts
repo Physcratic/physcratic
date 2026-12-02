@@ -377,9 +377,16 @@ export function removeContextPicture(d: EditorDraft) {
  * setting one never adds a second. A new one goes first in the context, ahead of every other image of the problem.
  */
 export const coverOf = (d: EditorDraft): Picture | null => contextPictureOf(d);
-/** Sets the card picture. An existing one keeps its block, place, description and caption, as the main question's picture box does. */
+/**
+ * Sets the card picture. An existing one keeps its block and place, and its description and caption are cleared, so a new
+ * picture can never publish with words written for the old one. With none, a new one goes first in the shared context.
+ */
 export function setCover(d: EditorDraft, mediaId: string) {
-  if (firstImageIndex(d.content.context) >= 0) return replaceContextPicture(d, mediaId);
+  const i = firstImageIndex(d.content.context);
+  if (i >= 0) {
+    d.content.context = d.content.context.map((b, j) => (j === i && b.kind === "image" ? { ...b, mediaId, alt: "", caption: "" } : b));
+    return;
+  }
   d.content.context = [{ id: crypto.randomUUID(), kind: "image", mediaId, alt: "", caption: "" }, ...d.content.context];
 }
 export const setCoverAlt = setContextPictureAlt;

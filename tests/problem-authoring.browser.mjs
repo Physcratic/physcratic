@@ -410,7 +410,7 @@ try {
     .setInputFiles(uploadFile("diagram.png"));
   await page
     .locator('section[data-tour="studio-card-picture"]')
-    .getByLabel("Describe the picture (required)", { exact: true })
+    .getByLabel("Describe the image (required)", { exact: true })
     .fill("Pendulum diagram");
   await until(
     async () =>
@@ -449,8 +449,9 @@ try {
     async () => ((await mainPicture.locator("img").first().getAttribute("src")) ?? firstMedia) !== firstMedia,
     "replacement",
   );
-  // A replaced picture keeps its description.
-  assert.equal(await mainPicture.getByLabel("Describe the picture (required)", { exact: true }).inputValue(), "Pendulum diagram");
+  // A replaced card picture asks for a new description, so the old words never describe the new picture.
+  assert.equal(await mainPicture.getByLabel("Describe the image (required)", { exact: true }).inputValue(), "");
+  await mainPicture.getByLabel("Describe the image (required)", { exact: true }).fill("Pendulum diagram");
   await page
     .getByLabel("Upload problem PDF", { exact: true })
     .setInputFiles(uploadFile("statement.pdf", pdf, "application/pdf"));
@@ -526,7 +527,7 @@ try {
   assert.equal(
     await page
       .locator('section[data-tour="studio-card-picture"]')
-    .getByLabel("Describe the picture (required)", { exact: true })
+    .getByLabel("Describe the image (required)", { exact: true })
       .inputValue(),
     "Pendulum diagram",
   );
@@ -651,7 +652,7 @@ try {
     })
     .click();
   // The replacement upload cleared the picture's description in Simple, so it is described again before the save.
-  await mainPicture.getByLabel("Describe the picture (required)", { exact: true }).fill("Pendulum diagram");
+  await mainPicture.getByLabel("Describe the image (required)", { exact: true }).fill("Pendulum diagram");
   await page.getByRole("button", { name: "Save now", exact: true }).click();
   await until(
     async () =>
