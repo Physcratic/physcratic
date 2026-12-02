@@ -39,7 +39,12 @@ test('complete account erasure on actual auth and installed graph, disposable PG
  const connections:Pool[]=[];const connect=(role:string)=>{const login=new URL(url!);if(role!==owner){login.username=role;login.password=loginPassword;}const p=new Pool({connectionString:login.href,options:`-c search_path=${name}${role===owner?' -c role='+owner:''}`,max:5,statement_timeout:20000});connections.push(p);return p;};
  const setup=connect(owner),normal=connect(ordinary),erase=connect(executor),staff=connect(staffRole);
  const origin='http://localhost:3000';
- const buildAuth=(pool:Pool)=>betterAuth(createAuthOptions({pool,defer:task=>{void task();},overrides:{baseURL:origin,secret:'synthetic-account-deletion-test-secret-000000000000',logger:{disabled:true}}}));
+ const emailDeliveries=new Set<Promise<void>>();
+ const buildAuth=(pool:Pool)=>betterAuth(createAuthOptions({pool,defer:task=>{
+  const delivery=task();
+  emailDeliveries.add(delivery);
+  void delivery.then(()=>emailDeliveries.delete(delivery),()=>emailDeliveries.delete(delivery));
+ },overrides:{baseURL:origin,secret:'synthetic-account-deletion-test-secret-000000000000',logger:{disabled:true}}}));
  const setupAuth=buildAuth(setup);let auth:ReturnType<typeof buildAuth>;
  try{
   await setup.query(await readFile('migrations/20261031_auth_rate_limit.sql','utf8'));await(await getMigrations(setupAuth.options)).runMigrations();
@@ -869,7 +874,7 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    assert.equal((await calls('/request-password-reset',{email,redirectTo:'/reset-password'})).status,200);
    assert.equal((await api(request('',submission))).status,401);
    assert.equal((await counts(id)).users,1);
-   await new Promise<void>(resolve=>setImmediate(resolve));
+   await Promise.all(emailDeliveries);
    assert.equal((await openLink(mailLink('verify-email'))).status,302);
    const reset=await openLink(mailLink('reset-password/'));
    assert.equal(reset.status,302);
