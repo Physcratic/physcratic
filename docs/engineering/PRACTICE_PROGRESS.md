@@ -1,6 +1,30 @@
 # Practice and Arena progress
 
-## Current-main release qualification (25 November 2026)
+## Controlled prelaunch testing (1 December 2026)
+
+The owner confirms Physcratic has not officially launched and current testing uses test accounts. Operational account deletion qualification gates unrestricted public persistence and real user data. Controlled prelaunch testing may proceed independently. Keep `ACCOUNT_DELETION_ENABLED` and unrelated flags OFF. Do not change the separate deletion workstream's writer fences or use a target that its hold prevents from being tested.
+
+The [Integration Preview procedure](CONTROLLED_PERSISTENCE_HOSTED.md) specifies the existing target, restricted access, acceptance and rollback.
+
+### Minimum activation sequence for both persistence flags
+
+1. **Select the target.** Use local disposable PostgreSQL or an existing isolated environment scoped to approved synthetic accounts. Verify that it has no real-account access, uses the intended database and PostgreSQL runtime LOGIN, and restricts traffic to named testers through existing controls. For any hosted test, check custom, generated, preview and old deployment URLs and direct API access. Before enabling a flag, prove an excluded visitor cannot reach an enabled save route. A short window, a list of test accounts, verified email and a test URL do not enforce exclusivity. The flags enable the feature for the whole serving deployment. If available controls cannot restrict access or prevent real data from entering the test target, keep both flags OFF there and use the disposable setup. The `financial-dashboard` project's current Vercel protection excludes custom domains. Its project setting alone does not qualify the Production alias. `physcratic-integration` shows protection for all deployments, but its exact target binding, eligible visitors and writer-hold compatibility still need owner evidence before use.
+2. **Qualify permissions while OFF.** Reuse the accepted 0017/0018 installation evidence, 0025 schema and Phase 5D permissions, and practice grant v2 evidence on the approved Production binding. The owner reported `PRACTICE_GRANTS_COMMITTED` and a zero-findings `PRACTICE_SERVING_LOGIN_VERIFIED` on the actual pooled `physcratic_runtime_app` LOGIN. Both Production grant sets are already installed. A different binding or uncovered LOGIN needs only a scoped read-only comparison against the [practice v2 verification package](https://github.com/Physcratic/physcratic/tree/988fc39b01cf459b70056402eaa2b931be248da0) and [completion delta](../../scripts/personal-completions/runtime-delta.readonly.sql). Check the approved table and column rights, effective inheritance, PUBLIC, grant options and absence of ordinary eraser access. Stop on unexpected drift. Do not replay grants, migrations, deletion rehearsals or baseline audits.
+3. **Qualify completions first.** Enable `PERSONAL_COMPLETIONS_ENABLED=true` with matching build and runtime scope. Run [completion acceptance](../../scripts/personal-completions/RELEASE.md#4-qualify-activation-and-monitor) for reader marking, private Profile history and counts, and global Arena order and pagination. Test the completion OFF path independently.
+4. **Qualify saved practice.** Enable `PRACTICE_CHECKS_ENABLED=true` for the approved synthetic test. Verify correct and incorrect Arena saves, same-version multipart progress, the original retry key after an uncertain reply, reload and a separate session for the same account. Verify stale versions, signed-out and unverified writes, own-history isolation, private/no-store responses and the unsaved guest checker. Check that saved checks neither mark a problem complete nor change completion pagination. Record a test volume, storage budget, duration and rollback operator.
+5. **Hosted changes require owner approval.** Record the exact reviewed commit, required passing checks, access and binding evidence, flag values, and known compatible OFF build. The owner may approve both flags for one protected deployment after both independent local checks pass. Use separate acceptance results and OFF controls. On any unauthorized access, data leak, failed save, ordering error or material latency regression, disable the affected flag and serve its matched OFF build as applicable. Close test ingress if isolation itself failed. Recheck disabled routes, ordinary Arena and the unsaved checker. Preserve rows, grants, schema, original retry keys and recovery evidence. Any Production grant, environment change or deployment requires its own explicit approval.
+
+### Local qualification evidence
+
+On application source `c0fb9e58b786cba3c806c8d48ab83c732ea8fad1`, 63 focused server and PostgreSQL 18.7 checks passed with zero skips. The reviewed practice and completion ACL checks both passed from the same disposable restricted LOGIN. Chromium passed the saved-check ON/OFF rehearsal, solver and history regressions, unified Arena, and the completion reader, Profile and personalized Arena flow. Both local completion builds passed, including the OFF browser check on an old schema. The practice browser fixtures use synthetic sessions. The completion browser verifies the actual built app and account-scoped client behavior.
+
+The existing Arena benchmark reported 9.0 ms first-page p95 at 2,549 authored publications and 120 owner marks. At 15,049 publications and 5,120 owner marks it reported 68.9 ms for the mixed first page, 66.5 ms for authored continuation and 37.6 ms for owner history. Across 30 reads per scenario, the API used four statements for the mixed first page, five for authored continuation, including transaction boundaries, and one for owner history. These are local measurements. Use an approved hosted observation budget rather than treating these numbers as a service-level target.
+
+Public activation is a separate owner decision. It still requires a qualified erasure path and restricted restore reconciliation for real records. The [account deletion runbook](ACCOUNT_DELETION_READINESS.md) governs that qualification. Previously accepted migration and recovery evidence remains valid within its recorded scope.
+
+## Historical release qualification (25 November 2026)
+
+This records the prior release decision. The current prelaunch policy above supersedes its activation prerequisites for controlled synthetic testing.
 
 **NO-GO for Production. Keep `PRACTICE_CHECKS_ENABLED` and `ACCOUNT_DELETION_ENABLED` unset.** Review baseline `a5f79a1` includes [PR #256](https://github.com/Physcratic/physcratic/pull/256). The owner has parked account deletion. The saved-check code is ready for operator qualification. A usable, approved erasure channel is the binding release blocker. Both checked-in deletion HTTP endpoints are off under the current instruction. The [nonpublic channel in the activation runbook](POST_B6_PROFILES_PRACTICE.md#smallest-acceptable-owner-choice) is a proposal. Its implementation and qualification require separate authority. The support intake alone has no guarded execution path. Keep the existing privacy and backup gates while deletion is parked.
 
@@ -37,7 +61,7 @@ The two progress sources report their availability separately. The dashboard sho
 | `0017_practice_checks` | `ed15c92d62a48eb03a46b9dd884579595143749f074bd2312f69f2d3f46c9e77` |
 | `0018_account_deletion` | `378ff9140a5eab9d62c70505eb764ad1f621ebe26f6d840c62826aee00d61cda` |
 
-This qualification used repository source and disposable tests. No Production queries, mutations, deployment or activation. The checksum-pinned [original activation runbook](POST_B6_PROFILES_PRACTICE.md#bounded-qualification-activation-and-rollback-sequence) remains the detailed operating reference.
+This qualification used repository source and disposable tests. No Production queries, mutations, deployment or activation. The checksum-pinned [original activation runbook](POST_B6_PROFILES_PRACTICE.md#bounded-qualification-activation-and-rollback-sequence) retains historical evidence and the public release controls.
 
 ## Earlier implementation and release evidence
 

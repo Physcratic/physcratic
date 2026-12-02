@@ -1,5 +1,8 @@
 # Batch B: text profiles, authorship and practice decision
 
+**Current persistence policy, 1 December 2026.** Follow the [controlled prelaunch procedure](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) for approved synthetic testing. The erasure and provider requirements below govern unrestricted public persistence. Keep the old qualification record and reuse accepted grants, migrations and recovery evidence. This document does not authorize any hosted change.
+
+
 14 November 2026. Separate from [Batch A](POST_B6_ACTIVATION.md). No activation,
 provider, role, migration or deployment action is authorized. Images, medals,
 achievements, moderation, discussions, 0019 and account deletion remain OFF.

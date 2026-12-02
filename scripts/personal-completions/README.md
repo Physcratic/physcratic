@@ -1,6 +1,6 @@
 # Personal completions
 
-[Owner release, activation and rollback procedure](RELEASE.md). Production remains NO-GO until separate operational approval.
+[Owner release, activation and rollback procedure](RELEASE.md). Controlled testing may proceed on an isolated target. Hosted changes require separate owner approval.
 
 The private API stores self-reported completion for Arena originals and published community problems. `0025` creates an empty three-column completion table and a separate per-account write limiter. Both cascade when the existing account-erasure transaction deletes the account. Community marks use the stable problem key and survive republication. History hides unavailable problems. An owner can still remove an unavailable mark by key.
 
@@ -18,7 +18,7 @@ The [grant proposal](runtime-grants.review.sql) affects only the two new tables.
 
 Run the existing approved runtime audit for the actual baseline before any separately authorized grant. If grants are later approved, the existing audit will report the new completion privileges as outside that baseline. Reconcile only the entries covered by the [read-only delta](runtime-delta.readonly.sql), which must return no findings for the actual LOGIN. Treat any additional finding as a blocker. Keep the historical audit and migration evidence pinned to their original sources.
 
-Independent review and exact-head CI are required before integration. Production activation also requires separate owner approval of the migration, grants, serving configuration, operational account erasure, and backup/restore reconciliation. Disable the feature to roll back exposure while preserving rows. The down migration refuses to drop completion records.
+Independent review and exact-head CI are required before integration. Unrestricted public persistence also requires operational account erasure and backup/restore reconciliation. Reuse the accepted Production installation and grant evidence for the same binding. Disable the feature to roll back exposure while preserving rows. The down migration refuses to drop completion records.
 
 ## Phase 2 reader and settings
 
