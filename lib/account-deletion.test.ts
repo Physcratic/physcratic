@@ -844,6 +844,71 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    const bScope=(await setup.query(scopeSql,[newRequest])).rows[0].snapshot;
    await assert.rejects(setup.query(armSql,[newRequest,b.id,bScope.scopeSha256,finalIntent,expires]),/Arm intent was consumed/);
   });
+  await t.test('signed-out proof recovery through real auth can enter hardened erasure without bypass',async()=>{
+   const {authEmailOutbox}=await import('./auth-email-transport');
+   const email='signed-out-erasure@example.invalid';
+   const forgotten='synthetic-old-password-123';
+   const recovered='synthetic-new-password-456';
+   const requestToken=token();
+   const submission={confirmation:'DELETE MY ACCOUNT',password:recovered,requestToken};
+   await setup.query('DELETE FROM "rateLimit"');
+   await auth.api.signUpEmail({body:{email,password:forgotten,name:'Synthetic recovery',termsAccepted:true,termsVersion:TERMS_VERSION} as never});
+   const {id}=(await setup.query('SELECT id FROM "user" WHERE email=$1',[email])).rows[0];
+   const mailLink=(prefix:string)=>{
+    const match=authEmailOutbox().filter(mail=>mail.to===email).reverse()
+     .flatMap(mail=>mail.text.split(/\s+/)).find(word=>word.startsWith(origin+'/api/auth/'+prefix));
+    assert.ok(match,'proof link was delivered to the registered synthetic inbox');
+    return new URL(match);
+   };
+   const openLink=(url:URL)=>auth.handler(new Request(url,{headers:{origin}}));
+   const cookieFrom=(response:Response)=>response.headers.getSetCookie().map(line=>line.split(';')[0])
+    .filter(line=>line.includes('session_token')).join('; ');
+   assert.equal((await calls('/sign-in/email',{email,password:forgotten})).status,403);
+   assert.equal((await api(request('',submission))).status,401);
+   // The generic reset response does not give a signed-out caller proof.
+   assert.equal((await calls('/request-password-reset',{email,redirectTo:'/reset-password'})).status,200);
+   assert.equal((await api(request('',submission))).status,401);
+   assert.equal((await counts(id)).users,1);
+   await new Promise<void>(resolve=>setImmediate(resolve));
+   assert.equal((await openLink(mailLink('verify-email'))).status,302);
+   const reset=await openLink(mailLink('reset-password/'));
+   assert.equal(reset.status,302);
+   const resetToken=new URL(reset.headers.get('location')!,origin).searchParams.get('token');
+   assert.ok(resetToken);
+   assert.equal((await calls('/reset-password',{token:resetToken,newPassword:recovered})).status,200);
+   assert.equal((await calls('/reset-password',{token:resetToken,newPassword:forgotten})).status,400);
+   assert.equal((await calls('/sign-in/email',{email,password:forgotten})).status,401);
+   const signIn=()=>calls('/sign-in/email',{email,password:recovered});
+   const session=await signIn();
+   assert.equal(session.status,200);
+   const expiredCookie=cookieFrom(session);
+   assert.ok(expiredCookie);
+   await setup.query(`UPDATE session SET "expiresAt"=clock_timestamp()-interval '1 second' WHERE "userId"=$1`,[id]);
+   assert.equal((await api(request(expiredCookie,submission,id))).status,401);
+   const fresh=await signIn();
+   assert.equal(fresh.status,200);
+   const cookie=cookieFrom(fresh);
+   assert.ok(cookie);
+   const pending=await api(request(cookie,submission,id));
+   assert.equal(pending.status,409);
+   const {requestId,code}=await pending.json();
+   assert.equal(code,'authorization-required');
+   assert.ok(requestId);
+   assert.equal((await counts(id)).users,1);
+   const {snapshot}=(await setup.query('SELECT account_deletion_arm_scope($1) AS snapshot',[requestId])).rows[0];
+   await setup.query('SELECT account_deletion_arm($1,$2,$3,$4,$5)',
+    [requestId,id,snapshot.scopeSha256,nonce(token()),new Date(Date.now()+300000)]);
+   const committed=await api(request(cookie,submission,id));
+   assert.equal(committed.status,200);
+   assert.deepEqual(await counts(id),{users:0,credentials:0,sessions:0});
+   // Same token can settle a lost acknowledgement. A new tab with a different token cannot reconstruct it.
+   const original=await api(request('',{requestToken}));
+   assert.equal(original.status,200);
+   assert.deepEqual(await original.json(),await committed.json());
+   const lostTab=await api(request('',{requestToken:token()}));
+   assert.equal(lostTab.status,409);
+   assert.equal((await lostTab.json()).code,'unconfirmed');
+  });
   await t.test('account proof and recovery browser against the actual deletion graph',{skip:process.env.ACCOUNT_DELETION_BROWSER!=='1'},async()=>{
    const {runAccountDeletionBrowser}=await import('../tests/account-deletion.browser.mjs');
    const worker=await adminUser('browser-cleanup-worker');
