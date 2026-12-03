@@ -1,8 +1,8 @@
 # Agent handoff
 
-## Forums fixture preview (3 December 2026)
+## Forums Phase 1 accepted (4 December 2026)
 
-Phase 1 adds a dedicated, default-off fixture preview and local composer in [926f0a2](https://github.com/Physcratic/physcratic/commit/926f0a2c247ac0ace6c7e9841c3d3c6c36dfb9ab). See the [forum handoff](FORUMS.md) for the tested boundaries and remaining persistence, moderation, erasure and restore work. Stop for independent review before starting Phase 2.
+The architect accepted [PR #328](https://github.com/Physcratic/physcratic/pull/328) at `8fe4a52ddb75869f877dbe9f58e83a777642ee0c` after all ten pull request workflows passed. It merged only into `feature/forums` at `295d150e3409b40ac07e3d9e545c8de335f3dc56` with the reviewed tree. The [mission handoff](FORUMS.md) records the evidence, the documentation conflict with current main, and the remaining persistence, moderation, erasure and restore work. Phase 2 awaits separate authorization.
 
 ## Controlled prelaunch persistence (1 December 2026)
 

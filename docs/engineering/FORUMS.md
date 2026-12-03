@@ -4,7 +4,7 @@ The architect accepted the Phase 0 direction of dedicated forum routes in the ex
 
 ## Independent branch
 
-`feature/forums` is the integration base for Forums work. It was created from verified `origin/main` at `599669918f162c46e899de8103ec5b28ea7d98ee`, including the six colour themes and Effects from #326 and the account deletion documentation and notice from #325. [Phase 1 PR #328](https://github.com/Physcratic/physcratic/pull/328) is a draft from `codex/forums-phase-1` into `feature/forums`.
+`feature/forums` is the integration base for Forums work. It was created from verified `origin/main` at `599669918f162c46e899de8103ec5b28ea7d98ee`, including the six colour themes and Effects from #326 and the account deletion documentation and notice from #325. [Phase 1 PR #328](https://github.com/Physcratic/physcratic/pull/328) was squash-merged from `codex/forums-phase-1` into `feature/forums` on 4 December 2026 (Singapore time).
 
 Start and review forum changes against `feature/forums`. When newer main changes are needed, verify the upstream revision, reconcile the feature branch and rerun the affected checks on the exact PR head against that base. Preserve unrelated changes and keep forum implementation out of `main` until a separate owner-approved integration. Branch creation and retargeting do not authorize deployment, feature activation or Phase 2.
 
@@ -37,8 +37,36 @@ Local review used Node 22 and pnpm 10.34.9 on main `23f5e0c22560923f875914049810
 
 The local build used synthetic auth configuration without a database. The shared account control can show its existing retry state in those captures. This does not affect forum fixture access.
 
+## Accepted Phase 1 handoff
+
+The architect accepted PR #328 at `8fe4a52ddb75869f877dbe9f58e83a777642ee0c`. The owner authorized integration into `feature/forums` only. The squash commit `295d150e3409b40ac07e3d9e545c8de335f3dc56` has sole parent `599669918f162c46e899de8103ec5b28ea7d98ee` and the same Git tree as the accepted head, `6bb898ebbd48cb22f230ebfad836e222ea1e3b85`. On 4 December 2026, `main` at `ebac0283a8a56a5ff0f883d8ca1b1367e1b907ef` contained no Forums implementation.
+
+All ten pull request workflows succeeded on the accepted head.
+
+| Workflow | Run |
+|---|---|
+| CI | [47112329724](https://github.com/Physcratic/physcratic/actions/runs/47112329724) |
+| Forums browser | [47112329663](https://github.com/Physcratic/physcratic/actions/runs/47112329663) |
+| Public problem library browser | [47112329655](https://github.com/Physcratic/physcratic/actions/runs/47112329655) |
+| Local CSP harness | [47112329528](https://github.com/Physcratic/physcratic/actions/runs/47112329528) |
+| Community statistics browser | [47112329509](https://github.com/Physcratic/physcratic/actions/runs/47112329509) |
+| Continuation and history | [47112329698](https://github.com/Physcratic/physcratic/actions/runs/47112329698) |
+| Progress feedback clarity | [47112329452](https://github.com/Physcratic/physcratic/actions/runs/47112329452) |
+| Favourite retrieval | [47112329679](https://github.com/Physcratic/physcratic/actions/runs/47112329679) |
+| Favourite runtime LOGIN | [47112329577](https://github.com/Physcratic/physcratic/actions/runs/47112329577) |
+| Written solution recovery | [47112329546](https://github.com/Physcratic/physcratic/actions/runs/47112329546) |
+
+The retarget verification passed 102 focused checks and 24 theme combinations across six themes, light and dark, at 375 and 1440 pixels. The lowest measured composer control border contrast was 3.63:1. The browser workflow also covered four widths in both schemes. [Browser screenshots](https://github.com/Physcratic/physcratic/actions/runs/47112329663/artifacts/15723630403)
+
+`vercel.json` disabled Git deployments on both verified trees. Read-only Vercel checks found zero deployments for the branch or merge SHA, and zero new deployments after the merge in the linked Production and Integration projects. Phase 1 qualification covers the fixture preview.
+
 ## Phase 2 entry
 
-Recheck main and concurrent shell, community and erasure work. Obtain review of this slice and agree on the persistent row, visibility and pagination contracts first. The proposed post, reply and vote relations still need reviewed ownership, same-thread ancestry, idempotency, edit versions, transactional scores, runtime privileges and quotas. Settle guest indexing, root tombstone behavior, self-votes and thread locking with the owner.
+Phase 1 acceptance closes fixture review. Phase 2 still needs authorization and agreement on the persistent row, visibility and pagination contracts. The proposed post, reply and vote relations need reviewed ownership, same-thread ancestry, idempotency, edit versions, transactional scores, runtime privileges and quotas. Settle guest indexing, root tombstone behavior, self-votes and thread locking with the owner.
 
-Before public persistence, qualify forum-specific target adapters for reports, appeals and staff actions, account restrictions, held and hidden visibility, and moderated evidence retention. Extend the erasure inventory, exact-key evidence and redaction, live-owner guards, scope fingerprints, custody and fenced restore verification for the forum graph. Reuse the accepted 0028 evidence for the existing graph. The Production forum gate remains a separate launch decision.
+1. Fetch `main` and recheck concurrent shell, community and erasure PRs. Reconcile in a dedicated PR into `feature/forums` before writing persistence. A trial merge of `295d150e` with `ebac0283` found one conflict in `BETA_READINESS.md`. Keep both dated entries. Review the automatic merges of `AGENT_HANDOFF.md` and `EXECUTION_ROADMAP.md` and preserve both workstreams. The trial found no application-code conflict. The shared worked-solution frame from #335 belongs to problem readers, which keep their own access rules.
+2. Carry forward the accepted 0028 evidence for the existing graph. Main now contains the forward 0029 migration from #329, which separates ordinary deletion from a verified exceptional case requiring two current independent admin approvals for the same armed intent and trusted-owner execution. This is source evidence. The operating handoff still requires separate installation and protected acceptance. Design the forum graph for the supported schema and explicit upgrade order. Qualify changes to inventory, exact-key evidence and redaction, live-owner write guards, scope fingerprints, independent custody and fenced restore through both erasure paths. Recheck receipt reconciliation, stale and revoked permits and role boundaries. Preserve the existing installer checks on the 0028 routine definitions. Apply any dependent changes after 0029, with a separately reviewed forward migration.
+3. Keep the [exact-revision retention rule](PRODUCT_DECISIONS.md) from #332. The shared `[deleted]` byline applies to eligible retained publications and carries no handle, profile link, user identifier or medals. Specify forum erasure, retention and tombstone rules before persisting posts or replies. Keep deleted identity, private attribution and unavailable attribution distinct. A fixture placeholder grants no retention authority.
+4. Review read-only forum equations against the spoken reading order introduced for Studio equation chips in #333. Retain bounded KaTeX, MathML, escaped fallback and keyboard access to long equations. If the spoken formatter is useful in Forums, test a single spoken representation with magnitudes, directions, grouped fractions and malformed input. Keep editor-specific instructions in Studio.
+5. Reserve a migration number only after fetching and checking open PRs again. `0029` is the latest sequential migration at `ebac0283`. `0030` is the first candidate and remains unreserved. Keep merged SQL and installer manifests immutable. Qualify any new migration on disposable PostgreSQL under the supported upgrade sequence and runtime roles.
+6. Run affected Forums, theme, browser and library checks and exact-head CI after reconciliation. Before public persistence, qualify forum-specific report, appeal and staff adapters, account restrictions, held and hidden visibility, moderated evidence retention and the forum erasure and recovery graph. Keep the fixture default-off and Production-denied gates through reconciliation. Production activation requires its own decision.

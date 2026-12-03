@@ -2,6 +2,8 @@
 
 The [Forums fixture preview](FORUMS.md) covers feed, threads, bounded maths and an in-memory composer. The built-app browser workflow covers the default-off and Production-denied boundaries. The work uses synthetic data.
 
+On 4 December 2026, [PR #328](https://github.com/Physcratic/physcratic/pull/328) carried the architect-accepted tree into `feature/forums` at `295d150e3409b40ac07e3d9e545c8de335f3dc56` after all ten exact-head workflows passed. The [mission handoff](FORUMS.md#accepted-phase-1-handoff) records the results and Phase 2 prerequisites.
+
 ## Three more colour themes, Effects, and a tinted tour card, Phase 10 U13b (2 December 2026)
 
 Branch `claude/themes-effects`. Appearance now has six colour themes: Paper, Ink, Sky and the new Dusk (page #F7F5FD, action #5B3FD0), Ocean (page #F2F8FA, action #0B6A86) and Sand (page #FBF7EF, action #5E4B2C). They are built like Sky, a `data-colour` block for light and one for dark in `app/globals.css`, set before the first paint by `public/colour-theme.js` and kept on the device only. They change colour only. Success, progress and danger copy Ink's values, so green and red stay fixed. Page, line, ink, muted, primary, ring, idle and accent are each theme's own.
