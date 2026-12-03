@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 export async function verifyForumPersistenceBrowser(options) {
   const require = createRequire(import.meta.url);
@@ -13,6 +13,11 @@ export async function verifyForumPersistenceBrowser(options) {
   const { default: AxeBuilder } = browserTools("@axe-core/playwright");
   require("./axe-settle.cjs").settleAxeBuilder(AxeBuilder);
   const { build } = createRequire(require.resolve("tsx"))("esbuild");
+  const katex = require.resolve("katex/dist/katex.min.css");
+  const plex = [400, 500, 600, 700];
+  const fontCss = plex.map(weight => `@font-face { font-family: IBM Plex Sans; font-weight: ${weight}; src: url(/plex-${weight}.woff2) format("woff2"); }`).join("");
+  const styles = (await readFile(katex, "utf8")) + fontCss
+    + ":root { --font-plex-sans: 'IBM Plex Sans', sans-serif; } body { font-family: var(--font-plex-sans); }";
   const directory = await mkdtemp(join(tmpdir(), "physcratic-forum-browser-"));
   const address = new URL(options.origin);
   assert.equal(address.hostname, "127.0.0.1");
@@ -25,6 +30,20 @@ export async function verifyForumPersistenceBrowser(options) {
       if (url.pathname === "/app.js" || url.pathname === "/app.css") {
         outgoing.setHeader("Content-Type", url.pathname.endsWith(".js") ? "text/javascript" : "text/css");
         outgoing.end(await readFile(join(directory, url.pathname.slice(1))));
+        return;
+      }
+      if (url.pathname === "/fixture-fonts.css") {
+        outgoing.setHeader("Content-Type", "text/css");
+        outgoing.end(styles);
+        return;
+      }
+      const mathFont = /^\/fonts\/(KaTeX_[\w-]+\.woff2)$/.exec(url.pathname);
+      const textFont = /^\/plex-(400|500|600|700)\.woff2$/.exec(url.pathname);
+      if (mathFont || textFont) {
+        const font = mathFont ? join(dirname(katex), "fonts", mathFont[1])
+          : require.resolve(`@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${textFont[1]}-normal.woff2`);
+        outgoing.setHeader("Content-Type", "font/woff2");
+        outgoing.end(await readFile(font));
         return;
       }
       const headers = new Headers();
@@ -59,7 +78,7 @@ export async function verifyForumPersistenceBrowser(options) {
       if (!/^\/forums(?:\/[0-9a-f-]{36})?$/.test(url.pathname)) { outgoing.writeHead(404).end(); return; }
       const signedIn = await options.signedIn(headers);
       outgoing.setHeader("Content-Type", "text/html; charset=utf-8");
-      outgoing.end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forums</title><link rel="stylesheet" href="/app.css"></head><body class="bg-background text-foreground"><div id="root" data-verified="${signedIn}"></div><script type="module" src="/app.js"></script></body></html>`);
+      outgoing.end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forums</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/fixture-fonts.css"></head><body class="bg-background text-foreground"><div id="root" data-verified="${signedIn}"></div><script type="module" src="/app.js"></script></body></html>`);
     } catch {
       outgoing.writeHead(500).end();
     }
@@ -105,6 +124,8 @@ export async function verifyForumPersistenceBrowser(options) {
         await owner.getByRole("heading", { name: title }).waitFor();
         const threadUrl = owner.url();
         await owner.locator(".katex-mathml math").waitFor({ state: "attached" });
+        assert.equal(await owner.locator(".katex-mathml").evaluate(math => getComputedStyle(math).position), "absolute");
+        assert.equal(await owner.locator(".katex-html").getAttribute("aria-hidden"), "true");
         assert.deepEqual((await new AxeBuilder({ page: owner }).analyze()).violations.map(v => v.id), []);
         assert.equal(await owner.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         const visitor = await guest.newPage();
