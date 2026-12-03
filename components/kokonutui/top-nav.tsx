@@ -15,10 +15,12 @@ import { TourHelpButton } from "@/components/tour/tour-help";
 export default function TopNav({
   view,
   topic,
+  sectionTitle,
   sticky = false,
 }: {
   view: View;
   topic?: string;
+  sectionTitle?: string;
   sticky?: boolean;
 }) {
   const router = useRouter();
@@ -51,7 +53,7 @@ export default function TopNav({
         </Link>
         <ChevronRight className="hidden size-3.5 text-muted-foreground sm:block" />
         <span className="truncate font-medium" aria-current="page">
-          {topic || viewTitles[view]}
+          {sectionTitle ?? (topic || viewTitles[view])}
         </span>
       </nav>
       <div className="flex shrink-0 items-center gap-1 sm:gap-5">

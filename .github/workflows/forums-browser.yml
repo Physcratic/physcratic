@@ -1,0 +1,58 @@
+name: Forums browser
+
+on:
+  pull_request:
+    paths:
+      - 'app/forums/**'
+      - 'app/layout.tsx'
+      - 'app/globals.css'
+      - 'components/forums/**'
+      - 'components/kokonutui/**'
+      - 'components/community/medal-badge.tsx'
+      - 'components/ui/**'
+      - 'lib/forums*.ts'
+      - 'tests/forums.browser.mjs'
+      - 'tests/axe-settle.cjs'
+      - 'next.config.*'
+      - 'tailwind.config.*'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/forums-browser.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the fixture preview
+        env:
+          FORUMS_ENABLED: 'true'
+          VERCEL_ENV: preview
+          BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+          BETTER_AUTH_URL: http://localhost:3000
+        run: pnpm build
+      - name: Browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/forums-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$RUNNER_TEMP/forums-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Fixture preview, disabled routes and Production denial
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/forums-tools
+          FORUM_SCREENSHOTS: ${{ runner.temp }}/forums-screenshots
+        run: node tests/forums.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forums-screenshots
+          path: ${{ runner.temp }}/forums-screenshots/*.png
+          if-no-files-found: ignore

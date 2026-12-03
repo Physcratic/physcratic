@@ -10,6 +10,19 @@ test('new static, dynamic, admin and source-only pages cannot silently pass',()=
  const b=base();b.pages.push('/learn/new');b.sourcePages.push('/learn/new');b.prerender.routes['/learn/new']={dataRoute:'/learn/new.rsc'};assert.throws(()=>assertQualified(classifyInventory(b)),/Unclassified HTML/);
  const c=base();c.sourcePages.push('/missing');assert.throws(()=>assertQualified(classifyInventory(c)),/mismatch/);
 });
+test('the forum feed and thread are dynamic documents in the isolated CSP harness',async()=>{
+ const {NONCE_MATCHERS}=await import('../scripts/csp/policy-artifact.mjs');
+ const b=base();
+ b.matchers=NONCE_MATCHERS;
+ b.pages.push('/forums','/forums/[postId]');
+ b.sourcePages.push('/forums','/forums/[postId]');
+ const inventory=classifyInventory(b);
+ assertQualified(inventory);
+ assert.ok(inventory.documents.filter(d=>d.route.startsWith('/forums')).every(d=>d.strategy==='request-nonce'&&d.rendering==='dynamic'));
+ b.pages.push('/forumship');b.sourcePages.push('/forumship');
+ assert.throws(()=>assertQualified(classifyInventory(b)),/forumship/);
+});
+
 test('static/dynamic misclassification and incomplete generated slug hashes fail',()=>{
  const b=base();b.prerender.routes['/dashboard']={dataRoute:'/dashboard.rsc'};assert.throws(()=>assertQualified(classifyInventory(b)),/Unclassified HTML/);
  const c=base();c.pages.push('/learn/[slug]');c.sourcePages.push('/learn/[slug]');c.prerender.dynamicRoutes['/learn/[slug]']={fallback:false};c.prerender.routes['/learn/a']={srcRoute:'/learn/[slug]',dataRoute:'/learn/a.rsc'};

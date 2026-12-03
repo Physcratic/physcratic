@@ -9,6 +9,7 @@ import {
   Settings,
   LayoutGrid,
   Menu,
+  MessageSquare,
   Trophy,
   ChartNoAxesCombined,
   GraduationCap,
@@ -31,9 +32,11 @@ import { cn } from "@/lib/utils";
 export default function Sidebar({
   view,
   topic,
+  forums,
 }: {
   view: View;
   topic?: string;
+  forums?: "available" | "active";
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   // Below 640px the menu button sits on the right of the header, so the menu opens from the right.
@@ -85,7 +88,7 @@ export default function Sidebar({
           </h2>
           <div className="flex flex-col gap-1">
             {mainItems.map(({ view: itemView, label, icon: Icon }) => {
-              const active = view === itemView && !topic;
+              const active = view === itemView && !topic && forums !== "active";
               return (
                 <Link
                   key={itemView}
@@ -105,6 +108,22 @@ export default function Sidebar({
                 </Link>
               );
             })}
+            {forums && (
+              <Link
+                href="/forums"
+                onClick={() => setMobileOpen(false)}
+                aria-current={forums === "active" ? "page" : undefined}
+                className={cn(
+                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+                  forums === "active"
+                    ? "bg-accent font-medium text-accent-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+              >
+                <MessageSquare className="size-[18px]" strokeWidth={1.7} aria-hidden="true" />
+                Forums
+              </Link>
+            )}
             <Link
               href="/coaching"
               onClick={() => {
