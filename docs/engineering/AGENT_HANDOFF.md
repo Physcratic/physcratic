@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Account deletion authorization and Drive custody (4 December 2026)
+
+At main `e5f3401816835404d161bc652e8798db21436ed1`, record the owner-approved zero-approval ordinary flow, one-admin exceptional flow, standing evidence policy and bounded daily file cleanup. Retain the existing erasure transaction, receipt and outbox contracts, installed migrations and all 19 original holds. [Product decisions](PRODUCT_DECISIONS.md#standing-account-deletion-evidence-policy)
+
+The connected Drive account did not expose an identifiable custody folder or any shared drives. The founders' human retrieval evidence carries forward. Automation remains unqualified. Identify the exact restricted folder privately and inspect effective access under the depositor, custodian and eraser identities. In a disposable fixture, prove that a separately credentialed custodian can commit and read back an exact version, the eraser cannot control the final copy or attest custody, and the recovery keys can be retrieved independently. Preserve the armed synthetic exception and outstanding ordinary file obligation for separate receipt-first reconciliation. Start authorization implementation only after the custody gate passes.
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate activation approval. Account deletion and its writer fences stay with their own workstream.
