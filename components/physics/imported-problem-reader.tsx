@@ -369,7 +369,9 @@ export function ImportedProblemReader({
               listLabel="Problem steps"
               statementLabel={<><StepNumber>1</StepNumber>Problem statement</>}
               solutionLabel={<><StepNumber>4</StepNumber>Worked solution</>}
-              statement={
+              // As before this frame, the statement is mounted only on its own tab, so a scanned PDF is not kept
+              // rendered while hidden. The answer column sits outside the tabs, so nothing typed is lost.
+              statement={tab !== "statement" ? null : (
                 <Card className="min-w-0 shadow-none">
                   <CardHeader>
                     <CardTitle>
@@ -381,7 +383,7 @@ export function ImportedProblemReader({
                   </CardHeader>
                   <CardContent className="min-w-0 overflow-x-auto">{readingDocument("statement")}</CardContent>
                 </Card>
-              }
+              )}
               solution={
                 // The worked solution uses the presentation every kind of problem shares. An import with no derivation
                 // says so first, then keeps the source page for transparency in its own bordered section.
