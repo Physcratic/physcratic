@@ -7,6 +7,7 @@ import { completionChangedEvent } from '@/lib/personal-completions-client';
 import { Button } from '@/components/ui/button';
 import { unifiedArenaPageSchema, problemHref, type UnifiedArenaPage, type CollectionEntry } from '@/lib/unified-arena';
 import { AchievementShowcase } from '@/components/community/achievement-badge';
+import { DeletedAuthor } from '@/components/authored/deleted-author';
 import {ProblemStatsBatch,useProblemFavourite,type ProblemFavourite} from '@/components/community/problem-stats';
 import { ProblemCard, ProblemCardSkeletonList } from './problem-card';
 import { parseRating } from '@/lib/rating-bands';
@@ -31,7 +32,7 @@ export function UnifiedProblemCard({problem,attempted}:{problem:CollectionEntry;
   description={problem.summary} attempted={attempted} tags={problem.tags} elo={cardRating(problem)} href={problemHref(problem)} image={problem.kind==='arena'?arenaCardImage(problem.id):problem.image} {...likeProps(favourite)}
   attribution={problem.kind==='arena'?<>{solves!==undefined&&solves!==null&&<p className="text-sm">{`${solves.toLocaleString('en-US')} verified ${solves===1?'solve':'solves'}`}</p>}<p className="text-sm">Published by Physcratic</p></>:<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
    <p className="min-w-0 text-sm [overflow-wrap:anywhere]">
-    {problem.author?<>By&nbsp;<Link className="underline" href={`/u/${problem.author.handle}`}>{problem.author.displayName||'@'+problem.author.handle}</Link></>:'By Community author'}
+    {problem.author?<>By&nbsp;<Link className="underline" href={`/u/${problem.author.handle}`}>{problem.author.displayName||'@'+problem.author.handle}</Link></>:problem.authorDeleted?<>By{' '}<DeletedAuthor /></>:'By Community author'}
    </p>
    {problem.author&&<AchievementShowcase ids={problem.author.selectedIds} medals={problem.author.medals}/>}
   </div>}

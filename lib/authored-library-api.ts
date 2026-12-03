@@ -13,7 +13,8 @@ import type { CollectionCursor } from "./unified-arena";
 
 type Queryable = Pick<Pool, "query">;
 type PersonalOrder = { account: string; cursor?: CollectionCursor };
-type LibraryProblem = AuthoredLibraryPage["problems"][number] & { completed?: true };
+type LibraryProblem = AuthoredLibraryPage["problems"][number] & { completed?: true; authorDeleted?: true };
+type LibraryOptions = { personal?: PersonalOrder; deletedAttribution?: boolean };
 
 const headers = {
   "Content-Type": "application/json",
@@ -87,7 +88,7 @@ export async function imageAllowed(pool: Queryable, ids: string[]): Promise<Set<
   }
 }
 
-export async function readAuthoredLibrary(pool: Queryable, filters: AuthoredLibraryFilters, personal?: PersonalOrder) {
+export async function readAuthoredLibrary(pool: Queryable, filters: AuthoredLibraryFilters, { personal, deletedAttribution }: LibraryOptions = {}) {
   const { q, tag, difficulty, provenance, after, sort, afterRating, minRating, ratingFrom, ratingBelow, unrated } = filters;
   const byRating = sort === "rating";
   const values: unknown[] = [];
@@ -137,14 +138,18 @@ export async function readAuthoredLibrary(pool: Queryable, filters: AuthoredLibr
   // private parts, permission/reveal/attempt tables, or project full documents.
   const whereSql = where.join(" AND ");
   // With personalized ordering, choose at most 25 current publications before projecting images or metadata.
+  const deletedAuthor = deletedAttribution
+    ? `, (p.owner_id='__physcratic_deleted_principal_v1__') AS "authorDeleted"`
+    : "";
   const bounded = personal ? `WITH chosen AS MATERIALIZED (
-    SELECT p.id,r.id AS revision_id,${authoredRatingSql} AS rating,${completed} AS completed
+    SELECT p.id,r.id AS revision_id,${authoredRatingSql} AS rating,${completed} AS completed${deletedAuthor}
     FROM authored_problem p JOIN authored_revision r ON r.id=p.published_revision_id
     ${completionJoin}
     WHERE ${whereSql} ORDER BY completed,rating ASC NULLS LAST,p.id LIMIT 25
   )` : "";
   const query = {
-    text: `${bounded} SELECT p.id AS "problemId",r.id AS "revisionId",${personal ? "p.rating,p.completed," : byRating ? `${authoredRatingSql} AS rating,` : ""}
+    text: `${bounded} SELECT p.id AS "problemId",r.id AS "revisionId"${personal ? ",p.rating,p.completed" : byRating ? `,${authoredRatingSql} AS rating` : ""}
+    ${personal && deletedAttribution ? ',p."authorDeleted"' : deletedAuthor},
     jsonb_build_object('title',r.content->'title','topicTags',r.content->'topicTags',
       'methodTags',r.content->'methodTags','estimatedDifficulty',r.content->'estimatedDifficulty',
       'provenance',r.content->'provenance') AS metadata
@@ -186,6 +191,7 @@ export async function readAuthoredLibrary(pool: Queryable, filters: AuthoredLibr
       ...(byRating ? { rating: row.rating as number | null } : {}),
       ...(image ? { image } : {}),
       ...(row.completed === true ? { completed: true as const } : {}),
+      ...(row.authorDeleted === true ? { authorDeleted: true as const } : {}),
     };
   });
   return { problems, nextCursor: rows.length > 24 ? problems.at(-1)!.problemId : null };
