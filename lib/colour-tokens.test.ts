@@ -29,11 +29,14 @@ const channel = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12
 const luminance = ([r, g, b]: Rgb) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
 const contrast = (a: Rgb, b: Rgb) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
 
-// Ink is the default and is written on :root. Paper and Sky are written on a data-colour attribute. All six are measured.
+// Ink is the default and is written on :root. The other five are written on a data-colour attribute. All twelve are measured.
 const themes = {
   light: ':root, [data-colour="ink"] {', dark: '.dark, .dark [data-colour="ink"] {',
   "paper light": '[data-colour="paper"] {', "paper dark": '.dark[data-colour="paper"], .dark [data-colour="paper"] {',
   "sky light": '[data-colour="sky"] {', "sky dark": '.dark[data-colour="sky"], .dark [data-colour="sky"] {',
+  "dusk light": '[data-colour="dusk"] {', "dusk dark": '.dark[data-colour="dusk"], .dark [data-colour="dusk"] {',
+  "ocean light": '[data-colour="ocean"] {', "ocean dark": '.dark[data-colour="ocean"], .dark [data-colour="ocean"] {',
+  "sand light": '[data-colour="sand"] {', "sand dark": '.dark[data-colour="sand"], .dark [data-colour="sand"] {',
 } as const
 const families = ["success", "progress", "danger", "idle"] as const
 // Hue ranges in degrees. Red is below 15 or above 345.

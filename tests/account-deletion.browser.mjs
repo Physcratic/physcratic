@@ -45,7 +45,7 @@ export async function runAccountDeletionBrowser({api,origin:fixtureOrigin,actors
    const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    const cookie=async id=>{await context.clearCookies();if(id)await context.addCookies([{name:'viewer',value:id,url:origin}]);};
    const select=async id=>{await page.evaluate(id=>window.__deletionAccount(id),id);await page.waitForFunction(id=>document.querySelector('[data-testid=account]')?.textContent===(id??'guest'),id);};
-   const password=page.getByLabel('Current password',{exact:true}),confirm=page.getByLabel('Type DELETE MY ACCOUNT to confirm',{exact:true}),submit=page.getByRole('button',{name:'Permanently delete my account',exact:true});
+   const password=page.getByLabel('Current password',{exact:true}),confirm=page.getByLabel('Type DELETE MY ACCOUNT to confirm',{exact:true}),submit=page.getByRole('button',{name:'Delete my account',exact:true});
    const proof=async actor=>{await password.fill(actor.password);await confirm.fill('DELETE MY ACCOUNT');};
    const status=page.getByRole('status'),check=page.getByRole('button',{name:'Check previous deletion status',exact:true});
    const responses=()=>page.evaluate(()=>window.__deletionResponses??0);

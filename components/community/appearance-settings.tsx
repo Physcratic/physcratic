@@ -4,6 +4,7 @@ import { useTheme } from "next-themes";
 import { Sun, Moon, Monitor } from "lucide-react";
 import { themeChoice, themeOptions } from "@/lib/theme-setting";
 import { applyColour, colourChoice, colourOptions, colourStorageKey, defaultColour, readColour, type ColourChoice } from "@/lib/colour-theme";
+import { applyEffects, defaultEffects, effectsChoice, effectsOptions, effectsStorageKey, readEffects, type EffectsChoice } from "@/lib/effects-setting";
 
 const icons = { light: Sun, dark: Moon, system: Monitor };
 export function AppearanceSettings() {
@@ -12,14 +13,21 @@ export function AppearanceSettings() {
   useEffect(() => setMounted(true), []);
   const value = mounted ? themeChoice(theme) : "light";
   const [colour, setColour] = useState<ColourChoice>(defaultColour);
+  const [effects, setEffects] = useState<EffectsChoice>(defaultEffects);
   useEffect(() => {
     setColour(readColour(window.localStorage));
-    // Another tab changed it, so this one follows.
+    setEffects(readEffects(window.localStorage));
+    // Another tab changed one, so this one follows.
     const follow = (event: StorageEvent) => {
-      if (event.key !== colourStorageKey) return;
-      const next = colourChoice(event.newValue);
-      document.documentElement.setAttribute("data-colour", next);
-      setColour(next);
+      if (event.key === colourStorageKey) {
+        const next = colourChoice(event.newValue);
+        document.documentElement.setAttribute("data-colour", next);
+        setColour(next);
+      } else if (event.key === effectsStorageKey) {
+        const next = effectsChoice(event.newValue);
+        document.documentElement.setAttribute("data-effects", next);
+        setEffects(next);
+      }
     };
     window.addEventListener("storage", follow);
     return () => window.removeEventListener("storage", follow);
@@ -44,6 +52,12 @@ export function AppearanceSettings() {
         </span>
       </label>
     ))}</div></fieldset>
-    <p className="text-xs leading-5 text-muted-foreground">Changes apply straight away. System follows your device preference. Both choices stay on this device.</p>
+    <fieldset><legend className="mb-1 text-sm font-medium">Effects</legend><p id="effects-hint" className="mb-3 text-sm text-muted-foreground">A soft glow on the tour and on a solved part. Nothing moves.</p><div className="grid gap-3 sm:grid-cols-2">{effectsOptions.map(option => (
+      <label key={option.value} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border p-4 ${effects === option.value ? "border-foreground bg-muted/50" : "hover:bg-muted/30"}`}>
+        <input type="radio" name="effects" value={option.value} aria-describedby="effects-hint" checked={effects === option.value} onChange={() => { setEffects(option.value); applyEffects(option.value, document.documentElement, window.localStorage); }} className="size-4 accent-[hsl(var(--foreground))]" />
+        <span className="text-sm font-medium">{option.label}</span>
+      </label>
+    ))}</div></fieldset>
+    <p className="text-xs leading-5 text-muted-foreground">Changes apply straight away. System follows your device preference. These choices stay on this device.</p>
   </section>;
 }

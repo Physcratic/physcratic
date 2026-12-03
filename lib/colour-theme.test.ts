@@ -3,16 +3,17 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import { applyColour, colourChoice, colourOptions, colourScript, colourStorageKey, defaultColour, readColour } from "./colour-theme";
+import { effectsScript } from "./effects-setting";
 
-test("there are three colour themes and Ink is the default", () => {
-  assert.deepEqual(colourOptions.map((o) => o.value), ["paper", "ink", "sky"]);
-  assert.deepEqual(colourOptions.map((o) => o.label), ["Paper", "Ink", "Sky"]);
+test("there are six colour themes and Ink is the default", () => {
+  assert.deepEqual(colourOptions.map((o) => o.value), ["paper", "ink", "sky", "dusk", "ocean", "sand"]);
+  assert.deepEqual(colourOptions.map((o) => o.label), ["Paper", "Ink", "Sky", "Dusk", "Ocean", "Sand"]);
   assert.equal(defaultColour, "ink");
 });
 
 test("a stored colour theme is used and anything unknown falls back to Ink", () => {
-  for (const value of ["paper", "ink", "sky"]) assert.equal(colourChoice(value), value);
-  for (const value of ["", "PAPER", "dark", "light", "sky ", "constructor", "__proto__", null, undefined]) assert.equal(colourChoice(value as string | null | undefined), "ink", String(value));
+  for (const value of ["paper", "ink", "sky", "dusk", "ocean", "sand"]) assert.equal(colourChoice(value), value);
+  for (const value of ["", "PAPER", "Dusk", "sand ", "dark", "light", "sky ", "constructor", "__proto__", null, undefined]) assert.equal(colourChoice(value as string | null | undefined), "ink", String(value));
   assert.equal(readColour({ getItem: () => "sky" }), "sky");
   assert.equal(readColour({ getItem: () => "blue" }), "ink");
   assert.equal(readColour({ getItem: () => null }), "ink");
@@ -45,6 +46,7 @@ test("the first paint script sets the stored colour theme and falls back to Ink 
   assert.equal(runScript({ getItem: (k) => (k === colourStorageKey ? "sky" : null) }), "sky");
   assert.equal(runScript({ getItem: () => "paper" }), "paper");
   assert.equal(runScript({ getItem: () => "ink" }), "ink");
+  for (const value of ["dusk", "ocean", "sand"]) assert.equal(runScript({ getItem: () => value }), value);
   assert.equal(runScript({ getItem: () => "neon" }), "ink", "an unknown stored value shows Ink");
   assert.equal(runScript({ getItem: () => null }), "ink");
   assert.equal(runScript("throws"), "ink", "blocked storage shows Ink");
@@ -56,5 +58,5 @@ test("the script is a file in the page head, before the body, so the theme is se
   assert.ok(layout.indexOf("<head>") > 0 && script > layout.indexOf("<head>") && script < layout.indexOf("</head>") && layout.indexOf("</head>") < layout.indexOf("<body"));
   assert.ok(!layout.includes("dangerouslySetInnerHTML"), "an inline script would need a nonce or a hash under the nonce based policy");
   assert.ok(!/<script[^>]*\sasync|<script[^>]*\sdefer/.test(layout), "it must block, so the theme is set before paint");
-  assert.equal(readFileSync("public/colour-theme.js", "utf8").trim(), colourScript, "the file is the tested script");
+  assert.equal(readFileSync("public/colour-theme.js", "utf8").trim(), `${colourScript};${effectsScript}`, "the file is the tested colour script, then the tested effects script");
 });
