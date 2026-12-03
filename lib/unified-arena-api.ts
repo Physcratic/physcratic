@@ -39,6 +39,7 @@ function combine(statics: CollectionEntry[], authored?: AuthoredPage) {
       key: `authored:${v.problemId}`, kind: "authored", id: v.problemId, title: v.title,
       tags: [...new Set([...v.topicTags,...v.methodTags])], summary: "Published community problem",
       estimatedDifficulty: v.estimatedDifficulty, provenance: v.provenance, author: null,
+      ...(v.authorDeleted ? { authorDeleted: true as const } : {}),
       ...(v.image ? { image: v.image } : {}), ...(v.completed ? { completed: true } : {}),
     };
     rows.push({ entry, rank: { kind: "authored", id: v.problemId, rating: v.rating ?? null, completed: v.completed } });
@@ -65,7 +66,7 @@ async function ordinaryPage(pool: Pool, f: ArenaFilters, includeAuthored: boolea
   let authored: AuthoredPage | undefined;
   if (includeAuthored) {
     try {
-      authored = await readAuthoredLibrary(pool,libraryFilters(f,cursor));
+      authored = await readAuthoredLibrary(pool,libraryFilters(f,cursor),{deletedAttribution:true});
     } catch { /* Existing public browsing can continue with the static source. */ }
   }
   const { problems, next } = combine(staticArenaEntries(f,cursor),authored);
@@ -105,7 +106,7 @@ async function personalizedPage(pool: Pool, scope: Parameters<typeof encodeArena
       after = { kind: "authored", id, rating: cursor.rating, completed: cursor.completed };
     }
     const statics = staticArenaEntries(f,after,new Set(owner.statics));
-    const authored = includeAuthored ? await readAuthoredLibrary(client,libraryFilters(f),{account:scope.account,cursor:after}) : undefined;
+    const authored = includeAuthored ? await readAuthoredLibrary(client,libraryFilters(f),{personal:{account:scope.account,cursor:after},deletedAttribution:true}) : undefined;
     const { problems,next } = combine(statics,authored);
     return { problems, nextCursor: next ? encodeArenaCompletionCursor(scope,{
       key: next.entry.key, rating: next.rank.rating, completed: next.rank.completed === true, fingerprint,
@@ -118,7 +119,7 @@ async function personalizedPage(pool: Pool, scope: Parameters<typeof encodeArena
 }
 
 async function enrichAuthors(pool: Pool, problems: CollectionEntry[], enabled: Flags) {
- const entries = problems.filter(e=>e.kind==="authored");
+ const entries = problems.filter(e=>e.kind==="authored" && !e.authorDeleted);
   if (enabled.authors && entries.length) {
    try{
     // At most 24 publications, one batched snapshot. Never expose Better Auth identity.
