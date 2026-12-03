@@ -1,3 +1,7 @@
+## Forums fixture preview (3 December 2026)
+
+The [Forums Phase 1 slice](FORUMS.md) is for architect review. Proceed to persistent design only after that review and agreement on the forum lifecycle and moderation contracts.
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. Carry forward the accepted Integration and Production evidence within its recorded scope. The [prelaunch policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) keeps both Production persistence flags OFF pending separate activation approval. Unrestricted public persistence still requires qualified erasure and recovery.
