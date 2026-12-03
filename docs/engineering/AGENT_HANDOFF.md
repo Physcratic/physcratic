@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Forums Phase 2 disposable draft (4 December 2026)
+
+Reconciliation [#342](https://github.com/Physcratic/physcratic/pull/342) merged into `feature/forums` at `ce10c85b5fe5ac49ce9e0f97dafef64aef627fc1` after exact-head CI passed. The [mission ledger](FORUMS.md#overnight-execution-ledger) records the separate Phase 2 draft and its fixture-only PostgreSQL and browser scope. Review the new forum erasure graph before authorizing any numbered migration or hosted binding.
+
 ## Forums Phase 1 accepted (4 December 2026)
 
 The architect accepted [PR #328](https://github.com/Physcratic/physcratic/pull/328) at `8fe4a52ddb75869f877dbe9f58e83a777642ee0c` after all ten pull request workflows passed. It merged only into `feature/forums` at `295d150e3409b40ac07e3d9e545c8de335f3dc56` with the reviewed tree. The [mission handoff](FORUMS.md) records the evidence, the documentation conflict with current main, and the remaining persistence, moderation, erasure and restore work. Phase 2 awaits separate authorization.

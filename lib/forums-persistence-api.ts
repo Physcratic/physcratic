@@ -1,0 +1,181 @@
+import "server-only";
+import type { Pool } from "pg";
+import { z } from "zod";
+import { forumBodyLimit, forumTitleLimit } from "./forums";
+import { openCompletionCursor, sealCompletionCursor } from "./opaque-completion-cursor";
+import { readRequestBytes, RequestBodyTimeoutError } from "./submission-request";
+import { isAllowedSubmissionOrigin } from "./submission-security";
+
+const uuid = z.uuid();
+const category = z.enum(["physics", "olympiad", "general"]);
+const filters = z.strictObject({
+  category: z.union([category, z.literal("all")]).default("all"),
+  sort: z.enum(["new", "top"]).default("new"),
+  limit: z.string().regex(/^(?:[1-9]|1[0-9]|2[0-4])$/).transform(Number).default(12),
+  after: z.string().min(1).max(500).optional(),
+});
+const replyPage = filters.pick({ limit: true, after: true }).extend({ parent: uuid.optional() });
+const position = z.strictObject({ id: uuid, createdAt: z.iso.datetime({ offset: true }), score: z.number().int().nonnegative().optional() });
+const version = z.number().int().min(1).max(2147483646);
+const versionOnly = z.strictObject({ version });
+const title = boundedText(forumTitleLimit);
+const postBody = boundedText(forumBodyLimit);
+const replyBody = boundedText(2000);
+const postEdit = versionOnly.extend({ title, body: postBody });
+const replyEdit = versionOnly.extend({ body: replyBody });
+const postCreate = postEdit.omit({ version: true }).extend({ category, requestId: uuid });
+const replyCreate = replyEdit.omit({ version: true }).extend({ parent: uuid.optional(), requestId: uuid });
+const vote = z.strictObject({ desired: z.boolean() });
+
+function boundedText(limit: number) {
+  return z.string().trim().min(1).refine(value => !value.includes("\0") && Array.from(value).length <= limit);
+}
+
+type Query = "feed" | "thread" | "replies" | "viewer" | "create_post" | "create_reply" | "change_post" | "change_reply" | "set_vote";
+type FeedRow = { id: string; createdAt: string; score: number };
+type ReplyRow = { id: string; positionCreatedAt: string; createdAt: string | null };
+type Options = {
+  pool: Pick<Pool, "query">;
+  user: (request: Request) => Promise<{ id: string; emailVerified?: boolean } | null | undefined>;
+  origin: string;
+  cursorSecret: string;
+  writes?: boolean;
+};
+
+class ForumResponseError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+
+function response(data: unknown, status = 200) {
+  return Response.json(data, { status, headers: { "Cache-Control": "private, no-store", Vary: "Cookie" } });
+}
+
+function readPosition(secret: string, scope: string[], after?: string) {
+  if (!after) return null;
+  return position.parse(openCompletionCursor(secret, "pc2", scope, after));
+}
+
+function page<Row, Visible>(rows: Row[], limit: number, next: (last: Row) => string, project: (row: Row) => Visible) {
+  const selected = rows.slice(0, limit);
+  return { items: selected.map(project), nextCursor: rows.length > limit ? next(selected.at(-1)!) : null };
+}
+
+function unavailable(): never {
+  throw new ForumResponseError(404, "Forum content is unavailable.");
+}
+
+const route = /^\/api\/forums(?:\/([0-9a-f-]{36})(?:\/(replies)(?:\/([0-9a-f-]{36}))?)?(?:\/(viewer|vote))?)?$/i;
+
+// Only the loopback fixture harness supplies the isolated LOGIN and session binding.
+// This factory has no App Router route or environment-controlled installation path.
+export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false }: Options) {
+  const query = async <Result>(operation: Query, args: unknown[]): Promise<Result> => {
+    const parameters = args.map((_, index) => "$" + (index + 1)).join(",");
+    const config = { text: `SELECT forum_fixture.${operation}(${parameters}) AS value`, values: args, query_timeout: 6000 };
+    const result = await pool.query<{ value: Result }>(config);
+    return result.rows[0].value;
+  };
+  const cursor = (scope: string[], value: z.infer<typeof position>) => sealCompletionCursor(cursorSecret, "pc2", scope, value);
+  const session = async (request: Request) => {
+    const viewer = await user(request);
+    if (!viewer) throw new ForumResponseError(401, "Sign in to continue.");
+    return viewer;
+  };
+
+  return async (request: Request) => {
+    try {
+      if (request.url.length > 2048) throw new ForumResponseError(400, "Invalid forum request.");
+      const url = new URL(request.url);
+      const match = route.exec(url.pathname);
+      if (!match) return unavailable();
+      const [, rawPost, replies, rawReply, action] = match;
+      const root = rawPost ? uuid.parse(rawPost).toLowerCase() : null;
+      const item = rawReply ? uuid.parse(rawReply).toLowerCase() : null;
+      if (action && replies && !item) return unavailable();
+      const queryArgs = Object.fromEntries(url.searchParams);
+      if (url.searchParams.size !== Object.keys(queryArgs).length) throw new ForumResponseError(400, "Invalid forum request.");
+      const { method } = request;
+
+      if (method === "GET") {
+        if (!root) {
+          const { category, sort, limit, after } = filters.parse(queryArgs);
+          const scope = ["forums-test-feed", category, sort];
+          const last = readPosition(cursorSecret, scope, after);
+          const rows = await query<FeedRow[]>("feed", [category, sort, limit + 1, last?.score ?? null, last?.createdAt ?? null, last?.id ?? null]);
+          return response(page(rows, limit, row => cursor(scope, { id: row.id, createdAt: row.createdAt, ...(sort === "top" && { score: row.score }) }), row => row));
+        }
+        if (replies && !item) {
+          const { limit, parent, after } = replyPage.parse(queryArgs);
+          const parentId = parent?.toLowerCase() ?? null;
+          const scope = ["forums-test-replies", root, parentId ?? "root"];
+          const last = readPosition(cursorSecret, scope, after);
+          const rows = await query<ReplyRow[] | null>("replies", [root, parentId, limit + 1, last?.createdAt ?? null, last?.id ?? null]);
+          if (!rows) return unavailable();
+          return response(page(rows, limit, row => cursor(scope, { id: row.id, createdAt: row.positionCreatedAt }),
+            ({ positionCreatedAt: _, ...publicRow }) => publicRow));
+        }
+        if (url.search) throw new ForumResponseError(400, "Invalid forum request.");
+        if (action === "viewer") {
+          const viewer = await session(request);
+          const row = await query("viewer", [viewer.id, root, item]);
+          return row ? response(row) : unavailable();
+        }
+        if (!action && !item) {
+          const row = await query("thread", [root]);
+          return row ? response(row) : unavailable();
+        }
+        throw new ForumResponseError(405, "Method not allowed.");
+      }
+
+      const create = method === "POST" && !action && (!root || (replies && !item));
+      const change = (method === "PATCH" || method === "DELETE") && !action && root && (!replies || item);
+      const voting = method === "PUT" && action === "vote";
+      if (!create && !change && !voting) throw new ForumResponseError(405, "Method not allowed.");
+      if (!writes) throw new ForumResponseError(503, "Forum writes are unavailable.");
+      if (url.search) throw new ForumResponseError(400, "Invalid forum request.");
+      if (!isAllowedSubmissionOrigin(request, [origin])) throw new ForumResponseError(403, "Request not permitted.");
+      const actor = await session(request);
+      if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
+      if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
+        throw new ForumResponseError(415, "Send JSON.");
+      const bytes = await readRequestBytes(request, 52000, 5000);
+      const input: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      if (create && !root) {
+        const data = postCreate.parse(input);
+        return response({ id: await query("create_post", [actor.id, data.requestId, data.category, data.title, data.body]) });
+      }
+      if (create) {
+        const data = replyCreate.parse(input);
+        return response({ id: await query("create_reply", [actor.id, data.requestId, root, data.parent ?? null, data.body]) });
+      }
+      if (voting) {
+        const data = vote.parse(input);
+        return response({ score: await query("set_vote", [actor.id, root, item, data.desired]) });
+      }
+      if (method === "DELETE") {
+        const data = versionOnly.parse(input);
+        return response({ version: item
+          ? await query("change_reply", [actor.id, root, item, data.version, null])
+          : await query("change_post", [actor.id, root, data.version, null, null]) });
+      }
+      if (item) {
+        const data = replyEdit.parse(input);
+        return response({ version: await query("change_reply", [actor.id, root, item, data.version, data.body]) });
+      }
+      const data = postEdit.parse(input);
+      return response({ version: await query("change_post", [actor.id, root, data.version, data.title, data.body]) });
+    } catch (error) {
+      if (error instanceof ForumResponseError) return response({ error: error.message }, error.status);
+      if (error instanceof RangeError) return response({ error: "Forum request is too large." }, 413);
+      if (error instanceof RequestBodyTimeoutError) return response({ error: "Forum request timed out." }, 408);
+      if (error instanceof z.ZodError || error instanceof SyntaxError || error instanceof TypeError)
+        return response({ error: "Invalid forum request." }, 400);
+      const code = (error as { code?: unknown })?.code;
+      if (code === "P0002") return response({ error: "Forum content is unavailable." }, 404);
+      if (code === "42501") return response({ error: "Request not permitted." }, 403);
+      if (code === "P0409") return response({ error: "Forum content changed or the thread is closed. Reload and try again." }, 409);
+      if (code === "23514") return response({ error: "Forum action is invalid." }, 400);
+      return response({ error: "Forums are temporarily unavailable." }, 503);
+    }
+  };
+}
