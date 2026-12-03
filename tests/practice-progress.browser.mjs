@@ -25,7 +25,7 @@ const target=new URL(process.env.AUTHORING_TEST_DATABASE_URL||'http://invalid');
 const schema='progress_ui_'+randomUUID().replaceAll('-',''),admin=new Pool({connectionString:target.href});await admin.query(`CREATE SCHEMA ${schema}`);
 const pool=new Pool({connectionString:target.href,options:`-c search_path=${schema},public`,max:5});
 const temp=await mkdtemp(join(tmpdir(),'physcratic-b2b-'));
-const catalog=practiceCheckCatalog();let browser,server,origin,dropNext=false,holdNext=false,releaseHeld,unavailable=false,enabled=true,posts=0,guestPosts=0,progressReads=0;
+const catalog=practiceCheckCatalog();let browser,server,origin,offline=false,dropped=0,dropNext=false,holdNext=false,releaseHeld,unavailable=false,enabled=true,posts=0,guestPosts=0,progressReads=0;
 const bodies=[],errors=[];
 const user=request=>{const id=request.headers.get('cookie')?.match(/viewer=([A-Za-z0-9]+)/)?.[1];return id?{id,emailVerified:id!=='U'}:null;};
 const api=createPracticeCheckApi({pool,catalog:()=>catalog,user:async r=>user(r),origin:r=>isAllowedSubmissionOrigin(r,[origin])});
@@ -46,6 +46,7 @@ try{
   if(assets.has(path)||path==='/style.css'){res.setHeader('content-type',path.endsWith('.css')?'text/css':'application/javascript');res.end(await readFile(join(temp,basename(path))));return;}
   if(path.startsWith('/corpus/grading/')){const entry=catalog.find(e=>path.endsWith('/'+e.metadata.problemId+'.json'));res.setHeader('content-type','application/json');res.end(JSON.stringify(entry.metadata));return;}
   if(path.startsWith('/api/')){
+   if(req.method==='POST'&&offline&&path!=='/api/dashboard'){dropped++;req.socket.destroy();return;}
    const chunks=[];for await(const c of req)chunks.push(c);const headers=new Headers();for(const[k,v]of Object.entries(req.headers))if(typeof v==='string')headers.set(k,v);
    const request=new Request(new URL(req.url,origin),{method:req.method,headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});
    let response;
@@ -146,6 +147,13 @@ try{
  await page.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(page,'Checked without saving.');assert.equal(await count('Failure'),0);
  unavailable=false;await page.getByRole('button',{name:'Check answer',exact:true}).click();await waitText(page,'Saved to your account. Your dashboard will update.');assert.equal(await count('Failure'),1);
  await page.getByRole('button',{name:'Start over fixture',exact:true}).click();assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'');
+ // A dropped connection makes fetch itself throw. One plain message shows, never the browser's own words or the unconfirmed save note, and the save is still sent later.
+ const offlineMessage="Can't connect. Check your internet and try again.";
+ const offlineText=async()=>{await waitText(page,offlineMessage);const text=await page.getByRole('alert').filter({hasText:offlineMessage}).innerText();assert.ok(!/Failed to fetch|NetworkError|Load failed|The save is unconfirmed/i.test(text),text);assert.equal(text.split(offlineMessage).length,2,'the message shows once');};
+ await session(page,'Offline');offline=true;dropped=0;await grade(page,'4.9');await offlineText();offline=false;assert.ok(dropped>0,'the request was dropped');assert.equal(await count('Offline'),0);
+ await page.getByRole('button',{name:'Check answer',exact:true}).click();await waitText(page,'Saved to your account.');assert.equal(await count('Offline'),1);
+ await page.getByRole('button',{name:'Start over fixture',exact:true}).click();
+ await session(page,'OfflineGuest',false);const beforeOffline=guestPosts;offline=true;dropped=0;await grade(page,'4.9');await offlineText();offline=false;assert.ok(dropped>0);assert.equal(guestPosts,beforeOffline,'a guest check that never arrived is not graded');
  await session(page,'Unverified',false);const beforeGuest=guestPosts;await grade(page,'4.9');await waitText(page,'Checked without saving.');assert.ok(guestPosts>beforeGuest);assert.equal(await count('Unverified'),0);
  await session(page,'Invalid');await grade(page,'banana');await waitText(page,'Saved to your account.');await page.getByRole('heading',{name:'Not graded 1',exact:true}).waitFor();
  await session(page,'Storage');await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('physcratic.practice.v1:'))throw Error('quota fixture');return original.call(this,key,value);};});
