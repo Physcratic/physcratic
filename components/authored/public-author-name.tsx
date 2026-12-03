@@ -3,6 +3,7 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import type { z } from "zod";
 import { authoredAttributionSchema } from "@/lib/authored-attribution-contracts";
+import { DeletedAuthor } from "./deleted-author";
 const freshnessMs = 15_000;
 /** Mutable public consent is never embedded in the immutable revision or a shared cache. */
 export function PublicAuthorName({ problemId, revisionId }: { problemId: string; revisionId: string }) {
@@ -41,7 +42,7 @@ export function PublicAuthorName({ problemId, revisionId }: { problemId: string;
         By{" "}<Link href={`/u/${author.handle}`} prefetch={false} className="inline-block min-h-11 max-w-full rounded py-3 text-foreground underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
           @{author.handle}
         </Link>
-      </> : author ? "Published by Deleted user" : "By Community author"}
+      </> : author ? <>By{" "}<DeletedAuthor /></> : "By Community author"}
     </p>
   );
 }
