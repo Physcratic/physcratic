@@ -77,13 +77,13 @@ export function PasswordSection({ email, hasPassword, emailReady }: { email: str
   }
   if (hasPassword === null) return <section id="password-settings" aria-labelledby="password-heading" className={sectionClass}><SectionHeader id="password-heading" title="Password" icon={KeyRound} tone="security" /><LoadingLines label="Loading…" /></section>;
   if (!hasPassword) return <section id="password-settings" aria-labelledby="password-heading" className={sectionClass}>
-    <SectionHeader id="password-heading" title="Set a password" icon={KeyRound} tone="security" description="You sign in without a password right now. We’ll email you a link to set one." />
+    <SectionHeader id="password-heading" title="Set a password" icon={KeyRound} tone="security" description="We’ll email you a link to set one." />
     {!emailReady && <EmailNotReady />}
     <Feedback error={error} success={success} />
     <div className={actionRow}><Button type="button" disabled={busy || !emailReady} onClick={sendSetLink}>{busy ? "Sending…" : "Email me a link"}</Button></div>
   </section>;
   return <section id="password-settings" aria-labelledby="password-heading" className={sectionClass}>
-    <SectionHeader id="password-heading" title="Password" icon={KeyRound} tone="security" description="Use at least 8 characters. Pick one you don’t use anywhere else." />
+    <SectionHeader id="password-heading" title="Password" icon={KeyRound} tone="security" description="At least 8 characters." />
     <form onSubmit={change} className="space-y-6">
       <fieldset disabled={busy} className="grid min-w-0 gap-6 sm:grid-cols-2">
         <legend className="sr-only">Change password</legend>

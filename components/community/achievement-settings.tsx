@@ -45,9 +45,9 @@ export function AchievementSettings({ showEarned = true, medalVerificationUrl, p
     } finally { if (!controller.signal.aborted) setSaving(false); }
   }
   return <section id="achievement-settings" aria-labelledby="achievement-heading" className={settingsCard}>
-    <SectionHeader id="achievement-heading" icon={Award} tone="achievement" title={showEarned ? "Achievements" : "Verified medals"} description={<>{showEarned ? "Choose up to two earned badges or verified medals." : "Choose up to two verified medals."} Selection order is the display order. Your showcase is public only when your profile is public.</>} />
+    <SectionHeader id="achievement-heading" icon={Award} tone="achievement" title={showEarned ? "Achievements" : "Verified medals"} description={showEarned ? "Show up to two, in the order you pick." : "Show up to two medals, in the order you pick."} />
     {medalVerificationUrl && verified && <Button variant="outline" asChild><a className="min-h-11" href={medalVerificationUrl}>Request medal verification</a></Button>}
-    {showEarned && <p className="text-xs leading-5 text-muted-foreground">Author progress counts current published problems. Solver progress requires every part of the current revision to be correctly graded without assistance. Self-authored, manual and static self-review problems do not count. Counts stop at 50. Unpublishing or replacing a revision can remove eligibility.</p>}
+    {showEarned && <p className="text-sm leading-6 text-muted-foreground">Counts use your current published problems and problems you solved fully without help. Your own, manual and self-review problems don’t count.</p>}
     {loading ? <p role="status" className="text-sm">{showEarned ? "Loading achievements…" : "Loading verified medals…"}</p> : data && <>
       {!data.profileExists && <SettingsNotice>Save your profile above before choosing a showcase.</SettingsNotice>}
       {!verified && <SettingsNotice>Verify your email before saving a showcase.</SettingsNotice>}

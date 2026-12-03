@@ -35,14 +35,14 @@ export function AppearanceSettings() {
   }, []);
   return <section id="appearance-settings" aria-labelledby="appearance-heading" className={settingsCard}>
     <SectionHeader id="appearance-heading" title="Appearance" icon={Palette} tone="device" description="Choose how Physcratic looks on this device." />
-    <fieldset><legend className="mb-2 text-sm font-medium">Theme</legend><div className="grid gap-2 sm:grid-cols-3">{themeOptions.map(option => {
+    <fieldset><legend className="float-left mb-2 w-full text-sm font-medium">Theme</legend><div className="clear-left grid gap-2 sm:grid-cols-3">{themeOptions.map(option => {
       const Icon = icons[option.value];
       return <label key={option.value} className={`flex min-h-20 cursor-pointer items-center gap-2 rounded-xl border p-4 ${value === option.value ? "border-primary bg-muted ring-1 ring-primary" : "hover:bg-muted/50"}`}>
         <input type="radio" name="theme" value={option.value} checked={value === option.value} onChange={() => setTheme(option.value)} className="size-5 shrink-0 accent-[hsl(var(--primary))]" />
         <Icon aria-hidden="true" className="size-4" /><span className="text-sm font-medium">{option.label}</span>
       </label>;
     })}</div></fieldset>
-    <fieldset><legend className="mb-2 text-sm font-medium">Colour</legend><div className="grid gap-2 sm:grid-cols-3">{colourOptions.map(option => (
+    <fieldset><legend className="float-left mb-2 w-full text-sm font-medium">Colour</legend><div className="clear-left grid gap-2 sm:grid-cols-3">{colourOptions.map(option => (
       <label key={option.value} className={`flex min-h-20 cursor-pointer items-center gap-2 rounded-xl border p-4 ${colour === option.value ? "border-primary bg-muted ring-1 ring-primary" : "hover:bg-muted/50"}`}>
         <input type="radio" name="colour" value={option.value} checked={colour === option.value} onChange={() => { setColour(option.value); applyColour(option.value, document.documentElement, window.localStorage); }} className="size-5 shrink-0 accent-[hsl(var(--primary))]" />
         <span className="text-sm font-medium">{option.label}</span>
@@ -53,12 +53,11 @@ export function AppearanceSettings() {
         </span>
       </label>
     ))}</div></fieldset>
-    <fieldset><legend className="mb-1 text-sm font-medium">Effects</legend><p id="effects-hint" className="mb-2 text-sm text-muted-foreground">A soft glow on the tour and on a solved part. Nothing moves.</p><div className="grid gap-2 sm:grid-cols-2">{effectsOptions.map(option => (
+    <fieldset><legend className="float-left mb-1 w-full text-sm font-medium">Effects</legend><p id="effects-hint" className="clear-left mb-2 text-sm text-muted-foreground">Soft glow on the tour and solved parts.</p><div className="grid gap-2 sm:grid-cols-2">{effectsOptions.map(option => (
       <label key={option.value} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border p-4 ${effects === option.value ? "border-primary bg-muted ring-1 ring-primary" : "hover:bg-muted/50"}`}>
         <input type="radio" name="effects" value={option.value} aria-describedby="effects-hint" checked={effects === option.value} onChange={() => { setEffects(option.value); applyEffects(option.value, document.documentElement, window.localStorage); }} className="size-5 shrink-0 accent-[hsl(var(--primary))]" />
         <span className="text-sm font-medium">{option.label}</span>
       </label>
     ))}</div></fieldset>
-    <p className="text-sm leading-6 text-muted-foreground">Changes apply straight away. System follows your device preference. These choices stay on this device.</p>
   </section>;
 }

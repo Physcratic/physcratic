@@ -29,7 +29,7 @@ export function ReplayTours() {
   const [done, setDone] = useState(false);
   return (
     <section id="tours-settings" aria-labelledby="replay-tours-title" className={settingsCard}>
-      <SectionHeader id="replay-tours-title" title="Help and tours" icon={CircleHelp} tone="device" description={<>Play {tourIds.map((id) => `“${tours[id].name}”`).join(" and ")} again.</>} />
+      <SectionHeader id="replay-tours-title" title="Help and tours" icon={CircleHelp} tone="device" />
       <div className="flex flex-wrap items-center gap-4">
       <Button
         type="button"
