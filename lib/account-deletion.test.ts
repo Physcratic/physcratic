@@ -857,7 +857,7 @@ test('complete account erasure on actual auth and installed graph, disposable PG
     await assert.rejects(failedMigration.query(migration.replace('BEGIN;',`BEGIN;
       ALTER FUNCTION account_deletion_evidence_control(text,text,text,text,jsonb) RESET search_path;`)),/Unexpected 0028 routine/);
     await failedMigration.query('ROLLBACK');
-    assert.equal((await failedMigration.query("SELECT to_regprocedure('account_deletion_open_exception(text,text,text)') AS oid")).rows[0].oid,null);
+    assert.equal((await failedMigration.query("SELECT to_regprocedure('account_deletion_open_exception(text,text,text,text,timestamptz)') AS oid")).rows[0].oid,null);
    }finally{failedMigration.release();}
    await setup.query(migration);
    assert.deepEqual((await setup.query(eraserAcl)).rows,aclBefore);
@@ -867,18 +867,23 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    const fingerprint=async(id:string)=>(await setup.query("SELECT account_deletion_scope($1)->>'subjectFingerprint' AS fp",[id])).rows[0].fp;
    const subjectFingerprint=await fingerprint(subject.id);
    const authority=nonce(token());
-   const openSql='SELECT account_deletion_open_exception($1,$2,$3) AS id';
+   const verifiedAt=new Date(Date.now()-1000);
+   const emailSha256=nonce(subject.email);
+   const openSql='SELECT account_deletion_open_exception($1,$2,$3,$4,$5) AS id';
+   const openArgs=[subject.id,subjectFingerprint,emailSha256,authority,verifiedAt];
+   await assert.rejects(setup.query(openSql,[subject.id,subjectFingerprint,nonce(token()),authority,verifiedAt]),{code:'42501'});
+   await assert.rejects(setup.query(openSql,[...openArgs.slice(0,4),new Date(Date.now()-86_500_000)]),{code:'42501'});
    const execute='SELECT account_deletion_execute_exception($1,$2,$3) AS receipt';
    const scopeSql='SELECT account_deletion_arm_scope($1) AS snapshot';
    const [opened,duplicateOpen]=await Promise.all([
-    setup.query(openSql,[subject.id,subjectFingerprint,authority]),
-    setup.query(openSql,[subject.id,subjectFingerprint,authority]),
+    setup.query(openSql,openArgs),
+    setup.query(openSql,openArgs),
    ]);
    const id=opened.rows[0].id;
    assert.equal(duplicateOpen.rows[0].id,id);
    const pending=(await setup.query('SELECT nonce,expires_at FROM account_deletion_request WHERE id=$1',[id])).rows[0];
-   await assert.rejects(setup.query(openSql,[other.id,subjectFingerprint,authority]),{code:'42501'});
-   await assert.rejects(setup.query(openSql,[other.id,await fingerprint(other.id),authority]),{code:'42501'});
+   await assert.rejects(setup.query(openSql,[other.id,subjectFingerprint,nonce(other.email),authority,verifiedAt]),{code:'42501'});
+   await assert.rejects(setup.query(openSql,[other.id,await fingerprint(other.id),nonce(other.email),authority,verifiedAt]),{code:'42501'});
    const expires=new Date(Date.now()+600000);
    const arm=async(digest:string)=>{
     const {snapshot}= (await setup.query(scopeSql,[id])).rows[0];
@@ -897,9 +902,12 @@ test('complete account erasure on actual auth and installed graph, disposable PG
     assert.deepEqual(result,{status:200,body:{result:{approvals}}});
    };
    const digest=nonce(token());
+   await setup.query('UPDATE "user" SET email=$2 WHERE id=$1',[subject.id,'changed-exception@example.invalid']);
+   await assert.rejects(arm(digest),{code:'P0028'});
+   await setup.query('UPDATE "user" SET email=$2 WHERE id=$1',[subject.id,subject.email]);
    await arm(digest);
    for(const pool of [normal,erase,staff]){
-    await assert.rejects(pool.query(openSql,[subject.id,subjectFingerprint,authority]),{code:'42501'});
+    await assert.rejects(pool.query(openSql,openArgs),{code:'42501'});
     await assert.rejects(pool.query(execute,[id,subject.id,digest]),{code:'42501'});
     await assert.rejects(pool.query("SELECT account_deletion_review_exception($1,'{}')",[first.id]),{code:'42501'});
     await assert.rejects(pool.query('SELECT account_deletion_execute_core($1,NULL,NULL,$2,$3)',[subject.id,pending.nonce,digest]),{code:'42501'});
@@ -920,17 +928,24 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    await assert.rejects(staff.query("SELECT account_deletion_evidence_control($1,$2,NULL,'approve-exception',$3)",
     [first.id,firstSession.session.token,{id,intentSha256:digest,accessPurpose:'Synthetic no credential bypass'}]),{code:'42501'});
    // A subject cannot supply one of the two approvals, even as a current admin.
-   const selfId=(await setup.query(openSql,[first.id,await fingerprint(first.id),nonce(token())])).rows[0].id;
+   const selfId=(await setup.query(openSql,[first.id,await fingerprint(first.id),nonce(first.email),nonce(token()),verifiedAt])).rows[0].id;
    const selfScope=(await setup.query(scopeSql,[selfId])).rows[0].snapshot;
    const selfIntent=nonce(token());
    await setup.query('SELECT account_deletion_arm($1,$2,$3,$4,$5)',[selfId,first.id,selfScope.scopeSha256,selfIntent,expires]);
    assert.equal((await send(first,selfIntent,{id:selfId})).status,403);
+   const firstCredential=await dependencies(staff).password(first.id,first.password);
+   await setup.query(`UPDATE "session" SET "createdAt"=clock_timestamp()-interval '11 minutes' WHERE token=$1`,[firstSession.session.token]);
+   await assert.rejects(staff.query("SELECT account_deletion_evidence_control($1,$2,$3,'approve-exception',$4)",
+    [first.id,firstSession.session.token,firstCredential.hash,{id,intentSha256:digest,accessPurpose:'Synthetic stale session'}]),{code:'42501'});
+   await setup.query(`UPDATE "session" SET "createdAt"=clock_timestamp() WHERE token=$1`,[firstSession.session.token]);
    await Promise.all([approved(first,digest,1),approved(first,digest,1)]);
    await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'42501'});
    await approved(second,digest,2);
    await setup.query("UPDATE community_staff SET role='moderator' WHERE user_id=$1",[second.id]);
    await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'42501'});
    await setup.query("UPDATE community_staff SET role='admin' WHERE user_id=$1",[second.id]);
+   await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'42501'});
+   assert.equal((await send(second,digest)).status,403);
 
    const path='solution-evidence/synthetic-exception/'+randomUUID()+'.png';
    await setup.query(`INSERT INTO solution_evidence(id,"userId",pathname,filename,"mediaType",bytes,sha256)
@@ -954,12 +969,13 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    let intent:string;
    try{
     await writeFile(key,randomBytes(32),{mode:0o600});
-    const record={kind:'account-deletion-arm-intent-v2',...snapshot,tallyReview:{
+    const record={kind:'account-deletion-arm-intent-v2',...snapshot,
+     recordedUtc:new Date().toISOString(),expiresUtc:expires.toISOString(),tallyReview:{
      subjectFingerprint,emailSha256:snapshot.scope.emailSha256,reference:'Synthetic matched search',
      submissions:[{id:'synthetic-unawarded',kind:'unawarded',dispositionRef:'Private manual disposition'}],
     }};
     assert.throws(()=>writeCaseRecord(sealed,key,Buffer.from(JSON.stringify(record))),/exception authority/);
-    const valid={...record,exceptionReview:{authoritySha256:authority,subjectFingerprint,
+    const valid={...record,exceptionReview:{authoritySha256:authority,subjectFingerprint,emailSha256,verifiedAtUtc:verifiedAt.toISOString(),
      identityRef:'Private synthetic identity',intentRef:'Private synthetic requester intent',
      ordinaryRecoveryRef:'Private synthetic failed recovery',independentReviewRef:'Private synthetic reviewer',
     }};

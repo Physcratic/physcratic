@@ -44,7 +44,11 @@ function parseRecord(bytes) {
   const exception = record.exceptionReview;
   if (authority === undefined ? exception !== undefined : (
     !sha.test(authority ?? '') || exception?.authoritySha256 !== authority
-    || exception?.subjectFingerprint !== scope.subjectFingerprint
+    || exception?.subjectFingerprint !== scope.subjectFingerprint || exception?.emailSha256 !== scope.emailSha256
+    || !Number.isFinite(Date.parse(exception?.verifiedAtUtc))
+    || !(Date.parse(exception.verifiedAtUtc) <= Date.parse(record.recordedUtc))
+    || !(Date.parse(record.recordedUtc) < Date.parse(record.expiresUtc))
+    || !(Date.parse(record.expiresUtc) <= Date.parse(exception.verifiedAtUtc) + 86_400_000)
     || !reference(exception?.identityRef) || !reference(exception?.intentRef)
     || !reference(exception?.ordinaryRecoveryRef) || !reference(exception?.independentReviewRef)
   )) {

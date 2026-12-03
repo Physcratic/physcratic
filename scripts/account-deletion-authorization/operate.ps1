@@ -55,13 +55,15 @@ DO $$ BEGIN RAISE EXCEPTION 'Unexpected erasure owner or missing custody migrati
 \endif
 '@
     $expires = if ($record) { ([DateTimeOffset]$record.expiresUtc).UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ') } else { '' }
+    $isExceptional = [bool]($record -and $record.exceptionReview)
     $scope = if ($record) { [string]$record.scopeSha256 } else { '' }
     $subject = if ($record) { [string]$record.subject } elseif ($exception) { [string]$exception.subject } else { '' }
     $arguments = @('-X','-w','-qAt','-v','ON_ERROR_STOP=1','-d',$connection,
         '-v',"expected_database=$Database",'-v',"expected_login=$Login",'-v',"expected_owner=$Owner",
         '-v',"expected_version=$ServerVersion",'-v',"case_id=$CaseId",'-v',"intent_sha=$IntentSha256",
-        '-v',"scope_sha=$scope",'-v',"valid_until=$expires",
-        '-v',"authority_sha=$authoritySha",'-v',"subject_fingerprint=$($exception.subjectFingerprint)",'-f','-')
+        '-v',"scope_sha=$scope",'-v',"valid_until=$expires",'-v',"expect_exception=$isExceptional",
+        '-v',"authority_sha=$authoritySha",'-v',"subject_fingerprint=$($exception.subjectFingerprint)",
+        '-v',"email_sha=$($exception.emailSha256)",'-v',"authority_verified_at=$authorityVerifiedAt",'-f','-')
     $result = "\set subject '$subject'`n$dbSql`n$Sql`nCOMMIT;`n" | & $psql @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Database outcome unconfirmed. Preserve the intent and reconcile before retrying.' }
     $result
@@ -70,6 +72,7 @@ DO $$ BEGIN RAISE EXCEPTION 'Unexpected erasure owner or missing custody migrati
 $record = $null
 $exception = $null
 $authoritySha = ''
+$authorityVerifiedAt = ''
 if ($ExceptionAuthorityFile) {
     if ($Action -notin 'OpenException','RecordIntent') { throw 'Use the independently recovered case for this action.' }
     $authorityBytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $ExceptionAuthorityFile).Path)
@@ -78,9 +81,15 @@ if ($ExceptionAuthorityFile) {
     $exception = ConvertFrom-Json -InputObject ($utf8.GetString($authorityBytes))
     if ($exception.kind -cne 'account-deletion-exception-authority-v1' -or
         $exception.subject -cnotmatch '^[A-Za-z0-9_-]{1,128}$' -or
-        $exception.subjectFingerprint -cnotmatch '^[a-f0-9]{64}$') {
+        $exception.subjectFingerprint -cnotmatch '^[a-f0-9]{64}$' -or
+        $exception.emailSha256 -cnotmatch '^[a-f0-9]{64}$') {
         throw 'Exact verified exception authority required.'
     }
+    $verified = [DateTimeOffset]$exception.verifiedAtUtc
+    if ($verified -le [DateTimeOffset]::UtcNow.AddHours(-24) -or $verified -gt [DateTimeOffset]::UtcNow) {
+        throw 'Independent identity verification must be current.'
+    }
+    $authorityVerifiedAt = $verified.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'")
     foreach ($reference in $exception.identityRef,$exception.intentRef,$exception.ordinaryRecoveryRef,$exception.independentReviewRef) {
         if ($reference -isnot [string] -or !$reference.Trim() -or $reference.Length -gt 256) {
             throw 'Four private evidence references are required.'
@@ -91,7 +100,7 @@ if ($Action -eq 'OpenException') {
     if (!$exception -or (Read-Host 'Type VERIFIED EXCEPTION AUTHORITY after independent subject and request review') -cne 'VERIFIED EXCEPTION AUTHORITY') {
         throw 'No exception opening attempted.'
     }
-    Invoke-CaseSql "SELECT public.account_deletion_open_exception(:'subject', :'subject_fingerprint', :'authority_sha');"
+    Invoke-CaseSql "SELECT public.account_deletion_open_exception(:'subject', :'subject_fingerprint', :'email_sha', :'authority_sha', :'authority_verified_at'::timestamptz);"
     return
 }
 $scopeQuery = "SELECT public.account_deletion_arm_scope(:'case_id'::uuid);"
@@ -148,11 +157,13 @@ if ($Action -eq 'RecordIntent') {
     }
     if ($scope.scope.exceptionAuthoritySha256) {
         if (!$exception -or $scope.scope.exceptionAuthoritySha256 -cne $authoritySha -or
-            $scope.subject -cne $exception.subject -or $scope.scope.subjectFingerprint -cne $exception.subjectFingerprint) {
+            $scope.subject -cne $exception.subject -or $scope.scope.subjectFingerprint -cne $exception.subjectFingerprint -or
+            $scope.scope.emailSha256 -cne $exception.emailSha256 -or $validUntil -gt $verified.AddHours(24)) {
             throw 'The reviewed exception authority and current scope differ.'
         }
         $record.exceptionReview = [ordered]@{
             authoritySha256=$authoritySha; subjectFingerprint=$exception.subjectFingerprint
+            emailSha256=$exception.emailSha256; verifiedAtUtc=$authorityVerifiedAt
             identityRef=$exception.identityRef; intentRef=$exception.intentRef
             ordinaryRecoveryRef=$exception.ordinaryRecoveryRef; independentReviewRef=$exception.independentReviewRef
         }
@@ -232,8 +243,10 @@ FROM public.account_deletion_request r WHERE r.id=:'case_id'::uuid \gset
 -- The trusted scope routine holds the subject, request and scope locks until
 -- commit. Re-read the row and time after inspection before reporting a match.
 SELECT CASE
- WHEN EXISTS (SELECT FROM public.account_deletion_receipt_store WHERE id=:'case_id'::uuid
-   AND arm_intent_sha256=:'intent_sha' AND expires_at>clock_timestamp())
+ WHEN EXISTS (SELECT FROM public.account_deletion_receipt_store rcp WHERE id=:'case_id'::uuid
+   AND arm_intent_sha256=:'intent_sha' AND expires_at>clock_timestamp()
+   AND actor_tag=encode(sha256(convert_to(:'subject'||':'||nonce,'UTF8')),'hex')
+   AND coalesce((to_jsonb(rcp)->>'exceptional')::boolean,false)=:'expect_exception'::boolean)
    AND NOT EXISTS (SELECT FROM public."user" WHERE id=:'subject')
    AND NOT EXISTS (SELECT FROM public.session WHERE "userId"=:'subject')
    AND NOT EXISTS (SELECT FROM public.account WHERE "userId"=:'subject')

@@ -164,7 +164,7 @@ INSERT INTO account(id,"accountId","providerId","userId",password,"createdAt","u
 SQL
 snapshot=$(db -c "SELECT account_deletion_scope('exception-subject')")
 node -e 'const {subjectFingerprint,emailSha256}=JSON.parse(process.argv[1]);
- console.log(JSON.stringify({kind:"account-deletion-exception-authority-v1",subject:"exception-subject",subjectFingerprint,
+ console.log(JSON.stringify({kind:"account-deletion-exception-authority-v1",subject:"exception-subject",subjectFingerprint,emailSha256,verifiedAtUtc:new Date(Date.now()-1000).toISOString(),
  identityRef:"Synthetic independently checked identity", intentRef:"Synthetic verified request",
  ordinaryRecoveryRef:"Synthetic ordinary recovery unavailable",independentReviewRef:"Synthetic separate approval"}));
  console.error(JSON.stringify({subjectFingerprint,emailSha256,reference:"Synthetic empty Tally match",submissions:[]}));' \

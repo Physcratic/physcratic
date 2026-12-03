@@ -4,25 +4,36 @@ BEGIN;
 -- the public interfaces. Only the trusted owner can open or run an exception.
 ALTER TABLE account_deletion_request
  ADD COLUMN exception_authority_sha256 text CHECK (exception_authority_sha256 ~ '^[a-f0-9]{64}$'),
+ ADD COLUMN exception_email_sha256 text CHECK (exception_email_sha256 ~ '^[a-f0-9]{64}$'),
  ADD COLUMN exception_reviewed_intent text CHECK (exception_reviewed_intent ~ '^[a-f0-9]{64}$'),
  ADD COLUMN exception_reviewers text[] NOT NULL DEFAULT '{}',
+ ADD COLUMN exception_reviewer_generations timestamptz[] NOT NULL DEFAULT '{}',
+ ADD CHECK ((exception_authority_sha256 IS NULL) = (exception_email_sha256 IS NULL)),
  ADD CHECK (cardinality(exception_reviewers)<=2 AND array_position(exception_reviewers,NULL) IS NULL
+   AND cardinality(exception_reviewers)=cardinality(exception_reviewer_generations)
+   AND array_position(exception_reviewer_generations,NULL) IS NULL
    AND ((cardinality(exception_reviewers)=0) = (exception_reviewed_intent IS NULL))
    AND (exception_authority_sha256 IS NOT NULL OR cardinality(exception_reviewers)=0));
 ALTER TABLE account_deletion_receipt_store ADD COLUMN exceptional boolean NOT NULL DEFAULT false;
 
-CREATE FUNCTION account_deletion_open_exception(subject text, fingerprint text, authority_sha256 text) RETURNS uuid
+CREATE FUNCTION account_deletion_open_exception(subject text, fingerprint text, email_sha256 text,
+ authority_sha256 text, verified_at timestamptz) RETURNS uuid
 LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
-DECLARE request_id uuid; existing_subject text;
+DECLARE request_id uuid; existing_subject text; snapshot jsonb;
 BEGIN
  PERFORM account_deletion_policy_ready();
  IF subject IS NULL OR subject='__physcratic_deleted_principal_v1__'
    OR (fingerprint ~ '^[a-f0-9]{64}$') IS NOT TRUE
-   OR (authority_sha256 ~ '^[a-f0-9]{64}$') IS NOT TRUE THEN
+   OR (email_sha256 ~ '^[a-f0-9]{64}$') IS NOT TRUE
+   OR (authority_sha256 ~ '^[a-f0-9]{64}$') IS NOT TRUE
+   OR (verified_at<=clock_timestamp() AND verified_at+interval '24 hours'>clock_timestamp()) IS NOT TRUE THEN
    RAISE EXCEPTION 'Exact verified exception authority required' USING ERRCODE='42501';
  END IF;
  PERFORM 1 FROM "user" WHERE id=subject FOR UPDATE;
- IF NOT FOUND OR account_deletion_scope(subject)->>'subjectFingerprint' IS DISTINCT FROM fingerprint THEN
+ IF NOT FOUND THEN RAISE EXCEPTION 'Exact subject could not be verified' USING ERRCODE='42501'; END IF;
+ snapshot:=account_deletion_scope(subject);
+ IF snapshot->>'subjectFingerprint' IS DISTINCT FROM fingerprint
+   OR snapshot->>'emailSha256' IS DISTINCT FROM email_sha256 THEN
    RAISE EXCEPTION 'Exact subject could not be verified' USING ERRCODE='42501';
  END IF;
  -- The same external authority record can only open one live case. Repeating
@@ -36,9 +47,9 @@ BEGIN
    END IF;
    RETURN request_id;
  END IF;
- INSERT INTO account_deletion_request(user_id,nonce,expires_at,exception_authority_sha256)
+ INSERT INTO account_deletion_request(user_id,nonce,expires_at,exception_authority_sha256,exception_email_sha256)
  VALUES(subject, encode(sha256(convert_to(gen_random_uuid()::text||gen_random_uuid()::text,'UTF8')),'hex'),
-   clock_timestamp()+interval '24 hours', authority_sha256) RETURNING id INTO request_id;
+   verified_at+interval '24 hours', authority_sha256,email_sha256) RETURNING id INTO request_id;
  RETURN request_id;
 END $$;
 
@@ -50,7 +61,7 @@ CREATE UNIQUE INDEX account_deletion_exception_authority
 CREATE FUNCTION account_deletion_review_exception(actor text, payload jsonb) RETURNS jsonb
 LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
 DECLARE case_id uuid; intent text; snapshot jsonb; pending account_deletion_request%ROWTYPE;
- reviewers text[];
+ reviewers text[]; generations timestamptz[]; generation timestamptz;
 BEGIN
  IF jsonb_typeof(payload) IS DISTINCT FROM 'object'
    OR NOT (payload ?& ARRAY['id','intentSha256','accessPurpose'])
@@ -71,11 +82,23 @@ BEGIN
    RAISE EXCEPTION 'Independent current exception approval required' USING ERRCODE='42501';
  END IF;
  reviewers:=CASE WHEN pending.exception_reviewed_intent=intent THEN pending.exception_reviewers ELSE '{}'::text[] END;
+ generations:=CASE WHEN pending.exception_reviewed_intent=intent THEN pending.exception_reviewer_generations ELSE '{}'::timestamptz[] END;
+ -- All previously recorded reviewers must retain their exact appointment.
+ -- Authorization of this actor already locked their current staff row.
+ IF (SELECT count(*) FROM (
+   SELECT s.user_id FROM community_staff s JOIN unnest(reviewers,generations) review(id,appointed)
+      ON s.user_id=review.id AND s.updated_at=review.appointed WHERE s.role='admin'
+   ORDER BY s.user_id FOR SHARE OF s NOWAIT
+ ) current_reviewers)<>cardinality(reviewers) THEN
+   RAISE EXCEPTION 'Reviewer appointment changed. Disarm and review a new intent' USING ERRCODE='42501';
+ END IF;
  -- Idempotent retry for the same authenticated reviewer. It never counts twice.
  IF actor=ANY(reviewers) THEN RETURN jsonb_build_object('approvals',cardinality(reviewers)); END IF;
  IF cardinality(reviewers)>=2 THEN RAISE EXCEPTION 'Exception review already recorded' USING ERRCODE='42501'; END IF;
  reviewers:=array_append(reviewers,actor);
- UPDATE account_deletion_request SET exception_reviewed_intent=intent,exception_reviewers=reviewers WHERE id=case_id;
+ SELECT updated_at INTO STRICT generation FROM community_staff WHERE user_id=actor AND role='admin';
+ UPDATE account_deletion_request SET exception_reviewed_intent=intent,exception_reviewers=reviewers,
+   exception_reviewer_generations=array_append(generations,generation) WHERE id=case_id;
  INSERT INTO account_deletion_access(operator_tag,purpose,action,expires_at)
  SELECT actor,payload->>'accessPurpose','approve-exception',clock_timestamp()+access_lifetime FROM account_deletion_policy;
  RETURN jsonb_build_object('approvals',cardinality(reviewers));
@@ -94,9 +117,11 @@ BEGIN
    OR least(pending.armed_until,pending.expires_at)<=clock_timestamp()
    OR pending.user_id=ANY(pending.exception_reviewers)
    OR intent=ANY(pending.revoked_arm_intents) THEN RETURN false; END IF;
- SELECT count(*) INTO reviewers FROM (
-   SELECT user_id FROM community_staff WHERE role='admin' AND user_id=ANY(pending.exception_reviewers)
-   ORDER BY user_id FOR SHARE NOWAIT
+ SELECT count(DISTINCT user_id) INTO reviewers FROM (
+   SELECT s.user_id FROM community_staff s
+   JOIN unnest(pending.exception_reviewers,pending.exception_reviewer_generations) review(id,appointed)
+     ON s.user_id=review.id AND s.updated_at=review.appointed WHERE s.role='admin'
+   ORDER BY s.user_id FOR SHARE OF s NOWAIT
  ) active;
  RETURN reviewers=2;
 END $$;
@@ -180,6 +205,10 @@ END $body$);
   ARRAY['account_deletion_arm_scope(uuid)',
         $old$ snapshot:=account_deletion_scope(subject);$old$,
         $new$ snapshot:=account_deletion_scope(subject);
+ IF EXISTS(SELECT FROM account_deletion_request WHERE id=case_id AND exception_authority_sha256 IS NOT NULL
+    AND exception_email_sha256 IS DISTINCT FROM snapshot->>'emailSha256') THEN
+   RAISE EXCEPTION 'Exceptional identity evidence no longer matches the account' USING ERRCODE='P0028';
+ END IF;
  snapshot:=snapshot||coalesce((SELECT jsonb_build_object('exceptionAuthoritySha256',exception_authority_sha256)
    FROM account_deletion_request WHERE id=case_id AND exception_authority_sha256 IS NOT NULL),'{}');$new$],
   ARRAY['account_deletion_evidence_control(text,text,text,text,jsonb)',
@@ -224,7 +253,7 @@ END $$;
 DO $configuration$
 DECLARE schema_name text := current_schema(); signature text;
 BEGIN
- FOREACH signature IN ARRAY ARRAY['account_deletion_open_exception(text,text,text)',
+ FOREACH signature IN ARRAY ARRAY['account_deletion_open_exception(text,text,text,text,timestamptz)',
    'account_deletion_review_exception(text,jsonb)', 'account_deletion_verify_exception(account_deletion_request,text)',
    'account_deletion_execute_core(text,text,text,text,text)', 'account_deletion_execute_exception(uuid,text,text)'] LOOP
    EXECUTE format('ALTER FUNCTION %I.%s SET search_path=pg_catalog,%I,pg_temp',schema_name,signature,schema_name);
