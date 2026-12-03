@@ -78,12 +78,6 @@ jobs:
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
         run: node --require ./tests/server-only-register.cjs --import tsx tests/authored-expression.browser.mjs
-      - name: PDF-first Studio, publication and private solution boundaries
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-          PDF_STUDIO_ONLY: "1"
-          PDF_STUDIO_SCREENSHOTS: ${{ runner.temp }}/studio-screenshots
-        run: node --require ./tests/server-only-register.cjs --import tsx tests/problem-authoring.browser.mjs
       - name: Simple Studio problem options, 16px text and 44px targets
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
@@ -120,6 +114,42 @@ jobs:
           name: public-solution-screenshots
           path: ${{ runner.temp }}/public-solution-screenshots/**/*.png
           if-no-files-found: warn
+
+  browser-studio:
+    name: Authored student browser, PDF Studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      AUTHORING_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/physcratic_authoring_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/authored-browser-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$RUNNER_TEMP/authored-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: PDF-first Studio, publication and private solution boundaries
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
+          PDF_STUDIO_ONLY: "1"
+          PDF_STUDIO_SCREENSHOTS: ${{ runner.temp }}/studio-screenshots
+        run: node --require ./tests/server-only-register.cjs --import tsx tests/problem-authoring.browser.mjs
       - name: Studio desktop and mobile visual evidence
         if: always()
         uses: actions/upload-artifact@v4

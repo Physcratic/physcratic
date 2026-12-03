@@ -60,6 +60,14 @@ The retarget verification passed 102 focused checks and 24 theme combinations ac
 
 `vercel.json` disabled Git deployments on both verified trees. Read-only Vercel checks found zero deployments for the branch or merge SHA, and zero new deployments after the merge in the linked Production and Integration projects. Phase 1 qualification covers the fixture preview.
 
+## Overnight execution ledger
+
+- Objective. Complete upstream reconciliation in #342, then develop the Phase 2 foundation on a fresh branch from the verified integration result.
+- Baseline. Reconciliation started from `feature/forums` at `503b2823f518f13d21764434db781a33c79b4776`. It includes `main` at `b0582b55991d08d09f7c27f5c97e02845fcf06ca`, including the #341 workflow split. The latest recorded hosted erasure baseline is 0028. Canonical source includes 0029.
+- Invariants. Fixture-only hosted behavior, default-off and Production denial. Keep upstream ancestry, migration bytes, erasure packages and existing release fences intact. A persistent test implementation must be unavailable to hosted requests regardless of flags.
+- Evidence. The earlier reconciliation build, focused and Forums browser checks passed. The #341 refresh changes only the Authored student browser workflow and engineering documentation. Fresh exact-head CI, including both split jobs, is the integration gate.
+- Next action. Verify #342 on the refreshed head and merge only if all applicable checks pass. Fetch and verify the integrated tip before creating the Phase 2 branch.
+
 ## Phase 2 entry
 
 Phase 1 acceptance closes fixture review. Phase 2 still needs authorization and agreement on the persistent row, visibility and pagination contracts. The proposed post, reply and vote relations need reviewed ownership, same-thread ancestry, idempotency, edit versions, transactional scores, runtime privileges and quotas. Settle guest indexing, root tombstone behavior, self-votes and thread locking with the owner.

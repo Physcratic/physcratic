@@ -1950,3 +1950,12 @@ Separate draft stacked on revised P2 #143 (`0d929b3`), main `01757c0` incorporat
 
 - **Effect:** ten of the 15 are now in the Beginner band (0 to 800) and five in the lower Intermediate band. The mixed library order and the rating filter follow the new numbers. The tests that pinned Physcratic counts at one rating now read them from the catalogue.
 - **Tests:** `lib/problem-archive.test.ts` checks the 15 ratings and their source exactly, that the owner file and the calibrated list do not both name them, and that the 14 November source is unchanged.
+
+## 2026-12-03 - Split the Authored student browser job
+
+The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s on one PR and hit the 15 minute limit on four others. It is now two jobs that share the same Postgres service, setup, install and browser tooling, each with `timeout-minutes: 15`.
+
+- **`browser`** (name unchanged, so any required check on it keeps working): the student, expression, simple options, typing, tour, confirm sheet, colour themes, auth spacing and public solutions steps, plus the public solution screenshots upload. About 400s of test time.
+- **`browser-studio`** (check name "Authored student browser, PDF Studio"): the PDF-first Studio, publication and private solution boundaries step, plus the Studio screenshots upload. About 330s of test time.
+- **Unchanged:** every step, command, environment variable and the trigger paths. No test was added or removed. Branch protection is untouched. The owner can add the new check as required if wanted.
+- **Manifests:** the workflow file is pinned only in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already fails 23 lines before and after. The four manifests that CI checks still pass.
