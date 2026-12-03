@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, ImageIcon } from "lucide-react";
+import { SaveFeedback, SectionHeader, settingsCard, SettingsNotice } from "@/components/account/settings-section";
 import { Button } from "@/components/ui/button";
 import { mediaResponse, profileRequest, ProfileRequestError } from "@/lib/community/profile-client";
 import { emptyProfileMedia, type ProfileMediaSet, type ProfileMediaKind } from "@/lib/community/profile-media-contracts";
@@ -51,18 +52,18 @@ export function ProfileMediaControls({ ownerId, enabled, saved, verified, onChan
     } finally { saving.current = false; if (alive.current) setBusy(false); }
   }
   const unavailable = busy || uncertain || Boolean(loadError) || isValidating;
-  return <section id="image-settings" aria-labelledby="image-heading" aria-busy={busy || isLoading} className="flex scroll-mt-6 flex-col gap-5 rounded-2xl border bg-card p-5 sm:p-7">
-    <header className="flex flex-col gap-1"><h2 id="image-heading" className="text-lg font-semibold">Profile customization</h2><p className="text-sm leading-6 text-muted-foreground">Add a picture and banner. Both follow your profile visibility.</p></header>
-    {!enabled ? <p className="rounded-xl bg-muted/50 p-4 text-sm leading-6 text-muted-foreground">Profile images are not available yet. You can save profile details without images.</p>
-      : !saved ? <p className="text-sm text-muted-foreground">Save your profile before adding images.</p>
-      : !verified ? <p className="text-sm text-muted-foreground">Verify your email before changing profile images.</p>
+  return <section id="image-settings" aria-labelledby="image-heading" aria-busy={busy || isLoading} className={settingsCard}>
+    <SectionHeader id="image-heading" title="Profile customization" icon={ImageIcon} tone="public" description="Add a picture and banner." />
+    {!enabled ? <SettingsNotice>Profile images are not available yet. You can save profile details without images.</SettingsNotice>
+      : !saved ? <SettingsNotice>Save your profile before adding images.</SettingsNotice>
+      : !verified ? <SettingsNotice>Verify your email before changing profile images.</SettingsNotice>
       : <>
-        {isLoading ? <p role="status" className="text-sm">Loading profile images…</p> : data && <div className="grid items-start gap-4 sm:grid-cols-2">
+        {isLoading ? <p role="status" className="text-sm">Loading profile images…</p> : data && <div className="grid items-start gap-6 sm:grid-cols-2">
           <ProfilePictureUpload media={images.avatar} busy={unavailable} onUpload={(file, crop) => change("avatar", file, false, crop)} onRemove={() => void change("avatar")} />
           <ProfileBannerUpload media={images.banner} busy={unavailable} onUpload={(file, crop) => change("banner", file, false, crop)} onRemove={() => void change("banner")} />
         </div>}
         {busy && <p role="status" className="text-sm text-muted-foreground">Saving image change…</p>}
-        {(error || loadError) && <Alert variant="destructive"><AlertCircle aria-hidden="true" /><AlertDescription className="flex flex-col gap-3">
+        {(error || loadError) && <Alert variant="destructive"><AlertCircle aria-hidden="true" /><AlertDescription className="flex flex-col gap-2">
           <p>{error || "Profile images could not be loaded. You can still edit your profile details."}</p>
           {uncertain && <p>Reload to check the saved images before making another change.</p>}
           <div><Button type="button" size="sm" variant="outline" disabled={busy || isValidating} onClick={async () => {
@@ -71,8 +72,8 @@ export function ProfileMediaControls({ ownerId, enabled, saved, verified, onChan
             catch { if (alive.current) setError("Profile images are still unavailable. Try again later."); }
           }}>{isValidating ? "Reloading…" : "Reload profile images"}</Button></div>
         </AlertDescription></Alert>}
-        {success && <p role="status" className="text-sm">{success}</p>}
-        {data?.cleanupPending && <div className="flex flex-col gap-2 text-sm leading-6 text-muted-foreground"><p>An older image is awaiting cleanup. Interrupted uploads wait an hour before removal.</p><div><Button type="button" size="sm" variant="outline" disabled={unavailable} onClick={() => void change(undefined, undefined, true)}>Clean up old images</Button></div></div>}
+        <SaveFeedback success={success} />
+        {data?.cleanupPending && <div className="flex flex-col gap-2 rounded-xl bg-muted p-4 text-sm leading-6"><p>An older image is awaiting cleanup. Interrupted uploads wait an hour before removal.</p><div><Button type="button" size="sm" variant="outline" disabled={unavailable} onClick={() => void change(undefined, undefined, true)}>Clean up old images</Button></div></div>}
       </>}
   </section>;
 }
