@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { SkipLink } from "@/components/skip-link";
 import { ProblemBackLink } from "./problem-nav";
+import { LegalLinks } from "@/components/legal-footer";
 
 /**
  * Shared reading frame for published community, Practice, Arena and archive problems. The header has one way back,
@@ -28,6 +29,6 @@ export function ProblemRoom({ children, status, footer, backHref }: { children: 
       </div>
     </header>
     <main id="solver-main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1440px] space-y-7 px-4 py-6 focus:outline-none sm:px-8 sm:py-10">{children}</main>
-    {footer && <footer className="mx-auto max-w-[1440px] border-t px-5 py-6 text-xs leading-relaxed text-muted-foreground sm:px-8">{footer}</footer>}
+    <footer className="mx-auto max-w-[1440px] border-t px-5 py-4 text-xs leading-relaxed text-muted-foreground sm:px-8">{footer && <div className="py-2">{footer}</div>}<LegalLinks /></footer>
   </div>;
 }
