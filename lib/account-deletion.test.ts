@@ -28,6 +28,25 @@ test('account-deletion OFF is fail-closed before private bindings',async()=>{
  try{assert.equal((await actual.POST(new Request('https://synthetic.test/api/account-deletion',{method:'POST'}))).status,503);assert.equal((await admin.POST(new Request('https://synthetic.test/api/admin/account-deletion',{method:'POST'}))).status,503);}finally{if(previous!==undefined)process.env.ACCOUNT_DELETION_ENABLED=previous;}
 });
 
+test('scheduled cleanup remains off outside Production and rejects unauthenticated GET',async()=>{
+ const {GET}=await import('../app/api/admin/account-deletion/route');
+ const names=['VERCEL_ENV','ACCOUNT_DELETION_FILE_CRON_ENABLED','CRON_SECRET'];
+ const previous=names.map(key=>process.env[key]);
+ try{
+  process.env.CRON_SECRET='synthetic-cron-secret';
+  process.env.ACCOUNT_DELETION_FILE_CRON_ENABLED='true';
+  process.env.VERCEL_ENV='preview';
+  const scheduled=(authorization:string)=>GET(new Request('https://synthetic.test/api/admin/account-deletion',{headers:{authorization}}));
+  assert.equal((await scheduled('Bearer synthetic-cron-secret')).status,404);
+  process.env.VERCEL_ENV='production';
+  assert.equal((await scheduled('Bearer wrong')).status,401);
+  delete process.env.ACCOUNT_DELETION_FILE_CRON_ENABLED;
+  assert.equal((await scheduled('Bearer synthetic-cron-secret')).status,404);
+ }finally{
+  names.forEach((key,index)=>{if(previous[index]===undefined)delete process.env[key];else process.env[key]=previous[index];});
+ }
+});
+
 test('complete account erasure on actual auth and installed graph, disposable PG only',{skip:!url&&'Use disposable PostgreSQL'},async t=>{
  const target=new URL(url!);assert.equal(target.hostname,'127.0.0.1');assert.equal(target.pathname,'/physcratic_authoring_test');assert.equal(target.search,'');
  const previousBlobRetries=process.env.VERCEL_BLOB_RETRIES;
