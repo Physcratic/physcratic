@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MathAnswerField } from "@/components/physics/math-answer-field";
 import { cleanLatex } from "@/components/physics/answer-palette";
 import { primeKeyboard } from "@/components/physics/mathfield-touch";
+import { spokenEquation } from "@/lib/equation-spoken";
 
 /** The same text and maths spans a text block saves. Nothing new is stored. */
 export type Span = { kind: "text"; text: string } | { kind: "math"; latex: string };
@@ -47,9 +48,9 @@ function makeChip(latex: string, id: string): HTMLElement {
 function fillChip(chip: HTMLElement, latex: string) {
   chip.dataset.latex = latex;
   chip.innerHTML = `<span aria-hidden="true">${renderLatex(latex)}</span>`;
-  // The name holds the text the chip shows (WCAG 2.5.3). The LaTeX source stays available as the description.
-  const shown = (chip.textContent ?? "").replace(/[\u200b-\u200d\ufeff]/g, "").replace(/\s+/g, " ").trim();
-  chip.setAttribute("aria-label", latex.trim() && shown ? `Equation ${shown}. Press Enter to edit.` : "Empty equation. Press Enter to edit.");
+  // The name speaks the equation in reading order, not the order the layout shows. The LaTeX source stays available as the description.
+  const spoken = spokenEquation(latex);
+  chip.setAttribute("aria-label", latex.trim() && spoken ? `Equation ${spoken}. Press Enter to edit.` : "Empty equation. Press Enter to edit.");
   if (latex.trim()) chip.setAttribute("aria-description", latex);
   else chip.removeAttribute("aria-description");
 }
