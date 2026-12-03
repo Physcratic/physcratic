@@ -1,6 +1,6 @@
-## Forums fixture preview (3 December 2026)
+## Forums Phase 1 accepted (4 December 2026)
 
-The [Forums Phase 1 slice](FORUMS.md) is for architect review. Proceed to persistent design only after that review and agreement on the forum lifecycle and moderation contracts.
+The architect accepted [PR #328](https://github.com/Physcratic/physcratic/pull/328), integrated into `feature/forums` as `295d150e3409b40ac07e3d9e545c8de335f3dc56`. Before an authorized Phase 2, follow the [reconciliation plan](FORUMS.md#phase-2-entry) and agree on the forum lifecycle and moderation contracts.
 
 ## Controlled prelaunch persistence (1 December 2026)
 
