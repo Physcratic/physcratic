@@ -75,9 +75,14 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-retention" className="flex flex-col gap-3">
           <h2 id="privacy-retention" className="text-xl font-semibold text-foreground">Retention and deletion</h2>
           <p>
-            If Delete account is available in Settings, you can use it to remove your sign-in and ordinary private
-            account data from the live service. Files may still be awaiting cleanup. The receipt covers files queued for
-            deletion in that request. Keep the original browser tab open to look up the receipt for up to 30 days after deletion.
+            If Delete account is available in Settings, you can request deletion there. For verified requests, we
+            commit to removing your sign-in and ordinary private account data from the live service within 30 days of
+            receiving your request.
+          </p>
+          <p>
+            We track private file cleanup against the same deadline. If any step is still pending, we will tell you
+            what remains and continue working on it. The receipt covers files queued for deletion in that request.
+            Keep the original browser tab open to look up the receipt for up to 30 days after deletion.
           </p>
           <p>
             We keep necessary case evidence involving other people for up to 90 days, subject to a justified hold, and

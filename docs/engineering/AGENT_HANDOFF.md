@@ -6,6 +6,10 @@ The owner confirms the product is prelaunch and testing uses test accounts. [Cur
 
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. The hosted record lists the deferred tests and the unresolved separate `/api/dashboard` 503. Temporary synthetic records remain pending exact identification and owner approval for any cleanup.
 
+## Account deletion policy approved (3 December 2026)
+
+The owner approved the revised 30-day Privacy copy, six policy fields, 30/90/90/7-day intervals, daily queue review and the restricted recovery outage tradeoff. Policy Inspect reported an empty policy and erasure inventory with 19 upload holds. The scoped catalogue digest matched an offline reconstruction. Final ledger reconciliation and independent catalogue acceptance still precede sealing the exact plan. Keep Apply, credential binding, archival controls, deployment and activation separately authorized. [Approved policy](ACCOUNT_DELETION_READINESS.md#restricted-recovery-and-30-day-deletion-commitment)
+
 ## Account deletion overnight handoff (3 December 2026)
 
 Hosted recovery is deferred. Use the intact-Production-only policy and the original-intake 30-day deadline. Ordinary signed-out recovery passed on real disposable auth and 0028. The verified requester without recoverable proof remains a public release blocker. Two historical Production-derived endpoints remain enabled and require witnessed isolation. Carry forward accepted cutover, custody, Tally, storage and credential evidence. Next use the immutable owner package for independent review and bounded read-only preflight. Policy insertion, credential binding, protected acceptance and public activation each need their own authorization. [Current checkpoint](ACCOUNT_DELETION_READINESS.md#release-preparation-checkpoint-3-december-2026-singapore-time) [Owner package](https://github.com/Physcratic/operator-downloads/tree/fdb074db3a6230724d93500825a9d16c3bdc4221/account-deletion-operator-2026-12-03) [PR #325](https://github.com/Physcratic/physcratic/pull/325)
