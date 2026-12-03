@@ -370,6 +370,28 @@ export function removeContextPicture(d: EditorDraft) {
   const i = firstImageIndex(d.content.context);
   if (i >= 0) d.content.context = d.content.context.filter((_, j) => j !== i);
 }
+/**
+ * The card picture. A community card shows the first image of the problem in reading order (shared context, then each
+ * section's blocks, then its parts' blocks), see lib/authored-first-image.ts. The card picture is the first image of the
+ * shared context, which is the main question's picture, so an existing setup picture already is the card picture and
+ * setting one never adds a second. A new one goes first in the context, ahead of every other image of the problem.
+ */
+export const coverOf = (d: EditorDraft): Picture | null => contextPictureOf(d);
+/**
+ * Sets the card picture. An existing one keeps its block and place, and its description and caption are cleared, so a new
+ * picture can never publish with words written for the old one. With none, a new one goes first in the shared context.
+ */
+export function setCover(d: EditorDraft, mediaId: string) {
+  const i = firstImageIndex(d.content.context);
+  if (i >= 0) {
+    d.content.context = d.content.context.map((b, j) => (j === i && b.kind === "image" ? { ...b, mediaId, alt: "", caption: "" } : b));
+    return;
+  }
+  d.content.context = [{ id: crypto.randomUUID(), kind: "image", mediaId, alt: "", caption: "" }, ...d.content.context];
+}
+export const setCoverAlt = setContextPictureAlt;
+/** Removes the card picture. The card then shows the next image in reading order, or no picture. */
+export const removeCover = removeContextPicture;
 /** Replaces all blocks of a question, for the blocks Simple's own fields do not show. */
 export function setQuestionBlocks(d: EditorDraft, partId: string, blocks: EditorBlock[]) {
   const part = allParts(d).find((r) => r.part.id === partId)?.part;

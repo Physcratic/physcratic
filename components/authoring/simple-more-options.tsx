@@ -1,15 +1,16 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, Plus } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, ImagePlus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { moveItem, type EditorDraft } from "@/lib/problem-authoring-editor";
 import { BlocksEditor, Field, inputClass, OrderControls } from "./editor-fields";
 import { useConfirm } from "./confirm-sheet";
-import { OldUploads } from "./media-controls";
+import { MediaImage, OldUploads } from "./media-controls";
+import { useImageUpload } from "./image-upload";
 import { UnpublishZone } from "./advanced-unpublish";
 import { SolutionPermissions } from "./solution-permissions";
 import { MissingTagNote, TagPicker } from "./tag-picker";
-import { addSection, allParts, removeSection, sharedSetupBlocks, withSharedSetupBlocks } from "./simple-model";
+import { addSection, allParts, coverOf, removeCover, removeSection, setCover, setCoverAlt, sharedSetupBlocks, withSharedSetupBlocks, type Picture } from "./simple-model";
 
 /** Simple text is 16px. This lifts the small sizes of the shared Advanced pieces inside More options and nowhere else. */
 export const SIMPLE_TEXT_SCOPE = "[&_.text-sm]:text-base [&_.text-xs]:text-base";
@@ -90,12 +91,119 @@ function SectionsOptions({ draft, edit }: { draft: EditorDraft; edit: Edit }) {
   );
 }
 
+/** What the card picture control shows. Kept apart from the upload so each state can be checked on its own. */
+export type CardPictureState = {
+  picture: Picture | null;
+  busy: boolean;
+  error: string;
+  note: string;
+  locked: boolean;
+  provisional: boolean;
+  issue?: string;
+};
+const cardFile = "image/png,image/jpeg,image/webp";
+/** The card picture: empty, uploading, uploaded with its description, or an upload error. */
+export function CardPictureView({
+  state, fieldKey, onFile, onAlt, onRemove, onTouch,
+}: {
+  state: CardPictureState;
+  /** Where a publish error about the description sends focus. Only PDF mode has one, because in the steps it goes to the Question step. */
+  fieldKey?: string;
+  onFile: (file: File) => void;
+  onAlt: (alt: string) => void;
+  onRemove: () => void;
+  onTouch: () => void;
+}) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const { picture, busy, error, note, locked, provisional, issue } = state;
+  return (
+    <section aria-labelledby={`${id}-h`} className="space-y-4" data-simple-field={fieldKey} data-tour="studio-card-picture">
+      <h3 id={`${id}-h`} className={heading}>Card picture</h3>
+      <p id={`${id}-help`} className="text-sm text-muted-foreground">
+        Shown on the problem card in the community list. It also appears at the top of the problem.
+      </p>
+      {!picture ? (
+        <div className="space-y-2">
+          <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={locked || provisional} aria-describedby={`${id}-help ${id}-limits`} onClick={() => input.current?.click()}>
+            <ImagePlus aria-hidden="true" className="mr-2 size-4" />
+            Upload a card picture
+          </Button>
+          <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
+          <p className="text-sm text-muted-foreground">Without one, the card shows the first picture in the problem, or no picture.</p>
+        </div>
+      ) : (
+        <div className="space-y-4 rounded-lg border-2 p-4">
+          <div className="max-w-60">
+            <MediaImage mediaId={picture.mediaId} alt={picture.alt} />
+          </div>
+          <div className="space-y-2">
+            <label htmlFor={`${id}-alt`} className="block text-base font-medium">Describe the image (required)</label>
+            <input
+              id={`${id}-alt`}
+              className={`${inputClass} border-2`}
+              maxLength={500}
+              value={picture.alt}
+              aria-invalid={issue ? true : undefined}
+              aria-describedby={issue ? `${id}-alt-error` : undefined}
+              onBlur={onTouch}
+              onChange={(e) => onAlt(e.target.value)}
+            />
+            {issue && <p id={`${id}-alt-error`} className="text-base text-destructive">{issue}</p>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={locked} aria-describedby={`${id}-limits`} onClick={() => input.current?.click()}>
+              Choose a different picture
+            </Button>
+            {/* An upload still running would set a new card picture after a removal, so Remove waits for it. */}
+            <Button type="button" variant="ghost" className="min-h-11 text-base" disabled={busy} onClick={onRemove}>
+              Remove card picture
+            </Button>
+          </div>
+          <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
+        </div>
+      )}
+      <input
+        ref={input}
+        type="file"
+        hidden
+        accept={cardFile}
+        aria-label="Card picture file"
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = "";
+          if (file) onFile(file);
+        }}
+      />
+      <p role={error ? "alert" : "status"} className={`text-base ${error ? "text-destructive" : "text-muted-foreground"}`}>
+        {busy ? "Uploading…" : error || note}
+      </p>
+    </section>
+  );
+}
+
+/** The card picture of this draft. It uses the same statement image upload and daily limit as every other picture. */
+function CardPicture({ draft, edit, provisional, issue, fieldKey, onTouch }: { draft: EditorDraft; edit: Edit; provisional: boolean; issue?: string; fieldKey?: string; onTouch: () => void }) {
+  const upload = useImageUpload(provisional, (mediaId) => edit((d) => setCover(d, mediaId)));
+  const { media, note } = upload;
+  return (
+    <CardPictureView
+      state={{ picture: coverOf(draft), busy: media.busy, error: media.error, note, locked: media.locked, provisional, issue }}
+      fieldKey={fieldKey}
+      onFile={(file) => void upload.addFile(file)}
+      onAlt={(alt) => edit((d) => setCoverAlt(d, alt))}
+      onRemove={() => edit((d) => removeCover(d))}
+      onTouch={onTouch}
+    />
+  );
+}
+
 /**
  * Everything Advanced offers for the whole problem that Simple does not show up front. Closed until it holds saved content or an error.
  * `pdf` is the "Upload PDFs instead" choice. `onUnpublish` is given only where the problem can be unpublished.
  */
 export function ProblemMoreOptions({
-  draft, edit, open, onOpenChange, issue, pdf, onUnpublish,
+  draft, edit, open, onOpenChange, issue, pdf, onUnpublish, card,
 }: {
   draft: EditorDraft;
   edit: Edit;
@@ -104,6 +212,8 @@ export function ProblemMoreOptions({
   issue?: string;
   pdf: ReactNode;
   onUnpublish?: () => void;
+  /** The card picture. `fieldKey` is where a publish error about its description sends focus, in PDF mode only. */
+  card: { provisional: boolean; issue?: string; fieldKey?: string; onTouch: () => void };
 }) {
   const published = draft.state === "published";
   return (
@@ -115,6 +225,7 @@ export function ProblemMoreOptions({
       <div className={`mt-5 space-y-10 text-base ${SIMPLE_TEXT_SCOPE}`}>
         {issue && <p id={PROBLEM_OPTIONS_ERROR_ID} role="alert" tabIndex={-1} className="rounded-md text-base text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{issue}</p>}
         {pdf}
+        <CardPicture draft={draft} edit={edit} {...card} />
         <section aria-labelledby="simple-setup-h" className="space-y-4">
           <h3 id="simple-setup-h" className={heading}>Shared setup</h3>
           <p className="text-sm text-muted-foreground">The text and picture of the main question are above, so they are not repeated here.</p>
