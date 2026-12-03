@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Forums fixture preview (3 December 2026)
+
+Phase 1 adds a dedicated, default-off fixture preview and local composer in [926f0a2](https://github.com/Physcratic/physcratic/commit/926f0a2c247ac0ace6c7e9841c3d3c6c36dfb9ab). See the [forum handoff](FORUMS.md) for the tested boundaries and remaining persistence, moderation, erasure and restore work. Stop for independent review before starting Phase 2.
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate activation approval. Account deletion and its writer fences stay with their own workstream.
