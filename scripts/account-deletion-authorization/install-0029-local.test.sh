@@ -72,7 +72,7 @@ run() {
 }
 reject() {
  if run "$1" "${2:-$policy}" >"$tmp/refused" 2>&1; then echo 'Expected refusal' >&2; exit 1; fi
- rg -q "$3" "$tmp/refused"
+ grep -Eq "$3" "$tmp/refused"
 }
 # INSERT failure must roll back the transactional DDL too.
 owner <<'SQL'
@@ -86,9 +86,9 @@ reject true "$policy" 'Synthetic ledger failure'
 [[ $(owner -c "SELECT to_regprocedure('public.account_deletion_execute_exception(uuid,text,text)') IS NULL") == t ]]
 owner -c 'DROP TRIGGER synthetic_refuse_ledger ON public.physcratic_production_migrations'
 run true > "$tmp/installed"
-rg -q '^EXCEPTION_0029_COMMITTED$' "$tmp/installed"
+grep -Eq '^EXCEPTION_0029_COMMITTED$' "$tmp/installed"
 run false > "$tmp/verified"
-rg -q '^EXCEPTION_0029_VERIFIED_READ_ONLY$' "$tmp/verified"
+grep -Eq '^EXCEPTION_0029_VERIFIED_READ_ONLY$' "$tmp/verified"
 cmp <(head -1 "$tmp/installed") <(head -1 "$tmp/verified")
 reject true "$policy" 'already recorded'
 db -U postgres -c 'GRANT physcratic_account_eraser TO physcratic_runtime_app' >/dev/null
