@@ -17,7 +17,7 @@ The architect accepted the Phase 0 direction of dedicated forum routes in the ex
 | F-01 | Unit loader spy and built Preview with flag absent. Direct URLs return 404 and dashboard navigation omits Forums. |
 | F-02 | Unit deployment matrix and built app restarted with Production and the flag on. Both forum URLs return 404. |
 | F-03 | Built dashboard guide to Forums flow. Dashboard parser and View stay intact. |
-| F-04 | Built app at 375, 390, 768 and 1440 pixels in light and dark. Includes mobile sheet, active state, keyboard disclosure, direct routes and reload. |
+| F-04 | Built app at 375, 390, 768 and 1440 pixels in light and dark. Includes mobile sheet, active state, keyboard disclosure, direct routes, reload and a 3:1 minimum border contrast for composer fields. |
 | F-05 | Unit fixture order and category checks. Browser changes sort to Top and filters to Physics through real URLs. |
 | F-06 | Unit allowlisted projection, built 404 checks for held, hidden, deleted and missing roots, and public HTML checks for exclusion of restricted fixture markers. |
 | F-07 | Unit checks for allowed and unsupported commands, malformed expressions and each budget. Built composer checks escaped text, readable math fallback and a long expression. |

@@ -25,17 +25,17 @@ export function ForumComposer() {
           <legend className="sr-only">Post draft</legend>
           <div className="space-y-1.5">
             <label htmlFor="forum-title" className="text-sm font-medium">Title</label>
-            <Input id="forum-title" className="min-h-11 border-ring/70 bg-background" value={title} maxLength={forumTitleLimit} onChange={event => setTitle(event.target.value)} />
+            <Input id="forum-title" className="min-h-11 border-ring bg-background" value={title} maxLength={forumTitleLimit} onChange={event => setTitle(event.target.value)} />
           </div>
           <div className="space-y-1.5">
             <label htmlFor="forum-category" className="text-sm font-medium">Category</label>
-            <select id="forum-category" value={category} onChange={event => setCategory(event.target.value as ForumCategory)} className="block min-h-11 w-full rounded-md border border-ring/70 bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <select id="forum-category" value={category} onChange={event => setCategory(event.target.value as ForumCategory)} className="block min-h-11 w-full rounded-md border border-ring bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {Object.entries(forumCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">
             <label htmlFor="forum-body" className="text-sm font-medium">Body</label>
-            <Textarea id="forum-body" className="min-h-28 border-ring/70 bg-background" value={body} maxLength={forumBodyLimit} onChange={event => setBody(event.target.value)} aria-describedby="forum-body-help" />
+            <Textarea id="forum-body" className="min-h-28 border-ring bg-background" value={body} maxLength={forumBodyLimit} onChange={event => setBody(event.target.value)} aria-describedby="forum-body-help" />
             <p id="forum-body-help" className="text-sm text-muted-foreground">Put <kbd>$$</kbd> before and after an equation.</p>
           </div>
         </fieldset>

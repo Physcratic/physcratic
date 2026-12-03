@@ -134,6 +134,30 @@ await withServer("preview", true, async () => {
               }),
             );
             assert.deepEqual(undersized, [], stage);
+            if (stage === "composer") {
+              const contrasts = await main.locator("#forum-title, #forum-category, #forum-body").evaluateAll(fields => {
+                const rgba = value => value.match(/[0-9.]+/g).map(Number);
+                const over = ([r, g, b, alpha = 1], under) =>
+                  [r, g, b].map((channel, index) => channel * alpha + under[index] * (1 - alpha));
+                const luminance = rgb => rgb.map(channel => {
+                  const value = channel / 255;
+                  return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+                }).reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+
+                return fields.map(field => {
+                  const ancestors = [];
+                  for (let node = field.parentElement; node; node = node.parentElement) ancestors.push(node);
+                  const backdrop = ancestors.reverse().reduce((color, node) =>
+                    over(rgba(getComputedStyle(node).backgroundColor), color), [255, 255, 255]);
+                  const border = over(rgba(getComputedStyle(field).borderTopColor), backdrop);
+                  const light = Math.max(luminance(backdrop), luminance(border));
+                  const dark = Math.min(luminance(backdrop), luminance(border));
+                  return { id: field.id, ratio: (light + 0.05) / (dark + 0.05) };
+                });
+              });
+              assert.equal(contrasts.length, 3);
+              for (const { id, ratio } of contrasts) assert.ok(ratio >= 3, `${theme} ${id}: ${ratio.toFixed(2)}:1`);
+            }
             const { violations } = await new AxeBuilder({ page }).include("main").analyze();
             assert.deepEqual(violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]), [], stage);
             if (screenshots && [375, 1440].includes(width)) {
