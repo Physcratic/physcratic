@@ -19,7 +19,7 @@ type Piece = { s: string; atom: boolean };
 
 function tokenize(src: string): Tok[] {
   const out: Tok[] = [];
-  const re = /\\([A-Za-z]+|.)|(\d+(?:\.\d+)?)|(\s+)|([\s\S])/gs;
+  const re = /\\([A-Za-z]+|.)|(\d+(?:\.\d+)?)|(\s+)|([\s\S])/g;
   for (let m: RegExpExecArray | null; (m = re.exec(src)); ) {
     if (m[1] !== undefined) out.push({ t: "cmd", v: m[1] });
     else if (m[2] !== undefined) out.push({ t: "num", v: m[2] });
