@@ -108,6 +108,8 @@ try {
   check(await verification.count(),0,'certificate submission disabled');
   check(await showcase.getByRole('checkbox',{name:'Show First Spark'}).count(),0,'earned controls stay off');
   check(requests.slice(requestCount).some(path=>path.startsWith('/api/community/medals')),false,'no internal medal APIs');
+  fail=true;await page.reload();await page.getByText('Verified medals could not be loaded.',{exact:false}).waitFor();
+  fail=false;await showcase.getByRole('button',{name:'Reload medals'}).click();await medal.waitFor();check(await showcase.getByRole('button',{name:'Reload medals'}).count(),0,'medal reload recovers');
   await medal.focus();await page.keyboard.press('Space');
   await showcase.getByRole('button',{name:'Save showcase',exact:true}).click();
   await page.getByText('Medal showcase saved.').waitFor();

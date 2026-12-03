@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import React, { useEffect, useState, type FormEvent } from "react";
-import { KeyRound, Mail } from "lucide-react";
+import { AlertCircle, KeyRound, Mail } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { accountErrorMessage, EMAIL_NOT_READY_MESSAGE } from "@/lib/account-messages";
 import { Button } from "@/components/ui/button";
@@ -112,7 +112,7 @@ export function AccountSecurity({ email, emailReady = true }: { email: string; e
     }).catch(() => { if (live) setLoadFailed(true); });
     return () => { live = false; };
   }, []);
-  if (loadFailed) return <section id="email-settings" aria-labelledby="email-heading" className={sectionClass}><SectionHeader id="email-heading" title="Email and password" icon={Mail} tone="security" /><p role="alert" className="flex items-start gap-2 rounded-lg bg-danger-tint p-4 text-sm text-danger-ink">Your sign-in details didn’t load. Reload the page to try again.</p></section>;
+  if (loadFailed) return <section id="email-settings" aria-labelledby="email-heading" className={sectionClass}><SectionHeader id="email-heading" title="Email and password" icon={Mail} tone="security" /><p role="alert" className="flex items-start gap-2 rounded-lg bg-danger-tint p-4 text-sm text-danger-ink"><AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />Your sign-in details didn’t load. Reload the page to try again.</p></section>;
   return <>
     <EmailSection email={email} hasPassword={hasPassword} emailReady={emailReady} />
     <PasswordSection email={email} hasPassword={hasPassword} emailReady={emailReady} />

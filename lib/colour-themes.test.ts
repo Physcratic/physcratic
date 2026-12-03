@@ -92,6 +92,8 @@ for (const [label, scope] of Object.entries(scopes)) {
     const icons: [string, string, string][] = [
       ["border on the page", "border", "background"], ["border on the card", "border", "card"], ["input on the page", "input", "background"], ["input on the card", "input", "card"],
       ["focus ring on the page", "ring", "background"], ["focus ring on the card", "ring", "card"], ["success icon on the card", "success", "card"], ["danger icon on the card", "danger", "card"],
+      // A selected Appearance option is outlined and filled in the foreground colour, on the card and on its muted fill.
+      ["selected option on the card", "foreground", "card"], ["selected option on the muted fill", "foreground", "muted"],
     ]
     // The progress colour is a fill, so its text and its ink are measured above. Its icons use the ink.
     for (const [what, a, b] of icons) assert.ok(contrast(t(a), t(b)) >= 3, `${label} ${what} is ${contrast(t(a), t(b)).toFixed(2)}`)

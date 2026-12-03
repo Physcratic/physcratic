@@ -45,7 +45,7 @@ export function AchievementSettings({ showEarned = true, medalVerificationUrl, p
     } finally { if (!controller.signal.aborted) setSaving(false); }
   }
   return <section id="achievement-settings" aria-labelledby="achievement-heading" className={settingsCard}>
-    <SectionHeader id="achievement-heading" icon={Award} tone="achievement" title={showEarned ? "Achievements" : "Verified medals"} description={showEarned ? "Show up to two, in the order you pick." : "Show up to two medals, in the order you pick."} />
+    <SectionHeader id="achievement-heading" icon={Award} tone="achievement" title={showEarned ? "Achievements" : "Verified medals"} description={<>{showEarned ? "Show up to two, in the order you pick." : "Show up to two medals, in the order you pick."} They’re public only when your profile is.</>} />
     {medalVerificationUrl && verified && <Button variant="outline" asChild><a className="min-h-11" href={medalVerificationUrl}>Request medal verification</a></Button>}
     {showEarned && <p className="text-sm leading-6 text-muted-foreground">Counts use your current published problems and problems you solved fully without help. Your own, manual and self-review problems don’t count.</p>}
     {loading ? <p role="status" className="text-sm">{showEarned ? "Loading achievements…" : "Loading verified medals…"}</p> : data && <>
@@ -59,7 +59,7 @@ export function AchievementSettings({ showEarned = true, medalVerificationUrl, p
           const eligible = achievementEligible(definition.id, data.progress), count = data.progress[definition.category];
           const checked = selected.includes(definition.id);
           return <div key={definition.id} className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-xl border p-4">
-            <div className="min-w-0 space-y-2"><AchievementBadge id={definition.id} /><p className="text-xs leading-5 text-muted-foreground">{definition.description}</p><p className="text-xs">{count === null ? "Progress unavailable" : `${eligible ? "Earned" : "Locked"}, ${Math.min(count, definition.threshold)}/${definition.threshold}`}</p></div>
+            <div className="min-w-0 space-y-2"><AchievementBadge id={definition.id} target /><p className="text-xs leading-5 text-muted-foreground">{definition.description}</p><p className="text-xs">{count === null ? "Progress unavailable" : `${eligible ? "Earned" : "Locked"}, ${Math.min(count, definition.threshold)}/${definition.threshold}`}</p></div>
             <label className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 text-sm"><input type="checkbox" aria-label={`Show ${definition.name}`} checked={checked} disabled={!eligible || (!checked && selected.length >= 2)} onChange={e => choose(e.target.checked ? [...selected, definition.id] : selected.filter(id => id !== definition.id))} className="size-5 accent-[hsl(var(--foreground))]" />Show{checked && <span className="text-xs">({selected.indexOf(definition.id) + 1})</span>}</label>
           </div>;
         })}
