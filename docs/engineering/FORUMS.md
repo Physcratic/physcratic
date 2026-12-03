@@ -2,6 +2,12 @@
 
 The architect accepted the Phase 0 direction of dedicated forum routes in the existing shell, a separate future persistence model, and reuse of Physcratic identity, public attribution, content policy and staff authority. Phase 1 implements the fixture-backed preview only.
 
+## Independent branch
+
+`feature/forums` is the integration base for Forums work. It was created from verified `origin/main` at `599669918f162c46e899de8103ec5b28ea7d98ee`, including the six colour themes and Effects from #326 and the account deletion documentation and notice from #325. [Phase 1 PR #328](https://github.com/Physcratic/physcratic/pull/328) is a draft from `codex/forums-phase-1` into `feature/forums`.
+
+Start and review forum changes against `feature/forums`. When newer main changes are needed, verify the upstream revision, reconcile the feature branch and rerun the affected checks on the exact PR head against that base. Preserve unrelated changes and keep forum implementation out of `main` until a separate owner-approved integration. Branch creation and retargeting do not authorize deployment, feature activation or Phase 2.
+
 ## Scope and ownership
 
 - `app/forums/`, `components/forums/` and `lib/forums*.ts` are the forum slice. Feed state is encoded in the URL. Threads use stable fixture IDs. The composer is in-memory and has no submission action.
