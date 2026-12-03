@@ -9,6 +9,8 @@ import {createAccountDeletionRoute,accountDeletionEnabled} from './account-delet
 import {accountDeletionSchemaReady} from './account-deletion/schema';
 import {createAccountDeletionApi} from './account-deletion/api';
 import {createDeletionOperatorApi} from './account-deletion/operator';
+import {createUnifiedArenaApi} from './unified-arena-api';
+import {unifiedArenaPageSchema} from './unified-arena';
 import {createAuthorCreditApi} from './author-credit-api';
 import {AUTHOR_CREDIT_POLICY_VERSION,authorCreditStatusSchema} from './author-credit-contracts';
 import {acknowledgePrivateUpload,preparePrivateUploadReservation} from './private-upload';
@@ -119,7 +121,24 @@ test('complete account erasure on actual auth and installed graph, disposable PG
   type Actor=Awaited<ReturnType<typeof user>>;
   const rawRequest=(body:unknown)=>new Request(origin+'/api',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
   const document=()=>{const part=randomUUID();return{content:{title:'Synthetic Motion',topicTags:[],methodTags:[],estimatedDifficulty:'1200',context:[{id:randomUUID(),kind:'text',spans:[{kind:'text',text:'Find the displacement.'}]}],sections:[{id:randomUUID(),title:'Motion',blocks:[],parts:[{id:part,label:'A',answerMode:'numeric',blocks:[]}]}],attachments:[],provenance:{kind:'original',source:'',rightsDeclaration:'Synthetic owned content.'}},privateParts:[{partId:part,key:{kind:'numeric',value:2,units:'',absTol:0.01,relTol:0},hints:[],solution:[{id:randomUUID(),kind:'text',spans:[{kind:'text',text:'Published solution to preserve.'}]}]}]};};
-  async function publication(actor:Actor,publicConsent=false){const factory=createProblemAuthoringApi({pool:setup,user:async()=>({id:actor.id,emailVerified:true}),origin:()=>true});const input=document();const created=await factory('create',rawRequest(input));assert.equal(created.status,201,await created.clone().text());const draft=await created.json();const priorPublicFlag=process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;if(publicConsent)process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';let response:Response;try{response=await factory('publish',rawRequest({version:1,...(publicConsent?{publicSolutionConsent:true}:{})}),draft.problemId);}finally{if(priorPublicFlag===undefined)delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;else process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED=priorPublicFlag;}assert.equal(response.status,200,await response.clone().text());return{problemId:draft.problemId,revision:(await response.json()).revision,partId:input.privateParts[0].partId};}
+  async function publication(actor:Actor,publicConsent=false,title?:string){const factory=createProblemAuthoringApi({pool:setup,user:async()=>({id:actor.id,emailVerified:true}),origin:()=>true});const input=document();if(title)input.content.title=title;const created=await factory('create',rawRequest(input));assert.equal(created.status,201,await created.clone().text());const draft=await created.json();const priorPublicFlag=process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;if(publicConsent)process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';let response:Response;try{response=await factory('publish',rawRequest({version:1,...(publicConsent?{publicSolutionConsent:true}:{})}),draft.problemId);}finally{if(priorPublicFlag===undefined)delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;else process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED=priorPublicFlag;}assert.equal(response.status,200,await response.clone().text());return{problemId:draft.problemId,revision:(await response.json()).revision,partId:input.privateParts[0].partId};}
+  async function assertDeletedByline(title: string, retained: Awaited<ReturnType<typeof publication>>,
+   archived: Awaited<ReturnType<typeof publication>>) {
+   const attribution=createAuthoredAttributionApi(setup,()=>false);
+   const selection={problemId:retained.problemId,revisionId:retained.revision.id};
+   const detail=await attribution(selection);
+   assert.equal(detail.status,200);
+   assert.deepEqual(await detail.json(),{...selection,author:{displayName:'Deleted user'}});
+   assert.equal((await attribution({problemId:archived.problemId,revisionId:archived.revision.id})).status,404);
+
+   const collection=createUnifiedArenaApi(setup,()=>({authors:true,badges:false,medals:false}));
+   const response=await collection(new Request(origin+'/?'+new URLSearchParams({source:'authored',q:title})));
+   assert.equal(response.status,200);
+   assert.match(response.headers.get('cache-control')??'',/no-store/);
+   const {problems}=unifiedArenaPageSchema.parse(await response.json());
+   assert.deepEqual(problems.map(({id,author,authorDeleted})=>({id,author,authorDeleted})),
+    [{id:retained.problemId,author:null,authorDeleted:true}]);
+  }
   async function authoredCheck(actor:Actor,p:Awaited<ReturnType<typeof publication>>){const factory=createAuthoredAttemptApi({pool:setup,user:async()=>({id:actor.id,emailVerified:true}),origin:()=>true});const response=await factory('submit',rawRequest({revisionId:p.revision.id,partId:p.partId,answer:{kind:'numeric',value:2,units:''},idempotencyKey:randomUUID()}),p.problemId);assert.equal(response.status,201,await response.clone().text());return response.json();}
   async function practiceCheck(actor:Actor){const metadata=practiceCheckCatalog().find(e=>e.metadata.problemId==='arena-mind-the-gap')!.metadata;const factory=createPracticeCheckApi({pool:setup,user:async()=>({id:actor.id,emailVerified:true}),origin:()=>true});const response=await factory('submit',new Request(origin+'/api/practice-checks',{method:'POST',headers:{origin,'content-type':'application/json','X-Practice-Account':actor.id},body:JSON.stringify({problemId:metadata.problemId,version:metadata.version,answers:[{partId:metadata.parts[0].id,latex:'0'}],idempotencyKey:randomUUID()})}));assert.equal(response.status,201,await response.clone().text());return response.json();}
   async function deleted(actor:Actor,recovery=token()){const response=await api(request(actor.cookie,{confirmation:'DELETE MY ACCOUNT',password:actor.password,requestToken:recovery}));if(response.status===503){const session=await auth.api.getSession({headers:new Headers({cookie:actor.cookie})});const proof=await dependencies(erase).password(actor.id,actor.password);await erase.query('SELECT account_deletion_execute($1,$2,$3,$4)',[actor.id,session!.session.token,proof.hash,nonce(recovery)]);}return response;}
@@ -963,6 +982,11 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    await assert.rejects(setup.query(execute,[id,subject.id,preRestoreIntent]),{code:'P0028'});
    await setup.query('SELECT account_deletion_disarm($1,$2)',[id,preRestoreIntent]);
 
+   const title='Exceptional attribution fixture';
+   const retained=await publication(subject,true,title),archived=await publication(subject,true,title);
+   await setup.query(`INSERT INTO account_deletion_publication
+     (problem_id,continuing_display_authorized,rights_basis,review_reference,reviewed_revision_id)
+     VALUES($1,true,'Synthetic exact revision licence','TEST-EXCEPTION-ATTRIBUTION',$2)`,[retained.problemId,retained.revision.id]);
    const {snapshot}= (await setup.query(scopeSql,[id])).rows[0];
    const directory=await mkdtemp(join(tmpdir(),'synthetic-exception-case-'));
    const key=join(directory,'custody.key'), sealed=join(directory,'case.enc');
@@ -1005,6 +1029,7 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    assert.equal((await counts(other.id)).users,1);
    assert.equal((await counts(subject.id)).sessions,0);
    assert.equal((await setup.query('SELECT count(*)::int AS n FROM account_deletion_pending_upload WHERE pathname=$1',[path])).rows[0].n,1);
+   await assertDeletedByline(title,retained,archived);
    await setup.query(`INSERT INTO "user"(id,name,email,"emailVerified","createdAt","updatedAt")
     VALUES($1,'Synthetic restored identity',$2,false,now(),now())`,[subject.id,subject.email]);
    await assert.rejects(setup.query(execute,[id,subject.id,intent]),{code:'P0027'});
@@ -1054,6 +1079,12 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    assert.equal(fresh.status,200);
    const cookie=cookieFrom(fresh);
    assert.ok(cookie);
+   const actor={id,email,password:recovered,cookie};
+   const title='Ordinary attribution fixture';
+   const retained=await publication(actor,true,title),archived=await publication(actor,true,title);
+   await setup.query(`INSERT INTO account_deletion_publication
+     (problem_id,continuing_display_authorized,rights_basis,review_reference,reviewed_revision_id)
+     VALUES($1,true,'Synthetic exact revision licence','TEST-ORDINARY-ATTRIBUTION',$2)`,[retained.problemId,retained.revision.id]);
    const pending=await api(request(cookie,submission,id));
    assert.equal(pending.status,409);
    const {requestId,code}=await pending.json();
@@ -1066,6 +1097,7 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    const committed=await api(request(cookie,submission,id));
    assert.equal(committed.status,200);
    assert.deepEqual(await counts(id),{users:0,credentials:0,sessions:0});
+   await assertDeletedByline(title,retained,archived);
    // Same token can settle a lost acknowledgement. A new tab with a different token cannot reconstruct it.
    const original=await api(request('',{requestToken}));
    assert.equal(original.status,200);
