@@ -1,0 +1,22 @@
+{
+  "endpoint": "ep-snowy-heart-b7c1220y.c-13.us-east-1.aws.neon.tech",
+  "port": 5432,
+  "database": "neondb",
+  "loginRole": "neondb_owner",
+  "migrationOwner": "neondb_owner",
+  "serverVersion": 180007,
+  "ledgerSha256": "50bb4a002542b6f43932d964f4b18ebd27ace73262a304b2df8f730579cf7807",
+  "policySha256": null,
+  "deletionOff": true,
+  "practiceAndCompletionsOff": true,
+  "credentialsUnbound": true,
+  "blobRetries": 0,
+  "endpointEvidence": null,
+  "ownerApproval": null,
+  "recoveryEvidence": null,
+  "erasureFenceEvidence": null,
+  "legacyCaseReviewEvidence": null,
+  "offStateEvidence": null,
+  "windowStartsUtc": null,
+  "windowEndsUtc": null
+}
