@@ -1,6 +1,6 @@
 import { publicSolutionsEnabled, publicSolutionPolicy } from "@/lib/authored-solution-policy";
 import { publicSolutionPath, publicSolutionSchema } from "@/lib/authored-public-solution-contracts";
-import { PublicSolutionContent } from "@/components/authored/public-worked-solution";
+import { PublicSolutionView } from "@/components/authored/public-solution-panel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -51,5 +51,5 @@ export default async function AuthoredProblemPage({
       if (response.ok) initialSolution = publicSolutionSchema.parse(await response.json());
     } catch { /* The client retains retry and stale-publication recovery. */ }
   }
-  return <><StudentPageClient initialSolution={initialSolution} publicSolutionsEnabled={publicSolutionsEnabled()} attributionEnabled={authoredAttributionEnabled()} initialRevision={initialRevision} moderationEnabled={communityModerationUiEnabled()} commentsEnabled={communityCommentsEnabled()} statsEnabled={communityProblemStatsEnabled()} completionsEnabled={personalCompletionsEnabled()} problemId={parsed.data.toLowerCase()} />{initialSolution && <noscript><PublicSolutionContent solution={initialSolution} /></noscript>}</>;
+  return <><StudentPageClient initialSolution={initialSolution} publicSolutionsEnabled={publicSolutionsEnabled()} attributionEnabled={authoredAttributionEnabled()} initialRevision={initialRevision} moderationEnabled={communityModerationUiEnabled()} commentsEnabled={communityCommentsEnabled()} statsEnabled={communityProblemStatsEnabled()} completionsEnabled={personalCompletionsEnabled()} problemId={parsed.data.toLowerCase()} />{initialSolution && <noscript><PublicSolutionView solution={initialSolution} /></noscript>}</>;
 }
