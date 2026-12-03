@@ -57,20 +57,18 @@ const feedbackTone: Record<AuthoredAttempt["status"], FeedbackTone> = {
   "needs-review": "warning",
   ungraded: "neutral",
 };
-const feedback = {
+const feedback: Record<AuthoredAttempt["status"], { label: string; text?: string; color: string }> = {
   correct: {
     label: "Correct",
-    text: "Your answer satisfied the checker. This saved result is tied to the stated revision.",
     color: "border-emerald-500/40 bg-emerald-500/5",
   },
   incorrect: {
     label: "Incorrect",
-    text: "This answer did not meet the checker’s criteria. You can start another attempt.",
     color: "border-rose-500/40 bg-rose-500/5",
   },
   "needs-review": {
     label: "Needs review",
-    text: "The checker could not establish a result. This does not necessarily mean your answer is wrong. Unsupported expressions, units or domain conditions can need review.",
+    text: "The checker could not establish a result.",
     color: "border-amber-600 bg-amber-500/5",
   },
   ungraded: {
@@ -714,7 +712,7 @@ function PrivateWorkspace({
                         tone={feedbackTone[receipt.attempt.status]}
                         title={`${feedback[receipt.attempt.status].label}, saved attempt ${receipt.attempt.attemptNumber}`}
                       >
-                        <p>{feedback[receipt.attempt.status].text}</p>
+                        {feedback[receipt.attempt.status].text && <p>{feedback[receipt.attempt.status].text}</p>}
                         <p className="break-words text-xs">
                           {!receipt.attempt.solutionEvidence && (receipt.attempt.assisted ? "Assisted (server record). " : "Unassisted (server record). ")}
                           Submitted answer: {answerText(receipt.attempt.answer)}
@@ -869,7 +867,7 @@ function AnswerFields({
       <>
         <Field
           label="Numerical answer"
-          help="A finite, representable decimal or scientific-notation number, for example -0.5 or 1.2e3. Numbers use binary64 precision. Nonzero underflow is rejected."
+          help="A finite, representable decimal or scientific-notation number, for example -0.5 or 1.2e3."
         >
           {(id) => (
             <input

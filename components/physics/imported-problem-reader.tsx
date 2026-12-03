@@ -260,8 +260,8 @@ export function ImportedProblemReader({
       )}
       <ProblemHeading id="imported-problem-title" as={asPage ? "h1" : "h2"} title={problem.title} lang={problem.titleLanguage} source={problem.competition} year={problem.year} task={problem.code} estimate={String(getEstimatedProblemElo(problem.id))} tags={getProblemTags(problem)}>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Complete statement and original diagrams stored in this app.
-          {checkedFields ? "Typed final answers can be checked below. Reasoning is for self-review." : "Solution content is checked separately before it can become a grading reference. Automatic grading is not enabled."}
+          Complete statement and original diagrams stored in this app.{" "}
+          {checkedFields ? "Typed final answers can be checked below. Reasoning is for self-review." : "Answers to this problem are not checked automatically."}
         </p>
         <a
           href={problem.titleSourceUrl}
@@ -387,7 +387,7 @@ export function ImportedProblemReader({
               solution={
                 // The worked solution uses the presentation every kind of problem shares. An import with no derivation
                 // says so first, then keeps the source page for transparency in its own bordered section.
-                <SolutionCard description={missingSolution ? "Imported problem. The source page is kept below for transparency." : "Contains spoilers. Compare with your own derivation before self-assessing. Reference review is still pending."}>
+                <SolutionCard description={missingSolution ? "Imported problem. The source page is kept below for transparency." : "Contains spoilers. Compare with your own derivation before self-assessing. This solution has not been reviewed yet."}>
                   {missingSolution ? <>
                     <SolutionEmpty />
                     <SolutionSection id={`${problem.id}-source-solution`} heading="Source solution page">

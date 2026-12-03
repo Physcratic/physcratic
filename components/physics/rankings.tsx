@@ -29,7 +29,7 @@ import {
 import { RankTitle } from "./rank-title";
 import { LoadingLines } from "@/components/loading-lines";
 
-export function Rankings({
+export function RankingsList({
   search,
   onSearchChange,
 }: {
@@ -155,7 +155,7 @@ function RankingsPage({
                 <EmptyDescription>
                   {search.trim()
                     ? "Try another handle or clear your search."
-                    : "Public rankings will appear after rated contest results are published. Practice and private submissions do not affect ELO."}
+                    : "Public rankings will appear after rated contest results are published."}
                 </EmptyDescription>
               </EmptyHeader>
               {search.trim() && (
@@ -211,10 +211,13 @@ function RankingsPage({
           </Pagination>
         </div>
       )}
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Only explicitly public handles are shown. Account names, email addresses
-        and private attempts are never published here.
-      </p>
     </div>
   );
+}
+
+export function Rankings(_props: {
+  search: string;
+  onSearchChange: (search: string) => void;
+}) {
+  return <p className="text-sm text-muted-foreground">Coming soon</p>;
 }

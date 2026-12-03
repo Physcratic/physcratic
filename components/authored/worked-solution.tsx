@@ -214,8 +214,7 @@ export function WorkedSolution({
         {partLabel && <PartChip>Part {bareLabel(partLabel)}</PartChip>}
       </h2>
       <p className="text-sm text-muted-foreground">
-        Optional, before or after any attempt. Viewing any part assists future
-        attempts on this revision. No private marking key or hints are shown.
+        Optional, before or after any attempt. No private marking key or hints are shown.
       </p>
       <Button
         type="button"

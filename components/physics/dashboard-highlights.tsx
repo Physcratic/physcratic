@@ -31,10 +31,13 @@ import { LoadingLines } from "@/components/loading-lines";
 const arenaProblems = arena.problems;
 const arenaIds = arenaProblems.map((item) => item.id);
 
+/** Contests are coming soon, so the home page does not lead with an empty contest card. */
+const SHOW_FEATURED_CONTEST = false as boolean;
+
 export function DashboardHighlights() {
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-5 min-[1100px]:grid-cols-[1.65fr_1fr]">
-      <FeaturedContest />
+    <div className="grid min-w-0 grid-cols-1 gap-5">
+      {SHOW_FEATURED_CONTEST && <FeaturedContest />}
       <ProblemToCheckOut />
     </div>
   );
@@ -72,8 +75,7 @@ function FeaturedContest() {
             <EmptyHeader>
               <EmptyTitle>No upcoming contests yet</EmptyTitle>
               <EmptyDescription>
-                Published rounds will appear here. Browse the problem archive in
-                the meantime.
+                Published rounds will appear here.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -117,7 +119,6 @@ export function ProblemToCheckOut() {
             Random Arena problem
           </h2>
         </CardTitle>
-        <CardDescription>Chosen at random, without using your saved attempts or personal marks.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
         {problem ? (

@@ -27,7 +27,7 @@ export default function NotFound() {
           </h1>
           <CardDescription>
             We could not find this page. Check the address, or go to the
-            problem library.
+            dashboard.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">

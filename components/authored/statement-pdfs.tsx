@@ -16,7 +16,6 @@ export function AuthoredPdf({ url, label }: { url: string; label: string }) {
     <div className="flex flex-wrap items-center gap-3">
       <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm underline">Open or download {label}</a>
     </div>
-      <p className="text-sm text-muted-foreground">Scanned PDFs may not contain selectable text. Native text and image descriptions, when supplied, follow below.</p>
       <nav aria-label={`${label} pages`} className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" className="min-h-11" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Previous page</Button>
         <span role="status" className="text-sm">Page {page}{pages === null ? "" : ` of ${pages}`}</span>

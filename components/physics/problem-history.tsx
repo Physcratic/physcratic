@@ -21,7 +21,6 @@ export function ProblemHistory({}: { onOpen: (problem: Problem) => void }) {
       <Button variant="outline" className="min-h-11" onClick={() => mutate()}>Retry progress</Button>
     </div> : !signedIn ? <Card className="shadow-none"><CardHeader><CardTitle><h2 className="text-base font-medium">Not signed in</h2></CardTitle><CardDescription>Sign in to view your saved answer checks. Your history stays private.</CardDescription></CardHeader><CardContent><Button asChild variant="outline" className="min-h-11"><Link href="/sign-in?returnTo=%2Fdashboard">Sign in to view progress</Link></Button></CardContent></Card> : progress ? <>
       <SolvedSummary solved={progress.solvedProblems} recent={checkedInLastWeek(progress.progress, Date.now())} />
-      <p className="text-sm text-muted-foreground">{progress.savedChecks} saved checks across available collections. The lists use the current version of each problem. Correct answers do not verify your reasoning or independent solving. Checks do not change your rating.</p>
       <ProgressAvailability progress={progress} retry={() => { void mutate(); }} />
       <div className="grid min-w-0 grid-cols-1 gap-6 min-[1100px]:grid-cols-2">
         {(["solved", "in-progress", "not-graded"] as const).map(status => {
@@ -31,9 +30,6 @@ export function ProblemHistory({}: { onOpen: (problem: Problem) => void }) {
           </CardContent></Card>;
         })}
       </div>
-      <p className="text-sm text-muted-foreground">Earlier checks from this browser are not added to account progress. Earlier practice records are kept separately.</p>
-      <Button variant="outline" className="min-h-11 w-fit" asChild><Link href="/dashboard/submissions">View my solution attempts</Link></Button>
-      {dashboard.data?.user && !dashboard.error && <p className="text-sm text-muted-foreground">{dashboard.data.savedAttempts} saved solution attempts, {dashboard.data.archiveReviewed} archive subproblems reviewed, {dashboard.data.legacyPracticeAttempts ?? 0} earlier practice checks kept separately.</p>}
     </> : null}
   </section>;
 }

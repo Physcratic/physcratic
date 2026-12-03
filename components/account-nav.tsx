@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, NotebookPen } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 
@@ -25,5 +25,5 @@ export function AccountNav() {
       router.refresh();
     } catch { setFailed(true); } finally { setBusy(false); }
   }
-  return <div className="flex items-center gap-2"><Button size="sm" variant="ghost" asChild><Link href="/dashboard/submissions"><NotebookPen data-icon="inline-start" /><span className="hidden sm:inline">My attempts</span><span className="sr-only sm:hidden">My attempts</span></Link></Button><Button size="icon" variant="ghost" onClick={signOut} disabled={busy} aria-label={failed ? "Sign-out failed. Retry sign out" : "Sign out"} title={failed ? "Sign-out failed. Retry" : `Sign out ${data.user.name}`}><LogOut /></Button>{failed && <span role="alert" className="text-sm text-destructive">Try again</span>}</div>;
+  return <div className="flex items-center gap-2"><Button size="icon" variant="ghost" onClick={signOut} disabled={busy} aria-label={failed ? "Sign-out failed. Retry sign out" : "Sign out"} title={failed ? "Sign-out failed. Retry" : `Sign out ${data.user.name}`}><LogOut /></Button>{failed && <span role="alert" className="text-sm text-destructive">Try again</span>}</div>;
 }

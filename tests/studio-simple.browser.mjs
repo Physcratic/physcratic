@@ -348,7 +348,7 @@ try {
   await goStep(page, "Worked solution");
   await page.getByText("Worked solution (required)", { exact: true }).waitFor();
   await goStep(page, "Details");
-  await inOrder("Details", [page.getByLabel("Title", { exact: true }), page.getByText("Where's it from?", { exact: true }), page.getByText("Difficulty rating", { exact: true }), page.getByText("Pick a topic so people can find it (optional)", { exact: true }), page.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/)]);
+  await inOrder("Details", [page.getByLabel("Title", { exact: true }), page.getByText("Where's it from?", { exact: true }), page.getByText("Difficulty rating", { exact: true }), page.getByText("Topic (optional)", { exact: true }), page.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/)]);
   await goStep(page, "Review");
   await page.getByRole("button", { name: "Publish", exact: true }).waitFor();
   await goStep(page, "Question");
@@ -530,13 +530,13 @@ try {
   assert.deepEqual((await studioBar(f).getByRole("listitem").allInnerTexts()).map((t) => t.trim()), [
     "Question: Write the question first.",
     "Answer: Add the final answer.",
-    "Details: Give it a title, or write the question and we'll make one.",
+    "Details: Add a title.",
     "Details: Add a difficulty rating from 0 to 4,000.",
   ], "the bar names what is left, in step order");
-  await studioBar(f).getByRole("button", { name: "Details: Give it a title, or write the question and we'll make one." }).click();
+  await studioBar(f).getByRole("button", { name: "Details: Add a title." }).click();
   assert.equal(await currentStep(f), "Details", "the item opens its step");
   assert.equal(await f.evaluate(() => document.activeElement?.closest("[data-simple-field]")?.getAttribute("data-simple-field") ?? ""), "title", "and focuses its field");
-  await f.getByText("Give it a title, or write the question and we'll make one.", { exact: true }).waitFor({ timeout: 3000 });
+  await f.getByText("Add a title.", { exact: true }).waitFor({ timeout: 3000 });
   assert.equal((await pool.query("SELECT count(*)::int AS n FROM authored_problem")).rows[0].n, 1 + spacingDrafts, "still no draft");
   await goStep(f, "Question");
   // Fast typing across the first save keeps every character.

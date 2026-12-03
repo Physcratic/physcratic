@@ -380,7 +380,7 @@ export function SimpleEditor(props: SimpleProps) {
 
       <div className="space-y-4">
       {titleField}
-      <p className="text-sm text-muted-foreground">Upload a statement PDF or add images to the parts. Files must be at most 3 MiB. The solution PDF is private until you approve access after publication.</p>
+      <p className="text-sm text-muted-foreground">Upload a statement PDF or add images to the parts. Files must be at most 3 MiB.</p>
       <fieldset disabled={provisional} className="min-w-0" data-simple-field="statement" data-tour="studio-pdf"><legend className="sr-only">PDF attachments</legend><MediaAttachments draft={draft} edit={edit} /></fieldset>
       </div>
       {metadata}
@@ -695,7 +695,7 @@ function TopicRow({ values, change, issue }: { values: string[]; change: (values
   const id = useId();
   return (
     <div className="space-y-3" data-simple-field="topics">
-      <p id={id} className={labelClass}>Pick a topic so people can find it (optional)</p>
+      <p id={id} className={labelClass}>Topic (optional)</p>
       <div role="group" aria-labelledby={id} className="flex flex-wrap gap-2">
         {physicsTopics.map((tag) => {
           const on = hasTag(values, tag, "topic");

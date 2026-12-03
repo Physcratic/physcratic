@@ -750,7 +750,7 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
     } else if (read.kind === "error") issues.push({ field: `answer:${part.id}`, message: read.message });
     else if (!keyOk) issues.push({ field: `answer:${part.id}`, message: "Check the answer settings in More options." });
   }
-  if (!d.content.title.trim()) issues.push({ field: "title", message: "Give it a title, or write the question and we'll make one." });
+  if (!d.content.title.trim()) issues.push({ field: "title", message: "Add a title." });
   const source = sourceState(d);
   if ((source.choice === "adapted" || (source.choice === "advanced" && source.adapted)) && !source.source.trim()) issues.push({ field: "source", message: "Say where it's from." });
   if (rightsState(d) === "unticked")

@@ -451,11 +451,6 @@ function WorkspaceBody({
             Load more drafts
           </Button>
         )}
-        <p className="mt-8 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-          Only original or authorized content may be published. Drafts and
-          private answer keys are accessible only to your verified author
-          account.
-        </p>
       </main>
     </div>
   );

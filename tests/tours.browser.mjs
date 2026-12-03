@@ -174,7 +174,7 @@ for (const theme of ["light", "dark"]) {
       await card(page).waitFor({ timeout: 8000 });
       const titles = await walk(page, `${tag} studio`);
       log(`${tag} studio:`, titles.join(" > "));
-      ok(titles.join("|") === "The main question|Part a|Equations|Type it like you say it|An image|Final Answer (Solution)|Answer preview|The worked solution|Where it's from|Difficulty rating|More options|Publish", `${tag} studio: all twelve steps (${titles.join(", ")})`);
+      ok(titles.join("|") === "The main question|Part a|Equations|Type it like you say it|An image|Final answer|Answer preview|The worked solution|Where it's from|Difficulty rating|More options|Publish", `${tag} studio: all twelve steps (${titles.join(", ")})`);
       ok((await page.evaluate(() => localStorage.getItem("physcratic.tour.studio.v1"))) === "seen", `${tag} studio: remembered as seen`);
       // PDF mode has no steps. The tour leaves out what is not there and counts only what it shows.
       await goStep(page, "Details");
@@ -185,7 +185,7 @@ for (const theme of ["light", "dark"]) {
       await card(page).waitFor({ timeout: 5000 });
       const pdfTitles = await walk(page, `${tag} studio pdf`);
       log(`${tag} studio pdf:`, pdfTitles.join(" > "));
-      ok(pdfTitles.join("|") === "Your PDF|Part a|Equations|Type it like you say it|Final Answer (Solution)|Answer preview|Where it's from|Difficulty rating|More options|Publish", `${tag} studio pdf: ten steps (${pdfTitles.join(", ")})`);
+      ok(pdfTitles.join("|") === "Your PDF|Part a|Equations|Type it like you say it|Final answer|Answer preview|Where it's from|Difficulty rating|More options|Publish", `${tag} studio pdf: ten steps (${pdfTitles.join(", ")})`);
       await page.getByRole("button", { name: /^Help: Write your first problem/ }).click();
       await card(page).waitFor({ timeout: 5000 });
       await page.getByRole("button", { name: "Skip tour" }).click();

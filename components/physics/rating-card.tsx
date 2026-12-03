@@ -75,9 +75,6 @@ export function RatingCard({
           <CardTitle>
             <h2 className="text-base font-medium">Your rating</h2>
           </CardTitle>
-          <CardDescription>
-            Earned through published rated contest results.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           {dashboard.isLoading ? (
@@ -99,11 +96,6 @@ export function RatingCard({
                     ? "Not rated yet"
                     : "No rating yet"}
                 </EmptyTitle>
-                <EmptyDescription>
-                  {dashboard.data?.user
-                    ? "Your first published rated result will start your rating history. Practice and self-review do not change ELO."
-                    : "Sign in to track your rating and save your progress across devices."}
-                </EmptyDescription>
               </EmptyHeader>
               {!dashboard.data?.user && (
                 <Button variant="outline" asChild>

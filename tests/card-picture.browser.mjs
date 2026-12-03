@@ -103,7 +103,7 @@ try {
         const { context, page, card } = await open({ width, theme, pdf, query: "&context=1" });
         // Empty: the upload button and the file limits, and the picture also shows on the problem.
         await card.getByRole("heading", { name: "Card picture", exact: true }).waitFor();
-        assert.ok(await card.getByText("It also appears at the top of the problem.", { exact: false }).isVisible(), `${tag}: says it shows on the problem`);
+        assert.ok(await card.getByText("and at the top of the problem.", { exact: false }).isVisible(), `${tag}: says it shows on the problem`);
         assert.ok(await card.getByText("PNG, JPEG or WebP, at most 3 MiB.", { exact: true }).isVisible(), `${tag}: limits`);
         assert.equal(await card.getByRole("textbox").count(), 0, `${tag}: no description before a picture`);
         await targets44(card, `${tag} empty`);

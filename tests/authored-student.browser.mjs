@@ -627,7 +627,7 @@ try {
   await submit();
   await saved("Needs review");
   await page
-    .getByText("This does not necessarily mean your answer is wrong.", {
+    .getByText("The checker could not establish a result.", {
       exact: false,
     })
     .first()
