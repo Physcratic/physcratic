@@ -69,21 +69,34 @@ export default function PrivacyPage() {
             Vercel hosts Physcratic, Neon stores account and profile records, and Resend delivers account emails.
             Where enabled, Google reCAPTCHA checks sign-up requests for automated activity. The site uses Vercel Web
             Analytics to measure visits. Tally processes what you enter in the feedback form, including an email
-            address if you supply one.
+            address if you supply one. It also processes medal verification submissions.
           </p>
         </section>
         <section aria-labelledby="privacy-retention" className="flex flex-col gap-3">
           <h2 id="privacy-retention" className="text-xl font-semibold text-foreground">Retention and deletion</h2>
           <p>
-            If Delete account is available in Settings, you can use it to remove your sign-in and ordinary private
-            account data from the live service. Files can still be awaiting cleanup after the account is gone. The
-            receipt shows the status of files queued for deletion. Approved evidence or published work with
-            permission to remain on the site can be retained.
+            If Delete account is available in Settings, you can request deletion there. For verified requests, we
+            commit to removing your sign-in and ordinary private account data from the live service within 30 days of
+            receiving your request.
           </p>
           <p>
-            We handle Tally submissions and related copies separately. Information in restricted backup or recovery copies
-            can remain after deletion from the live service. We may keep a restricted record of a request so we can
-            follow up on pending cleanup and reconcile deletions during recovery.
+            We track private file cleanup against the same deadline. If any step is still pending, we will tell you
+            what remains and continue working on it. The receipt covers files queued for deletion in that request.
+            Keep the original browser tab open to look up the receipt for up to 30 days after deletion.
+          </p>
+          <p>
+            We keep necessary case evidence involving other people for up to 90 days, subject to a justified hold, and
+            restricted access logs for 90 days. We normally archive authored problems. An exact revision may stay public
+            if we have approved rights to keep displaying it.
+          </p>
+          <p>
+            We manually move medal verification submissions to Tally Trash after a final decision. For account deletion,
+            we also check for remaining submissions and move verified matches to Trash. Moving a submission to Trash removes
+            it from active submissions and disables its attachment links. Tally documents a 90-day Trash period.
+          </p>
+          <p>
+            Restricted backup or recovery copies can remain after deletion from the live service. We may keep a restricted
+            record to follow up on pending cleanup and reconcile deletions during recovery.
           </p>
           <p>
             Use the feedback form below if you want to request deletion, can’t sign in or check your receipt, or
