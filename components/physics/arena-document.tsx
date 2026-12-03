@@ -4,8 +4,7 @@ import katex from "katex";
 import { MathFormula } from "./math-formula";
 import { ProblemImage } from "./problem-image";
 import { cn } from "@/lib/utils";
-import { bareLabel } from "@/lib/part-colors";
-import { PartChip } from "./solve-ui";
+import { PartLabel, SolutionSection } from "./solution-frame";
 
 export function MathText({ text }: { text: string }) {
   return text.split(/(\$\$[\s\S]*?\$\$)/g).map((part, index) => {
@@ -91,28 +90,14 @@ export function ArenaDocument({ content, staticFigures = false }: { content: str
         }
         const part = partHeading.exec(section.heading);
         return (
-          <section
+          <SolutionSection
             key={index}
-            aria-labelledby={`${id}-${index}`}
-            className="flex min-w-0 flex-col gap-5 rounded-xl border border-border bg-muted/40 p-4 text-foreground sm:p-6"
+            id={`${id}-${index}`}
+            indent={/^\d+[.)]\s/.test(section.heading)}
+            heading={part ? <><PartLabel label={part[1]} />{part[2] && <MathText text={part[2]} />}</> : <MathText text={section.heading} />}
           >
-            <h3
-              id={`${id}-${index}`}
-              className="flex flex-wrap items-center gap-2 text-pretty text-lg font-medium"
-            >
-              {part ? (
-                <>
-                  <PartChip><span aria-hidden="true">{bareLabel(part[1])}</span><span className="sr-only">Part {bareLabel(part[1])}</span></PartChip>
-                  {part[2] && <MathText text={part[2]} />}
-                </>
-              ) : (
-                <MathText text={section.heading} />
-              )}
-            </h3>
-            <div className={cn("flex min-w-0 flex-col gap-5", /^\d+[.)]\s/.test(section.heading) && "pl-4 sm:pl-6")}>
-              <ArenaBlocks blocks={section.blocks} staticFigures={staticFigures} />
-            </div>
-          </section>
+            <ArenaBlocks blocks={section.blocks} staticFigures={staticFigures} />
+          </SolutionSection>
         );
       })}
     </article>

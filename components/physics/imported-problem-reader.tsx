@@ -33,7 +33,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ProblemDocumentTabs, ProblemFrame } from "./problem-frame";
+import { SolutionCard, SolutionEmpty, SolutionSection } from "./solution-frame";
 import {
   importedProblemSchema,
   type ImportedDocument,
@@ -224,6 +225,15 @@ export function ImportedProblemReader({
   const readiness = data ? assessSolutionSource(data) : undefined;
   const missingSolution = readiness?.status === "missing-derivation";
   const checkedFields = hasOlympiadAnswerFields(problem.id);
+  const readingDocument = (kind: "statement" | "solution") => {
+    if (!readingData) return null;
+    const document = readingData[kind];
+    return document.format === "pdf" ? (
+      <PdfReader key={kind} document={document} label={`${problem.competition} ${problem.year} ${problem.code} ${kind}`} />
+    ) : (
+      <NativeReader document={document} language={readingData.language} kind={kind} />
+    );
+  };
   return (
     <section
       className={`flex min-w-0 flex-col gap-5 ${solveTokens}`}
@@ -351,71 +361,52 @@ export function ImportedProblemReader({
         </Alert>
       )}
       {readingData && (
-        <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
-        <Tabs
-          value={tab}
-          onValueChange={setTab}
-          className="flex min-w-0 flex-col gap-4"
-        >
-          <TabsList className="h-auto w-fit max-w-full flex-wrap" aria-label="Problem steps">
-            <TabsTrigger className="min-h-11" value="statement"><StepNumber>1</StepNumber>Problem statement</TabsTrigger>
-            <TabsTrigger className="min-h-11" value="solution">
-              <StepNumber>4</StepNumber>{missingSolution ? "Source solution page" : "Worked solution"}
-            </TabsTrigger>
-          </TabsList>
-          {(["statement", "solution"] as const).map((kind) => (
-            <TabsContent key={kind} value={kind} className="min-w-0">
-              <Card className="min-w-0 shadow-none">
-                <CardHeader>
-                  <CardTitle>
-                    {kind === "statement"
-                      ? readingData.language === "en" &&
-                        translationRecord &&
-                        language === "en"
+        <ProblemFrame
+          document={
+            <ProblemDocumentTabs
+              value={tab}
+              onValueChange={setTab}
+              listLabel="Problem steps"
+              statementLabel={<><StepNumber>1</StepNumber>Problem statement</>}
+              solutionLabel={<><StepNumber>4</StepNumber>Worked solution</>}
+              // As before this frame, the statement is mounted only on its own tab, so a scanned PDF is not kept
+              // rendered while hidden. The answer column sits outside the tabs, so nothing typed is lost.
+              statement={tab !== "statement" ? null : (
+                <Card className="min-w-0 shadow-none">
+                  <CardHeader>
+                    <CardTitle>
+                      {readingData.language === "en" && translationRecord && language === "en"
                         ? "English problem statement"
-                        : "Original problem"
-                      : missingSolution
-                        ? "Imported page, no derivation supplied"
-                        : "Worked solution"}
-                  </CardTitle>
-                  <CardDescription>
-                    {kind === "statement"
-                      ? "All source subparts, figures and tables are included."
-                      : missingSolution
-                        ? "This mirror page repeats the questions. It is not a worked solution or a marking rubric."
-                        : "Contains spoilers. Compare with your own derivation before self-assessing. Reference review is still pending."}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="min-w-0 overflow-x-auto">
-                  {readingData[kind].format === "pdf" ? (
-                    <PdfReader
-                      key={kind}
-                      document={
-                        readingData[kind] as Extract<
-                          ImportedDocument,
-                          { format: "pdf" }
-                        >
-                      }
-                      label={`${problem.competition} ${problem.year} ${problem.code} ${kind}`}
-                    />
-                  ) : (
-                    <NativeReader
-                      document={readingData[kind] as Extract<ImportedDocument, { format: "html" }>}
-                      language={readingData.language}
-                      kind={kind}
-                    />
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          ))}
-        </Tabs>
-        <AnswerWorkspace>
-          <section aria-label="Your solution" className="min-w-0 rounded-xl border bg-card p-5">
-            {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problem.id} problemId={problem.id} saveProgress={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problem.id} problemId={problem.id} /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problem.id} problemId={problem.id} /></>}
-          </section>
-        </AnswerWorkspace>
-        </div>
+                        : "Original problem"}
+                    </CardTitle>
+                    <CardDescription>All source subparts, figures and tables are included.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="min-w-0 overflow-x-auto">{readingDocument("statement")}</CardContent>
+                </Card>
+              )}
+              solution={
+                // The worked solution uses the presentation every kind of problem shares. An import with no derivation
+                // says so first, then keeps the source page for transparency in its own bordered section.
+                <SolutionCard description={missingSolution ? "Imported problem. The source page is kept below for transparency." : "Contains spoilers. Compare with your own derivation before self-assessing. Reference review is still pending."}>
+                  {missingSolution ? <>
+                    <SolutionEmpty />
+                    <SolutionSection id={`${problem.id}-source-solution`} heading="Source solution page">
+                      <p className="text-sm leading-relaxed text-muted-foreground">This mirror page repeats the questions. It is not a worked solution or a marking rubric.</p>
+                      <div className="min-w-0 overflow-x-auto">{readingDocument("solution")}</div>
+                    </SolutionSection>
+                  </> : <div className="min-w-0 overflow-x-auto">{readingDocument("solution")}</div>}
+                </SolutionCard>
+              }
+            />
+          }
+          answer={
+            <AnswerWorkspace>
+              <section aria-label="Your solution" className="min-w-0 rounded-xl border bg-card p-5">
+                {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problem.id} problemId={problem.id} saveProgress={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problem.id} problemId={problem.id} /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problem.id} problemId={problem.id} /></>}
+              </section>
+            </AnswerWorkspace>
+          }
+        />
       )}
       <details className="rounded-lg border border-border px-4 py-3">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
