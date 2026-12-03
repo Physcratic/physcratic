@@ -1,24 +1,16 @@
 "use client";
 import Link from "next/link";
 import React, { useEffect, useState, type FormEvent } from "react";
-import { Check } from "lucide-react";
+import { KeyRound, Mail } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { accountErrorMessage, EMAIL_NOT_READY_MESSAGE } from "@/lib/account-messages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingLines } from "@/components/loading-lines";
-
-const sectionClass = "scroll-mt-6 space-y-5 rounded-2xl border bg-card p-5 sm:p-7";
-
-function Feedback({ error, success }: { error: string; success: string }) {
-  return <>
-    {error && <p role="alert" className="rounded-lg border border-destructive/50 p-3 text-sm text-destructive">{error}</p>}
-    {success && <p role="status" className="flex items-start gap-2 text-sm"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{success}</p>}
-  </>;
-}
+import { actionRow, fieldClass, inputClass, labelClass, SaveFeedback as Feedback, SectionHeader, settingsCard as sectionClass, SettingsNotice } from "./settings-section";
 
 export function EmailNotReady() {
-  return <p role="status" className="rounded-lg border p-3 text-sm">{EMAIL_NOT_READY_MESSAGE}</p>;
+  return <SettingsNotice role="status">{EMAIL_NOT_READY_MESSAGE}</SettingsNotice>;
 }
 
 export function EmailSection({ email, hasPassword, emailReady }: { email: string; hasPassword: boolean | null; emailReady: boolean }) {
@@ -40,16 +32,17 @@ export function EmailSection({ email, hasPassword, emailReady }: { email: string
     finally { setBusy(false); }
   }
   return <section id="email-settings" aria-labelledby="email-heading" className={sectionClass}>
-    <header className="space-y-1"><h2 id="email-heading" className="text-lg font-semibold">Email</h2><p className="text-sm leading-6 text-muted-foreground">You are signed in with <span className="break-all font-medium text-foreground">{email}</span>.</p></header>
-    {!emailReady ? <EmailNotReady /> : hasPassword === false && <p className="rounded-lg border p-3 text-sm">Set a password first. Then you can change your email.</p>}
-    <form onSubmit={submit} className="space-y-5">
-      <fieldset disabled={busy || hasPassword !== true || !emailReady} className="grid min-w-0 gap-4 sm:grid-cols-2">
+    <SectionHeader id="email-heading" title="Email" icon={Mail} tone="security" description={<>You are signed in with <span className="break-all font-medium text-foreground">{email}</span>.</>} />
+    {!emailReady ? <EmailNotReady /> : hasPassword === false && <SettingsNotice>Set a password first. Then you can change your email.</SettingsNotice>}
+    <form onSubmit={submit} className="space-y-6">
+      <fieldset disabled={busy || hasPassword !== true || !emailReady} className="grid min-w-0 gap-6 sm:grid-cols-2">
         <legend className="sr-only">Change email</legend>
-        <div className="space-y-2"><label htmlFor="new-email" className="text-sm font-medium">New email</label><Input id="new-email" name="newEmail" type="email" autoComplete="email" required maxLength={254} /></div>
-        <div className="space-y-2"><label htmlFor="email-current-password" className="text-sm font-medium">Current password</label><Input id="email-current-password" name="currentPassword" type="password" autoComplete="current-password" required maxLength={128} /></div>
+        {/* Autofill off, so the field starts empty and does not repeat the current email shown above. */}
+        <div className={fieldClass}><label htmlFor="new-email" className={labelClass}>New email</label><Input id="new-email" name="newEmail" type="email" autoComplete="off" required maxLength={254} className={inputClass} /></div>
+        <div className={fieldClass}><label htmlFor="email-current-password" className={labelClass}>Current password</label><Input id="email-current-password" name="currentPassword" type="password" autoComplete="current-password" required maxLength={128} className={inputClass} /></div>
       </fieldset>
       <Feedback error={error} success={success} />
-      <div className="flex flex-wrap items-center gap-3 border-t pt-5"><Button type="submit" disabled={busy || hasPassword !== true || !emailReady}>{busy ? "Sending…" : "Send approval link"}</Button><Link href="/forgot-password" className="inline-flex min-h-11 items-center rounded px-1 text-sm underline underline-offset-4">Forgot password?</Link></div>
+      <div className={actionRow}><Button type="submit" disabled={busy || hasPassword !== true || !emailReady}>{busy ? "Sending…" : "Send approval link"}</Button><Link href="/forgot-password" className="inline-flex min-h-11 items-center rounded px-1 text-sm underline underline-offset-4">Forgot password?</Link></div>
     </form>
   </section>;
 }
@@ -82,27 +75,27 @@ export function PasswordSection({ email, hasPassword, emailReady }: { email: str
     } catch { setError(accountErrorMessage("request-reset", undefined)); }
     finally { setBusy(false); }
   }
-  if (hasPassword === null) return <section id="password-settings" aria-labelledby="password-heading" className={sectionClass}><h2 id="password-heading" className="text-lg font-semibold">Password</h2><LoadingLines label="Loading…" /></section>;
+  if (hasPassword === null) return <section id="password-settings" aria-labelledby="password-heading" className={sectionClass}><SectionHeader id="password-heading" title="Password" icon={KeyRound} tone="security" /><LoadingLines label="Loading…" /></section>;
   if (!hasPassword) return <section id="password-settings" aria-labelledby="password-heading" className={sectionClass}>
-    <header className="space-y-1"><h2 id="password-heading" className="text-lg font-semibold">Set a password</h2><p className="text-sm leading-6 text-muted-foreground">You sign in without a password right now. We’ll email you a link to set one.</p></header>
+    <SectionHeader id="password-heading" title="Set a password" icon={KeyRound} tone="security" description="You sign in without a password right now. We’ll email you a link to set one." />
     {!emailReady && <EmailNotReady />}
     <Feedback error={error} success={success} />
-    <div className="border-t pt-5"><Button type="button" disabled={busy || !emailReady} onClick={sendSetLink}>{busy ? "Sending…" : "Email me a link"}</Button></div>
+    <div className={actionRow}><Button type="button" disabled={busy || !emailReady} onClick={sendSetLink}>{busy ? "Sending…" : "Email me a link"}</Button></div>
   </section>;
   return <section id="password-settings" aria-labelledby="password-heading" className={sectionClass}>
-    <header className="space-y-1"><h2 id="password-heading" className="text-lg font-semibold">Password</h2><p className="text-sm leading-6 text-muted-foreground">Use at least 8 characters. Pick one you don’t use anywhere else.</p></header>
-    <form onSubmit={change} className="space-y-5">
-      <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
+    <SectionHeader id="password-heading" title="Password" icon={KeyRound} tone="security" description="Use at least 8 characters. Pick one you don’t use anywhere else." />
+    <form onSubmit={change} className="space-y-6">
+      <fieldset disabled={busy} className="grid min-w-0 gap-6 sm:grid-cols-2">
         <legend className="sr-only">Change password</legend>
         {/* Lets password managers tie the new password to this account. */}
         <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
-        <div className="space-y-2 sm:col-span-2"><label htmlFor="current-password" className="text-sm font-medium">Current password</label><Input id="current-password" name="currentPassword" type="password" autoComplete="current-password" required maxLength={128} /></div>
-        <div className="space-y-2"><label htmlFor="new-password" className="text-sm font-medium">New password</label><Input id="new-password" name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} /></div>
-        <div className="space-y-2"><label htmlFor="confirm-password" className="text-sm font-medium">New password again</label><Input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} /></div>
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm sm:col-span-2"><input type="checkbox" name="revokeOtherSessions" defaultChecked className="size-5 shrink-0 accent-[hsl(var(--foreground))]" />Sign out my other devices</label>
+        <div className={`${fieldClass} sm:col-span-2`}><label htmlFor="current-password" className={labelClass}>Current password</label><Input id="current-password" name="currentPassword" type="password" autoComplete="current-password" required maxLength={128} className={inputClass} /></div>
+        <div className={fieldClass}><label htmlFor="new-password" className={labelClass}>New password</label><Input id="new-password" name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} className={inputClass} /></div>
+        <div className={fieldClass}><label htmlFor="confirm-password" className={labelClass}>New password again</label><Input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} className={inputClass} /></div>
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="revokeOtherSessions" defaultChecked className="size-5 shrink-0 accent-[hsl(var(--foreground))]" />Sign out my other devices</label>
       </fieldset>
       <Feedback error={error} success={success} />
-      <div className="flex flex-wrap items-center gap-3 border-t pt-5"><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Change password"}</Button><Link href="/forgot-password" className="inline-flex min-h-11 items-center rounded px-1 text-sm underline underline-offset-4">Forgot password?</Link></div>
+      <div className={actionRow}><Button type="submit" disabled={busy}>{busy ? "Saving…" : "Change password"}</Button><Link href="/forgot-password" className="inline-flex min-h-11 items-center rounded px-1 text-sm underline underline-offset-4">Forgot password?</Link></div>
     </form>
   </section>;
 }
@@ -119,7 +112,7 @@ export function AccountSecurity({ email, emailReady = true }: { email: string; e
     }).catch(() => { if (live) setLoadFailed(true); });
     return () => { live = false; };
   }, []);
-  if (loadFailed) return <section id="email-settings" aria-labelledby="email-heading" className={sectionClass}><h2 id="email-heading" className="text-lg font-semibold">Email and password</h2><p role="alert" className="text-sm">Your sign-in details didn’t load. Reload the page to try again.</p></section>;
+  if (loadFailed) return <section id="email-settings" aria-labelledby="email-heading" className={sectionClass}><SectionHeader id="email-heading" title="Email and password" icon={Mail} tone="security" /><p role="alert" className="flex items-start gap-2 rounded-lg bg-danger-tint p-4 text-sm text-danger-ink">Your sign-in details didn’t load. Reload the page to try again.</p></section>;
   return <>
     <EmailSection email={email} hasPassword={hasPassword} emailReady={emailReady} />
     <PasswordSection email={email} hasPassword={hasPassword} emailReady={emailReady} />

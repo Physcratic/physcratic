@@ -1,3 +1,15 @@
+## Account settings redesign, part 1 of 2, U3b (3 December 2026)
+
+Branch `claude/awesome-gauss-l5f0i9`. Visual redesign of the Settings cards that are not pinned by any `scripts/*/PACKAGE_SHA256SUMS`: Email, Password, Profile customization, Verified medals or Achievements, Appearance and Help and tours. `components/community/account-settings.tsx` and `tests/community-profile.browser.mjs` are pinned by `scripts/activation` and are untouched here. The page shell, the nav, the section order, the Profile form, the deactivation area and the four copy decisions follow in part 2 with the one approved manifest regeneration.
+
+A new shared module, `components/account/settings-section.tsx`, holds the card, the heading with an icon chip, the save feedback and the neutral notice. The icon colours carry one meaning each and always sit beside a heading: violet for what other people see, amber for medals and badges, teal for sign-in, neutral for choices kept on this device, red for danger. Cards are padded 16px on phones and 24px from sm. A label sits 8px above its field and fields are 24px apart. Inputs stay 16px at every width. The main action is the one filled button in a card, the rest are outline. Errors show on a red tint with an icon and success on a green tint with a check, so colour is never the only signal.
+
+Copy and behaviour: the Profile customization line is now "Add a picture and banner." The New email field has autocomplete off, so it starts empty, and the current email stays as text above it. Appearance keeps all six colour themes and the Effects setting from U13b. A failed medal load now offers a reload button, like achievements already did. The achievement badge pill gets `min-h-11`, matching the medal pill, because the signed-in sweep found it 30px tall.
+
+The server display name limit stays 80 with no server change. The client rule of 30 characters when a name changes is part 2.
+
+Tests: `pnpm test:ui` (436) and `pnpm run test:server` (1262) pass. Typecheck and lint are clean. On a local build with a disposable PostgreSQL: `tests/community-achievements.browser.mjs`, `tests/community-verification.browser.mjs` and `tests/community-profile.browser.mjs` in CI's guard-only mode pass. `SWEEP=1 node tests/solve-contrast.browser.mjs` passes guest and signed in.
+
 ## Three more colour themes, Effects, and a tinted tour card, Phase 10 U13b (2 December 2026)
 
 Branch `claude/themes-effects`. Appearance now has six colour themes: Paper, Ink, Sky and the new Dusk (page #F7F5FD, action #5B3FD0), Ocean (page #F2F8FA, action #0B6A86) and Sand (page #FBF7EF, action #5E4B2C). They are built like Sky, a `data-colour` block for light and one for dark in `app/globals.css`, set before the first paint by `public/colour-theme.js` and kept on the device only. They change colour only. Success, progress and danger copy Ink's values, so green and red stay fixed. Page, line, ink, muted, primary, ring, idle and accent are each theme's own.

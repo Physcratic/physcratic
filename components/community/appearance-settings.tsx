@@ -1,7 +1,8 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Sun, Moon, Monitor } from "lucide-react";
+import { Sun, Moon, Monitor, Palette } from "lucide-react";
+import { SectionHeader, settingsCard } from "@/components/account/settings-section";
 import { themeChoice, themeOptions } from "@/lib/theme-setting";
 import { applyColour, colourChoice, colourOptions, colourStorageKey, defaultColour, readColour, type ColourChoice } from "@/lib/colour-theme";
 import { applyEffects, defaultEffects, effectsChoice, effectsOptions, effectsStorageKey, readEffects, type EffectsChoice } from "@/lib/effects-setting";
@@ -32,18 +33,18 @@ export function AppearanceSettings() {
     window.addEventListener("storage", follow);
     return () => window.removeEventListener("storage", follow);
   }, []);
-  return <section id="appearance-settings" aria-labelledby="appearance-heading" className="scroll-mt-6 space-y-6 rounded-2xl border bg-card p-5 sm:p-7">
-    <header className="space-y-1"><h2 id="appearance-heading" className="text-lg font-semibold">Appearance</h2><p className="text-sm text-muted-foreground">Choose how Physcratic looks on this device.</p></header>
-    <fieldset><legend className="mb-3 text-sm font-medium">Theme</legend><div className="grid gap-3 sm:grid-cols-3">{themeOptions.map(option => {
+  return <section id="appearance-settings" aria-labelledby="appearance-heading" className={settingsCard}>
+    <SectionHeader id="appearance-heading" title="Appearance" icon={Palette} tone="device" description="Choose how Physcratic looks on this device." />
+    <fieldset><legend className="mb-2 text-sm font-medium">Theme</legend><div className="grid gap-2 sm:grid-cols-3">{themeOptions.map(option => {
       const Icon = icons[option.value];
-      return <label key={option.value} className={`flex min-h-20 cursor-pointer items-center gap-3 rounded-xl border p-4 ${value === option.value ? "border-foreground bg-muted/50" : "hover:bg-muted/30"}`}>
-        <input type="radio" name="theme" value={option.value} checked={value === option.value} onChange={() => setTheme(option.value)} className="size-4 accent-[hsl(var(--foreground))]" />
+      return <label key={option.value} className={`flex min-h-20 cursor-pointer items-center gap-2 rounded-xl border p-4 ${value === option.value ? "border-primary bg-muted ring-1 ring-primary" : "hover:bg-muted/50"}`}>
+        <input type="radio" name="theme" value={option.value} checked={value === option.value} onChange={() => setTheme(option.value)} className="size-5 shrink-0 accent-[hsl(var(--primary))]" />
         <Icon aria-hidden="true" className="size-4" /><span className="text-sm font-medium">{option.label}</span>
       </label>;
     })}</div></fieldset>
-    <fieldset><legend className="mb-3 text-sm font-medium">Colour</legend><div className="grid gap-3 sm:grid-cols-3">{colourOptions.map(option => (
-      <label key={option.value} className={`flex min-h-20 cursor-pointer items-center gap-3 rounded-xl border p-4 ${colour === option.value ? "border-foreground bg-muted/50" : "hover:bg-muted/30"}`}>
-        <input type="radio" name="colour" value={option.value} checked={colour === option.value} onChange={() => { setColour(option.value); applyColour(option.value, document.documentElement, window.localStorage); }} className="size-4 accent-[hsl(var(--foreground))]" />
+    <fieldset><legend className="mb-2 text-sm font-medium">Colour</legend><div className="grid gap-2 sm:grid-cols-3">{colourOptions.map(option => (
+      <label key={option.value} className={`flex min-h-20 cursor-pointer items-center gap-2 rounded-xl border p-4 ${colour === option.value ? "border-primary bg-muted ring-1 ring-primary" : "hover:bg-muted/50"}`}>
+        <input type="radio" name="colour" value={option.value} checked={colour === option.value} onChange={() => { setColour(option.value); applyColour(option.value, document.documentElement, window.localStorage); }} className="size-5 shrink-0 accent-[hsl(var(--primary))]" />
         <span className="text-sm font-medium">{option.label}</span>
         {/* The preview carries its own data-colour, so it shows its own theme in the current Light or Dark. */}
         <span aria-hidden="true" data-colour={option.value} className="ml-auto flex items-center gap-1.5 rounded-md border bg-background p-1.5">
@@ -52,12 +53,12 @@ export function AppearanceSettings() {
         </span>
       </label>
     ))}</div></fieldset>
-    <fieldset><legend className="mb-1 text-sm font-medium">Effects</legend><p id="effects-hint" className="mb-3 text-sm text-muted-foreground">A soft glow on the tour and on a solved part. Nothing moves.</p><div className="grid gap-3 sm:grid-cols-2">{effectsOptions.map(option => (
-      <label key={option.value} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border p-4 ${effects === option.value ? "border-foreground bg-muted/50" : "hover:bg-muted/30"}`}>
-        <input type="radio" name="effects" value={option.value} aria-describedby="effects-hint" checked={effects === option.value} onChange={() => { setEffects(option.value); applyEffects(option.value, document.documentElement, window.localStorage); }} className="size-4 accent-[hsl(var(--foreground))]" />
+    <fieldset><legend className="mb-1 text-sm font-medium">Effects</legend><p id="effects-hint" className="mb-2 text-sm text-muted-foreground">A soft glow on the tour and on a solved part. Nothing moves.</p><div className="grid gap-2 sm:grid-cols-2">{effectsOptions.map(option => (
+      <label key={option.value} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border p-4 ${effects === option.value ? "border-primary bg-muted ring-1 ring-primary" : "hover:bg-muted/50"}`}>
+        <input type="radio" name="effects" value={option.value} aria-describedby="effects-hint" checked={effects === option.value} onChange={() => { setEffects(option.value); applyEffects(option.value, document.documentElement, window.localStorage); }} className="size-5 shrink-0 accent-[hsl(var(--primary))]" />
         <span className="text-sm font-medium">{option.label}</span>
       </label>
     ))}</div></fieldset>
-    <p className="text-xs leading-5 text-muted-foreground">Changes apply straight away. System follows your device preference. These choices stay on this device.</p>
+    <p className="text-sm leading-6 text-muted-foreground">Changes apply straight away. System follows your device preference. These choices stay on this device.</p>
   </section>;
 }
