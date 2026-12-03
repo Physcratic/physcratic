@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ForumComposer } from "@/components/forums/forum-composer";
@@ -68,7 +67,7 @@ function Alert({ message }: { message: string }) {
 
 function Author({ author }: { author: PublicAuthor | null }) {
   return author
-    ? <Link prefetch={false} className="inline-flex min-h-11 items-center text-sm underline" href={"/u/" + encodeURIComponent(author.handle)}>{author.displayName}</Link>
+    ? <a className="inline-flex min-h-11 items-center text-sm underline" href={"/u/" + encodeURIComponent(author.handle)}>{author.displayName}</a>
     : <p className="text-sm">Community member</p>;
 }
 
@@ -85,7 +84,7 @@ function Feed() {
       {!value && !error && <p role="status">Loading posts</p>}
       {value?.items.map(post => (
         <article key={post.id} className="space-y-1 border-b py-3">
-          <h2 className="text-lg font-semibold"><Link prefetch={false} className="inline-flex min-h-11 items-center underline" href={"/forums/" + post.id}>{post.title}</Link></h2>
+          <h2 className="text-lg font-semibold"><a className="inline-flex min-h-11 items-center underline" href={"/forums/" + post.id}>{post.title}</a></h2>
           <p>{forumCategories[post.category]}</p>
           <Author author={post.author} />
           <p className="[overflow-wrap:anywhere]">{post.preview}</p>
@@ -233,7 +232,8 @@ function ThreadPage({ id }: { id: string }) {
     </section>
   </>;
   return <div className="space-y-4">
-    <Link prefetch={false} className="inline-flex min-h-11 items-center underline" href="/forums">Back to Forums</Link>
+    {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- The loopback harness uses native navigation. */}
+    <a className="inline-flex min-h-11 items-center underline" href="/forums">Back to Forums</a>
     {content}
   </div>;
 }

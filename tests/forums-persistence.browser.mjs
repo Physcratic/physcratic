@@ -83,6 +83,7 @@ export async function verifyForumPersistenceBrowser(options) {
       const writer = await browser.newContext({ viewport, colorScheme: scheme });
       const responder = await browser.newContext({ viewport, colorScheme: scheme });
       const guest = await browser.newContext({ viewport, colorScheme: scheme });
+      const errors = [];
       try {
         for (const context of [writer, responder, guest]) {
           await context.route("**/*", route => new URL(route.request().url()).origin === options.origin ? route.continue() : route.abort());
@@ -94,7 +95,6 @@ export async function verifyForumPersistenceBrowser(options) {
         await login(writer, options.ownerCookie);
         await login(responder, options.otherCookie);
         const owner = await writer.newPage();
-        const errors = [];
         owner.on("pageerror", error => errors.push(error.message));
         await owner.goto(options.origin + "/forums");
         await owner.getByText("Write a post", { exact: true }).click();
@@ -161,6 +161,9 @@ export async function verifyForumPersistenceBrowser(options) {
         if (process.env.FORUM_SCREENSHOTS) await visitor.screenshot({ path: join(process.env.FORUM_SCREENSHOTS, `persistent-tombstone-${width}-${scheme}.png`), fullPage: true });
         assert.deepEqual(errors, []);
         console.log(`Passed persistent Forums guest and verified journeys at ${width}px in ${scheme}`);
+      } catch (error) {
+        if (!errors.length) throw error;
+        throw new Error(`Persistent Forums browser errors: ${errors.join("; ")}`, { cause: error });
       } finally {
         await Promise.all([writer.close(), responder.close(), guest.close()]);
       }
