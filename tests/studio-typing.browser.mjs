@@ -141,11 +141,17 @@ try {
       await startEquation(page);
       assert.equal((await active(page)).tag, "MATH-FIELD", "focus is in the equation field");
       await page.getByRole("status").filter({ hasText: "Equation field" }).first().waitFor();
-      await page.keyboard.type("x");
+      await page.keyboard.type("a=1/2");
       await page.keyboard.press("Escape");
       const saved = await spans(page);
-      assert.deepEqual(saved, [{ kind: "text", text: "a" }, { kind: "math", latex: "x" }, { kind: "text", text: "b" }], `split around the caret ${JSON.stringify(saved)}`);
+      assert.deepEqual(saved, [{ kind: "text", text: "a" }, { kind: "math", latex: "a=\\frac12" }, { kind: "text", text: "b" }], `split around the caret ${JSON.stringify(saved)}`);
       assert.ok(!(await question(page).innerText()).includes("$"), "no $ is left in the text");
+      // The chip's accessible name speaks the equation in reading order. Chromium computes it from the real DOM, so a denominator drawn first cannot lead.
+      const chip = question(page).locator("[data-math-id]").first();
+      const name = "Equation a equals one half. Press Enter to edit.";
+      assert.equal(await chip.getAttribute("aria-label"), name);
+      // getByRole matches on the name Chromium computes, so this fails if the name leads with the denominator.
+      assert.equal(await question(page).getByRole("button", { name, exact: true }).count(), 1, "the computed accessible name");
     },
     // The right arrow at the end of the equation goes on into the text after it, and typing lands there.
     async leave(page) {

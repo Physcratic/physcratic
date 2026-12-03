@@ -108,12 +108,20 @@ test("personalized PostgreSQL pages filter, rank and cursor both sources in one 
       }
     };
     await seed(rows, true);
+    const deletedPrincipal = await fixtures.user("__physcratic_deleted_principal_v1__", false);
+    await pool.query("UPDATE authored_problem SET owner_id=$1 WHERE id=$2", [deletedPrincipal, rows[0].id]);
     for (const row of rows) authored.set(`authored:${row.id}`, row.rating);
 
     const api = createUnifiedArenaApi(observed, flags, opts);
     const guest = await (await api(request({}, null))).json();
     const off = await (await createUnifiedArenaApi(pool)(request())).json();
     assert.deepEqual(guest, off, "guest and flag-off retain the ordinary projection against the old schema");
+    const search = { q: rows[0].title, source: "authored" };
+    const publicResult = unifiedArenaPageSchema.parse(await (await api(request(search, null))).json());
+    const retainedByline = publicResult.problems.find(problem => problem.id === rows[0].id);
+    assert.equal(retainedByline?.authorDeleted, true);
+    assert.equal(retainedByline.author, null);
+    assert.ok(!JSON.stringify(retainedByline).includes(deletedPrincipal));
     const unavailable = await (await api(request())).json();
     assert.equal(unavailable.personalization, "unavailable");
     assert.ok(unavailable.problems.every((row: CollectionEntry) => row.completed === undefined));
@@ -157,7 +165,11 @@ test("personalized PostgreSQL pages filter, rank and cursor both sources in one 
       expected(selected).filter(k=>k.startsWith("authored:") && k!==`authored:${template.id}` && ratings.get(k)===null));
     assert.deepEqual((await list({ q:'"Mind the Gap"', source:"authored" })), []);
     assert.equal((await page({q:"Mind the Gap",source:"arena"})).problems[0].completed, true);
-    assert.ok((await page({q:"Cursor Fixture 0",source:"authored",tag:"Optics",difficulty:"unrated"})).problems[0].completed);
+    const retained = (await page({q:"Cursor Fixture 0",source:"authored",tag:"Optics",difficulty:"unrated"})).problems[0];
+    assert.equal(retained.completed, true);
+    assert.equal(retained.authorDeleted, true);
+    assert.equal(retained.author, null);
+    assert.ok(!JSON.stringify(retained).includes(deletedPrincipal));
     assert.deepEqual(await list({source:"authored",tag:"Thermodynamics"}), []);
     for (const difficulty of ["beginner-olympiad","intermediate-olympiad","advanced","mastery","1200-1599"] as const) {
       const [min,max] = bandRange(difficulty)!;

@@ -30,6 +30,10 @@ The owner lifted the temporary development freeze after independently verified i
 
 Tally now retains only unresolved submissions in active intake. The [medal disposal policy](EXTERNAL_MEDALS.md#submission-disposal) requires immediate manual Trash after a final decision and records Tally's separate 90-day retention. At the cutover checkpoint the Production metadata showed neither saved dedicated service connection key.
 
+## Retained-publication attribution (3 December 2026 Singapore time)
+
+Eligible published problems use the shared `[deleted]` byline on the reader and Arena cards. The button explains the deleted account without linking a profile. The existing exact-revision rights decision still controls public access, solutions and supporting media. The publication licence proposal remains inactive, and older Terms and Studio declarations provide no new retrospective approval. This work is separate from the reviewed 0029 release package.
+
 ## Off-state 0026 through 0028 cutover preparation (30 November 2026)
 
 Use the [authorization installer sequence](../../scripts/account-deletion-authorization/README.md#install-custody-hardening-while-deletion-is-off) for canonical 0027 after the writer-held 0026 verification. It uses the existing Windows launcher and pins the exact predecessor ledger and routine ACLs. The Account deletion recovery workflow rehearses atomic installation, independent verification, rollback, drift and retry refusal, and the handoff to 0028 on disposable PostgreSQL 18.7. Require separately verified off-state recovery and writer-fence evidence before cutover. Keep historical recovery copies intact and both feature flags off. Service LOGIN credential initialization, independent case and key custody, manual Tally acceptance and live post-erasure recovery remain separate activation gates.

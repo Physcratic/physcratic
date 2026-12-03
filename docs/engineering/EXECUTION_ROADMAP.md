@@ -6,6 +6,10 @@ Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PE
 
 Use the [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) after the accepted off-state cutover. Carry forward [owner-approved policy and founder readiness](ACCOUNT_DELETION_READINESS.md#owner-approved-operating-policy-1-december-2026), [manual Tally acceptance](ACCOUNT_DELETION_READINESS.md#one-manual-acceptance-check) and [passed credential qualification](ACCOUNT_DELETION_READINESS.md#dedicated-service-login-qualification). Carry forward the [approved notice and conditional pending-cleanup policy](ACCOUNT_DELETION_READINESS.md#release-notice-and-pending-cleanup-approvals-2-december-2026). The hosted recovery experiment is deferred. Independently accept the intact-Production-only recovery boundary, verify retained-copy isolation and the 30-day live deletion and file cleanup workflow, and close actual retention and deployed role and store binding gates. Protected synthetic acceptance and public activation require separate approvals. The [overnight checkpoint](ACCOUNT_DELETION_READINESS.md#release-preparation-checkpoint-3-december-2026-singapore-time) records passed ordinary signed-out recovery, the retained-copy and exceptional-requester blockers, and the reviewed owner package.
 
+## Retained-publication attribution (3 December 2026)
+
+Show `[deleted]` with a short explanation on retained public Arena cards and authored problem readers. Reuse the shared non-login author and existing exact-revision eligibility. The separate release review leaves the 0029 cutover and inactive prospective licence work independent. [Publication decision](PRODUCT_DECISIONS.md)
+
 ## Account erasure custody after canonical 0027 (29 November 2026)
 
 Use the [forward-only 0028 transition and custody procedure](../../scripts/account-deletion-authorization/README.md#install-custody-hardening-while-deletion-is-off) after canonical 0027. Review the 0028 source, exact checks and ledger package before any installation. Keep flags off and carry the independently accepted operational erasure and recovery evidence to the separate 0025 workstream.
