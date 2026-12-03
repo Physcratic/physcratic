@@ -36,6 +36,7 @@ test("an empty community solution shows the shared empty notice", () => {
   const out = html(createElement(PublicSolutionView, { solution: solution([{ partId: "33333333-3333-4333-8333-333333333333", label: "a", solution: [] }]) }));
   assert.match(out, new RegExp(`<p role="status"[^>]*>${solutionCopy.empty}</p>`));
   assert.doesNotMatch(out, /for this revision/);
+  assert.doesNotMatch(out, /Contains spoilers/, "nothing is shown, so no spoiler warning");
 });
 
 test("every state uses one wording inside the solution card", () => {
@@ -50,6 +51,7 @@ test("every state uses one wording inside the solution card", () => {
   const flagOff = html(createElement(PublicSolutionUnavailable));
   assert.match(flagOff, /<h2[^>]*>Worked solution<\/h2>/);
   assert.match(flagOff, /temporarily unavailable/);
+  assert.doesNotMatch(flagOff, /Contains spoilers|as published/, "with the flag off nothing is published or shown");
   for (const old of ["Loading typeset problem", "The worked solution could not be loaded. Please retry.", "Imported page, no derivation supplied"]) {
     for (const out of [retry, flagOff, card(createElement(SolutionLoading))]) assert.doesNotMatch(out, new RegExp(old));
   }

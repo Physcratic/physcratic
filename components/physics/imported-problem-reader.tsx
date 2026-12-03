@@ -387,7 +387,7 @@ export function ImportedProblemReader({
               solution={
                 // The worked solution uses the presentation every kind of problem shares. An import with no derivation
                 // says so first, then keeps the source page for transparency in its own bordered section.
-                <SolutionCard description={missingSolution ? "No derivation was supplied with this import." : "Contains spoilers. Compare with your own derivation before self-assessing. Reference review is still pending."}>
+                <SolutionCard description={missingSolution ? "Imported problem. The source page is kept below for transparency." : "Contains spoilers. Compare with your own derivation before self-assessing. Reference review is still pending."}>
                   {missingSolution ? <>
                     <SolutionEmpty />
                     <SolutionSection id={`${problem.id}-source-solution`} heading="Source solution page">

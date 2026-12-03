@@ -13,7 +13,9 @@ import { PartLabel, SolutionCard, SolutionEmpty, SolutionLoading, SolutionRetry,
  * so it stays as it is and this file carries the shared look.
  */
 
-const description = "Contains spoilers. The community author's worked solution, as published.";
+// The spoiler line only goes with a solution that is actually shown. Every other state gets the neutral line.
+const spoilers = "Contains spoilers. The community author's worked solution, as published.";
+const description = "Community-authored problem.";
 
 function hasContent(solution: PublicSolution) {
   return solution.parts.some(p => p.solution.some(b => b.kind === "image" || (b.kind === "math" ? b.latex.trim() : b.spans.some(s => (s.kind === "text" ? s.text : s.latex).trim())))) || solution.media.some(m => m.purpose === "solution-pdf");
@@ -21,8 +23,9 @@ function hasContent(solution: PublicSolution) {
 
 export function PublicSolutionView({ solution }: { solution: PublicSolution }) {
   const urls = Object.fromEntries(solution.media.map(m => [m.id, publicSolutionPath(solution.problemId, solution.revisionId, m.id)]));
-  return <SolutionCard description={description}>
-    {!hasContent(solution) && <SolutionEmpty />}
+  const shown = hasContent(solution);
+  return <SolutionCard description={shown ? spoilers : description}>
+    {!shown && <SolutionEmpty />}
     {solution.parts.map((part, i) => part.solution.length > 0 ? <SolutionSection key={part.partId} id={`public-solution-${part.partId}`} heading={<PartLabel label={part.label || String(i + 1)} />}>
       <StatementBlocks problemId={solution.problemId} revisionId={solution.revisionId} blocks={part.solution} mediaUrls={urls} />
     </SolutionSection> : null)}

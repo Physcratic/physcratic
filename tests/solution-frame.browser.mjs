@@ -30,9 +30,13 @@ assert.equal(assessSolutionSource(await record(nativeOk)).status, "review-requir
 const arenaId = "arena-mind-the-gap";
 const problemId = "11111111-1111-4111-8111-111111111111", revisionId = "22222222-2222-4222-8222-222222222222";
 const text = (id, value) => ({ id, kind: "text", spans: [{ kind: "text", text: value }] });
+const longLabel = "Energy balance for the sliding block while friction acts along the whole incline";
+assert.equal(longLabel.length, 80);
 const community = (empty) => ({ problemId, revisionId, policy: publicSolutionPolicy, media: [], parts: [
   { partId: "33333333-3333-4333-8333-333333333333", label: "a", solution: empty ? [] : [text("44444444-4444-4444-8444-444444444444", "Community derivation for part a.")] },
   { partId: "55555555-5555-4555-8555-555555555555", label: "b", solution: empty ? [] : [text("66666666-6666-4666-8666-666666666666", "Community derivation for part b.")] },
+  // The longest label an author can give, 80 characters.
+  { partId: "77777777-7777-4777-8777-777777777777", label: longLabel, solution: empty ? [] : [text("88888888-8888-4888-8888-888888888888", "Community derivation for the long part.")] },
 ] });
 
 const temp = await mkdtemp(join(tmpdir(), "physcratic-solution-frame-"));
@@ -95,8 +99,24 @@ try {
       await card(page).getByRole("status").filter({ hasText: "No worked solution has been supplied for this problem." }).waitFor();
       await card(page).getByRole("region", { name: "Source solution page", exact: true }).waitFor();
       assert.equal(await page.getByRole("tab", { name: "Source solution page" }).count(), 0, "the tab keeps one name on every kind");
+      // The empty notice says it once. The card description does not repeat it.
+      assert.equal(await card(page).getByText(/No derivation|not supplied|no worked solution/i).count(), 1, "the missing solution is said once");
     }],
-    ["community", "", "ok", async (page) => { for (const p of ["a", "b"]) { const part = card(page).getByRole("region", { name: `Part ${p}`, exact: true }); await part.getByText(`Community derivation for part ${p}.`).waitFor(); await chip(part, p); } }],
+    ["community", "", "ok", async (page) => {
+      for (const p of ["a", "b"]) { const part = card(page).getByRole("region", { name: `Part ${p}`, exact: true }); await part.getByText(`Community derivation for part ${p}.`).waitFor(); await chip(part, p); }
+      // The 80 character label stays inside its section: it wraps when the column is narrow and never scrolls sideways.
+      const long = card(page).getByRole("region", { name: `Part ${longLabel}`, exact: true });
+      await long.getByText("Community derivation for the long part.").waitFor();
+      await chip(long, longLabel);
+      const box = await long.evaluate((section) => {
+        const label = section.querySelector("h3 span.rounded-md"), r = label.getBoundingClientRect(), s = section.getBoundingClientRect();
+        return { lines: Math.round(r.height / parseFloat(getComputedStyle(label).lineHeight)), inside: r.left >= s.left && r.right <= s.right, scrolls: label.scrollWidth > label.clientWidth || section.scrollWidth > section.clientWidth };
+      });
+      assert.equal(box.inside, true, "the long label stays inside its section");
+      assert.equal(box.scrolls, false, "the long label does not scroll sideways");
+      if (page.viewportSize().width === 375) assert.ok(box.lines >= 2, `the long label wraps at 375px (${box.lines} line)`);
+      longLines[page.viewportSize().width] = box.lines;
+    }],
     ["community", "", "loading", async (page) => { await card(page).getByRole("status").filter({ hasText: "Loading worked solution…" }).waitFor(); }],
     ["community", "", "retry", async (page) => { await retry(page); await card(page).getByRole("region", { name: "Part a", exact: true }).waitFor(); }],
     ["community", "", "empty", async (page) => { await card(page).getByRole("status").filter({ hasText: "No worked solution has been supplied for this problem." }).waitFor(); }],
@@ -117,7 +137,7 @@ try {
   }
   // The part sections look the same on Arena and community problems: same border, radius, padding and background.
   const sectionLook = (page) => card(page).locator("section[aria-labelledby]").first().evaluate((el) => { const s = getComputedStyle(el); return [s.borderTopWidth, s.borderRadius, s.paddingTop, s.paddingLeft, s.backgroundColor, s.rowGap].join(" "); });
-  const looks = {};
+  const looks = {}, longLines = {};
   for (const width of [375, 1440]) for (const theme of ["light", "dark"]) for (const [kind, id, state, check] of cases) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
     const page = await context.newPage();
@@ -142,7 +162,7 @@ try {
   }
   for (const [key, byKind] of Object.entries(looks)) assert.equal(new Set(Object.values(byKind)).size, 1, `${key}: one look on every kind ${JSON.stringify(byKind)}`);
   assert.deepEqual(errors, []);
-  console.log(`PASS worked solution frame: ${checks} kind, state, width and theme combinations with axe and no overflow. Same part sections and notices on every kind.`);
+  console.log(`PASS worked solution frame: ${checks} kind, state, width and theme combinations with axe and no overflow. Same part sections and notices on every kind. 80 character label: ${longLines[375]} lines at 375px, ${longLines[1440]} at 1440px, inside its section at both.`);
 } finally {
   held.forEach((r) => r.destroy());
   await browser?.close();
