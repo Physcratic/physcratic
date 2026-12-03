@@ -37,3 +37,29 @@ export function createDeletionStorage():DeletionStorage {
   };
   return {del:(provider,pathname)=>adapters[provider].del(pathname)};
 }
+
+function boundedSetting(value: string | undefined, fallback: number, min: number, max: number) {
+  if (value === undefined) return fallback;
+  if (!/^\d{1,3}$/.test(value) || Number(value) < min || Number(value) > max) {
+    throw new Error('Invalid cleanup budget');
+  }
+  return Number(value);
+}
+
+export async function runDeletionFileBatch(queue: Queue, storage: DeletionStorage,
+  env: Record<string, string | undefined>, now = () => performance.now()) {
+  const maxJobs = boundedSetting(env.ACCOUNT_DELETION_FILE_CRON_MAX_JOBS, 25, 1, 100);
+  // Reserve the other half of the 60-second route duration for the last
+  // claim, provider operation and acknowledgement, including DB acquisition.
+  const budgetMs = 1000 * boundedSetting(env.ACCOUNT_DELETION_FILE_CRON_BUDGET_SECONDS, 20, 1, 30);
+  const deadline = now() + budgetMs;
+  let processed = 0;
+  let completed = 0;
+  while (processed < maxJobs && now() < deadline) {
+    const result = await processDeletionFile(queue, storage);
+    if (!result.processed) break;
+    processed += result.processed;
+    if (result.completed) completed++;
+  }
+  return { processed, completed };
+}

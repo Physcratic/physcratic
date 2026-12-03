@@ -1,7 +1,9 @@
-import { createHash, createPublicKey, verify } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { createHash, createPrivateKey, createPublicKey, verify } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
 import { readCaseRecord } from '../account-deletion-authorization/case-record.mjs';
+import { recoverAutomaticCase } from '../account-deletion-authorization/automatic-custody.mjs';
 
 const database = 'physcratic_restore_test';
 const hex = /^[a-f0-9]{64}$/;
@@ -20,6 +22,7 @@ const errors = [
   'Authorized restored account does not match',
   'Existing reconciliation receipt conflicts with restored account',
   'Restored authorization differs from independent approval',
+  'Restored mixed evidence differs from independent approval',
   'Restored permit fence is missing or differs from approval',
   'Continuing publication rights differ from independent approval',
   'Expected cleanup obligation or upload hold is absent',
@@ -68,6 +71,72 @@ function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
 }
 
+function sourcePaths(intent) {
+  const paths = intent.scope?.paths;
+  requireCondition(Array.isArray(paths) && paths.length <= 1000 && paths.every(p => registeredPath(p)
+    && typeof p.held === 'boolean' && typeof p.revision_dependency === 'boolean'
+    && (p.held ? matches(hex, p.hold_sha256) : p.hold_sha256 === null))
+    && new Set(paths.map(pathKey)).size === paths.length, 'Invalid source pathname inventory');
+  return paths;
+}
+
+function readAutomaticIntent(intentPath, keyPath, digest) {
+  const keyBytes = readBounded(keyPath, 16_384);
+  try {
+    return recoverAutomaticCase(readBounded(intentPath, 1024 * 1024), digest, createPrivateKey(keyBytes));
+  } catch {
+    throw new Error('Automatic custody record or recovered key could not be verified');
+  } finally {
+    keyBytes.fill(0);
+  }
+}
+
+function reconcilePriorRecords(a, intent, intentPath, caseKeyPath, paths) {
+  requireCondition(Array.isArray(a.priorRecords) && a.priorRecords.length <= 16
+    && a.priorRecords.every(record => shape(record, ['caseId','intentSha256','versionRef','paths'])
+      && matches(uuid, record.caseId) && matches(hex, record.intentSha256)
+      && record.intentSha256 !== a.sourceAuthorization.intentSha256 && matches(reference, record.versionRef))
+    && new Set(a.priorRecords.map(r => r.intentSha256)).size === a.priorRecords.length,
+  'Invalid independently reviewed prior custody inventory');
+  const selected = new Map(paths.map(p => [pathKey(p), p]));
+  const carried = new Map(selected);
+  for (const record of a.priorRecords) {
+    const previous = join(dirname(intentPath), record.intentSha256);
+    const priorKey = existsSync(previous + '.pem') ? previous + '.pem' : caseKeyPath;
+    const old = readAutomaticIntent(previous + '.enc', priorKey, record.intentSha256);
+    requireCondition(old.kind === 'physcratic-automatic-erasure-v2' && old.source === a.sourceAuthorization.source
+      && old.caseId === record.caseId && old.subject === a.subjectId && old.scope?.subjectFingerprint === a.subjectFingerprint
+      && matches(uuid, old.scope.automaticGeneration) && matches(hex, old.scopeSha256)
+      && matches(uuid, old.scope.permitEpoch) && old.scope.permitEpoch !== a.recoveryPermitEpoch
+      && Array.isArray(old.scope.tallyReferences) && old.scope.tallyReferences.every(id => a.tallyReferences.includes(id))
+      && Number.isFinite(Date.parse(old.recordedUtc)) && Date.parse(old.recordedUtc) <= Date.parse(intent.recordedUtc),
+    'Prior custody record and signed approval differ');
+    const prior = sourcePaths(old);
+    requireCondition(Array.isArray(record.paths) && record.paths.length === prior.length
+      && record.paths.every(p => shape(p, ['provider','pathname','decision','evidenceRef'])
+        && registeredPath(p) && matches(reference,p.evidenceRef) && ['carry-forward','superseded-generation'].includes(p.decision))
+      && new Set(record.paths.map(pathKey)).size === prior.length,
+    'Signed dispositions must cover every prior pathname exactly once');
+    const decisions = new Map(record.paths.map(p => [pathKey(p), p]));
+    for (const priorPath of prior) {
+      const key = pathKey(priorPath);
+      const decision = decisions.get(key);
+      requireCondition(decision, 'Signed dispositions must cover every prior pathname exactly once');
+      const current = selected.get(key);
+      if (decision.decision === 'superseded-generation') {
+        requireCondition(current && current.hold_sha256 !== priorPath.hold_sha256 && priorPath.held,
+          'Prior upload generation requires separate review');
+      } else {
+        const existing = carried.get(key);
+        requireCondition(!existing || existing.hold_sha256 === priorPath.hold_sha256,
+          'Prior upload generation requires separate review');
+        if (!existing) carried.set(key, priorPath);
+      }
+    }
+  }
+  return [...carried.values()];
+}
+
 function localDocker(args, input) {
   const env = { PATH: process.env.PATH };
   return spawnSync('docker', ['--host=unix:///var/run/docker.sock', ...args], {
@@ -90,8 +159,11 @@ function main() {
   const baseKeys = ['version', 'caseId', 'deletionRecord', 'approvedAt', 'expiresAt', 'containerId',
     'database', 'subjectId', 'subjectFingerprint', 'publications', 'cleanup'];
   const legacy = a?.version === 1;
+  const v3 = a?.version === 3;
   const targetKeys = [...baseKeys, 'databaseOid', 'targetRevision', 'recoveryPermitEpoch', 'sourceAuthorization', 'tallyReferences', 'sourceFiles'];
-  requireCondition((legacy ? !intentPath && shape(a, baseKeys) : a?.version === 2 && !!intentPath && !!caseKeyPath && shape(a, targetKeys))
+  const v3Keys = [...targetKeys, 'targetEvidenceSha256', 'tallySearchRef', 'priorRecords'];
+  requireCondition((legacy ? !intentPath && shape(a, baseKeys) : !!intentPath && !!caseKeyPath
+    && (v3 ? shape(a, v3Keys) : a?.version === 2 && shape(a, targetKeys)))
     && matches(uuid, a.caseId)
     && matches(reference, a.deletionRecord)
     && matches(/^synthetic-[A-Za-z0-9-]{1,100}$/, a.subjectId) && matches(hex, a.subjectFingerprint)
@@ -114,40 +186,64 @@ function main() {
 
   if (!legacy) {
     const provenance = a.sourceAuthorization;
+    const automatic = v3 && provenance?.format === 'automatic-v2';
+    const provenanceKeys = ['caseId', 'intentSha256', 'outcome', 'evidenceRef', 'decision'];
+    const formatKeys = v3 ? [...provenanceKeys, 'format', 'historyRef'] : provenanceKeys;
     requireCondition(Number.isInteger(a.databaseOid) && a.databaseOid > 0 && a.databaseOid <= 4294967295
-      && ['0026', '0028'].includes(a.targetRevision)
-      && (a.targetRevision === '0028' ? matches(uuid, a.recoveryPermitEpoch) : a.recoveryPermitEpoch === null)
+      && (v3 ? a.targetRevision === '0030' && matches(hex, a.targetEvidenceSha256)
+        && matches(reference, a.tallySearchRef) && matches(reference, provenance?.historyRef)
+        && (automatic ? matches(reference, provenance.source) && matches(reference, provenance.versionRef) : provenance?.format === 'manual-v2')
+        : ['0026', '0028'].includes(a.targetRevision))
+      && (a.targetRevision === '0026' ? a.recoveryPermitEpoch === null : matches(uuid, a.recoveryPermitEpoch))
       && Array.isArray(a.tallyReferences) && a.tallyReferences.length <= 1000
       && a.tallyReferences.every(id => matches(/^[A-Za-z0-9_-]{1,100}$/, id))
       && new Set(a.tallyReferences).size === a.tallyReferences.length
-      && shape(provenance, ['caseId', 'intentSha256', 'outcome', 'evidenceRef', 'decision']) && matches(uuid, provenance.caseId)
+      && shape(provenance, automatic ? [...formatKeys, 'source', 'versionRef'] : formatKeys) && matches(uuid, provenance.caseId)
       && provenance.caseId !== a.caseId && matches(hex, provenance.intentSha256)
       && ['receipt-confirmed', 'arming-unknown', 'execution-unknown'].includes(provenance.outcome)
       && matches(reference, provenance.evidenceRef)
       && provenance.decision === (provenance.outcome === 'receipt-confirmed' ? 'reconcile-confirmed' : 'adjudicated-reapply'),
     'Invalid source authorization or target binding');
-    const intent = readCaseRecord(intentPath, caseKeyPath, provenance.intentSha256);
+    let intent;
+    if (automatic) intent = readAutomaticIntent(intentPath, caseKeyPath, provenance.intentSha256);
+    else intent = readCaseRecord(intentPath, caseKeyPath, provenance.intentSha256);
+    const verifiedException = intent.scope?.exceptionAuthoritySha256;
+    const automaticBinding = !automatic || (
+      intent.kind === 'physcratic-automatic-erasure-v2' && intent.source === provenance.source
+      && typeof intent.accountEmailVerified === 'boolean' && typeof intent.tallyContact === 'string'
+      && intent.accountEmailVerified === intent.scope?.accountEmailVerified
+      && sha256(intent.tallyContact) === intent.scope?.emailSha256
+      && intent.scope.standingPolicy === 'standing-v1' && matches(hex, intent.scope.standingEvidenceSha256)
+      && matches(uuid, intent.scope.automaticGeneration)
+      && (verifiedException === undefined ? intent.accountEmailVerified === true
+        : matches(hex, verifiedException) && intent.exceptionAuthority?.subject === a.subjectId
+          && intent.exceptionAuthority.subjectFingerprint === a.subjectFingerprint
+          && intent.exceptionAuthority.emailSha256 === intent.scope.emailSha256
+          && typeof intent.reviewer === 'string' && intent.reviewer !== a.subjectId)
+    );
     requireCondition(intent.caseId === provenance.caseId
       && intent.subject === a.subjectId && matches(hex, intent.scopeSha256)
       && intent.scope.subjectFingerprint === a.subjectFingerprint
       && matches(uuid, intent.scope.permitEpoch) && intent.scope.permitEpoch !== a.recoveryPermitEpoch
-      && intent.scope.publications.length <= 1000
+      && automaticBinding && Array.isArray(intent.scope.publications) && intent.scope.publications.length <= 1000
       && intent.scope.publications.every(p => matches(uuid, p?.id))
-      && intent.tallyReview.submissions.every(s => a.tallyReferences.includes(s.id))
-      && [intent.authorizationRef, intent.dispositionRef, intent.custodyRef].every(v => typeof v === 'string' && v.trim().length > 0 && v.length <= 256)
+      && (automatic
+        ? Array.isArray(intent.scope.tallyReferences) && intent.scope.tallyReferences.every(id => a.tallyReferences.includes(id))
+        : intent.tallyReview.submissions.every(s => a.tallyReferences.includes(s.id))
+          && [intent.authorizationRef, intent.dispositionRef, intent.custodyRef].every(v => typeof v === 'string' && v.trim().length > 0 && v.length <= 256))
       && Number.isFinite(Date.parse(intent.recordedUtc)) && Date.parse(intent.recordedUtc) <= start
       && Date.parse(intent.expiresUtc) > Date.parse(intent.recordedUtc)
       && Date.parse(intent.expiresUtc) - Date.parse(intent.recordedUtc) <= 86_400_000,
     'External arm intent and signed approval differ');
-    const paths = intent.scope.paths;
-    requireCondition(paths.length <= 1000 && paths.every(p => registeredPath(p)
-      && typeof p.revision_dependency === 'boolean'
-      && (p.held ? matches(hex, p.hold_sha256) : p.hold_sha256 === null))
-      && new Set(paths.map(pathKey)).size === paths.length, 'Invalid source pathname inventory');
+    const currentPaths = sourcePaths(intent);
+    const paths = automatic ? reconcilePriorRecords(a,intent,intentPath,caseKeyPath,currentPaths) : currentPaths;
+    requireCondition(!v3 || Array.isArray(a.priorRecords) && (automatic || a.priorRecords.length === 0),
+      'Invalid independently reviewed prior custody inventory');
     requireCondition(Array.isArray(a.sourceFiles) && a.sourceFiles.length === paths.length
       && a.sourceFiles.every(f => shape(f, ['provider', 'pathname', 'disposition', 'evidenceRef'])
         && registeredPath(f) && matches(reference, f.evidenceRef)
-        && ['restore-outbox', 'retained-revision', 'external-pending', 'external-resolved'].includes(f.disposition))
+        && (['restore-outbox', 'retained-revision', 'external-pending', 'external-resolved'].includes(f.disposition)
+          || (v3 && f.disposition === 'external-held')))
       && new Set(a.sourceFiles.map(pathKey)).size === a.sourceFiles.length,
     'Signed dispositions must cover every source pathname exactly once');
     const sourceFiles = new Map(a.sourceFiles.map(f => [pathKey(f), f]));
@@ -157,10 +253,18 @@ function main() {
       requireCondition(file, 'Signed dispositions must cover every source pathname exactly once');
       const job = cleanup.get(pathKey(p));
       requireCondition(file.disposition === 'restore-outbox' ? job?.held === p.held
-        : !p.held && !job && (file.disposition !== 'retained-revision' || p.revision_dependency),
+        : !job && (file.disposition === 'external-held' ? p.held
+          : !p.held && (file.disposition !== 'retained-revision' || p.revision_dependency)),
       'Restored authorization differs from independent approval');
       return { ...file, hold_sha256: p.hold_sha256 };
     });
+    if (v3) {
+      a.verifiedAutomatic = automatic;
+      a.verifiedExceptional = verifiedException !== undefined;
+      a.verifiedExceptionDigest = automatic ? verifiedException ?? null : null;
+      a.verifiedExceptionReviewer = automatic ? intent.reviewer ?? null : null;
+      a.verifiedSourceGeneration = automatic ? intent.scope.automaticGeneration : null;
+    }
     a.verifiedIntentScopeSha256 = intent.scopeSha256;
     a.verifiedIntentProblemIds = intent.scope.publications.map(p => p.id);
   }

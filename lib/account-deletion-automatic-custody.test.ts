@@ -24,7 +24,7 @@ function fixture() {
         assert.equal(id,caseId);
         assert.equal(nonce,nonceHash);
         return {caseId,scopeSha256,scope:{paths:[]},subject:'synthetic-test-subject',
-          verifiedTallyContact:'synthetic@example.invalid',expiresUtc:new Date(2e12).toISOString(),
+          accountEmailVerified: true, tallyContact:'synthetic@example.invalid',expiresUtc:new Date(2e12).toISOString(),
           existingDigest:acknowledgedDigest,existingScope:acknowledgedScope};
       },
       async attest(id:string,nonce:string,scope:string,digest:string){
@@ -75,7 +75,7 @@ test('custody handles an uncertain deposit and recovers the same version with ei
   const a=recoverAutomaticCase(encrypted,digest,primary.privateKey);
   assert.deepEqual(recoverAutomaticCase(encrypted,digest,backup.privateKey),a);
   assert.equal(a.caseId,f.caseId);
-  assert.equal(a.verifiedTallyContact,'synthetic@example.invalid');
+  assert.equal(a.tallyContact,'synthetic@example.invalid');
   assert.throws(()=>recoverAutomaticCase(encrypted,'0'.repeat(64),primary.privateKey),/digest mismatch/);
 });
 

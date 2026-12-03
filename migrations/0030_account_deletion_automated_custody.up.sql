@@ -4,10 +4,11 @@ BEGIN;
 ALTER TABLE public.account_deletion_request
  ADD COLUMN automated_custody boolean NOT NULL DEFAULT false,
  ADD COLUMN automatic_epoch uuid,
+ ADD COLUMN automatic_generation uuid,
  ADD COLUMN automatic_exception_authority jsonb,
  ADD COLUMN automatic_exception_reviewer text,
  ADD COLUMN automatic_exception_appointment timestamptz,
- ADD CHECK (automated_custody=(automatic_epoch IS NOT NULL)),
+ ADD CHECK (automated_custody=(automatic_epoch IS NOT NULL AND automatic_generation IS NOT NULL)),
  ADD CHECK (
    (automatic_exception_authority IS NULL AND automatic_exception_reviewer IS NULL AND automatic_exception_appointment IS NULL)
    OR (automated_custody AND exception_authority_sha256 IS NOT NULL AND automatic_exception_authority IS NOT NULL
@@ -37,43 +38,113 @@ RETURNS boolean LANGUAGE sql SET search_path=pg_catalog,public,pg_temp AS $$
    )
 $$;
 
--- The first standing dispositions cover directly owned comments and their
--- snapshots. Explicitly identified or active mixed evidence retains review.
-CREATE FUNCTION public.account_deletion_standing_comment(actor text, relation_name text,
+-- Return replacement fields only for exact, unconflicted associations. Existing
+-- reviewed evidence and explicit case links always take precedence.
+CREATE FUNCTION public.account_deletion_standing_evidence(actor text, relation_name text,
  record_key jsonb, source_row jsonb)
-RETURNS boolean LANGUAGE plpgsql SET search_path=pg_catalog,public,pg_temp AS $$
-DECLARE selected_comment uuid;
+RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,public,pg_temp AS $$
+DECLARE related_comment text; own_comment boolean; target text; contact text; labels jsonb; actor_name text;
 BEGIN
- IF relation_name NOT IN ('community_comment','community_comment_evidence','community_comment_review','community_moderation_audit') THEN RETURN false; END IF;
- IF relation_name='community_comment_review' AND coalesce(source_row->>'reason','')<>'' THEN RETURN false; END IF;
- IF relation_name='community_moderation_audit' THEN
-   -- Limit this rule to audit written by the comment capture and content
-   -- policy routines. Independently authored moderation remains reviewable.
-   IF source_row->>'actor_id' IS DISTINCT FROM actor
-      OR (source_row->>'target' ~ '^comment:[a-f0-9-]{36}$') IS NOT TRUE
-      OR ((source_row->>'action' IN ('content','soft-delete') AND source_row->>'reason'='Content snapshot')
-        OR (source_row->>'action'='policy' AND source_row->>'reason'='Server content policy')) IS NOT TRUE
-      OR jsonb_typeof(source_row->'data') IS DISTINCT FROM 'object'
-      OR (source_row->'data') - ARRAY['contentVersion','state','codes','policy']<>'{}' THEN RETURN false; END IF;
-   selected_comment := substring(source_row->>'target' FROM 9)::uuid;
- ELSE
-   selected_comment := (CASE WHEN relation_name='community_comment' THEN source_row->>'id' ELSE source_row->>'comment_id' END)::uuid;
- END IF;
- RETURN EXISTS (SELECT FROM community_comment c WHERE c.id=selected_comment AND c.user_id=actor)
-  AND NOT EXISTS (
-    SELECT FROM community_comment_review r WHERE r.comment_id=selected_comment AND (r.restricted OR r.state<>'visible')
-  )
-  AND NOT EXISTS (SELECT FROM community_report r WHERE r.subject_key='comment:'||selected_comment AND r.state IN ('open','triaged'))
-  AND NOT EXISTS (SELECT FROM community_moderation_appeal a WHERE a.comment_id=selected_comment AND a.state='open')
-  AND NOT EXISTS (
-    SELECT FROM account_deletion_case_link l
-     WHERE l.subject_id=actor AND l.source_relation=relation_name AND l.source_key=record_key
-  )
-  AND NOT EXISTS (
-    SELECT FROM account_deletion_evidence e
-     WHERE e.subject_id=actor AND e.source_relation=relation_name AND e.source_key=record_key
-  );
+ IF EXISTS (SELECT FROM account_deletion_case_link l WHERE l.subject_id=actor
+       AND l.source_relation=relation_name AND l.source_key=record_key)
+    OR EXISTS (SELECT FROM account_deletion_evidence e WHERE e.subject_id=actor
+       AND e.source_relation=relation_name AND e.source_key=record_key) THEN RETURN NULL; END IF;
+ target := source_row->>'target';
+ related_comment := CASE relation_name
+   WHEN 'community_comment' THEN source_row->>'id'
+   WHEN 'community_thread_lock' THEN source_row->>'root_id'
+   WHEN 'community_report' THEN CASE WHEN source_row->>'subject_key' LIKE 'comment:%' THEN substring(source_row->>'subject_key' FROM 9) END
+   WHEN 'community_moderation_audit' THEN coalesce(source_row->'data'->>'commentId',
+       CASE WHEN target LIKE 'comment:%' THEN substring(target FROM 9) END)
+   ELSE source_row->>'comment_id' END;
+ SELECT EXISTS(SELECT FROM community_comment c WHERE c.id::text=related_comment AND c.user_id=actor) INTO own_comment;
+ IF own_comment AND (
+   EXISTS(SELECT FROM community_comment_review r WHERE r.comment_id::text=related_comment AND (r.restricted OR r.state<>'visible'))
+   OR EXISTS(SELECT FROM community_report r WHERE r.subject_key='comment:'||related_comment AND r.state IN ('open','triaged'))
+   OR EXISTS(SELECT FROM community_moderation_appeal a WHERE a.comment_id::text=related_comment AND a.state='open')
+ ) THEN RETURN NULL; END IF;
+
+ CASE relation_name
+ WHEN 'community_comment', 'community_comment_evidence' THEN
+   IF own_comment THEN RETURN '{}'; END IF;
+ WHEN 'community_comment_review' THEN
+   IF (own_comment OR source_row->>'reviewer_id'=actor) AND NOT (source_row->>'restricted')::boolean
+      AND source_row->>'state'='visible' THEN RETURN '{"reason":""}'; END IF;
+ WHEN 'community_thread_lock' THEN
+   IF own_comment OR source_row->>'actor_id'=actor THEN RETURN '{"reason":"Identity removed"}'; END IF;
+ WHEN 'community_report' THEN
+   IF source_row->>'state' IN ('actioned','dismissed') AND
+      (source_row->>'reporter_id'=actor OR source_row->>'subject_key'='profile:'||actor OR own_comment) THEN
+     RETURN '{"details":"","resolution":""}';
+   END IF;
+ WHEN 'community_moderation_appeal' THEN
+   IF source_row->>'state' IN ('accepted','rejected') AND (source_row->>'user_id'=actor OR own_comment) THEN
+     RETURN '{"reason":"Identity removed","resolution":""}';
+   END IF;
+ WHEN 'community_moderation_audit' THEN
+   IF source_row->>'actor_id'=actor OR target='restriction-user:'||actor OR own_comment THEN
+     -- An independently owned event about this exact account keeps its action,
+     -- time and version. Do not interpret a fuzzy text match as authority.
+     RETURN '{"reason":"","data":{}}';
+   END IF;
+ WHEN 'community_staff_audit' THEN
+   IF source_row->>'user_id'=actor THEN
+     RETURN jsonb_build_object('reason','', 'operator', CASE
+       WHEN source_row->>'operator'<>actor AND EXISTS (SELECT FROM pg_roles WHERE rolname=source_row->>'operator')
+       THEN source_row->>'operator' ELSE 'identity-removed' END);
+   END IF;
+ WHEN 'community_medal_claim' THEN
+   IF source_row->>'user_id'=actor OR source_row->>'reviewer_id'=actor THEN RETURN '{"reason":""}'; END IF;
+ WHEN 'community_medal_audit' THEN
+   IF source_row->>'actor_id'=actor OR EXISTS (
+      SELECT FROM community_medal_claim c WHERE c.id::text=source_row->>'claim_id' AND c.user_id=actor
+   ) THEN RETURN '{"reason":""}'; END IF;
+ WHEN 'contest' THEN
+   IF source_row->>'creatorUserId' IS DISTINCT FROM actor THEN RETURN NULL; END IF;
+   SELECT lower(email),name INTO STRICT contact,actor_name FROM "user" WHERE id=actor;
+   labels:=source_row->'creators';
+   IF jsonb_typeof(labels) IS DISTINCT FROM 'array' OR EXISTS (
+     SELECT FROM jsonb_array_elements(labels) AS item(value)
+     WHERE jsonb_typeof(value)<>'string' OR NOT (
+       value#>>'{}'=actor OR lower(value#>>'{}')=contact OR
+       (value#>>'{}'='Physcratic' AND lower(actor_name)<>'physcratic') OR
+       EXISTS(SELECT FROM "user" u WHERE u.id<>actor AND (u.id=value#>>'{}' OR lower(u.email)=lower(value#>>'{}')))
+     )
+   ) THEN RETURN NULL; END IF;
+   RETURN jsonb_build_object('creators',(SELECT coalesce(jsonb_agg(value ORDER BY ordinal),'[]')
+     FROM jsonb_array_elements_text(labels) WITH ORDINALITY AS item(value,ordinal)
+     WHERE value<>actor AND lower(value)<>contact));
+ WHEN 'coaching_inquiry' THEN
+   contact:=lower(trim(source_row->>'contact'));
+   IF EXISTS (SELECT FROM "user" WHERE id=actor AND "emailVerified" AND lower(email)=contact)
+     AND NOT EXISTS (SELECT FROM "user" WHERE id<>actor AND lower(email)=contact) THEN RETURN '{}'; END IF;
+ ELSE NULL;
+ END CASE;
+ RETURN NULL;
 END $$;
+
+CREATE FUNCTION public.account_deletion_automatic_inventory(subject text, automated boolean)
+RETURNS TABLE(relation_name text,record_key jsonb,record_data jsonb,digest text)
+LANGUAGE sql SET search_path=pg_catalog,public,pg_temp AS $$
+ SELECT * FROM account_deletion_inventory(subject)
+ UNION
+ SELECT 'community_moderation_audit',jsonb_build_object('id',a.id),to_jsonb(a),
+    encode(sha256(convert_to(to_jsonb(a)::text,'UTF8')),'hex')
+ FROM community_moderation_audit a JOIN community_comment c
+  ON a.target='comment:'||c.id OR a.data->>'commentId'=c.id::text
+ WHERE automated AND c.user_id=subject
+$$;
+
+CREATE FUNCTION public.account_deletion_standing_digest(subject text) RETURNS text
+LANGUAGE sql SET search_path=pg_catalog,public,pg_temp AS $$
+ SELECT encode(sha256(convert_to(jsonb_build_array(
+   (SELECT coalesce(jsonb_agg(jsonb_build_array(i.relation_name,i.record_key,i.digest,
+       account_deletion_standing_evidence(subject,i.relation_name,i.record_key,i.record_data))
+       ORDER BY i.relation_name,i.record_key),'[]') FROM account_deletion_automatic_inventory(subject,true) i),
+   (SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM account_deletion_evidence e WHERE e.subject_id=subject),
+   (SELECT jsonb_agg(to_jsonb(l) ORDER BY l.source_relation,l.source_key) FROM account_deletion_case_link l WHERE l.subject_id=subject)
+ )::text,'UTF8')),'hex')
+$$;
 
 DO $scope$
 DECLARE
@@ -88,16 +159,13 @@ BEGIN
  END IF;
  EXECUTE replace(definition,gate,gate||$body$
  IF EXISTS (SELECT FROM account_deletion_request r WHERE r.id=case_id AND r.automated_custody) THEN
-   -- Lock the sources of built-in dispositions only when that policy applies.
-   IF EXISTS (SELECT FROM community_comment c WHERE c.user_id=subject) THEN
-     LOCK TABLE community_comment, community_comment_evidence, community_comment_review,
-       community_report, community_moderation_appeal, community_moderation_audit IN SHARE ROW EXCLUSIVE MODE NOWAIT;
-   END IF;
-   snapshot:=snapshot||jsonb_build_object('standingPolicy','owned-comment-v1','standingEvidenceSha256',
-     (SELECT encode(sha256(convert_to(coalesce(jsonb_agg(jsonb_build_array(i.relation_name,i.record_key,i.digest,
-        account_deletion_standing_comment(subject,i.relation_name,i.record_key,i.record_data))
-        ORDER BY i.relation_name,i.record_key),'[]')::text,'UTF8')),'hex')
-      FROM account_deletion_inventory(subject) i));
+   LOCK TABLE community_comment, community_comment_evidence, community_comment_review,
+       community_thread_lock, community_report, community_moderation_appeal, community_moderation_audit,
+       community_staff_audit, community_medal_audit, contest, coaching_inquiry IN SHARE ROW EXCLUSIVE MODE NOWAIT;
+   snapshot:=snapshot||jsonb_build_object('standingPolicy','standing-v1','automaticGeneration',
+     (SELECT automatic_generation FROM account_deletion_request WHERE id=case_id),
+     'standingEvidenceSha256',account_deletion_standing_digest(subject),
+     'accountEmailVerified',(SELECT "emailVerified" FROM "user" WHERE id=subject));
  END IF;
 $body$);
 END $scope$;
@@ -110,9 +178,14 @@ DECLARE
   gate constant text := 'AND r.armed_until>clock_timestamp()';
   reviewers constant text := 'NOT account_deletion_verify_exception(approved_request,exception_intent)';
   receipt_fields constant text := 'expires_at,arm_intent_sha256,exceptional) VALUES(approved_request.id,nonce_hash,receipt_tag,clock_timestamp()+policy.receipt_lifetime,approved_request.arm_intent_sha256,exception_intent IS NOT NULL)';
-  evidence_required constant text := 'IF NOT FOUND THEN RAISE EXCEPTION ''Mixed evidence requires adjudication''';
+  evidence_required constant text := 'IF NOT FOUND THEN RAISE EXCEPTION ''Mixed evidence requires adjudication'' USING ERRCODE=''P0002''; END IF;';
   evidence_current constant text := 'IF NOT FOUND OR evidence.review_at<=clock_timestamp() OR evidence.expires_at<=clock_timestamp() THEN RAISE EXCEPTION ''Evidence review changed''';
   declarations constant text := 'retained_plans uuid[]:=''{}'';';
+  inventory constant text := 'FROM account_deletion_inventory(actor) LOOP';
+  replacement constant text := 'changes:=coalesce(evidence.replacement,''{}'');';
+  medal_reviewer constant text := $old$changes:=changes||jsonb_build_object('reviewer_id',principal,'reason',coalesce(changes->>'reason',''));$old$;
+  medal_actor constant text := $old$changes:=changes||jsonb_build_object('actor_id',principal,'reason',coalesce(changes->>'reason',''));$old$;
+  coaching constant text := 'IF evidence.purpose<>''erase'' AND evidence.retained=''{}'' THEN';
   anchor text;
 BEGIN
   SELECT prosrc INTO STRICT definition FROM pg_proc
@@ -120,11 +193,15 @@ BEGIN
      AND proconfig=ARRAY['search_path=pg_catalog, public, pg_temp']
      AND proacl IS NOT NULL
      AND NOT EXISTS (SELECT FROM aclexplode(proacl) p WHERE p.grantee<>proowner);
-  FOREACH anchor IN ARRAY ARRAY[gate,reviewers,receipt_fields,evidence_required,evidence_current,declarations] LOOP
+  FOREACH anchor IN ARRAY ARRAY[gate,reviewers,receipt_fields,evidence_required,evidence_current,declarations,replacement,coaching,medal_reviewer,medal_actor] LOOP
    IF strpos(definition,anchor)=0 OR strpos(substr(definition,strpos(definition,anchor)+length(anchor)),anchor)<>0 THEN
      RAISE EXCEPTION 'Unexpected 0029 common erasure routine';
    END IF;
   END LOOP;
+  IF length(definition)-length(replace(definition,inventory,''))<>2*length(inventory) THEN
+   RAISE EXCEPTION 'Unexpected 0029 mixed evidence inventory';
+  END IF;
+  definition := replace(definition,inventory,'FROM account_deletion_automatic_inventory(actor,expected_automation) LOOP');
   definition := replace(definition,gate,gate||' AND r.automated_custody=expected_automation');
   definition := replace(definition,reviewers,'(CASE WHEN expected_automation
     THEN account_deletion_verify_automatic_exception(approved_request,exception_intent)
@@ -135,15 +212,30 @@ BEGIN
     CASE WHEN expected_automation AND exception_intent IS NOT NULL THEN approved_request.exception_authority_sha256 END,
     CASE WHEN expected_automation AND exception_intent IS NOT NULL THEN
       encode(sha256(convert_to(approved_request.automatic_exception_reviewer||':'||nonce_hash,'UTF8')),'hex') END)$body$);
-  definition := replace(definition,declarations,declarations||' standing jsonb:=''[]'';');
+  definition := replace(definition,declarations,declarations||' standing jsonb:=''{}''; standing_key text; standing_changes jsonb;');
   definition := replace(definition,evidence_required,$body$
- IF NOT FOUND AND expected_automation AND account_deletion_standing_comment(actor,rec.relation_name,rec.record_key,rec.record_data) THEN
-  standing:=standing||jsonb_build_array(jsonb_build_array(rec.relation_name,rec.record_key,rec.digest));
- ELSIF NOT FOUND THEN RAISE EXCEPTION 'Mixed evidence requires adjudication'$body$);
+ IF NOT FOUND THEN
+  standing_key:=jsonb_build_array(rec.relation_name,rec.record_key,rec.digest)::text;
+  standing_changes:=NULL;
+  IF expected_automation THEN
+   standing_changes:=account_deletion_standing_evidence(actor,rec.relation_name,rec.record_key,rec.record_data);
+  END IF;
+  IF standing_changes IS NULL THEN RAISE EXCEPTION 'Mixed evidence requires adjudication' USING ERRCODE='P0002'; END IF;
+  standing:=standing||jsonb_build_object(standing_key,standing_changes);
+ END IF;
+$body$);
   definition := replace(definition,evidence_current,$body$
- IF (NOT FOUND AND NOT standing @> jsonb_build_array(jsonb_build_array(rec.relation_name,rec.record_key,rec.digest)))
+ IF (NOT FOUND AND NOT standing ? jsonb_build_array(rec.relation_name,rec.record_key,rec.digest)::text)
    OR (FOUND AND (evidence.review_at<=clock_timestamp() OR evidence.expires_at<=clock_timestamp()))
  THEN RAISE EXCEPTION 'Evidence review changed'$body$);
+  definition := replace(definition,replacement,$body$
+  changes:=CASE WHEN evidence.id IS NULL THEN standing->(jsonb_build_array(rec.relation_name,rec.record_key,rec.digest)::text)
+    ELSE coalesce(evidence.replacement,'{}') END;$body$);
+  definition := replace(definition,coaching,'IF evidence.id IS NOT NULL AND evidence.purpose<>''erase'' AND evidence.retained=''{}'' THEN');
+  definition := replace(definition,medal_reviewer,
+   'IF NOT expected_automation OR rec.record_data->>''reviewer_id''=actor THEN '||medal_reviewer||' END IF;');
+  definition := replace(definition,medal_actor,
+   'IF NOT expected_automation OR rec.record_data->>''actor_id''=actor THEN '||medal_actor||' END IF;');
   EXECUTE format(
     'CREATE FUNCTION public.account_deletion_execute_core(actor text, session_token text, credential_hash text, nonce_hash text, exception_intent text, expected_automation boolean)
      RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,public,pg_temp AS %L',definition);
@@ -162,34 +254,40 @@ $$;
 CREATE FUNCTION public.account_deletion_prepare_automatic(actor text, session_token text,
  credential_hash text, nonce_hash text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $$
-DECLARE case_id uuid; epoch uuid;
+DECLARE pending account_deletion_request%ROWTYPE; epoch uuid; retention interval;
 BEGIN
  PERFORM account_deletion_policy_ready();
  IF (nonce_hash ~ '^[a-f0-9]{64}$') IS NOT TRUE OR coalesce(credential_hash,'')='' THEN
    RAISE EXCEPTION 'Fresh proof and receipt capability required' USING ERRCODE='42501';
  END IF;
  PERFORM account_deletion_auth(actor,session_token,credential_hash);
- SELECT permit_epoch INTO STRICT epoch FROM account_deletion_policy FOR SHARE;
+ SELECT permit_epoch,receipt_lifetime INTO STRICT epoch,retention FROM account_deletion_policy FOR SHARE;
  IF EXISTS (SELECT FROM account_deletion_receipt_store WHERE nonce=nonce_hash) THEN
    RAISE EXCEPTION 'Reconcile the original receipt' USING ERRCODE='P0028';
  END IF;
- INSERT INTO account_deletion_request AS r (user_id,nonce,expires_at,automated_custody,automatic_epoch)
- VALUES(actor,nonce_hash,clock_timestamp()+interval '1 hour',true,epoch)
- ON CONFLICT (nonce) DO UPDATE SET nonce=excluded.nonce
-   WHERE r.user_id=actor AND r.automated_custody AND r.exception_authority_sha256 IS NULL
-     AND r.expires_at>clock_timestamp() AND r.automatic_epoch=epoch
- RETURNING r.id INTO case_id;
- IF case_id IS NULL THEN
+ INSERT INTO account_deletion_request (user_id,nonce,expires_at,automated_custody,automatic_epoch,automatic_generation)
+ VALUES(actor,nonce_hash,clock_timestamp()+interval '1 hour',true,epoch,gen_random_uuid())
+ ON CONFLICT (nonce) DO NOTHING;
+ SELECT * INTO STRICT pending FROM account_deletion_request r WHERE r.nonce=nonce_hash FOR UPDATE;
+ IF pending.user_id<>actor OR NOT pending.automated_custody OR pending.exception_authority_sha256 IS NOT NULL
+    OR pending.automatic_epoch<>epoch OR pending.expires_at+retention<=clock_timestamp() THEN
    RAISE EXCEPTION 'Automatic request is unavailable' USING ERRCODE='P0028';
  END IF;
- RETURN case_id;
+ IF pending.expires_at<=clock_timestamp() THEN
+   IF pending.arm_intent_sha256 IS NOT NULL THEN
+     PERFORM account_deletion_disarm(pending.id,pending.arm_intent_sha256);
+   END IF;
+   UPDATE account_deletion_request SET expires_at=clock_timestamp()+interval '1 hour',automatic_generation=gen_random_uuid()
+    WHERE id=pending.id;
+ END IF;
+ RETURN pending.id;
 END $$;
 
 -- Only the independently credentialed custodian receives the private scope.
 -- No service role gets a listing or access to a different kind of case.
 CREATE FUNCTION public.account_deletion_automatic_custody_scope(case_id uuid, nonce_hash text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp SET timezone='UTC' AS $$
-DECLARE snapshot jsonb; request account_deletion_request%ROWTYPE; address text;
+DECLARE snapshot jsonb; request account_deletion_request%ROWTYPE; address text; verified boolean;
 BEGIN
  IF (nonce_hash ~ '^[a-f0-9]{64}$') IS NOT TRUE OR NOT EXISTS (
    SELECT FROM account_deletion_request r WHERE r.id=case_id AND r.nonce=nonce_hash AND r.automated_custody
@@ -200,9 +298,12 @@ BEGIN
  IF request.automatic_epoch::text IS DISTINCT FROM snapshot->'scope'->>'permitEpoch' THEN
    RAISE EXCEPTION 'Automatic request belongs to an older permit epoch' USING ERRCODE='P0028';
  END IF;
- SELECT email INTO STRICT address FROM "user" WHERE id=request.user_id AND "emailVerified";
+ SELECT email,"emailVerified" INTO STRICT address,verified FROM "user" WHERE id=request.user_id;
+ IF verified IS NOT TRUE AND request.automatic_exception_authority IS NULL THEN
+   RAISE EXCEPTION 'Verified ordinary account required' USING ERRCODE='42501';
+ END IF;
  RETURN snapshot || jsonb_build_object('caseId',case_id,'expiresUtc',request.expires_at,
-   'verifiedTallyContact',address,'existingDigest',request.arm_intent_sha256,
+   'tallyContact',address,'accountEmailVerified',verified,'existingDigest',request.arm_intent_sha256,
    'existingScope',request.armed_scope_sha256)
    || CASE WHEN request.automatic_exception_authority IS NULL THEN '{}'::jsonb
       ELSE jsonb_build_object('exceptionAuthority',request.automatic_exception_authority,
@@ -293,7 +394,7 @@ BEGIN
  selected_id := account_deletion_open_exception(target,authority->>'subjectFingerprint',authority->>'emailSha256',
    authority_digest,(authority->>'verifiedAtUtc')::timestamptz);
  IF pending.id IS NULL THEN
-   UPDATE account_deletion_request SET automated_custody=true,automatic_epoch=epoch,automatic_exception_authority=authority,
+   UPDATE account_deletion_request SET automated_custody=true,automatic_epoch=epoch,automatic_generation=gen_random_uuid(),automatic_exception_authority=authority,
      automatic_exception_reviewer=actor,automatic_exception_appointment=appointment
    WHERE id=selected_id RETURNING * INTO STRICT pending;
    INSERT INTO account_deletion_access(operator_tag,purpose,action,expires_at)
@@ -318,23 +419,38 @@ BEGIN
  RETURN account_deletion_execute_core(pending.user_id,NULL,NULL,nonce_hash,pending.arm_intent_sha256,true);
 END $$;
 
+DO $legacy$
+DECLARE definition text; anchor constant text :=
+ 'AND account_deletion_request.exception_authority_sha256 IS NULL RETURNING';
+BEGIN
+ SELECT pg_get_functiondef('public.account_deletion_open_request(text,text,text,text)'::regprocedure) INTO STRICT definition;
+ IF strpos(definition,anchor)=0 OR strpos(substr(definition,strpos(definition,anchor)+length(anchor)),anchor)<>0
+ THEN RAISE EXCEPTION 'Unexpected manual request routine'; END IF;
+ EXECUTE replace(definition,anchor,'AND account_deletion_request.exception_authority_sha256 IS NULL AND NOT account_deletion_request.automated_custody RETURNING');
+END $legacy$;
+
 DO $cleanup$
 DECLARE
  previous oid := 'public.account_deletion_cleanup(text,text,text,text,jsonb)'::regprocedure;
  definition text; anchor text;
  proof constant text := 'PERFORM account_deletion_auth(actor,session_token,credential_hash,true);';
+ request_expiry constant text := 'DELETE FROM account_deletion_request WHERE expires_at<=clock_timestamp();';
  expiry_start constant text := 'DELETE FROM account_deletion_evidence WHERE expires_at<=clock_timestamp();';
  take_job constant text := 'SELECT o.* INTO job FROM account_deletion_outbox o';
 BEGIN
  SELECT prosrc INTO STRICT definition FROM pg_proc WHERE oid=previous AND proowner=current_user::regrole
    AND prosecdef AND proconfig=ARRAY['search_path=pg_catalog, public, pg_temp'];
- FOREACH anchor IN ARRAY ARRAY[proof,expiry_start,take_job,'Upload outcome is unconfirmed'] LOOP
+ FOREACH anchor IN ARRAY ARRAY[proof,expiry_start,take_job,request_expiry,'Upload outcome is unconfirmed'] LOOP
    IF strpos(definition,anchor)=0 OR strpos(substr(definition,strpos(definition,anchor)+length(anchor)),anchor)<>0 THEN
      RAISE EXCEPTION 'Unexpected leased cleanup definition';
    END IF;
  END LOOP;
  definition := replace(replace(replace(definition,proof,''),expiry_start,'IF dispose_expiry THEN '||expiry_start),
    take_job,'END IF; '||take_job);
+ definition := replace(definition,request_expiry,$body$
+ DELETE FROM account_deletion_request WHERE expires_at<=clock_timestamp()
+  AND (NOT automated_custody OR exception_authority_sha256 IS NOT NULL
+    OR expires_at+(SELECT receipt_lifetime FROM account_deletion_policy)<=clock_timestamp());$body$);
  EXECUTE format('CREATE FUNCTION public.account_deletion_cleanup_core(actor text,action text,payload jsonb,dispose_expiry boolean)
    RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,public,pg_temp AS %L',definition);
 END $cleanup$;
@@ -364,7 +480,9 @@ REVOKE ALL ON FUNCTION
  public.account_deletion_execute_automatic_exception(text,text,text,uuid,text),
  public.account_deletion_cleanup_core(text,text,jsonb,boolean),
  public.account_deletion_cleanup_files(text,jsonb),
- public.account_deletion_standing_comment(text,text,jsonb,jsonb)
+ public.account_deletion_standing_evidence(text,text,jsonb,jsonb),
+ public.account_deletion_automatic_inventory(text,boolean),
+ public.account_deletion_standing_digest(text)
  FROM PUBLIC;
 
 DO $privileges$
@@ -382,7 +500,9 @@ BEGIN
      'public.account_deletion_execute_automatic_exception(text,text,text,uuid,text)'::regprocedure,
      'public.account_deletion_cleanup_core(text,text,jsonb,boolean)'::regprocedure,
      'public.account_deletion_cleanup_files(text,jsonb)'::regprocedure,
-     'public.account_deletion_standing_comment(text,text,jsonb,jsonb)'::regprocedure
+     'public.account_deletion_standing_evidence(text,text,jsonb,jsonb)'::regprocedure,
+     'public.account_deletion_automatic_inventory(text,boolean)'::regprocedure,
+     'public.account_deletion_standing_digest(text)'::regprocedure
    ) AND a.grantee<>p.proowner
  ) THEN RAISE EXCEPTION 'Unexpected default automatic erasure privilege'; END IF;
 END $privileges$;

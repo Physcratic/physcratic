@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import {accountDeletionEnabled} from '@/lib/account-deletion/route';
 import {deletionReply} from '@/lib/account-deletion/contracts';
 export const runtime='nodejs';
+export const maxDuration=60;
 export const dynamic='force-dynamic';
 export async function POST(request:Request){
  if(!accountDeletionEnabled())return deletionReply({error:'Account deletion is not available.'},503);

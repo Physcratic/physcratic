@@ -47,7 +47,7 @@ export async function runAccountDeletionBrowser({api,origin:fixtureOrigin,actors
    const select=async id=>{await page.evaluate(id=>window.__deletionAccount(id),id);await page.waitForFunction(id=>document.querySelector('[data-testid=account]')?.textContent===(id??'guest'),id);};
    const password=page.getByLabel('Current password',{exact:true}),confirm=page.getByLabel('Type DELETE MY ACCOUNT to confirm',{exact:true}),submit=page.getByRole('button',{name:'Delete my account',exact:true});
    const proof=async actor=>{await password.fill(actor.password);await confirm.fill('DELETE MY ACCOUNT');};
-   const status=page.getByRole('status'),check=page.getByRole('button',{name:'Check previous deletion status',exact:true});
+   const status=page.getByRole('status'),check=page.getByRole('button',{name:'Check deletion status',exact:true});
    const responses=()=>page.evaluate(()=>window.__deletionResponses??0);
    const settled=async before=>{await page.waitForFunction(before=>(window.__deletionResponses??0)>before,before);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));};
    const baseline=requests.length;await cookie(a.id);await page.goto(origin+'?theme='+theme);await page.getByRole('heading',{name:'Deletion fixture'}).waitFor();assert.deepEqual(errors,[]);await proof(a);await cookie(b.id);await select(b.id);
@@ -79,7 +79,7 @@ export async function runAccountDeletionBrowser({api,origin:fixtureOrigin,actors
    assert.deepEqual(drafts,[null,null,'B private draft','B private draft']);
    await cleanup(true);await check.click();await status.filter({hasText:'Registered file cleanup is pending'}).waitFor();
    await cleanup(false);await check.click();await status.filter({hasText:'Cleanup of files queued in this request is complete'}).waitFor();assert.equal((await counts(b.id)).users,1);assert.equal((await privateCounts(b.id)).practice,1);
-   await page.getByRole('button',{name:'Forget completed receipt',exact:true}).click();assert.equal(await check.count(),0);assert.equal(await submit.isDisabled(),true);
+   await page.getByRole('button',{name:'Clear receipt',exact:true}).click();assert.equal(await check.count(),0);assert.equal(await submit.isDisabled(),true);
    await proof(b);const beforeStorage=requests.length;await page.evaluate(()=>{Storage.prototype.setItem=function(){throw Error('Synthetic storage unavailable');};});await submit.click();await status.filter({hasText:'No completion is confirmed'}).waitFor();assert.equal(requests.length,beforeStorage,'A recovery journal must exist before deletion POST');assert.equal((await counts(b.id)).users,1);
    assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(axe.violations.filter(v=>['serious','critical'].includes(v.impact)),[]);

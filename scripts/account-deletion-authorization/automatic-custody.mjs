@@ -14,7 +14,7 @@ import {
 const sha = /^[a-f0-9]{64}$/;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const maxBytes = 512 * 1024;
-const version = 'physcratic-automatic-erasure-v1';
+const version = 'physcratic-automatic-erasure-v2';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const rsa = { padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' };
 
@@ -74,7 +74,11 @@ export function recoverAutomaticCase(bytes, expectedDigest, privateKey) {
     decipher.setAAD(Buffer.from(data.binding));
     decipher.setAuthTag(Buffer.from(data.tag, 'base64'));
     plain = Buffer.concat([decipher.update(Buffer.from(data.encrypted, 'base64')), decipher.final()]);
-    return JSON.parse(plain.toString('utf8'));
+    const record = JSON.parse(plain.toString('utf8'));
+    if (data.binding !== JSON.stringify([record.kind, record.source, record.caseId, record.scopeSha256, record.expiresUtc])) {
+      throw new Error('Custody record binding mismatch');
+    }
+    return record;
   } finally {
     key.fill(0);
     plain?.fill(0);
@@ -95,12 +99,12 @@ export function createAutomaticCustodian({ db, store, acknowledgementKey, recove
     if (!uuid.test(caseId) || !sha.test(nonceHash)) throw new Error('Invalid custody request');
     const { existingDigest, existingScope, ...record } = await db.scope(caseId, nonceHash);
     if (record.caseId !== caseId || !sha.test(record.scopeSha256) || !record.scope || !record.subject ||
-        typeof record.verifiedTallyContact !== 'string' || Date.parse(record.expiresUtc) <= Date.now() ||
+        typeof record.tallyContact !== 'string' || typeof record.accountEmailVerified !== 'boolean' || Date.parse(record.expiresUtc) <= Date.now() ||
         !Number.isFinite(Date.parse(record.expiresUtc))) throw new Error('Invalid database custody scope');
 
     const binding = JSON.stringify([version, source, caseId, record.scopeSha256, record.expiresUtc]);
     const key = caseId + '/' + record.scopeSha256;
-    const envelope = seal({ kind: version, source, ...record }, binding, keys);
+    const envelope = seal({ kind: version, source, recordedUtc: new Date().toISOString(), ...record }, binding, keys);
     const proposed = Buffer.from(JSON.stringify({ envelope, mac: mac(envelope).toString('hex') }));
     const retainedVersion = await store.putIfAbsent(key, proposed);
     if (typeof retainedVersion !== 'string' || !retainedVersion) throw new Error('Missing durable custody version');

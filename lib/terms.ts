@@ -1,5 +1,5 @@
-export const TERMS_VERSION = "2026-10-30-draft-1";
-export const TERMS_EFFECTIVE_DATE = "October 30, 2026";
+export const TERMS_VERSION = "2026-12-04-v2";
+export const TERMS_EFFECTIVE_DATE = "December 4, 2026";
 
 export const TERMS_SECTIONS = [
   {
@@ -60,7 +60,8 @@ export const TERMS_SECTIONS = [
     id: "ending-access",
     title: "Ending use and restricting access",
     paragraphs: [
-      "You may stop using the service at any time. The operator may restrict or suspend access when reasonably necessary to address abuse, security risks, legal obligations, or material breaches of these Terms. Where appropriate and lawful, notice and an opportunity to resolve the issue will be provided. Account deletion and privacy requests must be handled under applicable law; these Terms do not promise a deletion feature or retention period that has not been implemented.",
+      "You may stop using the service at any time. The operator may restrict or suspend access when reasonably necessary to address abuse, security risks, legal obligations, or material breaches of these Terms. Where appropriate and lawful, notice and an opportunity to resolve the issue will be provided.",
+      "Request account deletion as described in the Privacy Notice. For verified requests, Physcratic removes sign-in and ordinary private account data from the live service within 30 days of receiving the request. We track private file cleanup against the same deadline and explain any pending steps and applicable retention exceptions in the Privacy Notice.",
     ],
   },
   {
