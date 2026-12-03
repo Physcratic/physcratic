@@ -40,6 +40,16 @@ function parseRecord(bytes) {
     || !scope.tallyReferences.every(id => tallyReview.submissions.some(s => s.id === id && s.kind === 'awarded'))) {
     throw new Error('Case scope or Tally review is incomplete');
   }
+  const authority = scope.exceptionAuthoritySha256;
+  const exception = record.exceptionReview;
+  if (authority === undefined ? exception !== undefined : (
+    !sha.test(authority ?? '') || exception?.authoritySha256 !== authority
+    || exception?.subjectFingerprint !== scope.subjectFingerprint
+    || !reference(exception?.identityRef) || !reference(exception?.intentRef)
+    || !reference(exception?.ordinaryRecoveryRef) || !reference(exception?.independentReviewRef)
+  )) {
+    throw new Error('Independently verified exception authority is required');
+  }
   return record;
 }
 

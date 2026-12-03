@@ -1,16 +1,17 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('ReviewScope','RecordIntent','Arm','Status','Disarm','DisarmLegacy')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('ReviewScope','RecordIntent','Arm','Status','Disarm','DisarmLegacy','OpenException','ExecuteException')][string]$Action,
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$')][string]$Endpoint,
     [ValidateRange(1,65535)][int]$Port = 5432,
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]{1,63}$')][string]$Database,
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]{1,63}$')][string]$Login,
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]{1,63}$')][string]$Owner,
     [Parameter(Mandatory)][ValidateRange(150000,999999)][int]$ServerVersion,
-    [Parameter(Mandatory)][guid]$CaseId,
+    [guid]$CaseId,
     [string]$IntentFile,
     [string]$KeyFile,
     [string]$TallyReviewFile,
+    [string]$ExceptionAuthorityFile,
     [ValidatePattern('^[a-f0-9]{64}$')][string]$IntentSha256
 )
 $ErrorActionPreference = 'Stop'
@@ -22,7 +23,7 @@ if ($Endpoint -match '(?:^|[.-])pooler(?:[.-]|$)' -or !$env:PGSSLROOTCERT -or
     !(Test-Path -LiteralPath $env:PGSSLROOTCERT -PathType Leaf)) {
     throw 'Use the approved direct endpoint and existing trusted CA.'
 }
-if ($CaseId -eq [guid]::Empty) { throw 'An exact case reference is required.' }
+if ($Action -ne 'OpenException' -and $CaseId -eq [guid]::Empty) { throw 'An exact case reference is required.' }
 $psql = (Get-Command psql -CommandType Application | Select-Object -First 1).Source
 $connection = "host=$Endpoint port=$Port dbname=$Database user=$Login sslmode=verify-full gssencmode=disable connect_timeout=5"
 
@@ -55,17 +56,44 @@ DO $$ BEGIN RAISE EXCEPTION 'Unexpected erasure owner or missing custody migrati
 '@
     $expires = if ($record) { ([DateTimeOffset]$record.expiresUtc).UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ') } else { '' }
     $scope = if ($record) { [string]$record.scopeSha256 } else { '' }
-    $subject = if ($record) { [string]$record.subject } else { '' }
+    $subject = if ($record) { [string]$record.subject } elseif ($exception) { [string]$exception.subject } else { '' }
     $arguments = @('-X','-w','-qAt','-v','ON_ERROR_STOP=1','-d',$connection,
         '-v',"expected_database=$Database",'-v',"expected_login=$Login",'-v',"expected_owner=$Owner",
         '-v',"expected_version=$ServerVersion",'-v',"case_id=$CaseId",'-v',"intent_sha=$IntentSha256",
-        '-v',"scope_sha=$scope",'-v',"valid_until=$expires",'-f','-')
+        '-v',"scope_sha=$scope",'-v',"valid_until=$expires",
+        '-v',"authority_sha=$authoritySha",'-v',"subject_fingerprint=$($exception.subjectFingerprint)",'-f','-')
     $result = "\set subject '$subject'`n$dbSql`n$Sql`nCOMMIT;`n" | & $psql @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Database outcome unconfirmed. Preserve the intent and reconcile before retrying.' }
     $result
 }
 
 $record = $null
+$exception = $null
+$authoritySha = ''
+if ($ExceptionAuthorityFile) {
+    if ($Action -notin 'OpenException','RecordIntent') { throw 'Use the independently recovered case for this action.' }
+    $authorityBytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $ExceptionAuthorityFile).Path)
+    if ($authorityBytes.Length -gt 8192) { throw 'Use the restricted exception reference record.' }
+    $authoritySha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($authorityBytes)).ToLowerInvariant()
+    $exception = ConvertFrom-Json -InputObject ($utf8.GetString($authorityBytes))
+    if ($exception.kind -cne 'account-deletion-exception-authority-v1' -or
+        $exception.subject -cnotmatch '^[A-Za-z0-9_-]{1,128}$' -or
+        $exception.subjectFingerprint -cnotmatch '^[a-f0-9]{64}$') {
+        throw 'Exact verified exception authority required.'
+    }
+    foreach ($reference in $exception.identityRef,$exception.intentRef,$exception.ordinaryRecoveryRef,$exception.independentReviewRef) {
+        if ($reference -isnot [string] -or !$reference.Trim() -or $reference.Length -gt 256) {
+            throw 'Four private evidence references are required.'
+        }
+    }
+}
+if ($Action -eq 'OpenException') {
+    if (!$exception -or (Read-Host 'Type VERIFIED EXCEPTION AUTHORITY after independent subject and request review') -cne 'VERIFIED EXCEPTION AUTHORITY') {
+        throw 'No exception opening attempted.'
+    }
+    Invoke-CaseSql "SELECT public.account_deletion_open_exception(:'subject', :'subject_fingerprint', :'authority_sha');"
+    return
+}
 $scopeQuery = "SELECT public.account_deletion_arm_scope(:'case_id'::uuid);"
 if ($Action -eq 'DisarmLegacy') {
     if (!$IntentSha256 -or (Read-Host 'Type REVOKE LEGACY PERMIT after verifying the stale case and digest') -cne 'REVOKE LEGACY PERMIT') {
@@ -118,6 +146,19 @@ if ($Action -eq 'RecordIntent') {
         authorizationRef=$approval; dispositionRef=$disposition; custodyRef=$custody
         scopeSha256=$scope.scopeSha256; scope=$scope.scope; tallyReview=$tally
     }
+    if ($scope.scope.exceptionAuthoritySha256) {
+        if (!$exception -or $scope.scope.exceptionAuthoritySha256 -cne $authoritySha -or
+            $scope.subject -cne $exception.subject -or $scope.scope.subjectFingerprint -cne $exception.subjectFingerprint) {
+            throw 'The reviewed exception authority and current scope differ.'
+        }
+        $record.exceptionReview = [ordered]@{
+            authoritySha256=$authoritySha; subjectFingerprint=$exception.subjectFingerprint
+            identityRef=$exception.identityRef; intentRef=$exception.intentRef
+            ordinaryRecoveryRef=$exception.ordinaryRecoveryRef; independentReviewRef=$exception.independentReviewRef
+        }
+    } elseif ($exception) {
+        throw 'This is an ordinary request. Exception authority cannot be attached.'
+    }
     $digest = ConvertTo-Json -InputObject $record -Depth 16 -Compress | & $node $caseTool seal $path $keyPath
     if ($LASTEXITCODE -ne 0 -or $digest -cnotmatch '^[a-f0-9]{64}$') { throw 'No arm attempted. Encrypted persistence was not confirmed.' }
     Write-Output "ARM_INTENT_RECORDED $digest"
@@ -138,6 +179,15 @@ if ($record.kind -cne 'account-deletion-arm-intent-v2' -or $record.caseId -cne $
 }
 
 switch ($Action) {
+    'ExecuteException' {
+        if (!$record.exceptionReview -or
+            (Read-Host 'Type EXECUTE VERIFIED EXCEPTION after checking both approvals and independent custody') -cne 'EXECUTE VERIFIED EXCEPTION') {
+            throw 'No exceptional erasure attempted.'
+        }
+        $result = Invoke-CaseSql "SELECT public.account_deletion_execute_exception(:'case_id'::uuid, :'subject', :'intent_sha');"
+        if (!$result) { throw 'No current receipt. Preserve the case and independently reconcile.' }
+        $result
+    }
     'Arm' {
         $confirmation = Read-Host 'Type VERIFIED ARM INTENT after the backup custodian verifies the recovered case and key'
         if ($confirmation -cne 'VERIFIED ARM INTENT') { throw 'No database arm attempted.' }
@@ -166,10 +216,17 @@ SELECT NOT EXISTS (SELECT FROM public.account_deletion_receipt_store WHERE id=:'
      AND NOT (:'intent_sha'=ANY(revoked_arm_intents))
      AND least(armed_until,expires_at,:'valid_until'::timestamptz)>clock_timestamp()) AS inspect_scope \gset
 \set scope_matches false
+\set exception_approvals_match false
 \if :inspect_scope
 WITH live AS MATERIALIZED (SELECT public.account_deletion_arm_scope(:'case_id'::uuid) AS snapshot)
 SELECT coalesce(snapshot->>'subject'=:'subject' AND snapshot->>'scopeSha256'=:'scope_sha',false) AS scope_matches
 FROM live \gset
+SELECT to_jsonb(r)->>'exception_authority_sha256' IS NOT NULL AS has_exception
+FROM public.account_deletion_request r WHERE r.id=:'case_id'::uuid \gset
+\if :has_exception
+SELECT public.account_deletion_verify_exception(r, :'intent_sha') AS exception_approvals_match
+FROM public.account_deletion_request r WHERE r.id=:'case_id'::uuid \gset
+\endif
 \endif
 
 -- The trusted scope routine holds the subject, request and scope locks until
@@ -189,6 +246,8 @@ SELECT CASE
    WHEN r.user_id IS DISTINCT FROM :'subject' OR r.armed_scope_sha256 IS DISTINCT FROM :'scope_sha' THEN 'ARM_SCOPE_STALE'
    WHEN NOT :'inspect_scope'::boolean THEN 'OUTCOME_UNKNOWN'
    WHEN NOT :'scope_matches'::boolean THEN 'ARM_SCOPE_STALE'
+   WHEN to_jsonb(r)->>'exception_authority_sha256' IS NOT NULL
+      AND NOT :'exception_approvals_match'::boolean THEN 'ARM_AWAITING_CURRENT_INDEPENDENT_APPROVALS'
    ELSE 'ARM_MATCH' END
  WHEN r.arm_intent_sha256 IS NOT NULL THEN 'DIFFERENT_INTENT'
  WHEN r.id IS NOT NULL THEN 'REQUEST_PRESENT_UNARMED'

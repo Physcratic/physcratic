@@ -39,6 +39,8 @@ db -c "ALTER SYSTEM SET ssl_cert_file='/var/lib/postgresql/server.crt'" \
   printf 'SET ROLE restore_owner; SET search_path=public,pg_catalog;\n'
   node --input-type=module -e "import {fixtureDDL} from './scripts/authoring-release-production/package/test-fixture.mjs'; console.log(fixtureDDL().join(';\\n')+';');"
   for migration in migrations/00*.up.sql; do
+    # This rehearsal targets the independently reviewed 0028 recovery contract.
+    [[ $migration < migrations/0029_ ]] || break
     case "$migration" in
       migrations/0016_*|migrations/0018_*|migrations/0026_*|migrations/0027_*|migrations/0028_*) cat "$migration" ;;
       *) printf 'BEGIN;\n'; cat "$migration"; printf '\nCOMMIT;\n' ;;
@@ -141,3 +143,57 @@ expect_status ERASURE_RECEIPT_PRESENT 'receipt recovery with scope locked and re
 db -c "UPDATE account_deletion_receipt_store SET expires_at=now()-interval '1 second' WHERE id='$case_id'"
 expect_status RECEIPT_REQUIRES_RECONCILIATION 'expired receipt with scope locked'
 unlock_scope
+
+{
+  printf 'SET ROLE restore_owner; SET search_path=public,pg_catalog;\n'
+  cat migrations/0029_account_deletion_exception.up.sql
+} | db
+db <<'SQL'
+SET ROLE restore_owner;
+SET search_path=public,pg_catalog;
+INSERT INTO "user"(id,name,email,"emailVerified","createdAt","updatedAt")
+ SELECT id,id,id||'@example.invalid',true,now(),now()
+ FROM (VALUES('exception-subject'),('exception-reviewer-a'),('exception-reviewer-b')) AS i(id);
+INSERT INTO community_staff(user_id,role,reason)
+ SELECT id,'admin','Synthetic approval' FROM "user" WHERE id LIKE 'exception-reviewer-%';
+INSERT INTO "session"(id,"userId",token,"createdAt","updatedAt","expiresAt")
+ SELECT id,id,id||'-session',now(),now(),now()+interval '10 minutes' FROM "user" WHERE id LIKE 'exception-reviewer-%';
+INSERT INTO account(id,"accountId","providerId","userId",password,"createdAt","updatedAt")
+ SELECT id,id,'credential',id,'SYNTHETIC-NOT-A-CREDENTIAL',now(),now()
+ FROM "user" WHERE id LIKE 'exception-reviewer-%';
+SQL
+snapshot=$(db -c "SELECT account_deletion_scope('exception-subject')")
+node -e 'const {subjectFingerprint,emailSha256}=JSON.parse(process.argv[1]);
+ console.log(JSON.stringify({kind:"account-deletion-exception-authority-v1",subject:"exception-subject",subjectFingerprint,
+ identityRef:"Synthetic independently checked identity", intentRef:"Synthetic verified request",
+ ordinaryRecoveryRef:"Synthetic ordinary recovery unavailable",independentReviewRef:"Synthetic separate approval"}));
+ console.error(JSON.stringify({subjectFingerprint,emailSha256,reference:"Synthetic empty Tally match",submissions:[]}));' \
+ "$snapshot" >"$tmp/authority.json" 2>"$tmp/tally.json"
+base=(pwsh -NoLogo -NoProfile -File scripts/account-deletion-authorization/operate.ps1
+ -Endpoint 127.0.0.1 -Port "$port" -Database synthetic_status -Login status_issuer -Owner restore_owner -ServerVersion 180007)
+case_id=$(printf '%s\n' 'VERIFIED EXCEPTION AUTHORITY' |
+ "${base[@]}" -Action OpenException -ExceptionAuthorityFile "$tmp/authority.json" | tail -1)
+[[ $case_id =~ ^[a-f0-9-]{36}$ ]]
+intent="$tmp/exception.enc"
+expires=$(date -u -d '+5 minutes' '+%Y-%m-%dT%H:%M:%SZ')
+record_result=$(printf '%s\n' exception-subject synthetic-authority synthetic-disposition synthetic-custody "$expires" |
+ "${base[@]}" -Action RecordIntent -CaseId "$case_id" -IntentFile "$intent" -KeyFile "$tmp/key" \
+  -TallyReviewFile "$tmp/tally.json" -ExceptionAuthorityFile "$tmp/authority.json" | tail -1)
+digest=${record_result#ARM_INTENT_RECORDED }
+[[ $digest =~ ^[a-f0-9]{64}$ ]]
+out=$(printf '%s\n' 'VERIFIED ARM INTENT' |
+ "${base[@]}" -Action Arm -CaseId "$case_id" -IntentFile "$intent" -KeyFile "$tmp/key" -IntentSha256 "$digest" | tail -1)
+[[ $out == ARMED ]]
+expect_status ARM_AWAITING_CURRENT_INDEPENDENT_APPROVALS 'armed exceptional case awaiting reviewers'
+review() {
+  db -c "SELECT account_deletion_evidence_control('exception-reviewer-$1','exception-reviewer-$1-session','SYNTHETIC-NOT-A-CREDENTIAL',
+   'approve-exception',jsonb_build_object('id','$case_id','intentSha256','$digest','accessPurpose','Synthetic reviewed case'))" >/dev/null
+}
+review a
+expect_status ARM_AWAITING_CURRENT_INDEPENDENT_APPROVALS 'one reviewer still awaits independent approval'
+review b
+expect_status ARM_MATCH 'two current independent reviewers'
+out=$(printf '%s\n' 'EXECUTE VERIFIED EXCEPTION' |
+ "${base[@]}" -Action ExecuteException -CaseId "$case_id" -IntentFile "$intent" -KeyFile "$tmp/key" -IntentSha256 "$digest" | tail -1)
+node -e 'const r=JSON.parse(process.argv[1]);if(r.deletionId!==process.argv[2]||r.state!=="complete")process.exit(1)' "$out" "$case_id"
+expect_status ERASURE_RECEIPT_PRESENT 'exception receipt confirmed from exact recovered case'
