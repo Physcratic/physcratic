@@ -10,6 +10,11 @@ test('shared cards preserve readers, publisher, public author badges and source 
  const html=renderToStaticMarkup(React.createElement(UnifiedProblemCard,{problem:entry}));assert.ok(html.includes('/dashboard/authored/'+entry.id));assert.ok(html.includes('/u/public_author'));assert.ok(html.includes('First Spark'));assert.ok(html.includes('Problem Weaver'));assert.ok(!html.includes('Original source'));assert.ok(!html.includes('With permission'));assert.ok(!html.includes('Attribution and rights'));assert.ok(!html.includes('<script>unsafe'));
  assert.match(html, /<div class="flex [^"]*flex-wrap [^"]*"><p [^>]*>By\s<a [^>]*href="\/u\/public_author"[^>]*>Public author<\/a><\/p><div aria-label="Achievement showcase"/);
  const privateHtml=renderToStaticMarkup(React.createElement(UnifiedProblemCard,{problem:{...entry,author:null}}));assert.ok(privateHtml.includes('Community author'));assert.ok(!privateHtml.includes('/u/public_author'));
+ const deleted = collectionEntrySchema.parse({ ...entry, author: null, authorDeleted: true });
+ const deletedHtml = renderToStaticMarkup(React.createElement(UnifiedProblemCard, { problem: deleted }));
+ assert.match(deletedHtml, /<button[^>]*>\[deleted\]<\/button>/);
+ assert.doesNotMatch(deletedHtml, /\/u\/|Achievement showcase|public_author/);
+ assert.equal(collectionEntrySchema.safeParse({ ...entry, authorDeleted: true }).success, false);
 });
 
 test("the completed card adds a status without adding another control", () => {

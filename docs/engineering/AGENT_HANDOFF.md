@@ -12,7 +12,7 @@ The owner approved the revised 30-day Privacy copy, six policy fields, 30/90/90/
 
 ## Account deletion overnight handoff (3 December 2026)
 
-Hosted recovery is deferred. Use the intact-Production-only policy and the original-intake 30-day deadline. Ordinary signed-out recovery passed on real disposable auth and 0028. The verified requester without recoverable proof remains a public release blocker. Two historical Production-derived endpoints remain enabled and require witnessed isolation. Carry forward accepted cutover, custody, Tally, storage and credential evidence. Next use the immutable owner package for independent review and bounded read-only preflight. Policy insertion, credential binding, protected acceptance and public activation each need their own authorization. [Current checkpoint](ACCOUNT_DELETION_READINESS.md#release-preparation-checkpoint-3-december-2026-singapore-time) [Owner package](https://github.com/Physcratic/operator-downloads/tree/fdb074db3a6230724d93500825a9d16c3bdc4221/account-deletion-operator-2026-12-03) [PR #325](https://github.com/Physcratic/physcratic/pull/325)
+Hosted recovery remains deferred. The owner accepted the exact 0028 ledger and catalogue, 19 original holds, no policy row and empty erasure state, and merged #325. Use the accepted hashes to seal the existing policy package, apply and verify only under separate authorization, then install the reviewed forward 0029 package under a separate approval. PR #329 covers ordinary recovery and guarded exceptional cases. Proceed through witnessed archived-branch quarantine and protected acceptance of both paths before any public activation decision. Reopening any future restored database requires independent proof of reconciliation and coverage of committed work. [Owner policy package](https://github.com/Physcratic/operator-downloads/tree/fdb074db3a6230724d93500825a9d16c3bdc4221/account-deletion-operator-2026-12-03) [0029 installer](../../scripts/account-deletion-authorization/README.md#install-0029-with-deletion-off) [Protected acceptance](../../scripts/account-deletion-authorization/protected-acceptance.md)
 
 ## Dedicated account deletion credentials qualified (2 December 2026)
 
@@ -29,6 +29,10 @@ The owner approved the [operating policy](ACCOUNT_DELETION_READINESS.md#owner-ap
 The owner lifted the temporary development freeze after independently verified installation of 0025 through 0028 and accepted the cutover recovery, custody, runtime privilege and smoke checks. The [cutover checkpoint](ACCOUNT_DELETION_READINESS.md#production-cutover-complete-1-december-2026) records the release gates, flags and 19 unresolved author upload markers. Reuse the completed cutover evidence. Practice checks and personal completions remain with their respective workstreams.
 
 Tally now retains only unresolved submissions in active intake. The [medal disposal policy](EXTERNAL_MEDALS.md#submission-disposal) requires immediate manual Trash after a final decision and records Tally's separate 90-day retention. At the cutover checkpoint the Production metadata showed neither saved dedicated service connection key.
+
+## Retained-publication attribution (3 December 2026 Singapore time)
+
+Eligible published problems use the shared `[deleted]` byline on the reader and Arena cards. The button explains the deleted account without linking a profile. The existing exact-revision rights decision still controls public access, solutions and supporting media. The publication licence proposal remains inactive, and older Terms and Studio declarations provide no new retrospective approval. This work is separate from the reviewed 0029 release package.
 
 ## Off-state 0026 through 0028 cutover preparation (30 November 2026)
 

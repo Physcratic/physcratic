@@ -59,6 +59,8 @@ target() { psql_local -d physcratic_restore_test "$@"; }
   printf 'SET ROLE restore_owner; SET search_path=public,pg_catalog;\n'
   node --input-type=module -e "import {fixtureDDL} from './scripts/authoring-release-production/package/test-fixture.mjs'; console.log(fixtureDDL().join(';\n')+';');"
   for migration in migrations/00*.up.sql; do
+    # This rehearsal targets the independently reviewed 0028 recovery contract.
+    [[ $migration < migrations/0029_ ]] || break
     if [[ "$with_completions" == false && "$migration" == migrations/0025_* ]]; then continue; fi
     if [[ "$migration" == migrations/0027_* ]] &&
        { [[ "$with_authorization" == false ]] || [[ "${pre_0027_checkpoint:-}" == true ]]; }; then continue; fi
