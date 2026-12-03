@@ -9,6 +9,8 @@ import {createAccountDeletionRoute,accountDeletionEnabled} from './account-delet
 import {accountDeletionSchemaReady} from './account-deletion/schema';
 import {createAccountDeletionApi} from './account-deletion/api';
 import {createDeletionOperatorApi} from './account-deletion/operator';
+import {createUnifiedArenaApi} from './unified-arena-api';
+import {unifiedArenaPageSchema} from './unified-arena';
 import {createAuthorCreditApi} from './author-credit-api';
 import {AUTHOR_CREDIT_POLICY_VERSION,authorCreditStatusSchema} from './author-credit-contracts';
 import {acknowledgePrivateUpload,preparePrivateUploadReservation} from './private-upload';
@@ -119,7 +121,24 @@ test('complete account erasure on actual auth and installed graph, disposable PG
   type Actor=Awaited<ReturnType<typeof user>>;
   const rawRequest=(body:unknown)=>new Request(origin+'/api',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
   const document=()=>{const part=randomUUID();return{content:{title:'Synthetic Motion',topicTags:[],methodTags:[],estimatedDifficulty:'1200',context:[{id:randomUUID(),kind:'text',spans:[{kind:'text',text:'Find the displacement.'}]}],sections:[{id:randomUUID(),title:'Motion',blocks:[],parts:[{id:part,label:'A',answerMode:'numeric',blocks:[]}]}],attachments:[],provenance:{kind:'original',source:'',rightsDeclaration:'Synthetic owned content.'}},privateParts:[{partId:part,key:{kind:'numeric',value:2,units:'',absTol:0.01,relTol:0},hints:[],solution:[{id:randomUUID(),kind:'text',spans:[{kind:'text',text:'Published solution to preserve.'}]}]}]};};
-  async function publication(actor:Actor,publicConsent=false){const factory=createProblemAuthoringApi({pool:setup,user:async()=>({id:actor.id,emailVerified:true}),origin:()=>true});const input=document();const created=await factory('create',rawRequest(input));assert.equal(created.status,201,await created.clone().text());const draft=await created.json();const priorPublicFlag=process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;if(publicConsent)process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';let response:Response;try{response=await factory('publish',rawRequest({version:1,...(publicConsent?{publicSolutionConsent:true}:{})}),draft.problemId);}finally{if(priorPublicFlag===undefined)delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;else process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED=priorPublicFlag;}assert.equal(response.status,200,await response.clone().text());return{problemId:draft.problemId,revision:(await response.json()).revision,partId:input.privateParts[0].partId};}
+  async function publication(actor:Actor,publicConsent=false,title?:string){const factory=createProblemAuthoringApi({pool:setup,user:async()=>({id:actor.id,emailVerified:true}),origin:()=>true});const input=document();if(title)input.content.title=title;const created=await factory('create',rawRequest(input));assert.equal(created.status,201,await created.clone().text());const draft=await created.json();const priorPublicFlag=process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;if(publicConsent)process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';let response:Response;try{response=await factory('publish',rawRequest({version:1,...(publicConsent?{publicSolutionConsent:true}:{})}),draft.problemId);}finally{if(priorPublicFlag===undefined)delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;else process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED=priorPublicFlag;}assert.equal(response.status,200,await response.clone().text());return{problemId:draft.problemId,revision:(await response.json()).revision,partId:input.privateParts[0].partId};}
+  async function assertDeletedByline(title: string, retained: Awaited<ReturnType<typeof publication>>,
+   archived: Awaited<ReturnType<typeof publication>>) {
+   const attribution=createAuthoredAttributionApi(setup,()=>false);
+   const selection={problemId:retained.problemId,revisionId:retained.revision.id};
+   const detail=await attribution(selection);
+   assert.equal(detail.status,200);
+   assert.deepEqual(await detail.json(),{...selection,author:{displayName:'Deleted user'}});
+   assert.equal((await attribution({problemId:archived.problemId,revisionId:archived.revision.id})).status,404);
+
+   const collection=createUnifiedArenaApi(setup,()=>({authors:true,badges:false,medals:false}));
+   const response=await collection(new Request(origin+'/?'+new URLSearchParams({source:'authored',q:title})));
+   assert.equal(response.status,200);
+   assert.match(response.headers.get('cache-control')??'',/no-store/);
+   const {problems}=unifiedArenaPageSchema.parse(await response.json());
+   assert.deepEqual(problems.map(({id,author,authorDeleted})=>({id,author,authorDeleted})),
+    [{id:retained.problemId,author:null,authorDeleted:true}]);
+  }
   async function authoredCheck(actor:Actor,p:Awaited<ReturnType<typeof publication>>){const factory=createAuthoredAttemptApi({pool:setup,user:async()=>({id:actor.id,emailVerified:true}),origin:()=>true});const response=await factory('submit',rawRequest({revisionId:p.revision.id,partId:p.partId,answer:{kind:'numeric',value:2,units:''},idempotencyKey:randomUUID()}),p.problemId);assert.equal(response.status,201,await response.clone().text());return response.json();}
   async function practiceCheck(actor:Actor){const metadata=practiceCheckCatalog().find(e=>e.metadata.problemId==='arena-mind-the-gap')!.metadata;const factory=createPracticeCheckApi({pool:setup,user:async()=>({id:actor.id,emailVerified:true}),origin:()=>true});const response=await factory('submit',new Request(origin+'/api/practice-checks',{method:'POST',headers:{origin,'content-type':'application/json','X-Practice-Account':actor.id},body:JSON.stringify({problemId:metadata.problemId,version:metadata.version,answers:[{partId:metadata.parts[0].id,latex:'0'}],idempotencyKey:randomUUID()})}));assert.equal(response.status,201,await response.clone().text());return response.json();}
   async function deleted(actor:Actor,recovery=token()){const response=await api(request(actor.cookie,{confirmation:'DELETE MY ACCOUNT',password:actor.password,requestToken:recovery}));if(response.status===503){const session=await auth.api.getSession({headers:new Headers({cookie:actor.cookie})});const proof=await dependencies(erase).password(actor.id,actor.password);await erase.query('SELECT account_deletion_execute($1,$2,$3,$4)',[actor.id,session!.session.token,proof.hash,nonce(recovery)]);}return response;}
@@ -849,6 +868,172 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    const bScope=(await setup.query(scopeSql,[newRequest])).rows[0].snapshot;
    await assert.rejects(setup.query(armSql,[newRequest,b.id,bScope.scopeSha256,finalIntent,expires]),/Arm intent was consumed/);
   });
+  await t.test('exception erasure requires exact custody, two current reviewers and the existing one-use permit',async()=>{
+   const migration=await readFile('migrations/0029_account_deletion_exception.up.sql','utf8');
+   const aclBefore=(await setup.query(eraserAcl)).rows;
+   const failedMigration=await setup.connect();
+   try{
+    await assert.rejects(failedMigration.query(migration.replace('BEGIN;',`BEGIN;
+      ALTER FUNCTION account_deletion_evidence_control(text,text,text,text,jsonb) RESET search_path;`)),/Unexpected 0028 routine/);
+    await failedMigration.query('ROLLBACK');
+    assert.equal((await failedMigration.query("SELECT to_regprocedure('account_deletion_open_exception(text,text,text,text,timestamptz)') AS oid")).rows[0].oid,null);
+   }finally{failedMigration.release();}
+   await setup.query(migration);
+   assert.deepEqual((await setup.query(eraserAcl)).rows,aclBefore);
+   assert.equal(await accountDeletionSchemaReady(erase,name),true);
+   const subject=await user('exception-subject'),other=await user('exception-other');
+   const first=await adminUser('exception-first'),second=await adminUser('exception-second');
+   const fingerprint=async(id:string)=>(await setup.query("SELECT account_deletion_scope($1)->>'subjectFingerprint' AS fp",[id])).rows[0].fp;
+   const subjectFingerprint=await fingerprint(subject.id);
+   const authority=nonce(token());
+   const verifiedAt=new Date(Date.now()-1000);
+   const emailSha256=nonce(subject.email);
+   const openSql='SELECT account_deletion_open_exception($1,$2,$3,$4,$5) AS id';
+   const openArgs=[subject.id,subjectFingerprint,emailSha256,authority,verifiedAt];
+   await assert.rejects(setup.query(openSql,[subject.id,subjectFingerprint,nonce(token()),authority,verifiedAt]),{code:'42501'});
+   await assert.rejects(setup.query(openSql,[...openArgs.slice(0,4),new Date(Date.now()-86_500_000)]),{code:'42501'});
+   const execute='SELECT account_deletion_execute_exception($1,$2,$3) AS receipt';
+   const scopeSql='SELECT account_deletion_arm_scope($1) AS snapshot';
+   const [opened,duplicateOpen]=await Promise.all([
+    setup.query(openSql,openArgs),
+    setup.query(openSql,openArgs),
+   ]);
+   const id=opened.rows[0].id;
+   assert.equal(duplicateOpen.rows[0].id,id);
+   const pending=(await setup.query('SELECT nonce,expires_at FROM account_deletion_request WHERE id=$1',[id])).rows[0];
+   await assert.rejects(setup.query(openSql,[other.id,subjectFingerprint,nonce(other.email),authority,verifiedAt]),{code:'42501'});
+   await assert.rejects(setup.query(openSql,[other.id,await fingerprint(other.id),nonce(other.email),authority,verifiedAt]),{code:'42501'});
+   const expires=new Date(Date.now()+600000);
+   const arm=async(digest:string)=>{
+    const {snapshot}= (await setup.query(scopeSql,[id])).rows[0];
+    assert.equal(snapshot.scope.exceptionAuthoritySha256,authority);
+    await setup.query('SELECT account_deletion_arm($1,$2,$3,$4,$5)',[id,subject.id,snapshot.scopeSha256,digest,expires]);
+   };
+   const send=async(actor:Actor,digest:string,extra:Record<string,unknown>={},password=actor.password)=>{
+    const response=await operator(new Request(origin+'/api/admin/account-deletion',{method:'POST',
+     headers:{origin,cookie:actor.cookie,'content-type':'application/json'},
+     body:JSON.stringify({password,action:'approve-exception',payload:{accessPurpose:'Synthetic verified exception review',id,intentSha256:digest,...extra}}),
+    }));
+    return {status:response.status,body:await response.json()};
+   };
+   const approved=async(actor:Actor,digest:string,approvals:number)=>{
+    const result=await send(actor,digest);
+    assert.deepEqual(result,{status:200,body:{result:{approvals}}});
+   };
+   const digest=nonce(token());
+   await setup.query('UPDATE "user" SET email=$2 WHERE id=$1',[subject.id,'changed-exception@example.invalid']);
+   await assert.rejects(arm(digest),{code:'P0028'});
+   await setup.query('UPDATE "user" SET email=$2 WHERE id=$1',[subject.id,subject.email]);
+   await arm(digest);
+   for(const pool of [normal,erase,staff]){
+    await assert.rejects(pool.query(openSql,openArgs),{code:'42501'});
+    await assert.rejects(pool.query(execute,[id,subject.id,digest]),{code:'42501'});
+    await assert.rejects(pool.query("SELECT account_deletion_review_exception($1,'{}')",[first.id]),{code:'42501'});
+    await assert.rejects(pool.query('SELECT account_deletion_execute_core($1,NULL,NULL,$2,$3)',[subject.id,pending.nonce,digest]),{code:'42501'});
+   }
+   const subjectSession=(await auth.api.getSession({headers:new Headers({cookie:subject.cookie})}))!;
+   const subjectProof=await dependencies(erase).password(subject.id,subject.password);
+   const normalArgs=[subject.id,subjectSession.session.token,subjectProof.hash,pending.nonce];
+   await assert.rejects(erase.query('SELECT account_deletion_open_request($1,$2,$3,$4)',normalArgs),{code:'42501'});
+   await assert.rejects(erase.query('SELECT account_deletion_execute($1,$2,$3,$4)',normalArgs),{code:'P0027'});
+   assert.equal((await setup.query('SELECT expires_at FROM account_deletion_request WHERE id=$1',[id])).rows[0].expires_at.getTime(),pending.expires_at.getTime());
+   await assert.rejects(setup.query(execute,[id,other.id,digest]),{code:'P0027'});
+   await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'42501'});
+   assert.equal((await send(other,digest)).status,403);
+   assert.equal((await send(first,digest,{actor:second.id})).status,403);
+   assert.equal((await send(first,digest,{},'wrong-password')).status,403);
+   assert.equal((await send(first,nonce(token()))).status,403);
+   const firstSession=(await auth.api.getSession({headers:new Headers({cookie:first.cookie})}))!;
+   await assert.rejects(staff.query("SELECT account_deletion_evidence_control($1,$2,NULL,'approve-exception',$3)",
+    [first.id,firstSession.session.token,{id,intentSha256:digest,accessPurpose:'Synthetic no credential bypass'}]),{code:'42501'});
+   // A subject cannot supply one of the two approvals, even as a current admin.
+   const selfId=(await setup.query(openSql,[first.id,await fingerprint(first.id),nonce(first.email),nonce(token()),verifiedAt])).rows[0].id;
+   const selfScope=(await setup.query(scopeSql,[selfId])).rows[0].snapshot;
+   const selfIntent=nonce(token());
+   await setup.query('SELECT account_deletion_arm($1,$2,$3,$4,$5)',[selfId,first.id,selfScope.scopeSha256,selfIntent,expires]);
+   assert.equal((await send(first,selfIntent,{id:selfId})).status,403);
+   const firstCredential=await dependencies(staff).password(first.id,first.password);
+   await setup.query(`UPDATE "session" SET "createdAt"=clock_timestamp()-interval '11 minutes' WHERE token=$1`,[firstSession.session.token]);
+   await assert.rejects(staff.query("SELECT account_deletion_evidence_control($1,$2,$3,'approve-exception',$4)",
+    [first.id,firstSession.session.token,firstCredential.hash,{id,intentSha256:digest,accessPurpose:'Synthetic stale session'}]),{code:'42501'});
+   await setup.query(`UPDATE "session" SET "createdAt"=clock_timestamp() WHERE token=$1`,[firstSession.session.token]);
+   await Promise.all([approved(first,digest,1),approved(first,digest,1)]);
+   await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'42501'});
+   await approved(second,digest,2);
+   await setup.query("UPDATE community_staff SET role='moderator' WHERE user_id=$1",[second.id]);
+   await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'42501'});
+   await setup.query("UPDATE community_staff SET role='admin' WHERE user_id=$1",[second.id]);
+   await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'42501'});
+   assert.equal((await send(second,digest)).status,403);
+
+   const path='solution-evidence/synthetic-exception/'+randomUUID()+'.png';
+   await setup.query(`INSERT INTO solution_evidence(id,"userId",pathname,filename,"mediaType",bytes,sha256)
+    VALUES($1,$2,$3,'synthetic.png','image/png',1,repeat('a',64));
+   `,[randomUUID(),subject.id,path]);
+   await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'P0028'});
+   await setup.query('SELECT account_deletion_disarm($1,$2)',[id,digest]);
+   await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'P0027'});
+   const preRestoreIntent=nonce(token());
+   await arm(preRestoreIntent);
+   await assert.rejects(setup.query(execute,[id,subject.id,preRestoreIntent]),{code:'42501'});
+   await approved(first,preRestoreIntent,1);
+   await approved(second,preRestoreIntent,2);
+   await setup.query('SELECT account_deletion_fence_restored_permits()');
+   await assert.rejects(setup.query(execute,[id,subject.id,preRestoreIntent]),{code:'P0028'});
+   await setup.query('SELECT account_deletion_disarm($1,$2)',[id,preRestoreIntent]);
+
+   const title='Exceptional attribution fixture';
+   const retained=await publication(subject,true,title),archived=await publication(subject,true,title);
+   await setup.query(`INSERT INTO account_deletion_publication
+     (problem_id,continuing_display_authorized,rights_basis,review_reference,reviewed_revision_id)
+     VALUES($1,true,'Synthetic exact revision licence','TEST-EXCEPTION-ATTRIBUTION',$2)`,[retained.problemId,retained.revision.id]);
+   const {snapshot}= (await setup.query(scopeSql,[id])).rows[0];
+   const directory=await mkdtemp(join(tmpdir(),'synthetic-exception-case-'));
+   const key=join(directory,'custody.key'), sealed=join(directory,'case.enc');
+   let intent:string;
+   try{
+    await writeFile(key,randomBytes(32),{mode:0o600});
+    const record={kind:'account-deletion-arm-intent-v2',...snapshot,
+     recordedUtc:new Date().toISOString(),expiresUtc:expires.toISOString(),tallyReview:{
+     subjectFingerprint,emailSha256:snapshot.scope.emailSha256,reference:'Synthetic matched search',
+     submissions:[{id:'synthetic-unawarded',kind:'unawarded',dispositionRef:'Private manual disposition'}],
+    }};
+    assert.throws(()=>writeCaseRecord(sealed,key,Buffer.from(JSON.stringify(record))),/exception authority/);
+    const valid={...record,exceptionReview:{authoritySha256:authority,subjectFingerprint,emailSha256,verifiedAtUtc:verifiedAt.toISOString(),
+     identityRef:'Private synthetic identity',intentRef:'Private synthetic requester intent',
+     ordinaryRecoveryRef:'Private synthetic failed recovery',independentReviewRef:'Private synthetic reviewer',
+    }};
+    assert.throws(()=>writeCaseRecord(sealed,key,Buffer.from(JSON.stringify({...valid,
+     exceptionReview:{...valid.exceptionReview,subjectFingerprint:nonce(token())}}))),/exception authority/);
+    intent=writeCaseRecord(sealed,key,Buffer.from(JSON.stringify(valid)));
+    assert.deepEqual(readCaseRecord(sealed,key,intent),valid);
+   }finally{await rm(directory,{recursive:true,force:true});}
+   await arm(intent);
+   await approved(first,intent,1);
+   await approved(second,intent,2);
+   const transaction=await setup.connect();
+   try{
+    await transaction.query('BEGIN');
+    assert.equal((await transaction.query(execute,[id,subject.id,intent])).rows[0].receipt.deletionId,id);
+    await transaction.query('ROLLBACK');
+   }finally{transaction.release();}
+   assert.equal((await counts(subject.id)).users,1);
+   assert.equal((await setup.query('SELECT count(*)::int AS n FROM account_deletion_receipt_store WHERE id=$1',[id])).rows[0].n,0);
+   const [committed,retried]=await Promise.all([setup.query(execute,[id,subject.id,intent]),setup.query(execute,[id,subject.id,intent])]);
+   const receipt=committed.rows[0].receipt;
+   assert.deepEqual(receipt,{deletionId:id,state:'database-erased-cleanup-pending',pendingObjects:1});
+   assert.deepEqual(retried.rows[0].receipt,receipt);
+   assert.deepEqual((await setup.query(execute,[id,subject.id,intent])).rows[0].receipt,receipt);
+   await assert.rejects(setup.query(execute,[id,other.id,intent]),{code:'P0027'});
+   await assert.rejects(setup.query(execute,[id,subject.id,preRestoreIntent]),{code:'P0027'});
+   assert.equal((await counts(other.id)).users,1);
+   assert.equal((await counts(subject.id)).sessions,0);
+   assert.equal((await setup.query('SELECT count(*)::int AS n FROM account_deletion_pending_upload WHERE pathname=$1',[path])).rows[0].n,1);
+   await assertDeletedByline(title,retained,archived);
+   await setup.query(`INSERT INTO "user"(id,name,email,"emailVerified","createdAt","updatedAt")
+    VALUES($1,'Synthetic restored identity',$2,false,now(),now())`,[subject.id,subject.email]);
+   await assert.rejects(setup.query(execute,[id,subject.id,intent]),{code:'P0027'});
+  });
   await t.test('signed-out proof recovery through real auth can enter hardened erasure without bypass',async()=>{
    const {authEmailOutbox}=await import('./auth-email-transport');
    const email='signed-out-erasure@example.invalid';
@@ -894,6 +1079,12 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    assert.equal(fresh.status,200);
    const cookie=cookieFrom(fresh);
    assert.ok(cookie);
+   const actor={id,email,password:recovered,cookie};
+   const title='Ordinary attribution fixture';
+   const retained=await publication(actor,true,title),archived=await publication(actor,true,title);
+   await setup.query(`INSERT INTO account_deletion_publication
+     (problem_id,continuing_display_authorized,rights_basis,review_reference,reviewed_revision_id)
+     VALUES($1,true,'Synthetic exact revision licence','TEST-ORDINARY-ATTRIBUTION',$2)`,[retained.problemId,retained.revision.id]);
    const pending=await api(request(cookie,submission,id));
    assert.equal(pending.status,409);
    const {requestId,code}=await pending.json();
@@ -906,6 +1097,7 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    const committed=await api(request(cookie,submission,id));
    assert.equal(committed.status,200);
    assert.deepEqual(await counts(id),{users:0,credentials:0,sessions:0});
+   await assertDeletedByline(title,retained,archived);
    // Same token can settle a lost acknowledgement. A new tab with a different token cannot reconstruct it.
    const original=await api(request('',{requestToken}));
    assert.equal(original.status,200);

@@ -149,6 +149,30 @@ try {
     await context.close();
   }
 
+  {
+    const { context, page } = await contextFor(375);
+    const id = "00000000-0000-4000-8000-000000000001";
+    await context.route("**/api/arena/collection?*", route => route.fulfill({ json: {
+      nextCursor: null, authoredUnavailable: false, attributionUnavailable: false,
+      problems: [{ key: `authored:${id}`, kind: "authored", id, title: "Retained synthetic problem",
+        tags: [], summary: "Published community problem", estimatedDifficulty: "1200", author: null, authorDeleted: true }],
+    } }));
+    await page.goto(`${origin}/problems`);
+    const card = page.locator(`[data-problem-card="authored:${id}"]`);
+    const deleted = card.getByRole("button", { name: "[deleted]", exact: true });
+    await deleted.click();
+    const explanation = page.getByRole("dialog", { name: "Deleted author" });
+    await explanation.getByText("This account has been deleted.", { exact: true }).waitFor();
+    ok(new URL(page.url()).pathname === "/problems", "deleted author disclosure does not open the card");
+    ok(await card.locator('a[href^="/u/"]').count() === 0, "deleted author has no public profile");
+    await page.keyboard.press("Escape");
+    await explanation.waitFor({ state: "hidden" });
+    ok(await deleted.evaluate(button => document.activeElement === button), "Escape returns focus to the byline");
+    await page.keyboard.press("Enter");
+    await explanation.waitFor();
+    await context.close();
+  }
+
   if (process.env.LIBRARY_SESSION_A && process.env.LIBRARY_SESSION_B) {
     const { context, page } = await contextFor();
     await context.addCookies([{ name: "better-auth.session_token", value: process.env.LIBRARY_SESSION_A, url: origin }]);

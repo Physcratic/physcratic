@@ -3,7 +3,7 @@ import {z} from 'zod';
 import type {DeletionDependencies} from './api';
 import {readRequestBytes} from '../submission-request';
 import {deletionReply} from './contracts';
-const command=z.strictObject({password:z.string().min(1).max(128),action:z.enum(['identify','inventory','prepare','approve','read','restrict','dispose','cleanup']),payload:z.record(z.string(),z.unknown())});
+const command=z.strictObject({password:z.string().min(1).max(128),action:z.enum(['identify','inventory','prepare','approve','approve-exception','read','restrict','dispose','cleanup']),payload:z.record(z.string(),z.unknown())});
 const jobSchema=z.strictObject({id:z.uuid(),provider:z.enum(['author','profile','medal']),pathname:z.string().max(500),leaseToken:z.uuid()});
 export type DeletionStorage={del:(provider:'author'|'profile'|'medal',pathname:string)=>Promise<void>};
 export function createDeletionOperatorApi(deps:DeletionDependencies,storage:DeletionStorage){

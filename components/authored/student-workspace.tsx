@@ -1,5 +1,5 @@
 "use client";
-import { PublicWorkedSolution } from "./public-worked-solution";
+import { PublicSolutionPanel, PublicSolutionUnavailable } from "./public-solution-panel";
 import type { PublicSolution } from "@/lib/authored-public-solution-contracts";
 import { DocumentCard, ProblemDocumentTabs, ProblemFrame } from "@/components/physics/problem-frame";
 import { Card, CardContent } from "@/components/ui/card";
@@ -237,7 +237,7 @@ export function StudentWorkspace({
       <ProblemFrame
         document={<ProblemDocumentTabs id="problem-document" value={readingTab} onValueChange={setReadingTab} listLabel="Problem steps" statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={solutionTab ? <><StepNumber>{show.length}</StepNumber>Worked solution</> : undefined}
           statement={ready ? <DocumentCard title="Problem statement" description="Community-authored problem. Text and diagrams as published.">{statement}</DocumentCard> : statement}
-          solution={solutionTab && revision ? (publicSolutionsEnabled ? <PublicWorkedSolution key={revision.id} problemId={problemId} revisionId={revision.id} onStale={invalidate} initialSolution={initialSolution} /> : <p role="status">The worked solution is temporarily unavailable.</p>) : undefined} />}
+          solution={solutionTab && revision ? (publicSolutionsEnabled ? <PublicSolutionPanel key={revision.id} problemId={problemId} revisionId={revision.id} onStale={invalidate} initialSolution={initialSolution} /> : <PublicSolutionUnavailable />) : undefined} />}
         answer={answer}
       />
     </>;

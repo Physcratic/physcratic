@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ProblemHeading } from "./problem-heading";
 import { getEstimatedProblemElo } from "@/lib/problem-archive";
 import { ArenaDocument } from "./arena-document";
+import { SolutionCard, SolutionLoading, SolutionRetry } from "./solution-frame";
 import { AnswerWorkspace } from "./answer-workspace";
 import { ArchiveAnswerPanel } from "./archive-answer-panel";
 import { ArenaHints } from "./arena-hints";
@@ -40,7 +41,10 @@ function ArenaReader({ problem,statement,statsEnabled=false,commentsEnabled=fals
   // Existing order only: the next entry in the Arena index. Left out for the last problem.
   const position = arenaIndex.problems.findIndex((item) => item.id === problem.id);
   const nextProblem = position >= 0 ? arenaIndex.problems[position + 1] : undefined;
-  const documentCard = (kind: "statement" | "solution") => <DocumentCard title={kind === "statement" ? "Problem statement" : "Worked solution"} description={problem.original ? (kind === "statement" ? "Original Physcratic problem" : "Contains spoilers. Original Physcratic worked solution.") : kind === "statement" ? "Transcribed text and LaTeX, with original diagrams." : "Contains spoilers. Transcribed from the supplied worked solution, including its assumptions and qualifications."}>{kind === "statement" && statement ? statement : data ? <ArenaDocument content={data[kind]} /> : error ? <Alert variant="destructive"><AlertTitle>Could not load the worked solution</AlertTitle><AlertDescription><Button variant="outline" className="min-h-11" onClick={() => mutate()}><RotateCcw data-icon="inline-start" />Retry</Button></AlertDescription></Alert> : <div role="status" className="flex flex-col gap-3"><span className="text-sm text-muted-foreground">Loading typeset problem…</span><Skeleton className="h-96 w-full" /></div>}</DocumentCard>;
+  const loading = <div role="status" className="flex flex-col gap-3"><span className="text-sm text-muted-foreground">Loading typeset problem…</span><Skeleton className="h-96 w-full" /></div>;
+  const statementCard = <DocumentCard title="Problem statement" description={problem.original ? "Original Physcratic problem" : "Transcribed text and LaTeX, with original diagrams."}>{statement ?? (data ? <ArenaDocument content={data.statement} /> : error ? <Alert variant="destructive"><AlertTitle>Could not load this problem</AlertTitle><AlertDescription><Button variant="outline" className="min-h-11" onClick={() => mutate()}><RotateCcw data-icon="inline-start" />Retry</Button></AlertDescription></Alert> : loading)}</DocumentCard>;
+  // The worked solution uses the presentation every kind of problem shares.
+  const solutionCard = <SolutionCard description={problem.original ? "Contains spoilers. Original Physcratic worked solution." : "Contains spoilers. Transcribed from the supplied worked solution, including its assumptions and qualifications."}>{data ? <ArenaDocument content={data.solution} /> : error ? <SolutionRetry onRetry={() => mutate()} /> : <SolutionLoading />}</SolutionCard>;
   return <section className={`mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-6 ${solveTokens}`} aria-labelledby="arena-problem-title">
     <ProblemHeading id="arena-problem-title" title={problem.title} source="Physcratic Arena" estimate={String(getEstimatedProblemElo(problem.id))} tags={[problem.topic, ...problem.tags]}>
       <p className="text-pretty leading-relaxed text-muted-foreground">{problem.summary}</p>
@@ -52,12 +56,12 @@ function ArenaReader({ problem,statement,statsEnabled=false,commentsEnabled=fals
     {moderationEnabled&&<ReportControl subject={{kind:'problem',key:`arena:${problem.id}`}}/>}
     {statsEnabled&&<ProblemStatsPanel problemKey={`arena:${problem.id}`}/>}
     <SolveSteps hrefs={{1:"#arena-document",2:"#step-answer",3:"#step-check",4:"#arena-document"}} onNavigate={step => { if (step === 1) setView("statement"); if (step === 4) setView("solution"); }} />
-    {isLoading && !statement && <div role="status" className="flex flex-col gap-3"><span className="text-sm text-muted-foreground">Loading typeset problem…</span><Skeleton className="h-96 w-full" /></div>}
+    {isLoading && !statement && loading}
     {error && !statement && <Alert variant="destructive"><AlertTitle>Could not load this problem</AlertTitle><AlertDescription><Button variant="outline" className="min-h-11" onClick={() => mutate()}><RotateCcw data-icon="inline-start" />Retry</Button></AlertDescription></Alert>}
     {(data || statement) && <ProblemFrame
       document={<ProblemDocumentTabs id="arena-document" key={problem.id} value={view} onValueChange={setView}
         statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={<><StepNumber>4</StepNumber>Worked solution</>} solutionTour="solution-tab"
-        statement={documentCard("statement")} solution={documentCard("solution")} />}
+        statement={statementCard} solution={solutionCard} />}
       answer={<AnswerWorkspace><Card className="min-w-0 shadow-none"><CardContent className="pt-6"><ArchiveAnswerPanel key={problem.id} problemId={problem.id} onSeeHint={data?.hints ? () => document.getElementById("arena-hints")?.focus() : undefined} /></CardContent></Card>{data?.hints && <ArenaHints hints={data.hints} />}<nav aria-label="Problem documents" className="flex flex-wrap gap-3"><Button asChild variant="outline" className="min-h-11"><a href="#arena-document" onClick={() => setView("statement")}>Back to statement</a></Button><Button asChild variant="outline" className="min-h-11"><a href="#arena-document" onClick={() => setView("solution")}>View worked solution</a></Button></nav></AnswerWorkspace>} />}
     {nextProblem && <nav aria-label="Arena continuation" className="flex flex-col items-start gap-2 border-t pt-4"><Button asChild variant="outline" className="min-h-11"><Link href={`/dashboard/problems/${nextProblem.id}`}>Next in Arena</Link></Button><p className="text-sm text-muted-foreground">Follows Arena catalogue order.</p></nav>}
     {commentsEnabled&&<Discussions moderationEnabled={moderationEnabled} problemKey={`arena:${problem.id}`}/>}
