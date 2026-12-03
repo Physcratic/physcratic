@@ -67,6 +67,10 @@ jobs:
           name: native-archive-screenshots
           path: work/native-*.png
           if-no-files-found: warn
+      - name: One worked solution look on Arena, archive and community problems, every state at 375px and 1440px with axe
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
+        run: node --require ./tests/server-only-register.cjs --import tsx tests/solution-frame.browser.mjs
       - name: Production build with synthetic configuration
         env:
           BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000

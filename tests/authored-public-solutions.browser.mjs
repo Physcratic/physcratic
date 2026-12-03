@@ -85,6 +85,8 @@ try{
   await page.getByRole('tab',{name:'Problem statement',exact:true}).focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
   await page.getByText('The public derivation follows conservation of momentum.').waitFor();
   await page.getByRole('img',{name:'Synthetic solution diagram',exact:true}).waitFor();
+  // The shared solution look: a part chip heading inside a bordered section, the same as Arena.
+  assert.equal(await page.getByRole('tabpanel').getByRole('heading',{name:'Part 1',exact:true}).locator('span[aria-hidden="true"]').innerText(),'1');
   await page.getByRole('group',{name:'Solution PDF 1, page 1',exact:true}).locator('[data-pdf-rendered]').count();
   await page.waitForFunction(()=>document.querySelector('[data-pdf-rendered="true"]'));
   await page.getByRole('button',{name:'Next page',exact:true}).click();await page.getByText('Page 2 of 2',{exact:true}).waitFor();await page.getByText('Synthetic statement page two',{exact:true}).waitFor();await page.waitForFunction(()=>document.querySelector('[aria-label="Solution PDF 1, page 2"][data-pdf-rendered="true"]'));
@@ -124,11 +126,11 @@ try{
     failStatement=true;await faultPage.evaluate(()=>window.dispatchEvent(new Event('focus')));await faultPage.getByText('We could not confirm the current publication. New submissions are paused. Your local work is retained.',{exact:true}).waitFor();
     failStatement=false;await faultPage.getByRole('button',{name:'Recheck publication',exact:true}).click();await faultPage.getByRole('textbox',{name:'Numerical answer',exact:true}).waitFor();assert.equal(await faultPage.getByRole('textbox',{name:'Numerical answer',exact:true}).inputValue(),'42','in-memory answer survives publication failure without storage');
   await faultContext.close();
-  const recovery=await browser.newContext(),p=await recovery.newPage();fail=true;await p.goto(origin);await p.getByRole('tab',{name:'Worked solution',exact:true}).click();await p.getByRole('button',{name:'Retry worked solution',exact:true}).waitFor();fail=false;await p.getByRole('button',{name:'Retry worked solution',exact:true}).click();await p.getByText('The public derivation follows conservation of momentum.').waitFor();await recovery.close();
+  const recovery=await browser.newContext(),p=await recovery.newPage();fail=true;await p.goto(origin);await p.getByRole('tab',{name:'Worked solution',exact:true}).click();await p.getByRole('button',{name:'Retry worked solution',exact:true}).waitFor();await p.getByRole('alert').filter({hasText:'Could not load the worked solution'}).waitFor();fail=false;await p.getByRole('button',{name:'Retry worked solution',exact:true}).click();await p.getByText('The public derivation follows conservation of momentum.').waitFor();await recovery.close();
   const empty=await f.problem('author',['numeric'],false);empty.privateParts[0].solution=[];
   const saved=await parsed(await f.author('update',req('author',{version:empty.version,content:empty.content,privateParts:empty.privateParts}),empty.id));
   await parsed(await f.author('publish',req('author',{version:saved.version,solutionPolicy:publicSolutionPolicy}),empty.id));
-  const blankContext=await browser.newContext(),blank=await blankContext.newPage();await blank.goto(origin+'/?problem='+empty.id);await blank.getByRole('tab',{name:'Worked solution',exact:true}).click();await blank.getByText('No worked solution has been supplied for this revision.',{exact:true}).waitFor();await blankContext.close();
+  const blankContext=await browser.newContext(),blank=await blankContext.newPage();await blank.goto(origin+'/?problem='+empty.id);await blank.getByRole('tab',{name:'Worked solution',exact:true}).click();await blank.getByRole('status').filter({hasText:'No worked solution has been supplied for this problem.'}).waitFor();await blankContext.close();
  }
  delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;
  const context=await browser.newContext();await autoConfirm(context,'manual');const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await context.addCookies([{name:'test_user',value:'author',url:origin}]);await page.goto(origin+'/author');
