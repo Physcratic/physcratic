@@ -269,13 +269,34 @@ BEGIN
  ) p);
 END $$;
 
+-- A tombstone is a path to surviving visible text. Hidden and held branches stay pruned.
+CREATE FUNCTION has_visible_contributions(root_id uuid, parent_key uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+ WITH RECURSIVE children AS (
+  SELECT id,deleted FROM reply
+  WHERE post_id=root_id AND parent_id IS NOT DISTINCT FROM parent_key AND visibility='visible'
+  UNION ALL
+  SELECT r.id,r.deleted FROM reply r JOIN children c ON r.parent_id=c.id
+  WHERE r.post_id=root_id AND r.visibility='visible' AND c.deleted
+ )
+ SELECT EXISTS(SELECT FROM children WHERE NOT deleted)
+$$;
+
+CREATE FUNCTION reply_is_public(root_id uuid, item_id uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+ SELECT reply_path_visible(root_id,item_id) AND EXISTS(
+  SELECT FROM reply WHERE post_id=root_id AND id=item_id
+  AND (NOT deleted OR has_visible_contributions(root_id,item_id))
+ )
+$$;
+
 CREATE FUNCTION thread(root_id uuid) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
  SELECT jsonb_build_object('id',id,'category',category,'title',title,'body',body,
   'createdAt',CASE WHEN deleted THEN NULL ELSE created_at END,'score',CASE WHEN deleted THEN NULL ELSE score END,
   'deleted',deleted,'locked',locked OR deleted,'author',CASE WHEN NOT deleted THEN byline(author_id) END)
  FROM post WHERE id=root_id AND visibility='visible' AND
- (NOT deleted OR EXISTS(SELECT FROM reply WHERE post_id=root_id AND parent_id IS NULL AND visibility='visible'))
+ (NOT deleted OR has_visible_contributions(root_id,NULL))
 $$;
 
 CREATE FUNCTION replies(root_id uuid, parent_key uuid, page_size integer, after_created timestamptz, after_id uuid)
@@ -284,14 +305,14 @@ BEGIN
  IF page_size IS NULL OR page_size NOT BETWEEN 1 AND 50 OR (after_created IS NULL)<>(after_id IS NULL) THEN
   RAISE EXCEPTION 'Invalid reply position' USING ERRCODE='23514';
  END IF;
- IF thread(root_id) IS NULL OR (parent_key IS NOT NULL AND NOT reply_path_visible(root_id,parent_key)) THEN RETURN NULL; END IF;
+ IF thread(root_id) IS NULL OR (parent_key IS NOT NULL AND NOT reply_is_public(root_id,parent_key)) THEN RETURN NULL; END IF;
  RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id',r.id,'depth',r.depth,'body',r.body,'deleted',r.deleted,
    'createdAt',CASE WHEN r.deleted THEN NULL ELSE r.created_at END,'score',CASE WHEN r.deleted THEN NULL ELSE r.score END,
-   'hasChildren',EXISTS(SELECT FROM reply child WHERE child.post_id=root_id AND child.parent_id=r.id AND child.visibility='visible'),
+   'hasChildren',has_visible_contributions(root_id,r.id),
    'positionCreatedAt',r.created_at,'author',CASE WHEN NOT r.deleted THEN byline(r.author_id) END) ORDER BY r.created_at,r.id),'[]')
  FROM (SELECT id,depth,body,deleted,created_at,score,author_id FROM reply
   WHERE post_id=root_id AND parent_id IS NOT DISTINCT FROM parent_key AND visibility='visible'
-   AND (NOT deleted OR EXISTS(SELECT FROM reply child WHERE child.post_id=root_id AND child.parent_id=reply.id AND child.visibility='visible'))
+   AND (NOT deleted OR has_visible_contributions(root_id,reply.id))
    AND (after_id IS NULL OR (created_at,id)>(after_created,after_id))
   ORDER BY created_at,id LIMIT page_size
  ) r);
@@ -309,7 +330,7 @@ BEGIN
   gone:=root.deleted;
   upvoted:=EXISTS(SELECT FROM post_vote WHERE post_id=root_id AND voter_id=actor);
  ELSE
-  IF NOT reply_path_visible(root_id,item_id) THEN RETURN NULL; END IF;
+  IF NOT reply_is_public(root_id,item_id) THEN RETURN NULL; END IF;
   SELECT * INTO STRICT item FROM reply WHERE post_id=root_id AND id=item_id;
   mine:=item.author_id=actor;
   version_value:=item.version;

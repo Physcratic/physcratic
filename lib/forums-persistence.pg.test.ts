@@ -225,6 +225,16 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       await assertCode(call("feed", ["all", "new", 51, null, null, null]), "23514");
       assert.equal(await call("change_post", [carol, other, 1, null, null]), 2);
       assert.equal(await call("thread", [other]), null, "an empty deleted root is unavailable");
+
+      const emptyRoot = await post(alice);
+      const emptyReply = await reply(emptyRoot, null, bob);
+      const emptyChild = await reply(emptyRoot, emptyReply, carol);
+      await call("change_reply", [carol, emptyRoot, emptyChild, 1, null]);
+      await call("change_reply", [bob, emptyRoot, emptyReply, 1, null]);
+      assert.deepEqual(await call("replies", [emptyRoot, null, 10, null, null]), [], "a deleted subtree with no contribution is pruned");
+      assert.equal(await call("replies", [emptyRoot, emptyReply, 10, null, null]), null);
+      await call("change_post", [alice, emptyRoot, 1, null, null]);
+      assert.equal(await call("thread", [emptyRoot]), null, "a deleted root survives only for visible contributions");
     });
 
     await t.test("unqualified erasure fails closed and ownership cannot be moved", async () => {
