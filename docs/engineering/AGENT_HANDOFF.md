@@ -1,5 +1,17 @@
 # Agent handoff
 
+## Learn copy cleanup (4 December 2026)
+
+Owner requests a shorter Learn hub introduction and guide review copy. Display concise credit only on reviewed guides, omit review disclaimers and preserve review records and citations. Browser assertions cover all seven guides and hub. See the PR for exact-head verification status. No data or deployment changes.
+
+## Problem reader copy cleanup (4 December 2026)
+
+Owner requests removal of four redundant reader and answer-feedback strings. The UI-only change preserves save receipts, no-save warnings, sampled grading caveats and retry advice. Source inspection and focused regression assertions added. See the PR for verification status. No database, grading contract, dependency or deployment changes.
+
+## Contest and ranking launch layout (4 December 2026)
+
+Owner correction to #346: restore the homepage Featured contest card and the responsive highlights grid, plus the Contests and Rankings card containers with Coming soon inside. Keep live lists and ranking search disabled and preserve staff management access. Focused rendering and browser assertions added. See the branch PR for exact-head verification and review. No deployment, backend or persistence changes authorized.
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate activation approval. Account deletion and its writer fences stay with their own workstream.
@@ -819,3 +831,7 @@ New private GET /api/problem-progress aggregates the existing gated Practice/Are
 Verification on local Node24.17.0: frozen pnpm10.34.9 installation, Next type generation/TypeScript and zero-warning lint passed. Focused server tests36 pass with3 PostgreSQL-dependent skips, plus21 component/input checks. Chromium expression recovery47 and shared-room layout/keyboard/axe64 checks pass across desktop/mobile and light/dark. The new SQL integration scenario also passes on disposable PGlite0.5.16 using real PostgreSQL query semantics. This is not a full PostgreSQL18.6 migration/grant qualification. The tracked PostgreSQL test is available to normal CI.
 
 Full local suites were attempted: server721 pass,48 fail,29 skip,1 TODO; component151 pass,7 fail. They are NOT green: this partial source checkout lacks generated corpus/media/migration assets and Windows shell/path assumptions break existing tests, including the existing copy-test offender allowlist. Production build is blocked by the absent coaching cutout asset. No test was weakened to hide these limits. Final exact-head remote CI belongs to the draft PR. Full installed-schema progress browser, real providers/Preview, physical devices and independent review remain unverified. No merge or deployment is authorized by this work.
+
+## Default Ocean colour (4 December 2026)
+
+Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
