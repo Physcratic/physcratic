@@ -21,6 +21,7 @@ const replyPage = filters.pick({ limit: true, after: true }).extend({ parent: uu
 const position = z.strictObject({ id: uuid, createdAt: z.iso.datetime({ offset: true }), score: z.number().int().nonnegative().optional() });
 const version = z.number().int().min(1).max(2147483646);
 const versionOnly = z.strictObject({ version });
+const deleteInput = versionOnly.extend({ reviewVersion: version.optional() });
 const title = boundedText(forumTitleLimit);
 const postBody = boundedText(forumBodyLimit);
 const replyBody = boundedText(2000);
@@ -43,8 +44,17 @@ const moderationInput = z.discriminatedUnion("op", [
   reviewFields.extend({ op: z.literal("review"), decision: z.enum(["held", "hidden", "visible"]) }),
   caseFields.extend({ op: z.literal("resolve-report"), decision: z.enum(["dismissed", "actioned"]) }),
   caseFields.extend({ op: z.literal("resolve-appeal"), decision: z.enum(["accepted", "rejected"]) }),
+  caseFields.extend({ op: z.literal("close-stale"), currentRevision: version, currentReviewVersion: version }),
   moderationFields.extend({ op: z.literal("lock"), reviewVersion: z.number().int().min(0).max(2147483646), decision: z.enum(["locked", "open"]) }),
 ]);
+
+const moderationFilters = z.strictObject({
+  scope: z.enum(["mine", "staff"]),
+  caseAfter: filters.shape.after,
+  restrictedAfter: filters.shape.after,
+});
+const restrictedPosition = z.tuple([uuid, uuid.nullable()]);
+const moderationPageSize = 24;
 
 function boundedText(limit: number) {
   return z.string().trim().min(1).refine(value => value.isWellFormed() && !value.includes("\0") && Array.from(value).length <= limit);
@@ -127,10 +137,22 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
 
       if (method === "GET") {
         if (moderation) {
-          const { scope } = z.strictObject({ scope: z.enum(["mine", "staff"]) }).parse(queryArgs);
+          const { scope, caseAfter, restrictedAfter } = moderationFilters.parse(queryArgs);
           const actor = await session(request);
           if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
-          return response(await query("moderation_read", [actor.id, scope === "staff"]));
+          const caseScope = ["forums-test-moderation-cases", actor.id, scope];
+          const restrictedScope = ["forums-test-moderation-restricted", actor.id, scope];
+          const casePosition = caseAfter ? uuid.parse(openCompletionCursor(cursorSecret, "pc2", caseScope, caseAfter)) : null;
+          const [postPosition, replyPosition] = restrictedAfter
+            ? restrictedPosition.parse(openCompletionCursor(cursorSecret, "pc2", restrictedScope, restrictedAfter))
+            : [null, null];
+          const result = await query<{ role: string | null; cases: { id: string }[]; held: { postId: string; replyId: string | null }[] }>(
+            "moderation_read", [actor.id, scope === "staff", casePosition, postPosition, replyPosition]);
+          const cases = page(result.cases, moderationPageSize, row => sealCompletionCursor(cursorSecret, "pc2", caseScope, row.id), row => row);
+          const restricted = page(result.held, moderationPageSize,
+            row => sealCompletionCursor(cursorSecret, "pc2", restrictedScope, [row.postId, row.replyId]), row => row);
+          return response({ role: result.role, cases: cases.items, caseNext: cases.nextCursor,
+            held: restricted.items, restrictedNext: restricted.nextCursor });
         }
         if (!root) {
           const { category, sort, limit, after } = filters.parse(queryArgs);
@@ -199,10 +221,10 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
         return response({ score: await query("set_vote", [actor.id, root, item, data.desired, address]) });
       }
       if (method === "DELETE") {
-        const data = versionOnly.parse(input);
+        const data = deleteInput.parse(input);
         return response({ version: item
-          ? await query("change_reply", [actor.id, root, item, data.version, null, null, address])
-          : await query("change_post", [actor.id, root, data.version, null, null, null, address]) });
+          ? await query("change_reply", [actor.id, root, item, data.version, null, null, address, data.reviewVersion ?? null])
+          : await query("change_post", [actor.id, root, data.version, null, null, null, address, data.reviewVersion ?? null]) });
       }
       if (item) {
         const data = replyEdit.parse(input);

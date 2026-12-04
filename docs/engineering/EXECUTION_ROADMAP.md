@@ -1,6 +1,6 @@
 ## Forums Phase 3A draft (4 December 2026)
 
-Phase 2 [#345](https://github.com/Physcratic/physcratic/pull/345) is accepted and integrated only into `feature/forums`. Review the isolated [Phase 3A moderation and authority contract](FORUMS.md#phase-3a-ledger) before starting forum account erasure work.
+Phase 2 [#345](https://github.com/Physcratic/physcratic/pull/345) is accepted and integrated only into `feature/forums`. Review [draft #351](https://github.com/Physcratic/physcratic/pull/351) and its isolated [Phase 3A closing contract](FORUMS.md#closing-lifecycle-and-queues) before starting forum account erasure work.
 
 ## Forums Phase 2 disposable draft (4 December 2026)
 

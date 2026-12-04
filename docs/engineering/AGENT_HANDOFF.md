@@ -2,7 +2,7 @@
 
 ## Forums Phase 3A review (4 December 2026)
 
-The accepted Phase 2 tree is integrated as `966452edc256301c23d1d97e631b1ab7d7243a17`. The [Forums ledger](FORUMS.md#phase-3a-ledger) describes the isolated Phase 3A draft, fixture limits and the relation graph for future Phase 3B erasure. Hosted persistence, numbered SQL and Phase 3B remain outside this batch.
+The accepted Phase 2 tree is integrated as `966452edc256301c23d1d97e631b1ab7d7243a17`. The closing batch in draft [#351](https://github.com/Physcratic/physcratic/pull/351) awaits independent review. The [Forums ledger](FORUMS.md#closing-lifecycle-and-queues) records superseded-case disposition, paged queues, verified-owner removal and the relation graph for future Phase 3B erasure. Hosted persistence, numbered SQL and Phase 3B remain outside this batch.
 
 ## Forums Phase 2 disposable draft (4 December 2026)
 

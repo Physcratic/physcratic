@@ -14,17 +14,19 @@ CREATE TABLE moderation_case (
  reason text NOT NULL CHECK (char_length(reason) BETWEEN 1 AND 1000),
  resolution text CHECK (char_length(resolution) BETWEEN 1 AND 1000),
  state text NOT NULL DEFAULT 'open',
+ stale_basis text CHECK (stale_basis IN ('deleted','content-changed','review-changed')),
  version integer NOT NULL DEFAULT 1 CHECK (version>0),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
- CHECK ((kind='report' AND state IN ('open','dismissed','actioned')) OR
-        (kind='appeal' AND state IN ('open','accepted','rejected'))),
+ CHECK (state IN ('open','superseded') OR (kind='report' AND state IN ('dismissed','actioned')) OR
+        (kind='appeal' AND state IN ('accepted','rejected'))),
+ CHECK ((state='superseded')=(stale_basis IS NOT NULL)),
  UNIQUE(kind,actor_id,request_id),
  FOREIGN KEY(post_id,reply_id) REFERENCES reply(post_id,id) ON DELETE RESTRICT
 );
-CREATE INDEX moderation_case_queue ON moderation_case(kind,created_at,id) WHERE state='open';
-CREATE INDEX moderation_case_owner ON moderation_case(actor_id,created_at,id);
+CREATE INDEX moderation_case_queue ON moderation_case(id) WHERE state='open';
+CREATE INDEX moderation_case_owner ON moderation_case(actor_id,id);
 CREATE UNIQUE INDEX moderation_report_once ON moderation_case
- (actor_id,post_id,reply_id,content_version) NULLS NOT DISTINCT WHERE kind='report' AND state='open';
+ (actor_id,post_id,reply_id,content_version,review_version) NULLS NOT DISTINCT WHERE kind='report' AND state='open';
 CREATE UNIQUE INDEX moderation_appeal_once ON moderation_case
  (post_id,reply_id,content_version,review_version) NULLS NOT DISTINCT WHERE kind='appeal';
 
@@ -66,6 +68,20 @@ BEGIN
  RETURN actor_role;
 END $$;
 
+CREATE FUNCTION case_stale(gone boolean, old_cv integer, cv integer, old_rv integer, rv integer) RETURNS text
+LANGUAGE sql IMMUTABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+ SELECT CASE WHEN gone THEN 'deleted' WHEN old_cv<>cv THEN 'content-changed' WHEN old_rv<>rv THEN 'review-changed' END
+$$;
+
+CREATE FUNCTION preserve_owner_removal(root_id uuid, item_id uuid, actor text, cv integer, rv integer, title_value text, body_value text)
+RETURNS void LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+BEGIN
+ INSERT INTO moderation_evidence(post_id,reply_id,content_version,title,body)
+ VALUES(root_id,item_id,cv,title_value,body_value) ON CONFLICT DO NOTHING;
+ INSERT INTO moderation_event(post_id,reply_id,actor_id,action,content_version,decision_version,reason)
+ VALUES(root_id,item_id,actor,'owner-delete',cv,rv,'Owner removed restricted content');
+END $$;
+
 CREATE FUNCTION moderation_write(actor text, ip text, input jsonb) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 DECLARE
@@ -74,9 +90,9 @@ DECLARE
  req uuid:=(input->>'requestId')::uuid; digest bytea:=sha256(convert_to(input::text,'UTF8'));
  root post; subject reply; owner_id text; reviewed_by text; cs moderation_case; existing moderation_case;
  cv integer; rv integer; state_value text; gone boolean; next_version integer; role_value text; text_title text; text_body text;
- change_visibility boolean:=false;
+ change_visibility boolean:=false; stale text;
 BEGIN
- IF op IS NULL OR op NOT IN ('report','appeal','review','resolve-report','resolve-appeal','lock')
+ IF op IS NULL OR op NOT IN ('report','appeal','review','resolve-report','resolve-appeal','close-stale','lock')
  OR note IS NULL OR char_length(btrim(note)) NOT BETWEEN 1 AND 1000 THEN
   RAISE EXCEPTION 'Invalid case action' USING ERRCODE='23514';
  END IF;
@@ -116,7 +132,7 @@ BEGIN
  IF op='appeal' AND actor<>owner_id THEN
   RAISE EXCEPTION 'Appeal authority required' USING ERRCODE='42501';
  END IF;
- IF gone OR (input->>'revision')::int IS DISTINCT FROM cv THEN
+ IF op<>'close-stale' AND (gone OR (input->>'revision')::int IS DISTINCT FROM cv) THEN
   RAISE EXCEPTION 'Content revision changed' USING ERRCODE='P0409';
  END IF;
  IF op='report' THEN
@@ -143,24 +159,39 @@ BEGIN
     VALUES(root_id,actor,desired,cv,next_version,note);
    RETURN jsonb_build_object('version',next_version);
   END IF;
-  IF (input->>'reviewVersion')::int IS DISTINCT FROM rv THEN RAISE EXCEPTION 'Review changed' USING ERRCODE='P0409'; END IF;
-  IF op IN ('resolve-report','resolve-appeal') THEN
+  IF op IN ('resolve-report','resolve-appeal','close-stale') THEN
    SELECT * INTO cs FROM moderation_case WHERE id=case_key AND post_id=root_id AND reply_id IS NOT DISTINCT FROM item_id
-    AND kind=substring(op FROM 9) FOR UPDATE;
+    AND (op='close-stale' OR kind=substring(op FROM 9)) FOR UPDATE;
    IF NOT FOUND THEN RAISE EXCEPTION 'Case unavailable' USING ERRCODE='P0002'; END IF;
-   IF cs.actor_id=actor OR (op='resolve-appeal' AND (role_value<>'admin' OR cs.original_reviewer=actor OR reviewed_by=actor)) THEN
+   IF cs.actor_id=actor OR (cs.kind='appeal' AND (role_value<>'admin' OR
+     cs.original_reviewer=actor OR reviewed_by=actor)) THEN
     RAISE EXCEPTION 'Independent case reviewer required' USING ERRCODE='42501';
    END IF;
-   IF cs.state<>'open' OR cs.content_version<>cv OR (input->>'caseVersion')::int IS DISTINCT FROM cs.version
-    OR (op='resolve-appeal' AND cs.review_version<>rv) THEN
+   IF cs.state<>'open' OR (input->>'caseVersion')::int IS DISTINCT FROM cs.version
+    OR (input->>'revision')::int IS DISTINCT FROM cs.content_version
+    OR (input->>'reviewVersion')::int IS DISTINCT FROM cs.review_version THEN
     RAISE EXCEPTION 'Case changed' USING ERRCODE='P0409';
    END IF;
+   stale:=case_stale(gone,cs.content_version,cv,cs.review_version,rv);
+   IF op='close-stale' THEN
+    IF stale IS NULL OR (input->>'currentRevision')::int IS DISTINCT FROM cv OR
+      (input->>'currentReviewVersion')::int IS DISTINCT FROM rv THEN
+     RAISE EXCEPTION 'Content or review changed' USING ERRCODE='P0409';
+    END IF;
+    UPDATE moderation_case SET state='superseded',stale_basis=stale,resolver_id=actor,resolution=note,version=version+1
+     WHERE id=cs.id RETURNING * INTO cs;
+    INSERT INTO moderation_event(post_id,reply_id,case_id,actor_id,action,content_version,decision_version,reason)
+     VALUES(root_id,item_id,cs.id,actor,'close-stale',cs.content_version,cs.review_version,note);
+    RETURN jsonb_build_object('state',cs.state,'version',cs.version);
+   END IF;
+   IF stale IS NOT NULL THEN RAISE EXCEPTION 'Case superseded' USING ERRCODE='P0409'; END IF;
    IF op='resolve-report' AND coalesce(desired,'') NOT IN ('dismissed','actioned') OR
       op='resolve-appeal' AND coalesce(desired,'') NOT IN ('accepted','rejected') THEN
     RAISE EXCEPTION 'Invalid resolution' USING ERRCODE='23514';
    END IF;
    change_visibility:=desired IN ('actioned','accepted');
   ELSE
+   IF (input->>'reviewVersion')::int IS DISTINCT FROM rv THEN RAISE EXCEPTION 'Review changed' USING ERRCODE='P0409'; END IF;
    IF coalesce(desired,'') NOT IN ('hidden','held','visible') THEN RAISE EXCEPTION 'Invalid visibility' USING ERRCODE='23514'; END IF;
    IF desired='visible' AND (role_value<>'admin' OR reviewed_by=actor) THEN
     RAISE EXCEPTION 'Independent administrator required' USING ERRCODE='42501';
@@ -204,40 +235,52 @@ BEGIN
  RETURN jsonb_build_object('version',coalesce(cs.version,rv),'reviewVersion',rv);
 END $$;
 
-CREATE FUNCTION moderation_read(actor text, staff boolean) RETURNS jsonb
+CREATE FUNCTION moderation_read(actor text, staff boolean, case_after uuid, restricted_post uuid, restricted_reply uuid) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
-DECLARE role_value text; cases jsonb; held jsonb;
+DECLARE
+ role_value text; cases jsonb; held jsonb;
+ lower_case uuid:=coalesce(case_after,'00000000-0000-0000-0000-000000000000');
+ lower_post uuid:=coalesce(restricted_post,'00000000-0000-0000-0000-000000000000');
+ lower_reply uuid:=coalesce(restricted_reply,'00000000-0000-0000-0000-000000000000');
 BEGIN
- PERFORM lock_actor(actor);
- IF staff THEN role_value:=staff_role(actor); END IF;
+ IF staff THEN
+  PERFORM lock_actor(actor);
+  role_value:=staff_role(actor);
+ ELSE
+  PERFORM lock_account(actor);
+ END IF;
+ WITH selected AS MATERIALIZED (
+  (SELECT * FROM moderation_case WHERE staff AND state='open' AND id>lower_case ORDER BY id LIMIT 25)
+  UNION ALL
+  (SELECT * FROM moderation_case WHERE NOT staff AND actor_id=actor AND id>lower_case ORDER BY id LIMIT 25)
+ )
  SELECT coalesce(jsonb_agg(jsonb_build_object(
   'id',c.id,'kind',c.kind,'postId',c.post_id,'replyId',c.reply_id,'state',c.state,'version',c.version,
   'revision',c.content_version,'reviewVersion',c.review_version,'reason',c.reason,'resolution',c.resolution,
-  'currentRevision',CASE WHEN staff THEN CASE WHEN c.reply_id IS NULL THEN p.version ELSE r.version END END,
-  'currentReviewVersion',CASE WHEN staff THEN CASE WHEN c.reply_id IS NULL THEN p.review_version ELSE r.review_version END END,
-  'threadRevision',CASE WHEN staff THEN p.version END,'lockVersion',CASE WHEN staff THEN p.lock_version END,
+  'staleBasis',CASE WHEN staff THEN case_stale(t.deleted,c.content_version,t.cv,c.review_version,t.rv) ELSE c.stale_basis END,
+  'currentRevision',CASE WHEN staff THEN t.cv END,'currentReviewVersion',CASE WHEN staff THEN t.rv END,
+  'threadRevision',CASE WHEN staff AND NOT p.deleted THEN p.version END,'lockVersion',CASE WHEN staff THEN p.lock_version END,
   'locked',CASE WHEN staff THEN p.locked END,
   'evidence',CASE WHEN staff THEN (SELECT jsonb_build_object('title',e.title,'body',e.body) FROM moderation_evidence e
    WHERE e.post_id=c.post_id AND e.reply_id IS NOT DISTINCT FROM c.reply_id AND e.content_version=c.content_version) END
- ) ORDER BY c.created_at DESC,c.id),'[]') INTO cases
- FROM (SELECT * FROM moderation_case WHERE CASE WHEN staff THEN state='open' ELSE actor_id=actor END ORDER BY created_at DESC,id LIMIT 24) c
- JOIN post p ON p.id=c.post_id LEFT JOIN reply r ON r.id=c.reply_id AND r.post_id=c.post_id;
- IF staff THEN
-  SELECT coalesce(jsonb_agg(to_jsonb(q)),'[]') INTO held FROM (
-   SELECT id AS "postId",NULL::uuid AS "replyId",title,body,version AS revision,review_version AS "reviewVersion"
-   FROM post WHERE visibility='held' AND NOT deleted
-   UNION ALL
-   SELECT post_id,id,NULL,body,version,review_version FROM reply WHERE visibility='held' AND NOT deleted
-   ORDER BY "postId","replyId" LIMIT 24
-  ) q;
- ELSE
-  SELECT coalesce(jsonb_agg(to_jsonb(q)),'[]') INTO held FROM (
-   SELECT id AS "postId",NULL::uuid AS "replyId",version AS revision,review_version AS "reviewVersion"
-   FROM post WHERE author_id=actor AND visibility IN ('held','hidden') AND NOT deleted
-   UNION ALL
-   SELECT post_id,id,version,review_version FROM reply WHERE author_id=actor AND visibility IN ('held','hidden') AND NOT deleted
-   ORDER BY "postId","replyId" LIMIT 24
-  ) q;
- END IF;
- RETURN jsonb_build_object('role',role_value,'cases',cases,'held',coalesce(held,'[]'));
+ ) ORDER BY c.id),'[]') INTO cases
+ FROM selected c JOIN post p ON p.id=c.post_id LEFT JOIN reply r ON r.id=c.reply_id AND r.post_id=c.post_id
+ CROSS JOIN LATERAL (SELECT coalesce(r.deleted,p.deleted) AS deleted,coalesce(r.version,p.version) AS cv,
+                            coalesce(r.review_version,p.review_version) AS rv) t;
+
+ -- The root sorts before replies in the same thread. Bound each input before merging the two streams.
+ SELECT coalesce(jsonb_agg(jsonb_build_object(
+  'postId',q.post_id,'replyId',q.reply_id,'revision',q.cv,'reviewVersion',q.rv,'visibility',q.visibility,
+  'title',q.title,'body',CASE WHEN staff THEN q.body ELSE left(q.body,160) END
+ ) ORDER BY q.post_id,q.reply_id NULLS FIRST),'[]') INTO held FROM (
+  (SELECT id AS post_id,NULL::uuid AS reply_id,version AS cv,review_version AS rv,visibility,title,body
+   FROM post WHERE (staff OR author_id=actor) AND visibility IN ('held','hidden') AND NOT deleted
+     AND id>lower_post ORDER BY id LIMIT 25)
+  UNION ALL
+  (SELECT post_id,id,version,review_version,visibility,NULL,body
+   FROM reply WHERE (staff OR author_id=actor) AND visibility IN ('held','hidden') AND NOT deleted
+     AND (post_id,id)>(lower_post,lower_reply) ORDER BY post_id,id LIMIT 25)
+  ORDER BY post_id,reply_id NULLS FIRST LIMIT 25
+ ) q;
+ RETURN jsonb_build_object('role',role_value,'cases',cases,'held',held);
 END $$;

@@ -78,8 +78,8 @@ CREATE TABLE reply_vote (
 
 CREATE INDEX post_new ON post(created_at DESC,id DESC) WHERE visibility='visible' AND NOT deleted;
 CREATE INDEX post_top ON post(score DESC,created_at DESC,id DESC) WHERE visibility='visible' AND NOT deleted;
-CREATE INDEX post_held ON post(id) WHERE visibility='held' AND NOT deleted;
-CREATE INDEX reply_held ON reply(post_id,id) WHERE visibility='held' AND NOT deleted;
+CREATE INDEX post_restricted ON post(id) WHERE visibility IN ('held','hidden') AND NOT deleted;
+CREATE INDEX reply_restricted ON reply(post_id,id) WHERE visibility IN ('held','hidden') AND NOT deleted;
 CREATE INDEX reply_siblings ON reply(post_id,parent_id,created_at,id) WHERE visibility='visible';
 CREATE INDEX post_vote_voter ON post_vote(voter_id);
 CREATE INDEX reply_vote_voter ON reply_vote(voter_id);
@@ -156,7 +156,7 @@ CREATE TRIGGER reply_identity BEFORE UPDATE ON reply FOR EACH ROW EXECUTE FUNCTI
 
 -- Same live-account row lock as the canonical eraser and user restriction routine.
 -- Every mutation takes this lock before any forum row lock.
-CREATE FUNCTION lock_actor(actor text) RETURNS void
+CREATE FUNCTION lock_account(actor text) RETURNS void
 LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 BEGIN
  IF current_setting('transaction_isolation')<>'read committed' THEN
@@ -164,9 +164,16 @@ BEGIN
  END IF;
  PERFORM 1 FROM public."user"
  WHERE id=actor AND "emailVerified" AND id<>'__physcratic_deleted_principal_v1__' FOR UPDATE;
- IF NOT FOUND OR EXISTS (
-  SELECT FROM public.community_restriction WHERE kind='user' AND user_id=actor AND restricted
- ) THEN
+ IF NOT FOUND THEN
+  RAISE EXCEPTION 'Verified account required' USING ERRCODE='42501';
+ END IF;
+END $$;
+
+CREATE FUNCTION lock_actor(actor text) RETURNS void
+LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+BEGIN
+ PERFORM lock_account(actor);
+ IF EXISTS (SELECT FROM public.community_restriction WHERE kind='user' AND user_id=actor AND restricted) THEN
   RAISE EXCEPTION 'Verified unrestricted account required' USING ERRCODE='42501';
  END IF;
 END $$;
@@ -235,16 +242,28 @@ BEGIN
  RETURN existing.id;
 END $$;
 
-CREATE FUNCTION change_post(actor text, root_id uuid, expected integer, title_value text, body_value text, review jsonb, ip text)
+CREATE FUNCTION change_post(actor text, root_id uuid, expected integer, title_value text, body_value text, review jsonb, ip text, expected_review integer DEFAULT NULL)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 DECLARE item post; removing boolean:=title_value IS NULL AND body_value IS NULL; next_state text;
 BEGIN
- PERFORM lock_actor(actor);
- IF NOT removing THEN PERFORM charge(actor,ip,'edit'); END IF;
+ IF removing THEN
+  PERFORM lock_account(actor);
+ ELSE
+  PERFORM lock_actor(actor);
+  PERFORM charge(actor,ip,'edit');
+ END IF;
  item:=lock_post(root_id,true);
  IF NOT removing AND item.locked THEN RAISE EXCEPTION 'Thread closed' USING ERRCODE='P0409'; END IF;
  IF item.author_id<>actor THEN RAISE EXCEPTION 'Owner required' USING ERRCODE='42501'; END IF;
  IF item.deleted OR expected IS DISTINCT FROM item.version THEN RAISE EXCEPTION 'Post changed' USING ERRCODE='P0409'; END IF;
+ IF removing AND (item.visibility<>'visible' OR expected_review IS NOT NULL) THEN
+  IF expected_review IS DISTINCT FROM item.review_version THEN
+   RAISE EXCEPTION 'Review changed' USING ERRCODE='P0409';
+  END IF;
+  IF item.visibility<>'visible' THEN
+   PERFORM preserve_owner_removal(root_id,NULL,actor,item.version,item.review_version,item.title,item.body);
+  END IF;
+ END IF;
  IF NOT removing THEN next_state:=policy_state(review,title_value,body_value); END IF;
  UPDATE post SET title=title_value,body=body_value,deleted=removing,version=version+1,
   policy=review,review_version=review_version+1,
@@ -252,12 +271,16 @@ BEGIN
  RETURN expected;
 END $$;
 
-CREATE FUNCTION change_reply(actor text, root_id uuid, item_id uuid, expected integer, body_value text, review jsonb, ip text)
+CREATE FUNCTION change_reply(actor text, root_id uuid, item_id uuid, expected integer, body_value text, review jsonb, ip text, expected_review integer DEFAULT NULL)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 DECLARE item reply; removing boolean:=body_value IS NULL; next_state text; root post;
 BEGIN
- PERFORM lock_actor(actor);
- IF NOT removing THEN PERFORM charge(actor,ip,'edit'); END IF;
+ IF removing THEN
+  PERFORM lock_account(actor);
+ ELSE
+  PERFORM lock_actor(actor);
+  PERFORM charge(actor,ip,'edit');
+ END IF;
  root:=lock_post(root_id,true);
  IF NOT removing AND (root.locked OR root.deleted) THEN RAISE EXCEPTION 'Thread closed' USING ERRCODE='P0409'; END IF;
  SELECT * INTO item FROM reply WHERE post_id=root_id AND id=item_id FOR UPDATE;
@@ -266,6 +289,14 @@ BEGIN
  END IF;
  IF item.author_id<>actor THEN RAISE EXCEPTION 'Owner required' USING ERRCODE='42501'; END IF;
  IF item.deleted OR expected IS DISTINCT FROM item.version THEN RAISE EXCEPTION 'Reply changed' USING ERRCODE='P0409'; END IF;
+ IF removing AND (item.visibility<>'visible' OR expected_review IS NOT NULL) THEN
+  IF expected_review IS DISTINCT FROM item.review_version THEN
+   RAISE EXCEPTION 'Review changed' USING ERRCODE='P0409';
+  END IF;
+  IF item.visibility<>'visible' THEN
+   PERFORM preserve_owner_removal(root_id,item_id,actor,item.version,item.review_version,NULL,item.body);
+  END IF;
+ END IF;
  IF NOT removing THEN next_state:=policy_state(review,NULL,body_value); END IF;
  UPDATE reply SET body=body_value,deleted=removing,version=version+1,
   policy=review,review_version=review_version+1,

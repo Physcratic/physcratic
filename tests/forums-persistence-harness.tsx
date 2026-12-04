@@ -26,12 +26,16 @@ const feedUrl = "/api/forums";
 const button = "min-h-11 rounded-md border border-ring bg-background px-3 font-medium disabled:opacity-60";
 const bodyClass = "min-h-24 border-ring bg-background";
 
+class ForumRequestError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+
 async function api<Result>(url: string, method = "GET", body?: unknown, signal?: AbortSignal): Promise<Result> {
   const mutation = method !== "GET";
   const headers = new Headers();
   if (body !== undefined) headers.set("Content-Type", "application/json");
   if (accountMatch && (mutation || url.endsWith("/viewer") || url.startsWith(feedUrl + "/moderation?"))) headers.set("X-Community-Account", accountMatch);
-  const unconfirmed = () => new ForumMutationUnconfirmed(method === "POST"
+  const unconfirmed = () => new ForumMutationUnconfirmed(method === "POST" && url !== moderationUrl
     ? "Posting could not be confirmed. Retry the same draft."
     : "The change could not be confirmed. Check the latest content before trying again.");
   let result: Response;
@@ -48,7 +52,7 @@ async function api<Result>(url: string, method = "GET", body?: unknown, signal?:
   }
   if (!result.ok) {
     if (mutation && result.status >= 500) throw unconfirmed();
-    throw Error(data.error || "Request failed. Try again.");
+    throw new ForumRequestError(result.status, data.error || "Request failed. Try again.");
   }
   return data;
 }
@@ -282,41 +286,102 @@ function ThreadPage({ id }: { id: string }) {
 
 const moderationUrl = feedUrl + "/moderation";
 type TargetRow = { postId: string; replyId: string | null; revision: number; reviewVersion: number };
+const staleLabels = {
+  deleted: "The author deleted this content.",
+  "content-changed": "The content was edited.",
+  "review-changed": "A later moderation decision superseded this case.",
+};
+
 type CaseRow = TargetRow & {
   id: string; kind: "report" | "appeal"; state: string; version: number; reason: string; resolution: string | null;
   evidence: { title: string | null; body: string } | null; currentRevision: number; currentReviewVersion: number;
-  threadRevision: number; lockVersion: number; locked: boolean;
+  threadRevision: number | null; lockVersion: number; locked: boolean; staleBasis: keyof typeof staleLabels | null;
 };
-type ModerationData = { role: string | null; cases: CaseRow[]; held: (TargetRow & { title?: string; body?: string })[] };
+type RestrictedRow = TargetRow & { title: string | null; body: string; visibility: "held" | "hidden" };
+type ModerationData = {
+  role: string | null; cases: CaseRow[]; held: RestrictedRow[]; caseNext: string | null; restrictedNext: string | null;
+};
 function caseTarget(row: TargetRow) {
   return row.replyId ? { kind: "reply", postId: row.postId, replyId: row.replyId } : { kind: "post", postId: row.postId };
 }
 
 function CaseForm({ caption, action, done }: { caption: string; action: Record<string, unknown>; done?: () => void }) {
   const { pending, write, error } = useWrite();
+  const [snapshot, setSnapshot] = useState<typeof action>();
   const [reason, setReason] = useState("");
   const [saved, setSaved] = useState(false);
+  const [recheck, setRecheck] = useState(false);
   const request = useRef<{ reason: string; id: string } | null>(null);
+  const creating = snapshot?.op === "report" || snapshot?.op === "appeal";
+  const [retry, setRetry] = useState(false);
   if (!verified) return null;
   return <details>
-    <summary className="min-h-11 cursor-pointer">{caption}</summary>
+    <summary className="min-h-11 cursor-pointer" onClick={() => setSnapshot(current => current ?? action)}>{caption}</summary>
     <form className="space-y-2" onSubmit={event => {
       event.preventDefault();
+      if (!snapshot || recheck || saved || !reason.trim()) return;
       void write(async () => {
         if (request.current?.reason !== reason) request.current = { reason, id: crypto.randomUUID() };
-        const requestFields = action.op === "report" || action.op === "appeal" ? { requestId: request.current.id } : {};
-        await api(moderationUrl, "POST", { ...action, ...requestFields, reason });
+        const requestFields = creating ? { requestId: request.current.id } : {};
+        try {
+          await api(moderationUrl, "POST", { ...snapshot, ...requestFields, reason });
+        } catch (failure) {
+          if (failure instanceof ForumMutationUnconfirmed) {
+            if (creating) setRetry(true);
+            else setRecheck(true);
+          }
+          if (failure instanceof ForumRequestError && failure.status === 409) {
+            setRetry(false);
+            setRecheck(true);
+          }
+          throw failure;
+        }
         setSaved(true);
         done?.();
       });
     }}>
       <label className="block text-sm">Reason
-        <Textarea className={bodyClass} value={reason} maxLength={1000} onChange={event => setReason(event.target.value)} disabled={pending || saved} />
+        <Textarea className={bodyClass} value={reason} maxLength={1000} onChange={event => setReason(event.target.value)}
+          disabled={pending || saved || retry || recheck} />
       </label>
-      <button className={button} disabled={pending || saved || !reason.trim()}>Submit {caption.toLowerCase()}</button>
+      <button className={button} disabled={!snapshot || pending || saved || recheck || !reason.trim()}>
+        {retry ? "Retry the same submission" : "Submit " + caption.toLowerCase()}
+      </button>
+      {recheck && <button className={button} type="button" onClick={done ?? (() => location.reload())}>Check latest</button>}
       {saved && <p role="status">Submitted</p>}
       <Alert message={error} />
     </form>
+  </details>;
+}
+
+function OwnerDelete({ row, done }: { row: RestrictedRow; done: () => void }) {
+  const [snapshot, setSnapshot] = useState<RestrictedRow>();
+  const [recheck, setRecheck] = useState(false);
+  const { pending, write, error } = useWrite();
+  const label = row.replyId ? "reply" : "post";
+  return <details>
+    <summary className="min-h-11 cursor-pointer" onClick={() => {
+      if (!pending && !recheck) setSnapshot(row);
+    }}>Delete my {label}</summary>
+    {snapshot && <form aria-label={`Confirm deletion of this ${label}`} className="space-y-2" onSubmit={event => {
+      event.preventDefault();
+      if (recheck) return;
+      void write(async () => {
+        const url = feedUrl + "/" + snapshot.postId + (snapshot.replyId ? "/replies/" + snapshot.replyId : "");
+        try {
+          await api(url, "DELETE", { version: snapshot.revision, reviewVersion: snapshot.reviewVersion });
+        } catch (failure) {
+          if (failure instanceof ForumMutationUnconfirmed || (failure instanceof ForumRequestError && failure.status === 409)) setRecheck(true);
+          throw failure;
+        }
+        done();
+      });
+    }}>
+      <p>Delete this {label}? Private moderation records may be kept. Other members’ replies will be preserved.</p>
+      <button className={button} disabled={pending || recheck}>Confirm deletion</button>
+      {recheck && <button className={button} type="button" onClick={done}>Check latest</button>}
+      <Alert message={error} />
+    </form>}
   </details>;
 }
 
@@ -324,7 +389,20 @@ function ModerationWorkspace() {
   const [staff, setStaff] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const reload = () => setRefresh(value => value + 1);
-  const { value, fresh, error } = useRead<ModerationData>(verified ? moderationUrl + "?scope=" + (staff ? "staff" : "mine") : null, refresh);
+  const [caseAfter, setCaseAfter] = useState<string>();
+  const [restrictedAfter, setRestrictedAfter] = useState<string>();
+  const [removal, setRemoval] = useState(false);
+  const selectScope = (next: boolean) => {
+    if (staff === next) return;
+    setCaseAfter(undefined);
+    setRestrictedAfter(undefined);
+    setRemoval(false);
+    setStaff(next);
+  };
+  const query = new URLSearchParams({ scope: staff ? "staff" : "mine" });
+  if (caseAfter) query.set("caseAfter", caseAfter);
+  if (restrictedAfter) query.set("restrictedAfter", restrictedAfter);
+  const { value, fresh, error } = useRead<ModerationData>(verified ? moderationUrl + "?" + query : null, refresh);
   useEffect(() => {
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);
@@ -333,10 +411,11 @@ function ModerationWorkspace() {
     <h1 className="text-2xl font-semibold">Forum moderation</h1>
     {!verified ? <p>Sign in with a verified account to view your cases.</p> : <>
       <nav aria-label="Moderation workspace" className="flex gap-2">
-        <button className={button} aria-pressed={!staff} onClick={() => setStaff(false)}>My cases</button>
-        <button className={button} aria-pressed={staff} onClick={() => setStaff(true)}>Staff queue</button>
+        <button className={button} aria-pressed={!staff} onClick={() => selectScope(false)}>My cases</button>
+        <button className={button} aria-pressed={staff} onClick={() => selectScope(true)}>Staff queue</button>
       </nav>
       <Alert message={error} />
+      {removal && <p role="status">Your content was deleted.</p>}
       {!fresh && !error && <p role="status">Checking access</p>}
       {fresh && value && !error && <>
         <section aria-label="Cases" className="space-y-3">
@@ -344,41 +423,55 @@ function ModerationWorkspace() {
           {!value.cases.length && <p>No cases on this page.</p>}
           {value.cases.map(row => {
             const action = { op: "resolve-" + row.kind, target: caseTarget(row), caseId: row.id, caseVersion: row.version,
-              revision: row.revision, reviewVersion: row.currentReviewVersion };
+              revision: row.revision, reviewVersion: row.reviewVersion };
             return <article className="space-y-2 rounded-md border p-3 [overflow-wrap:anywhere]" key={row.id}>
               <h3 className="font-semibold">{row.kind === "report" ? "Report" : "Appeal"}</h3>
               <p>{row.reason}</p><p>{row.state}</p>
+              {row.staleBasis && <p>{staleLabels[row.staleBasis]}</p>}
               {row.resolution && <p>{row.resolution}</p>}
               {staff && <details><summary className="min-h-11 cursor-pointer">Private evidence</summary>
                 {row.evidence && <><p>{row.evidence.title}</p><ForumText value={row.evidence.body} /></>}
               </details>}
-              {staff && row.kind === "report" && <>
+              {staff && row.staleBasis && (row.kind === "report" || value.role === "admin") &&
+                <CaseForm caption="Close superseded case" action={{ ...action, op: "close-stale",
+                  currentRevision: row.currentRevision, currentReviewVersion: row.currentReviewVersion }} done={reload} />}
+              {staff && !row.staleBasis && row.kind === "report" && <>
                 <CaseForm caption="Hide reported content" action={{ ...action, decision: "actioned" }} done={reload} />
                 <CaseForm caption="Dismiss report" action={{ ...action, decision: "dismissed" }} done={reload} />
               </>}
-              {staff && value.role === "admin" && row.kind === "appeal" && <>
+              {staff && !row.staleBasis && value.role === "admin" && row.kind === "appeal" && <>
                 <CaseForm caption="Accept appeal" action={{ ...action, decision: "accepted", reviewVersion: row.reviewVersion }} done={reload} />
                 <CaseForm caption="Reject appeal" action={{ ...action, decision: "rejected", reviewVersion: row.reviewVersion }} done={reload} />
               </>}
-              {staff && (!row.locked || value.role === "admin") && <CaseForm caption={row.locked ? "Unlock thread" : "Lock thread"}
+              {staff && !row.staleBasis && row.threadRevision !== null && (!row.locked || value.role === "admin") && <CaseForm caption={row.locked ? "Unlock thread" : "Lock thread"}
                 action={{ op: "lock", target: { kind: "post", postId: row.postId }, decision: row.locked ? "open" : "locked",
                   revision: row.threadRevision, reviewVersion: row.lockVersion }} done={reload} />}
             </article>;
           })}
+          <div className="flex flex-wrap gap-2">
+            {caseAfter && <button className={button} onClick={() => setCaseAfter(undefined)}>First cases page</button>}
+            {value.caseNext && <button className={button} onClick={() => setCaseAfter(value.caseNext!)}>Next cases page</button>}
+          </div>
         </section>
         <section aria-label="Restricted content" className="space-y-3">
           <h2 className="text-lg font-semibold">Restricted content</h2>
           {!value.held.length && <p>No restricted content on this page.</p>}
           {value.held.map(row => <article className="space-y-2 rounded-md border p-3 [overflow-wrap:anywhere]" key={row.replyId ?? row.postId}>
             <h3 className="font-semibold">{row.title ?? (row.replyId ? "Restricted reply" : "Restricted post")}</h3>
-            {staff && row.body && <ForumText value={row.body} />}
-            {staff && <CaseForm caption="Hide content" action={{ op: "review", target: caseTarget(row), revision: row.revision,
+            <p>{row.visibility === "held" ? "Held for review" : "Hidden"}</p>
+            {staff ? <ForumText value={row.body} /> : <p>{row.body}</p>}
+            {staff && row.visibility === "held" && <CaseForm caption="Hide content" action={{ op: "review", target: caseTarget(row), revision: row.revision,
               reviewVersion: row.reviewVersion, decision: "hidden" }} done={reload} />}
             {staff && value.role === "admin" && <CaseForm caption="Restore content" action={{ op: "review", target: caseTarget(row),
               revision: row.revision, reviewVersion: row.reviewVersion, decision: "visible" }} done={reload} />}
             {!staff && <CaseForm caption="Appeal restriction" action={{ op: "appeal", target: caseTarget(row),
               revision: row.revision, reviewVersion: row.reviewVersion }} done={reload} />}
+            {!staff && <OwnerDelete row={row} done={() => { setRemoval(true); reload(); }} />}
           </article>)}
+          <div className="flex flex-wrap gap-2">
+            {restrictedAfter && <button className={button} onClick={() => setRestrictedAfter(undefined)}>First restricted content page</button>}
+            {value.restrictedNext && <button className={button} onClick={() => setRestrictedAfter(value.restrictedNext!)}>Next restricted content page</button>}
+          </div>
         </section>
       </>}
     </>}

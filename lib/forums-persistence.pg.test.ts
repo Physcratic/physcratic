@@ -95,11 +95,11 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     await owner.query(`GRANT USAGE ON SCHEMA forum_fixture TO ${role}`);
     await owner.query(`GRANT EXECUTE ON FUNCTION
       forum_fixture.create_post(text,uuid,text,text,text,jsonb,text), forum_fixture.create_reply(text,uuid,uuid,uuid,text,jsonb,text),
-      forum_fixture.change_post(text,uuid,integer,text,text,jsonb,text), forum_fixture.change_reply(text,uuid,uuid,integer,text,jsonb,text),
+      forum_fixture.change_post(text,uuid,integer,text,text,jsonb,text,integer), forum_fixture.change_reply(text,uuid,uuid,integer,text,jsonb,text,integer),
       forum_fixture.set_vote(text,uuid,uuid,boolean,text),
       forum_fixture.feed(text,text,integer,integer,timestamptz,uuid),
       forum_fixture.thread(uuid), forum_fixture.replies(uuid,uuid,integer,timestamptz,uuid),
-      forum_fixture.viewer(text,uuid,uuid), forum_fixture.moderation_read(text,boolean), forum_fixture.moderation_write(text,text,jsonb)
+      forum_fixture.viewer(text,uuid,uuid), forum_fixture.moderation_read(text,boolean,uuid,uuid,uuid), forum_fixture.moderation_write(text,text,jsonb)
       TO ${role}`);
     const login = new URL(url);
     login.username = role;
@@ -532,8 +532,11 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         }, ownerCookie)), 200)).id };
         const targetPath = "/api/forums/" + target.postId;
         await expect(await api(callApi(targetPath)), 404);
-        const staffQueue = await expect(await api(callApi(moderation + "?scope=staff", "GET", undefined, moderator)), 200);
-        assert.ok(staffQueue.held.some((row: { postId: string }) => row.postId === target.postId));
+        let staffQueue = await expect(await api(callApi(moderation + "?scope=staff", "GET", undefined, moderator)), 200);
+        while (!staffQueue.held.some((row: { postId: string }) => row.postId === target.postId)) {
+          assert.ok(staffQueue.restrictedNext);
+          staffQueue = await expect(await api(callApi(moderation + "?scope=staff&restrictedAfter=" + staffQueue.restrictedNext, "GET", undefined, moderator)), 200);
+        }
         await expect(await api(callApi(moderation + "?scope=staff", "GET", undefined, ownerCookie)), 403);
         const review = { op: "review", target, decision: "visible", revision: 1, reviewVersion: 1, reason: "Reviewed synthetic content" };
         await safety(review, moderator, 403);
@@ -632,15 +635,209 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         assert.equal((await expect(await api(callApi(replyUrl + "/replies?parent=" + parent.id)), 200)).items[0].id, heldChild.id);
       });
 
+      const moderationPath = "/api/forums/moderation";
+      const writeCase = (data: object, cookie: string, status = 200) =>
+        api(callApi(moderationPath, "POST", data, cookie)).then(result => expect(result, status));
+      const readQueue = (cookie: string, scope: "mine" | "staff", params: Record<string, string> = {}, status = 200) =>
+        api(callApi(moderationPath + "?" + new URLSearchParams({ scope, ...params }), "GET", undefined, cookie))
+          .then(result => expect(result, status));
+      const newTarget = async (title: string, body: string) => {
+        const created = await expect(await api(callApi("/api/forums", "POST", {
+          ...submission, requestId: randomUUID(), title, body,
+        }, ownerCookie)), 200);
+        return { kind: "post", postId: created.id };
+      };
+      const audit = async (caseId: string) => (await admin.query(
+        "SELECT action,content_version,decision_version FROM forum_fixture.moderation_event WHERE case_id=$1 ORDER BY id", [caseId],
+      )).rows;
+      const reportOn = (target: object, reason: string) =>
+        writeCase({ op: "report", target, revision: 1, requestId: randomUUID(), reason }, otherCookie);
+      const caseAction = (target: object, caseId: string, fields: object) => ({
+        target, caseId, caseVersion: 1, revision: 1, reason: "Closing fixture decision", ...fields,
+      });
+
+      await http.test("obsolete reports retain evidence and close separately from decisions on later revisions", async () => {
+        await admin.query("TRUNCATE forum_fixture.quota");
+        const target = await newTarget("Closing lifecycle", "Evidence before the edit");
+        const path = "/api/forums/" + target.postId;
+        const reported = await reportOn(target, "Report before edit");
+        const close = caseAction(target, reported.id, {
+          op: "close-stale", reviewVersion: 1, currentRevision: 1, currentReviewVersion: 1,
+        });
+        await writeCase(close, moderator, 409);
+        await expect(await api(callApi(path, "PATCH", { version: 1, title: "Updated lifecycle", body: "A superseding edit" }, ownerCookie)), 200);
+        const obsolete = (await readQueue(moderator, "staff")).cases.find((row: { id: string }) => row.id === reported.id);
+        assert.equal(obsolete.staleBasis, "content-changed");
+        assert.equal(obsolete.evidence.body, "Evidence before the edit");
+        await writeCase(caseAction(target, reported.id, { op: "resolve-report", decision: "actioned", reviewVersion: 2, revision: 2 }), moderator, 409);
+        const stale = { ...close, currentRevision: 2, currentReviewVersion: 2 };
+        await writeCase(stale, ownerCookie, 403);
+        await writeCase(stale, otherCookie, 403);
+        assert.equal((await readQueue(otherCookie, "mine")).cases.find((row: { id: string }) => row.id === reported.id).evidence, null);
+
+        const competing = await admin.connect();
+        try {
+          await competing.query("BEGIN");
+          await competing.query("SELECT forum_fixture.moderation_write($1,'unknown',$2)", [await account(firstAdmin), {
+            ...target, op: "review", revision: 2, reviewVersion: 2, decision: "held", reason: "New hold during stale closure",
+          }]);
+          const pending = writeCase(stale, moderator, 409);
+          await waitForRuntimeLock();
+          await competing.query("COMMIT");
+          await pending;
+        } finally {
+          await competing.query("ROLLBACK");
+          competing.release();
+        }
+        assert.deepEqual(await writeCase({ ...stale, currentReviewVersion: 3 }, moderator), { state: "superseded", version: 2 });
+        await writeCase({ ...stale, currentReviewVersion: 3 }, moderator, 409);
+        assert.deepEqual(await audit(reported.id), [{ action: "close-stale", content_version: 1, decision_version: 1 }]);
+        assert.deepEqual((await admin.query(
+          "SELECT visibility,review_version FROM forum_fixture.post WHERE id=$1", [target.postId],
+        )).rows, [{ visibility: "held", review_version: 3 }]);
+        await expect(await api(callApi(path)), 404);
+
+        const removed = await newTarget("Deleted report target", "Evidence before owner deletion");
+        const deletedReport = await reportOn(removed, "Report stays open after deletion");
+        await expect(await api(callApi("/api/forums/" + removed.postId, "DELETE", { version: 1 }, ownerCookie)), 200);
+        const deleted = (await readQueue(moderator, "staff")).cases.find((row: { id: string }) => row.id === deletedReport.id);
+        assert.equal(deleted.staleBasis, "deleted");
+        assert.equal(deleted.evidence.body, "Evidence before owner deletion");
+        await writeCase(caseAction(removed, deletedReport.id, {
+          op: "close-stale", reviewVersion: 1, currentRevision: 2, currentReviewVersion: 2,
+        }), moderator);
+        await readQueue(ownerCookie, "staff", {}, 403);
+        assert.ok(!(await readQueue(ownerCookie, "mine")).cases.some((row: { id: string }) => row.id === deletedReport.id));
+      });
+
+      await http.test("superseded appeals and owner removal preserve independent descendants and exact review evidence", async () => {
+        const target = await newTarget("Owner removal root", "Original parent evidence");
+        const path = "/api/forums/" + target.postId;
+        const branch = await expect(await api(callApi(path + "/replies", "POST", {
+          requestId: randomUUID(), body: "Owner removed reply evidence",
+        }, ownerCookie)), 200);
+        const child = await expect(await api(callApi(path + "/replies", "POST", {
+          requestId: randomUUID(), body: "Independent descendant", parent: branch.id,
+        }, otherCookie)), 200);
+        const review = { target, op: "review", revision: 1, reviewVersion: 1, reason: "Initial hold", decision: "held" };
+        await writeCase(review, moderator);
+        await writeCase({ ...review, target: { ...target, kind: "reply", replyId: branch.id } }, moderator);
+        const appeal = { target, op: "appeal", revision: 1, reviewVersion: 2, requestId: randomUUID(), reason: "Appeal the hold" };
+        const appealed = await writeCase(appeal, ownerCookie);
+        await expect(await api(callApi(path, "PATCH", { version: 1, title: "Owner removal root", body: "Edited held content" }, ownerCookie)), 200);
+        const close = caseAction(target, appealed.id, { op: "close-stale", reviewVersion: 2, currentRevision: 2, currentReviewVersion: 3 });
+        await writeCase(close, moderator, 403);
+        await writeCase(caseAction(target, appealed.id, { op: "resolve-appeal", decision: "accepted", reviewVersion: 2 }), secondAdmin, 409);
+        await writeCase(close, firstAdmin);
+
+        const latest = await writeCase({ ...appeal, requestId: randomUUID(), revision: 2, reviewVersion: 3 }, ownerCookie);
+        await writeCase({ ...review, revision: 2, reviewVersion: 3, reason: "Subsequent decision", decision: "hidden" }, secondAdmin);
+        const later = caseAction(target, latest.id, { op: "close-stale", revision: 2, reviewVersion: 3, currentRevision: 2, currentReviewVersion: 4 });
+        await writeCase(later, secondAdmin, 403);
+        await writeCase(later, firstAdmin);
+        const mine = await readQueue(ownerCookie, "mine");
+        assert.equal(mine.cases.find((row: { id: string }) => row.id === latest.id).staleBasis, "review-changed");
+        assert.ok(mine.cases.every((row: { evidence: unknown }) => row.evidence === null));
+
+        const held = await newTarget("Held owner target", "https://owner-removal.example");
+        const heldPath = "/api/forums/" + held.postId;
+        const heldAppeal = await writeCase({ ...appeal, target: held, reviewVersion: 1, requestId: randomUUID() }, ownerCookie);
+        const holder = await account(ownerCookie);
+        await admin.query("INSERT INTO public.community_restriction VALUES('user',$1,true)", [holder]);
+        try {
+          assert.ok((await readQueue(ownerCookie, "mine")).held.some((row: { postId: string }) => row.postId === held.postId));
+          await readQueue(ownerCookie, "staff", {}, 403);
+          await expect(await api(callApi(path, "PATCH", { version: 2, title: "Denied", body: "Participation stays blocked" }, ownerCookie)), 403);
+          await expect(await api(callApi(path, "DELETE", { version: 2, reviewVersion: 3 }, ownerCookie)), 409);
+          await expect(await api(callApi(path, "DELETE", { version: 2, reviewVersion: 4 }, otherCookie)), 403);
+          await expect(await api(callApi(path, "DELETE", { version: 2, reviewVersion: 4 }, otherCookie, origin, ownerMatch)), 409);
+          await expect(await api(callApi(path, "DELETE", { version: 2, reviewVersion: 4 }, ownerCookie)), 200);
+          await expect(await api(callApi(heldPath, "DELETE", { version: 1, reviewVersion: 1 }, ownerCookie)), 200);
+          await expect(await api(callApi(path + "/replies/" + branch.id, "DELETE", { version: 1, reviewVersion: 2 }, ownerCookie)), 200);
+        } finally {
+          await admin.query("DELETE FROM public.community_restriction WHERE user_id=$1", [holder]);
+        }
+        await expect(await api(callApi(path)), 404);
+        await expect(await api(callApi(heldPath)), 404);
+        assert.deepEqual((await admin.query(
+          "SELECT body,deleted,visibility FROM forum_fixture.reply WHERE id=$1", [child.id],
+        )).rows, [{ body: "Independent descendant", deleted: false, visibility: "visible" }]);
+        assert.deepEqual((await admin.query(
+          "SELECT title,body,deleted,visibility FROM forum_fixture.post WHERE id=$1", [target.postId],
+        )).rows, [{ title: null, body: null, deleted: true, visibility: "hidden" }]);
+        assert.deepEqual((await admin.query(
+          "SELECT body FROM forum_fixture.moderation_evidence WHERE post_id=$1 AND reply_id IS NULL ORDER BY content_version", [target.postId],
+        )).rows.map(row => row.body), ["Original parent evidence", "Edited held content"]);
+        assert.deepEqual((await admin.query(
+          "SELECT body,visibility,deleted FROM forum_fixture.reply WHERE id=$1", [branch.id],
+        )).rows, [{ body: null, visibility: "held", deleted: true }]);
+        assert.equal((await admin.query(
+          "SELECT body FROM forum_fixture.moderation_evidence WHERE reply_id=$1", [branch.id],
+        )).rows[0].body, "Owner removed reply evidence");
+        assert.equal((await admin.query(
+          "SELECT count(*)::int AS count FROM forum_fixture.moderation_event WHERE action='owner-delete' AND post_id=ANY($1)", [[target.postId, held.postId]],
+        )).rows[0].count, 3);
+        assert.equal((await readQueue(firstAdmin, "staff")).cases.find((row: { id: string }) => row.id === heldAppeal.id).staleBasis, "deleted");
+        await writeCase(caseAction(held, heldAppeal.id, {
+          op: "close-stale", reviewVersion: 1, currentRevision: 2, currentReviewVersion: 2,
+        }), firstAdmin);
+      });
+
+      await http.test("both moderation queues traverse more than 24 cases and restricted targets with independent scoped cursors", async () => {
+        const author = await account(ownerCookie);
+        const reporter = await account(otherCookie);
+        const parent = await newTarget("Queue parent", "Pagination fixture");
+        const seeded = (await admin.query(`
+          INSERT INTO forum_fixture.reply(post_id,depth,author_id,request_id,original_digest,body,visibility)
+          SELECT $1,1,$2,gen_random_uuid(),sha256('queue'::bytea),'Paged reply '||n,
+            CASE WHEN n%2=0 THEN 'hidden' ELSE 'held' END
+          FROM generate_series(1,27) n RETURNING id`, [parent.postId, author])).rows.map(row => row.id as string);
+        const caseIds = (await admin.query(`
+          INSERT INTO forum_fixture.moderation_case(kind,post_id,reply_id,actor_id,request_id,request_digest,content_version,review_version,reason)
+          SELECT 'report',$1,id,$2,gen_random_uuid(),sha256('queue'::bytea),1,1,'Paged case '||row_number() OVER (ORDER BY id)
+          FROM unnest($3::uuid[]) id RETURNING id`, [parent.postId, reporter, seeded])).rows.map(row => row.id as string);
+        await admin.query("UPDATE forum_fixture.post SET visibility='held' WHERE id=$1", [parent.postId]);
+        for (const [cookie, scope] of [[firstAdmin, "staff"], [otherCookie, "mine"], [ownerCookie, "mine"]] as const) {
+          const firstPage = await readQueue(cookie, scope);
+          if (cookie !== ownerCookie) {
+            assert.equal(firstPage.cases.length, 24);
+            assert.ok(firstPage.caseNext);
+            const seen = new Set<string>();
+            for (let current = firstPage;; current = await readQueue(cookie, scope, { caseAfter: current.caseNext })) {
+              assert.ok(current.cases.length <= 24);
+              for (const row of current.cases) { assert.ok(!seen.has(row.id)); seen.add(row.id); }
+              if (!current.caseNext) break;
+            }
+            assert.ok(caseIds.every(id => seen.has(id)));
+            await readQueue(cookie, scope, { restrictedAfter: firstPage.caseNext }, 400);
+          }
+          if (cookie === otherCookie) continue;
+          assert.equal(firstPage.held.length, 24);
+          const keys: (string | null)[] = [];
+          for (let current = firstPage;; current = await readQueue(cookie, scope, { restrictedAfter: current.restrictedNext })) {
+            assert.ok(current.held.length <= 24);
+            keys.push(...current.held.filter((row: { postId: string }) => row.postId === parent.postId)
+              .map((row: { replyId: string | null }) => row.replyId));
+            if (!current.restrictedNext) break;
+          }
+          assert.deepEqual(keys, [null, ...seeded.toSorted()]);
+          await readQueue(secondAdmin, "staff", { restrictedAfter: firstPage.restrictedNext }, 400);
+        }
+      });
+
       const browserTools = process.env.FORUM_PERSISTENCE_BROWSER_TOOLS;
       if (browserTools) await http.test("loopback browser serves the persistent composer and real session journeys", async () => {
         const { verifyForumPersistenceBrowser } = await import("../tests/forums-persistence.browser.mjs");
         const profiles = createCommunityProfileApi({ pool: admin, user: async () => null, origin: () => false });
-        await expect(await api(callApi("/api/forums", "POST", {
-          ...submission, requestId: randomUUID(), title: "https://projection.example", body: "Moderation browser evidence",
+        const browserHidden = await newTarget("Moderation browser hide target", "https://projection.example");
+        const browserHeld = await newTarget("Moderation browser held target", "https://owner.example");
+        const browserStale = await newTarget("Moderation browser case target", "Browser evidence before edit");
+        await reportOn(browserStale, "Browser obsolete report");
+        await expect(await api(callApi("/api/forums/" + browserStale.postId, "PATCH", {
+          title: "Moderation browser edited case", body: "Browser evidence after edit", version: 1,
         }, ownerCookie)), 200);
         await verifyForumPersistenceBrowser({
-          api, origin, ownerCookie, otherCookie, browserTools, staffCookie: moderator,
+          api, origin, ownerCookie, otherCookie, browserTools, staffCookie: moderator, browserHeld, browserHidden,
           accountMatch: async (headers: Headers) => {
             const user = (await auth.api.getSession({ headers }))?.user;
             return user?.emailVerified ? forumAccountMatch(tokenSecret, user.id) : null;
