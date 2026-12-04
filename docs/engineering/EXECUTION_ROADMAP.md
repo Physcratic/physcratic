@@ -653,3 +653,7 @@ Full local suites were attempted: server721 pass,48 fail,29 skip,1 TODO; compone
 ### Account deletion 0029 release preparation (3 December 2026 Singapore time)
 
 The owner accepted the 0028 ledger and catalogue and merged #325. The remaining sequence is sealed policy verification on 0028, independently reviewed and atomic 0029 installation with all gates off, witnessed historical branch quarantine, protected ordinary and exceptional erasure acceptance, and separate public approval. The hosted recovery experiment remains deferred under the intact-Production-only rule. [Operator sequence](ACCOUNT_DELETION_OPERATIONS.md#order-the-remaining-approvals)
+
+## Default Ocean colour (4 December 2026)
+
+Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.

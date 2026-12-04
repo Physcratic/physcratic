@@ -1979,3 +1979,7 @@ The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s
 - **`browser-studio`** (check name "Authored student browser, PDF Studio"): the PDF-first Studio, publication and private solution boundaries step, plus the Studio screenshots upload. About 330s of test time.
 - **Unchanged:** every step, command, environment variable and the trigger paths. No test was added or removed. Branch protection is untouched. The owner can add the new check as required if wanted.
 - **Manifests:** the workflow file is pinned only in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already fails 23 lines before and after. The four manifests that CI checks still pass.
+
+## Default Ocean colour (4 December 2026)
+
+Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
