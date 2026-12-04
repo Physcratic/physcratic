@@ -95,6 +95,8 @@ await withServer("preview", true, async () => {
     assert.doesNotMatch(await document("/forums/" + id, 404), forbidden);
   }
   assert.equal((await fetch(origin + "/api/forums")).status, 404);
+  assert.equal((await fetch(origin + "/api/forums/moderation?scope=staff")).status, 404);
+  assert.equal((await fetch(origin + "/forums/moderation")).status, 404);
   assert.equal((await fetch(origin + "/api/forums", {
     method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: "{}",
   })).status, 404);

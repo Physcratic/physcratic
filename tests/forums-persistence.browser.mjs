@@ -72,7 +72,7 @@ export async function verifyForumPersistenceBrowser(options) {
         outgoing.end(`<!doctype html><html lang="en"><title>Profile</title><main><h1>${name}</h1></main></html>`);
         return;
       }
-      if (!/^\/forums(?:\/[0-9a-f-]{36})?$/.test(url.pathname)) { outgoing.writeHead(404).end(); return; }
+      if (!/^\/forums(?:\/(?:[0-9a-f-]{36}|moderation))?$/.test(url.pathname)) { outgoing.writeHead(404).end(); return; }
       const accountMatch = await options.accountMatch(headers);
       outgoing.setHeader("Content-Type", "text/html; charset=utf-8");
       outgoing.end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forums</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/fixture-fonts.css"></head><body class="bg-background text-foreground"><div id="root" data-account-match="${accountMatch ?? ""}"></div><script type="module" src="/app.js"></script></body></html>`);
@@ -93,6 +93,26 @@ export async function verifyForumPersistenceBrowser(options) {
       server.listen(Number(address.port), address.hostname, resolve);
     });
     browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH && { executablePath: process.env.CHROMIUM_PATH }) });
+    if (options.staffCookie) {
+      const staff = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      try {
+        const [name, ...value] = options.staffCookie.split("=");
+        await staff.addCookies([{ name, value: value.join("="), url: options.origin }]);
+        const page = await staff.newPage();
+        await page.goto(options.origin + "/forums/moderation");
+        await page.getByRole("button", { name: "Staff queue" }).click();
+        const held = page.getByRole("article").filter({ hasText: "Moderation browser evidence" });
+        await held.getByText("Hide content", { exact: true }).click();
+        await held.getByRole("textbox", { name: "Reason" }).fill("Reviewed in browser fixture");
+        if (process.env.FORUM_SCREENSHOTS) await page.screenshot({ path: join(process.env.FORUM_SCREENSHOTS, "forum-moderation-workspace.png"), fullPage: true });
+        const confirmation = page.waitForResponse(response => response.url().endsWith("/moderation") && response.request().method() === "POST");
+        await held.getByRole("button", { name: "Submit hide content" }).click();
+        assert.equal((await confirmation).status(), 200);
+        await page.getByText("Moderation browser evidence", { exact: true }).waitFor({ state: "hidden" });
+      } finally {
+        await staff.close();
+      }
+    }
     const entries = [{ width: 375, scheme: "dark" }, { width: 1440, scheme: "light" }];
     for (const { width, scheme } of entries) {
       const viewport = { width, height: 900 };

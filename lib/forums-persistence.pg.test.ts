@@ -6,6 +6,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { Pool } from "pg";
+import { forumContentReview } from "./forums-moderation-policy";
+import { approvedMedalSource } from "./community/external-medals";
 import { createCommunityProfileApi } from "./community/profile-api";
 import { PROFILE_PUBLICATION_POLICY_VERSION } from "./community/profile-contracts";
 import { publicProfileDisplayName, publicProfileEligible } from "./community/profile-publication";
@@ -68,20 +70,36 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         bio text NOT NULL DEFAULT '', education_level text NOT NULL DEFAULT 'prefer-not-to-say', favorite_topic_ids text[] NOT NULL DEFAULT '{}',
         deactivated_at timestamptz, publication_recorded_at timestamptz, publication_policy_version text, publication_basis text
       )`);
+    await owner.query('CREATE TABLE public.community_staff (user_id text PRIMARY KEY REFERENCES public."user"(id), role text NOT NULL)');
+    await owner.query(`CREATE TABLE public.community_badge_selection (user_id text PRIMARY KEY REFERENCES public."user"(id),badge_ids text[]);
+      CREATE TABLE public.forum_test_medals (user_id text REFERENCES public."user"(id),id text PRIMARY KEY,
+       competition text,award text,year integer,country text,"competitionName" text,approved boolean,private_marker text);
+      CREATE VIEW public.community_external_approved_medal AS
+       SELECT user_id,id,competition,award,year,country,"competitionName" FROM public.forum_test_medals WHERE approved`);
+    const medalSource = approvedMedalSource(false, true);
+    assert.equal(medalSource, "community_external_approved_medal");
+    const medals = `coalesce((SELECT jsonb_agg(to_jsonb(selected)-'position' ORDER BY selected.position) FROM (
+      SELECT m.id,m.competition,m.award,m.year,m.country,m."competitionName",choice.position
+      FROM public.community_badge_selection b
+      CROSS JOIN LATERAL unnest(b.badge_ids) WITH ORDINALITY AS choice(id,position)
+      JOIN public.${medalSource} m ON m.id=choice.id AND m.user_id=b.user_id
+      WHERE b.user_id=subject ORDER BY choice.position LIMIT 2
+    ) selected),'[]'::jsonb)`;
+    const moderationSql = await readFile(new URL("../tests/fixtures/forums-moderation.sql", import.meta.url), "utf8");
     const sql = await readFile(new URL("../tests/fixtures/forums-persistence.sql", import.meta.url), "utf8");
     await owner.query(sql.replace("/* PROFILE_NAME */ cp.handle", publicProfileDisplayName("cp"))
-      .replace("/* PROFILE_ELIGIBLE */ false", publicProfileEligible("cp").replace('FROM "user"', 'FROM public."user"')));
+      .replace("/* PROFILE_ELIGIBLE */ false", publicProfileEligible("cp").replace('FROM "user"', 'FROM public."user"')).replace("/* PUBLIC_MEDALS */ '[]'::jsonb", () => medals).replace("/* FORUM_MODERATION */", () => moderationSql));
     await control.query(`CREATE ROLE ${role} LOGIN NOINHERIT PASSWORD '${credentials}'`);
     roleCreated = true;
     await control.query(`ALTER ROLE ${role} IN DATABASE ${name} SET statement_timeout='5s'`);
     await owner.query(`GRANT USAGE ON SCHEMA forum_fixture TO ${role}`);
     await owner.query(`GRANT EXECUTE ON FUNCTION
-      forum_fixture.create_post(text,uuid,text,text,text), forum_fixture.create_reply(text,uuid,uuid,uuid,text),
-      forum_fixture.change_post(text,uuid,integer,text,text), forum_fixture.change_reply(text,uuid,uuid,integer,text),
-      forum_fixture.set_vote(text,uuid,uuid,boolean),
+      forum_fixture.create_post(text,uuid,text,text,text,jsonb,text), forum_fixture.create_reply(text,uuid,uuid,uuid,text,jsonb,text),
+      forum_fixture.change_post(text,uuid,integer,text,text,jsonb,text), forum_fixture.change_reply(text,uuid,uuid,integer,text,jsonb,text),
+      forum_fixture.set_vote(text,uuid,uuid,boolean,text),
       forum_fixture.feed(text,text,integer,integer,timestamptz,uuid),
       forum_fixture.thread(uuid), forum_fixture.replies(uuid,uuid,integer,timestamptz,uuid),
-      forum_fixture.viewer(text,uuid,uuid)
+      forum_fixture.viewer(text,uuid,uuid), forum_fixture.moderation_read(text,boolean), forum_fixture.moderation_write(text,text,jsonb)
       TO ${role}`);
     const login = new URL(url);
     login.username = role;
@@ -90,8 +108,16 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     runtime.on("error", onPoolError);
     const app = runtime;
     const admin = owner;
-    const call = async <T>(functionName: string, args: unknown[]): Promise<T> =>
-      (await app.query(`SELECT forum_fixture.${functionName}(${args.map((_, index) => "$" + (index + 1)).join(",")}) AS value`, args)).rows[0].value;
+    const call = async <T>(functionName: string, raw: unknown[]): Promise<T> => {
+      const args = [...raw];
+      if (["create_post", "create_reply", "change_post", "change_reply"].includes(functionName) && args.length === 5) {
+        const body = args.at(-1) as string | null;
+        const title = functionName.endsWith("_post") ? args[3] as string | null : null;
+        args.push(body === null ? null : forumContentReview(title, body), "local");
+      }
+      if (functionName === "set_vote" && args.length === 4) args.push("local");
+      return (await app.query(`SELECT forum_fixture.${functionName}(${args.map((_, index) => "$" + (index + 1)).join(",")}) AS value`, args)).rows[0].value;
+    };
     const post = (actor = alice, request = randomUUID(), title = "Pendulum timing") =>
       call<string>("create_post", [actor, request, "physics", title, "A body $$T = 2$$"]);
     const reply = (root: string, parent: string | null, actor = bob, request = randomUUID()) =>
@@ -107,6 +133,17 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       }
       assert.fail("The runtime mutation did not wait for the competing transaction.");
     };
+
+    await t.test("content review is required, exact and fail-closed", async () => {
+      const args = [alice, randomUUID(), "physics", "Safe title", "Safe body"];
+      await assertCode(call("create_post", [...args, null, "local"]), "23514");
+      await assertCode(call("create_post", [...args, forumContentReview("Safe title", "Different body"), "local"]), "23514");
+      const title = "https://unreviewed.example";
+      const held = await call<string>("create_post", [alice, randomUUID(), "physics", title, "Safe body", forumContentReview(title, "Safe body"), "local"]);
+      assert.equal(await call("thread", [held]), null);
+      await call("change_post", [alice, held, 1, "Revised safe title", "Safe body", forumContentReview("Revised safe title", "Safe body"), "local"]);
+      assert.equal(await call("thread", [held]), null);
+    });
 
     await t.test("runtime cannot read raw rows, mutate directly or call internal functions", async () => {
       for (const sql of [
@@ -239,19 +276,19 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
 
     await t.test("large thread prunes hidden and empty branches before paging", async t => {
       const large = await post(alice);
-      const parentSeed = await admin.query(`INSERT INTO forum_fixture.reply(post_id,depth,author_id,request_id,original_digest,body,deleted,visibility)
+      const parentSeed = await admin.query(`INSERT INTO forum_fixture.reply(post_id,depth,author_id,request_id,original_digest,body,deleted,visibility,policy)
         SELECT $1,1,$2,gen_random_uuid(),sha256('wide sibling'),CASE WHEN n>700 THEN 'Visible sibling' WHEN n>600 THEN 'Hidden marker' END,
-         n<=600,CASE WHEN n>600 AND n<=700 THEN 'hidden' ELSE 'visible' END
-        FROM generate_series(1,750) n RETURNING id,deleted,visibility`, [large, bob]);
-      await admin.query(`INSERT INTO forum_fixture.reply(post_id,parent_id,depth,author_id,request_id,original_digest,body,deleted)
+         n<=600,CASE WHEN n>600 AND n<=700 THEN 'hidden' ELSE 'visible' END,$3::jsonb
+        FROM generate_series(1,750) n RETURNING id,deleted,visibility`, [large, bob, forumContentReview(null, "Visible sibling")]);
+      await admin.query(`INSERT INTO forum_fixture.reply(post_id,parent_id,depth,author_id,request_id,original_digest,body,deleted,visibility,policy)
         SELECT $1,id,2,$2,gen_random_uuid(),sha256('wide descendant'),
-         CASE WHEN visibility='hidden' THEN 'Hidden descendant marker' END,visibility='visible'
-        FROM forum_fixture.reply WHERE post_id=$1 AND depth=1 AND (deleted OR visibility='hidden')`, [large, carol]);
+         CASE WHEN visibility='hidden' THEN 'Hidden descendant marker' END,visibility='visible','visible',$3::jsonb
+        FROM forum_fixture.reply WHERE post_id=$1 AND depth=1 AND (deleted OR visibility='hidden')`, [large, carol, forumContentReview(null, 'Hidden descendant marker')]);
       const empty = parentSeed.rows.find(row => row.deleted).id;
       const preserved = parentSeed.rows.filter(row => row.deleted).at(-1).id;
       const hidden = parentSeed.rows.find(row => row.visibility === "hidden").id;
-      const live = await admin.query(`INSERT INTO forum_fixture.reply(post_id,parent_id,depth,author_id,request_id,original_digest,body)
-        VALUES($1,$2,2,$3,gen_random_uuid(),sha256('preserved'),'Surviving branch') RETURNING id`, [large, preserved, carol]);
+      const live = await admin.query(`INSERT INTO forum_fixture.reply(post_id,parent_id,depth,author_id,request_id,original_digest,body,visibility,policy)
+        VALUES($1,$2,2,$3,gen_random_uuid(),sha256('preserved'),'Surviving branch','visible',$4) RETURNING id`, [large, preserved, carol, forumContentReview(null, 'Surviving branch')]);
       await admin.query("ANALYZE forum_fixture.reply");
 
       const firstPage = await call<{ id: string; positionCreatedAt: string }[]>("replies", [large, null, 24, null, null]);
@@ -272,6 +309,51 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       const nodes = plan.rows[0]["QUERY PLAN"][0];
       const scan = nodes.Plan.Plans[0];
       t.diagnostic(`Sibling lookup on 1,451 replies: ${scan["Node Type"]} ${scan["Index Name"] ?? ""}, ${nodes.Plan["Shared Hit Blocks"]} shared buffer hits`);
+      const definition = (await admin.query(`SELECT prosrc FROM pg_proc WHERE oid='forum_fixture.has_visible_contributions(uuid,uuid)'::regprocedure`)).rows[0].prosrc as string;
+      const recursiveQuery = definition.replaceAll(/(?<![.\w])root_id\b/g, "$1::uuid")
+        .replaceAll(/(?<![.\w])parent_key\b/g, "$2::uuid");
+      const connection = await admin.connect();
+      try {
+        await connection.query("BEGIN");
+        await connection.query("SET LOCAL search_path=pg_catalog,forum_fixture");
+        for (const key of [null, empty, preserved, hidden]) {
+          const explanation = await connection.query("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + recursiveQuery, [large, key]);
+          const node = explanation.rows[0]["QUERY PLAN"][0].Plan;
+          t.diagnostic(`Contribution walk (${key === null ? "root" : key === empty ? "empty" : key === preserved ? "preserved" : "pruned"}): ${node["Shared Hit Blocks"]} shared buffer hits, ${node["Shared Read Blocks"]} physical reads`);
+        }
+        const negative = await connection.query("SELECT forum_fixture.has_visible_contributions($1,$2) AS found", [large, empty]);
+        assert.equal(negative.rows[0].found, false);
+        await connection.query("UPDATE forum_fixture.reply SET body=NULL,deleted=true WHERE post_id=$1 AND visibility='visible' AND NOT deleted", [large]);
+        const worst = await connection.query("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + recursiveQuery, [large, null]);
+        const node = worst.rows[0]["QUERY PLAN"][0].Plan;
+        t.diagnostic(`All-tombstone root walk: ${node["Shared Hit Blocks"]} shared buffer hits, ${node["Shared Read Blocks"]} physical reads`);
+        assert.equal((await connection.query("SELECT forum_fixture.has_visible_contributions($1,NULL) AS found", [large])).rows[0].found, false);
+      } finally {
+        await connection.query("ROLLBACK");
+        connection.release();
+      }
+    });
+
+    await t.test("account and IP quotas serialize, roll over and skip successful retries", async () => {
+      const ip = "a".repeat(64);
+      const key = randomUUID();
+      const args = [alice, key, "physics", "Quota test", "A safe body", forumContentReview("Quota test", "A safe body"), ip];
+      await admin.query("DELETE FROM forum_fixture.quota WHERE action='post'");
+      await admin.query("INSERT INTO forum_fixture.quota VALUES('post',$1,date_trunc('minute',clock_timestamp()),19)", ["account:" + alice]);
+      const results = await Promise.all([call("create_post", args), call("create_post", args)]);
+      assert.equal(results[0], results[1]);
+      assert.equal((await admin.query("SELECT used FROM forum_fixture.quota WHERE action='post' AND bucket=$1", ["account:" + alice])).rows[0].used, 20);
+      await assertCode(call("create_post", [alice, randomUUID(), ...args.slice(2)]), "P0429");
+      await admin.query("UPDATE forum_fixture.quota SET window_start=window_start-interval '1 minute'");
+      await call("create_post", [alice, randomUUID(), ...args.slice(2)]);
+      assert.equal((await admin.query("SELECT used FROM forum_fixture.quota WHERE action='post' AND bucket=$1", ["account:" + alice])).rows[0].used, 1);
+      await admin.query("UPDATE forum_fixture.quota SET used=79 WHERE action='post' AND bucket=$1", ["ip:" + ip]);
+      const parallel = await Promise.allSettled([
+        call("create_post", [alice, randomUUID(), ...args.slice(2)]),
+        call("create_post", [bob, randomUUID(), ...args.slice(2)]),
+      ]);
+      assert.equal(parallel.filter(result => result.status === "fulfilled").length, 1);
+      assert.equal(parallel.find(result => result.status === "rejected")?.reason.code, "P0429");
     });
 
     await t.test("unqualified erasure fails closed and ownership cannot be moved", async () => {
@@ -359,7 +441,17 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       const path = "/api/forums/" + created.id;
       const publicThread = await expect(await api(callApi(path)), 200);
       assert.equal(publicThread.body, submission.body);
-      assert.deepEqual(publicThread.author, { handle: "pendulum_author", displayName: "Fixture author" });
+      assert.deepEqual(publicThread.author, { handle: "pendulum_author", displayName: "Fixture author", medals: [] });
+      const medals = [`medal:${randomUUID()}`, `medal:${randomUUID()}`, `medal:${randomUUID()}`, `medal:${randomUUID()}`];
+      await admin.query(`INSERT INTO public.forum_test_medals
+        SELECT $1,id,'IPhO','gold',2025,'','IPhO',ordinal<>1,'private medal evidence'
+        FROM unnest($2::text[]) WITH ORDINALITY AS rows(id,ordinal)`, [ownerUser.user.id, medals]);
+      await admin.query("INSERT INTO public.community_badge_selection VALUES($1,$2)", [ownerUser.user.id, [medals[0], medals[3], medals[2], medals[1]]]);
+      const withMedals = await expect(await api(callApi(path)), 200);
+      assert.deepEqual(withMedals.author.medals.map((medal: { id: string }) => medal.id), [medals[3], medals[2]]);
+      assert.doesNotMatch(JSON.stringify(withMedals), /private medal evidence|user_id/);
+      await admin.query("UPDATE public.forum_test_medals SET approved=false WHERE id=$1", [medals[3]]);
+      assert.deepEqual((await expect(await api(callApi(path)), 200)).author.medals.map((medal: { id: string }) => medal.id), [medals[2], medals[1]]);
       assert.doesNotMatch(JSON.stringify(publicThread), /profile-only marker/);
       await admin.query("UPDATE public.community_profile SET deactivated_at=now() WHERE user_id=$1", [ownerUser.user.id]);
       assert.equal((await expect(await api(callApi(path)), 200)).author, null);
@@ -415,12 +507,140 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       await expect(await api(callApi("/api/forums/" + root)), 404);
       await expect(await api(callApi("/api/forums/" + root + "/replies")), 404);
 
+      const moderator = await addUser("moderator@example.invalid", true);
+      const firstAdmin = await addUser("admin-one@example.invalid", true);
+      const secondAdmin = await addUser("admin-two@example.invalid", true);
+      const account = async (cookie: string) => {
+        const result = await auth.api.getSession({ headers: new Headers({ cookie }) });
+        assert.ok(result);
+        return result.user.id;
+      };
+      const modId = await account(moderator);
+      await admin.query("INSERT INTO public.community_staff VALUES($1,'moderator'),($2,'admin'),($3,'admin')", [modId, await account(firstAdmin), await account(secondAdmin)]);
+
+      await http.test("moderation and appeals bind authority, target, revisions and private evidence", async () => {
+        const moderation = "/api/forums/moderation";
+        const safety = (data: object, cookie: string, status: number, handler = api) =>
+          handler(callApi(moderation, "POST", data, cookie)).then(result => expect(result, status));
+        const rejectedKey = randomUUID();
+        await expect(await api(callApi("/api/forums", "POST", {
+          ...submission, requestId: rejectedKey, title: "I will hurt you",
+        }, ownerCookie)), 422);
+        assert.equal((await admin.query("SELECT count(*)::int AS count FROM forum_fixture.post WHERE request_id=$1", [rejectedKey])).rows[0].count, 0);
+        const target = { kind: "post", postId: (await expect(await api(callApi("/api/forums", "POST", {
+          ...submission, requestId: randomUUID(), title: "https://unreviewed.example", body: "Private held snapshot",
+        }, ownerCookie)), 200)).id };
+        const targetPath = "/api/forums/" + target.postId;
+        await expect(await api(callApi(targetPath)), 404);
+        const staffQueue = await expect(await api(callApi(moderation + "?scope=staff", "GET", undefined, moderator)), 200);
+        assert.ok(staffQueue.held.some((row: { postId: string }) => row.postId === target.postId));
+        await expect(await api(callApi(moderation + "?scope=staff", "GET", undefined, ownerCookie)), 403);
+        const review = { op: "review", target, decision: "visible", revision: 1, reviewVersion: 1, reason: "Reviewed synthetic content" };
+        await safety(review, moderator, 403);
+        await safety(review, firstAdmin, 200);
+        await expect(await api(callApi(targetPath)), 200);
+        const lock = { op: "lock", target, decision: "locked", revision: 1, reviewVersion: 0, reason: "Synthetic lock" };
+        await safety(lock, ownerCookie, 403);
+        const racing = await admin.connect();
+        try {
+          await racing.query("BEGIN");
+          await racing.query("UPDATE public.community_staff SET role='member' WHERE user_id=$1", [modId]);
+          const pending = safety(lock, moderator, 403);
+          await waitForRuntimeLock();
+          await racing.query("COMMIT");
+          await pending;
+        } finally {
+          await racing.query("ROLLBACK");
+          racing.release();
+        }
+        await admin.query("UPDATE public.community_staff SET role='moderator' WHERE user_id=$1", [modId]);
+        await safety(lock, moderator, 200);
+        await expect(await api(callApi(targetPath + "/vote", "PUT", { desired: true }, otherCookie)), 409);
+        await expect(await api(callApi(targetPath + "/replies", "POST", { body: "Rejected by lock", requestId: randomUUID() }, otherCookie)), 409);
+        await expect(await api(callApi(targetPath, "PATCH", { title: "New title", body: "New body", version: 1 }, ownerCookie)), 409);
+
+        const report = { op: "report", target, revision: 1, requestId: randomUUID(), reason: "Private report details" };
+        const safetyOnly = createForumPersistenceApi(deps);
+        await safety(report, ownerCookie, 403, safetyOnly);
+        await safety({ ...report, revision: 2 }, otherCookie, 409, safetyOnly);
+        const reported = await safety(report, otherCookie, 200, safetyOnly);
+        assert.deepEqual(await safety(report, otherCookie, 200, safetyOnly), reported);
+        await safety({ ...report, requestId: randomUUID() }, otherCookie, 409, safetyOnly);
+        const unrelated = { ...report, requestId: randomUUID(), target: { kind: "reply", postId: target.postId, replyId: first } };
+        await safety(unrelated, otherCookie, 404);
+        await safety({ ...lock, reviewVersion: 1, decision: "open" }, moderator, 403);
+        await safety({ ...lock, reviewVersion: 1, decision: "open" }, secondAdmin, 200);
+        const decision = { ...review, op: "resolve-report", caseId: reported.id, caseVersion: 1, reviewVersion: 2, decision: "actioned" };
+        await safety({ ...decision, reviewVersion: 1 }, moderator, 409);
+        await safety({ ...decision, caseVersion: 2 }, moderator, 409);
+        await safety(decision, moderator, 200);
+        await expect(await api(callApi(targetPath)), 404);
+        await expect(await api(callApi(targetPath + "/viewer", "GET", undefined, otherCookie)), 404);
+        const mine = await expect(await api(callApi(moderation + "?scope=mine", "GET", undefined, otherCookie)), 200);
+        assert.equal(mine.cases.find((row: { id: string }) => row.id === reported.id).evidence, null);
+        assert.doesNotMatch(JSON.stringify(mine), /Private held snapshot|reporterId|actorId|request_digest/);
+        const appeal = { op: "appeal", target, revision: 1, reviewVersion: 3, reason: "Private appeal reason", requestId: randomUUID() };
+        await safety(appeal, otherCookie, 403);
+        await safety({ ...appeal, reviewVersion: 2 }, ownerCookie, 409);
+        const appealed = await safety(appeal, ownerCookie, 200);
+        const appeals = await expect(await api(callApi(moderation + "?scope=staff", "GET", undefined, secondAdmin)), 200);
+        assert.equal(appeals.cases.find((row: { id: string }) => row.id === appealed.id).evidence.body, "Private held snapshot");
+        const resolve = { ...review, op: "resolve-appeal", caseId: appealed.id, caseVersion: appealed.version, reviewVersion: 3, decision: "accepted" };
+        await safety(resolve, moderator, 403);
+        await safety(resolve, ownerCookie, 403);
+        await safety({ ...resolve, caseVersion: 2 }, secondAdmin, 409);
+        await safety({ ...review, reviewVersion: 3 }, secondAdmin, 409);
+        await safety(resolve, secondAdmin, 200);
+        await expect(await api(callApi(targetPath)), 200);
+        const blockedEdit = await api(callApi(targetPath, "PATCH", { version: 1, title: "I will hurt you", body: "Blocked" }, ownerCookie));
+        await expect(blockedEdit, 422);
+        assert.equal((await expect(await api(callApi(targetPath)), 200)).revision, 1);
+        await safety({ ...lock, reviewVersion: 2 }, moderator, 200);
+        await expect(await safetyOnly(callApi(targetPath, "DELETE", { version: 1 }, ownerCookie)), 200);
+        await safety({ ...review, revision: 2, reviewVersion: 5 }, firstAdmin, 409);
+
+        const replyRoot = (await expect(await api(callApi("/api/forums", "POST", {
+          ...submission, requestId: randomUUID(), title: "Moderation tree",
+        }, ownerCookie)), 200)).id;
+        const replyUrl = "/api/forums/" + replyRoot;
+        const parent = await expect(await api(callApi(replyUrl + "/replies", "POST", {
+          requestId: randomUUID(), body: "Visible parent",
+        }, otherCookie)), 200);
+        const heldChild = await expect(await api(callApi(replyUrl + "/replies", "POST", {
+          requestId: randomUUID(), body: "https://unreviewed.example",
+          parent: parent.id,
+        }, ownerCookie)), 200);
+        assert.equal(heldChild.held, true);
+        assert.deepEqual((await expect(await api(callApi(replyUrl + "/replies?parent=" + parent.id)), 200)).items, []);
+        await expect(await api(callApi(replyUrl + "/replies/" + heldChild.id + "/viewer", "GET", undefined, ownerCookie)), 404);
+        await expect(await api(callApi(replyUrl + "/replies", "POST", {
+          requestId: randomUUID(), parent: parent.id, body: "I will hurt you",
+        }, ownerCookie)), 422);
+        const parentTarget = { kind: "reply", postId: replyRoot, replyId: parent.id };
+        await safety({ ...review, target: parentTarget, decision: "hidden" }, firstAdmin, 200);
+        const childTarget = { kind: "reply", postId: replyRoot, replyId: heldChild.id };
+        await safety({ ...review, target: childTarget }, secondAdmin, 409);
+        await expect(await api(callApi(replyUrl + "/replies?parent=" + parent.id)), 404);
+        const parentAppeal = await safety({ op: "appeal", target: parentTarget, revision: 1, reviewVersion: 2,
+          requestId: randomUUID(), reason: "Review the parent decision" }, otherCookie, 200);
+        const parentResolve = { ...resolve, target: parentTarget, caseId: parentAppeal.id, reviewVersion: 2 };
+        await safety(parentResolve, firstAdmin, 403);
+        await safety(parentResolve, secondAdmin, 200);
+        const moderatorReport = await safety({ ...report, target: parentTarget, requestId: randomUUID() }, moderator, 200);
+        await safety({ ...decision, target: parentTarget, caseId: moderatorReport.id, reviewVersion: 3 }, moderator, 403);
+        await safety({ ...review, target: childTarget }, secondAdmin, 200);
+        assert.equal((await expect(await api(callApi(replyUrl + "/replies?parent=" + parent.id)), 200)).items[0].id, heldChild.id);
+      });
+
       const browserTools = process.env.FORUM_PERSISTENCE_BROWSER_TOOLS;
       if (browserTools) await http.test("loopback browser serves the persistent composer and real session journeys", async () => {
         const { verifyForumPersistenceBrowser } = await import("../tests/forums-persistence.browser.mjs");
         const profiles = createCommunityProfileApi({ pool: admin, user: async () => null, origin: () => false });
+        await expect(await api(callApi("/api/forums", "POST", {
+          ...submission, requestId: randomUUID(), title: "https://projection.example", body: "Moderation browser evidence",
+        }, ownerCookie)), 200);
         await verifyForumPersistenceBrowser({
-          api, origin, ownerCookie, otherCookie, browserTools,
+          api, origin, ownerCookie, otherCookie, browserTools, staffCookie: moderator,
           accountMatch: async (headers: Headers) => {
             const user = (await auth.api.getSession({ headers }))?.user;
             return user?.emailVerified ? forumAccountMatch(tokenSecret, user.id) : null;

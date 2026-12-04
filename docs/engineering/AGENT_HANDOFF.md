@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Forums Phase 3A review (4 December 2026)
+
+The accepted Phase 2 tree is integrated as `966452edc256301c23d1d97e631b1ab7d7243a17`. The [Forums ledger](FORUMS.md#phase-3a-ledger) describes the isolated Phase 3A draft, fixture limits and the relation graph for future Phase 3B erasure. Hosted persistence, numbered SQL and Phase 3B remain outside this batch.
+
 ## Forums Phase 2 disposable draft (4 December 2026)
 
 Reconciliation [#342](https://github.com/Physcratic/physcratic/pull/342) merged into `feature/forums` at `ce10c85b5fe5ac49ce9e0f97dafef64aef627fc1` after exact-head CI passed. The [mission ledger](FORUMS.md#overnight-execution-ledger) records the separate Phase 2 draft and its fixture-only PostgreSQL and browser scope. Review the new forum erasure graph before authorizing any numbered migration or hosted binding.

@@ -68,7 +68,53 @@ The retarget verification passed 102 focused checks and 24 theme combinations ac
 - Invariants. The hosted app uses the Phase 1 fixtures. Guest and disabled requests keep the existing gate, and Production denies Forums. App Router has no persistent read or mutation route. The browser harness binds only to loopback, enables writes through an explicit dependency and uses a newly created disposable database. Runtime role privileges cover vetted projections and routines.
 - Status. The draft implements the fixture schema, an injected HTTP handler, and guest and verified browser flows. The local PostgreSQL 18.6 suite ran with a non-superuser fixture owner, a separate restricted runtime LOGIN and Better Auth cookies. Browser journeys ran at 375px dark and 1440px light. The exact-head workflow records the separate built fixture checks and browser screenshots. Public activation requires separate approval.
 - Outstanding risk. Canonical erasure deliberately fails closed if this schema is present and owns rows. Production account erasure, moderation and restore qualification require the new relation-specific graph described below.
-- Next action. Review the draft, settle retention and moderation contracts and approve a numbered lifecycle migration separately before any public persistence.
+- Next action. Review the separate Phase 3A draft before starting Phase 3B. Retention and any installable migration remain separate decisions.
+
+## Phase 3A ledger
+
+- Accepted Phase 2. The architect accepted `3fee0f2eb8bae38d96830b64853ae6e65d0e05b0` after all ten workflows passed. The owner approved squash integration into `feature/forums`. The resulting commit `966452edc256301c23d1d97e631b1ab7d7243a17` has the identical tree `e46524e3b2c017ede208d98c61c208434df5c949`. Both linked Vercel project histories showed zero deployments after the merge. [Phase 2 PR](https://github.com/Physcratic/physcratic/pull/345)
+- Working baseline. The Phase 3A branch is based on that integrated commit. `main` at `883e70614e5edae7a00fadd1a0179805a378832c` contains no Forums code. The concurrent launch copy, shared layout and legal-footer changes have no dependency on the disposable moderation workspace. The draft retains the integrated branch baseline. PR #344 owns the 0030 proposal. The forum SQL remains unnumbered.
+- Isolation. PostgreSQL and Better Auth use disposable synthetic data. Only the loopback browser harness binds the handler and moderation workspace. Hosted routes still use Phase 1 fixtures with the original gates, including Production denial.
+
+### Authority and lifecycle in the Phase 3A draft
+
+| Operation | Authority and version checks |
+|---|---|
+| Post, reply and edit | A verified, unrestricted owner and exact parsed text. The existing community evaluator checks title and body separately. A content digest binds the outcome to the exact committed revision. Blocked text is rejected. Held and hidden states persist through edits, and a matching review is required for visibility. |
+| Report | A verified, unrestricted account reports another account's visible post or same-thread reply at its observed revision. An identical request replays the existing case. One active report per reporter, target and revision. Locked threads still accept reports. |
+| Hide, hold, resolve reports and lock | Current moderators or admins, with no self-adjudication on their own content or reports. Exact content, review and relevant case or lock versions. |
+| Restore, decide appeals and unlock | Current admins. Independent restoration and appeal resolution exclude the original reviewer and the affected account. Restoration checks current account restrictions, exact evidence and ancestors. A direct restoration cannot bypass an active appeal for that decision. Deleted content stays deleted. |
+| Appeal and evidence | The affected owner can appeal the exact held or hidden revision and review. There is one appeal per decision. Staff-only queue reads recheck current authority. Cases and evidence remain private, with no reporter or reviewer IDs in public responses. |
+
+The fixture SQL locks accounts before quota and thread rows. Cross-account staff transactions acquire actor and target author in stable ID order before role, quota, root, reply and case. The role row is locked for the transaction, so revocation and the decision serialize. Future erasure work must reconcile this order with ordinary and exceptional account erasure, including cases touching several users and threads. Owner deletion and case safety actions remain available when ordinary writes are off. Browser reply expansion mounts one child path per level and keeps at most three sibling pages per level. Wide dead subtrees can still cost work despite bounded pages and depth.
+
+### Focused verification
+
+The restricted LOGIN and synthetic Better Auth suite covers exact policy and missing-proof rejection, blocked posts and replies, hidden branches, stale decisions, reporter and reviewer independence, role revocation, lock races, owner deletion, rollback and rollover at quota boundaries, and private evidence and medal projections. The loopback browser runs staff moderation and the accepted phone and desktop journeys. The built-app workflow covers missing hosted moderation routes and Production denial.
+
+On the 1,451-reply fixture, `EXPLAIN (ANALYZE, BUFFERS)` used the visible `reply_siblings` index for direct children with four shared hits. The actual descendant predicate recorded 33 shared hits at the root and three to five on the sampled branches. After scrubbing every remaining visible contribution, the negative root walk used 144 hits. These runs recorded zero physical reads in that warmed fixture. These observations apply to the tested data and query, and do not bound live work for a wide subtree of empty tombstones.
+
+### Rate, identity and retention decisions
+
+The proposed disposable account budgets per minute are 20 posts, 36 replies, 40 edits, 80 votes, five reports, three appeals and 40 staff actions. Each corresponding trusted IP bucket has four times the account budget. The existing trusted-IP helper ignores caller-supplied forwarding chains. The unknown IP bucket is shared in the loopback harness. Windows and counters update in the mutation transaction. Successful idempotent create retries return before charging. Rejected mutations roll back their charge, so a separate request-abuse control remains a release requirement. These numbers are synthetic defaults. Confirm fair shared-network limits and expiry of account and pseudonymized IP buckets before using real traffic.
+
+Public attribution projects only an eligible handle, display name and up to two selected approved medals in selection order. The fixture uses the shared approved medal source and public profile predicate. Private and unavailable states have a neutral byline, and deleted attribution exposes no identity or medals. This grants no right to retain deleted-account content.
+
+The fixture takes one bounded evidence snapshot per revision when a report, appeal or staff review needs it, rather than copying every edit. Case reasons, resolutions and staff events are private. The fixture database is destroyed after testing. Before real-user operation, the owner must approve the minimum necessary evidence, access logging and review, exact expiry and disposal, justified hold exceptions, and stale case disposition. No new production retention period is assumed.
+
+### Phase 3B relation graph
+
+| Relation | Dependencies and required disposition |
+|---|---|
+| `post`, `reply` | Owner profile and account eligibility, reporter and reviewer target links, policy metadata, actor request keys and digests, revision and review versions, tombstone and root locks. Scrub subject text and identifiers while preserving others' lawful descendants and same-thread topology. |
+| `post_vote`, `reply_vote` | Voter plus exact target. Erase subject votes and adjust derived scores transactionally. Preserve surviving members' votes as allowed. |
+| `quota` | Account or pseudonymized IP key, action and window. Erase account buckets and define short expiry and private handling for IP buckets. |
+| `moderation_case` | Reporter or appellant, original reviewer, resolver, exact target and versions, dedupe key and digest, reasons and resolutions. Disposition requires exact-row adjudication for mixed-subject content and dependencies. |
+| `moderation_evidence` | Exact target revision, private title and body, and related case references. Inventory and redact or retain only under a specific approved disposition and hold. |
+| `moderation_event` | Staff actor, case and target links, content and decision versions, reason and lock changes. Reconcile audit continuity with approved erasure and retention. |
+| Shared read and authority dependencies | Better Auth accounts and sessions, community staff roles, restrictions, profile eligibility, badge selections and approved medal views. Forum stores no copy of claim or profile identity fields. Revalidate against the shared erasure and restore receipts. |
+
+For both ordinary and exceptional erasure, qualify the graph under exact inventory, scope fingerprints, evidence controls, live-owner guards, receipt reconciliation, independent custody and fenced restore. Canonical 0028 and 0029 and their manifests remain untouched. Phase 3B has no implementation in this batch.
 
 ## Phase 2 fixture contracts
 
@@ -97,7 +143,7 @@ A visible deleted root remains addressable when necessary to preserve another pa
 - **Attribution.** The fixture continues to publish only an eligible handle and display name. Tombstones suppress attribution. Private or deactivated profiles and unavailable bylines have a neutral public fallback without a handle. Phase 3 needs distinct internal states for private, deleted and unavailable so outages or missing profile data cannot produce a deletion label. Keep private and unavailable neutral in public. For eligible profiles, reuse `publicProfileEligible`, `approvedMedalSource`, the existing selected public medal projection in `community/achievements-api.ts` or its batched Arena equivalent, and `publicMedalSchema`. Preserve selection order and the existing two-medal bound. Revoked, unselected or unapproved medals and private claim fields must never enter a public projection. Forum content retention and any deleted-author label need separate approval.
 - **Focused evidence.** PostgreSQL and Chromium coverage includes a stale edit held open during a second tab's save and capability refresh, a cookie switch that rejects an earlier draft, a lost create response recovered with the same request and resulting thread ID, a real SQL statement timeout with a safe retry, malformed paths and request-count assertions for reply expansion. The existing built fixture and Production-denial checks still run in the Forums workflow.
 
-### Phase 3A moderation contract for review
+### Accepted Phase 3A moderation design
 
 | Area | Contract |
 |---|---|
@@ -114,9 +160,9 @@ Include post and reply rows, parent/root dependencies, both vote tables and thei
 
 Before any installable migration or hosted binding, add exact keys and the full graph to ordinary and exceptional erasure inventory, evidence control and scope fingerprints. Qualify row guards, receipt reconciliation, independent custody and fenced restore with stale permits, uncertain outcomes, mixed authorship and holds. Carry forward accepted 0028 and 0029 evidence and preserve their canonical bytes. Keep 3A moderation and 3B erasure separate until these contracts are reviewed. PR #344 proposes migration 0030, and Forums has no migration reservation.
 
-## Phase 2 entry
+## Historical Phase 2 entry
 
-Phase 1 acceptance closes fixture review. Phase 2 still needs authorization and agreement on the persistent row, visibility and pagination contracts. The proposed post, reply and vote relations need reviewed ownership, same-thread ancestry, idempotency, edit versions, transactional scores, runtime privileges and quotas. Settle guest indexing, root tombstone behavior, self-votes and thread locking with the owner.
+These entry notes predate accepted Phase 2 and are historical. Use the current ledger and Phase 3A implementation notes for next actions. The proposed post, reply and vote relations need reviewed ownership, same-thread ancestry, idempotency, edit versions, transactional scores, runtime privileges and quotas. Settle guest indexing, root tombstone behavior, self-votes and thread locking with the owner.
 
 1. The upstream reconciliation branch combines `feature/forums` at `503b2823f518f13d21764434db781a33c79b4776` with `main` at `ebac0283a8a56a5ff0f883d8ca1b1367e1b907ef` in a two-parent merge. The only conflict was in `BETA_READINESS.md`. Both dated entries were retained. The automatic handoff and roadmap merges preserve the Forums acceptance and the upstream release guidance. The shared worked-solution frame from #335 belongs to problem readers, which keep their own loaders and access rules. Integrate the reconciliation into `feature/forums` with an ordinary merge commit after separate owner approval.
 2. Carry forward the accepted 0028 evidence for the existing graph. Main now contains the forward 0029 migration from #329, which preserves the ordinary recent-session and current-password path and adds a verified exceptional case requiring two current independent admin approvals for the same armed intent and trusted-owner execution. The reconciled source includes 0029 and the exact upstream authorization and recovery packages. The latest recorded hosted baseline remains 0028. Policy installation, 0029 installation, quarantine and protected acceptance stay with the erasure workstream. Qualify only the forum changes to inventory, exact-key evidence and redaction, live-owner write guards, scope fingerprints, independent custody and fenced restore through both paths. Preserve receipt reconciliation, stale and revoked permit rejection and role separation. Preserve the installer checks on the 0028 routine definitions. Apply any dependent changes after 0029, with a separately reviewed forward migration.

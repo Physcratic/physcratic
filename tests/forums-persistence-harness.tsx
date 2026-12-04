@@ -2,15 +2,17 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { createRoot } from "react-dom/client";
 import { ForumComposer } from "@/components/forums/forum-composer";
 import { ForumCounts } from "@/components/forums/forum-display";
+import { MedalBadge } from "@/components/community/medal-badge";
+import type { PublicMedal } from "@/lib/community/achievements";
 import { ForumText } from "@/components/forums/forum-text";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ForumMutationUnconfirmed, forumBodyLimit, forumCategories, forumTitleLimit, type ForumCategory } from "@/lib/forums";
 
-type PublicAuthor = { handle: string; displayName: string };
+type PublicAuthor = { handle: string; displayName: string; medals: PublicMedal[] };
 type PublicPost = { id: string; title: string; preview: string; category: ForumCategory; score: number; author: PublicAuthor | null };
-type Thread = { id: string; title: string | null; category: ForumCategory; body: string | null; deleted: boolean; locked: boolean; score: number | null; author: PublicAuthor | null };
-type Reply = { id: string; depth: number; body: string | null; deleted: boolean; score: number | null; hasChildren: boolean; author: PublicAuthor | null };
+type Thread = { id: string; title: string | null; category: ForumCategory; body: string | null; deleted: boolean; locked: boolean; score: number | null; revision: number | null; author: PublicAuthor | null };
+type Reply = { id: string; depth: number; body: string | null; deleted: boolean; score: number | null; hasChildren: boolean; revision: number | null; author: PublicAuthor | null };
 type EditSnapshot = { version: number; title: string | null; body: string };
 type Viewer = { edit: EditSnapshot | null; canEdit: boolean; canDelete: boolean; canVote: boolean; voted: boolean; version: number | null };
 type Page<T> = { items: T[]; nextCursor: string | null };
@@ -28,7 +30,7 @@ async function api<Result>(url: string, method = "GET", body?: unknown, signal?:
   const mutation = method !== "GET";
   const headers = new Headers();
   if (body !== undefined) headers.set("Content-Type", "application/json");
-  if (accountMatch && (mutation || url.endsWith("/viewer"))) headers.set("X-Community-Account", accountMatch);
+  if (accountMatch && (mutation || url.endsWith("/viewer") || url.startsWith(feedUrl + "/moderation?"))) headers.set("X-Community-Account", accountMatch);
   const unconfirmed = () => new ForumMutationUnconfirmed(method === "POST"
     ? "Posting could not be confirmed. Retry the same draft."
     : "The change could not be confirmed. Check the latest content before trying again.");
@@ -86,7 +88,10 @@ function Alert({ message }: { message: string }) {
 
 function Author({ author }: { author: PublicAuthor | null }) {
   return author
-    ? <a className="inline-flex min-h-11 items-center text-sm underline" href={"/u/" + encodeURIComponent(author.handle)}>{author.displayName}</a>
+    ? <div className="flex flex-wrap items-center gap-2">
+      <a className="inline-flex min-h-11 items-center text-sm underline" href={"/u/" + encodeURIComponent(author.handle)}>{author.displayName}</a>
+      {author.medals.map(medal => <MedalBadge key={medal.id} medal={medal} />)}
+    </div>
     : <p className="text-sm">Community member</p>;
 }
 
@@ -95,9 +100,13 @@ function Feed() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-semibold">Forums</h1>
+      {verified && (
+        // eslint-disable-next-line @next/next/no-html-link-for-pages -- The loopback harness uses native navigation.
+        <a className="inline-flex min-h-11 items-center underline" href="/forums/moderation">Moderation cases</a>
+      )}
       {verified ? <ForumComposer publish={async draft => {
-        const { id } = await api<{ id: string }>(feedUrl, "POST", draft);
-        window.location.assign("/forums/" + id);
+        const { id, held } = await api<{ id: string; held?: boolean }>(feedUrl, "POST", draft);
+        window.location.assign(held ? "/forums/moderation" : "/forums/" + id);
       }} /> : <p>Sign in with a verified account to write a post.</p>}
       <Alert message={error} />
       {!value && !error && <p role="status">Loading posts</p>}
@@ -116,6 +125,7 @@ function Feed() {
 
 function ReplyForm({ url, parent, done }: { url: string; parent?: string; done: () => void }) {
   const [body, setBody] = useState("");
+  const [held, setHeld] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
   const request = useRef<{ body: string; id: string } | null>(null);
   const { write, pending, error } = useWrite();
@@ -126,7 +136,8 @@ function ReplyForm({ url, parent, done }: { url: string; parent?: string; done: 
     const requestId = request.current.id;
     void write(async () => {
       try {
-        await api(url, "POST", { body, requestId, ...(parent && { parent }) });
+        const result = await api<{ held?: boolean }>(url, "POST", { body, requestId, ...(parent && { parent }) });
+        setHeld(Boolean(result.held));
       } catch (error) {
         if (error instanceof ForumMutationUnconfirmed) setUnconfirmed(true);
         throw error;
@@ -142,6 +153,7 @@ function ReplyForm({ url, parent, done }: { url: string; parent?: string; done: 
       <Textarea value={body} className={bodyClass} maxLength={2000} disabled={pending} readOnly={unconfirmed} onChange={event => setBody(event.target.value)} />
     </label>
     <button className={button} disabled={pending || !body.trim()}>{pending ? "Posting" : unconfirmed ? "Retry reply" : "Post reply"}</button>
+    {held && <p role="status">Reply held for moderation.</p>}
     <Alert message={error} />
   </form>;
 }
@@ -199,12 +211,12 @@ function Actions({ url, isReply, refresh, done }: { url: string; isReply: boolea
 
 function Replies({ url, parent, refresh, done, open }: { url: string; parent?: string; refresh: number; done: () => void; open: boolean }) {
   const [pagination, setPagination] = useState<{ refresh: number; extra: Reply[]; next: string | null }>();
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const [expanded, setExpanded] = useState<string>();
   const { pending, error: moreError, write } = useWrite();
   const listUrl = url + (parent ? "?parent=" + parent : "");
   const { value, error } = useRead<Page<Reply>>(listUrl, refresh);
   const current = pagination?.refresh === refresh ? pagination : undefined;
-  const more = current ? current.next : value?.nextCursor;
+  const more = (current?.extra.length ?? 0) >= 24 ? null : current ? current.next : value?.nextCursor;
   const loadMore = () => void write(async () => {
     const pageUrl = listUrl + (parent ? "&" : "?") + "after=" + encodeURIComponent(more ?? "");
     const page = await api<Page<Reply>>(pageUrl);
@@ -220,17 +232,16 @@ function Replies({ url, parent, refresh, done, open }: { url: string; parent?: s
         <ForumText value={reply.body ?? ""} />
         <ForumCounts votes={reply.score ?? 0} />
         <Actions url={url + "/" + reply.id} isReply refresh={refresh} done={done} />
+        {postId && reply.revision !== null && <CaseForm caption="Report reply" action={{ op: "report", target: { kind: "reply", postId, replyId: reply.id }, revision: reply.revision }} />}
         {open && reply.depth < 4 && <details><summary className="min-h-11 cursor-pointer">Reply here</summary>
           <ReplyForm url={url} parent={reply.id} done={done} />
         </details>}
       </>}
       {reply.hasChildren && <>
-        <button type="button" className={button} aria-expanded={expanded.has(reply.id)} onClick={() => setExpanded(previous => {
-          const next = new Set(previous);
-          if (next.has(reply.id)) next.delete(reply.id); else next.add(reply.id);
-          return next;
-        })}>{expanded.has(reply.id) ? "Hide replies" : "Show replies"}</button>
-        {expanded.has(reply.id) && <Replies url={url} parent={reply.id} refresh={refresh} done={done} open={open} />}
+        <button type="button" className={button} aria-expanded={expanded === reply.id}
+          onClick={() => setExpanded(previous => previous === reply.id ? undefined : reply.id)}>
+          {expanded === reply.id ? "Hide replies" : "Show replies"}</button>
+        {expanded === reply.id && <Replies url={url} parent={reply.id} refresh={refresh} done={done} open={open} />}
       </>}
     </article>)}
     {more && <button className={button} disabled={pending} onClick={loadMore}>More replies</button>}
@@ -253,6 +264,7 @@ function ThreadPage({ id }: { id: string }) {
         <ForumText value={thread.body ?? ""} />
         <ForumCounts votes={thread.score ?? 0} />
         <Actions url={url} isReply={false} refresh={refresh} done={done} />
+        {thread.revision !== null && <CaseForm caption="Report post" action={{ op: "report", target: { kind: "post", postId: id }, revision: thread.revision }} />}
       </>}
     </article>
     <section aria-labelledby="fixture-discussion" className="space-y-3 border-t pt-3">
@@ -268,4 +280,109 @@ function ThreadPage({ id }: { id: string }) {
   </div>;
 }
 
-createRoot(root).render(<main className="mx-auto max-w-3xl px-4 py-6">{postId ? <ThreadPage id={postId} /> : <Feed />}</main>);
+const moderationUrl = feedUrl + "/moderation";
+type TargetRow = { postId: string; replyId: string | null; revision: number; reviewVersion: number };
+type CaseRow = TargetRow & {
+  id: string; kind: "report" | "appeal"; state: string; version: number; reason: string; resolution: string | null;
+  evidence: { title: string | null; body: string } | null; currentRevision: number; currentReviewVersion: number;
+  threadRevision: number; lockVersion: number; locked: boolean;
+};
+type ModerationData = { role: string | null; cases: CaseRow[]; held: (TargetRow & { title?: string; body?: string })[] };
+function caseTarget(row: TargetRow) {
+  return row.replyId ? { kind: "reply", postId: row.postId, replyId: row.replyId } : { kind: "post", postId: row.postId };
+}
+
+function CaseForm({ caption, action, done }: { caption: string; action: Record<string, unknown>; done?: () => void }) {
+  const { pending, write, error } = useWrite();
+  const [reason, setReason] = useState("");
+  const [saved, setSaved] = useState(false);
+  const request = useRef<{ reason: string; id: string } | null>(null);
+  if (!verified) return null;
+  return <details>
+    <summary className="min-h-11 cursor-pointer">{caption}</summary>
+    <form className="space-y-2" onSubmit={event => {
+      event.preventDefault();
+      void write(async () => {
+        if (request.current?.reason !== reason) request.current = { reason, id: crypto.randomUUID() };
+        const requestFields = action.op === "report" || action.op === "appeal" ? { requestId: request.current.id } : {};
+        await api(moderationUrl, "POST", { ...action, ...requestFields, reason });
+        setSaved(true);
+        done?.();
+      });
+    }}>
+      <label className="block text-sm">Reason
+        <Textarea className={bodyClass} value={reason} maxLength={1000} onChange={event => setReason(event.target.value)} disabled={pending || saved} />
+      </label>
+      <button className={button} disabled={pending || saved || !reason.trim()}>Submit {caption.toLowerCase()}</button>
+      {saved && <p role="status">Submitted</p>}
+      <Alert message={error} />
+    </form>
+  </details>;
+}
+
+function ModerationWorkspace() {
+  const [staff, setStaff] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const reload = () => setRefresh(value => value + 1);
+  const { value, fresh, error } = useRead<ModerationData>(verified ? moderationUrl + "?scope=" + (staff ? "staff" : "mine") : null, refresh);
+  useEffect(() => {
+    window.addEventListener("focus", reload);
+    return () => window.removeEventListener("focus", reload);
+  }, []);
+  return <div className="space-y-4">
+    <h1 className="text-2xl font-semibold">Forum moderation</h1>
+    {!verified ? <p>Sign in with a verified account to view your cases.</p> : <>
+      <nav aria-label="Moderation workspace" className="flex gap-2">
+        <button className={button} aria-pressed={!staff} onClick={() => setStaff(false)}>My cases</button>
+        <button className={button} aria-pressed={staff} onClick={() => setStaff(true)}>Staff queue</button>
+      </nav>
+      <Alert message={error} />
+      {!fresh && !error && <p role="status">Checking access</p>}
+      {fresh && value && !error && <>
+        <section aria-label="Cases" className="space-y-3">
+          <h2 className="text-lg font-semibold">Cases</h2>
+          {!value.cases.length && <p>No cases on this page.</p>}
+          {value.cases.map(row => {
+            const action = { op: "resolve-" + row.kind, target: caseTarget(row), caseId: row.id, caseVersion: row.version,
+              revision: row.revision, reviewVersion: row.currentReviewVersion };
+            return <article className="space-y-2 rounded-md border p-3 [overflow-wrap:anywhere]" key={row.id}>
+              <h3 className="font-semibold">{row.kind === "report" ? "Report" : "Appeal"}</h3>
+              <p>{row.reason}</p><p>{row.state}</p>
+              {row.resolution && <p>{row.resolution}</p>}
+              {staff && <details><summary className="min-h-11 cursor-pointer">Private evidence</summary>
+                {row.evidence && <><p>{row.evidence.title}</p><ForumText value={row.evidence.body} /></>}
+              </details>}
+              {staff && row.kind === "report" && <>
+                <CaseForm caption="Hide reported content" action={{ ...action, decision: "actioned" }} done={reload} />
+                <CaseForm caption="Dismiss report" action={{ ...action, decision: "dismissed" }} done={reload} />
+              </>}
+              {staff && value.role === "admin" && row.kind === "appeal" && <>
+                <CaseForm caption="Accept appeal" action={{ ...action, decision: "accepted", reviewVersion: row.reviewVersion }} done={reload} />
+                <CaseForm caption="Reject appeal" action={{ ...action, decision: "rejected", reviewVersion: row.reviewVersion }} done={reload} />
+              </>}
+              {staff && (!row.locked || value.role === "admin") && <CaseForm caption={row.locked ? "Unlock thread" : "Lock thread"}
+                action={{ op: "lock", target: { kind: "post", postId: row.postId }, decision: row.locked ? "open" : "locked",
+                  revision: row.threadRevision, reviewVersion: row.lockVersion }} done={reload} />}
+            </article>;
+          })}
+        </section>
+        <section aria-label="Restricted content" className="space-y-3">
+          <h2 className="text-lg font-semibold">Restricted content</h2>
+          {!value.held.length && <p>No restricted content on this page.</p>}
+          {value.held.map(row => <article className="space-y-2 rounded-md border p-3 [overflow-wrap:anywhere]" key={row.replyId ?? row.postId}>
+            <h3 className="font-semibold">{row.title ?? (row.replyId ? "Restricted reply" : "Restricted post")}</h3>
+            {staff && row.body && <ForumText value={row.body} />}
+            {staff && <CaseForm caption="Hide content" action={{ op: "review", target: caseTarget(row), revision: row.revision,
+              reviewVersion: row.reviewVersion, decision: "hidden" }} done={reload} />}
+            {staff && value.role === "admin" && <CaseForm caption="Restore content" action={{ op: "review", target: caseTarget(row),
+              revision: row.revision, reviewVersion: row.reviewVersion, decision: "visible" }} done={reload} />}
+            {!staff && <CaseForm caption="Appeal restriction" action={{ op: "appeal", target: caseTarget(row),
+              revision: row.revision, reviewVersion: row.reviewVersion }} done={reload} />}
+          </article>)}
+        </section>
+      </>}
+    </>}
+  </div>;
+}
+
+createRoot(root).render(<main className="mx-auto max-w-3xl px-4 py-6">{postId === "moderation" ? <ModerationWorkspace /> : postId ? <ThreadPage id={postId} /> : <Feed />}</main>);

@@ -5,6 +5,8 @@ import { z } from "zod";
 import { forumBodyLimit, forumTitleLimit } from "./forums";
 import { openCompletionCursor, sealCompletionCursor } from "./opaque-completion-cursor";
 import { readRequestBytes, RequestBodyTimeoutError } from "./submission-request";
+import { forumContentReview } from "./forums-moderation-policy";
+import { trustedCommentIp } from "./community/comments-ip";
 import { isAllowedSubmissionOrigin } from "./submission-security";
 
 const uuid = z.uuid();
@@ -28,11 +30,27 @@ const postCreate = postEdit.omit({ version: true }).extend({ category, requestId
 const replyCreate = replyEdit.omit({ version: true }).extend({ parent: uuid.optional(), requestId: uuid });
 const vote = z.strictObject({ desired: z.boolean() });
 
+const target = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("post"), postId: uuid }),
+  z.strictObject({ kind: z.literal("reply"), postId: uuid, replyId: uuid }),
+]);
+const moderationFields = z.strictObject({ target, reason: boundedText(1000), revision: version });
+const reviewFields = moderationFields.extend({ reviewVersion: version });
+const caseFields = reviewFields.extend({ caseId: uuid, caseVersion: version });
+const moderationInput = z.discriminatedUnion("op", [
+  moderationFields.extend({ op: z.literal("report"), requestId: uuid }),
+  reviewFields.extend({ op: z.literal("appeal"), requestId: uuid }),
+  reviewFields.extend({ op: z.literal("review"), decision: z.enum(["held", "hidden", "visible"]) }),
+  caseFields.extend({ op: z.literal("resolve-report"), decision: z.enum(["dismissed", "actioned"]) }),
+  caseFields.extend({ op: z.literal("resolve-appeal"), decision: z.enum(["accepted", "rejected"]) }),
+  moderationFields.extend({ op: z.literal("lock"), reviewVersion: z.number().int().min(0).max(2147483646), decision: z.enum(["locked", "open"]) }),
+]);
+
 function boundedText(limit: number) {
   return z.string().trim().min(1).refine(value => value.isWellFormed() && !value.includes("\0") && Array.from(value).length <= limit);
 }
 
-type Query = "feed" | "thread" | "replies" | "viewer" | "create_post" | "create_reply" | "change_post" | "change_reply" | "set_vote";
+type Query = "feed" | "thread" | "replies" | "viewer" | "create_post" | "create_reply" | "change_post" | "change_reply" | "set_vote" | "moderation_read" | "moderation_write";
 type FeedRow = { id: string; createdAt: string; score: number };
 type ReplyRow = { id: string; positionCreatedAt: string; createdAt: string | null };
 type Options = {
@@ -41,6 +59,7 @@ type Options = {
   origin: string;
   cursorSecret: string;
   writes?: boolean;
+  ip?: (request: Request) => string;
 };
 
 class ForumResponseError extends Error {
@@ -74,7 +93,7 @@ export function forumAccountMatch(secret: string, userId: string) {
 
 // Only the loopback fixture harness supplies the isolated LOGIN and session binding.
 // This factory has no App Router route or environment-controlled installation path.
-export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false }: Options) {
+export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp }: Options) {
   const query = async <Result>(operation: Query, args: unknown[]): Promise<Result> => {
     const parameters = args.map((_, index) => "$" + (index + 1)).join(",");
     const config = { text: `SELECT forum_fixture.${operation}(${parameters}) AS value`, values: args, query_timeout: 6000 };
@@ -94,9 +113,10 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
     try {
       if (request.url.length > 2048) throw new ForumResponseError(400, "Invalid forum request.");
       const url = new URL(request.url);
+      const moderation = url.pathname === "/api/forums/moderation";
       const match = route.exec(url.pathname);
-      if (!match) return unavailable();
-      const [, rawPost, replies, rawReply, action] = match;
+      if (!match && !moderation) return unavailable();
+      const [, rawPost, replies, rawReply, action] = match ?? [];
       if ((rawPost && !uuid.safeParse(rawPost).success) ||
           (rawReply && !uuid.safeParse(rawReply).success) || (action && replies && !rawReply)) return unavailable();
       const root = rawPost?.toLowerCase() ?? null;
@@ -106,6 +126,12 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       const { method } = request;
 
       if (method === "GET") {
+        if (moderation) {
+          const { scope } = z.strictObject({ scope: z.enum(["mine", "staff"]) }).parse(queryArgs);
+          const actor = await session(request);
+          if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
+          return response(await query("moderation_read", [actor.id, scope === "staff"]));
+        }
         if (!root) {
           const { category, sort, limit, after } = filters.parse(queryArgs);
           const scope = ["forums-test-feed", category, sort];
@@ -136,11 +162,12 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
         throw new ForumResponseError(405, "Method not allowed.");
       }
 
-      const create = method === "POST" && !action && (!root || (replies && !item));
+      const caseAction = moderation && method === "POST";
+      const create = !moderation && method === "POST" && !action && (!root || (replies && !item));
       const change = (method === "PATCH" || method === "DELETE") && !action && root && (!replies || item);
       const voting = method === "PUT" && action === "vote";
-      if (!create && !change && !voting) throw new ForumResponseError(405, "Method not allowed.");
-      if (!writes) throw new ForumResponseError(503, "Forum writes are unavailable.");
+      if (!create && !change && !voting && !caseAction) throw new ForumResponseError(405, "Method not allowed.");
+      if (!writes && !caseAction && method !== "DELETE") throw new ForumResponseError(503, "Forum writes are unavailable.");
       if (url.search) throw new ForumResponseError(400, "Invalid forum request.");
       if (!isAllowedSubmissionOrigin(request, [origin])) throw new ForumResponseError(403, "Request not permitted.");
       const actor = await session(request);
@@ -149,30 +176,40 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
         throw new ForumResponseError(415, "Send JSON.");
       const bytes = await readRequestBytes(request, 52000, 5000);
       const input: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      const address = ip(request);
+      if (caseAction) {
+        const { target, ...data } = moderationInput.parse(input);
+        if (data.op === "lock" && target.kind !== "post") throw new ForumResponseError(400, "Select a thread.");
+        return response(await query("moderation_write", [actor.id, address, { ...data, ...target }]));
+      }
       if (create && !root) {
         const data = postCreate.parse(input);
-        return response({ id: await query("create_post", [actor.id, data.requestId, data.category, data.title, data.body]) });
+        const review = forumContentReview(data.title, data.body);
+        return response({ id: await query("create_post", [actor.id, data.requestId, data.category, data.title, data.body, review, address]),
+          ...(review.state === "held" && { held: true }) });
       }
       if (create) {
         const data = replyCreate.parse(input);
-        return response({ id: await query("create_reply", [actor.id, data.requestId, root, data.parent ?? null, data.body]) });
+        const review = forumContentReview(null, data.body);
+        return response({ id: await query("create_reply", [actor.id, data.requestId, root, data.parent ?? null, data.body, review, address]),
+          ...(review.state === "held" && { held: true }) });
       }
       if (voting) {
         const data = vote.parse(input);
-        return response({ score: await query("set_vote", [actor.id, root, item, data.desired]) });
+        return response({ score: await query("set_vote", [actor.id, root, item, data.desired, address]) });
       }
       if (method === "DELETE") {
         const data = versionOnly.parse(input);
         return response({ version: item
-          ? await query("change_reply", [actor.id, root, item, data.version, null])
-          : await query("change_post", [actor.id, root, data.version, null, null]) });
+          ? await query("change_reply", [actor.id, root, item, data.version, null, null, address])
+          : await query("change_post", [actor.id, root, data.version, null, null, null, address]) });
       }
       if (item) {
         const data = replyEdit.parse(input);
-        return response({ version: await query("change_reply", [actor.id, root, item, data.version, data.body]) });
+        return response({ version: await query("change_reply", [actor.id, root, item, data.version, data.body, forumContentReview(null, data.body), address]) });
       }
       const data = postEdit.parse(input);
-      return response({ version: await query("change_post", [actor.id, root, data.version, data.title, data.body]) });
+      return response({ version: await query("change_post", [actor.id, root, data.version, data.title, data.body, forumContentReview(data.title, data.body), address]) });
     } catch (error) {
       if (error instanceof ForumResponseError) return response({ error: error.message }, error.status);
       if (error instanceof RangeError) return response({ error: "Forum request is too large." }, 413);
@@ -184,6 +221,13 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       if (code === "42501") return response({ error: "Request not permitted." }, 403);
       if (code === "P0409") return response({ error: "Forum content changed or the thread is closed. Reload and try again." }, 409);
       if (code === "23514") return response({ error: "Forum action is invalid." }, 400);
+      if (code === "23505") return response({ error: "An active case already exists for this revision." }, 409);
+      if (code === "P0422") return response({ error: "This text cannot be posted." }, 422);
+      if (code === "P0429") {
+        const limited = response({ error: "Too many forum actions. Try again shortly." }, 429);
+        limited.headers.set("Retry-After", "60");
+        return limited;
+      }
       if (code === "57014") return response({ error: "Forum database request timed out. Check your changes before trying again." }, 503);
       return response({ error: "Forums are temporarily unavailable." }, 503);
     }
