@@ -1,3 +1,7 @@
+## Problem reader copy cleanup (4 December 2026)
+
+Apply the [owner copy decision](PRODUCT_DECISIONS.md) at the presentation layer only. Verify the focused feedback and reader checks and exact-head CI before merge. No persistence or grading changes.
+
 ## Contest and ranking launch layout (4 December 2026)
 
 Restore the homepage contest status and card-based Coming soon states in the Contests and Rankings views, per [product decisions](PRODUCT_DECISIONS.md). Verify focused rendering and responsive browser coverage and exact-head CI before owner-approved merge. Release and live contest/ranking activation remain separate.

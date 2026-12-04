@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Problem reader copy cleanup (4 December 2026)
+
+Owner requests removal of four redundant reader and answer-feedback strings. The UI-only change preserves save receipts, no-save warnings, sampled grading caveats and retry advice. Source inspection and focused regression assertions added. See the PR for verification status. No database, grading contract, dependency or deployment changes.
+
 ## Contest and ranking launch layout (4 December 2026)
 
 Owner correction to #346: restore the homepage Featured contest card and the responsive highlights grid, plus the Contests and Rankings card containers with Coming soon inside. Keep live lists and ranking search disabled and preserve staff management access. Focused rendering and browser assertions added. See the branch PR for exact-head verification and review. No deployment, backend or persistence changes authorized.
