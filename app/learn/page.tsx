@@ -31,7 +31,7 @@ export default function LearnPage() {
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Learn</h1>
       <p className="mt-4 max-w-prose text-lg text-muted-foreground">
         Learn how to use Physcratic, publish a problem or plan your physics
-        olympiad study. The olympiad guides include numbered sources.
+        olympiad study.
       </p>
       <p className="mt-3 max-w-prose text-sm text-muted-foreground">
         For olympiad dates and entry rules, confirm details with your national

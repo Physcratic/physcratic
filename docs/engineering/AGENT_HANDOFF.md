@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Learn copy cleanup (4 December 2026)
+
+Owner requests a shorter Learn hub introduction and guide review copy. Display concise credit only on reviewed guides, omit review disclaimers and preserve review records and citations. Browser assertions cover all seven guides and hub. See the PR for exact-head verification status. No data or deployment changes.
+
 ## Problem reader copy cleanup (4 December 2026)
 
 Owner requests removal of four redundant reader and answer-feedback strings. The UI-only change preserves save receipts, no-save warnings, sampled grading caveats and retry advice. Source inspection and focused regression assertions added. See the PR for verification status. No database, grading contract, dependency or deployment changes.

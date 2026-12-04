@@ -1,3 +1,7 @@
+## Learn copy cleanup (4 December 2026)
+
+Apply the [owner Learn copy decision](PRODUCT_DECISIONS.md), preserving recorded review and citation metadata. Verify focused browser assertions and exact-head CI before merge.
+
 ## Problem reader copy cleanup (4 December 2026)
 
 Apply the [owner copy decision](PRODUCT_DECISIONS.md) at the presentation layer only. Verify the focused feedback and reader checks and exact-head CI before merge. No persistence or grading changes.
