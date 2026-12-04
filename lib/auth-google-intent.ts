@@ -16,7 +16,6 @@ const googleFlow = z.discriminatedUnion("kind", [
     username: z.string().optional(),
     profileDisclosureVersion: z.string().optional(),
   }),
-  base.extend({ kind: z.literal("link"), sessionId: z.string().min(1) }),
 ]);
 
 export type GoogleFlow = z.infer<typeof googleFlow>;

@@ -28,7 +28,9 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError =
   const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setErrorText] = useState(() => googleFeedback(googleStatus));
   // What the button under an error does: sign in instead, reset a password, jump to the Terms box, or try the same thing again.
-  const [fix, setFix] = useState<"sign-in" | "reset" | "terms" | "retry" | "reload" | null>(null);
+  const [fix, setFix] = useState<"sign-in" | "reset" | "terms" | "retry" | "reload" | null>(
+    () => mode === "sign-up" && googleStatus === "existing-account" ? "sign-in" : null,
+  );
   const setError = (text: string, next: typeof fix = null) => { setErrorText(text); setFix(next); };
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);

@@ -1,13 +1,11 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { verifyProviderIdToken, type BetterAuthOptions, type BetterAuthPlugin, type OAuth2Tokens } from "better-auth";
-import { addOAuthServerContext, APIError, createAuthMiddleware, getAuthoritativeSessionFromCtx, getOAuthState } from "better-auth/api";
+import { getCurrentAdapter, verifyProviderIdToken, type BetterAuthOptions, type BetterAuthPlugin, type OAuth2Tokens } from "better-auth";
+import { addOAuthServerContext, APIError, createAuthMiddleware } from "better-auth/api";
 import { google } from "better-auth/social-providers";
-import type { Pool } from "pg";
 import { z } from "zod";
 import { safeReturnTo } from "@/components/account/return-path";
 import { googleCallbackPath, googleFlowLifetime, readGoogleFlow, type GoogleFlow } from "./auth-google-intent";
-import { accountIsBanned } from "./community/account-restriction";
 import { signupCaptchaVerifier } from "./signup-captcha";
 import { profileSignupClaim, requireTerms } from "./signup-policy";
 
@@ -29,10 +27,8 @@ export function googleSignInSettings(env: NodeJS.ProcessEnv = process.env) {
 const fail = (code: string, status: "BAD_REQUEST" | "FORBIDDEN" | "SERVICE_UNAVAILABLE" = "BAD_REQUEST") =>
   new APIError(status, { code });
 const proofKey = (id: string) => `physcratic-google:${id}`;
-const linkLockKey = (id: string) => `physcratic-google-link:${id}`;
 const googleCallback = (ctx: { path?: string; params?: Record<string, unknown> }) =>
   ctx.path === "/callback/:id" && ctx.params?.id === "google";
-const startPaths = ["/sign-in/social", "/link-social"];
 const signupInput = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   termsAccepted: z.literal(true),
@@ -73,15 +69,13 @@ function googleReturnTo(value: unknown) {
     ? path : "/dashboard";
 }
 
-export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
+export function createGoogleAuth({ settings, profileSignupEnabled }: {
   settings: NonNullable<ReturnType<typeof googleSignInSettings>>;
-  pool: Pool;
   profileSignupEnabled: boolean;
 }) {
   const { origin, clientId, clientSecret } = settings;
   const captcha = signupCaptchaVerifier();
   const native = google({ clientId, clientSecret });
-  const linkLeases = new WeakMap<Request, { key: string; id: string }>();
   const googleProvider = {
     clientId, clientSecret,
     disableImplicitSignUp: true,
@@ -112,7 +106,7 @@ export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
           throw fail("GOOGLE_ORIGIN", "FORBIDDEN");
       }),
     }, {
-      matcher: (ctx) => startPaths.includes(ctx.path ?? "") && ctx.body?.provider === "google",
+      matcher: (ctx) => ctx.path === "/sign-in/social" && ctx.body?.provider === "google",
       handler: createAuthMiddleware(async (ctx) => {
         const request = ctx.request;
         if (!request || !onGoogleOrigin(request, origin) || request.headers.get("origin") !== origin)
@@ -126,17 +120,7 @@ export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
         const returnTo = googleReturnTo(body.additionalData?.returnTo);
         const common = { id, expiresAt };
         let flow: GoogleFlow;
-        let destination: string;
-        if (ctx.path === "/link-social") {
-          const session = await getAuthoritativeSessionFromCtx(ctx);
-          const age = session ? Date.now() - new Date(session.session.createdAt).getTime() : Infinity;
-          if (!session?.user.emailVerified || age < 0 || age > googleFlowLifetime)
-            throw fail("GOOGLE_LINK_REAUTH", "FORBIDDEN");
-          if (body.additionalData?.account !== session.user.id) throw fail("GOOGLE_LINK_REAUTH", "FORBIDDEN");
-          if (await accountIsBanned(pool, session.user.id)) throw fail("ACCOUNT_BANNED", "FORBIDDEN");
-          flow = { ...common, kind: "link", sessionId: session.session.id };
-          destination = "/settings?google=linked#google-settings";
-        } else if (body.requestSignUp === true) {
+        if (body.requestSignUp === true) {
           requireTerms(body.additionalData);
           const parsed = signupInput.safeParse(body.additionalData);
           if (!parsed.success) throw fail("GOOGLE_SIGNUP_DETAILS");
@@ -146,10 +130,8 @@ export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
           const verdict = await captcha(request.headers);
           if (verdict) throw fail("GOOGLE_CAPTCHA", verdict === 500 ? "SERVICE_UNAVAILABLE" : "FORBIDDEN");
           flow = { ...common, ...parsed.data, kind: "sign-up", name, acceptedAt: Date.now() };
-          destination = returnTo;
         } else {
           flow = { ...common, kind: "sign-in" };
-          destination = returnTo;
         }
         const proof = await ctx.context.internalAdapter.createVerificationValue({
           identifier: proofKey(id), value: "1", expiresAt: new Date(expiresAt),
@@ -157,23 +139,12 @@ export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
         if (!proof) throw fail("GOOGLE_UNAVAILABLE", "SERVICE_UNAVAILABLE");
         delete body.additionalData;
         await addOAuthServerContext({ physcraticGoogle: flow });
-        const errorPath = flow.kind === "link" ? "/settings" : flow.kind === "sign-up" ? "/sign-up" : "/sign-in";
-        const errorURL = new URL(errorPath, origin);
-        if (flow.kind !== "link") errorURL.searchParams.set("returnTo", returnTo);
+        const errorURL = new URL(flow.kind === "sign-up" ? "/sign-up" : "/sign-in", origin);
+        errorURL.searchParams.set("returnTo", returnTo);
         return { context: { body: {
           provider: "google", disableRedirect: true, requestSignUp: flow.kind === "sign-up",
-          callbackURL: new URL(destination, origin).href, errorCallbackURL: errorURL.href,
+          callbackURL: new URL(returnTo, origin).href, errorCallbackURL: errorURL.href,
         } } };
-      }),
-    }], after: [{
-      matcher: googleCallback,
-      handler: createAuthMiddleware(async ({ request }) => {
-        const lease = request && linkLeases.get(request);
-        if (lease) {
-          // Only the callback that acquired the lease can release it. A crash leaves an expiring row.
-          await pool.query('DELETE FROM "verification" WHERE id=$1 AND value=$2', [lease.key, lease.id])
-            .catch(() => {});
-        }
       }),
     }] },
   } satisfies BetterAuthPlugin;
@@ -181,45 +152,30 @@ export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
   const validateUserInfo: NonNullable<NonNullable<BetterAuthOptions["user"]>["validateUserInfo"]> = async ({ user, source }, ctx) => {
     const { action, oauth } = source;
     if (oauth?.providerId !== "google") return;
+    if (action === "link-account") return { error: "GOOGLE_LINKING_DISABLED" };
     const flow = await readGoogleFlow();
     if (!flow || !ctx.request || !onGoogleOrigin(ctx.request, origin) ||
         !await ctx.context.internalAdapter.consumeVerificationValue(proofKey(flow.id)))
       return { error: "GOOGLE_FLOW_EXPIRED" };
     if (user.emailVerified !== true || !user.email) return { error: "GOOGLE_EMAIL_UNVERIFIED" };
+    const email = user.email.toLowerCase();
+    const local = action === "sign-in" && user.id ? await ctx.context.internalAdapter.findUserById(user.id) : null;
+    if (action === "sign-in" && local?.emailVerified !== true) return { error: "GOOGLE_EMAIL_UNVERIFIED" };
     if (action === "create-user") {
       if (flow.kind !== "sign-up") return { error: "GOOGLE_FLOW_EXPIRED" };
       // Google is authoritative for Gmail and Workspace, but a verified third-party address can be stale.
-      if (!user.email.toLowerCase().endsWith("@gmail.com") &&
+      if (!email.endsWith("@gmail.com") &&
           !(typeof oauth.profile?.hd === "string" && oauth.profile.hd.length))
         return { error: "GOOGLE_USE_EMAIL_SIGNUP" };
     }
-    if (action === "sign-in") {
-      const local = user.id && await ctx.context.internalAdapter.findUserById(user.id);
-      if (!local || local.emailVerified !== true) return { error: "GOOGLE_EMAIL_UNVERIFIED" };
-    }
-    if (action === "link-account") {
-      const state = await getOAuthState();
-      const session = await getAuthoritativeSessionFromCtx(ctx);
-      const age = session ? Date.now() - new Date(session.session.createdAt).getTime() : Infinity;
-      if (flow.kind !== "link" || !session?.user.emailVerified || session.session.id !== flow.sessionId ||
-          session.user.id !== user.id || session.user.email !== state?.link?.email ||
-          age < 0 || age > 2 * googleFlowLifetime) return { error: "GOOGLE_LINK_REAUTH" };
-      if (await accountIsBanned(pool, session.user.id)) return { error: "ACCOUNT_BANNED" };
-      if (session.user.email.toLowerCase() !== user.email.toLowerCase()) return { error: "GOOGLE_LINK_CONFLICT" };
-      // The provider key is unique via account.id. This short lease also serializes
-      // two distinct Google subjects trying to attach to the same Physcratic user.
-      const key = linkLockKey(session.user.id);
-      const lease = await pool.query(`
-        INSERT INTO "verification" (id, identifier, value, "expiresAt")
-        VALUES ($1, $1, $2, $3)
-        ON CONFLICT (id) DO UPDATE SET value=EXCLUDED.value, "expiresAt"=EXCLUDED."expiresAt"
-        WHERE "verification"."expiresAt" < clock_timestamp()
-      `, [key, flow.id, new Date(Date.now() + googleFlowLifetime)]);
-      if (lease.rowCount !== 1) return { error: "GOOGLE_LINK_CONFLICT" };
-      linkLeases.set(ctx.request, { key, id: flow.id });
-      const accounts = await ctx.context.internalAdapter.findAccounts(session.user.id);
-      if (accounts.some((account) => account.providerId === "google" && account.accountId !== oauth.profile?.sub))
-        return { error: "GOOGLE_LINK_CONFLICT" };
+    if (local?.email.toLowerCase() !== email) {
+      // Better Auth normalizes new addresses. The user.email constraint arbitrates concurrent
+      // inserts. This check also detects older mixed-case rows and collisions after a Google email change.
+      const adapter = await getCurrentAdapter(ctx.context.adapter);
+      const existing = await adapter.findOne({
+        model: "user", select: ["id"], where: [{ field: "email", value: email, mode: "insensitive" }],
+      });
+      if (existing) return { error: "GOOGLE_EXISTING_ACCOUNT" };
     }
     return;
   };
@@ -228,12 +184,8 @@ export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
     create: { before: async (account) => {
       if (account.providerId !== "google") return;
       // The legacy table has only an id primary key. A stable id makes subject ownership
-      // unique across parallel registrations/links, even when provider email changes.
+      // unique across parallel registrations, even when provider email changes.
       return { data: { ...account, id: `google:${account.accountId}`, ...clearedProviderData } };
-    } },
-    update: { before: async (account, ctx) => {
-      if (!ctx || !googleCallback(ctx)) return;
-      return { data: { ...account, ...clearedProviderData } };
     } },
   } satisfies NonNullable<NonNullable<BetterAuthOptions["databaseHooks"]>["account"]>;
 
@@ -252,7 +204,7 @@ export function googleCallbackResponse(response: Response, request: Request) {
   const location = response.headers.get("location");
   const target = location ? new URL(location, settings.origin) : null;
   const isErrorPage = target && target.origin === settings.origin &&
-    ["/sign-in", "/sign-up", "/settings", "/api/auth/error"].includes(target.pathname) &&
+    ["/sign-in", "/sign-up", "/api/auth/error"].includes(target.pathname) &&
     (target.pathname === "/api/auth/error" || target.searchParams.has("error"));
   const headers = new Headers(response.headers);
   headers.set("cache-control", "private, no-store");
@@ -261,11 +213,10 @@ export function googleCallbackResponse(response: Response, request: Request) {
     status: response.status, headers,
   });
 
-  const page = target && isErrorPage && ["/sign-up", "/settings"].includes(target.pathname) ? target.pathname : "/sign-in";
+  const page = target && isErrorPage && target.pathname === "/sign-up" ? "/sign-up" : "/sign-in";
   const next = new URL(page, settings.origin);
-  if (target && page !== "/settings") next.searchParams.set("returnTo", googleReturnTo(target.searchParams.get("returnTo")));
+  if (target) next.searchParams.set("returnTo", googleReturnTo(target.searchParams.get("returnTo")));
   next.searchParams.set("google", response.status === 429 ? "rate-limited" : googleErrorCode(target?.searchParams.get("error") ?? null));
-  if (page === "/settings") next.hash = "google-settings";
   headers.delete("content-length");
   headers.delete("content-type");
   headers.set("location", next.href);
@@ -276,12 +227,9 @@ function googleErrorCode(error: string | null) {
   switch (error) {
     case "access_denied": return "cancelled";
     case "signup_disabled": return "sign-up-required";
-    case "account_not_linked": return "existing-account";
-    case "email_does_not_match":
-    case "account_already_linked_to_different_user":
-    case "GOOGLE_LINK_CONFLICT": return "conflict";
+    case "account_not_linked":
+    case "GOOGLE_EXISTING_ACCOUNT": return "existing-account";
     case "ACCOUNT_BANNED": return "restricted";
-    case "GOOGLE_LINK_REAUTH": return "reauth";
     case "GOOGLE_EMAIL_UNVERIFIED": return "unverified";
     case "GOOGLE_USE_EMAIL_SIGNUP": return "use-email";
     case "unable_to_create_user": return "signup-details";

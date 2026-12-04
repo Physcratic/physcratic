@@ -140,7 +140,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
   }
   const signup = (name = "Chosen Name") => ({ requestSignUp: true, additionalData: { name, termsAccepted: true, termsVersion: TERMS_VERSION } });
   async function start(body: object = {}, config: Parameters<typeof call>[1] = {}) {
-    const response = await call(config.cookie ? "/link-social" : "/sign-in/social", {
+    const response = await call("/sign-in/social", {
       ...config, body: { provider: "google", disableRedirect: true, ...body },
     });
     assert.equal(response.status, 200, await response.clone().text());
@@ -161,10 +161,10 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     codes.set(code, { claims, challenge: flow.challenge });
     return `/callback/google?${new URLSearchParams({ state: flow.state, code })}`;
   };
-  async function callback(flow: Awaited<ReturnType<typeof start>>, claims: Claims, session = flow.config.cookie) {
+  async function callback(flow: Awaited<ReturnType<typeof start>>, claims: Claims) {
     const result = await call(tokenPath(flow, claims), {
       instance: flow.config.instance, requestOrigin: flow.config.requestOrigin, host: flow.config.host,
-      cookie: [flow.stateCookie, session].filter(Boolean).join("; "),
+      cookie: flow.stateCookie,
     });
     assert.equal(result.status, 302, await result.clone().text());
     return result;
@@ -274,56 +274,63 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     await pool.query("DELETE FROM community_restriction WHERE user_id=$1", [accountId]);
   });
 
-  await t.test("requires authenticated linking, preserves account identity and rejects collisions", async () => {
+  await t.test("rejects existing email collisions, blocks manual linking and preserves credential accounts", async () => {
     const existing = await credentials("existing@gmail.com", true);
-    const existingClaims = { email: "existing@gmail.com", sub: "1007" };
+    const existingClaims = { email: "EXISTING@gmail.com", sub: "1007" };
     await pool.query('UPDATE "user" SET image=$1 WHERE id=$2', ["/existing-avatar", existing.id]);
     await pool.query(
       "INSERT INTO community_profile (user_id,handle,display_name) VALUES ($1,$2,$3)",
       [existing.id, "original_handle", "Original Display"],
     );
-    assert.equal(status(await callback(await start(signup(), { captcha: "valid-collision" }), existingClaims)), "existing-account");
+    const snapshot = async () => (await pool.query(`
+      SELECT to_jsonb(u) AS "user", to_jsonb(p) AS profile, to_jsonb(a) AS account
+      FROM "user" u JOIN community_profile p ON p.user_id=u.id JOIN "account" a ON a."userId"=u.id
+      WHERE u.id=$1 ORDER BY a.id
+    `, [existing.id])).rows;
+    const prior = await snapshot();
+    assert.equal(prior.length, 1);
+    const collision = await callback(await start(signup(), { captcha: "valid-collision" }), existingClaims);
+    assert.equal(status(collision), "existing-account");
+    assert.equal(cookie(collision, "session_token"), undefined);
     assert.equal(status(await callback(await start(), existingClaims)), "existing-account");
-    const noSession = await call("/link-social", { body: { provider: "google" } });
-    assert.equal(noSession.status, 403);
-    const link = await start({ additionalData: { account: existing.id } }, { cookie: existing.cookie });
-    const linked = await callback(link, existingClaims);
-    assert.equal(status(linked), "linked");
-    assert.equal(cookie(linked, "session_token"), undefined);
-    assert.equal((await pool.query('SELECT 1 FROM "verification" WHERE id=$1', [`physcratic-google-link:${existing.id}`])).rowCount, 0);
-    const signedIn = await callback(await start(), existingClaims);
-    const session = await call("/get-session", { cookie: cookie(signedIn, "session_token") });
-    assert.equal((await session.json()).user.id, existing.id);
-    const { rows: [original] } = await pool.query(`
-      SELECT u.name, u.image, p.handle, p.display_name
-      FROM "user" u JOIN community_profile p ON p.user_id=u.id WHERE u.id=$1
-    `, [existing.id]);
-    assert.deepEqual(original, {
-      name: "Original account name", image: "/existing-avatar", handle: "original_handle", display_name: "Original Display",
-    });
-    const parallel = await credentials("parallel@gmail.com", true);
-    const parallelStarts = await Promise.all([0, 1].map(() =>
-      start({ additionalData: { account: parallel.id } }, { cookie: parallel.cookie })));
-    const parallelResults = await Promise.all(parallelStarts.map((flow, i) =>
-      callback(flow, { email: "parallel@gmail.com", sub: String(2000 + i) })));
-    assert.deepEqual(parallelResults.map(status).sort(), ["conflict", "linked"]);
-    assert.equal((await pool.query('SELECT 1 FROM "account" WHERE "userId"=$1 AND "providerId"=$2', [parallel.id, "google"])).rowCount, 1);
+    // Even a returning Google identity cannot use a changed Google email to attach to this credential account.
+    assert.equal(status(await callback(await start(), { ...existingClaims, sub: claims.sub })), "existing-account");
 
-    const different = await start({ additionalData: { account: existing.id } }, { cookie: existing.cookie });
-    assert.equal(status(await callback(different, { ...existingClaims, sub: "1008" })), "conflict");
-    const conflicting = await start({ additionalData: { account: existing.id } }, { cookie: existing.cookie });
-    assert.equal(status(await callback(conflicting, { ...existingClaims, sub: claims.sub })), "conflict");
-    const wrongBrowser = await start({ additionalData: { account: existing.id } }, { cookie: existing.cookie });
-    assert.equal(status(await callback(wrongBrowser, existingClaims, googleSession)), "reauth");
+    assert.equal(auth.options.account?.accountLinking?.enabled, false);
+    assert.equal((await call("/link-social", { body: { provider: "google" }, cookie: existing.cookie })).status, 404);
+    assert.equal((await call("/link-social", { body: { provider: "google", idToken: { token: "direct" } }, cookie: existing.cookie })).status, 404);
+    assert.deepEqual(await snapshot(), prior);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM "user" WHERE lower(email)=$1', ["existing@gmail.com"])).rows[0].n, 1);
 
     await credentials("unverified@gmail.com", false);
     assert.equal(status(await callback(await start(signup(), { captcha: "valid-unverified" }), {
       email: "unverified@gmail.com", sub: "1009",
     })), "existing-account");
     assert.equal((await pool.query('SELECT "emailVerified" FROM "user" WHERE email=$1', ["unverified@gmail.com"])).rows[0].emailVerified, false);
+
+    const legacy = await credentials("legacy@gmail.com", true);
+    await pool.query('UPDATE "user" SET email=$1 WHERE id=$2', ["Legacy@gmail.com", legacy.id]);
+    assert.equal(status(await callback(await start(signup(), { captcha: "valid-legacy" }), {
+      email: "legacy@gmail.com", sub: "1010",
+    })), "existing-account");
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM "user" WHERE lower(email)=$1', ["legacy@gmail.com"])).rows[0].n, 1);
+
     assert.equal(status(await callback(await start(signup(), { captcha: "valid-third-party" }), {
       email: "claimed@example.invalid", sub: "1011",
     })), "use-email");
+  });
+
+  await t.test("concurrent Google registrations preserve unique local email and Google subjects", async () => {
+    const byEmail = await Promise.all([0, 1].map((i) => start(signup(), { captcha: `valid-duplicate-email-${i}` })));
+    const emailResults = await Promise.all(byEmail.map((flow, i) =>
+      callback(flow, { email: "duplicate@gmail.com", sub: String(2000 + i) })));
+    assert.equal(emailResults.filter(response => cookie(response, "session_token")).length, 1);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM "user" WHERE email=$1', ["duplicate@gmail.com"])).rows[0].n, 1);
+
+    const bySubject = await Promise.all([0, 1].map((i) => start(signup(), { captcha: `valid-duplicate-subject-${i}` })));
+    await Promise.all(bySubject.map((flow, i) => callback(flow, { email: `subject-${i}@gmail.com`, sub: "2002" })));
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM "user" WHERE email LIKE $1', ["subject-%@gmail.com"])).rows[0].n, 1);
+    assert.equal((await pool.query('SELECT count(*)::int AS n FROM "account" WHERE "providerId"=$1 AND "accountId"=$2', ["google", "2002"])).rows[0].n, 1);
   });
 
   await t.test("redirect, identity, cancellation and shared database budget checks", async () => {

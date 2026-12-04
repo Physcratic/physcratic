@@ -25,12 +25,10 @@ export function googleFeedback(code: string | string[] | undefined) {
     case "expired": return "This Google sign-in link has expired or was already used. Start again here.";
     case "sign-up-required": return "Create an account first to use Google sign-in.";
     case "signup-details": return "We couldn’t create your account. Check your details and try a different username if you chose one.";
-    case "existing-account": return "Sign in with your existing Physcratic details, then link Google in Settings. If you still need to verify your email, use the verification link we sent you.";
-    case "conflict": return "We couldn’t link this Google account. Use the Google account with the same email as your Physcratic account and check that it’s available to link.";
+    case "existing-account": return "This email already has a Physcratic account. Sign in with your email and password.";
     case "restricted": return "This account is restricted. Contact support to request a review.";
     case "unverified": return "Google hasn’t verified this email address. Choose another Google account or continue by email.";
-    case "use-email": return "Create your account by email first. After verifying your address, you can link Google in Settings.";
-    case "reauth": return "Sign out and sign in again, then return to Settings to link Google.";
+    case "use-email": return "Use Gmail or Google Workspace to sign up with Google. You can also create an account by email.";
     case "rate-limited": return "Too many attempts. Wait a minute and try again.";
     case "unavailable": return "Google sign-in is unavailable. You can continue by email.";
     case "error": return "Google sign-in couldn’t be completed. Try again or continue by email.";

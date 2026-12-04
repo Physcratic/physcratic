@@ -1,10 +1,9 @@
 "use client";
 import Link from "next/link";
-import React, { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import React, { useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, KeyRound, Mail } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { accountErrorMessage, EMAIL_NOT_READY_MESSAGE } from "@/lib/account-messages";
-import { googleFeedback } from "./google-sign-in";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingLines } from "@/components/loading-lines";
@@ -101,58 +100,15 @@ export function PasswordSection({ email, hasPassword, emailReady }: { email: str
   </section>;
 }
 
-const GoogleSettingsContext = createContext<{ status?: string | string[] } | null>(null);
-
-export function GoogleSettingsProvider({ status, children }: { status?: string | string[]; children: ReactNode }) {
-  return <GoogleSettingsContext.Provider value={{ status }}>{children}</GoogleSettingsContext.Provider>;
-}
-
-function GoogleSettings({ linked, status }: { linked: boolean; status?: string | string[] }) {
-  const { data } = authClient.useSession();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(() => googleFeedback(status));
-  const user = data?.user;
-  if (!user?.emailVerified) return null;
-  const accountId = user.id;
-  async function linkGoogle() {
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const result = await authClient.linkSocial({
-        provider: "google", disableRedirect: true, additionalData: { account: accountId },
-      });
-      if (result.data?.url) {
-        window.location.assign(result.data.url);
-        return;
-      }
-      const code = result.error?.code === "GOOGLE_LINK_REAUTH" ? "reauth"
-        : result.error?.code === "ACCOUNT_BANNED" ? "restricted"
-          : result.error?.status === 429 ? "rate-limited" : "error";
-      setError(googleFeedback(code));
-    } catch { setError(googleFeedback("error")); }
-    setBusy(false);
-  }
-  return <section id="google-settings" aria-labelledby="google-heading" className={sectionClass}>
-    <SectionHeader id="google-heading" title="Google sign-in" icon={KeyRound} tone="security"
-      description={linked ? "Google is linked to this account." : "Link the Google account that uses your Physcratic email."} />
-    <Feedback error={error} success="" />
-    {!linked && <div className={actionRow}><Button type="button" disabled={busy} onClick={linkGoogle}>{busy ? "Connecting…" : "Link Google account"}</Button></div>}
-  </section>;
-}
-
 export function AccountSecurity({ email, emailReady = true }: { email: string; emailReady?: boolean }) {
-  const google = useContext(GoogleSettingsContext);
   const [hasPassword, setHasPassword] = useState<boolean | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [googleLinked, setGoogleLinked] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
     authClient.listAccounts().then((result) => {
       if (!live) return;
       if (result.error || !Array.isArray(result.data)) { setLoadFailed(true); return; }
       setHasPassword(result.data.some((account) => account.providerId === "credential"));
-      setGoogleLinked(result.data.some((account) => account.providerId === "google"));
     }).catch(() => { if (live) setLoadFailed(true); });
     return () => { live = false; };
   }, []);
@@ -160,6 +116,5 @@ export function AccountSecurity({ email, emailReady = true }: { email: string; e
   return <>
     <EmailSection email={email} hasPassword={hasPassword} emailReady={emailReady} />
     <PasswordSection email={email} hasPassword={hasPassword} emailReady={emailReady} />
-    {google && googleLinked !== null && <GoogleSettings linked={googleLinked} status={google.status} />}
   </>;
 }

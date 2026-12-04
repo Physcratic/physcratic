@@ -1,7 +1,7 @@
 # Agent handoff
 ## Google sign-in (4 December 2026)
 
-The independent default-off Better Auth batch uses server-validated Terms, existing signup CAPTCHA, explicit linking and identity-only scopes. Keep provider activation and protected Google acceptance separately approved. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md) for the draft branch `codex/google-sign-in`, runtime configuration and operator gates. Forums and the account-deletion workstream are separate.
+The independent default-off Better Auth batch uses server-validated Terms, existing signup CAPTCHA, disabled account linking and identity-only scopes. Keep provider activation and protected Google acceptance separately approved. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md) for the draft branch `codex/google-sign-in`, runtime configuration and operator gates. Forums and the account-deletion workstream are separate.
 
 ## Controlled prelaunch persistence (1 December 2026)
 

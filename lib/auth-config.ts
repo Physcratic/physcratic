@@ -19,19 +19,16 @@ export function createAuthOptions({ pool, defer, profileSignupEnabled = false, o
   const emails = accountEmailOptions({ pool, defer });
   const signupPolicy = createSignupPolicy(profileSignupEnabled);
   const googleSettings = googleSignInSettings();
-  const google = googleSettings && createGoogleAuth({ settings: googleSettings, pool, profileSignupEnabled });
+  const google = googleSettings && createGoogleAuth({ settings: googleSettings, profileSignupEnabled });
   return {
     database: pool,
     plugins: [signupCaptcha(), accountSecurity({ pool }), ...(google ? [google.plugin] : [])],
-    ...(google && {
-      socialProviders: { google: google.googleProvider },
-      account: {
-        accountLinking: { disableImplicitLinking: true, allowDifferentEmails: false, updateUserInfoOnLink: false },
-        updateAccountOnSignIn: false,
-        storeAccountCookie: false,
-        storeStateStrategy: "database" as const,
-      },
-    }),
+    disabledPaths: ["/link-social"],
+    account: {
+      accountLinking: { enabled: false },
+      ...(google && { updateAccountOnSignIn: false, storeAccountCookie: false, storeStateStrategy: "database" as const }),
+    },
+    ...(google && { socialProviders: { google: google.googleProvider } }),
     ...signupPolicy,
     databaseHooks: {
       ...signupPolicy.databaseHooks,
@@ -83,7 +80,6 @@ export function createAuthOptions({ pool, defer, profileSignupEnabled = false, o
         "/sign-up/email": { window: 60, max: 3 },
         ...(google && {
           "/sign-in/social": { window: 60, max: 3 },
-          "/link-social": { window: 60, max: 3 },
           "/callback/google": { window: 60, max: 10 },
         }),
         "/send-verification-email": { window: 60, max: 3 },

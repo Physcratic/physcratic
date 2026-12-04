@@ -162,24 +162,9 @@ try {
         assert.equal(initiation.body.password, undefined);
         assert.ok(await submit.isEnabled());
       }
-      await page.route("**/api/auth/get-session", route => route.fulfill({ json: {
-        session: { id: "synthetic-session" }, user: { id: "synthetic-account", emailVerified: true },
-      } }));
-      await page.route("**/api/auth/list-accounts", route => route.fulfill({ json: [{ providerId: "credential" }] }));
-      let linkRequest;
-      await page.route("**/api/auth/link-social", async route => {
-        linkRequest = route.request().postDataJSON();
-        await route.fulfill({ status: 403, json: { code: "GOOGLE_LINK_REAUTH" } });
-      });
-      await page.goto(`${origin}/settings-google?theme=${theme}`);
-      await page.getByRole("heading", { name: "Password", exact: true }).waitFor();
-      assert.equal(await page.getByRole("button", { name: "Link Google account" }).count(), 0);
-      await page.goto(`${origin}/settings-google?theme=${theme}&provider=google`);
-      await page.getByRole("button", { name: "Link Google account" }).click();
-      await page.getByRole("alert").getByText("Sign out and sign in again", { exact: false }).waitFor();
-      assert.deepEqual(linkRequest, {
-        provider: "google", disableRedirect: true, additionalData: { account: "synthetic-account" },
-      });
+      await page.goto(`${origin}/sign-up?theme=${theme}&provider=google&google=existing-account`);
+      await page.getByRole("alert").getByText("Sign in with your email and password.", { exact: false }).waitFor();
+      assert.match(await page.getByRole("link", { name: "Sign in instead" }).getAttribute("href"), /^\/sign-in\?/);
     } finally { await context.close(); }
   }
   console.log("PASS Google authentication controls at 375px dark and 1440px light: feature gate, labels, keyboard, Terms, CAPTCHA and recovery.");
