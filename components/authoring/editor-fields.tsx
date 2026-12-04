@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import katex from "katex";
-import { ArrowDown, ArrowUp, Plus, Sigma, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Lightbulb, Plus, Sigma, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextareaPad } from "@/components/physics/math-pad";
 import { dollarInsertedAt, splitForEquation, textAfter, undoDollar, type DollarSpan } from "@/lib/studio-dollar";
@@ -250,6 +250,7 @@ export function BlocksEditor({
   noImages = false,
   uploadDisabled = false,
   canMove,
+  tone,
 }: {
   blocks: EditorBlock[];
   onChange: (blocks: EditorBlock[]) => void;
@@ -262,7 +263,10 @@ export function BlocksEditor({
   uploadDisabled?: boolean;
   /** A move this says no to is disabled. */
   canMove?: (index: number, delta: -1 | 1) => boolean;
+  /** Hints sit on an amber card with a lightbulb, a worked solution on a plain card with a book. */
+  tone?: "hint" | "solution";
 }) {
+  const headingId = useId();
   const [notice, setNotice] = useState("");
   const confirm = useConfirm();
   // The sheet answers later than the click, so a block is removed from the blocks and the handler of the latest render.
@@ -312,14 +316,31 @@ export function BlocksEditor({
     } else if (e.key.length === 1 || e.key === "Delete") fresh.current = "";
   };
   return (
-    <div className="space-y-4">
+    <div
+      role={tone ? "group" : undefined}
+      aria-labelledby={tone ? headingId : undefined}
+      className={`space-y-4 ${
+        tone === "hint"
+          ? "rounded-lg border border-amber-ink/40 bg-amber-tint p-3 text-foreground sm:p-4 [&_.text-muted-foreground]:text-foreground"
+          : tone === "solution"
+            ? "rounded-lg border bg-card p-3 sm:p-4"
+            : ""
+      }`}
+    >
       <p className="sr-only" role="status">
         {notice}
       </p>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-muted-foreground">
-          {label}
-        </p>
+        {tone ? (
+          <p id={headingId} className={`flex items-center gap-2 text-base font-semibold ${tone === "hint" ? "text-amber-ink" : ""}`}>
+            {tone === "hint" ? <Lightbulb aria-hidden="true" className="size-5 shrink-0" /> : <BookOpen aria-hidden="true" className="size-5 shrink-0" />}
+            {label}
+          </p>
+        ) : (
+          <p className="text-sm font-medium text-muted-foreground">
+            {label}
+          </p>
+        )}
         <span className="text-xs text-muted-foreground">
           {blocks.length} blocks
         </span>
@@ -644,7 +665,7 @@ export function BlocksEditor({
         <Button
           type="button"
           size="sm"
-          variant="ghost"
+          variant="outline"
           disabled={blocks.length >= 100}
           onClick={() => onChange([...blocks, newBlock("math")])}
         >
