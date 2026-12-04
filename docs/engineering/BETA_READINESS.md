@@ -1984,6 +1984,14 @@ The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s
 
 Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
 
+## 2026-12-04 - Community result labels mapper (Phase 16, PR 1)
+
+`lib/authored-feedback.ts` maps one community per part result onto the archive labels and tones in `lib/solve-feedback.ts`. It is pure, display only and not imported yet, so nothing on screen changes.
+
+- **Mapping:** correct becomes Correct, incorrect becomes Not correct, every needs-review reason becomes Could not be decided, ungraded manual becomes Check this one yourself, and ungraded invalid-input becomes Could not read this answer with the message "Could not read this answer. Check the symbols, brackets and units, then try again." Ungraded not-authorized and revision-unavailable are access problems, so the mapper returns null and a caller keeps its own handling.
+- **Untouched:** `lib/authored-grading*`, `lib/authored-student.ts` and every stored status and reason. The contract is only type imported.
+- **Tests:** `lib/authored-feedback.test.ts` has a table row for every status and reason in the contract, checks the table against the contract source so a new reason cannot be missed, checks that only an unreadable answer carries the message, and builds seven source mutants of the mapper, each of which the table must reject.
+
 ## 2026-12-04 - Phase 16 PR 2: AnswerCheckForm out of the archive answer panel
 
 `components/physics/answer-check-form.tsx` is a new presentational form. It draws a numeric box or the maths field for each part, the self-review notes and their reasoning boxes, the Check button, each part's result line, the notes for each part, the summary with Try again, See hint and Next problem, the error and the Solved note. It takes one part or all parts. It keeps no answers or results of its own. Its caller passes the answers, the results, the saved flag, the answers a check marked correct, busy and the error, and gets each typed change and each Check press back. Two slots keep the old order: `notices` above the error and `footer` after Check. `ArchiveAnswerPanel` renders it and keeps the field loading, the practice journal, `PendingSaveRetrier`, the requests and the `saveProgress` flag.
