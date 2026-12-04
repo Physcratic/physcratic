@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import React, { useEffect, useState, type FormEvent } from "react";
+import React, { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { AlertCircle, KeyRound, Mail } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { accountErrorMessage, EMAIL_NOT_READY_MESSAGE } from "@/lib/account-messages";
@@ -101,9 +101,19 @@ export function PasswordSection({ email, hasPassword, emailReady }: { email: str
   </section>;
 }
 
-function GoogleSettings({ linked, accountId, status }: { linked: boolean; accountId: string; status?: string | string[] }) {
+const GoogleSettingsContext = createContext<{ status?: string | string[] } | null>(null);
+
+export function GoogleSettingsProvider({ status, children }: { status?: string | string[]; children: ReactNode }) {
+  return <GoogleSettingsContext.Provider value={{ status }}>{children}</GoogleSettingsContext.Provider>;
+}
+
+function GoogleSettings({ linked, status }: { linked: boolean; status?: string | string[] }) {
+  const { data } = authClient.useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(() => googleFeedback(status));
+  const user = data?.user;
+  if (!user?.emailVerified) return null;
+  const accountId = user.id;
   async function linkGoogle() {
     if (busy) return;
     setBusy(true);
@@ -131,9 +141,8 @@ function GoogleSettings({ linked, accountId, status }: { linked: boolean; accoun
   </section>;
 }
 
-export function AccountSecurity({ email, emailReady = true, googleEnabled = false, googleStatus, accountId }: {
-  email: string; emailReady?: boolean; googleEnabled?: boolean; googleStatus?: string | string[]; accountId?: string;
-}) {
+export function AccountSecurity({ email, emailReady = true }: { email: string; emailReady?: boolean }) {
+  const google = useContext(GoogleSettingsContext);
   const [hasPassword, setHasPassword] = useState<boolean | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [googleLinked, setGoogleLinked] = useState<boolean | null>(null);
@@ -151,6 +160,6 @@ export function AccountSecurity({ email, emailReady = true, googleEnabled = fals
   return <>
     <EmailSection email={email} hasPassword={hasPassword} emailReady={emailReady} />
     <PasswordSection email={email} hasPassword={hasPassword} emailReady={emailReady} />
-    {googleEnabled && accountId && googleLinked !== null && <GoogleSettings linked={googleLinked} accountId={accountId} status={googleStatus} />}
+    {google && googleLinked !== null && <GoogleSettings linked={googleLinked} status={google.status} />}
   </>;
 }

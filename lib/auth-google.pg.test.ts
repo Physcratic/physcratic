@@ -35,6 +35,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
   const { authEmailOutbox } = await import("./auth-email-transport");
   const { createAccountDeletionApi } = await import("./account-deletion/api");
   const { PROFILE_PUBLICATION_POLICY_VERSION } = await import("./community/profile-contracts");
+  const { publicProfileEligible } = await import("./community/profile-publication");
   const { TERMS_VERSION } = await import("./terms");
 
   const schema = `auth_google_${randomUUID().replaceAll("-", "")}`;
@@ -210,17 +211,17 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     }
   });
 
-  await t.test("profile signup uses the existing private username claim and its database trigger", async () => {
+  await t.test("Workspace signup uses the existing username claim and verified-publication rule", async () => {
     const body = { requestSignUp: true, additionalData: {
       ...signup().additionalData, username: "student_1", profileDisclosureVersion: PROFILE_PUBLICATION_POLICY_VERSION,
     } };
     const flow = await start(body, { captcha: "valid-profile", instance: profileAuth });
-    assert.ok(cookie(await callback(flow, { email: "profile@gmail.com", sub: "1002" }), "session_token"));
+    assert.ok(cookie(await callback(flow, { email: "profile@school.example", hd: "school.example", sub: "1002" }), "session_token"));
     const { rows: [profile] } = await pool.query(`
-      SELECT p.handle, p.public_visibility, p.publication_basis, u.name, u.image
-      FROM community_profile p JOIN "user" u ON u.id=p.user_id WHERE u.email='profile@gmail.com'
-    `);
-    assert.deepEqual(profile, { handle: "student_1", public_visibility: false, publication_basis: "signup", name: "student_1", image: null });
+      SELECT p.handle, p.publication_basis, ${publicProfileEligible("p")} AS eligible, u.name, u.image
+      FROM community_profile p JOIN "user" u ON u.id=p.user_id WHERE u.email=$1
+    `, ["profile@school.example"]);
+    assert.deepEqual(profile, { handle: "student_1", publication_basis: "signup", eligible: true, name: "student_1", image: null });
     const conflict = await start(body, { captcha: "valid-handle-conflict", instance: profileAuth });
     assert.equal(status(await callback(conflict, { email: "duplicate-handle@gmail.com", sub: "1010" })), "signup-details");
     assert.equal((await pool.query('SELECT 1 FROM "user" WHERE email=$1', ["duplicate-handle@gmail.com"])).rowCount, 0);
@@ -270,6 +271,11 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
   await t.test("requires authenticated linking, preserves account identity and rejects collisions", async () => {
     const existing = await credentials("existing@gmail.com", true);
     const existingClaims = { email: "existing@gmail.com", sub: "1007" };
+    await pool.query('UPDATE "user" SET image=$1 WHERE id=$2', ["/existing-avatar", existing.id]);
+    await pool.query(
+      "INSERT INTO community_profile (user_id,handle,display_name) VALUES ($1,$2,$3)",
+      [existing.id, "original_handle", "Original Display"],
+    );
     assert.equal(status(await callback(await start(signup(), { captcha: "valid-collision" }), existingClaims)), "existing-account");
     assert.equal(status(await callback(await start(), existingClaims)), "existing-account");
     const noSession = await call("/link-social", { body: { provider: "google" } });
@@ -282,7 +288,13 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     const signedIn = await callback(await start(), existingClaims);
     const session = await call("/get-session", { cookie: cookie(signedIn, "session_token") });
     assert.equal((await session.json()).user.id, existing.id);
-    assert.equal((await pool.query('SELECT name,image FROM "user" WHERE id=$1', [existing.id])).rows[0].name, "Original account name");
+    const { rows: [original] } = await pool.query(`
+      SELECT u.name, u.image, p.handle, p.display_name
+      FROM "user" u JOIN community_profile p ON p.user_id=u.id WHERE u.id=$1
+    `, [existing.id]);
+    assert.deepEqual(original, {
+      name: "Original account name", image: "/existing-avatar", handle: "original_handle", display_name: "Original Display",
+    });
     const parallel = await credentials("parallel@gmail.com", true);
     const parallelStarts = await Promise.all([0, 1].map(() =>
       start({ additionalData: { account: parallel.id } }, { cookie: parallel.cookie })));

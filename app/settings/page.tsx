@@ -2,6 +2,7 @@ import {accountDeletionEnabled} from "@/lib/account-deletion/route";
 import React from "react";
 import type { Metadata } from "next";
 import { verificationUiEnabled } from "@/lib/community/medal-route";
+import { GoogleSettingsProvider } from "@/components/account/account-security";
 import { AccountSettings } from "@/components/community/account-settings";
 import { communityProfilesEnabled } from "@/lib/community/profile-route";
 import { profileMediaEnabled } from "@/lib/community/profile-media-route";
@@ -15,5 +16,8 @@ export const metadata: Metadata = { title: "Account Settings", robots: { index: 
 export const dynamic = "force-dynamic";
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
-  return <AccountSettings googleEnabled={Boolean(googleSignInSettings())} googleStatus={query.google} deletionEnabled={accountDeletionEnabled()} moderationEnabled={communityModerationUiEnabled()} verificationEnabled={verificationUiEnabled()} profilesEnabled={communityProfilesEnabled()} mediaEnabled={profileMediaEnabled()} achievementsEnabled={communityShowcaseEnabled()} earnedAchievementsEnabled={communityAchievementsEnabled()} medalVerificationUrl={externalMedalShowcaseEnabled() ? medalVerificationForm() : undefined} onboarding={query.onboarding === "1"} emailReady={authEmailReady()} completionsEnabled={personalCompletionsEnabled()} />;
+  const settings = <AccountSettings deletionEnabled={accountDeletionEnabled()} moderationEnabled={communityModerationUiEnabled()} verificationEnabled={verificationUiEnabled()} profilesEnabled={communityProfilesEnabled()} mediaEnabled={profileMediaEnabled()} achievementsEnabled={communityShowcaseEnabled()} earnedAchievementsEnabled={communityAchievementsEnabled()} medalVerificationUrl={externalMedalShowcaseEnabled() ? medalVerificationForm() : undefined} onboarding={query.onboarding === "1"} emailReady={authEmailReady()} completionsEnabled={personalCompletionsEnabled()} />;
+  return googleSignInSettings()
+    ? <GoogleSettingsProvider status={query.google}>{settings}</GoogleSettingsProvider>
+    : settings;
 }

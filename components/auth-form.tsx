@@ -157,7 +157,9 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError =
                   <Checkbox id="account-terms" className="relative top-3.5" name="termsAccepted" required checked={termsAccepted} onCheckedChange={(checked) => setTermsAccepted(checked === true)} aria-describedby="account-terms-description" />
                   <FieldContent className="gap-0">
                     <FieldLabel htmlFor="account-terms" className="py-3 leading-5">I agree to the Terms of Service.</FieldLabel>
-                    <FieldDescription id="account-terms-description" className="last:-mt-2"><Link href="/terms" target="_blank" rel="noopener noreferrer">Read the Terms of Service<span className="sr-only"> (opens in a new tab)</span></Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">the Privacy Notice<span className="sr-only"> (opens in a new tab)</span></Link>. We record the version and acceptance time with your account.</FieldDescription>
+                    <FieldDescription id="account-terms-description" className="last:-mt-2"><Link href="/terms" target="_blank" rel="noopener noreferrer">Read the Terms of Service<span className="sr-only"> (opens in a new tab)</span></Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">the Privacy Notice<span className="sr-only"> (opens in a new tab)</span></Link>. We record the version and acceptance time with your account.
+                      {googleEnabled && publicProfileSignup && <span className="mt-1 block">Your username becomes public when your email is verified, including when you sign up with Google.</span>}
+                    </FieldDescription>
                   </FieldContent>
                 </Field>}
                 {error && <Alert variant="destructive" role="alert"><AlertTitle>Could not continue</AlertTitle><AlertDescription>{error}
