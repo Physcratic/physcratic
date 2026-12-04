@@ -4,7 +4,6 @@ import Link from "next/link";
 import { CircleAlert } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useDashboard } from "@/hooks/use-dashboard";
 import { useProblemHistory } from "@/hooks/use-problem-history";
 import { LoadingLines } from "@/components/loading-lines";
 import type { Problem } from "@/lib/physics";
@@ -13,7 +12,6 @@ import { ProgressAvailability } from "./progress-availability";
 
 // Keep the caller signature compatible. Typed canonical links also cover Arena IDs.
 export function ProblemHistory({}: { onOpen: (problem: Problem) => void }) {
-  const dashboard = useDashboard();
   const { progress, error, isLoading, signedIn, mutate } = useProblemHistory();
   return <section id="problem-history" tabIndex={-1} aria-label="Your problem history" className="flex min-w-0 scroll-mt-6 flex-col gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
     {isLoading ? <LoadingLines label="Loading your saved progress…" /> : error ? <div className="flex flex-col items-start gap-3">

@@ -83,7 +83,7 @@ export const TERMS_SECTIONS = [
     id: "law",
     title: "Applicable law and remaining provisions",
     paragraphs: [
-      "Applicable law determines your rights and the courts with jurisdiction. These starter Terms do not impose arbitration, a class-action waiver, or an exclusive forum. Any mandatory protections available where you live remain in force. If a provision is unenforceable, the remaining provisions continue to apply to the extent lawful.",
+      "Applicable law determines your rights and the courts with jurisdiction. These Terms do not impose arbitration, a class-action waiver, or an exclusive forum. Any mandatory protections available where you live remain in force. If a provision is unenforceable, the remaining provisions continue to apply to the extent lawful.",
     ],
   },
 ] as const;
