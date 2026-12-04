@@ -332,10 +332,10 @@ export function BlocksEditor({
       </p>
       <div className="flex items-center justify-between gap-3">
         {tone ? (
-          <p id={headingId} className={`flex items-center gap-2 text-base font-semibold ${tone === "hint" ? "text-amber-ink" : ""}`}>
+          <h3 id={headingId} className={`flex items-center gap-2 text-base font-semibold ${tone === "hint" ? "text-amber-ink" : ""}`}>
             {tone === "hint" ? <Lightbulb aria-hidden="true" className="size-5 shrink-0" /> : <BookOpen aria-hidden="true" className="size-5 shrink-0" />}
             {label}
-          </p>
+          </h3>
         ) : (
           <p className="text-sm font-medium text-muted-foreground">
             {label}
