@@ -1228,7 +1228,7 @@ test('complete account erasure on actual auth and installed graph, disposable PG
     await setup.query("UPDATE community_comment_review SET reviewer_id=$2,reason='Private reason' WHERE comment_id=$1",
      [commentId,b.id]);
     await setup.query("INSERT INTO community_thread_lock(root_id,problem_key,locked,version,actor_id,reason) VALUES($1,'arena:arena-mind-the-gap',true,2,$2,'Private lock reason')",[commentId,b.id]);
-    for(const [id,reporter,target] of [[reportId,b,a],[ownReport,a,b]]){
+    for(const [id,reporter,target] of [[reportId,b,a],[ownReport,a,b]] as const){
      await setup.query(`INSERT INTO community_report(id,reporter_id,request_id,subject,subject_key,reason,details,request_hash)
       VALUES($1,$2,$3,'{"kind":"profile","handle":"synthetic_handle"}',$4,'privacy','Private details',repeat('0',64))`,
       [id,reporter.id,randomUUID(),'profile:'+target.id]);
