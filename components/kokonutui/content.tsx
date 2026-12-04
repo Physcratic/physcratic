@@ -9,7 +9,7 @@ import { Overview } from "@/components/physics/overview";
 import { ProblemLibrary } from "@/components/physics/problem-library";
 import { LearningGuide } from "@/components/physics/learning-guide";
 import { Contests } from "@/components/physics/contests";
-import { Rankings } from "@/components/physics/rankings";
+import { Rankings, RANKINGS_COMING_SOON } from "@/components/physics/rankings";
 import { RANKINGS_SEARCH_MAX_LENGTH } from "@/lib/rankings";
 
 const subtitles: Partial<Record<View, string>> = {
@@ -52,7 +52,7 @@ export default function Content({
             {subtitles[view]}
           </p>)}
         </div>
-        {view === "rankings" && (
+        {view === "rankings" && !RANKINGS_COMING_SOON && (
           <Field className="w-full sm:w-72">
             <FieldLabel htmlFor="ranking-search" className="sr-only">
               Search contestants

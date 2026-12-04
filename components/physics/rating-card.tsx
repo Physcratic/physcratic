@@ -96,6 +96,9 @@ export function RatingCard({
                     ? "Not rated yet"
                     : "No rating yet"}
                 </EmptyTitle>
+                {!dashboard.data?.user && (
+                  <EmptyDescription>Sign in to track your rating.</EmptyDescription>
+                )}
               </EmptyHeader>
               {!dashboard.data?.user && (
                 <Button variant="outline" asChild>

@@ -215,6 +215,9 @@ function RankingsPage({
   );
 }
 
+/** The list is not shown yet. The page shows Coming soon and no search box. */
+export const RANKINGS_COMING_SOON = true as boolean;
+
 export function Rankings(_props: {
   search: string;
   onSearchChange: (search: string) => void;
