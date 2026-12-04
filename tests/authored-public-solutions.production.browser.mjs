@@ -13,7 +13,7 @@ export async function runPublicSolutionProduction({pool,origin,userId,cookie}) {
  await pool.query('BEGIN;'+await readFile('migrations/0020_authored_public_solutions.up.sql','utf8')+'COMMIT');
  const user=async()=>({id:userId,emailVerified:true}),author=createProblemAuthoringApi({pool,user,origin:()=>true}),store=memoryAuthorStorage(),media=createAuthorMediaApi({pool,user,origin:()=>true,storage:store.storage});
  const text=s=>({id:randomUUID(),kind:'text',spans:[{kind:'text',text:s}]});
- const part=randomUUID(),content={title:'Public Solution Qualification',topicTags:[],methodTags:[],estimatedDifficulty:'1200',context:[text('Synthetic public statement')],sections:[{id:randomUUID(),title:'Motion',blocks:[],parts:[{id:part,label:'a',answerMode:'numeric',blocks:[text('Find the momentum.')]}]}],attachments:[],provenance:{kind:'original',source:'',rightsDeclaration:'Synthetic owned material.'}},privateParts=[{partId:part,key:{kind:'numeric',value:987654321,units:'1',absTol:0.00001,relTol:0.000002},hints:[text('PRIVATE_PUBLICATION_HINT_SENTINEL')],solution:[text('A server-rendered derivation uses momentum conservation.'),{id:randomUUID(),kind:'math',latex:'p=mv'}]}];
+ const part=randomUUID(),content={title:'Public Solution Qualification',topicTags:[],methodTags:[],estimatedDifficulty:'1200',context:[text('Synthetic public statement')],sections:[{id:randomUUID(),title:'Motion',blocks:[],parts:[{id:part,label:'a',answerMode:'numeric',blocks:[text('Find the momentum.')]}]}],attachments:[],provenance:{kind:'original',source:'',rightsDeclaration:'Synthetic owned material.'}},privateParts=[{partId:part,key:{kind:'numeric',value:987654321,units:'1',absTol:0.00001,relTol:0.000002},hints:[text('PUBLICATION_HINT_SENTINEL')],solution:[text('A server-rendered derivation uses momentum conservation.'),{id:randomUUID(),kind:'math',latex:'p=mv'}]}];
  const request=body=>new Request(origin+'/api',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
  let response=await author('create',request({content,privateParts}));assert.equal(response.status,201);const draft=await response.json();
  const pdf=statementPdfFixture(),form=new FormData();form.set('purpose','solution-pdf');form.set('file',new File([pdf],'solution.pdf',{type:'application/pdf'}));
@@ -25,7 +25,19 @@ export async function runPublicSolutionProduction({pool,origin,userId,cookie}) {
  const url=`${origin}/dashboard/authored/${draft.problemId}`,htmlResponse=await fetch(url),html=await htmlResponse.text();
  assert.equal(htmlResponse.status,200);assert.match(htmlResponse.headers.get('cache-control'),/no-store/);assert.match(html,/<meta name="robots" content="noindex, nofollow"/);
  assert.ok(html.includes('A server-rendered derivation uses momentum conservation.'));assert.ok(html.includes('<math'));assert.ok(html.includes('<noscript>'));
- for(const secret of ['987654321','PRIVATE_PUBLICATION_HINT_SENTINEL','"absTol":','"relTol":'])assert.ok(!html.includes(secret),secret);
+ // Server component props stream as self.__next_f.push([1,"..."]) scripts. Their strings are escaped, so decode them first.
+ const flight=[...html.matchAll(/<script>self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)<\/script>/g)].map(m=>JSON.parse(m[1])).join('');
+ assert.ok(flight.includes('A server-rendered derivation uses momentum conservation.'),'flight payload decoded');
+ for(const secret of ['987654321','"absTol":','"relTol":','"variables":','"key":'])for(const [where,body] of [['html',html],['flight',flight]])assert.ok(!body.includes(secret),`${secret} in ${where}`);
+ // Hints are public by owner decision, but only as data in the initialSolution payload, never anywhere else on the page.
+ const start=flight.indexOf('"initialSolution":{')+'"initialSolution":'.length;assert.ok(start>='"initialSolution":'.length,'initialSolution payload');assert.equal(flight.indexOf('"initialSolution":{',start),-1,'one initialSolution payload');
+ let end=start,depth=0,quoted=false;for(;end<flight.length;end++){const c=flight[end];if(quoted){if(c==='\\')end++;else if(c==='"')quoted=false;}else if(c==='"')quoted=true;else if(c==='{')depth++;else if(c==='}'&&--depth===0){end++;break;}}
+ const payload=JSON.parse(flight.slice(start,end)),count=(body,s)=>body.split(s).length-1,hint='PUBLICATION_HINT_SENTINEL';
+ assert.deepEqual(payload.parts.map(p=>p.hints.map(b=>b.spans.map(s=>s.text).join(''))),[[hint]]);
+ assert.ok(payload.parts[0].solution.some(b=>b.kind==='text'&&b.spans.some(s=>s.text==='A server-rendered derivation uses momentum conservation.')),'worked solution in the same payload');
+ assert.equal(count(html,hint),1,'hint appears once in the page');assert.equal(count(flight,hint),1,'that one is in the flight payload');
+ assert.equal(count(flight.slice(0,start)+flight.slice(end),hint),0,'no hint outside initialSolution');
+ assert.equal(count(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,''),hint),0,'no hint in rendered markup');
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try{
    const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:900}}),page=await nojs.newPage();await page.goto(url);
