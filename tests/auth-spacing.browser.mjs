@@ -13,11 +13,15 @@ const tools = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.e
 const { chromium } = tools("playwright");
 const { build } = createRequire(require.resolve("tsx"))("esbuild");
 const temp = await mkdtemp(join(tmpdir(), "physcratic-auth-spacing-"));
-await build({ entryPoints: ["tests/auth-spacing-harness.tsx"], outfile: join(temp, "bundle.js"), bundle: true, platform: "browser", jsx: "automatic", alias: { "@": process.cwd() }, define: { "process.env.NODE_ENV": '"development"', "process.env": "{}" }, logLevel: "silent" });
+await build({ entryPoints: ["tests/auth-spacing-harness.tsx"], outfile: join(temp, "bundle.js"), bundle: true, platform: "browser", jsx: "automatic", alias: { "@": process.cwd() }, define: { "process.env.NODE_ENV": '"development"', "process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY": '"synthetic-site-key"', "process.env": "{}" }, logLevel: "silent" });
 execFileSync("node_modules/.bin/tailwindcss", ["-i", "app/globals.css", "-o", join(temp, "style.css")], { stdio: "pipe" });
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, "http://x").pathname;
   if (path === "/bundle.js" || path === "/style.css") { res.setHeader("Content-Type", path.endsWith("js") ? "application/javascript" : "text/css"); return res.end(await readFile(join(temp, basename(path)))); }
+  if (path === "/auth/google-g.svg" || path === "/auth/google-sans-medium.woff") {
+    res.setHeader("Content-Type", path.endsWith(".svg") ? "image/svg+xml" : "font/woff");
+    return res.end(await readFile(join("public", path)));
+  }
   if (path.startsWith("/api/")) { res.setHeader("Content-Type", "application/json"); return res.end("null"); }
   res.setHeader("Content-Type", "text/html");
   res.end('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Auth spacing</title><style>:root{--font-plex-sans:Arial,sans-serif}body{font-family:Arial,sans-serif}</style><link rel="stylesheet" href="/style.css"></head><body><div id="root"></div><script src="/bundle.js"></script></body></html>');
@@ -105,6 +109,61 @@ try {
   for (const width of [520, 600, 1280]) assert.equal((await at("/sign-up", width)).fields[0].hintLines, 1, `username hint on one line at ${width}`);
   const narrow = await at("/sign-up", 390);
   assert.equal(narrow.fields[0].hintLines, 2);
+  for (const [width, theme] of [[375, "dark"], [1440, "light"]]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    try {
+      const page = await context.newPage();
+      await page.route("https://www.google.com/recaptcha/**", route => route.fulfill({
+        contentType: "application/javascript",
+        body: "window.grecaptcha = { ready: done => done(), execute: () => Promise.resolve('synthetic-captcha') }",
+      }));
+      let initiation;
+      await page.route("**/api/auth/sign-in/social", async route => {
+        initiation = { body: route.request().postDataJSON(), captcha: route.request().headers()["x-captcha-response"] };
+        await route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ message: "Too many requests" }) });
+      });
+      for (const [path, label] of [["/sign-in", "Sign in with Google"], ["/sign-up", "Sign up with Google"], ["/sign-up-plain", "Sign up with Google"]]) {
+        await page.goto(`${origin}${path}?theme=${theme}`);
+        assert.equal(await page.getByRole("button", { name: label }).count(), 0);
+        await page.goto(`${origin}${path}?theme=${theme}&provider=google&google=cancelled`);
+        const google = page.getByRole("button", { name: label, exact: true });
+        const submit = page.locator('button[form="account-form"]');
+        await google.waitFor();
+        await page.getByRole("alert").getByText("Google sign-in was cancelled.", { exact: false }).waitFor();
+        assert.ok((await google.boundingBox()).height >= 44);
+        assert.ok(await submit.isEnabled());
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        const style = await google.evaluate(async (button) => {
+          await document.fonts.load('500 14px "Google Sans"');
+          await button.querySelector("img").decode();
+          const css = getComputedStyle(button);
+          return [css.color, css.backgroundColor, css.fontFamily, css.fontSize, css.fontWeight];
+        });
+        assert.deepEqual(style, ["rgb(31, 31, 31)", "rgb(255, 255, 255)", '"Google Sans", sans-serif', "14px", "500"]);
+        initiation = undefined;
+        if (path !== "/sign-in") {
+          await google.focus();
+          await page.keyboard.press("Enter");
+          await page.getByRole("alert").getByText("Accept the Terms of Service", { exact: false }).waitFor();
+          assert.equal(initiation, undefined);
+          await page.getByLabel(path === "/sign-up" ? "Username" : "Name", { exact: true }).fill("student_1");
+          await page.getByRole("checkbox", { name: "I agree to the Terms of Service." }).check();
+        }
+        await google.focus();
+        await page.keyboard.press("Enter");
+        await page.getByRole("alert").getByText("Too many attempts.", { exact: false }).waitFor();
+        assert.equal(initiation.body.provider, "google");
+        assert.equal(initiation.body.requestSignUp, path !== "/sign-in");
+        assert.equal(initiation.body.additionalData.termsAccepted, path === "/sign-in" ? undefined : true);
+        if (path === "/sign-up") assert.equal(initiation.body.additionalData.username, "student_1");
+        assert.equal(initiation.captcha, path === "/sign-in" ? undefined : "synthetic-captcha");
+        assert.equal(initiation.body.email, undefined);
+        assert.equal(initiation.body.password, undefined);
+        assert.ok(await submit.isEnabled());
+      }
+    } finally { await context.close(); }
+  }
+  console.log("PASS Google authentication controls at 375px dark and 1440px light: feature gate, labels, keyboard, Terms, CAPTCHA and recovery.");
   console.log(rows.join("\n"));
   console.log("PASS auth spacing: label 8, input to hint 4, field to field 24, Terms row 24 above and below, checkbox on the first line, 44px label, 16px inputs, hint on one line from 520px.");
 } finally {

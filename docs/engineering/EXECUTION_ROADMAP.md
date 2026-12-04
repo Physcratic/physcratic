@@ -1,3 +1,7 @@
+## Google sign-in (4 December 2026)
+
+Review the default-off Google sign-in draft. Qualify an isolated protected Preview with designated accounts before seeking activation approval. See [Google configuration and protected acceptance](GOOGLE_SIGN_IN.md).
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. Carry forward the accepted Integration and Production evidence within its recorded scope. The [prelaunch policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) keeps both Production persistence flags OFF pending separate activation approval. Unrestricted public persistence still requires qualified erasure and recovery.

@@ -8,10 +8,12 @@ import { profileMediaEnabled } from "@/lib/community/profile-media-route";
 import { communityAchievementsEnabled, communityShowcaseEnabled, externalMedalShowcaseEnabled } from "@/lib/community/achievements-route";
 import {communityModerationUiEnabled} from '@/lib/community/moderation-route';
 import { medalVerificationForm } from "@/lib/community/external-medals";
+import { googleSignInSettings } from "@/lib/auth-google";
 import { authEmailReady } from "@/lib/auth-email-transport";
 import { personalCompletionsEnabled } from "@/lib/personal-completions-route";
 export const metadata: Metadata = { title: "Account Settings", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <AccountSettings deletionEnabled={accountDeletionEnabled()} moderationEnabled={communityModerationUiEnabled()} verificationEnabled={verificationUiEnabled()} profilesEnabled={communityProfilesEnabled()} mediaEnabled={profileMediaEnabled()} achievementsEnabled={communityShowcaseEnabled()} earnedAchievementsEnabled={communityAchievementsEnabled()} medalVerificationUrl={externalMedalShowcaseEnabled() ? medalVerificationForm() : undefined} onboarding={(await searchParams).onboarding === "1"} emailReady={authEmailReady()} completionsEnabled={personalCompletionsEnabled()} />;
+  const query = await searchParams;
+  return <AccountSettings googleEnabled={Boolean(googleSignInSettings())} googleStatus={query.google} deletionEnabled={accountDeletionEnabled()} moderationEnabled={communityModerationUiEnabled()} verificationEnabled={verificationUiEnabled()} profilesEnabled={communityProfilesEnabled()} mediaEnabled={profileMediaEnabled()} achievementsEnabled={communityShowcaseEnabled()} earnedAchievementsEnabled={communityAchievementsEnabled()} medalVerificationUrl={externalMedalShowcaseEnabled() ? medalVerificationForm() : undefined} onboarding={query.onboarding === "1"} emailReady={authEmailReady()} completionsEnabled={personalCompletionsEnabled()} />;
 }

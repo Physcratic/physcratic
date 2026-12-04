@@ -137,8 +137,8 @@ function ProfileEditor({ userId, verified, mediaEnabled, achievementsEnabled, ea
   </>;
 }
 
-export function AccountSettings({ deletionEnabled=false, emailReady = true, moderationEnabled=false,profilesEnabled, mediaEnabled, achievementsEnabled = false, earnedAchievementsEnabled = true, medalVerificationUrl, verificationEnabled = false, onboarding = false, completionsEnabled = false }: {
-  deletionEnabled?: boolean; emailReady?: boolean; moderationEnabled?:boolean;profilesEnabled: boolean; mediaEnabled: boolean; achievementsEnabled?: boolean; earnedAchievementsEnabled?: boolean; medalVerificationUrl?: string; verificationEnabled?: boolean; onboarding?: boolean; completionsEnabled?: boolean;
+export function AccountSettings({ deletionEnabled=false, emailReady = true, moderationEnabled=false,profilesEnabled, mediaEnabled, achievementsEnabled = false, earnedAchievementsEnabled = true, medalVerificationUrl, verificationEnabled = false, onboarding = false, completionsEnabled = false, googleEnabled = false, googleStatus }: {
+  deletionEnabled?: boolean; emailReady?: boolean; moderationEnabled?:boolean;profilesEnabled: boolean; mediaEnabled: boolean; achievementsEnabled?: boolean; earnedAchievementsEnabled?: boolean; medalVerificationUrl?: string; verificationEnabled?: boolean; onboarding?: boolean; completionsEnabled?: boolean; googleEnabled?: boolean; googleStatus?: string | string[];
 }) {
   const { data, isPending, isRefetching, error, refetch } = authClient.useSession();
   const user = data?.user;
@@ -159,7 +159,7 @@ export function AccountSettings({ deletionEnabled=false, emailReady = true, mode
             : error ? <section id="profile-settings" className="space-y-3 rounded-2xl border p-7"><h2 className="text-lg font-semibold">Profile</h2><p role="alert" className="text-sm">Your account could not be loaded.</p><Button variant="outline" onClick={() => refetch()}>Retry account</Button></section>
             : !user ? <section id="profile-settings" className="space-y-3 rounded-2xl border p-7"><h2 className="text-lg font-semibold">Profile</h2><p className="text-sm text-muted-foreground">Sign in to create or edit your profile.</p><Button asChild><Link href="/sign-in?returnTo=%2Fsettings">Sign in</Link></Button></section>
             : <ProfileEditor key={user.id} userId={user.id} verified={user.emailVerified === true} mediaEnabled={mediaEnabled} achievementsEnabled={achievementsEnabled} earnedAchievementsEnabled={earnedAchievementsEnabled} medalVerificationUrl={medalVerificationUrl} onboarding={onboarding} completionHistory={completionHistory} />}
-          {user && <AccountSecurity key={user.id} email={user.email} emailReady={emailReady} />}
+          {user && <AccountSecurity key={user.id} email={user.email} emailReady={emailReady} googleEnabled={googleEnabled && user.emailVerified} googleStatus={googleStatus} accountId={user.id} />}
           {verificationEnabled && user && <VerificationSettings key={user.id} verified={user.emailVerified === true} />}
           {moderationEnabled && <ModerationHistory/>}
           {deletionEnabled && <AccountDeletionSection accountId={user?.id} verified={user?.emailVerified === true} />}

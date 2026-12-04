@@ -1,6 +1,7 @@
 import "server-only";
 import type { BetterAuthOptions } from "better-auth";
 import type { Pool } from "pg";
+import { createGoogleAuth, googleSignInSettings } from "@/lib/auth-google";
 import { createSignupPolicy } from "@/lib/signup-policy";
 import { signupCaptcha } from "@/lib/signup-captcha";
 import { authoringStagingAuth } from "@/lib/authoring-staging";
@@ -17,12 +18,24 @@ export function createAuthOptions({ pool, defer, profileSignupEnabled = false, o
   const stagingAuth = authoringStagingAuth();
   const emails = accountEmailOptions({ pool, defer });
   const signupPolicy = createSignupPolicy(profileSignupEnabled);
+  const googleSettings = googleSignInSettings();
+  const google = googleSettings && createGoogleAuth({ settings: googleSettings, pool, profileSignupEnabled });
   return {
     database: pool,
-    plugins: [signupCaptcha(), accountSecurity({ pool })],
+    plugins: [signupCaptcha(), accountSecurity({ pool }), ...(google ? [google.plugin] : [])],
+    ...(google && {
+      socialProviders: { google: google.googleProvider },
+      account: {
+        accountLinking: { disableImplicitLinking: true, allowDifferentEmails: false, updateUserInfoOnLink: false },
+        updateAccountOnSignIn: false,
+        storeAccountCookie: false,
+        storeStateStrategy: "database" as const,
+      },
+    }),
     ...signupPolicy,
     databaseHooks: {
       ...signupPolicy.databaseHooks,
+      ...(google && { account: google.accountHooks }),
       session: { create: { before: async session => {
         await assertAccountCanSignIn(pool, session.userId);
         return { data: session };
@@ -30,11 +43,12 @@ export function createAuthOptions({ pool, defer, profileSignupEnabled = false, o
     },
     user: {
       ...signupPolicy.user,
+      ...(google && { validateUserInfo: google.validateUserInfo }),
       // Strict mode: the current address approves, then the new address verifies. Only then does the email switch.
       changeEmail: { enabled: true, updateEmailWithoutVerification: false, sendChangeEmailConfirmation: emails.sendChangeEmailConfirmation },
     },
     baseURL:
-      stagingAuth?.baseURL ??
+      googleSettings?.origin ?? stagingAuth?.baseURL ??
       process.env.BETTER_AUTH_URL ??
       (process.env.VERCEL_PROJECT_PRODUCTION_URL
         ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -67,6 +81,11 @@ export function createAuthOptions({ pool, defer, profileSignupEnabled = false, o
       customRules: {
         "/sign-in/email": { window: 60, max: 5 },
         "/sign-up/email": { window: 60, max: 3 },
+        ...(google && {
+          "/sign-in/social": { window: 60, max: 3 },
+          "/link-social": { window: 60, max: 3 },
+          "/callback/google": { window: 60, max: 10 },
+        }),
         "/send-verification-email": { window: 60, max: 3 },
         "/change-email": { window: 60, max: 3 },
         "/change-password": { window: 60, max: 3 },
