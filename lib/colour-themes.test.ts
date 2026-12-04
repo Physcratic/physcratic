@@ -158,7 +158,7 @@ test("the header tint is made of the theme's own tokens, and the glow is a shado
   assert.match(banner, /CircleCheck/)
   assert.match(banner, /All checkable answers correct\r?\n/)
   // The glow shows only with the banner, and the banner only appears on the change, never on load.
-  assert.match(readFileSync("components/physics/archive-answer-panel.tsx", "utf8"), /\{justSolved && <SolvedBanner \/>\}/)
+  assert.match(readFileSync("components/physics/answer-check-form.tsx", "utf8"), /\{justSolved && <SolvedBanner \/>\}/)
   assert.match(banner, /motion-safe:animate-in/)
 })
 

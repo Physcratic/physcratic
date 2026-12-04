@@ -1,0 +1,131 @@
+"use client";
+
+import { useId, type ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight, Lightbulb, Loader2, RotateCcw } from "lucide-react";
+import { archiveAnswerLimit, type ArchiveMetadata, type ArchivePartResult } from "@/lib/archive-grading-contracts";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { bareLabel } from "@/lib/part-colors";
+import { summariseCheck, summariseSavedCheck } from "@/lib/solve-feedback";
+import { FeedbackBox, PartChip, ResultLine, StepHeading, answerCardClass, invalidFieldText } from "./solve-ui";
+import { SolvedBanner, useJustSolved } from "./part-progress";
+import { MathAnswerField } from "./math-answer-field";
+import { conditionPhrases, type PaletteItem } from "./answer-palette";
+import { ConditionsLine } from "./inline-math";
+
+export type AnswerPart = ArchiveMetadata["parts"][number];
+
+const infinity: PaletteItem = { id: "infinity-part", label: "∞", name: "∞ infinity", insert: "\\infty", group: "other", readable: true };
+/** A help line this short is shown under its box. Longer help goes into the notes at the end. */
+export const shortHelp = 60;
+
+/** A part is correct while its answer is the one a check marked correct. The bar, the cards and the Solved note all read this. */
+export function partIsCorrect(correctAnswers: Readonly<Record<string, string>>, answers: Readonly<Record<string, string>>, partId: string) {
+  return correctAnswers[partId] !== undefined && correctAnswers[partId] === answers[partId];
+}
+
+export type AnswerCheckFormProps = {
+  /** One part or all parts of the problem. Self-review parts are shown but never checked. */
+  parts: readonly AnswerPart[];
+  answers: Readonly<Record<string, string>>;
+  onAnswerChange: (partId: string, value: string) => void;
+  /** Runs on Check. It is given the typed answers and puts its outcome back through `results`, `saved` and `error`. */
+  check: (answers: Readonly<Record<string, string>>) => void | Promise<void>;
+  /** The grader's results for the last check, or null when nothing is shown. */
+  results: readonly ArchivePartResult[] | null;
+  /** The results were saved to the account, which changes the summary wording. */
+  saved?: boolean;
+  /** Answers a check marked correct, and the grader's message for each. A part keeps its result while its answer is unchanged. */
+  correctAnswers: Readonly<Record<string, string>>;
+  correctMessages: Readonly<Record<string, string>>;
+  busy: boolean;
+  error: string;
+  /** Shown at the end of the error, for example a button that reloads the fields. */
+  errorAction?: ReactNode;
+  /** Check is disabled for a reason the form does not know about. Busy always disables it. */
+  checkDisabled?: boolean;
+  /** Self-review parts get a box for the student's reasoning. */
+  reasoningBoxes?: boolean;
+  /** Status lines shown above the error. */
+  notices?: ReactNode;
+  /** Shown after the Check button in its row. */
+  footer?: ReactNode;
+  onSeeHint?: () => void;
+  nextHref?: string;
+};
+
+/**
+ * Step 3 and the answer boxes of step 2: a field for each part, the Check button, each part's result line, the summary
+ * and the error. It holds no answers or results of its own. Whoever renders it decides how a check is sent and kept.
+ * An expression is typed in one maths field with a palette under it. A number is a plain box.
+ */
+export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref }: AnswerCheckFormProps) {
+  const fieldPrefix = useId();
+  const summary = results ? (saved ? summariseSavedCheck(results) : summariseCheck(results)) : null;
+  const gradable = parts.filter((part) => part.kind !== "self-review");
+  const isCorrect = (partId: string) => partIsCorrect(correctAnswers, answers, partId);
+  const solved = gradable.length > 0 && gradable.every((part) => isCorrect(part.id));
+  const justSolved = useJustSolved(solved);
+  /** The first part still empty, outlined. Only when there is more than one part to choose from. */
+  const nextPartId = gradable.length > 1 ? gradable.find((part) => !answers[part.id]?.trim())?.id : undefined;
+  const tryAgain = () => {
+    // Moves focus only. It keeps the typed answers and the result, and nothing is counted or reset.
+    const target = parts.find((part) => part.kind !== "self-review" && results?.find((item) => item.partId === part.id)?.status !== "correct");
+    if (target) document.getElementById(`${fieldPrefix}-${target.id}`)?.focus();
+  };
+  const notes = parts.filter((part) => part.kind !== "self-review" && part.help && !(part.kind === "numeric" && part.help.length <= shortHelp));
+
+  return <form onSubmit={(event) => { event.preventDefault(); void check(answers); }} className="flex min-w-0 flex-col gap-6" onKeyDown={(event) => {
+    if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
+  }}>
+    <FieldGroup>
+      {parts.map((part, position) => {
+        const id = `${fieldPrefix}-${part.id}`;
+        const feedback = results?.find((item) => item.partId === part.id) ?? (isCorrect(part.id) ? { partId: part.id, status: "correct" as const, message: correctMessages[part.id] ?? "" } : undefined);
+        const invalid = feedback?.status === "invalid" || feedback?.status === "incorrect";
+        const card = answerCardClass(part.id === nextPartId);
+        if (part.kind === "self-review") return <div key={part.id} className={card}><Alert><AlertTitle className="flex flex-wrap items-center gap-2"><PartChip>{bareLabel(part.sourcePart)}</PartChip>{part.label}</AlertTitle><AlertDescription>Check this one yourself. {part.help} Compare your reasoning with the worked solution. It is not graded.</AlertDescription></Alert>{reasoningBoxes && <Field className="mt-4"><FieldLabel htmlFor={id}>Your reasoning for {bareLabel(part.sourcePart)}</FieldLabel><textarea id={id} className="min-h-28 w-full rounded-md border border-input bg-background p-3 text-base" value={answers[part.id] ?? ""} maxLength={archiveAnswerLimit} onChange={event => onAnswerChange(part.id, event.target.value)} disabled={busy} /></Field>}</div>;
+        const conditions = conditionPhrases(part.symbolConditions);
+        return <div key={part.id} data-tour={position === 0 ? "answer-box" : undefined} className={card}><Field data-invalid={invalid} data-disabled={busy} className={invalidFieldText}>
+          <FieldLabel id={`${id}-label`} htmlFor={id} className="flex-wrap items-center"><PartChip>{bareLabel(part.sourcePart)}</PartChip><span className="text-base font-medium">{part.label}{part.unit && <span className="font-normal text-muted-foreground"> ({part.unit})</span>}</span></FieldLabel>
+          <ConditionsLine phrases={conditions} />
+          {part.kind === "numeric"
+            ? <>
+              <div className="flex min-w-0 items-center gap-2">
+                <Input id={id} className="h-11 min-w-0 flex-1" inputMode="decimal" value={answers[part.id] ?? ""} maxLength={archiveAnswerLimit} autoComplete="off" spellCheck={false} disabled={busy} placeholder="Number" aria-invalid={invalid} aria-describedby={`${id}-help ${id}-result`} onChange={(event) => onAnswerChange(part.id, event.target.value)} />
+                {part.unit && <span aria-hidden="true" className="shrink-0 text-sm text-muted-foreground">{part.unit}</span>}
+              </div>
+              {part.help.length <= shortHelp && <FieldDescription id={`${id}-help`}>{part.help}</FieldDescription>}
+            </>
+            : <MathAnswerField id={id} labelId={`${id}-label`} value={answers[part.id] ?? ""} onChange={(latex) => onAnswerChange(part.id, latex)} symbols={part.symbols} extraItems={part.kind === "special" ? [infinity] : undefined} upgradeOnBlur undoConversions disabled={busy} invalid={invalid} describedBy={`${id}-result`} maxLength={archiveAnswerLimit} />}
+          {feedback && <ResultLine id={`${id}-result`} status={feedback.status} message={feedback.message} />}
+        </Field></div>;
+      })}
+    </FieldGroup>
+    {notes.length > 0 && <details className="min-w-0 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Notes for each part</summary><ul className="flex flex-col gap-2 pt-3 text-sm leading-relaxed text-muted-foreground">{notes.map((part) => <li key={part.id}><strong className="font-medium text-foreground">{bareLabel(part.sourcePart)} {part.label}.</strong> {part.help}</li>)}</ul></details>}
+    <div className="flex min-w-0 flex-col gap-4">
+      <StepHeading step={3} as="h3" id="step-check">Check</StepHeading>
+      <p className="text-sm text-muted-foreground">Only final answers are checked. Review your reasoning and any self-review parts with the worked solution.</p>
+      {notices}
+      {error && <Alert variant="destructive"><AlertTitle>Could not check your answers</AlertTitle><AlertDescription>{error} Your input is unchanged. Copy your answers before refreshing if the problem changed. {errorAction}</AlertDescription></Alert>}
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" data-tour="check-button" className="min-h-11 px-6" disabled={busy || checkDisabled}>{busy && <Loader2 className="animate-spin" data-icon="inline-start" />}{busy ? "Checking…" : "Check answer"}</Button>
+        {footer}
+      </div>
+      {justSolved && <SolvedBanner />}
+      <div aria-live="polite" aria-atomic="true" className="min-w-0">
+        {summary && <FeedbackBox tone={summary.tone} title={summary.headline}>
+          <p>{summary.detail}</p>
+          <div className="flex flex-wrap gap-2 pt-2">
+            {summary.needsAnotherTry && <Button type="button" variant="outline" className="min-h-11 bg-background" onClick={tryAgain}><RotateCcw data-icon="inline-start" />Try again</Button>}
+            {summary.needsAnotherTry && onSeeHint && <Button type="button" variant="outline" className="min-h-11 bg-background" onClick={onSeeHint}><Lightbulb data-icon="inline-start" className="text-amber" />See hint</Button>}
+            {summary.allCorrect && nextHref && <Button asChild className="min-h-11"><Link href={nextHref}>Next problem<ArrowRight data-icon="inline-end" /></Link></Button>}
+          </div>
+        </FeedbackBox>}
+      </div>
+    </div>
+  </form>;
+}
