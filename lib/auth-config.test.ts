@@ -76,7 +76,7 @@ test("the real limiter gives get-session its own bucket per IP and path", { skip
   const bob = "192.0.2.20";
   for (let n = 0; n < 1000; n++) assert.notEqual(await send("/get-session", bob), 429, `request ${n + 1} of 1000`);
   assert.equal(await send("/get-session", bob), 429, "request 1001 in the minute is refused");
-  assert.notEqual(await send("/get-session", "192.0.2.21"), 429, "Jeff on another IP has his own bucket");
+  assert.notEqual(await send("/get-session", "192.0.2.21"), 429, "Jeff on another IP has a separate bucket");
   for (let n = 0; n < 60; n++) assert.notEqual(await send("/ok", bob), 429, "other paths keep their own default bucket");
   assert.equal(await send("/ok", bob), 429, "the default 60 a minute still applies to other paths");
   const keys = (await pool.query('SELECT "key", "count" FROM "rateLimit" ORDER BY "key"')).rows;
