@@ -288,6 +288,7 @@ const moderationUrl = feedUrl + "/moderation";
 type TargetRow = { postId: string; replyId: string | null; revision: number; reviewVersion: number };
 const staleLabels = {
   deleted: "The author deleted this content.",
+  "account-erasure": "This case was closed during review.",
   "content-changed": "The content was edited.",
   "review-changed": "A later moderation decision superseded this case.",
 };
