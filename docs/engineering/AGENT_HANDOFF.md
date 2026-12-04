@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Contest and ranking launch layout (4 December 2026)
+
+Owner correction to #346: restore the homepage Featured contest card and the responsive highlights grid, plus the Contests and Rankings card containers with Coming soon inside. Keep live lists and ranking search disabled and preserve staff management access. Focused rendering and browser assertions added. See the branch PR for exact-head verification and review. No deployment, backend or persistence changes authorized.
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate activation approval. Account deletion and its writer fences stay with their own workstream.

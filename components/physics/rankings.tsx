@@ -222,5 +222,17 @@ export function Rankings(_props: {
   search: string;
   onSearchChange: (search: string) => void;
 }) {
-  return <p className="text-sm text-muted-foreground">Coming soon</p>;
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <Card id="rankings-table" className="min-w-0 overflow-hidden shadow-none">
+        <CardContent className="p-0">
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>Coming soon</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
