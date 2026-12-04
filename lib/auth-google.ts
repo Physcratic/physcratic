@@ -59,6 +59,13 @@ async function revokeGoogleAccess(tokens: OAuth2Tokens) {
   }
 }
 
+function onGoogleOrigin(request: Request, origin: string) {
+  // Next can reconstruct request.url with the internal listener behind HTTPS termination.
+  // The browser-facing Host must exactly match our configured host.
+  const host = request.headers.get("host");
+  return host === null ? new URL(request.url).origin === origin : host.toLowerCase() === new URL(origin).host;
+}
+
 function googleReturnTo(value: unknown) {
   const path = safeReturnTo(value);
   const { pathname } = new URL(path, "https://return.invalid");
@@ -101,14 +108,14 @@ export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
     hooks: { before: [{
       matcher: googleCallback,
       handler: createAuthMiddleware(async (ctx) => {
-        if (!ctx.request || ctx.request.method !== "GET" || new URL(ctx.request.url).origin !== origin)
+        if (!ctx.request || ctx.request.method !== "GET" || !onGoogleOrigin(ctx.request, origin))
           throw fail("GOOGLE_ORIGIN", "FORBIDDEN");
       }),
     }, {
       matcher: (ctx) => startPaths.includes(ctx.path ?? "") && ctx.body?.provider === "google",
       handler: createAuthMiddleware(async (ctx) => {
         const request = ctx.request;
-        if (!request || new URL(request.url).origin !== origin || request.headers.get("origin") !== origin)
+        if (!request || !onGoogleOrigin(request, origin) || request.headers.get("origin") !== origin)
           throw fail("GOOGLE_ORIGIN", "FORBIDDEN");
         const body = ctx.body ?? {};
         if (body.idToken || body.scopes || body.additionalParams || body.loginHint ||
@@ -175,7 +182,7 @@ export function createGoogleAuth({ settings, pool, profileSignupEnabled }: {
     const { action, oauth } = source;
     if (oauth?.providerId !== "google") return;
     const flow = await readGoogleFlow();
-    if (!flow || !ctx.request || new URL(ctx.request.url).origin !== origin ||
+    if (!flow || !ctx.request || !onGoogleOrigin(ctx.request, origin) ||
         !await ctx.context.internalAdapter.consumeVerificationValue(proofKey(flow.id)))
       return { error: "GOOGLE_FLOW_EXPIRED" };
     if (user.emailVerified !== true || !user.email) return { error: "GOOGLE_EMAIL_UNVERIFIED" };
@@ -241,7 +248,7 @@ const clearedProviderData = {
 export function googleCallbackResponse(response: Response, request: Request) {
   const settings = googleSignInSettings();
   const url = new URL(request.url);
-  if (!settings || url.origin !== settings.origin || url.pathname !== `/api/auth${googleCallbackPath}`) return response;
+  if (!settings || !onGoogleOrigin(request, settings.origin) || url.pathname !== `/api/auth${googleCallbackPath}`) return response;
   const location = response.headers.get("location");
   const target = location ? new URL(location, settings.origin) : null;
   const isErrorPage = target && target.origin === settings.origin &&

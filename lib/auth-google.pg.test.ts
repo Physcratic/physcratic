@@ -123,12 +123,15 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     .find(row => row.startsWith(`__Secure-better-auth.${name}=`) || row.startsWith(`better-auth.${name}=`));
   const status = (response: Response) => new URL(response.headers.get("location")!, origin).searchParams.get("google");
   async function call(path: string, {
-    body, cookie, captcha, ip = freshIp(), instance = auth, source = origin,
-  }: { body?: object; cookie?: string; captcha?: string; ip?: string; instance?: typeof auth; source?: string } = {}) {
-    const request = new Request(`${origin}/api/auth${path}`, {
+    body, cookie, captcha, ip = freshIp(), instance = auth, source = origin, requestOrigin = origin, host,
+  }: {
+    body?: object; cookie?: string; captcha?: string; ip?: string; instance?: typeof auth;
+    source?: string; requestOrigin?: string; host?: string;
+  } = {}) {
+    const request = new Request(`${requestOrigin}/api/auth${path}`, {
       method: body ? "POST" : "GET",
       headers: {
-        origin: source, "x-forwarded-for": ip, ...(body && { "content-type": "application/json" }),
+        origin: source, "x-forwarded-for": ip, ...(host && { host }), ...(body && { "content-type": "application/json" }),
         ...(cookie && { cookie }), ...(captcha && { "x-captcha-response": captcha }),
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -160,7 +163,8 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
   };
   async function callback(flow: Awaited<ReturnType<typeof start>>, claims: Claims, session = flow.config.cookie) {
     const result = await call(tokenPath(flow, claims), {
-      instance: flow.config.instance, cookie: [flow.stateCookie, session].filter(Boolean).join("; "),
+      instance: flow.config.instance, requestOrigin: flow.config.requestOrigin, host: flow.config.host,
+      cookie: [flow.stateCookie, session].filter(Boolean).join("; "),
     });
     assert.equal(result.status, 302, await result.clone().text());
     return result;
@@ -190,7 +194,9 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
   let googleSession: string;
 
   await t.test("registers with explicit terms and app-owned name, without retaining provider data", async () => {
-    const flow = await start(signup(), { captcha: "valid-signup" });
+    const flow = await start(signup(), {
+      captcha: "valid-signup", requestOrigin: "http://127.0.0.1:3442", host: "auth.physcratic.invalid",
+    });
     const result = await callback(flow, claims);
     assert.equal(result.headers.get("location"), `${origin}/dashboard`);
     assert.equal(revocations, 1);
@@ -335,6 +341,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
       assert.ok([400, 403].includes(response.status));
     }
     assert.equal((await call("/sign-in/social", { body: { provider: "google" }, source: "https://elsewhere.invalid" })).status, 403);
+    assert.equal((await call("/sign-in/social", { body: { provider: "google" }, host: "elsewhere.invalid" })).status, 403);
     const malicious = await start({ additionalData: { returnTo: "//elsewhere.invalid" } });
     assert.equal((await callback(malicious, claims)).headers.get("location"), `${origin}/dashboard`);
     assert.equal(status(await callback(await start(), { ...claims, aud: "another-client" })), "error");
