@@ -34,11 +34,13 @@ try {
   await a.waitFor();
   const probe = () => page.evaluate(() => window.__probe);
 
-  // Enter while an input method is composing text must not submit.
+  // Enter while an input method is composing text is cancelled, so the browser never submits the form. A scripted
+  // keydown cannot start implicit submission, so the check is that the form cancels it, by keyCode 229 and by isComposing.
   await a.fill('1');
-  await a.evaluate(el => el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:229,bubbles:true,cancelable:true})));
-  await page.waitForTimeout(100);
-  assert.equal((await probe()).checks.length, 0, 'a composing Enter does not check'); checks++;
+  const composingByFlag = await a.evaluate(el => { const e = new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true,cancelable:true}); el.dispatchEvent(e); return e.defaultPrevented; });
+  assert.equal(composingByFlag, true, 'Enter with isComposing is cancelled'); checks++;
+  const plain = await a.evaluate(el => { const e = new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}); el.dispatchEvent(e); return e.defaultPrevented; });
+  assert.equal(plain, false, 'a plain Enter is left alone'); checks++;
   const composing = await a.evaluate(el => { const e = new KeyboardEvent('keydown',{key:'Enter',keyCode:229,bubbles:true,cancelable:true}); el.dispatchEvent(e); return e.defaultPrevented; });
   assert.equal(composing, true, 'the composing Enter is cancelled'); checks++;
 
