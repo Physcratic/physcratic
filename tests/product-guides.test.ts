@@ -26,7 +26,10 @@ test("the existing Learn hub and article renderer publish both product guides wi
     const html = renderToStaticMarkup(await LearnArticlePage({ params: Promise.resolve({ slug: article.slug }) }));
     const header = html.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0] ?? "";
     assert.match(header, /Tips reviewed by an IPhO medallist/);
-    assert.doesNotMatch(header, /Arrow Dunatos|Reviewed by|No independent human review|Editorial review pending/);
+    // Descriptions may independently credit the person who selected the resources.
+    assert.doesNotMatch(header, /Reviewed by|No independent human review|Editorial review pending|IPhO 2026 bronze medallist/);
+    assert.doesNotMatch(header, /href="\/coaching"/);
+    assert.equal(header.split("Tips reviewed by an IPhO medallist").length - 1, 1);
     assert.match(html, /"reviewedBy":\{"@type":"Person","name":"Arrow Dunatos"\}/);
     assert.match(html, /sources-heading/);
   }

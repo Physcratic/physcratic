@@ -55,7 +55,8 @@ try {
       ok(response.status() === 200, `${slug}: status ${response.status()}`);
       const header = await page.locator("article > header").innerText();
       ok(header.includes("Tips reviewed by an IPhO medallist") === reviewed, `${slug}: accurate review credit`);
-      ok(!/Arrow Dunatos|Editorial review pending|No independent human review/i.test(header), `${slug}: old review copy absent`);
+      ok(!/Reviewed by|Editorial review pending|No independent human review|IPhO 2026 bronze medallist/.test(header), `${slug}: old review copy absent`);
+      ok(await page.locator('article > header a[href="/coaching"]').count() === 0, `${slug}: old reviewer link absent`);
     }
     // The Learn hub lists both guides.
     await page.goto(`${origin}/learn`, { waitUntil: "networkidle" });
