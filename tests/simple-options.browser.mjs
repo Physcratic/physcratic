@@ -700,7 +700,7 @@ try {
     await setConfirmMode(page, "cancel");
     await step.getByRole("button", { name: "Remove part a", exact: true }).click();
     await page.waitForFunction(() => window.__confirmMode === "cancel");
-    assert.deepEqual((await confirmsAsked(page)).map((c) => c.title).at(-1), "Remove part a and its sub-parts?", `${width}: the confirm names the sub-parts`);
+    assert.deepEqual((await confirmsAsked(page)).map((c) => c.title).at(-1), "Remove part a, its sub-parts and their answers?", `${width}: the confirm names the sub-parts`);
     assert.deepEqual(await labels(), ["a", "a(i)", "a(ii)", "b"], `${width}: cancel keeps everything`);
     await setConfirmMode(page, "accept");
     await step.getByRole("button", { name: "Remove part a", exact: true }).click();

@@ -63,6 +63,8 @@ import {
   canMovePart,
   groupOf,
   removePart,
+  nextSubLabel,
+  canRemovePart,
   partNeedsOptions,
   privateFor,
   readAnswer,
@@ -924,6 +926,52 @@ test("an edited label leaves its group", () => {
   assert.equal(nextTopLetter(d), "c");
   removePart(d, idOf(d, "Bonus"));
   assert.deepEqual(labels(d), ["a", "a(ii)", "b"]);
+});
+
+test("nextSubLabel skips a label used anywhere, after a renamed sub-part split the group", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  allParts(d)[1].part.label = "Bonus";
+  assert.equal(nextSubLabel(d, idOf(d, "a")), "a(i)", "a(i) is free again");
+  addSubPart(d, idOf(d, "a"));
+  assert.equal(nextSubLabel(d, idOf(d, "a")), "a(iii)", "a(ii) is still used further down, so it is skipped");
+  addSubPart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["a", "a(i)", "a(iii)", "Bonus", "a(ii)"]);
+  assert.equal(new Set(labels(d)).size, labels(d).length, "no label twice");
+});
+
+test("nextTopLetter counts bracketed and capital letters as used", () => {
+  const withLabels = (...names: string[]) => {
+    const d = blank();
+    for (let i = 1; i < names.length; i++) addPart(d);
+    allParts(d).forEach((r, i) => (r.part.label = names[i]));
+    return d;
+  };
+  assert.equal(nextTopLetter(withLabels("(a)", "(b)")), "c");
+  assert.equal(nextTopLetter(withLabels("A", "B")), "c");
+  assert.equal(nextTopLetter(withLabels("[a]", "B", "Bonus")), "c", "a mixed set");
+  assert.equal(nextTopLetter(withLabels("(A)", "c")), "d", "the letter after the last one in use");
+  assert.equal(nextTopLetter(withLabels("Bonus", "Extra")), "c", "no plain letter, so it counts the parts");
+  assert.equal(nextTopLetter(withLabels("Bonus", "(C)")), "d", "the letter after the last one in use");
+  assert.equal(nextTopLetter(withLabels("Bonus", "Extra", "(c)")), "d", "a used label in another spelling is skipped");
+  for (const names of [["(a)", "(b)"], ["A", "B"], ["[a]", "B", "Bonus"], ["Bonus", "Extra", "(C)"], ["x", "(A)", "Y"]]) {
+    const d = withLabels(...names);
+    const next = nextTopLetter(d);
+    assert.ok(!names.some((n) => n.replace(/[()[\]]/g, "").toLowerCase() === next), `${names.join(", ")} gives ${next}, which is not in use`);
+  }
+});
+
+test("a lone parent with sub-parts cannot be removed, and its sub-parts can", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  assert.equal(canRemovePart(d, idOf(d, "a")), false, "it would leave no part");
+  assert.equal(canRemovePart(d, idOf(d, "a(i)")), true);
+  assert.equal(canRemovePart(d, idOf(d, "a(ii)")), true);
+  addPart(d);
+  assert.equal(canRemovePart(d, idOf(d, "a")), true, "with b left it can go");
+  assert.equal(canRemovePart(d, idOf(d, "b")), true);
 });
 
 test("edits made through More options keep the key, hints and solution in privateParts and out of the public content", () => {

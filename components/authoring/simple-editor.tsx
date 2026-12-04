@@ -45,6 +45,7 @@ import {
   movePart,
   addSubPart,
   canMovePart,
+  canRemovePart,
   groupOf,
   isNested,
   nextSubLabel,
@@ -302,7 +303,7 @@ export function SimpleEditor(props: SimpleProps) {
           multipart={parts.length > 1}
           letter={part.label || String(position + 1)}
           typed={part.id in typed ? typed[part.id] : answerText(privateFor(draft, part.id).key)}
-          canRemove={parts.length > groupOf(draft, part.id).length}
+          canRemove={canRemovePart(draft, part.id)}
           nested={isNested(draft, part.id)}
           provisional={provisional}
           questionIssue={shown(`question:${part.id}`)?.message}
@@ -319,7 +320,7 @@ export function SimpleEditor(props: SimpleProps) {
           onHandGraded={(on) => markHandGraded(part.id, on)}
           onForgetTyped={() => setTyped((t) => Object.fromEntries(Object.entries(t).filter(([id]) => id !== part.id)))}
           onRemove={async () => {
-            const title = groupOf(draft, part.id).length > 1 ? `Remove part ${part.label} and its sub-parts?` : "Remove this part and its answer?";
+            const title = groupOf(draft, part.id).length > 1 ? `Remove part ${part.label}, its sub-parts and their answers?` : "Remove this part and its answer?";
             if (!(await confirm({ title, confirmLabel: "Remove part", danger: true }))) return;
             edit((d) => removePart(d, part.id));
           }}

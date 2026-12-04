@@ -11,6 +11,7 @@ import {
   readExpression,
   readNumber,
 } from "@/lib/answer-reader";
+import { bareLabel } from "@/lib/part-colors";
 import { parseRating } from "@/lib/rating-bands";
 import { checkSampled, undecidedMessage } from "@/lib/sampled-check";
 import { answerFromBuffer } from "@/lib/authored-student";
@@ -295,13 +296,18 @@ export function isNested(d: EditorDraft, partId: string): boolean {
   }
   return false;
 }
+/** One spelling for a label: (a), [a], A and a are the same label. */
+const labelKey = (label: string) => bareLabel(label).toLowerCase();
 /** The letter after the last one a top level part uses, so sub-parts and renamed parts do not count. */
 export function nextTopLetter(d: EditorDraft): string {
   const parts = allParts(d).map((r) => r.part);
-  const used = new Set(parts.map((p) => p.label));
-  const top = new Set(parts.filter((p) => !isNested(d, p.id)).map((p) => p.label));
-  let i = 0;
+  const used = new Set(parts.map((p) => labelKey(p.label)));
+  const topParts = parts.filter((p) => !isNested(d, p.id));
+  const top = new Set(topParts.map((p) => labelKey(p.label)));
+  let i = -1;
   for (let n = 0; n < 60; n++) if (top.has(partLetter(n))) i = n + 1;
+  // No top level part is a plain letter, so count them instead.
+  if (i < 0) i = topParts.length;
   while (used.has(partLetter(i))) i++;
   return partLetter(i);
 }
@@ -310,8 +316,11 @@ export function nextSubLabel(d: EditorDraft, parentId: string): string {
   const ref = allParts(d).find((r) => r.part.id === parentId);
   if (!ref || !canParent(ref.part.label) || isNested(d, parentId)) return "";
   const children = groupOf(d, parentId).slice(1);
-  const top = Math.max(0, ...children.map((id) => subPartOf(allParts(d).find((r) => r.part.id === id)!.part.label)!.n));
-  return top + 1 < 50 ? `${ref.part.label}(${roman(top + 1)})` : "";
+  let n = 1 + Math.max(0, ...children.map((id) => subPartOf(allParts(d).find((r) => r.part.id === id)!.part.label)!.n));
+  // A label used anywhere is skipped, such as a(ii) left behind after a renamed a(i) split the group.
+  const used = new Set(allParts(d).map((r) => labelKey(r.part.label)));
+  while (n < 50 && used.has(labelKey(`${ref.part.label}(${roman(n)})`))) n++;
+  return n < 50 ? `${ref.part.label}(${roman(n)})` : "";
 }
 /** Adds a sub-part after the parent's last sub-part. Nothing happens at the 50 part cap. */
 export function addSubPart(d: EditorDraft, parentId: string): string | null {
@@ -397,6 +406,8 @@ export function problemOptionsHaveContent(d: EditorDraft): boolean {
     c.attachments.some((a) => a.purpose.endsWith("pdf"))
   );
 }
+/** A part can go while some other part is left, so a lone parent with its sub-parts stays. */
+export const canRemovePart = (d: EditorDraft, partId: string) => allParts(d).length > groupOf(d, partId).length;
 /** Removes a part with its sub-parts and their private answer content. */
 export function removePart(d: EditorDraft, partId: string) {
   const gone = new Set(groupOf(d, partId));
