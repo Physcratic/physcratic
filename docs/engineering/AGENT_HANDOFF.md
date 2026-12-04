@@ -1,4 +1,5 @@
 # Agent handoff
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate activation approval. Account deletion and its writer fences stay with their own workstream.
