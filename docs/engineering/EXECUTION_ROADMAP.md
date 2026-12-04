@@ -1,3 +1,7 @@
+## Contest and ranking launch layout (4 December 2026)
+
+Restore the homepage contest status and card-based Coming soon states in the Contests and Rankings views, per [product decisions](PRODUCT_DECISIONS.md). Verify focused rendering and responsive browser coverage and exact-head CI before owner-approved merge. Release and live contest/ranking activation remain separate.
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. Carry forward the accepted Integration and Production evidence within its recorded scope. The [prelaunch policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) keeps both Production persistence flags OFF pending separate activation approval. Unrestricted public persistence still requires qualified erasure and recovery.

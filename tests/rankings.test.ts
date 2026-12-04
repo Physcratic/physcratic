@@ -3,7 +3,7 @@ import test from "node:test";
 import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SWRConfig } from "swr";
-import { RankingsList as Rankings } from "../components/physics/rankings";
+import { RankingsList as Rankings, Rankings as RankingsPlaceholder, RANKINGS_COMING_SOON } from "../components/physics/rankings";
 import type { RankingsResponse } from "../lib/rankings";
 
 // The rendering runner uses the classic JSX transform for dashboard components.
@@ -70,4 +70,12 @@ test("leaderboard distinguishes empty results from no matching handles", () => {
   assert.match(filtered, /No matching contestants/);
   assert.match(filtered, /Clear search/);
   assert.doesNotMatch(filtered, /Rankings pages|No rated results yet/);
+});
+
+test("public rankings preserves the card without activating the live list", () => {
+  assert.equal(RANKINGS_COMING_SOON, true);
+  const html = renderToStaticMarkup(createElement(RankingsPlaceholder, { search: "", onSearchChange: () => {} }));
+  assert.match(html, /id="rankings-table"/);
+  assert.match(html, /data-slot="empty-title"[^>]*>Coming soon/);
+  assert.doesNotMatch(html, /<table|Rankings pages/);
 });
