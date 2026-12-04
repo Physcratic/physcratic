@@ -95,6 +95,9 @@ await withServer("preview", true, async () => {
     assert.doesNotMatch(await document("/forums/" + id, 404), forbidden);
   }
   assert.equal((await fetch(origin + "/api/forums")).status, 404);
+  assert.equal((await fetch(origin + "/api/forums", {
+    method: "POST", headers: { "Content-Type": "application/json", Origin: origin }, body: "{}",
+  })).status, 404);
 
   const browser = await chromium.launch({
     headless: true,

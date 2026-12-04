@@ -12,6 +12,9 @@ on:
       - 'components/ui/**'
       - 'lib/forums*.ts'
       - 'tests/forums.browser.mjs'
+      - 'tests/forums-persistence*.mjs'
+      - 'tests/forums-persistence*.tsx'
+      - 'tests/fixtures/forums-persistence.sql'
       - 'tests/axe-settle.cjs'
       - 'next.config.*'
       - 'tailwind.config.*'
@@ -26,6 +29,16 @@ jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -50,6 +63,12 @@ jobs:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/forums-tools
           FORUM_SCREENSHOTS: ${{ runner.temp }}/forums-screenshots
         run: node tests/forums.browser.mjs
+      - name: Persistent flows in the disposable browser harness
+        env:
+          AUTHORING_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/physcratic_authoring_test
+          FORUM_PERSISTENCE_BROWSER_TOOLS: ${{ runner.temp }}/forums-tools
+          FORUM_SCREENSHOTS: ${{ runner.temp }}/forums-screenshots
+        run: node --conditions=react-server --import tsx --test lib/forums-persistence.pg.test.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
