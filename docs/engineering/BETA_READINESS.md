@@ -1,3 +1,13 @@
+## Launch copy cleanup, auth limit, footer links, connection error and settings cards (4 December 2026)
+
+Five merged PRs, recorded together.
+
+- **#346 Launch copy cleanup (text only).** Removed helper text on the Lobby, problem list, Arena, rating card, progress, authoring and Terms pages. Added static Coming soon states to Rankings and Contests and hid the home page Featured contest card. Removed the solution attempts UI from the lobby and top bar. Skipped the pinned `lib/authored-student.ts` and `lib/community/profile-client.ts`. Pins unchanged: public-solutions-release 23, CI manifests 0.
+- **#348 Higher auth limit for get-session on a shared network.** `/get-session` has its own rule at 1000 requests a minute. All other limits and database storage are unchanged. Better Auth counts per IP and path, and per /64 for IPv6. Requests with no usable IP share one bucket. Each request costs a read and a write on its rate limit row, then the session read.
+- **#349 Privacy and Terms footer row.** Added to the public pages, plus a Privacy link in Settings. Server rendered, theme tokens only, 44px targets, no CSP change.
+- **#350 Offline check error.** When an Arena or archive check request cannot connect, the panel shows "Can't connect. Check your internet and try again." instead of the browser's text. A saving check keeps the unconfirmed save note. Everything else is unchanged.
+- **#337 U3b part 1.** Redesigned the unpinned account settings cards (Email, Password, Profile customization, medals or achievements, Appearance, Help and tours) with a shared `components/account/settings-section.tsx`, and removed most helper text. The pinned nav, section order, Profile form and deactivation area move to part 2, so no pinned file changed and all six CI manifests verify.
+
 ## Account settings redesign, part 1 of 2, U3b (3 December 2026)
 
 Branch `claude/awesome-gauss-l5f0i9`. Visual redesign of the Settings cards that are not pinned by any `scripts/*/PACKAGE_SHA256SUMS`: Email, Password, Profile customization, Verified medals or Achievements, Appearance and Help and tours. `components/community/account-settings.tsx` and `tests/community-profile.browser.mjs` are pinned by `scripts/activation` and are untouched here. The page shell, the nav, the section order, the Profile form, the deactivation area and the four copy decisions follow in part 2 with the one approved manifest regeneration.
