@@ -49,6 +49,7 @@ import { ArchiveAnswerPanel } from "./archive-answer-panel";
 import { hasOlympiadAnswerFields } from "@/lib/olympiad/catalog";
 import { SolutionSubmissionForm } from "./solution-submission-form";
 import { StepHeading, StepNumber, solveTokens } from "./solve-ui";
+import { SHOW_WRITTEN_SOLUTION } from "@/lib/written-solution-visibility";
 
 const PdfPageViewer = dynamic(() => import("./pdf-page-viewer"), {
   ssr: false,
@@ -225,6 +226,7 @@ export function ImportedProblemReader({
   const readiness = data ? assessSolutionSource(data) : undefined;
   const missingSolution = readiness?.status === "missing-derivation";
   const checkedFields = hasOlympiadAnswerFields(problem.id);
+  const answerColumn = archiveAnswer({ problemId: problem.id, checkedFields });
   const readingDocument = (kind: "statement" | "solution") => {
     if (!readingData) return null;
     const document = readingData[kind];
@@ -367,8 +369,9 @@ export function ImportedProblemReader({
               value={tab}
               onValueChange={setTab}
               listLabel="Problem steps"
-              statementLabel={<><StepNumber>1</StepNumber>Problem statement</>}
-              solutionLabel={<><StepNumber>4</StepNumber>Worked solution</>}
+              // Step numbers only make sense beside an answer column, so a student never sees 1 then 4.
+              statementLabel={<>{answerColumn && <StepNumber>1</StepNumber>}Problem statement</>}
+              solutionLabel={<>{answerColumn && <StepNumber>4</StepNumber>}Worked solution</>}
               // As before this frame, the statement is mounted only on its own tab, so a scanned PDF is not kept
               // rendered while hidden. The answer column sits outside the tabs, so nothing typed is lost.
               statement={tab !== "statement" ? null : (
@@ -399,7 +402,7 @@ export function ImportedProblemReader({
               }
             />
           }
-          answer={archiveAnswer({ problemId: problem.id, checkedFields })}
+          answer={answerColumn}
         />
       )}
       <details className="rounded-lg border border-border px-4 py-3">
@@ -439,11 +442,8 @@ export function ImportedProblemReader({
   );
 }
 
-/**
- * Owner decision, Phase 16: the archive hides the written solution form for now. This is a hide, not a removal.
- * Set it to true to bring back the form, the "Save full working or attachments" block and the step 2 answer.
- */
-export const SHOW_WRITTEN_SOLUTION = false as boolean;
+// The constant lives in its own module so pages that only point to the form need not load this reader.
+export { SHOW_WRITTEN_SOLUTION };
 
 /**
  * The archive answer column, or null for none. With the written solution hidden, a problem with automatic checks keeps only its answer

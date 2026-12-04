@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { archiveAnswer, ImportedProblemReader, SHOW_WRITTEN_SOLUTION } from "../components/physics/imported-problem-reader";
+import { archiveAnswer, ImportedProblemReader } from "../components/physics/imported-problem-reader";
+import { SubmissionsEmpty } from "../components/physics/submission-history";
+import { SHOW_WRITTEN_SOLUTION } from "../lib/written-solution-visibility";
 import { catalogProblems } from "../lib/corpus-catalog";
 import { hasOlympiadAnswerFields } from "../lib/olympiad/catalog";
 import type { ImportedProblem } from "../lib/imported-corpus-schema";
@@ -17,6 +19,8 @@ const unchecked = catalogProblems.find((p) => p.id === "ipho-2026-t1")!;
 const checked = { ...unchecked, id: "eupho-2018-t1" };
 const page = (problem: typeof unchecked) => renderToStaticMarkup(createElement(ImportedProblemReader, { asPage: true, problem, initialData: imported as ImportedProblem }));
 // Every visible trace of the written solution form and its archive wrapper.
+// The tab labels in order, with any step number they carry.
+const tabs = (html: string) => [...html.matchAll(/role="tab"[^>]*>(.*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
 const FORM = [/Equation calculator/, /Save full working or attachments/, /Write your solution below/, /Checking your account/, /aria-label="Your solution"/];
 
 test("the fixtures cover one problem with automatic checks and one without", () => {
@@ -26,7 +30,7 @@ test("the fixtures cover one problem with automatic checks and one without", () 
 
 test("the archive hides the written solution for now", () => {
   assert.equal(SHOW_WRITTEN_SOLUTION, false);
-  assert.match(readFileSync(new URL("../components/physics/imported-problem-reader.tsx", import.meta.url), "utf8"), /export const SHOW_WRITTEN_SOLUTION = false as boolean;/);
+  assert.match(readFileSync(new URL("../lib/written-solution-visibility.ts", import.meta.url), "utf8"), /export const SHOW_WRITTEN_SOLUTION = false as boolean;/);
 });
 
 test("a problem with automatic checks keeps only its answer check, named Check your answer", () => {
@@ -60,4 +64,25 @@ test("mutation: turning the constant on brings the form back unchanged", () => {
   assert.equal(archiveAnswer({ problemId: checked.id, checkedFields: false, showWrittenSolution: false }), null);
   assert.match(off(true), /aria-label="Check your answer"/);
   for (const pattern of FORM) assert.doesNotMatch(off(true), pattern);
+});
+
+test("tabs carry step numbers only beside an answer column", () => {
+  assert.deepEqual(tabs(page(checked)), ["1 Problem statement", "4 Worked solution"]);
+  assert.deepEqual(tabs(page(unchecked)), ["Problem statement", "Worked solution"], "no 1 then 4 without an answer column");
+});
+
+const OLD_EMPTY = [/Your first solution starts here\./, /select Your solution/];
+
+test("the saved solutions page does not point to the hidden form", () => {
+  const html = renderToStaticMarkup(createElement(SubmissionsEmpty));
+  for (const pattern of OLD_EMPTY) assert.doesNotMatch(html, pattern);
+  assert.match(html, /No saved solutions/);
+  assert.match(html, /Written solutions saved to your account are listed here\./);
+  assert.match(html, /href="\/dashboard\?view=problems"/, "the way back to the library stays");
+});
+
+test("mutation: turning the constant on brings the old empty state back", () => {
+  const on = renderToStaticMarkup(createElement(SubmissionsEmpty, { showWrittenSolution: true }));
+  for (const pattern of OLD_EMPTY) assert.match(on, pattern);
+  assert.doesNotMatch(on, /No saved solutions/);
 });
