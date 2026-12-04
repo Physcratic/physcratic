@@ -4,6 +4,8 @@
 
 The accepted Phase 2 tree is integrated as `966452edc256301c23d1d97e631b1ab7d7243a17`. The closing batch in draft [#351](https://github.com/Physcratic/physcratic/pull/351) awaits independent review. The [Forums ledger](FORUMS.md#closing-lifecycle-and-queues) records superseded-case disposition, paged queues, verified-owner removal and the relation graph for future Phase 3B erasure. Hosted persistence, numbered SQL and Phase 3B remain outside this batch.
 
+The final Chromium regression in #351 checks that refreshing after a rejected owner removal preserves the target and leaves the deletion request count unchanged. The workspace confirms removal only after a successful deletion. Integration into `feature/forums` requires owner approval.
+
 ## Forums Phase 2 disposable draft (4 December 2026)
 
 Reconciliation [#342](https://github.com/Physcratic/physcratic/pull/342) merged into `feature/forums` at `ce10c85b5fe5ac49ce9e0f97dafef64aef627fc1` after exact-head CI passed. The [mission ledger](FORUMS.md#overnight-execution-ledger) records the separate Phase 2 draft and its fixture-only PostgreSQL and browser scope. Review the new forum erasure graph before authorizing any numbered migration or hosted binding.

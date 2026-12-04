@@ -2,6 +2,8 @@
 
 Phase 2 [#345](https://github.com/Physcratic/physcratic/pull/345) is accepted and integrated only into `feature/forums`. Review [draft #351](https://github.com/Physcratic/physcratic/pull/351) and its isolated [Phase 3A closing contract](FORUMS.md#closing-lifecycle-and-queues) before starting forum account erasure work.
 
+Draft #351's final frontend correction distinguishes a queue refresh after rejected removal from confirmed deletion. The draft records the exact-head verification for owner integration approval.
+
 ## Forums Phase 2 disposable draft (4 December 2026)
 
 Review the [Forums persistence fixture and verification](FORUMS.md#phase-2-fixture-contracts) on the Phase 2 draft against `feature/forums`. The existing hosted fixture behavior remains in place. A later authorized batch needs the [forum lifecycle and moderation contracts](FORUMS.md#phase-3-release-obligations) before preparing an installable migration.

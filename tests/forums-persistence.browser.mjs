@@ -177,6 +177,7 @@ export async function verifyForumPersistenceBrowser(options) {
         const mine = await restricted(ownerPage, "Moderation browser held target");
         const heldUrl = options.origin + "/api/forums/" + options.browserHeld.postId;
         const hiddenUrl = options.origin + "/api/forums/" + options.browserHidden.postId;
+        const deletionStatus = ownerPage.getByRole("status").filter({ hasText: "Your content was deleted." });
         let deleteCalls = 0;
         ownerPage.on("request", request => { if (request.method() === "DELETE") deleteCalls++; });
         await mine.getByText("Delete my post", { exact: true }).focus();
@@ -197,12 +198,15 @@ export async function verifyForumPersistenceBrowser(options) {
         assert.deepEqual(staleResult.request().postDataJSON(), { version: 1, reviewVersion: 1 });
         await confirm.getByRole("button", { name: "Check latest" }).click();
         await mine.getByText("Held owner edit", { exact: true }).waitFor();
+        assert.equal(await deletionStatus.count(), 0, "refreshing after a stale deletion cannot confirm removal");
         assert.equal(deleteCalls, 1);
         await mine.getByText("Delete my post", { exact: true }).click();
         const removed = ownerPage.waitForResponse(result => result.url() === heldUrl && result.request().method() === "DELETE");
         await confirm.getByRole("button", { name: "Confirm deletion" }).click();
         assert.equal((await removed).status(), 200);
-        await ownerPage.getByRole("status").filter({ hasText: "Your content was deleted." }).waitFor();
+        await deletionStatus.waitFor();
+        await mine.waitFor({ state: "detached" });
+        assert.equal(deleteCalls, 2);
 
         await ownerPage.goto(moderation);
         await ownerPage.getByRole("region", { name: "Restricted content" }).waitFor();
@@ -212,11 +216,12 @@ export async function verifyForumPersistenceBrowser(options) {
         const removeHidden = ownerPage.waitForResponse(result => result.url() === hiddenUrl && result.request().method() === "DELETE");
         await hidden.getByRole("button", { name: "Confirm deletion" }).click();
         assert.equal((await removeHidden).status(), 200);
-        await ownerPage.getByRole("status").filter({ hasText: "Your content was deleted." }).waitFor();
+        await deletionStatus.waitFor();
         await hidden.waitFor({ state: "detached" });
 
         await ownerPage.getByRole("button", { name: "Staff queue" }).click();
         await ownerPage.getByRole("alert").filter({ hasText: "Request not permitted" }).waitFor();
+        assert.equal(await deletionStatus.count(), 0, "a prior removal cannot confirm an unrelated failed action");
         assert.equal(await ownerPage.getByText("Private evidence", { exact: true }).count(), 0);
       } finally {
         await staff.close();

@@ -354,7 +354,7 @@ function CaseForm({ caption, action, done }: { caption: string; action: Record<s
   </details>;
 }
 
-function OwnerDelete({ row, done }: { row: RestrictedRow; done: () => void }) {
+function OwnerDelete({ row, onRemoved, onRefresh }: { row: RestrictedRow; onRemoved: () => void; onRefresh: () => void }) {
   const [snapshot, setSnapshot] = useState<RestrictedRow>();
   const [recheck, setRecheck] = useState(false);
   const { pending, write, error } = useWrite();
@@ -374,12 +374,12 @@ function OwnerDelete({ row, done }: { row: RestrictedRow; done: () => void }) {
           if (failure instanceof ForumMutationUnconfirmed || (failure instanceof ForumRequestError && failure.status === 409)) setRecheck(true);
           throw failure;
         }
-        done();
+        onRemoved();
       });
     }}>
       <p>Delete this {label}? Private moderation records may be kept. Other members’ replies will be preserved.</p>
       <button className={button} disabled={pending || recheck}>Confirm deletion</button>
-      {recheck && <button className={button} type="button" onClick={done}>Check latest</button>}
+      {recheck && <button className={button} type="button" onClick={onRefresh}>Check latest</button>}
       <Alert message={error} />
     </form>}
   </details>;
@@ -388,10 +388,17 @@ function OwnerDelete({ row, done }: { row: RestrictedRow; done: () => void }) {
 function ModerationWorkspace() {
   const [staff, setStaff] = useState(false);
   const [refresh, setRefresh] = useState(0);
-  const reload = () => setRefresh(value => value + 1);
   const [caseAfter, setCaseAfter] = useState<string>();
   const [restrictedAfter, setRestrictedAfter] = useState<string>();
   const [removal, setRemoval] = useState(false);
+  const reload = () => {
+    setRemoval(false);
+    setRefresh(value => value + 1);
+  };
+  const confirmRemoval = () => {
+    reload();
+    setRemoval(true);
+  };
   const selectScope = (next: boolean) => {
     if (staff === next) return;
     setCaseAfter(undefined);
@@ -407,7 +414,7 @@ function ModerationWorkspace() {
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);
   }, []);
-  return <div className="space-y-4">
+  return <div className="space-y-4" onSubmitCapture={() => setRemoval(false)}>
     <h1 className="text-2xl font-semibold">Forum moderation</h1>
     {!verified ? <p>Sign in with a verified account to view your cases.</p> : <>
       <nav aria-label="Moderation workspace" className="flex gap-2">
@@ -449,8 +456,8 @@ function ModerationWorkspace() {
             </article>;
           })}
           <div className="flex flex-wrap gap-2">
-            {caseAfter && <button className={button} onClick={() => setCaseAfter(undefined)}>First cases page</button>}
-            {value.caseNext && <button className={button} onClick={() => setCaseAfter(value.caseNext!)}>Next cases page</button>}
+            {caseAfter && <button className={button} onClick={() => { setRemoval(false); setCaseAfter(undefined); }}>First cases page</button>}
+            {value.caseNext && <button className={button} onClick={() => { setRemoval(false); setCaseAfter(value.caseNext!); }}>Next cases page</button>}
           </div>
         </section>
         <section aria-label="Restricted content" className="space-y-3">
@@ -466,11 +473,11 @@ function ModerationWorkspace() {
               revision: row.revision, reviewVersion: row.reviewVersion, decision: "visible" }} done={reload} />}
             {!staff && <CaseForm caption="Appeal restriction" action={{ op: "appeal", target: caseTarget(row),
               revision: row.revision, reviewVersion: row.reviewVersion }} done={reload} />}
-            {!staff && <OwnerDelete row={row} done={() => { setRemoval(true); reload(); }} />}
+            {!staff && <OwnerDelete row={row} onRemoved={confirmRemoval} onRefresh={reload} />}
           </article>)}
           <div className="flex flex-wrap gap-2">
-            {restrictedAfter && <button className={button} onClick={() => setRestrictedAfter(undefined)}>First restricted content page</button>}
-            {value.restrictedNext && <button className={button} onClick={() => setRestrictedAfter(value.restrictedNext!)}>Next restricted content page</button>}
+            {restrictedAfter && <button className={button} onClick={() => { setRemoval(false); setRestrictedAfter(undefined); }}>First restricted content page</button>}
+            {value.restrictedNext && <button className={button} onClick={() => { setRemoval(false); setRestrictedAfter(value.restrictedNext!); }}>Next restricted content page</button>}
           </div>
         </section>
       </>}
