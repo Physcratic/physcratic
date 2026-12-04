@@ -35,10 +35,15 @@ jobs:
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --lost-arm
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --lost-erase --post-checkpoint-file
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --pre-0028-checkpoint
+          bash scripts/account-deletion-restore/rehearse-local.sh --post-0030 --lost-erase --post-checkpoint-file
+          bash scripts/account-deletion-restore/rehearse-local.sh --post-0030 --legacy-record --lost-arm
+          bash scripts/account-deletion-restore/rehearse-local.sh --post-0030 --post-erasure-checkpoint
       - name: Verify atomic canonical 0027 installation and 0028 handoff
         run: bash scripts/account-deletion-authorization/install-0027-local.test.sh
       - name: Verify atomic 0029 installation and read-only postflight
         run: bash scripts/account-deletion-authorization/install-0029-local.test.sh
+      - name: Verify atomic 0030 installation and exact service privileges
+        run: bash scripts/account-deletion-authorization/install-0030-local.test.sh
       - name: Verify operator status over disposable PostgreSQL TLS
         run: bash scripts/account-deletion-authorization/status-local.test.sh
   windows-offline-safety:

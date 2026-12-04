@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('Inspect','Install','Verify')][string]$Action,
-    [ValidateSet('0027','0028','0029')][string]$Migration = '0028',
+    [ValidateSet('0027','0028','0029','0030')][string]$Migration = '0028',
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$PackageCommit,
     [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{64}$')][string]$ManifestSha256,
     [Parameter(Mandatory)][string]$Plan,
@@ -28,10 +28,12 @@ $upPath = switch ($Migration) {
     '0027' { $canonical }
     '0028' { $custody }
     '0029' { 'migrations/0029_account_deletion_exception.up.sql' }
+    '0030' { 'migrations/0030_account_deletion_automated_custody.up.sql' }
 }
 $wrapper = "scripts/account-deletion-authorization/install-$Migration.sql"
 $required = @($canonical,$upPath,$wrapper)
-if ($Migration -eq '0029') { $required += $custody }
+if ($Migration -in '0029','0030') { $required += $custody }
+if ($Migration -eq '0030') { $required += 'migrations/0029_account_deletion_exception.up.sql' }
 $pinned = @{}
 $manifest = Read-PinnedFile (Join-Path $PSScriptRoot 'PACKAGE_SHA256SUMS') $ManifestSha256
 foreach ($line in ($manifest.TrimEnd("`n") -split "`n")) {
@@ -52,7 +54,7 @@ if ($pinned[$canonical] -cne 'de7fa4287c32f05c5c636be537ff1b09fa9d8f1df50e0d881d
     throw 'Canonical 0027 checksum mismatch.'
 }
 
-if ($Migration -eq '0029' -and $pinned[$custody] -cne '82d90f965cdf65ee532c0ec55bee2fd4785e38ec55c4b2c91de24396a0bccea6') {
+if ($Migration -in '0029','0030' -and $pinned[$custody] -cne '82d90f965cdf65ee532c0ec55bee2fd4785e38ec55c4b2c91de24396a0bccea6') {
     throw 'Canonical 0028 checksum mismatch.'
 }
 $target = ConvertFrom-Json -InputObject (Read-PinnedFile $Plan $PlanSha256)
@@ -94,18 +96,33 @@ if ($Migration -eq '0029') {
         throw 'Load the reviewed protected owner passfile.'
     }
 }
+if ($Migration -eq '0030') {
+    if ($target.endpoint -cne 'ep-snowy-heart-b7c1220y.c-13.us-east-1.aws.neon.tech' -or $target.port -ne 5432 -or
+        $target.database -cne 'neondb' -or $target.loginRole -cne 'neondb_owner' -or
+        $target.migrationOwner -cne 'neondb_owner' -or $target.serverVersion -ne 180007 -or
+        $target.ledgerSha256 -cne '69e78dc7b325c5b61dfae130bad82ecded76c3df4b13270323b6589e82d2f3c2' -or
+        $target.policySha256 -cne '6341db8eb9ba4efea3e7e71bfae76114448e83afd21b5578f7f48f874b3a5bb7' -or
+        $target.uploadHoldsSha256 -cne '1c7b2ad0c508ea4e20673babbbfb5ae827f923cba6c4e8d37a874674ffed58fc' -or
+        $target.automationOff -isnot [bool] -or !$target.automationOff -or
+        $target.fileCronOff -isnot [bool] -or !$target.fileCronOff -or $target.blobRetries -isnot [long] -or $target.blobRetries -ne 0) {
+        throw 'Unexpected 0030 Production target or approved off-state evidence.'
+    }
+    if (!$env:PGPASSFILE -or !(Test-Path -LiteralPath $env:PGPASSFILE -PathType Leaf)) {
+        throw 'Load the reviewed protected owner passfile.'
+    }
+}
 $window = [string]$target.windowEndsUtc
 if ($target.windowEndsUtc -is [datetime]) { $window = $target.windowEndsUtc.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") }
 $end = [DateTimeOffset]::ParseExact($window, "yyyy-MM-dd'T'HH:mm:ss'Z'",
     [Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal)
 if ($Action -eq 'Install' -and $end -le [DateTimeOffset]::UtcNow) { throw 'Approved installation window has ended.' }
-if ($Migration -eq '0029') {
+if ($Migration -in '0029','0030') {
     $startUtc = [string]$target.windowStartsUtc
     if ($target.windowStartsUtc -is [datetime]) { $startUtc = $target.windowStartsUtc.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") }
     $start = [DateTimeOffset]::ParseExact($startUtc, "yyyy-MM-dd'T'HH:mm:ss'Z'",
         [Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::AssumeUniversal)
     if ($start -ge $end -or ($Action -eq 'Install' -and $start -gt [DateTimeOffset]::UtcNow)) {
-        throw 'Outside the approved 0029 installation window.'
+        throw 'Outside the approved installation window.'
     }
 }
 
@@ -127,6 +144,7 @@ $arguments = @('-X','-w','-qAt','-v','ON_ERROR_STOP=1','-d',$connection,"--set=i
     "--set=version=$($target.serverVersion)","--set=expected_ledger=$($target.ledgerSha256)",
     "--set=window_ends=$window","--set=migration_sha=$($pinned[$upPath])","--set=source_commit=$PackageCommit",
     '--command=\conninfo','--file=-')
-if ($Migration -eq '0029') { $arguments = @("--set=expected_policy=$($target.policySha256)","--set=window_starts=$startUtc") + $arguments }
+if ($Migration -in '0029','0030') { $arguments = @("--set=expected_policy=$($target.policySha256)","--set=window_starts=$startUtc") + $arguments }
+if ($Migration -eq '0030') { $arguments = @("--set=expected_holds=$($target.uploadHoldsSha256)") + $arguments }
 $sql | & $psql @arguments
 if ($LASTEXITCODE -ne 0) { throw 'Outcome unconfirmed. Inspect the approved target and ledger independently before retrying.' }

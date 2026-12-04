@@ -3,6 +3,8 @@ import test from "node:test";
 import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import PrivacyPage from "../app/privacy/page";
+import TermsPage from "../app/terms/page";
+import { TERMS_EFFECTIVE_DATE, TERMS_VERSION } from "../lib/terms";
 
 Object.assign(globalThis, { React });
 
@@ -20,4 +22,18 @@ test("privacy notice explains staged deletion and offers a public support route"
   assert.match(html, /can.t sign in or check your receipt/);
   assert.match(html, /href="https:\/\/tally\.so\/r\/rD5oVX"/);
   assert.doesNotMatch(html, /Self-service account deletion is currently unavailable/);
+});
+
+test("Terms and Privacy give the same deadline and support contact", () => {
+  const terms = renderToStaticMarkup(createElement(TermsPage));
+  const privacy = renderToStaticMarkup(createElement(PrivacyPage));
+  for (const page of [terms, privacy]) {
+    assert.match(page, /within 30 days of receiving/);
+    assert.match(page, /href="mailto:physcratic@gmail\.com"/);
+    assert.doesNotMatch(page, /Starter terms|operated by its founder|Arrow Kristian/);
+    assert.ok(page.includes(TERMS_EFFECTIVE_DATE));
+  }
+  assert.ok(terms.includes(TERMS_VERSION));
+  assert.match(privacy, /favourites, comments, uploaded images and PDFs, and solution evidence/);
+  assert.match(privacy, /Choose Deactivate public profile in Settings/);
 });

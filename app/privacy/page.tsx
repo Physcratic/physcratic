@@ -19,9 +19,10 @@ export default function PrivacyPage() {
       </Button>
       <header className="flex flex-col gap-3">
         <h1 className="text-balance text-3xl font-semibold md:text-4xl">Privacy Notice</h1>
-        <p className="text-sm text-muted-foreground">Effective <time dateTime="2026-11-21">November 21, 2026</time></p>
+        <p className="text-sm text-muted-foreground">Effective <time dateTime="2026-12-04">December 4, 2026</time></p>
         <p className="text-base leading-relaxed text-muted-foreground">
-          Arrow Kristian operates Physcratic, an online platform, in a personal capacity. This notice covers accounts, text profiles and privacy requests.
+          This notice explains how Physcratic handles your information. Contact us at{" "}
+          <a className="underline underline-offset-4" href="mailto:physcratic@gmail.com">physcratic@gmail.com</a>.
         </p>
       </header>
       <article className="flex flex-col gap-8 text-base leading-relaxed text-muted-foreground">
@@ -30,8 +31,12 @@ export default function PrivacyPage() {
           <p>
             When you create an account, we collect your name and email, store a hashed password, and record the version
             of the Terms you accepted and when. We use your email to verify your account and send account messages,
-            such as password reset links. When you use signed-in features, we associate what you save, such as problem
-            attempts and notes, with your account.
+            such as password reset links.
+          </p>
+          <p>
+            When you use signed-in features, we collect content and activity linked to your account, including problem
+            attempts, notes, favourites, comments, uploaded images and PDFs, and solution evidence. Some content can be
+            public when you publish it or post a comment. Private evidence is handled separately.
           </p>
           <p>
             We use a session cookie to keep you signed in. Session records can include your IP address and browser
@@ -99,7 +104,7 @@ export default function PrivacyPage() {
             record to follow up on pending cleanup and reconcile deletions during recovery.
           </p>
           <p>
-            Use the feedback form below if you want to request deletion, can’t sign in or check your receipt, or
+            Email Physcratic or use the feedback form below if you want to request deletion, can’t sign in or check your receipt, or
             need help with pending cleanup.
           </p>
         </section>

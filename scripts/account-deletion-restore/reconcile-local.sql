@@ -42,6 +42,13 @@ DECLARE
  source_row jsonb;
  receipt_subject_nonce text;
  post_0028 boolean;
+ post_0030 boolean := approved->>'version'='3';
+ automatic boolean := coalesce((approved->>'verifiedAutomatic')::boolean,false);
+ exceptional_erasure boolean := coalesce((approved->>'verifiedExceptional')::boolean,false);
+ gate_start constant text := ' IF exception_intent IS NULL THEN';
+ gate_end constant text := ' SELECT email INTO email_value FROM "user" WHERE id=actor;';
+ core regprocedure;
+ extra_definitions text;
  companion_definitions text;
  authorization_definitions text;
  trigger_definitions text;
@@ -61,10 +68,11 @@ BEGIN
  IF post_0028 IS DISTINCT FROM EXISTS (
       SELECT FROM public.physcratic_production_migrations WHERE id ~ '^0027($|_)')
     OR (approved->>'version'='1' AND post_0028)
-    OR (approved->>'version'='2' AND (
-        (approved->>'targetRevision'='0028') IS DISTINCT FROM post_0028
+    OR (approved->>'version' IN ('2','3') AND (
+        (approved->>'targetRevision' IN ('0028','0030')) IS DISTINCT FROM post_0028
         OR NOT EXISTS (SELECT FROM pg_database WHERE datname=current_database() AND oid=(approved->>'databaseOid')::oid)))
-    OR EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id ~ '^00(29|[3-9][0-9])($|_)')
+    OR EXISTS (SELECT FROM public.physcratic_production_migrations
+      WHERE id ~ '^00(29|[3-9][0-9])($|_)' AND (NOT post_0030 OR id NOT IN ('0029_account_deletion_exception','0030_account_deletion_automated_custody')))
  THEN
   RAISE EXCEPTION 'Installed erasure revision is not reviewed';
  END IF;
@@ -93,8 +101,8 @@ BEGIN
      OR (SELECT count(*) FROM public.physcratic_production_migrations WHERE id ~ '^0028($|_)')<>1
      OR NOT EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id='0028_account_deletion_custody'
        AND sha256='82d90f965cdf65ee532c0ec55bee2fd4785e38ec55c4b2c91de24396a0bccea6' AND result='verified')
-     OR encode(sha256(convert_to(definition,'UTF8')),'hex') <> 'c4aa4d374391e1667234e7fd9a1624b86f083e41b75ed59bbfbe95ce0cd8f0cf'
-     OR authorization_definitions IS DISTINCT FROM '4c63a4c9302d664edbca504d75f22a4f1f280f19ad30c89c28f414a7aaadae01'
+     OR (NOT post_0030 AND (encode(sha256(convert_to(definition,'UTF8')),'hex') <> 'c4aa4d374391e1667234e7fd9a1624b86f083e41b75ed59bbfbe95ce0cd8f0cf'
+     OR authorization_definitions IS DISTINCT FROM '4c63a4c9302d664edbca504d75f22a4f1f280f19ad30c89c28f414a7aaadae01'))
      OR obj_description(to_regprocedure('public.account_deletion_fence_restored_permits()'),'pg_proc')
        IS DISTINCT FROM '0028_account_deletion_custody'
      OR NOT EXISTS (SELECT FROM pg_attribute WHERE attrelid='public.account_deletion_receipt_store'::regclass
@@ -111,6 +119,33 @@ BEGIN
    RAISE EXCEPTION 'Restored permit fence is missing or differs from approval';
   END IF;
 
+  IF post_0030 THEN
+   core := to_regprocedure('public.account_deletion_execute_core(text,text,text,text,text,boolean)');
+   SELECT p.prosrc INTO definition FROM pg_proc p WHERE p.oid=core AND p.proowner=current_user::regrole
+    AND NOT p.prosecdef AND p.proacl IS NOT NULL
+    AND NOT EXISTS (SELECT FROM aclexplode(p.proacl) a WHERE a.grantee<>p.proowner);
+   SELECT encode(sha256(convert_to(string_agg(pg_get_functiondef(p.oid), E'\n' ORDER BY p.proname),'UTF8')),'hex')
+   INTO extra_definitions FROM pg_proc p WHERE p.pronamespace='public'::regnamespace AND p.proowner=current_user::regrole
+    AND p.proname IN ('account_deletion_standing_evidence','account_deletion_standing_digest','account_deletion_automatic_inventory',
+     'account_deletion_cleanup_core','account_deletion_verify_automatic_exception');
+   IF NOT EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id='0029_account_deletion_exception'
+       AND sha256='13db7e220daa22d172b7c62f17dba11401853108b6f30a632de26b4f81db56dd' AND result='verified')
+    OR NOT EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id='0030_account_deletion_automated_custody'
+       AND sha256='27c42c320c3e95534091b845b9136abb74f5c429936888780f251420531c8ac6' AND result='verified')
+    OR encode(sha256(convert_to(definition,'UTF8')),'hex') IS DISTINCT FROM '7b3d0b7a7f48c8729808c6b31fa4c4f26fba4c71bce8ae733b54fadfbedb5056'
+    OR authorization_definitions IS DISTINCT FROM '429b20b2bfc6c42d5c8ee09c26b27ec83100713d7fc0280c600c018e22a25934'
+    OR extra_definitions IS DISTINCT FROM 'b60c907390cd7d4762d4ff59cee4051977b3c8042695e95ee1374acfb0b84ecb'
+    OR strpos(definition,gate_start)=0 OR strpos(definition,gate_end)=0
+    OR strpos(definition,gate_start)>=strpos(definition,gate_end)
+    OR strpos(substr(definition,strpos(definition,gate_start)+length(gate_start)),gate_start)<>0
+    OR strpos(substr(definition,strpos(definition,gate_end)+length(gate_end)),gate_end)<>0
+   THEN RAISE EXCEPTION 'Installed erasure revision is not reviewed'; END IF;
+   -- Use the pinned common eraser in a temporary invoker-only function. The
+   -- signed, fenced restore transaction replaces live proof and arming.
+   definition:=left(definition,strpos(definition,gate_start)-1)
+     || ' approved_request.id:=gen_random_uuid();'
+     || substr(definition,strpos(definition,gate_end));
+  ELSE
   -- Only the disposable recovery transaction uses the pre-gate routine body.
   -- The independent approval and the recorded source intent replace live proof.
   FOREACH edit SLICE 1 IN ARRAY ARRAY[
@@ -137,6 +172,7 @@ BEGIN
    THEN RAISE EXCEPTION 'Installed erasure revision is not reviewed'; END IF;
    definition:=replace(definition,edit[1],edit[2]);
   END LOOP;
+  END IF;
  END IF;
 
  IF NOT EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id='0018_account_deletion'
@@ -144,8 +180,9 @@ BEGIN
     OR NOT EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id='0026_account_deletion_blockers'
                    AND sha256='3b904c1eb01fc75e5446744acc90474cdbe4aba62c6dffc95b9f7c35bfc6c78a' AND result='verified')
     OR NOT EXISTS (SELECT FROM pg_proc WHERE oid=eraser AND proowner=current_user::regrole)
-    OR encode(sha256(convert_to(definition,'UTF8')),'hex') <> '4ad545c7e20c98c37347b072e022e29cb41f0e476d1761368420781debeaea5a'
-    OR companion_definitions IS DISTINCT FROM '625831a6db0f0ec2299bad6f1a903ca7cec2928ebfe8d9f046565be1ca94cd05'
+    OR (NOT post_0030 AND encode(sha256(convert_to(definition,'UTF8')),'hex') <> '4ad545c7e20c98c37347b072e022e29cb41f0e476d1761368420781debeaea5a')
+    OR companion_definitions IS DISTINCT FROM (CASE WHEN post_0030 THEN 'bba7985d6c9bcb2ed004e992f65ecfbf7aee402e7d15c91519b3d6b3b18833cd'
+        ELSE '625831a6db0f0ec2299bad6f1a903ca7cec2928ebfe8d9f046565be1ca94cd05' END)
     OR trigger_definitions IS DISTINCT FROM 'c62156768bc1cfa062956b193e0066380e5b7d71b62d97c4b01d10a0c3fadd6a'
  THEN
   RAISE EXCEPTION 'Installed erasure revision is not reviewed';
@@ -200,9 +237,10 @@ BEGIN
  -- Compare the exact reservation generation, including a missing or new hold.
  -- Use the same UTC JSON representation as account_deletion_scope in 0028.
  IF EXISTS (
-   SELECT FROM jsonb_to_recordset(approved->'verifiedSourceFiles') AS f(provider text,pathname text,hold_sha256 text)
+   SELECT FROM jsonb_to_recordset(approved->'verifiedSourceFiles') AS f(provider text,pathname text,hold_sha256 text,disposition text)
    LEFT JOIN public.account_deletion_pending_upload h USING (provider,pathname)
-   WHERE encode(sha256(convert_to(to_jsonb(h)::text,'UTF8')),'hex') IS DISTINCT FROM f.hold_sha256
+   WHERE CASE WHEN f.disposition='external-held' THEN h.pathname IS NOT NULL
+      ELSE encode(sha256(convert_to(to_jsonb(h)::text,'UTF8')),'hex') IS DISTINCT FROM f.hold_sha256 END
  ) THEN
   RAISE EXCEPTION 'Restored upload hold differs from the source generation';
  END IF;
@@ -218,6 +256,8 @@ BEGIN
   SELECT to_jsonb(r) INTO source_row FROM public.account_deletion_receipt_store r WHERE r.id=source_case;
   IF FOUND THEN
    IF already_reconciled OR source_row->>'arm_intent_sha256' IS DISTINCT FROM source_intent
+     OR (post_0030 AND ((source_row->>'exceptional')::boolean IS DISTINCT FROM exceptional_erasure
+        OR source_row->>'automatic_exception_authority_sha256' IS DISTINCT FROM approved->>'verifiedExceptionDigest'))
    THEN RAISE EXCEPTION 'Restored authorization differs from independent approval'; END IF;
    source_receipt := true;
    already_reconciled := true;
@@ -227,6 +267,8 @@ BEGIN
   ELSE
    SELECT to_jsonb(r) INTO source_row FROM public.account_deletion_request r WHERE r.id=source_case;
    IF FOUND AND (source_row->>'user_id' IS DISTINCT FROM subject
+     OR (post_0030 AND ((source_row->>'automated_custody')::boolean IS DISTINCT FROM automatic
+       OR source_row->>'automatic_generation' IS DISTINCT FROM approved->>'verifiedSourceGeneration'))
      OR (source_row->>'arm_intent_sha256' IS NOT NULL AND source_row->>'arm_intent_sha256' IS DISTINCT FROM source_intent)
      OR (source_row->>'arm_intent_sha256'=source_intent
        AND source_row->>'armed_scope_sha256' IS DISTINCT FROM approved->>'verifiedIntentScopeSha256')
@@ -247,7 +289,7 @@ BEGIN
   FROM (SELECT id FROM public.authored_problem WHERE owner_id=subject ORDER BY id FOR UPDATE) p;
  END IF;
 
- IF approved->>'version'='2' AND NOT already_reconciled AND EXISTS (
+ IF approved->>'version' IN ('2','3') AND NOT already_reconciled AND EXISTS (
    SELECT FROM public.community_external_medal m WHERE m.user_id=subject
      AND NOT (approved->'tallyReferences' ? m.tally_reference)
  ) THEN
@@ -266,6 +308,21 @@ BEGIN
    RAISE EXCEPTION 'Continuing publication rights differ from independent approval';
   END IF;
 
+  IF post_0030 THEN
+   IF account_deletion_standing_digest(subject) IS DISTINCT FROM approved->>'targetEvidenceSha256'
+   THEN RAISE EXCEPTION 'Restored mixed evidence differs from independent approval'; END IF;
+   EXECUTE format('CREATE FUNCTION pg_temp.restore_erasure_execute(actor text,nonce_hash text,expected_automation boolean)
+     RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public,pg_temp AS %L',
+     regexp_replace(definition,'^([[:space:]]*)DECLARE',E'\\1DECLARE exception_intent text;'));
+   REVOKE ALL ON FUNCTION pg_temp.restore_erasure_execute(text,text,boolean) FROM PUBLIC;
+   outcome := pg_temp.restore_erasure_execute(subject,approval_nonce,automatic);
+   DROP FUNCTION pg_temp.restore_erasure_execute(text,text,boolean);
+   UPDATE public.account_deletion_receipt_store SET arm_intent_sha256=source_intent, exceptional=exceptional_erasure,
+     automatic_exception_authority_sha256=approved->>'verifiedExceptionDigest',
+     automatic_exception_reviewer_tag=CASE WHEN automatic AND exceptional_erasure THEN
+       encode(sha256(convert_to((approved->>'verifiedExceptionReviewer')||':'||approval_nonce,'UTF8')),'hex') END
+   WHERE nonce=approval_nonce;
+  ELSE
   -- The installed routine above is pinned byte for byte. Only this connection can
   -- resolve the temporary copy. The independently authorized subject is locked above.
   definition := replace(definition,
@@ -281,6 +338,7 @@ BEGIN
 
   IF post_0028 THEN
    UPDATE public.account_deletion_receipt_store SET arm_intent_sha256=source_intent WHERE nonce=approval_nonce;
+  END IF;
   END IF;
   IF coalesce(outcome->>'state','') NOT IN ('complete','database-erased-cleanup-pending') THEN
    RAISE EXCEPTION 'Erasure did not commit the expected database state';
@@ -344,7 +402,7 @@ BEGIN
    )) OR (f.disposition='retained-revision' AND NOT EXISTS (
      SELECT FROM public.author_media m JOIN public.author_revision_media rm ON rm.media_id=m.id
      WHERE f.provider='author' AND m.pathname=f.pathname AND m.state='ready' AND m.problem_id=ANY(owned)
-   )) OR (f.disposition IN ('external-pending','external-resolved') AND (
+   )) OR (f.disposition IN ('external-pending','external-resolved','external-held') AND (
      EXISTS (SELECT FROM public.account_deletion_outbox o WHERE o.provider=f.provider AND o.pathname=f.pathname AND o.state<>'complete')
      OR (f.provider='author' AND (EXISTS (SELECT FROM public.author_media m WHERE m.pathname=f.pathname)
                              OR EXISTS (SELECT FROM public.solution_evidence e WHERE e.pathname=f.pathname)))
@@ -354,7 +412,7 @@ BEGIN
  ) THEN
   RAISE EXCEPTION 'Source file disposition differs from restored state';
  END IF;
- IF approved->>'version'='2' AND EXISTS (
+ IF approved->>'version' IN ('2','3') AND EXISTS (
    SELECT FROM public.account_deletion_outbox o JOIN public.account_deletion_receipt_store r ON r.id=o.deletion_id
    WHERE (r.nonce=approval_nonce OR (source_receipt AND r.id=source_case)) AND o.state<>'complete'
      AND NOT EXISTS (SELECT FROM jsonb_to_recordset(approved->'cleanup') AS expected(provider text,pathname text)

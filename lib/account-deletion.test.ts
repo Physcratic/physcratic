@@ -15,6 +15,7 @@ import {createAuthorCreditApi} from './author-credit-api';
 import {AUTHOR_CREDIT_POLICY_VERSION,authorCreditStatusSchema} from './author-credit-contracts';
 import {acknowledgePrivateUpload,preparePrivateUploadReservation} from './private-upload';
 import {readCaseRecord,writeCaseRecord} from '../scripts/account-deletion-authorization/case-record.mjs';
+import {processDeletionFile,runDeletionFileBatch} from './account-deletion/file-cleanup';
 const url=process.env.AUTHORING_TEST_DATABASE_URL;
 const token=()=>randomUUID().replaceAll('-','')+randomUUID().replaceAll('-','');
 const nonce=(value:string)=>createHash('sha256').update(value).digest('hex');
@@ -25,6 +26,44 @@ test('account-deletion OFF is fail-closed before private bindings',async()=>{
  const actual=await import('../app/api/account-deletion/route');const admin=await import('../app/api/admin/account-deletion/route');
  const previous=process.env.ACCOUNT_DELETION_ENABLED;delete process.env.ACCOUNT_DELETION_ENABLED;
  try{assert.equal((await actual.POST(new Request('https://synthetic.test/api/account-deletion',{method:'POST'}))).status,503);assert.equal((await admin.POST(new Request('https://synthetic.test/api/admin/account-deletion',{method:'POST'}))).status,503);}finally{if(previous!==undefined)process.env.ACCOUNT_DELETION_ENABLED=previous;}
+});
+
+test('scheduled cleanup remains off outside Production and rejects unauthenticated GET',async()=>{
+ const {GET}=await import('../app/api/admin/account-deletion/route');
+ const names=['VERCEL_ENV','ACCOUNT_DELETION_FILE_CRON_ENABLED','CRON_SECRET'];
+ const previous=names.map(key=>process.env[key]);
+ try{
+  process.env.CRON_SECRET='synthetic-cron-secret';
+  process.env.ACCOUNT_DELETION_FILE_CRON_ENABLED='true';
+  process.env.VERCEL_ENV='preview';
+  const scheduled=(authorization:string)=>GET(new Request('https://synthetic.test/api/admin/account-deletion',{headers:{authorization}}));
+  assert.equal((await scheduled('Bearer synthetic-cron-secret')).status,404);
+  process.env.VERCEL_ENV='production';
+  assert.equal((await scheduled('Bearer wrong')).status,401);
+  delete process.env.ACCOUNT_DELETION_FILE_CRON_ENABLED;
+  assert.equal((await scheduled('Bearer synthetic-cron-secret')).status,404);
+ }finally{
+  names.forEach((key,index)=>{if(previous[index]===undefined)delete process.env[key];else process.env[key]=previous[index];});
+ }
+});
+
+test('scheduled cleanup uses the job and time budgets without abandoning an acknowledgement',async()=>{
+ let claims=0,acks=0,elapsed=0;
+ const queue:Parameters<typeof processDeletionFile>[0]=async(action)=>{
+  if(action==='claim'){
+   claims++;
+   return {id:randomUUID(),provider:'author',pathname:'author-media/synthetic.png',leaseToken:randomUUID()};
+  }
+  acks++;
+ };
+ const storage={del:async()=>{elapsed+=700;}};
+ const options={ACCOUNT_DELETION_FILE_CRON_MAX_JOBS:'90',ACCOUNT_DELETION_FILE_CRON_BUDGET_SECONDS:'3'};
+ assert.deepEqual(await runDeletionFileBatch(queue,storage,options,()=>elapsed),{processed:5,completed:5});
+ assert.equal(claims,acks);
+ assert.deepEqual(await runDeletionFileBatch(queue,storage,{ACCOUNT_DELETION_FILE_CRON_MAX_JOBS:'6'},()=>0),
+  {processed:6,completed:6});
+ await assert.rejects(runDeletionFileBatch(queue,storage,{ACCOUNT_DELETION_FILE_CRON_BUDGET_SECONDS:'31'}),/Invalid cleanup budget/);
+ assert.equal(claims,11);
 });
 
 test('complete account erasure on actual auth and installed graph, disposable PG only',{skip:!url&&'Use disposable PostgreSQL'},async t=>{
@@ -894,12 +933,15 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    await assert.rejects(setup.query(openSql,[...openArgs.slice(0,4),new Date(Date.now()-86_500_000)]),{code:'42501'});
    const execute='SELECT account_deletion_execute_exception($1,$2,$3) AS receipt';
    const scopeSql='SELECT account_deletion_arm_scope($1) AS snapshot';
-   const [opened,duplicateOpen]=await Promise.all([
-    setup.query(openSql,openArgs),
-    setup.query(openSql,openArgs),
-   ]);
-   const id=opened.rows[0].id;
-   assert.equal(duplicateOpen.rows[0].id,id);
+   const openings=await Promise.allSettled([setup.query(openSql,openArgs),setup.query(openSql,openArgs)]);
+   const opened=openings.find(result=>result.status==='fulfilled');
+   assert.ok(opened,'At least one opener must succeed');
+   const id=opened.value.rows[0].id;
+   for(const result of openings){
+    if(result.status==='rejected')assert.equal(result.reason.code,'55P03');
+    else assert.equal(result.value.rows[0].id,id);
+   }
+   assert.equal((await setup.query(openSql,openArgs)).rows[0].id,id);
    const pending=(await setup.query('SELECT nonce,expires_at FROM account_deletion_request WHERE id=$1',[id])).rows[0];
    await assert.rejects(setup.query(openSql,[other.id,subjectFingerprint,nonce(other.email),authority,verifiedAt]),{code:'42501'});
    await assert.rejects(setup.query(openSql,[other.id,await fingerprint(other.id),nonce(other.email),authority,verifiedAt]),{code:'42501'});
@@ -957,7 +999,14 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    await assert.rejects(staff.query("SELECT account_deletion_evidence_control($1,$2,$3,'approve-exception',$4)",
     [first.id,firstSession.session.token,firstCredential.hash,{id,intentSha256:digest,accessPurpose:'Synthetic stale session'}]),{code:'42501'});
    await setup.query(`UPDATE "session" SET "createdAt"=clock_timestamp() WHERE token=$1`,[firstSession.session.token]);
-   await Promise.all([approved(first,digest,1),approved(first,digest,1)]);
+   // A concurrent retrial may hit the existing NOWAIT scope locks. Only the
+   // exact retry can settle it, and the reviewer must still count once.
+   const duplicateApprovals=await Promise.all([send(first,digest),send(first,digest)]);
+   assert.ok(duplicateApprovals.some(result=>result.status===200));
+   for(const result of duplicateApprovals){
+    if(result.status===503)await approved(first,digest,1);
+    else assert.deepEqual(result,{status:200,body:{result:{approvals:1}}});
+   }
    await assert.rejects(setup.query(execute,[id,subject.id,digest]),{code:'42501'});
    await approved(second,digest,2);
    await setup.query("UPDATE community_staff SET role='moderator' WHERE user_id=$1",[second.id]);
@@ -1105,6 +1154,243 @@ test('complete account erasure on actual auth and installed graph, disposable PG
    const lostTab=await api(request('',{requestToken:token()}));
    assert.equal(lostTab.status,409);
    assert.equal((await lostTab.json()).code,'unconfirmed');
+  });
+  await t.test('automatic erasure requires independent custody and preserves the existing erasure graph',async()=>{
+   const custodianRole=name+'_custodian';
+   const workerRole=name+'_file_worker';
+   await admin.query(`CREATE ROLE ${custodianRole} LOGIN NOINHERIT PASSWORD '${loginPassword}';
+    CREATE ROLE ${workerRole} LOGIN NOINHERIT PASSWORD '${loginPassword}'`);
+   try{
+    const migration=(await readFile('migrations/0030_account_deletion_automated_custody.up.sql','utf8'))
+      .replaceAll('public.',name+'.').replaceAll('public,',name+',');
+    await setup.query(migration);
+    await setup.query(`GRANT USAGE ON SCHEMA ${name} TO ${custodianRole};
+     GRANT EXECUTE ON FUNCTION account_deletion_prepare_automatic(text,text,text,text),
+       account_deletion_execute_automatic(text,text,text,text) TO ${executor};
+     GRANT EXECUTE ON FUNCTION account_deletion_automatic_custody_scope(uuid,text),
+       account_deletion_attest_automatic(uuid,text,text,text) TO ${custodianRole};
+     GRANT EXECUTE ON FUNCTION account_deletion_prepare_automatic_exception(text,text,text,jsonb),
+       account_deletion_execute_automatic_exception(text,text,text,uuid,text) TO ${staffRole};
+     GRANT USAGE ON SCHEMA ${name} TO ${workerRole};
+     GRANT EXECUTE ON FUNCTION account_deletion_cleanup_files(text,jsonb) TO ${workerRole};`);
+    const custodian=connect(custodianRole);
+    const worker=connect(workerRole);
+    const a=await user('automatic-a'),b=await user('automatic-b');
+    for(const actor of [a,b]){
+     await practiceCheck(actor);
+     await setup.query("INSERT INTO personal_problem_completion(user_id,problem_key) VALUES($1,'arena:arena-mind-the-gap')",[actor.id]);
+    }
+    const commentId=randomUUID(),replyId=randomUUID();
+    await setup.query(`INSERT INTO community_comment(id,problem_key,user_id,request_id,body)
+      VALUES($1,'arena:arena-mind-the-gap',$2,$3,'Synthetic subject comment')`,[commentId,a.id,randomUUID()]);
+    await setup.query(`INSERT INTO community_comment(id,problem_key,parent_id,user_id,request_id,body)
+      VALUES($1,'arena:arena-mind-the-gap',$2,$3,$4,'Synthetic independent reply')`,[replyId,commentId,b.id,randomUUID()]);
+    let requestToken=token(), nonceHash=nonce(requestToken);
+    const session=(await auth.api.getSession({headers:new Headers({cookie:a.cookie})}))!;
+    const proof=await dependencies(erase).password(a.id,a.password);
+    const args=[a.id,session.session.token,proof.hash,nonceHash];
+    const prepare='SELECT account_deletion_prepare_automatic($1,$2,$3,$4) AS id';
+    const execute='SELECT account_deletion_execute_automatic($1,$2,$3,$4) AS receipt';
+    const scopeSql='SELECT account_deletion_automatic_custody_scope($1,$2) AS snapshot';
+    const attest='SELECT account_deletion_attest_automatic($1,$2,$3,$4)';
+    for(const pool of [normal,staff,custodian]) await assert.rejects(pool.query(execute,args),{code:'42501'});
+    await assert.rejects(erase.query(prepare,[b.id,...args.slice(1)]),{code:'42501'});
+    let caseId=(await erase.query(prepare,args)).rows[0].id;
+    await assert.rejects(erase.query(execute,args),{code:'P0027'});
+    await assert.rejects(erase.query(scopeSql,[caseId,nonceHash]),{code:'42501'});
+    await assert.rejects(custodian.query(scopeSql,[caseId,nonce(token())]),{code:'42501'});
+    let scope=(await custodian.query(scopeSql,[caseId,nonceHash])).rows[0].snapshot;
+    const firstDigest=nonce(token());
+    await assert.rejects(erase.query(attest,[caseId,nonceHash,scope.scopeSha256,firstDigest]),{code:'42501'});
+    await custodian.query(attest,[caseId,nonceHash,scope.scopeSha256,firstDigest]);
+    await assert.rejects(erase.query('SELECT account_deletion_execute($1,$2,$3,$4)',args),{code:'P0027'});
+    await assert.rejects(erase.query(execute,args),{code:'P0002'});
+    await setup.query("SELECT community_apply_content_policy($1,$2,'visible','{}','synthetic-v1')",[commentId,a.id]);
+    await setup.query("UPDATE account_deletion_request SET expires_at=now()-interval '1 minute',armed_until=now()-interval '1 minute' WHERE id=$1",[caseId]);
+    await assert.rejects(erase.query(execute,args),{code:'P0027'});
+    await assert.rejects(erase.query('SELECT account_deletion_open_request($1,$2,$3,$4)',args),{code:'42501'});
+    const renewal=await Promise.all([erase.query(prepare,args),erase.query(prepare,args)]);
+    assert.deepEqual(renewal.map(result=>result.rows[0].id),[caseId,caseId]);
+    const renewed=(await custodian.query(scopeSql,[caseId,nonceHash])).rows[0].snapshot;
+    assert.notEqual(renewed.scope.automaticGeneration,scope.scope.automaticGeneration);
+    assert.notEqual(renewed.scopeSha256,scope.scopeSha256);
+    await assert.rejects(custodian.query(attest,[caseId,nonceHash,renewed.scopeSha256,firstDigest]),/revoked/);
+    await assert.rejects(erase.query(execute,args),{code:'P0027'});
+    const renewedDigest=nonce(token());
+    await custodian.query(attest,[caseId,nonceHash,renewed.scopeSha256,renewedDigest]);
+
+    await setup.query('SELECT account_deletion_fence_restored_permits()');
+    await assert.rejects(erase.query(execute,args),{code:'P0028'});
+    await assert.rejects(custodian.query(attest,[caseId,nonceHash,scope.scopeSha256,firstDigest]),{code:'P0028'});
+    await assert.rejects(erase.query(prepare,args),{code:'P0028'});
+    const reportId=randomUUID(),ownReport=randomUUID(),appealId=randomUUID(),ownMedal=randomUUID(),otherMedal=randomUUID();
+    const inquiry=randomUUID();
+    await setup.query("UPDATE community_comment_review SET reviewer_id=$2,reason='Private reason' WHERE comment_id=$1",
+     [commentId,b.id]);
+    await setup.query("INSERT INTO community_thread_lock(root_id,problem_key,locked,version,actor_id,reason) VALUES($1,'arena:arena-mind-the-gap',true,2,$2,'Private lock reason')",[commentId,b.id]);
+    for(const [id,reporter,target] of [[reportId,b,a],[ownReport,a,b]] as const){
+     await setup.query(`INSERT INTO community_report(id,reporter_id,request_id,subject,subject_key,reason,details,request_hash)
+      VALUES($1,$2,$3,'{"kind":"profile","handle":"synthetic_handle"}',$4,'privacy','Private details',repeat('0',64))`,
+      [id,reporter.id,randomUUID(),'profile:'+target.id]);
+     await setup.query("UPDATE community_report SET state='dismissed',resolution='Private resolution',version=2 WHERE id=$1",[id]);
+    }
+    await setup.query(`INSERT INTO community_moderation_appeal(id,user_id,request_id,comment_id,content_version,review_version,reason)
+      VALUES($1,$2,$3,$4,1,1,'Private appeal')`,[appealId,b.id,randomUUID(),commentId]);
+    await setup.query("UPDATE community_moderation_appeal SET state='accepted',resolution='Private resolution',version=2 WHERE id=$1",[appealId]);
+    const audit=(await setup.query(`INSERT INTO community_moderation_audit(actor_id,action,target,version,reason,data)
+      VALUES($1,'appeal-correction',$2,4,'Private note','{"decision":true}') RETURNING id`,[b.id,'comment:'+commentId])).rows[0].id;
+    await setup.query("INSERT INTO community_staff(user_id,role,reason) VALUES($1,'admin','Private appointment')",[a.id]);
+    for(const [id,actor] of [[ownMedal,a],[otherMedal,b]] as const){
+     await setup.query(`INSERT INTO community_medal_claim(id,user_id,competition,award,year,country,competition_name,certificate_name,pathname,bytes,sha256)
+       VALUES($1,$2,'IPhO','gold',2021,'','','Synthetic',$3,1,repeat('a',64))`,[id,actor.id,'community-medal-proof/'+id+'.pdf']);
+    }
+    await setup.query("UPDATE community_medal_claim SET state='pending',version=2 WHERE id=$1",[otherMedal]);
+    await setup.query("UPDATE community_medal_claim SET state='approved',version=3,reviewer_id=$2,reason='Private award reason' WHERE id=$1",[otherMedal,a.id]);
+    await setup.query(`INSERT INTO contest(id,name,description,"startsAt","durationMinutes",published,"creatorUserId",creators)
+      VALUES('automatic-contest','Synthetic','Synthetic',now(),60,true,$1,$2)`,[a.id,JSON.stringify([a.email,b.id])]);
+    await setup.query(`INSERT INTO coaching_inquiry(id,pathway,audience,current_level,goals,contact)
+      VALUES($1,'synthetic','synthetic','synthetic','synthetic',$2)`,[inquiry,a.email]);
+    requestToken=token();
+    nonceHash=nonce(requestToken);
+    args[3]=nonceHash;
+    caseId=(await erase.query(prepare,args)).rows[0].id;
+    const beforeChange=(await custodian.query(scopeSql,[caseId,nonceHash])).rows[0].snapshot;
+    const obsolete=nonce(token());
+    await custodian.query(attest,[caseId,nonceHash,beforeChange.scopeSha256,obsolete]);
+    const pendingPath='solution-evidence/automatic/'+randomUUID()+'.png';
+    await setup.query(`INSERT INTO solution_evidence(id,"userId",pathname,filename,"mediaType",bytes,sha256)
+      VALUES($1,$2,$3,'synthetic.png','image/png',1,repeat('a',64))`,[randomUUID(),a.id,pendingPath]);
+    await assert.rejects(erase.query(execute,args),{code:'P0028'});
+    scope=(await custodian.query(scopeSql,[caseId,nonceHash])).rows[0].snapshot;
+    const finalDigest=nonce(token());
+    const submission={confirmation:'DELETE MY ACCOUNT',password:a.password,requestToken};
+    const unavailable=createAccountDeletionApi({...dependencies(erase),retainAutomaticCase:async()=>{throw Error('Synthetic unavailable store');}});
+    assert.equal((await unavailable(request(a.cookie,submission,a.id))).status,503);
+    assert.equal((await counts(a.id)).users,1);
+    const automatically=createAccountDeletionApi({...dependencies(erase),retainAutomaticCase:async(id,nonceValue)=>{
+     assert.equal(id,caseId);
+     assert.equal(nonceValue,nonceHash);
+     await custodian.query(attest,[id,nonceValue,scope.scopeSha256,finalDigest]);
+    }});
+    assert.equal((await automatically(request(a.cookie,submission,b.id))).status,409);
+    const finished=await automatically(request(a.cookie,submission,a.id));
+    assert.equal(finished.status,200,await finished.clone().text());
+    const receipt=await finished.json();
+    assert.equal(receipt.deletionId,caseId);
+    assert.deepEqual((await erase.query(execute,args)).rows[0].receipt,receipt);
+    assert.deepEqual(await (await automatically(request('',{requestToken}))).json(),receipt);
+    assert.deepEqual(await counts(a.id),{users:0,credentials:0,sessions:0});
+    assert.equal((await counts(b.id)).users,1);
+    assert.deepEqual((await setup.query('SELECT body,user_id FROM community_comment WHERE id=$1',[commentId])).rows[0],{body:'',user_id:null});
+    assert.deepEqual((await setup.query('SELECT body,user_id FROM community_comment WHERE id=$1',[replyId])).rows[0],{body:'Synthetic independent reply',user_id:b.id});
+    const selected=async(sql:string,args:unknown[]=[]) => (await setup.query(sql,args)).rows;
+    assert.deepEqual(await selected('SELECT state,reviewer_id,reason FROM community_comment_review WHERE comment_id=$1',[commentId]),
+      [{state:'visible',reviewer_id:b.id,reason:''}]);
+    assert.equal((await selected("SELECT count(*)::int n FROM community_comment_evidence WHERE comment_id=$1 AND body<>''",[commentId]))[0].n,0);
+    assert.deepEqual(await selected('SELECT locked,version,actor_id,reason FROM community_thread_lock WHERE root_id=$1',[commentId]),
+      [{locked:true,version:2,actor_id:b.id,reason:'Identity removed'}]);
+    assert.deepEqual(await selected('SELECT reporter_id,subject_key,state,details,resolution FROM community_report WHERE id=$1',[reportId]),
+      [{reporter_id:b.id,subject_key:'profile:deleted:'+reportId,state:'dismissed',details:'',resolution:''}]);
+    assert.deepEqual(await selected('SELECT reporter_id,subject_key,state FROM community_report WHERE id=$1',[ownReport]),
+      [{reporter_id:null,subject_key:'profile:'+b.id,state:'dismissed'}]);
+    assert.deepEqual(await selected('SELECT user_id,state,reason,resolution FROM community_moderation_appeal WHERE id=$1',[appealId]),
+      [{user_id:b.id,state:'accepted',reason:'Identity removed',resolution:''}]);
+    assert.deepEqual(await selected('SELECT actor_id,action,version,reason,data FROM community_moderation_audit WHERE id=$1',[audit]),
+      [{actor_id:b.id,action:'appeal-correction',version:4,reason:'',data:{}}]);
+    const principal='__physcratic_deleted_principal_v1__';
+    assert.deepEqual(await selected("SELECT new_role,reason,operator=session_user AS operator_preserved FROM community_staff_audit WHERE new_role='admin' AND user_id=$1",[principal]),
+      [{new_role:'admin',reason:'',operator_preserved:true}]);
+    assert.equal((await selected('SELECT count(*)::int n FROM community_medal_claim WHERE id=$1',[ownMedal]))[0].n,0);
+    assert.equal((await selected('SELECT count(*)::int n FROM community_medal_audit WHERE claim_id=$1',[ownMedal]))[0].n,0);
+    assert.equal((await selected('SELECT count(*)::int n FROM account_deletion_outbox WHERE pathname=$1',['community-medal-proof/'+ownMedal+'.pdf']))[0].n,1);
+    assert.deepEqual(await selected('SELECT user_id,reviewer_id,state,reason FROM community_medal_claim WHERE id=$1',[otherMedal]),
+      [{user_id:b.id,reviewer_id:principal,state:'approved',reason:''}]);
+    assert.deepEqual(await selected('SELECT actor_id,state,reason FROM community_medal_audit WHERE claim_id=$1 AND version=3',[otherMedal]),
+      [{actor_id:principal,state:'approved',reason:''}]);
+    assert.deepEqual(await selected('SELECT "creatorUserId",published,creators FROM contest WHERE id=$1',['automatic-contest']),
+      [{creatorUserId:null,published:false,creators:[b.id]}]);
+    assert.equal((await selected('SELECT count(*)::int n FROM coaching_inquiry WHERE id=$1',[inquiry]))[0].n,0);
+    assert.equal(receipt.state,'database-erased-cleanup-pending');
+    assert.equal((await setup.query('SELECT count(*)::int n FROM account_deletion_pending_upload WHERE pathname=$1',[pendingPath])).rows[0].n,1);
+    for(const table of ['practice_check_attempt','practice_check_part','practice_check_rate','personal_problem_completion']){
+     assert.equal((await setup.query(`SELECT count(*)::int n FROM ${table} WHERE user_id=$1`,[a.id])).rows[0].n,0);
+     assert.ok((await setup.query(`SELECT count(*)::int n FROM ${table} WHERE user_id=$1`,[b.id])).rows[0].n>0);
+    }
+
+    const reviewer=await adminUser('automatic-exception-reviewer');
+    const different=await adminUser('automatic-exception-different');
+    const exceptionSubject=await user('automatic-exception-subject');
+    await setup.query('UPDATE "user" SET "emailVerified"=false WHERE id=$1',[exceptionSubject.id]);
+    async function authority(subject:Actor){
+     const {rows:[{scope}]}=await setup.query('SELECT account_deletion_scope($1) AS scope',[subject.id]);
+     return {subject:subject.id,subjectFingerprint:scope.subjectFingerprint,emailSha256:scope.emailSha256,
+       verifiedAtUtc:new Date().toISOString(),identityRef:'Verified test identity',
+       intentRef:'Verified test instruction',ordinaryRecoveryRef:'Synthetic recovery exhausted'};
+    }
+    const exact=await authority(exceptionSubject);
+    const exceptionRequest=(admin:Actor,payload:typeof exact,password=admin.password)=>new Request(
+     origin+'/api/admin/account-deletion',{method:'POST',headers:{origin,cookie:admin.cookie,'content-type':'application/json'},
+      body:JSON.stringify({action:'execute-exception-automatic',payload,password})});
+    let interrupt=true;
+    const exceptionDigest=nonce(token());
+    const operator=createDeletionOperatorApi({...dependencies(staff),retainAutomaticCase:async(id,nonceValue)=>{
+     const live=(await custodian.query(scopeSql,[id,nonceValue])).rows[0].snapshot;
+     assert.equal(live.reviewer,reviewer.id);
+     assert.equal(live.accountEmailVerified,false);
+     assert.equal(live.tallyContact,exceptionSubject.email);
+     assert.deepEqual(live.exceptionAuthority,exact);
+     if(interrupt)throw Error('Synthetic custody interruption');
+     await custodian.query(attest,[id,nonceValue,live.scopeSha256,exceptionDigest]);
+    }},{del:async()=>{throw Error('Cleanup is outside this test');}});
+    assert.equal((await operator(exceptionRequest(reviewer,await authority(reviewer)))).status,403);
+    assert.equal((await operator(exceptionRequest(reviewer,exact,'wrong password'))).status,403);
+    assert.equal((await operator(exceptionRequest(reviewer,exact))).status,503);
+    assert.equal((await counts(exceptionSubject.id)).users,1);
+    assert.equal((await operator(exceptionRequest(different,exact))).status,403);
+    interrupt=false;
+    const exceptional=await operator(exceptionRequest(reviewer,exact));
+    assert.equal(exceptional.status,200,await exceptional.clone().text());
+    const exceptionalReceipt=await exceptional.json();
+    assert.deepEqual(await (await operator(exceptionRequest(reviewer,exact))).json(),exceptionalReceipt);
+    assert.equal((await operator(exceptionRequest(different,exact))).status,403);
+    assert.deepEqual(await counts(exceptionSubject.id),{users:0,credentials:0,sessions:0});
+
+    const revokedSubject=await user('automatic-exception-revoked-reviewer');
+    const revokedAuthority=await authority(revokedSubject);
+    const revokedOperator=createDeletionOperatorApi({...dependencies(staff),retainAutomaticCase:async(id,nonceValue)=>{
+     const live=(await custodian.query(scopeSql,[id,nonceValue])).rows[0].snapshot;
+     await custodian.query(attest,[id,nonceValue,live.scopeSha256,nonce(token())]);
+     await setup.query("UPDATE community_staff SET role='none',reason='Synthetic revocation' WHERE user_id=$1",[different.id]);
+    }},{del:async()=>{throw Error('Cleanup is outside this test');}});
+    assert.equal((await revokedOperator(exceptionRequest(different,revokedAuthority))).status,403);
+    await setup.query("UPDATE community_staff SET role='admin',reason='Synthetic reappointment' WHERE user_id=$1",[different.id]);
+    assert.equal((await revokedOperator(exceptionRequest(different,revokedAuthority))).status,403);
+    assert.equal((await counts(revokedSubject.id)).users,1);
+
+    const terminalPath='solution-evidence/terminal/'+randomUUID()+'.png';
+    await setup.query("UPDATE account_deletion_outbox SET available_at=clock_timestamp()+interval '1 hour' WHERE pathname<>$1",[pendingPath]);
+    await setup.query("INSERT INTO account_deletion_outbox(deletion_id,provider,pathname) VALUES($1,'author',$2)",[caseId,terminalPath]);
+    const expiredAudit=(await setup.query(`INSERT INTO account_deletion_access(operator_tag,purpose,action,expires_at)
+     VALUES('synthetic','Disposable expiry isolation','test',clock_timestamp()-interval '1 hour') RETURNING id`)).rows[0].id;
+    const cleanupSql='SELECT account_deletion_cleanup_files($1,$2) AS job';
+    await assert.rejects(staff.query(cleanupSql,['claim',{}]),{code:'42501'});
+    await assert.rejects(worker.query(execute,args),{code:'42501'});
+    const queue:Parameters<typeof processDeletionFile>[0]=async(action,payload)=>(await worker.query(cleanupSql,[action,payload])).rows[0].job;
+    const firstLease=await queue('claim',{});
+    assert.equal((firstLease as {pathname:string}).pathname,terminalPath);
+    await setup.query("UPDATE account_deletion_outbox SET lease_until=clock_timestamp()-interval '1 second' WHERE pathname=$1",[terminalPath]);
+    const {id,leaseToken}=firstLease as {id:string;leaseToken:string};
+    await assert.rejects(queue('complete',{id,leaseToken}),{code:'42501'});
+    assert.deepEqual(await processDeletionFile(queue,{del:async(provider,pathname)=>{
+     assert.equal(provider,'author');
+     assert.equal(pathname,terminalPath);
+    }}),{processed:1,completed:true});
+    assert.deepEqual(await processDeletionFile(queue,{del:async()=>{throw Error('Held path was claimed');}}),{processed:0});
+    assert.equal((await setup.query('SELECT state FROM account_deletion_outbox WHERE pathname=$1',[pendingPath])).rows[0].state,'pending');
+    assert.equal((await setup.query('SELECT count(*)::int n FROM account_deletion_access WHERE id=$1',[expiredAudit])).rows[0].n,1);
+   }finally{
+    await admin.query(`DROP OWNED BY ${custodianRole},${workerRole}; DROP ROLE ${custodianRole},${workerRole}`);
+   }
   });
   await t.test('account proof and recovery browser against the actual deletion graph',{skip:process.env.ACCOUNT_DELETION_BROWSER!=='1'},async()=>{
    const {runAccountDeletionBrowser}=await import('../tests/account-deletion.browser.mjs');
