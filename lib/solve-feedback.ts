@@ -23,12 +23,10 @@ export function describePartResult(status: FeedbackStatus) {
 /** Other first words of a grader message that say what the label beside it already says. */
 const repeatedWords: Partial<Record<FeedbackStatus, string[]>> = { unanswered: ["Unanswered"] };
 
-/**
- * The grader's message without its own first word when that word is the label already shown beside it, so a wrong
- * answer reads "Not correct. Your answer gives a different value..." once and not "Not correct. Not correct. ...",
- * and an empty part reads "Not answered. You can check this part later." and not "Not answered. Unanswered. ...".
- */
+/** Remove redundant display copy without changing the grader's result, stored message or useful advice. */
 export function resultMessage(status: FeedbackStatus, message: string): string {
+  if (status === "correct") message = message.replace(" Your derivation has not been graded.", "");
+  if (status === "incorrect") message = message.replace("Your answer gives a different value from the reference answer for some test values. ", "");
   for (const word of [partLabels[status].label, ...(repeatedWords[status] ?? [])])
     for (const join of [". ", ": "]) if (message.startsWith(`${word}${join}`)) return message.slice(word.length + join.length);
   return message;

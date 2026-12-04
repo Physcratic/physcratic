@@ -1,4 +1,4 @@
-// The Colour and Effects groups of Appearance in real Chromium. Checks the theme is on the page before first paint, an unknown stored value shows Ink,
+// The Colour and Effects groups of Appearance in real Chromium. Checks the theme is on the page before first paint, an unknown stored value shows Ocean,
 // the choice is kept on this device only and survives a reload, it works with Light and Dark, each preview shows its own theme, and axe is clean.
 // Effects: Subtle is the default, the choice survives a reload, and Off leaves a flat tinted tour card with no gradient and no glow.
 // Run: node --import tsx tests/colour-themes.browser.mjs   (AUTHORING_BROWSER_TOOLS and CHROMIUM_PATH optional)
@@ -69,7 +69,7 @@ try {
     assert.equal(new Set(Object.values(expected)).size, themes.length, "every theme has its own main action");
     await context.close();
   }
-  for (const [stored, shown] of [[undefined, "ink"], ["ink", "ink"], ["paper", "paper"], ["sky", "sky"], ["dusk", "dusk"], ["ocean", "ocean"], ["sand", "sand"], ["neon", "ink"], ["", "ink"], ["PAPER", "ink"]]) {
+  for (const [stored, shown] of [[undefined, "ocean"], ["ink", "ink"], ["paper", "paper"], ["sky", "sky"], ["dusk", "dusk"], ["ocean", "ocean"], ["sand", "sand"], ["neon", "ocean"], ["", "ocean"], ["PAPER", "ocean"]]) {
     const { context, page } = await open(stored);
     const first = await page.evaluate(() => window.__first);
     assert.equal(first.colour, shown, `stored ${JSON.stringify(stored)} is on the page before first paint as ${shown}`);
@@ -113,7 +113,7 @@ try {
     const heights = await page.getByRole("radio").evaluateAll((els) => els.map((e) => e.closest("label").getBoundingClientRect().height));
     assert.ok(heights.every((h) => h >= 44), "every option is a 44px target");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, `${scheme}: no sideways scroll at 390px`);
-    if (shots) await page.locator("#appearance-settings").screenshot({ path: join(shots, `appearance-390-ink-${scheme}.png`) });
+    if (shots) await page.locator("#appearance-settings").screenshot({ path: join(shots, `appearance-390-ocean-${scheme}.png`) });
     await context.close();
   }
 
@@ -175,7 +175,7 @@ try {
     await context.close();
   }
   assert.deepEqual(errors, [], "no page errors");
-  console.log(`PASS colour themes: on the page before first paint, unknown stored values show Ink, choice kept on the device and survives a reload, works with Light and Dark, previews show their own theme, Effects default Subtle and Off flat with no glow, axe clean in all ${themes.length} themes at 375 and 1440.`);
+  console.log(`PASS colour themes: on the page before first paint, unknown stored values show Ocean, choice kept on the device and survives a reload, works with Light and Dark, previews show their own theme, Effects default Subtle and Off flat with no glow, axe clean in all ${themes.length} themes at 375 and 1440.`);
 } finally {
   await browser?.close();
   server?.close();

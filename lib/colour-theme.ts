@@ -15,9 +15,9 @@ export const colourOptions = [
 export type ColourChoice = (typeof colourOptions)[number]["value"];
 
 export const colourStorageKey = "physcratic-colour";
-export const defaultColour: ColourChoice = "ink";
+export const defaultColour: ColourChoice = "ocean";
 
-/** Anything stored that is not one of the themes shows as Ink. */
+/** Anything stored that is not one of the themes shows as Ocean. */
 export function colourChoice(value: string | null | undefined): ColourChoice {
   return colourOptions.some((option) => option.value === value) ? (value as ColourChoice) : defaultColour;
 }

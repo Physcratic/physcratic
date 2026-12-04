@@ -38,7 +38,7 @@ export function ProblemDocumentTabs({ id, value, onValueChange, statementLabel, 
   </Tabs>;
 }
 
-/** One document in the frame: a flat card with a heading and one line of context. */
+/** One document in the frame: a flat card with a heading and optional context. */
 export function DocumentCard({ title, description, children }: { title: string; description: ReactNode; children: ReactNode }) {
-  return <Card className="min-w-0 shadow-none"><CardHeader><CardTitle><h2>{title}</h2></CardTitle><CardDescription>{description}</CardDescription></CardHeader><CardContent className="min-w-0">{children}</CardContent></Card>;
+  return <Card className="min-w-0 shadow-none"><CardHeader><CardTitle><h2>{title}</h2></CardTitle>{description != null && <CardDescription>{description}</CardDescription>}</CardHeader><CardContent className="min-w-0">{children}</CardContent></Card>;
 }
