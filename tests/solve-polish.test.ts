@@ -65,9 +65,13 @@ test("a different value shows Not correct once, and a match shows Correct once",
   const different = "Not correct. Your answer gives a different value from the reference answer for some test values. Check signs, factors and which symbols you used.";
   const out = html(createElement(ResultLine, { status: "incorrect", message: different }));
   assert.equal(count(out, "Not correct"), 1, out);
-  assert.match(out, /<strong class="font-semibold">Not correct\.<\/strong> Your answer gives a different value/);
+  assert.match(out, /<strong class="font-semibold">Not correct\.<\/strong> Check signs, factors and which symbols you used\./);
+  assert.doesNotMatch(out, /Your answer gives a different value/);
   const match = "Correct. Your answer matches the reference answer for every set of test values. Your derivation has not been graded.";
-  assert.equal(count(html(createElement(ResultLine, { status: "correct", message: match })), "Correct"), 1);
+  const correct = html(createElement(ResultLine, { status: "correct", message: match }));
+  assert.equal(count(correct, "Correct"), 1);
+  assert.match(correct, /Your answer matches the reference answer for every set of test values\./);
+  assert.doesNotMatch(correct, /Your derivation has not been graded/);
   // A message that does not repeat the label is shown whole.
   assert.match(html(createElement(ResultLine, { status: "incorrect", message: "Not quite. Check your calculation." })), /Not quite\. Check your calculation\./);
 });
