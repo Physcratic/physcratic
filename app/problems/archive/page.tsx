@@ -21,6 +21,6 @@ export default function ArchivePage() {
   const crumbs = [{ name: SITE.name, path: "/" }, { name: "Problems", path: "/problems" }, { name: "Archive", path: "/problems/archive" }];
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(problemListGraph({ crumbs, name: TITLE, description: DESCRIPTION, path: "/problems/archive", items: archive })) }} />
-    <Layout view="problems" stickyHeader><ArchiveDirectory /></Layout>
+    <Layout view="problems" stickyHeader legal><ArchiveDirectory /></Layout>
   </>;
 }
