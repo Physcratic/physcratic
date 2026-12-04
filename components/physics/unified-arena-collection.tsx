@@ -116,9 +116,6 @@ function ArenaPages({query,topic,difficulty,source='all',onReset,account,resolvi
  });
  return <section id="arena-results" aria-labelledby="unified-arena-title" className="min-w-0 space-y-5">
   <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="unified-arena-title" tabIndex={-1} ref={heading} className="text-lg font-medium">{source==='authored'?'Published authored problems':'Physcratic Arena'}</h2><Button variant="outline" onClick={()=>{setCursors([undefined]);setRefresh(n=>n+1);}}>Refresh collection</Button></div>
-  <p className="text-sm text-muted-foreground">{current?.page?.personalization==="active"
-   ? "Unfinished problems appear first. Each group is sorted by rating."
-   : "Physcratic originals and published community problems, sorted by rating from low to high. Problems without a rating come last. Search and tags apply before pagination. Refresh to include new publications."}</p>
   {!current&&<ProblemCardSkeletonList label="Loading collection…" count={3}/>}
   {current?.error&&<div role="alert"><p>The collection could not be loaded.</p><Button variant="outline" onClick={()=>setRefresh(n=>n+1)}>Retry collection</Button></div>}
   {current?.page&&<>

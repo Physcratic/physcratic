@@ -117,12 +117,13 @@ export function PdfDropZone({ disabled = false, hasStatement = false, onPdfs }: 
             <AlertDialogOverlay style={{ zIndex: CONFIRM_LAYER }} onClick={() => setChoice(null)} />
             <AlertDialogPrimitive.Content
               data-pdf-choice=""
+              {...(choice.role ? { "aria-describedby": undefined } : {})}
               style={{ zIndex: CONFIRM_LAYER }}
               className="fixed inset-x-0 bottom-0 z-50 grid gap-4 rounded-t-2xl border-t bg-background p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lg sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:border sm:p-6"
             >
               <div className="space-y-2">
                 <AlertDialogTitle className="break-all text-lg font-semibold">{choice.role ? choice.files[0].name : "Which PDF is the statement?"}</AlertDialogTitle>
-                <AlertDialogDescription className="text-base text-muted-foreground">{choice.role ? "The solution PDF is private until you approve access after publication." : "The other one is the solution PDF. It is private until you approve access after publication."}</AlertDialogDescription>
+                {!choice.role && <AlertDialogDescription className="text-base text-muted-foreground">The other one is the solution PDF.</AlertDialogDescription>}
               </div>
               <div className="grid gap-2">
                 {choice.role

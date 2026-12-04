@@ -102,7 +102,8 @@ try {
     assert.equal(await p.getByRole('tab', { name: /Authored problems/ }).count(), 0);
     await navigate('contests', 'Contests');
     await navigate('rankings', 'Rankings');
-    await p.getByLabel('Search contestants', { exact: true }).fill('Nobody');
+    assert.equal(await p.getByLabel('Search contestants', { exact: true }).count(), 0);
+    await p.getByText('Coming soon', { exact: true }).waitFor();
     await p.goto(origin + '/dashboard?view=guide', { waitUntil: 'networkidle' });
     await p.getByRole('heading', { name: 'Getting started', level: 1, exact: true }).waitFor();
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

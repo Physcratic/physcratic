@@ -121,7 +121,7 @@ export function CardPictureView({
     <section aria-labelledby={`${id}-h`} className="space-y-4" data-simple-field={fieldKey} data-tour="studio-card-picture">
       <h3 id={`${id}-h`} className={heading}>Card picture</h3>
       <p id={`${id}-help`} className="text-sm text-muted-foreground">
-        Shown on the problem card in the community list. It also appears at the top of the problem.
+        Shown on your problem card and at the top of the problem. If you skip it, the card uses the first picture.
       </p>
       {!picture ? (
         <div className="space-y-2">
@@ -130,7 +130,6 @@ export function CardPictureView({
             Upload a card picture
           </Button>
           <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
-          <p className="text-sm text-muted-foreground">Without one, the card shows the first picture in the problem, or no picture.</p>
         </div>
       ) : (
         <div className="space-y-4 rounded-lg border-2 p-4">

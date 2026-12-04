@@ -3,7 +3,7 @@ import test from "node:test";
 import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SWRConfig } from "swr";
-import { Rankings } from "../components/physics/rankings";
+import { RankingsList as Rankings } from "../components/physics/rankings";
 import type { RankingsResponse } from "../lib/rankings";
 
 // The rendering runner uses the classic JSX transform for dashboard components.

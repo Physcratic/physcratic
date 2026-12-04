@@ -98,7 +98,7 @@ export const tours: Record<TourId, Tour> = {
       { id: "equation", targets: ["studio-equation"], title: "Equations", text: "Press Equation, or type [[$]], to drop a formula into your text, and click a formula to change it. Press Backspace right after an automatic change, such as $ or a Greek letter, to undo it.", reveal: "question" },
       { id: "typing", targets: ["studio-equation"], title: "Type it like you say it", text: "Inside an equation, type sin and it turns into the function. Type [[\\theta]] and press Space to get [[θ]].", reveal: "question" },
       { id: "picture", targets: ["studio-image"], title: "An image", text: "Got a diagram? Add an image here, or paste or drop one in.", reveal: "question", modes: ["steps"] },
-      { id: "answer", targets: ["studio-answer"], title: "Final Answer (Solution)", text: "This is the answer we check students against. We find the symbols for you.", reveal: "answer" },
+      { id: "answer", targets: ["studio-answer"], title: "Final answer", text: "This is the answer we check students against. We find the symbols for you.", reveal: "answer" },
       { id: "try", targets: ["studio-try"], title: "Answer preview", text: "Type an answer here to see what a student would get. Only you see this.", reveal: "answer" },
       { id: "solution", targets: ["studio-solution"], title: "The worked solution", text: "Write the steps that lead to the answer. Every problem needs one.", reveal: "worked-solution", modes: ["steps"] },
       { id: "source", targets: ["studio-source"], title: "Where it's from", text: "Say if you wrote it or adapted it. If you adapted it, add the source.", reveal: "details" },

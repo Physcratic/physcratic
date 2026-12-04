@@ -16,6 +16,6 @@ test("Random discovery renders a real Arena title, summary and enabled reader li
   assert.doesNotMatch(html, /Choosing a problem/);
   assert.doesNotMatch(html, /<button[^>]+disabled[^>]*>Solve problem/);
   assert.match(html, /Random Arena problem/);
-  assert.match(html, /Chosen at random, without using your saved attempts or personal marks/);
+  assert.doesNotMatch(html, /Chosen at random/);
   assert.doesNotMatch(html, /Recommended problem/);
 });

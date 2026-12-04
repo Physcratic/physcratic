@@ -123,7 +123,6 @@ export function ProblemLibrary({
             <CardTitle>
               <h2 className="text-lg font-medium">Search & filters</h2>
             </CardTitle>
-            <p className="text-sm text-muted-foreground">Pick a topic or type a search, then open a problem.</p>
           </CardHeader>
           <CardContent className="flex min-w-0 flex-col gap-5">
             <TopicChips topics={physicsTopicLabels} value={selectedTopic} onChange={chooseTag} />
