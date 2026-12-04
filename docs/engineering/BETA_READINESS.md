@@ -1969,3 +1969,11 @@ The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s
 - **`browser-studio`** (check name "Authored student browser, PDF Studio"): the PDF-first Studio, publication and private solution boundaries step, plus the Studio screenshots upload. About 330s of test time.
 - **Unchanged:** every step, command, environment variable and the trigger paths. No test was added or removed. Branch protection is untouched. The owner can add the new check as required if wanted.
 - **Manifests:** the workflow file is pinned only in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already fails 23 lines before and after. The four manifests that CI checks still pass.
+
+## 2026-12-04 - Community result labels mapper (Phase 16, PR 1)
+
+`lib/authored-feedback.ts` maps one community per part result onto the archive labels and tones in `lib/solve-feedback.ts`. It is pure, display only and not imported yet, so nothing on screen changes.
+
+- **Mapping:** correct becomes Correct, incorrect becomes Not correct, every needs-review reason becomes Could not be decided, ungraded manual becomes Check this one yourself, and ungraded invalid-input becomes Could not read this answer with the message "Could not read this answer. Check the symbols, brackets and units, then try again." Ungraded not-authorized and revision-unavailable are access problems, so the mapper returns null and a caller keeps its own handling.
+- **Untouched:** `lib/authored-grading*`, `lib/authored-student.ts` and every stored status and reason. The contract is only type imported.
+- **Tests:** `lib/authored-feedback.test.ts` has a table row for every status and reason in the contract, checks the table against the contract source so a new reason cannot be missed, checks that only an unreadable answer carries the message, and builds seven source mutants of the mapper, each of which the table must reject.
