@@ -1,3 +1,7 @@
+## Forums Phase 3B qualification (5 December 2026)
+
+Phase 3A is integrated only into `feature/forums` at `8dd14e5274c39e4423c8c5f07b4a99702d62af70`, with the accepted tree. The [Phase 3B qualification](FORUMS.md#phase-3b-disposable-qualification) records the canonical ordinary and exceptional tests, the exact Forum dispositions, and the fenced checkpoint rehearsal. Hosted recovery, evidence governance and runtime installation require separate review.
+
 ## Forums Phase 3A draft (4 December 2026)
 
 Phase 2 [#345](https://github.com/Physcratic/physcratic/pull/345) is accepted and integrated only into `feature/forums`. Review [draft #351](https://github.com/Physcratic/physcratic/pull/351) and its isolated [Phase 3A closing contract](FORUMS.md#closing-lifecycle-and-queues) before starting forum account erasure work.

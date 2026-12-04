@@ -138,7 +138,12 @@ CREATE FUNCTION immutable_content() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 BEGIN
  IF (NEW.id,NEW.author_id,NEW.request_id,NEW.original_digest,NEW.created_at)
-    IS DISTINCT FROM (OLD.id,OLD.author_id,OLD.request_id,OLD.original_digest,OLD.created_at) THEN
+    IS DISTINCT FROM (OLD.id,OLD.author_id,OLD.request_id,OLD.original_digest,OLD.created_at)
+    AND NOT (NEW.id=OLD.id AND NEW.author_id='__physcratic_deleted_principal_v1__' AND NEW.deleted
+      AND NEW.policy IS NULL AND NEW.request_id<>OLD.request_id AND NEW.created_at='epoch'
+      AND NEW.original_digest=decode(repeat('00',32),'hex') AND NEW.visibility=OLD.visibility
+      AND NEW.version=OLD.version+1 AND NEW.review_version=OLD.review_version+1
+      AND current_user=pg_get_userbyid((SELECT nspowner FROM pg_namespace WHERE nspname='forum_fixture'))) THEN
   RAISE EXCEPTION 'Forum content identity is immutable' USING ERRCODE='23514';
  END IF;
  IF TG_TABLE_NAME='reply' AND
@@ -470,6 +475,8 @@ BEGIN
 END $$;
 
 /* FORUM_MODERATION */
+
+/* FORUM_ERASURE */
 
 REVOKE ALL ON ALL TABLES IN SCHEMA forum_fixture FROM PUBLIC;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA forum_fixture FROM PUBLIC;
