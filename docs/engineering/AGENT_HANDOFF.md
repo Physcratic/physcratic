@@ -1,13 +1,13 @@
 # Agent handoff
-## Google sign-in (4 December 2026)
-
-The independent default-off Better Auth batch uses server-validated Terms, existing signup CAPTCHA, disabled account linking and identity-only scopes. Keep provider activation and protected Google acceptance separately approved. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md) for the draft branch `codex/google-sign-in`, runtime configuration and operator gates. Forums and the account-deletion workstream are separate.
-
 ## Controlled prelaunch persistence (1 December 2026)
 
 The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate activation approval. Account deletion and its writer fences stay with their own workstream.
 
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. The hosted record lists the deferred tests and the unresolved separate `/api/dashboard` 503. Temporary synthetic records remain pending exact identification and owner approval for any cleanup.
+
+## Google sign-in (4 December 2026)
+
+The independent default-off Better Auth batch uses server-validated Terms, existing signup CAPTCHA, disabled account linking and identity-only scopes. Keep provider activation and protected Google acceptance separately approved. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md) for the draft branch `codex/google-sign-in`, runtime configuration and operator gates. Forums and the account-deletion workstream are separate.
 
 ## Account deletion policy approved (3 December 2026)
 

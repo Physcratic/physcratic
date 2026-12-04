@@ -14,6 +14,10 @@ The server display name limit stays 80 with no server change. The client rule of
 
 Tests: `pnpm test:ui` (436) and `pnpm run test:server` (1262) pass. Typecheck and lint are clean. On a local build with a disposable PostgreSQL: `tests/community-achievements.browser.mjs`, `tests/community-verification.browser.mjs` and `tests/community-profile.browser.mjs` in CI's guard-only mode pass. `SWEEP=1 node tests/solve-contrast.browser.mjs` passes guest and signed in.
 
+## Google sign-in (4 December 2026)
+
+The independent draft `codex/google-sign-in` adds default-off native Better Auth Google sign-in, Terms and profile signup, with both linking paths disabled. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md). Disposable PostgreSQL and synthetic Google tests cover signup, parallel callback replay, identity and email conflicts, account restrictions, existing password recovery and the existing deletion proof. The draft PR checks are authoritative for the exact head. Independent review, owner approval, provider setup and protected real-Google acceptance remain open.
+
 ## One worked solution look on every kind of problem, Phase 7 U12 (3 December 2026)
 
 - **Change:** the worked solution on Arena, imported archive and community authored problems now uses one presentation, `components/physics/solution-frame.tsx`, with the Arena look as the reference. It is the "Worked solution" document card, part chips in bordered sections, and one wording for each state: "Loading worked solution…", "Could not load the worked solution" with "Retry worked solution", "No worked solution has been supplied for this problem." and "The worked solution is temporarily unavailable." Each kind keeps its own loader and access rules.
@@ -1969,7 +1973,3 @@ The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s
 - **`browser-studio`** (check name "Authored student browser, PDF Studio"): the PDF-first Studio, publication and private solution boundaries step, plus the Studio screenshots upload. About 330s of test time.
 - **Unchanged:** every step, command, environment variable and the trigger paths. No test was added or removed. Branch protection is untouched. The owner can add the new check as required if wanted.
 - **Manifests:** the workflow file is pinned only in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already fails 23 lines before and after. The four manifests that CI checks still pass.
-
-## Google sign-in (4 December 2026)
-
-The independent draft `codex/google-sign-in` adds default-off native Better Auth Google sign-in, Terms and profile signup, with both linking paths disabled. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md). Disposable PostgreSQL and synthetic Google tests cover signup, parallel callback replay, identity and email conflicts, account restrictions, existing password recovery and the existing deletion proof. The draft PR checks are authoritative for the exact head. Independent review, owner approval, provider setup and protected real-Google acceptance remain open.
