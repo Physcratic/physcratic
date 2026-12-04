@@ -178,7 +178,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       if (!sent) return;
       finishCheck(sent.checked, sent.receipt, input.answers);
     } catch (reason) {
-      if (!controller.signal.aborted) setError(reason instanceof ConnectionFailed ? connectionMessage : (reason instanceof Error ? reason.message : "Could not check your answers.") + (shouldSave ? " The save is unconfirmed. Your answer stays on this device and is sent again automatically, or you can check without saving." : ""));
+      if (!controller.signal.aborted) setError((reason instanceof ConnectionFailed ? connectionMessage : reason instanceof Error ? reason.message : "Could not check your answers.") + (shouldSave ? " The save is unconfirmed. Your answer stays on this device and is sent again automatically, or you can check without saving." : ""));
     } finally {
       if (!controller.signal.aborted) { pending.current = null; setBusy(false); redraw(n => n + 1); }
     }
