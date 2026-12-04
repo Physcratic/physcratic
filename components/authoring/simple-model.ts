@@ -247,6 +247,85 @@ export function mathSymbols(spans: readonly Span[]): string[] {
 
 export const partLetter = (index: number) => String.fromCharCode(97 + (index % 26)) + (index >= 26 ? String(Math.floor(index / 26) + 1) : "");
 
+const ROMAN: [number, string][] = [[40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]];
+/** 1 to 49 as a lower case roman numeral, enough for the 50 part cap. */
+export function roman(n: number): string {
+  let out = "";
+  for (const [value, digits] of ROMAN) while (n >= value) { out += digits; n -= value; }
+  return out;
+}
+/**
+ * A sub-part label is a parent letter with a roman numeral in brackets directly after it, such as a(ii).
+ * The group lives only in the labels, so a renamed label simply leaves its group.
+ */
+export function subPartOf(label: string): { parent: string; n: number } | null {
+  const m = /^([a-z]\d*)\(([ivxl]+)\)$/.exec(label);
+  if (!m) return null;
+  for (let n = 1; n < 50; n++) if (roman(n) === m[2]) return { parent: m[1], n };
+  return null;
+}
+/** A label a sub-part can hang from: a letter, as Add part makes them. */
+const canParent = (label: string) => /^[a-z]\d*$/.test(label);
+/** The part and the sub-parts directly after it, as ids. A sub-part's own group is itself. */
+export function groupOf(d: EditorDraft, partId: string): string[] {
+  const section = d.content.sections.find((s) => s.parts.some((p) => p.id === partId));
+  if (!section) return [];
+  const at = section.parts.findIndex((p) => p.id === partId);
+  const head = section.parts[at];
+  const ids = [head.id];
+  if (!canParent(head.label)) return ids;
+  for (const p of section.parts.slice(at + 1)) {
+    if (subPartOf(p.label)?.parent !== head.label) break;
+    ids.push(p.id);
+  }
+  return ids;
+}
+/** True for a part that sits inside a group, directly under its parent or a sibling. */
+export function isNested(d: EditorDraft, partId: string): boolean {
+  for (const s of d.content.sections) {
+    const at = s.parts.findIndex((p) => p.id === partId);
+    if (at < 0) continue;
+    const sub = subPartOf(s.parts[at].label);
+    if (!sub) return false;
+    for (let i = at - 1; i >= 0; i--) {
+      const label = s.parts[i].label;
+      if (label === sub.parent) return true;
+      if (subPartOf(label)?.parent !== sub.parent) return false;
+    }
+  }
+  return false;
+}
+/** The letter after the last one a top level part uses, so sub-parts and renamed parts do not count. */
+export function nextTopLetter(d: EditorDraft): string {
+  const parts = allParts(d).map((r) => r.part);
+  const used = new Set(parts.map((p) => p.label));
+  const top = new Set(parts.filter((p) => !isNested(d, p.id)).map((p) => p.label));
+  let i = 0;
+  for (let n = 0; n < 60; n++) if (top.has(partLetter(n))) i = n + 1;
+  while (used.has(partLetter(i))) i++;
+  return partLetter(i);
+}
+/** The label the next sub-part of this part gets, or "" when it cannot have one. */
+export function nextSubLabel(d: EditorDraft, parentId: string): string {
+  const ref = allParts(d).find((r) => r.part.id === parentId);
+  if (!ref || !canParent(ref.part.label) || isNested(d, parentId)) return "";
+  const children = groupOf(d, parentId).slice(1);
+  const top = Math.max(0, ...children.map((id) => subPartOf(allParts(d).find((r) => r.part.id === id)!.part.label)!.n));
+  return top + 1 < 50 ? `${ref.part.label}(${roman(top + 1)})` : "";
+}
+/** Adds a sub-part after the parent's last sub-part. Nothing happens at the 50 part cap. */
+export function addSubPart(d: EditorDraft, parentId: string): string | null {
+  const label = nextSubLabel(d, parentId);
+  if (!label || allParts(d).length >= 50) return null;
+  const section = d.content.sections.find((s) => s.parts.some((p) => p.id === parentId))!;
+  const group = groupOf(d, parentId);
+  const at = section.parts.findIndex((p) => p.id === group.at(-1));
+  const part = newPart(d, 0);
+  part.label = label;
+  section.parts.splice(at + 1, 0, part);
+  return part.id;
+}
+
 export type PartRef = { part: Part; sectionIndex: number; partIndex: number; position: number };
 /** Every part of every section, in reading order. */
 export function allParts(draft: EditorDraft): PartRef[] {
@@ -291,13 +370,15 @@ export function addPart(d: EditorDraft) {
   ensureSimpleShape(d);
   const section = d.content.sections.at(-1)!;
   if (allParts(d).length >= 50) return;
-  section.parts.push(newPart(d, allParts(d).length));
+  const label = nextTopLetter(d);
+  section.parts.push({ ...newPart(d, 0), label });
 }
 /** A further section starts with one part, so Simple always has a part to show in it. */
 export function addSection(d: EditorDraft) {
   ensureSimpleShape(d);
   if (d.content.sections.length >= 30 || allParts(d).length >= 50) return;
-  d.content.sections.push({ id: crypto.randomUUID(), title: "", blocks: [], parts: [newPart(d, allParts(d).length)] });
+  const label = nextTopLetter(d);
+  d.content.sections.push({ id: crypto.randomUUID(), title: "", blocks: [], parts: [{ ...newPart(d, 0), label }] });
 }
 /** Removes a section with its parts and their private answer content. */
 export function removeSection(d: EditorDraft, sectionId: string) {
@@ -316,9 +397,11 @@ export function problemOptionsHaveContent(d: EditorDraft): boolean {
     c.attachments.some((a) => a.purpose.endsWith("pdf"))
   );
 }
+/** Removes a part with its sub-parts and their private answer content. */
 export function removePart(d: EditorDraft, partId: string) {
-  for (const section of d.content.sections) section.parts = section.parts.filter((p) => p.id !== partId);
-  d.privateParts = d.privateParts.filter((p) => p.partId !== partId);
+  const gone = new Set(groupOf(d, partId));
+  for (const section of d.content.sections) section.parts = section.parts.filter((p) => !gone.has(p.id));
+  d.privateParts = d.privateParts.filter((p) => !gone.has(p.partId));
 }
 /** Update the image sequence without dropping or reordering surrounding statement text and equations. */
 export function replacePartImages(d: EditorDraft, partId: string, images: EditorBlock[]) {
@@ -594,12 +677,37 @@ export function partNeedsAnswerOptions(d: EditorDraft, partId: string): boolean 
     return key.angleUnit !== "radians" || key.exclusions.length > 0 || key.variables.some((v) => v.min !== undefined || v.max !== undefined || v.assumptions.length > 0);
   return false;
 }
-/** Moves a part up or down inside its section. */
-export function movePart(d: EditorDraft, partId: string, delta: -1 | 1) {
-  for (const s of d.content.sections) {
-    const at = s.parts.findIndex((p) => p.id === partId);
-    if (at >= 0) return void (s.parts = moveItem(s.parts, at, delta));
+/** The section's parts in moving units: a top level part with its sub-parts, or one stray part. */
+function unitsOf(d: EditorDraft, parts: readonly Part[]): Part[][] {
+  const units: Part[][] = [];
+  for (let i = 0; i < parts.length; ) {
+    const size = groupOf(d, parts[i].id).length;
+    units.push(parts.slice(i, i + size));
+    i += size;
   }
+  return units;
+}
+/** Where a move goes: a whole group past the neighbouring group, or a sub-part past a sibling. Null when it cannot move. */
+function planMove(d: EditorDraft, partId: string, delta: -1 | 1): { section: EditorDraft["content"]["sections"][number]; parts: Part[] } | null {
+  const section = d.content.sections.find((s) => s.parts.some((p) => p.id === partId));
+  if (!section) return null;
+  const units = unitsOf(d, section.parts);
+  const u = units.findIndex((unit) => unit.some((p) => p.id === partId));
+  const unit = units[u];
+  if (unit[0].id === partId) {
+    if (!units[u + delta]) return null;
+    return { section, parts: moveItem(units, u, delta).flat() };
+  }
+  const at = unit.findIndex((p) => p.id === partId);
+  if (at + delta < 1 || at + delta >= unit.length) return null;
+  units[u] = moveItem(unit, at, delta);
+  return { section, parts: units.flat() };
+}
+export const canMovePart = (d: EditorDraft, partId: string, delta: -1 | 1) => planMove(d, partId, delta) !== null;
+/** Moves a part up or down inside its section. A parent moves with its sub-parts, and a sub-part stays in its group. */
+export function movePart(d: EditorDraft, partId: string, delta: -1 | 1) {
+  const plan = planMove(d, partId, delta);
+  if (plan) plan.section.parts = plan.parts;
 }
 /** Not a publish rule: students must type a unit exactly as the key spells it, so an unusual spelling gets a heads up. */
 export function unitHint(key: Key): string {
