@@ -1969,3 +1969,14 @@ The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s
 - **`browser-studio`** (check name "Authored student browser, PDF Studio"): the PDF-first Studio, publication and private solution boundaries step, plus the Studio screenshots upload. About 330s of test time.
 - **Unchanged:** every step, command, environment variable and the trigger paths. No test was added or removed. Branch protection is untouched. The owner can add the new check as required if wanted.
 - **Manifests:** the workflow file is pinned only in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already fails 23 lines before and after. The four manifests that CI checks still pass.
+
+## 2026-12-04 - Phase 17 PR 2: hints on the public solution read (server only)
+
+Owner decision: students always see authored hints on published problems. Until now every student path read only the solution.
+
+- **Payload:** `lib/authored-public-solution-api.ts` reads `data->'hints'` next to `data->'solution'` in the one existing query and returns each part's hints in stored order. The contract in `lib/authored-public-solution-contracts.ts` gains `hints` with the same block shape and bound as the solution. The key, absTol, relTol and variables are never selected.
+- **Media:** images referenced by a published revision's hints are served on the same public media route under the same rules as solution images. A draft only image, an image from an older revision and an unrelated file still answer 404.
+- **Unchanged:** nothing is written to `authored_solution_reveal`. The library API, the attempt API and grading replies stay hint free. No UI, copy, schema, migration, flag or environment change.
+- **Tests:** `lib/authored-public-solutions.test.ts` checks hints per part in order, the absent key fields, hint image 200, draft and older image 404 and zero reveal rows. `lib/authored-attempt-api.test.ts` checks that the submit reply has no hints. The solution frame browser fixture gains empty hints.
+- **Mutations:** dropping the hints, reversing their order, leaking the key, not serving hint images, serving any image of the problem and writing a reveal each fail a test. Removing only the reference filter on images survives because revision media is sealed and holds only referenced files.
+- **Open:** must not merge before the owner decides how already published problems with hints are handled. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` now fails 25 lines instead of 23 (the API and contract files) and is not checked by CI.
