@@ -12,8 +12,8 @@ import { getEstimatedProblemElo } from "../lib/problem-archive";
 import arena from "../lib/arena/index.json";
 
 // The 15 problems of the beginner set were written for Physcratic and have no source document. Their page says
-// "Original Physcratic problem" and nothing on it, or on their library card, names or links a PDF. The 18 older
-// problems keep the line they had.
+// "Original Physcratic problem" and nothing on it, or on their library card, names or links a PDF. Older problems
+// omit the transcription subtitle and must not be labelled original.
 // The reader and its children are compiled with the classic JSX runtime under tsx, which looks for a global React.
 (globalThis as { React?: typeof React }).React = React;
 const entries = arena.problems as ArenaCatalogEntry[];
@@ -55,10 +55,12 @@ test("an original problem's library card has no PDF link", () => {
   }
 });
 
-test("an older Arena problem keeps its line", () => {
+test("older Arena problems omit the transcription subtitle without claiming original authorship", () => {
   for (const entry of older) {
     const html = page(entry);
-    assert.match(html, />Transcribed text and LaTeX, with original diagrams\.</, entry.id);
+    assert.doesNotMatch(html, /Transcribed text and LaTeX, with original diagrams\./, entry.id);
+    assert.match(html, /<h2>Problem statement<\/h2>/, entry.id);
+    assert.match(html, /<article[^>]*class="arena-document/, entry.id);
     assert.doesNotMatch(html, /Original Physcratic problem/, entry.id);
   }
 });
