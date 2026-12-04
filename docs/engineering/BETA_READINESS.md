@@ -1969,3 +1969,14 @@ The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s
 - **`browser-studio`** (check name "Authored student browser, PDF Studio"): the PDF-first Studio, publication and private solution boundaries step, plus the Studio screenshots upload. About 330s of test time.
 - **Unchanged:** every step, command, environment variable and the trigger paths. No test was added or removed. Branch protection is untouched. The owner can add the new check as required if wanted.
 - **Manifests:** the workflow file is pinned only in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already fails 23 lines before and after. The four manifests that CI checks still pass.
+
+## 2026-12-04 - Hide the archive written solution (Phase 16, PR 0)
+
+Owner decision: for now the archive does not show the "Your solution" written solution form. It is a hide behind one constant, not a removal.
+
+- **Change:** `SHOW_WRITTEN_SOLUTION = false` in `components/physics/imported-problem-reader.tsx`. A problem with automatic checks keeps only its answer check, in a region renamed "Check your answer", without the "Save full working or attachments" block. A problem without automatic checks has no answer column and no replacement line, and `ProblemFrame` gives the document the full width when there is no answer column. Setting the constant to true restores the previous markup unchanged.
+- **Calculator:** the archive Equation calculator lived inside the form and goes with it. The calculator checks in `scripts/csp/browser.mjs` ("deferred MathJS and calculator results") and `tests/dashboard-loading.browser.mjs` now open the Guided reader of the same problem (`/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1`), which mounts the same `PlainMathCheck` for a guest. The CSP check keeps every assertion and still loads the deferred engine chunks only after opening, in report and enforce. `/dashboard/problems/[id]` is still covered by the PDF.js check.
+- **Untouched:** `components/solution-submission-form.tsx`, `/api/submissions`, `/api/solution-evidence`, the written-work recovery harness and workflow, the archive grader, the practice save flag, schema and migrations.
+- **Tests:** `tests/archive-written-solution.test.ts` renders the reader for a checked and an unchecked problem and fails if the form, the calculator, the full working block or the old region appears, and checks the constant. `tests/problem-room.browser.mjs` adds a checked archive kind with the rail, tab and axe checks and asserts the unchecked kind has no answer column. Flipping the constant to true fails three unit tests and the room browser test.
+- **Pre-existing, not from this change:** on unchanged main, `tests/dashboard-loading.browser.mjs` stops at the retired `/dashboard/problems/incline` page and `tests/first-time-user.browser.mjs` stops at "part chip keeps its letter". Neither suite runs in CI.
+

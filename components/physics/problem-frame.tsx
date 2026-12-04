@@ -5,9 +5,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 /**
  * The frame both problem pages share. The main column holds the document tabs, and the answer column sits beside it
  * from xl up (23rem) and below it on a narrow screen, so the answer area always comes after the statement.
+ * With no answer column the document takes the full width.
  */
 export function ProblemFrame({ document, answer }: { document: ReactNode; answer: ReactNode }) {
-  return <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">{document}{answer}</div>;
+  return <div className={answer == null ? "grid min-w-0 items-start gap-6" : "grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]"}>{document}{answer}</div>;
 }
 
 type DocumentTabsProps = {

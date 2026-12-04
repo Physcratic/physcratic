@@ -399,13 +399,7 @@ export function ImportedProblemReader({
               }
             />
           }
-          answer={
-            <AnswerWorkspace>
-              <section aria-label="Your solution" className="min-w-0 rounded-xl border bg-card p-5">
-                {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problem.id} problemId={problem.id} saveProgress={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problem.id} problemId={problem.id} /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problem.id} problemId={problem.id} /></>}
-              </section>
-            </AnswerWorkspace>
-          }
+          answer={archiveAnswer({ problemId: problem.id, checkedFields })}
         />
       )}
       <details className="rounded-lg border border-border px-4 py-3">
@@ -442,5 +436,35 @@ export function ImportedProblemReader({
         </div>
       </details>
     </section>
+  );
+}
+
+/**
+ * Owner decision, Phase 16: the archive hides the written solution form for now. This is a hide, not a removal.
+ * Set it to true to bring back the form, the "Save full working or attachments" block and the step 2 answer.
+ */
+export const SHOW_WRITTEN_SOLUTION = false as boolean;
+
+/**
+ * The archive answer column, or null for none. With the written solution hidden, a problem with automatic checks keeps only its answer
+ * check, and a problem without them has no answer column, because its worked solution has its own tab.
+ */
+export function archiveAnswer({ problemId, checkedFields, showWrittenSolution = SHOW_WRITTEN_SOLUTION }: { problemId: string; checkedFields: boolean; showWrittenSolution?: boolean }) {
+  if (!showWrittenSolution) {
+    if (!checkedFields) return null;
+    return (
+      <AnswerWorkspace>
+        <section aria-label="Check your answer" className="min-w-0 rounded-xl border bg-card p-5">
+          <p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} />
+        </section>
+      </AnswerWorkspace>
+    );
+  }
+  return (
+    <AnswerWorkspace>
+      <section aria-label="Your solution" className="min-w-0 rounded-xl border bg-card p-5">
+        {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problemId} problemId={problemId} /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problemId} problemId={problemId} /></>}
+      </section>
+    </AnswerWorkspace>
   );
 }
