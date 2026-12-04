@@ -22,6 +22,15 @@ describe("display name client rule", () => {
     assert.equal(displayNameError(`${saved}x`, saved), DISPLAY_NAME_TOO_LONG);
     assert.equal(displayNameError(saved.slice(0, 40), saved), DISPLAY_NAME_TOO_LONG);
   });
+  it("lets a saved 45 character name stay unchanged through an unrelated save", () => {
+    const saved = `${"Jeff ".repeat(9).trim()}s`;
+    assert.equal([...saved].length, 45);
+    const form = { handle: "jeff_45", displayName: saved, bio: "Changed biography", educationLevel: "university" as const, favoriteTopicIds: [] };
+    assert.equal(displayNameError(form.displayName, saved), "");
+    const parsed = profilePatchSchema.safeParse(form);
+    assert.equal(parsed.success, true);
+    assert.equal(parsed.success && parsed.data.displayName, saved, "the name is sent exactly as saved, never truncated or trimmed");
+  });
   it("counts code points like the server", () => {
     assert.equal(displayNameError("😀".repeat(30), ""), "");
     assert.equal(displayNameError("😀".repeat(31), ""), DISPLAY_NAME_TOO_LONG);

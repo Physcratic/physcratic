@@ -87,7 +87,7 @@ function ProfileEditor({ userId, verified, mediaEnabled, achievementsEnabled, ea
       const profile = ownProfileResponse.parse(response).profile;
       if (!profile || profile.userId !== userId) throw new Error("Profile response unavailable");
       setSaved(profile);
-      if ("deactivate" in body) setSuccess("Account deactivated.");
+      if ("deactivate" in body) setSuccess("Profile deactivated.");
       else if ("acknowledge" in body) setSuccess("Public profile published.");
       else {
         setForm(fromProfile(profile));
@@ -134,12 +134,12 @@ function ProfileEditor({ userId, verified, mediaEnabled, achievementsEnabled, ea
     {(saved?.publicationState === "public" || saved?.publicationState === "deactivated") && <section id="danger-settings" aria-labelledby="danger-heading" className={dangerCard}>
       <SectionHeader id="danger-heading" title="Danger zone" icon={TriangleAlert} tone="danger" />
       {saved.publicationState === "public" ? <div className="space-y-4">
-        <p id="deactivate-help" className={helpClass}>Deactivate account hides your public profile and author name. It keeps your login and saved details. You cannot undo it from Settings.</p>
+        <p id="deactivate-help" className={helpClass}>Deactivate profile hides your public profile and your public author name. It keeps your login and saved details. It is not account deletion, and you cannot undo it from Settings.</p>
         {confirmDeactivate ? <div className="flex flex-wrap gap-4">
-          <Button type="button" variant="destructive" disabled={saving || !verified} onClick={() => mutate({ deactivate: true })}>Confirm deactivation</Button>
+          <Button type="button" variant="destructive" disabled={saving || !verified} onClick={() => mutate({ deactivate: true })}>Confirm profile deactivation</Button>
           <Button type="button" variant="outline" disabled={saving} onClick={() => setConfirmDeactivate(false)}>Cancel</Button>
-        </div> : <Button type="button" variant="outline" aria-describedby="deactivate-help" className="border-danger/60 text-danger-ink" disabled={saving || !verified} onClick={() => setConfirmDeactivate(true)}>Deactivate account</Button>}
-      </div> : <SettingsNotice>Your account is deactivated. Your public profile and author name are hidden. You can still edit your saved details.</SettingsNotice>}
+        </div> : <Button type="button" variant="outline" aria-describedby="deactivate-help" className="border-danger/60 text-danger-ink" disabled={saving || !verified} onClick={() => setConfirmDeactivate(true)}>Deactivate profile</Button>}
+      </div> : <SettingsNotice>Your profile is deactivated. Your public profile and public author name are hidden. Your login and saved details are kept, and you can still edit them.</SettingsNotice>}
       {feedbackAt === "danger" && <SaveFeedback error={error} success={success} />}
     </section>}
   </>;
