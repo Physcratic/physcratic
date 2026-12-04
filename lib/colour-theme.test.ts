@@ -48,7 +48,7 @@ test("the first paint script sets the stored colour theme and falls back to Ocea
   assert.equal(runScript({ getItem: () => "ink" }), "ink");
   for (const value of ["dusk", "ocean", "sand"]) assert.equal(runScript({ getItem: () => value }), value);
   assert.equal(runScript({ getItem: () => "neon" }), "ocean", "an unknown stored value shows Ocean");
-  assert.equal(runScript({ getItem: () => null }), "ink");
+  assert.equal(runScript({ getItem: () => null }), "ocean");
   assert.equal(runScript("throws"), "ocean", "blocked storage shows Ocean");
 });
 
