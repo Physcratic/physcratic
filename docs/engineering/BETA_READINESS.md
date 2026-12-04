@@ -28,6 +28,10 @@ Tests: `pnpm test:ui` (436) and `pnpm run test:server` (1262) pass. Typecheck an
 
 The independent draft `codex/google-sign-in` adds default-off native Better Auth Google sign-in, Terms and profile signup, with both linking paths disabled. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md). Disposable PostgreSQL and synthetic Google tests cover signup, parallel callback replay, identity and email conflicts, account restrictions, existing password recovery and the existing deletion proof. The draft PR checks are authoritative for the exact head. Independent review, owner approval, provider setup and protected real-Google acceptance remain open.
 
+### G2 closing batch
+
+G2 in draft PR #357 integrates main through `329d8ab4a5c71487afb1353b552b35b082199788`. The [privacy and acceptance record](GOOGLE_SIGN_IN.md) covers returning-user email changes, original-inbox recovery, repeated consent, revocation failures, shared-network limits and restricted accounts. The PR records focused and exact-head checks. Protected real-Google testing and the notice publication date await approval.
+
 ## One worked solution look on every kind of problem, Phase 7 U12 (3 December 2026)
 
 - **Change:** the worked solution on Arena, imported archive and community authored problems now uses one presentation, `components/physics/solution-frame.tsx`, with the Arena look as the reference. It is the "Worked solution" document card, part chips in bordered sections, and one wording for each state: "Loading worked solution…", "Could not load the worked solution" with "Retry worked solution", "No worked solution has been supplied for this problem." and "The worked solution is temporarily unavailable." Each kind keeps its own loader and access rules.

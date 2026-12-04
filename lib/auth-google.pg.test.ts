@@ -190,6 +190,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     return { ...user, cookie: signedIn };
   }
   const claims = { sub: "1001", email: "new@gmail.com" };
+  const changedGoogleEmail = "changed@gmail.com";
   let accountId: string;
   let googleSession: string;
 
@@ -274,6 +275,30 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     await pool.query("DELETE FROM community_restriction WHERE user_id=$1", [accountId]);
   });
 
+  await t.test("a returning Google subject keeps its registered email and account when Google reports a new address", async () => {
+    const snapshot = async () => (await pool.query(`
+      SELECT to_jsonb(u) AS "user", to_jsonb(a) AS account
+      FROM "user" u JOIN "account" a ON a."userId"=u.id
+      WHERE u.id=$1
+    `, [accountId])).rows;
+    const prior = await snapshot();
+    assert.equal(prior.length, 1);
+    const returning = await callback(await start(), { ...claims, email: changedGoogleEmail });
+    assert.equal(returning.headers.get("location"), `${origin}/dashboard`);
+    const sessionCookie = cookie(returning, "session_token");
+    assert.ok(sessionCookie);
+
+    const sessionResponse = await call("/get-session", { cookie: sessionCookie });
+    assert.equal(sessionResponse.status, 200);
+    const { user } = await sessionResponse.json();
+    assert.equal(user.id, accountId);
+    assert.equal(user.email, claims.email);
+    assert.equal(user.emailVerified, true);
+    assert.deepEqual(await snapshot(), prior);
+    assert.equal((await pool.query('SELECT 1 FROM "user" WHERE email=$1', [changedGoogleEmail])).rowCount, 0);
+    googleSession = sessionCookie;
+  });
+
   await t.test("rejects existing email collisions, blocks manual linking and preserves credential accounts", async () => {
     const existing = await credentials("existing@gmail.com", true);
     const existingClaims = { email: "EXISTING@gmail.com", sub: "1007" };
@@ -294,7 +319,9 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal(cookie(collision, "session_token"), undefined);
     assert.equal(status(await callback(await start(), existingClaims)), "existing-account");
     // Even a returning Google identity cannot use a changed Google email to attach to this credential account.
-    assert.equal(status(await callback(await start(), { ...existingClaims, sub: claims.sub })), "existing-account");
+    const returningCollision = await callback(await start(), { ...existingClaims, sub: claims.sub });
+    assert.equal(status(returningCollision), "existing-account");
+    assert.equal(cookie(returningCollision, "session_token"), undefined);
 
     assert.equal(auth.options.account?.accountLinking?.enabled, false);
     assert.equal((await call("/link-social", { body: { provider: "google" }, cookie: existing.cookie })).status, 404);
@@ -400,7 +427,13 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     }));
     assert.equal((await attempt(googleSession)).status, 403);
     assert.equal(opened, 0);
-    assert.equal((await call("/request-password-reset", { body: { email: claims.email, redirectTo: "/reset-password" } })).status, 200);
+    const wrongInbox = await call("/request-password-reset", { body: { email: changedGoogleEmail, redirectTo: "/reset-password" } });
+    assert.equal(wrongInbox.status, 200);
+    await flush();
+    assert.ok(authEmailOutbox().every(mail => mail.to !== changedGoogleEmail));
+    const registeredInbox = await call("/request-password-reset", { body: { email: claims.email, redirectTo: "/reset-password" } });
+    assert.equal(registeredInbox.status, 200);
+    assert.deepEqual(await registeredInbox.json(), await wrongInbox.json());
     await flush();
     const message = authEmailOutbox().findLast(mail => mail.to === claims.email)!;
     assert.match(message.subject, /set/i);
@@ -412,6 +445,8 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal((await call("/reset-password", { body: { token: resetToken, newPassword: password } })).status, 200);
     assert.equal((await attempt(googleSession)).status, 401);
     const signin = await call("/sign-in/email", { body: { email: claims.email, password } });
+    assert.equal(signin.status, 200);
+    assert.equal((await signin.json()).user.id, accountId);
     const newSession = cookie(signin, "session_token");
     assert.ok(newSession);
     assert.equal((await attempt(newSession, "wrong-password")).status, 403);

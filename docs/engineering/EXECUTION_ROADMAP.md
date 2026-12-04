@@ -18,6 +18,10 @@ Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PE
 
 Review the default-off Google sign-in draft. Qualify an isolated protected Preview with designated accounts before seeking activation approval. See [Google configuration and protected acceptance](GOOGLE_SIGN_IN.md).
 
+### G2 closing batch
+
+G2 prepares the [privacy disclosure and protected acceptance checklist](GOOGLE_SIGN_IN.md) in draft PR #357. Review the exact head and approve the disclosure and effective date before protected real-Google acceptance. Production activation requires separate approval.
+
 ## Account deletion operational qualification (1 December 2026)
 
 Use the [operator runbook](ACCOUNT_DELETION_OPERATIONS.md) after the accepted off-state cutover. Carry forward [owner-approved policy and founder readiness](ACCOUNT_DELETION_READINESS.md#owner-approved-operating-policy-1-december-2026), [manual Tally acceptance](ACCOUNT_DELETION_READINESS.md#one-manual-acceptance-check) and [passed credential qualification](ACCOUNT_DELETION_READINESS.md#dedicated-service-login-qualification). Carry forward the [approved notice and conditional pending-cleanup policy](ACCOUNT_DELETION_READINESS.md#release-notice-and-pending-cleanup-approvals-2-december-2026). The hosted recovery experiment is deferred. Independently accept the intact-Production-only recovery boundary, verify retained-copy isolation and the 30-day live deletion and file cleanup workflow, and close actual retention and deployed role and store binding gates. Protected synthetic acceptance and public activation require separate approvals. The [overnight checkpoint](ACCOUNT_DELETION_READINESS.md#release-preparation-checkpoint-3-december-2026-singapore-time) records passed ordinary signed-out recovery, the retained-copy and exceptional-requester blockers, and the reviewed owner package.
