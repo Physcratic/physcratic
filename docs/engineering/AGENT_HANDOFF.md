@@ -26,6 +26,10 @@ The independent default-off Better Auth batch uses server-validated Terms, exist
 
 The architect accepted G1 at `a8540bfbf000a080b9a30a0999fc59841e6181df`. G2 in draft PR #357 adds proposed privacy copy and regression coverage for a changed Google email. The verified registered inbox remains the recovery address. Review the [G2 checklist](GOOGLE_SIGN_IN.md#protected-real-google-acceptance) before any protected provider operation.
 
+### G3 protected email isolation
+
+Draft [PR #357](https://github.com/Physcratic/physcratic/pull/357) exercises all five account email paths against a mocked provider. The Integration Preview requires `GOOGLE_ACCEPTANCE_EMAIL_ALLOWLIST` and validates delivery at the shared transport. Database qualification, separate approval and hosted acceptance remain pending. [Preview variables and owner setup](GOOGLE_SIGN_IN.md#protected-preview-variables)
+
 ## Account deletion policy approved (3 December 2026)
 
 The owner approved the revised 30-day Privacy copy, six policy fields, 30/90/90/7-day intervals, daily queue review and the restricted recovery outage tradeoff. Policy Inspect reported an empty policy and erasure inventory with 19 upload holds. The scoped catalogue digest matched an offline reconstruction. Final ledger reconciliation and independent catalogue acceptance still precede sealing the exact plan. Keep Apply, credential binding, archival controls, deployment and activation separately authorized. [Approved policy](ACCOUNT_DELETION_READINESS.md#restricted-recovery-and-30-day-deletion-commitment)

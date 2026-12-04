@@ -23,20 +23,34 @@ The draft [Google sign-in disclosure](../../app/privacy/page.tsx) covers the Goo
 1. Use a dedicated Google Cloud project for protected testing and a different dedicated project for production. Choose **Audience → External**. Keep the protected project in **Testing** and add only the designated test accounts. Basic identity scopes can be exempt from Google's test-user gate, so enforce access with the protected deployment as well. [Google audience settings](https://support.google.com/cloud/answer/15549945)
 2. Set **Branding** to **Physcratic** with the owner's support email and developer contact. For production use home `https://physcratic.com/`, privacy `https://physcratic.com/privacy`, Terms `https://physcratic.com/terms`, and authorized domain `physcratic.com`. Verify the domain and complete Google brand verification before publication. Publish a privacy disclosure covering the Google subject, email, identity-only scope and token handling before production activation.
 3. Under **Data Access** select only `openid`, `https://www.googleapis.com/auth/userinfo.email` and `https://www.googleapis.com/auth/userinfo.profile`. The browser request sends `openid email profile`. [Google OpenID Connect setup](https://developers.google.com/identity/openid-connect/openid-connect)
-4. Under **Clients → Create client**, choose **Web application**. Leave **Authorized JavaScript origins** empty for this server-side redirect flow. Add exactly `https://physcratic.com/api/auth/callback/google` as a production redirect URI. For the protected project add exactly `https://<owner-approved-protected-host>/api/auth/callback/google`, substituting the real HTTPS hostname selected for the protected deployment. Avoid wildcards, extra callback hostnames and trailing slashes.
+4. Under **Clients → Create client**, choose **Web application**. Leave **Authorized JavaScript origins** empty for this server-side redirect flow. Add exactly `https://physcratic.com/api/auth/callback/google` as a production redirect URI. For the protected project add exactly `https://google-sign-in-preview.physcratic.com/api/auth/callback/google` after the Preview alias is verified. Avoid wildcards, extra callback hostnames and trailing slashes.
 
 The sign-in button's gradient G is the Google identity asset served locally. Its label uses a WOFF subset of Google Sans Medium under the SIL Open Font License. The rest of the interface uses IBM Plex Sans. [Google button guidelines](https://developers.google.com/identity/branding-guidelines) · [Google Sans source](https://github.com/google/fonts/tree/5412d702cdfe09da921cb24f0824fe398cace6d2/ofl/googlesans) · [Google identity asset](https://www.gstatic.com/images/branding/googleg_gradient/svg/googleg_gradient_standard_24px.svg) · [Vendored asset source](https://github.com/HarunRRayhan/portfolio/blob/fc3c49262838244dd4966c3ef0ab7b7fcf1819d4/public/images/google-g-gradient.svg)
 
-## Vercel variables
+## Protected Preview variables
 
-| Variable | Value and scope |
+Use **`neuterions-projects/physcratic-integration`** (`prj_NzGzSjyXitA8QpTr29WRsLHf60PY`) and scope every entry to **Preview → `codex/google-sign-in`**. Confirm Vercel exposes its system metadata `VERCEL`, `VERCEL_ENV`, `VERCEL_PROJECT_ID` and `VERCEL_GIT_COMMIT_REF` to the runtime.
+
+| Variable | Value |
 | --- | --- |
-| `GOOGLE_SIGN_IN_ENABLED` | Unset or `false` by default. Set literal `true` on the approved protected Preview branch only during acceptance. Production requires separate approval. |
-| `GOOGLE_CLIENT_ID` | Web client ID for the matching Google project. Server environment variable. |
-| `GOOGLE_CLIENT_SECRET` | Web client secret for the matching Google project. Store as a sensitive server variable. |
-| `BETTER_AUTH_URL` | Exact origin of that environment, such as `https://physcratic.com` or the owner-approved protected HTTPS origin. Use the same hostname as the registered callback and the browser. |
+| `GOOGLE_SIGN_IN_ENABLED` | Unset or `false` by default. Set literal `true` only for the separately approved acceptance build. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The dedicated Google testing web client. Store the secret as sensitive. |
+| `BETTER_AUTH_URL` | Exactly `https://google-sign-in-preview.physcratic.com`, without a trailing slash. Leave `BETTER_AUTH_TRUSTED_ORIGINS` unset. |
+| `BETTER_AUTH_SECRET`, `DATABASE_URL` | Independent sensitive auth secret and the TLS binding to the qualified disposable database and restricted login. Confirm the branch overrides take precedence over shared Preview entries. |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | Matching test-only reCAPTCHA v3 pair for the Preview hostname. The public site key is set at build time. Store the secret as sensitive. |
+| `RECAPTCHA_ALLOWED_HOSTNAMES` | Exactly `google-sign-in-preview.physcratic.com`. |
+| `RESEND_API_KEY`, `RESEND_EMAIL_DOMAIN` | Approved test sender and sensitive send-only key used for mail to the designated inboxes. |
+| `GOOGLE_ACCEPTANCE_EMAIL_ALLOWLIST` | Sensitive list of designated test mailboxes, separated by commas or newlines. At most 50 addresses and 4096 characters. Use full email addresses. Include both inboxes when testing a change of email. |
 
-Reuse the environment's existing `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`, `RECAPTCHA_ALLOWED_HOSTNAMES`, `RESEND_API_KEY` and `RESEND_EMAIL_DOMAIN`. The protected hostname must be allowed by both reCAPTCHA and the app. Password setup and recovery require working email delivery scoped to designated test accounts. The auth runtime needs its existing auth tables and, when profile signup is enabled, the existing 0022 profile claim and grants. This change adds no schema or grant installation.
+The allowlist applies to verification, password setup and recovery, and both stages of email change. The mail transport validates the recipient and Better Auth link before sending. Verification links may return to `/`, `/sign-in` or `/email-change` on the Preview origin. Password links must return to `/reset-password` on the same origin. Missing or invalid acceptance configuration denies delivery even with the Google flag off. A copied acceptance setting on Production or another branch blocks delivery there. Keep `AUTH_EMAIL_TRANSPORT`, `AUTHORING_STAGING_BLOB_ENABLED` and `STAGING_VERIFICATION_EMAIL_ALLOWLIST` unset on the Google Preview.
+
+## Owner setup after separate approval
+
+1. In **Settings → Domains**, assign `google-sign-in-preview.physcratic.com` to **Preview → `codex/google-sign-in`** and verify DNS and TLS. Retain **Vercel Authentication → All Deployments** and the Integration all-path Deny during setup. Verify access is limited to designated testers.
+2. Qualify the disposable database and actual runtime login using the [Integration preflight](CONTROLLED_PERSISTENCE_HOSTED.md#1-verify-the-target-while-the-firewall-is-closed). Verify the Better Auth tables, Terms fields, identity uniqueness and database rate limits. Account for existing synthetic fixtures before reusing the Integration branch. Keep deletion off. Verify migration 0019 and grants before setting `COMMUNITY_ACTIONS_ENABLED`, `COMMUNITY_STAFF_ENABLED` and `COMMUNITY_MODERATION_ENABLED` to `true` for the restriction check. Verify 0007, 0022 and profile grants before using `COMMUNITY_PROFILES_ENABLED=true` for the profile claim check.
+3. Set the branch bindings in the table and register the exact callback in the Google testing client. In **Deployments → Create Deployment**, choose the reviewed PR #357 commit SHA, **Preview**, and `codex/google-sign-in` so the branch settings apply. Use the reviewed head that includes this guard. Git auto-deploy is disabled. Record the exact deployed SHA and hostname.
+4. After approval for the firewall window, exempt only the exact stable Preview hostname. Check anonymous and excluded Vercel users, generated URLs and older aliases before exercising the app. Confirm the OAuth redirect returns to the protected browser session. Verify delivery to a designated inbox and refusal for a controlled excluded inbox before running all mail cases. Check the provider accepted a send only for the designated inbox. Stop and restore all-path Deny if any protection check fails.
+5. Apply the checklist below, then restore all-path Deny and unset the branch's `GOOGLE_SIGN_IN_ENABLED`. An environment edit applies to subsequent deployments. Keep the firewall hold over the existing acceptance deployment.
 
 ## Protected real-Google acceptance
 
