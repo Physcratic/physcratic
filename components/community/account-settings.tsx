@@ -46,6 +46,14 @@ function ProfileEditor({ userId, verified, mediaEnabled, achievementsEnabled, ea
   const [medals, setMedals] = useState<PublicMedal[]>([]);
   const [badgeIds, setBadgeIds] = useState<BadgeId[]>([]);
   const alive = useRef(true), saveController = useRef<AbortController | null>(null);
+  // The pressed Danger zone button disappears, so focus moves to what remains: Cancel, Deactivate profile, or the card after confirming.
+  const dangerRef = useRef<HTMLElement>(null), deactivateRef = useRef<HTMLButtonElement>(null), cancelRef = useRef<HTMLButtonElement>(null);
+  const [focusNext, setFocusNext] = useState<"cancel" | "deactivate" | "card" | null>(null);
+  useEffect(() => {
+    if (!focusNext) return;
+    ({ cancel: cancelRef, deactivate: deactivateRef, card: dangerRef })[focusNext].current?.focus();
+    setFocusNext(null);
+  }, [focusNext]);
   const dirty = JSON.stringify(form) !== JSON.stringify(fromProfile(saved));
   useEffect(() => { alive.current = true; return () => { alive.current = false; saveController.current?.abort(); }; }, []);
   useEffect(() => {
@@ -96,12 +104,13 @@ function ProfileEditor({ userId, verified, mediaEnabled, achievementsEnabled, ea
       setConfirmDeactivate(false);
       dismissProfileSetup(userId, "completed");
     } catch (e) { if (alive.current) setError(e instanceof ProfileRequestError ? e.message : "Your profile could not be saved. Reload to check your saved details before retrying."); }
-    finally { if (alive.current) setSaving(false); }
+    finally { if (alive.current) { setSaving(false); if ("deactivate" in body) setFocusNext("card"); } }
   }
   const loadingCard = (body: ReactNode) => <section id="profile-settings" aria-labelledby="profile-heading" className={settingsCard}><SectionHeader id="profile-heading" title="Profile" icon={UserRound} tone="public" />{body}{completionHistory}</section>;
   if (loading) return loadingCard(<p role="status" className={helpClass}>Loading your profile…</p>);
   if (loadFailed) return loadingCard(<><SaveFeedback error={error} /><Button variant="outline" onClick={() => setReload(n => n + 1)}>Retry profile</Button></>);
   const nameError = displayNameError(form.displayName, saved?.displayName ?? "");
+  const bioCount = [...form.bio].length;
   return <>
     <section id="profile-settings" aria-labelledby="profile-heading" className="scroll-mt-6 space-y-6">
       {onboarding && !saved && <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-muted p-4 text-sm"><p>Profile setup is optional.</p><Link href="/dashboard" onClick={() => dismissProfileSetup(userId)} className="inline-flex min-h-11 items-center rounded px-2 font-medium underline underline-offset-4">Skip for now</Link></div>}
@@ -113,7 +122,7 @@ function ProfileEditor({ userId, verified, mediaEnabled, achievementsEnabled, ea
             <legend className="sr-only">Profile details</legend>
             <div className={fieldClass}><label htmlFor="profile-display-name" className={labelClass}>Display name</label><Input id="profile-display-name" autoComplete="off" maxLength={160} value={form.displayName} placeholder="How you would like to appear" onChange={e => setForm(f => ({ ...f, displayName: e.target.value }))} aria-invalid={nameError ? true : undefined} aria-describedby={nameError ? "display-name-help display-name-error" : "display-name-help"} className={inputClass} /><p id="display-name-help" className={helpClass}>The name other people see. Leave blank to use your username. {DISPLAY_NAME_CLIENT_MAX} characters or fewer.</p>{nameError && <p id="display-name-error" className="text-sm text-danger-ink">{nameError}</p>}</div>
             <div className={fieldClass}><label htmlFor="profile-handle" className={`flex items-center gap-2 ${labelClass}`}>Username {saved && <LockKeyhole aria-hidden="true" className="size-4 text-muted-foreground" />}</label><Input id="profile-handle" required minLength={3} maxLength={24} pattern="[a-z0-9][a-z0-9_]{2,23}" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off" value={form.handle} readOnly={Boolean(saved)} placeholder="e.g. bob_physics" onChange={e => setForm(f => ({ ...f, handle: e.target.value.toLowerCase() }))} aria-describedby="handle-help" className={`${inputClass} read-only:bg-muted`} /><p id="handle-help" className={helpClass}>{saved ? "Your username is permanent. You can still edit your display name." : "Use 3 to 24 lowercase letters, numbers or underscores. It is permanent after your first save."}</p></div>
-            <div className={fieldClass}><label htmlFor="profile-bio" className={labelClass}>Biography</label><Textarea id="profile-bio" value={form.bio} maxLength={1000} rows={4} className={`resize-y ${inputClass}`} placeholder="A little about your interest in physics" onChange={e => setForm(f => ({ ...f, bio: e.target.value }))} aria-invalid={[...form.bio].length > 500 ? true : undefined} aria-describedby="bio-help" /><p id="bio-help" className={[...form.bio].length > 500 ? "text-sm text-danger-ink" : helpClass}>Max 500 characters</p></div>
+            <div className={fieldClass}><label htmlFor="profile-bio" className={labelClass}>Biography</label><Textarea id="profile-bio" value={form.bio} maxLength={1000} rows={4} className={`resize-y ${inputClass}`} placeholder="A little about your interest in physics" onChange={e => setForm(f => ({ ...f, bio: e.target.value }))} aria-invalid={bioCount > 500 ? true : undefined} aria-describedby="bio-help" /><p id="bio-help" className={bioCount > 500 ? "text-sm text-danger-ink" : helpClass}>{bioCount > 500 ? `Use 500 characters or fewer. You have ${bioCount}.` : "Max 500 characters"}</p></div>
             <div className={fieldClass}><label htmlFor="profile-education" className={labelClass}>Education level</label><select id="profile-education" value={form.educationLevel} onChange={e => setForm(f => ({ ...f, educationLevel: e.target.value as Form["educationLevel"] }))} className="h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{profileEducationLevels.map(value => <option key={value} value={value}>{educationLabels[value]}</option>)}</select></div>
             <fieldset className="space-y-2"><legend className={labelClass}>Favourite physics topics</legend><div className="grid gap-2 sm:grid-cols-2">{physicsTopics.map(topic => <label key={topic.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm"><input type="checkbox" className="size-4 shrink-0 accent-[hsl(var(--foreground))]" checked={form.favoriteTopicIds.includes(topic.id)} onChange={e => setForm(f => ({ ...f, favoriteTopicIds: e.target.checked ? [...f.favoriteTopicIds, topic.id] : f.favoriteTopicIds.filter(id => id !== topic.id) }))} />{topic.label}</label>)}</div></fieldset>
           </fieldset>
@@ -131,14 +140,14 @@ function ProfileEditor({ userId, verified, mediaEnabled, achievementsEnabled, ea
     </section>
     {achievementsEnabled && <AchievementSettings showEarned={earnedAchievementsEnabled} medalVerificationUrl={medalVerificationUrl} profileSaved={Boolean(saved)} verified={verified} onPreviewChange={setBadgeIds} onMedalsChange={setMedals} />}
     <ProfileMediaControls ownerId={userId} enabled={mediaEnabled} saved={Boolean(saved)} verified={verified} onChange={setImages} />
-    {(saved?.publicationState === "public" || saved?.publicationState === "deactivated") && <section id="danger-settings" aria-labelledby="danger-heading" className={dangerCard}>
+    {(saved?.publicationState === "public" || saved?.publicationState === "deactivated") && <section ref={dangerRef} tabIndex={-1} id="danger-settings" aria-labelledby="danger-heading" className={dangerCard}>
       <SectionHeader id="danger-heading" title="Danger zone" icon={TriangleAlert} tone="danger" />
       {saved.publicationState === "public" ? <div className="space-y-4">
         <p id="deactivate-help" className={helpClass}>Deactivate profile hides your public profile and your public author name. It keeps your login and saved details. It is not account deletion, and you cannot undo it from Settings.</p>
         {confirmDeactivate ? <div className="flex flex-wrap gap-4">
           <Button type="button" variant="destructive" disabled={saving || !verified} onClick={() => mutate({ deactivate: true })}>Confirm profile deactivation</Button>
-          <Button type="button" variant="outline" disabled={saving} onClick={() => setConfirmDeactivate(false)}>Cancel</Button>
-        </div> : <Button type="button" variant="outline" aria-describedby="deactivate-help" className="border-danger/60 text-danger-ink" disabled={saving || !verified} onClick={() => setConfirmDeactivate(true)}>Deactivate profile</Button>}
+          <Button ref={cancelRef} type="button" variant="outline" disabled={saving} onClick={() => { setConfirmDeactivate(false); setFocusNext("deactivate"); }}>Cancel</Button>
+        </div> : <Button ref={deactivateRef} type="button" variant="outline" aria-describedby="deactivate-help" className="border-danger/60 text-danger-ink" disabled={saving || !verified} onClick={() => { setConfirmDeactivate(true); setFocusNext("cancel"); }}>Deactivate profile</Button>}
       </div> : <SettingsNotice>Your profile is deactivated. Your public profile and public author name are hidden. Your login and saved details are kept, and you can still edit them.</SettingsNotice>}
       {feedbackAt === "danger" && <SaveFeedback error={error} success={success} />}
     </section>}
