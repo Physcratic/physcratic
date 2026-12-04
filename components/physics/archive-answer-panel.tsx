@@ -26,6 +26,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /** The server said it will not save this check. The same request would be refused again, so it is not retried on a timer. */
 class SaveRejected extends Error {}
+/** The request itself threw, for example offline or timed out. Only the words shown change. Callers still check their own abort first. */
+const connectionMessage = "Can't connect. Check your internet and try again.";
+class ConnectionFailed extends Error {}
 
 async function loadMetadata(url: string) {
   const response = await fetch(url);
@@ -117,7 +120,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     const response = await fetch(request ? "/api/practice-checks" : "/api/archive-grade", {
       method: "POST", headers: { "Content-Type": "application/json", ...(request ? { "X-Practice-Account": account } : {}) }, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
       cache: "no-store", credentials: "same-origin", body: request ? JSON.stringify(request) : JSON.stringify({ problemId, version: data.version, answers: answersToCheck }),
-    });
+    }).catch((reason: unknown) => { throw new ConnectionFailed(connectionMessage, { cause: reason }); });
     // Read before the body, so a 429 with a body that is not JSON still counts. A network error leaves nothing stale either.
     if (request) retryAfter.current = response.status === 429 ? parseRetryAfter(response.headers.get("Retry-After")) : undefined;
     const body = await response.json();
@@ -175,7 +178,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       if (!sent) return;
       finishCheck(sent.checked, sent.receipt, input.answers);
     } catch (reason) {
-      if (!controller.signal.aborted) setError((reason instanceof Error ? reason.message : "Could not check your answers.") + (shouldSave ? " The save is unconfirmed. Your answer stays on this device and is sent again automatically, or you can check without saving." : ""));
+      if (!controller.signal.aborted) setError((reason instanceof ConnectionFailed ? connectionMessage : reason instanceof Error ? reason.message : "Could not check your answers.") + (shouldSave ? " The save is unconfirmed. Your answer stays on this device and is sent again automatically, or you can check without saving." : ""));
     } finally {
       if (!controller.signal.aborted) { pending.current = null; setBusy(false); redraw(n => n + 1); }
     }
