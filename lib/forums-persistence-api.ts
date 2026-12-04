@@ -1,4 +1,5 @@
 import "server-only";
+import { createHmac } from "node:crypto";
 import type { Pool } from "pg";
 import { z } from "zod";
 import { forumBodyLimit, forumTitleLimit } from "./forums";
@@ -28,7 +29,7 @@ const replyCreate = replyEdit.omit({ version: true }).extend({ parent: uuid.opti
 const vote = z.strictObject({ desired: z.boolean() });
 
 function boundedText(limit: number) {
-  return z.string().trim().min(1).refine(value => !value.includes("\0") && Array.from(value).length <= limit);
+  return z.string().trim().min(1).refine(value => value.isWellFormed() && !value.includes("\0") && Array.from(value).length <= limit);
 }
 
 type Query = "feed" | "thread" | "replies" | "viewer" | "create_post" | "create_reply" | "change_post" | "change_reply" | "set_vote";
@@ -64,7 +65,12 @@ function unavailable(): never {
   throw new ForumResponseError(404, "Forum content is unavailable.");
 }
 
-const route = /^\/api\/forums(?:\/([0-9a-f-]{36})(?:\/(replies)(?:\/([0-9a-f-]{36}))?)?(?:\/(viewer|vote))?)?$/i;
+const route = /^\/api\/forums(?:\/([0-9a-f-]{36})(?:\/(replies)(?:\/([0-9a-f-]{36}))?)?(?:\/(viewer|vote))?)?$/;
+
+// This opaque match value identifies the account the page was opened under.
+export function forumAccountMatch(secret: string, userId: string) {
+  return createHmac("sha256", secret).update("forums-fixture-account:").update(userId).digest("base64url");
+}
 
 // Only the loopback fixture harness supplies the isolated LOGIN and session binding.
 // This factory has no App Router route or environment-controlled installation path.
@@ -79,6 +85,8 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
   const session = async (request: Request) => {
     const viewer = await user(request);
     if (!viewer) throw new ForumResponseError(401, "Sign in to continue.");
+    if (request.headers.get("x-community-account") !== forumAccountMatch(cursorSecret, viewer.id))
+      throw new ForumResponseError(409, "Your account changed. Reload before continuing.");
     return viewer;
   };
 
@@ -89,9 +97,10 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       const match = route.exec(url.pathname);
       if (!match) return unavailable();
       const [, rawPost, replies, rawReply, action] = match;
-      const root = rawPost ? uuid.parse(rawPost).toLowerCase() : null;
-      const item = rawReply ? uuid.parse(rawReply).toLowerCase() : null;
-      if (action && replies && !item) return unavailable();
+      if ((rawPost && !uuid.safeParse(rawPost).success) ||
+          (rawReply && !uuid.safeParse(rawReply).success) || (action && replies && !rawReply)) return unavailable();
+      const root = rawPost?.toLowerCase() ?? null;
+      const item = rawReply?.toLowerCase() ?? null;
       const queryArgs = Object.fromEntries(url.searchParams);
       if (url.searchParams.size !== Object.keys(queryArgs).length) throw new ForumResponseError(400, "Invalid forum request.");
       const { method } = request;
@@ -175,6 +184,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       if (code === "42501") return response({ error: "Request not permitted." }, 403);
       if (code === "P0409") return response({ error: "Forum content changed or the thread is closed. Reload and try again." }, 409);
       if (code === "23514") return response({ error: "Forum action is invalid." }, 400);
+      if (code === "57014") return response({ error: "Forum database request timed out. Check your changes before trying again." }, 503);
       return response({ error: "Forums are temporarily unavailable." }, 503);
     }
   };

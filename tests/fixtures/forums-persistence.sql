@@ -272,9 +272,13 @@ END $$;
 -- A tombstone is a path to surviving visible text. Hidden and held branches stay pruned.
 CREATE FUNCTION has_visible_contributions(root_id uuid, parent_key uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
- WITH RECURSIVE children AS (
+ WITH RECURSIVE direct AS (
   SELECT id,deleted FROM reply
-  WHERE post_id=root_id AND parent_id IS NOT DISTINCT FROM parent_key AND visibility='visible'
+  WHERE post_id=root_id AND parent_key IS NULL AND parent_id IS NULL AND visibility='visible'
+  UNION ALL
+  SELECT id,deleted FROM reply WHERE post_id=root_id AND parent_id=parent_key AND visibility='visible'
+ ), children AS (
+  SELECT id,deleted FROM direct
   UNION ALL
   SELECT r.id,r.deleted FROM reply r JOIN children c ON r.parent_id=c.id
   WHERE r.post_id=root_id AND r.visibility='visible' AND c.deleted
@@ -308,10 +312,10 @@ BEGIN
  IF thread(root_id) IS NULL OR (parent_key IS NOT NULL AND NOT reply_is_public(root_id,parent_key)) THEN RETURN NULL; END IF;
  RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id',r.id,'depth',r.depth,'body',r.body,'deleted',r.deleted,
    'createdAt',CASE WHEN r.deleted THEN NULL ELSE r.created_at END,'score',CASE WHEN r.deleted THEN NULL ELSE r.score END,
-   'hasChildren',has_visible_contributions(root_id,r.id),
+   'hasChildren',CASE WHEN r.deleted THEN true ELSE has_visible_contributions(root_id,r.id) END,
    'positionCreatedAt',r.created_at,'author',CASE WHEN NOT r.deleted THEN byline(r.author_id) END) ORDER BY r.created_at,r.id),'[]')
  FROM (SELECT id,depth,body,deleted,created_at,score,author_id FROM reply
-  WHERE post_id=root_id AND parent_id IS NOT DISTINCT FROM parent_key AND visibility='visible'
+  WHERE post_id=root_id AND (parent_id=parent_key OR (parent_key IS NULL AND parent_id IS NULL)) AND visibility='visible'
    AND (NOT deleted OR has_visible_contributions(root_id,reply.id))
    AND (after_id IS NULL OR (created_at,id)>(after_created,after_id))
   ORDER BY created_at,id LIMIT page_size
@@ -341,7 +345,10 @@ BEGIN
   AND NOT EXISTS(SELECT FROM public.community_restriction WHERE kind='user' AND user_id=actor AND restricted);
  RETURN jsonb_build_object('canEdit',allowed AND mine AND NOT gone AND NOT root.locked AND NOT root.deleted,
   'canDelete',allowed AND mine AND NOT gone,'canVote',allowed AND NOT mine AND NOT gone AND NOT root.locked AND NOT root.deleted,
-  'version',CASE WHEN allowed AND mine AND NOT gone THEN version_value END,'voted',allowed AND NOT gone AND upvoted);
+  'version',CASE WHEN allowed AND mine AND NOT gone THEN version_value END,'voted',allowed AND NOT gone AND upvoted,
+  'edit',CASE WHEN allowed AND mine AND NOT gone AND NOT root.locked AND NOT root.deleted THEN
+   jsonb_build_object('version',version_value,'title',CASE WHEN item_id IS NULL THEN root.title END,
+    'body',CASE WHEN item_id IS NULL THEN root.body ELSE item.body END) END);
 END $$;
 
 REVOKE ALL ON ALL TABLES IN SCHEMA forum_fixture FROM PUBLIC;

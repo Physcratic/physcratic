@@ -5,7 +5,7 @@ import { ChevronDown, PenLine } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ForumText } from "./forum-text";
-import { forumBodyLimit, forumCategories, forumTitleLimit, type ForumCategory } from "@/lib/forums";
+import { ForumMutationUnconfirmed, forumBodyLimit, forumCategories, forumTitleLimit, type ForumCategory } from "@/lib/forums";
 
 type PostDraft = { title: string; category: ForumCategory; body: string; requestId: string };
 
@@ -16,6 +16,7 @@ export function ForumComposer({ publish }: { publish?: (draft: PostDraft) => Pro
   const preview = useMemo(() => body.trim() && <ForumText value={body} />, [body]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const request = useRef<{ key: string; id: string } | null>(null);
   const saving = useRef(false);
 
@@ -29,9 +30,11 @@ export function ForumComposer({ publish }: { publish?: (draft: PostDraft) => Pro
     try {
       await publish({ title, category, body, requestId: request.current.id });
       request.current = null;
+      setUnconfirmed(false);
       setTitle("");
       setBody("");
     } catch (reason) {
+      if (reason instanceof ForumMutationUnconfirmed) setUnconfirmed(true);
       setError(reason instanceof Error ? reason.message : "Could not post. Try again.");
     } finally {
       saving.current = false;
@@ -51,22 +54,22 @@ export function ForumComposer({ publish }: { publish?: (draft: PostDraft) => Pro
           <legend className="sr-only">Post draft</legend>
           <div className="space-y-1.5">
             <label htmlFor="forum-title" className="text-sm font-medium">Title</label>
-            <Input id="forum-title" className="min-h-11 border-ring bg-background" value={title} maxLength={forumTitleLimit} onChange={event => setTitle(event.target.value)} />
+            <Input id="forum-title" className="min-h-11 border-ring bg-background" value={title} readOnly={unconfirmed} maxLength={forumTitleLimit} onChange={event => setTitle(event.target.value)} />
           </div>
           <div className="space-y-1.5">
             <label htmlFor="forum-category" className="text-sm font-medium">Category</label>
-            <select id="forum-category" value={category} onChange={event => setCategory(event.target.value as ForumCategory)} className="block min-h-11 w-full rounded-md border border-ring bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <select id="forum-category" value={category} disabled={unconfirmed} onChange={event => setCategory(event.target.value as ForumCategory)} className="block min-h-11 w-full rounded-md border border-ring bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {Object.entries(forumCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">
             <label htmlFor="forum-body" className="text-sm font-medium">Body</label>
-            <Textarea id="forum-body" className="min-h-28 border-ring bg-background" value={body} maxLength={forumBodyLimit} onChange={event => setBody(event.target.value)} aria-describedby="forum-body-help" />
+            <Textarea id="forum-body" className="min-h-28 border-ring bg-background" value={body} readOnly={unconfirmed} maxLength={forumBodyLimit} onChange={event => setBody(event.target.value)} aria-describedby="forum-body-help" />
             <p id="forum-body-help" className="text-sm text-muted-foreground">Put <kbd>$$</kbd> before and after an equation.</p>
           </div>
           {publish && (
             <div className="space-y-2">
-              <button type="button" className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground disabled:opacity-60" disabled={!title.trim() || !body.trim() || pending} onClick={submit}>{pending ? "Posting" : "Post topic"}</button>
+              <button type="button" className="min-h-11 rounded-md bg-primary px-3 text-primary-foreground disabled:opacity-60" disabled={!title.trim() || !body.trim() || pending} onClick={submit}>{pending ? "Posting" : unconfirmed ? "Retry post" : "Post topic"}</button>
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             </div>
           )}

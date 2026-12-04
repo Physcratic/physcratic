@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { Readable } from "node:stream";
 
 export async function verifyForumPersistenceBrowser(options) {
   const require = createRequire(import.meta.url);
@@ -51,16 +52,12 @@ export async function verifyForumPersistenceBrowser(options) {
         if (typeof value === "string") headers.set(name, value);
       }
       if (url.pathname.startsWith("/api/forums")) {
+        if (incoming.url?.split("?")[0] !== url.pathname) { outgoing.writeHead(404).end(); return; }
         const method = incoming.method ?? "GET";
-        const chunks = [];
-        let size = 0;
-        for await (const chunk of incoming) {
-          size += chunk.length;
-          if (size > 52000) { outgoing.writeHead(413).end(); return; }
-          chunks.push(chunk);
-        }
         const response = await options.api(new Request(url, {
-          method, headers, body: method === "GET" ? undefined : new Uint8Array(Buffer.concat(chunks)),
+          method, headers, ...(method !== "GET" && method !== "HEAD" && {
+            body: Readable.toWeb(incoming), duplex: "half",
+          }),
         }));
         outgoing.writeHead(response.status, Object.fromEntries(response.headers)).end(await response.text());
         return;
@@ -76,9 +73,9 @@ export async function verifyForumPersistenceBrowser(options) {
         return;
       }
       if (!/^\/forums(?:\/[0-9a-f-]{36})?$/.test(url.pathname)) { outgoing.writeHead(404).end(); return; }
-      const signedIn = await options.signedIn(headers);
+      const accountMatch = await options.accountMatch(headers);
       outgoing.setHeader("Content-Type", "text/html; charset=utf-8");
-      outgoing.end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forums</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/fixture-fonts.css"></head><body class="bg-background text-foreground"><div id="root" data-verified="${signedIn}"></div><script type="module" src="/app.js"></script></body></html>`);
+      outgoing.end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forums</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/fixture-fonts.css"></head><body class="bg-background text-foreground"><div id="root" data-account-match="${accountMatch ?? ""}"></div><script type="module" src="/app.js"></script></body></html>`);
     } catch {
       outgoing.writeHead(500).end();
     }
@@ -120,7 +117,36 @@ export async function verifyForumPersistenceBrowser(options) {
         const title = `Persistent pendulum ${width}`;
         await owner.getByRole("textbox", { name: "Title" }).fill(title);
         await owner.getByRole("textbox", { name: "Body" }).fill("Does $$T = 2$$ follow from the model?");
-        await owner.getByRole("button", { name: "Post topic" }).click();
+        if (width === 375) {
+          await login(writer, options.otherCookie);
+          const switched = owner.waitForResponse(response => response.request().method() === "POST");
+          await owner.getByRole("button", { name: "Post topic" }).click();
+          assert.equal((await switched).status(), 409);
+          await owner.getByRole("alert").filter({ hasText: "Your account changed" }).waitFor();
+          await login(writer, options.ownerCookie);
+
+          const creates = [];
+          let committed;
+          const loseFirstResponse = async route => {
+            if (route.request().method() !== "POST") { await route.fallback(); return; }
+            creates.push(route.request().postDataJSON());
+            const response = await route.fetch();
+            assert.equal(response.status(), 200);
+            const { id } = await response.json();
+            if (creates.length === 1) { committed = id; await route.abort("failed"); }
+            else { assert.equal(id, committed); await route.fulfill({ response }); }
+          };
+          await owner.route(options.origin + "/api/forums", loseFirstResponse);
+          await owner.getByRole("button", { name: "Post topic" }).click();
+          await owner.getByRole("alert").filter({ hasText: "Posting could not be confirmed" }).waitFor();
+          assert.equal(await owner.getByRole("textbox", { name: "Title" }).getAttribute("readonly"), "");
+          await owner.getByRole("button", { name: "Retry post" }).click();
+          await owner.getByRole("heading", { name: title }).waitFor();
+          assert.deepEqual(creates, [creates[0], creates[0]]);
+          await owner.unroute(options.origin + "/api/forums", loseFirstResponse);
+        } else {
+          await owner.getByRole("button", { name: "Post topic" }).click();
+        }
         await owner.getByRole("heading", { name: title }).waitFor();
         const threadUrl = owner.url();
         await owner.locator(".katex-mathml math").waitFor({ state: "attached" });
@@ -157,7 +183,27 @@ export async function verifyForumPersistenceBrowser(options) {
         await ownerReply.getByText("Reply here", { exact: true }).click();
         await ownerReply.getByRole("textbox", { name: "Reply body" }).fill("A nested response.");
         await ownerReply.getByRole("button", { name: "Post reply", exact: true }).click();
+        await owner.getByRole("button", { name: "Show replies", exact: true }).click();
         await owner.getByText("A nested response.", { exact: true }).waitFor();
+        await owner.getByRole("button", { name: "Edit post" }).click();
+        await owner.getByRole("textbox", { name: "Title" }).fill("Stale draft");
+        const concurrent = await writer.newPage();
+        await concurrent.goto(threadUrl);
+        await concurrent.getByRole("button", { name: "Edit post" }).click();
+        await concurrent.getByRole("textbox", { name: "Title" }).fill(title + " newer");
+        await concurrent.getByRole("button", { name: "Save edit" }).click();
+        await concurrent.getByRole("heading", { name: title + " newer" }).waitFor();
+        await concurrent.close();
+        const refreshed = owner.waitForResponse(response => response.url().endsWith("/viewer") && response.ok());
+        await owner.getByRole("textbox", { name: "Reply body" }).first().fill("A refresh from another action.");
+        await owner.getByRole("button", { name: "Post reply", exact: true }).first().click();
+        await refreshed;
+        const stale = owner.waitForResponse(response => response.request().method() === "PATCH");
+        await owner.getByRole("button", { name: "Save edit" }).click();
+        assert.equal((await stale).status(), 409);
+        await owner.getByRole("alert").filter({ hasText: "Forum content changed" }).waitFor();
+        await owner.getByRole("button", { name: "Cancel", exact: true }).click();
+        await owner.getByRole("heading", { name: title + " newer" }).waitFor();
         await owner.getByRole("button", { name: "Edit post" }).click();
         await owner.getByRole("textbox", { name: "Title" }).fill(title + " revised");
         await owner.getByRole("button", { name: "Save edit" }).click();
@@ -166,9 +212,18 @@ export async function verifyForumPersistenceBrowser(options) {
         await owner.getByRole("button", { name: "Confirm deletion" }).click();
         await owner.getByRole("heading", { name: "This post was deleted." }).waitFor();
         await owner.getByText("A revised contribution.", { exact: true }).waitFor();
+        const childRequests = [];
+        const observe = request => { if (new URL(request.url()).searchParams.has("parent")) childRequests.push(request.url()); };
+        visitor.on("request", observe);
         await visitor.reload();
         await visitor.getByRole("heading", { name: "This post was deleted." }).waitFor();
         await visitor.getByText("A revised contribution.", { exact: true }).waitFor();
+        assert.equal(await visitor.getByText("A nested response.", { exact: true }).count(), 0);
+        assert.equal(childRequests.length, 0);
+        await visitor.getByRole("button", { name: "Show replies", exact: true }).click();
+        await visitor.getByText("A nested response.", { exact: true }).waitFor();
+        assert.equal(childRequests.length, 1);
+        visitor.off("request", observe);
         assert.equal(await visitor.getByText("Does", { exact: false }).count(), 0);
         assert.equal(await visitor.getByRole("article", { name: "This post was deleted." }).getByRole("link", { name: "Fixture author" }).count(), 0);
         await other.reload();
@@ -177,6 +232,7 @@ export async function verifyForumPersistenceBrowser(options) {
         await other.getByText("This reply was deleted.", { exact: true }).waitFor();
         await visitor.reload();
         await visitor.getByText("This reply was deleted.", { exact: true }).waitFor();
+        await visitor.getByRole("button", { name: "Show replies", exact: true }).click();
         await visitor.getByText("A nested response.", { exact: true }).waitFor();
         assert.equal(await visitor.getByText("A revised contribution.", { exact: true }).count(), 0);
         if (process.env.FORUM_SCREENSHOTS) await visitor.screenshot({ path: join(process.env.FORUM_SCREENSHOTS, `persistent-tombstone-${width}-${scheme}.png`), fullPage: true });

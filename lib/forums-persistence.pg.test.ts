@@ -86,7 +86,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     const login = new URL(url);
     login.username = role;
     login.password = credentials;
-    runtime = new Pool({ connectionString: login.href, max: 8 });
+    runtime = new Pool({ connectionString: login.href, max: 8, connectionTimeoutMillis: 3000 });
     runtime.on("error", onPoolError);
     const app = runtime;
     const admin = owner;
@@ -237,13 +237,50 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       assert.equal(await call("thread", [emptyRoot]), null, "a deleted root survives only for visible contributions");
     });
 
+    await t.test("large thread prunes hidden and empty branches before paging", async t => {
+      const large = await post(alice);
+      const parentSeed = await admin.query(`INSERT INTO forum_fixture.reply(post_id,depth,author_id,request_id,original_digest,body,deleted,visibility)
+        SELECT $1,1,$2,gen_random_uuid(),sha256('wide sibling'),CASE WHEN n>700 THEN 'Visible sibling' WHEN n>600 THEN 'Hidden marker' END,
+         n<=600,CASE WHEN n>600 AND n<=700 THEN 'hidden' ELSE 'visible' END
+        FROM generate_series(1,750) n RETURNING id,deleted,visibility`, [large, bob]);
+      await admin.query(`INSERT INTO forum_fixture.reply(post_id,parent_id,depth,author_id,request_id,original_digest,body,deleted)
+        SELECT $1,id,2,$2,gen_random_uuid(),sha256('wide descendant'),
+         CASE WHEN visibility='hidden' THEN 'Hidden descendant marker' END,visibility='visible'
+        FROM forum_fixture.reply WHERE post_id=$1 AND depth=1 AND (deleted OR visibility='hidden')`, [large, carol]);
+      const empty = parentSeed.rows.find(row => row.deleted).id;
+      const preserved = parentSeed.rows.filter(row => row.deleted).at(-1).id;
+      const hidden = parentSeed.rows.find(row => row.visibility === "hidden").id;
+      const live = await admin.query(`INSERT INTO forum_fixture.reply(post_id,parent_id,depth,author_id,request_id,original_digest,body)
+        VALUES($1,$2,2,$3,gen_random_uuid(),sha256('preserved'),'Surviving branch') RETURNING id`, [large, preserved, carol]);
+      await admin.query("ANALYZE forum_fixture.reply");
+
+      const firstPage = await call<{ id: string; positionCreatedAt: string }[]>("replies", [large, null, 24, null, null]);
+      assert.equal(firstPage.length, 24);
+      const last = firstPage.at(-1)!;
+      const secondPage = await call<{ id: string }[]>("replies", [large, null, 24, last.positionCreatedAt, last.id]);
+      assert.equal(secondPage.length, 24);
+      assert.equal(new Set([...firstPage, ...secondPage].map(row => row.id)).size, 48);
+      assert.doesNotMatch(JSON.stringify([...firstPage, ...secondPage]), /Hidden marker|Hidden descendant/);
+      assert.equal(await call("replies", [large, empty, 24, null, null]), null);
+      assert.equal(await call("replies", [large, hidden, 24, null, null]), null);
+      const surviving = await call<{ id: string }[]>("replies", [large, preserved, 24, null, null]);
+      assert.deepEqual(surviving.map(row => row.id), [live.rows[0].id]);
+
+      const plan = await admin.query(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+        SELECT id FROM forum_fixture.reply WHERE post_id=$1 AND parent_id=$2 AND visibility='visible'
+        ORDER BY created_at,id LIMIT 25`, [large, preserved]);
+      const nodes = plan.rows[0]["QUERY PLAN"][0];
+      const scan = nodes.Plan.Plans[0];
+      t.diagnostic(`Sibling lookup on 1,451 replies: ${scan["Node Type"]} ${scan["Index Name"] ?? ""}, ${nodes.Plan["Shared Hit Blocks"]} shared buffer hits`);
+    });
+
     await t.test("unqualified erasure fails closed and ownership cannot be moved", async () => {
       await assert.rejects(admin.query('DELETE FROM public."user" WHERE id=$1', [alice]), /post_author_id_fkey/);
       await assertCode(admin.query("UPDATE forum_fixture.post SET author_id=$1 WHERE id=$2", [carol, root]), "23514");
       await assertCode(post("absent-account"), "42501");
     });
     await t.test("fixture HTTP contract uses real Better Auth sessions and a separate write gate", async http => {
-      const { createForumPersistenceApi } = await import("./forums-persistence-api");
+      const { createForumPersistenceApi, forumAccountMatch } = await import("./forums-persistence-api");
       const auth = betterAuth(authOptions);
       const origin = authOptions.baseURL;
       const tokenSecret = "local-forum-cursor-secret-only";
@@ -257,9 +294,11 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       };
       const api = createForumPersistenceApi({ ...deps, writes: true });
       const off = createForumPersistenceApi({ ...deps, pool: control });
-      const callApi = (path: string, method = "GET", body?: unknown, cookie = "", from = origin) =>
+      const accountByCookie = new Map<string, string>();
+      const callApi = (path: string, method = "GET", body?: unknown, cookie = "", from = origin, expected = accountByCookie.get(cookie)) =>
         new Request(origin + path, {
-          method, headers: { origin: from, "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+          method, headers: { origin: from, "content-type": "application/json", ...(cookie ? { cookie } : {}),
+            ...(expected ? { "x-community-account": expected } : {}) },
           body: body === undefined ? undefined : JSON.stringify(body),
         });
       const expect = async (response: Response, status: number) => {
@@ -278,6 +317,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         assert.equal(signIn.status, 200);
         const cookie = signIn.headers.getSetCookie().map(value => value.split(";")[0]).find(value => value.startsWith("better-auth.session_token="));
         assert.ok(cookie);
+        accountByCookie.set(cookie, forumAccountMatch(tokenSecret, user.id));
         return cookie;
       };
       const submission = { requestId: randomUUID(), category: "general", title: "A new topic", body: "A public body" };
@@ -285,6 +325,15 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       await expect(await api(callApi("/api/forums")), 200);
       assert.equal(lookups, 0, "guest reads and disabled writes do not load sessions");
       await expect(await api(callApi("/api/forums", "POST", submission)), 401);
+      for (const malformed of [
+        "/api/FORUMS", "/api/forums/", "/api/forums//viewer", "/api/forums/%31" + "1".repeat(35),
+        "/api/forums/" + "-".repeat(36),
+        "/api/forums/123e4567-e89b-12d3-a456-426614174000/REPLIES",
+        "/api/forums/123e4567-e89b-12d3-a456-426614174000/replies/viewer",
+      ]) {
+        await expect(await api(callApi(malformed)), 404);
+        await expect(await api(callApi(malformed, "POST", submission)), 404);
+      }
       const ownerCookie = await addUser("signedin@example.invalid", true);
       const ownerUser = await auth.api.getSession({ headers: new Headers({ cookie: ownerCookie }) });
       assert.ok(ownerUser);
@@ -292,6 +341,16 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         VALUES($1,'pendulum_author','Fixture author','profile-only marker','legacy_acknowledgement',now(),$2)`, [ownerUser.user.id, PROFILE_PUBLICATION_POLICY_VERSION]);
       const otherCookie = await addUser("other@example.invalid", true);
       const unverified = await addUser("unverified-http@example.invalid", false);
+      const ownerMatch = accountByCookie.get(ownerCookie);
+      assert.ok(ownerMatch);
+      assert.notEqual(ownerMatch, ownerUser.user.id);
+      assert.match(ownerMatch, /^[a-zA-Z0-9_-]{43}$/);
+      const missingMatch = callApi("/api/forums", "POST", submission, ownerCookie);
+      missingMatch.headers.delete("x-community-account");
+      await expect(await api(missingMatch), 409);
+      const mixedAccount = await expect(await api(callApi("/api/forums", "POST", submission, otherCookie, origin, ownerMatch)), 409);
+      assert.match(mixedAccount.error, /account changed/);
+      assert.equal((await admin.query("SELECT count(*)::int AS count FROM forum_fixture.post WHERE request_id=$1", [submission.requestId])).rows[0].count, 0);
       await expect(await api(callApi("/api/forums", "POST", submission, unverified)), 403);
       await expect(await api(callApi("/api/forums", "POST", submission, ownerCookie, "https://untrusted.example")), 403);
       await expect(await api(callApi("/api/forums", "POST", { ...submission, actor: carol }, ownerCookie)), 400);
@@ -308,7 +367,29 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       assert.doesNotMatch(JSON.stringify(publicThread), /signedin|canEdit|voted|authorId|version/i);
       await expect(await api(callApi(path + "/viewer")), 401);
       const viewer = await expect(await api(callApi(path + "/viewer", "GET", undefined, ownerCookie)), 200);
-      assert.deepEqual(viewer, { canEdit: true, canDelete: true, canVote: false, version: 1, voted: false });
+      assert.deepEqual(viewer, { canEdit: true, canDelete: true, canVote: false, version: 1, voted: false,
+        edit: { version: 1, title: submission.title, body: submission.body } });
+      assert.equal((await expect(await api(callApi(path + "/viewer", "GET", undefined, otherCookie)), 200)).edit, null);
+      await expect(await api(callApi(path + "/viewer", "GET", undefined, otherCookie, origin, ownerMatch)), 409);
+      await expect(await api(callApi(path + "/vote", "PUT", { desired: true }, otherCookie, origin, ownerMatch)), 409);
+      await expect(await api(callApi(path, "OPTIONS")), 405);
+      const deadlineRequest = { ...submission, requestId: randomUUID(), title: "Timed out before commit" };
+      const runtimeWithDeadline = new Pool({ connectionString: login.href, max: 1, statement_timeout: 125 });
+      const blocker = await admin.connect();
+      try {
+        await blocker.query("BEGIN");
+        await blocker.query('SELECT id FROM public."user" WHERE id=$1 FOR UPDATE', [ownerUser.user.id]);
+        const shortDeadline = createForumPersistenceApi({ ...deps, pool: runtimeWithDeadline, writes: true });
+        const timedOut = await expect(await shortDeadline(callApi("/api/forums", "POST", deadlineRequest, ownerCookie)), 503);
+        assert.match(timedOut.error, /timed out/);
+      } finally {
+        await blocker.query("ROLLBACK");
+        blocker.release();
+        await runtimeWithDeadline.end();
+      }
+      assert.equal((await admin.query("SELECT count(*)::int AS count FROM forum_fixture.post WHERE request_id=$1", [deadlineRequest.requestId])).rows[0].count, 0);
+      const deadlineRetry = await expect(await api(callApi("/api/forums", "POST", deadlineRequest, ownerCookie)), 200);
+      assert.deepEqual(await expect(await api(callApi("/api/forums", "POST", deadlineRequest, ownerCookie)), 200), deadlineRetry);
       const nested = await expect(await api(callApi(path + "/replies", "POST", { requestId: randomUUID(), body: "A reply" }, otherCookie)), 200);
       assert.equal((await expect(await api(callApi(path + "/replies")), 200)).items[0].id, nested.id);
       await expect(await api(callApi(path + "/vote", "PUT", { desired: true }, ownerCookie)), 400);
@@ -340,7 +421,10 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         const profiles = createCommunityProfileApi({ pool: admin, user: async () => null, origin: () => false });
         await verifyForumPersistenceBrowser({
           api, origin, ownerCookie, otherCookie, browserTools,
-          signedIn: async (headers: Headers) => (await auth.api.getSession({ headers }))?.user.emailVerified === true,
+          accountMatch: async (headers: Headers) => {
+            const user = (await auth.api.getSession({ headers }))?.user;
+            return user?.emailVerified ? forumAccountMatch(tokenSecret, user.id) : null;
+          },
           profile: (request: Request, handle: string) => profiles("public", request, handle),
         });
       });

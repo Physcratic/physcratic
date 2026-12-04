@@ -42,3 +42,5 @@ export type ForumReply = ReplyBase & (
 
 export type ForumFeedPost = ForumPost & { preview: string };
 export type ForumThread = ForumPost & { body: string; replies: ForumReply[] };
+
+export class ForumMutationUnconfirmed extends Error {}
