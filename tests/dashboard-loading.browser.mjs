@@ -40,6 +40,11 @@ try {
     const response = await p.goto(origin + '/dashboard', { waitUntil: 'networkidle' });
     assert.ok((await response.text()).includes('Random Arena problem'), 'Overview remains server rendered');
     await p.getByRole('heading', { name: 'Random Arena problem', exact: true }).waitFor();
+    await p.getByRole('heading', { name: 'Featured contest', exact: true }).waitFor();
+    await p.getByText('No upcoming contests yet', { exact: true }).waitFor();
+    assert.equal(await p.getByRole('link', { name: 'View contests', exact: true }).count(), 1);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    checks += 4;
     assert.equal(await p.locator('html').evaluate(e => e.classList.contains('dark')), theme === 'dark');
     await p.keyboard.press('Tab');
     assert.match(await p.evaluate(() => document.activeElement.textContent), /Skip to content/);
@@ -101,9 +106,12 @@ try {
     // Community problems are part of the Arena list now, so there is no tab of their own.
     assert.equal(await p.getByRole('tab', { name: /Authored problems/ }).count(), 0);
     await navigate('contests', 'Contests');
+    await p.getByRole('region', { name: 'Published contests' }).locator('[data-slot="empty-title"]').getByText('Coming soon', { exact: true }).waitFor();
     await navigate('rankings', 'Rankings');
     assert.equal(await p.getByLabel('Search contestants', { exact: true }).count(), 0);
-    await p.getByText('Coming soon', { exact: true }).waitFor();
+    await p.locator('#rankings-table [data-slot="empty-title"]').getByText('Coming soon', { exact: true }).waitFor();
+    assert.equal(await p.locator('#rankings-table table').count(), 0);
+    checks += 2;
     await p.goto(origin + '/dashboard?view=guide', { waitUntil: 'networkidle' });
     await p.getByRole('heading', { name: 'Getting started', level: 1, exact: true }).waitFor();
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

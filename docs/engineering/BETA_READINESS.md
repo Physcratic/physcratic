@@ -1,3 +1,13 @@
+## Launch copy cleanup, auth limit, footer links, connection error and settings cards (4 December 2026)
+
+Five merged PRs, recorded together.
+
+- **#346 Launch copy cleanup (text only).** Removed helper text on the Lobby, problem list, Arena, rating card, progress, authoring and Terms pages. Added static Coming soon states to Rankings and Contests and hid the home page Featured contest card. Removed the solution attempts UI from the lobby and top bar. Skipped the pinned `lib/authored-student.ts` and `lib/community/profile-client.ts`. Pins unchanged: public-solutions-release 23, CI manifests 0.
+- **#348 Higher auth limit for get-session on a shared network.** `/get-session` has its own rule at 1000 requests a minute. All other limits and database storage are unchanged. Better Auth counts per IP and path, and per /64 for IPv6. Requests with no usable IP share one bucket. Each request costs a read and a write on its rate limit row, then the session read.
+- **#349 Privacy and Terms footer row.** Added to the public pages, plus a Privacy link in Settings. Server rendered, theme tokens only, 44px targets, no CSP change.
+- **#350 Offline check error.** When an Arena or archive check request cannot connect, the panel shows "Can't connect. Check your internet and try again." instead of the browser's text. A saving check keeps the unconfirmed save note. Everything else is unchanged.
+- **#337 U3b part 1.** Redesigned the unpinned account settings cards (Email, Password, Profile customization, medals or achievements, Appearance, Help and tours) with a shared `components/account/settings-section.tsx`, and removed most helper text. The pinned nav, section order, Profile form and deactivation area move to part 2, so no pinned file changed and all six CI manifests verify.
+
 ## Account settings redesign, part 1 of 2, U3b (3 December 2026)
 
 Branch `claude/awesome-gauss-l5f0i9`. Visual redesign of the Settings cards that are not pinned by any `scripts/*/PACKAGE_SHA256SUMS`: Email, Password, Profile customization, Verified medals or Achievements, Appearance and Help and tours. `components/community/account-settings.tsx` and `tests/community-profile.browser.mjs` are pinned by `scripts/activation` and are untouched here. The page shell, the nav, the section order, the Profile form, the deactivation area and the four copy decisions follow in part 2 with the one approved manifest regeneration.
@@ -1970,13 +1980,6 @@ The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s
 - **Unchanged:** every step, command, environment variable and the trigger paths. No test was added or removed. Branch protection is untouched. The owner can add the new check as required if wanted.
 - **Manifests:** the workflow file is pinned only in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already fails 23 lines before and after. The four manifests that CI checks still pass.
 
-## 2026-12-04 - Phase 17 PR 2: hints on the public solution read (server only)
+## Default Ocean colour (4 December 2026)
 
-Owner decision: students always see authored hints on published problems. Until now every student path read only the solution.
-
-- **Payload:** `lib/authored-public-solution-api.ts` reads `data->'hints'` next to `data->'solution'` in the one existing query and returns each part's hints in stored order. The contract in `lib/authored-public-solution-contracts.ts` gains `hints` with the same block shape and bound as the solution. The key, absTol, relTol and variables are never selected.
-- **Media:** images referenced by a published revision's hints are served on the same public media route under the same rules as solution images. A draft only image, an image from an older revision and an unrelated file still answer 404.
-- **Unchanged:** nothing is written to `authored_solution_reveal`. The library API, the attempt API and grading replies stay hint free. No UI, copy, schema, migration, flag or environment change.
-- **Tests:** `lib/authored-public-solutions.test.ts` checks hints per part in order, the absent key fields, hint image 200, draft and older image 404 and zero reveal rows. `lib/authored-attempt-api.test.ts` checks that the submit reply has no hints. The solution frame browser fixture gains empty hints.
-- **Mutations:** dropping the hints, reversing their order, leaking the key, not serving hint images, serving any image of the problem and writing a reveal each fail a test. Removing only the reference filter on images survives because revision media is sealed and holds only referenced files.
-- **Open:** must not merge before the owner decides how already published problems with hints are handled. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` now fails 25 lines instead of 23 (the API and contract files) and is not checked by CI.
+Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
