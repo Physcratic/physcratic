@@ -221,7 +221,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
   return <section id="step-answer" aria-labelledby="step-answer-title" className="flex min-w-0 scroll-mt-24 flex-col gap-6">
     <header className="flex flex-col gap-2">
       <StepHeading step={2} id="step-answer-title">Answer</StepHeading>
-      <p className="text-sm leading-relaxed text-muted-foreground">{saveAccount ? "When saving is available, checked answers are saved privately to your account. A confirmation appears after saving. Checks do not change your rating." : "Checks are not saved and do not change your rating."}</p>
+      {!saveAccount && <p className="text-sm leading-relaxed text-muted-foreground">Checks are not saved and do not change your rating.</p>}
       <PartProgressBar parts={barParts} />
     </header>
     {data?.problemId === problemId && <AnswerCheckForm

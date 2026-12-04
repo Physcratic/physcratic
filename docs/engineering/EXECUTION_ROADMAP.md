@@ -1,3 +1,15 @@
+## Learn copy cleanup (4 December 2026)
+
+Apply the [owner Learn copy decision](PRODUCT_DECISIONS.md), preserving recorded review and citation metadata. Verify focused browser assertions and exact-head CI before merge.
+
+## Problem reader copy cleanup (4 December 2026)
+
+Apply the [owner copy decision](PRODUCT_DECISIONS.md) at the presentation layer only. Verify the focused feedback and reader checks and exact-head CI before merge. No persistence or grading changes.
+
+## Contest and ranking launch layout (4 December 2026)
+
+Restore the homepage contest status and card-based Coming soon states in the Contests and Rankings views, per [product decisions](PRODUCT_DECISIONS.md). Verify focused rendering and responsive browser coverage and exact-head CI before owner-approved merge. Release and live contest/ranking activation remain separate.
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. Carry forward the accepted Integration and Production evidence within its recorded scope. The [prelaunch policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) keeps both Production persistence flags OFF pending separate activation approval. Unrestricted public persistence still requires qualified erasure and recovery.
@@ -653,3 +665,7 @@ Full local suites were attempted: server721 pass,48 fail,29 skip,1 TODO; compone
 ### Account deletion 0029 release preparation (3 December 2026 Singapore time)
 
 The owner accepted the 0028 ledger and catalogue and merged #325. The remaining sequence is sealed policy verification on 0028, independently reviewed and atomic 0029 installation with all gates off, witnessed historical branch quarantine, protected ordinary and exceptional erasure acceptance, and separate public approval. The hosted recovery experiment remains deferred under the intact-Production-only rule. [Operator sequence](ACCOUNT_DELETION_OPERATIONS.md#order-the-remaining-approvals)
+
+## Default Ocean colour (4 December 2026)
+
+Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.

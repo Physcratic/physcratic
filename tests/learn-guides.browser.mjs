@@ -45,12 +45,22 @@ try {
       ok(loaded.length === guide.images, `${tag}: expected ${guide.images} images, found ${loaded.length}`);
       ok(loaded.every((img) => img.loaded && img.alt.split(/\s+/).length >= 6), `${tag}: every image loads and has alt text`);
       const body = await page.locator("main").innerText();
-      ok(!/reviewed by/i.test(body), `${tag}: no reviewer line`);
+      ok(!/reviewed by|no independent human review|editorial review pending/i.test(body), `${tag}: no reviewer line or review disclaimer`);
       ok(!/partly correct/i.test(body), `${tag}: no "Partly correct"`);
       if (shotDir) await page.screenshot({ path: join(shotDir, `${guide.slug}-${width}-${theme}.png`), fullPage: true });
     }
+    // Reviewed guides have a concise credit. Unreviewed guides make no review claim.
+    for (const [slug, reviewed] of [["start-preparing-physics-olympiad", true], ["ipho-apho-eupho-differences", true], ["physics-olympiad-books-and-resources", true], ["how-olympiad-solutions-are-marked", false], ["mechanics-olympiad-problem-solving", false]]) {
+      const response = await page.goto(`${origin}/learn/${slug}`, { waitUntil: "networkidle" });
+      ok(response.status() === 200, `${slug}: status ${response.status()}`);
+      const header = await page.locator("article > header").innerText();
+      ok(header.includes("Tips reviewed by an IPhO medallist") === reviewed, `${slug}: accurate review credit`);
+      ok(!/Reviewed by|Editorial review pending|No independent human review|IPhO 2026 bronze medallist/.test(header), `${slug}: old review copy absent`);
+      ok(await page.locator('article > header a[href="/coaching"]').count() === 0, `${slug}: old reviewer link absent`);
+    }
     // The Learn hub lists both guides.
     await page.goto(`${origin}/learn`, { waitUntil: "networkidle" });
+    ok(!(await page.locator("main").innerText()).includes("The olympiad guides include numbered sources."), "hub omits redundant source sentence");
     for (const guide of guides) ok(await page.getByRole("link", { name: new RegExp(guide.title) }).count() > 0, `hub lists ${guide.slug} (${width} ${theme})`);
     assert.deepEqual(errors, []);
     await context.close();
