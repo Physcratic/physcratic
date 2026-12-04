@@ -9,7 +9,7 @@ Object.assign(globalThis, { React });
 test("privacy notice explains Google identity, token handling and recovery by registered email", () => {
   const html = renderToStaticMarkup(createElement(PrivacyPage));
   assert.match(html, /If you set a password, we store its hash/);
-  const section = html.match(/<section aria-labelledby="privacy-google"[^>]*>(.*?)<\/section>/s)?.[1];
+  const section = html.match(/<section aria-labelledby="privacy-google"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(section);
   assert.match(section, /Google identity, email address and basic profile/);
   assert.match(section, /a stable account identifier called the Google subject/);
