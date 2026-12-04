@@ -15,6 +15,7 @@ on:
       - 'tests/forums-persistence*.mjs'
       - 'tests/forums-persistence*.tsx'
       - 'tests/fixtures/forums-persistence.sql'
+      - 'tests/fixtures/forums-moderation.sql'
       - 'tests/axe-settle.cjs'
       - 'next.config.*'
       - 'tailwind.config.*'

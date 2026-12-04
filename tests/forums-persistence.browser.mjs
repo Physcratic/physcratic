@@ -72,7 +72,7 @@ export async function verifyForumPersistenceBrowser(options) {
         outgoing.end(`<!doctype html><html lang="en"><title>Profile</title><main><h1>${name}</h1></main></html>`);
         return;
       }
-      if (!/^\/forums(?:\/[0-9a-f-]{36})?$/.test(url.pathname)) { outgoing.writeHead(404).end(); return; }
+      if (!/^\/forums(?:\/(?:[0-9a-f-]{36}|moderation))?$/.test(url.pathname)) { outgoing.writeHead(404).end(); return; }
       const accountMatch = await options.accountMatch(headers);
       outgoing.setHeader("Content-Type", "text/html; charset=utf-8");
       outgoing.end(`<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forums</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/fixture-fonts.css"></head><body class="bg-background text-foreground"><div id="root" data-account-match="${accountMatch ?? ""}"></div><script type="module" src="/app.js"></script></body></html>`);
@@ -93,6 +93,141 @@ export async function verifyForumPersistenceBrowser(options) {
       server.listen(Number(address.port), address.hostname, resolve);
     });
     browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH && { executablePath: process.env.CHROMIUM_PATH }) });
+    if (options.staffCookie) {
+      const staff = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const owner = await browser.newContext({ viewport: { width: 375, height: 900 }, colorScheme: "dark" });
+      const moderation = options.origin + "/forums/moderation";
+      const endpoint = options.origin + "/api/forums/moderation";
+      const login = async (context, cookie) => {
+        const [name, ...value] = cookie.split("=");
+        await context.addCookies([{ name, value: value.join("="), url: options.origin }]);
+      };
+      const pageBy = async (page, section, query, buttonName) => {
+        const [result] = await Promise.all([
+          page.waitForResponse(response => response.url().startsWith(endpoint + "?") && new URL(response.url()).searchParams.has(query), { timeout: 10000 }),
+          page.getByRole("button", { name: buttonName }).click({ timeout: 10000 }),
+        ]);
+        assert.equal(result.status(), 200);
+        await page.getByRole("region", { name: section, exact: true }).waitFor();
+      };
+      const findAcross = async (page, section, text, query, buttonName) => {
+        const region = page.getByRole("region", { name: section, exact: true });
+        const row = region.getByRole("article").filter({ hasText: text });
+        for (let count = 0; count < 8; count++) {
+          await region.waitFor();
+          if (await row.count()) return row;
+          if (!(await region.getByRole("button", { name: buttonName }).count())) break;
+          await pageBy(page, section, query, buttonName);
+        }
+        assert.fail("Unable to locate " + text + " in " + section);
+      };
+      const restricted = (page, text) => findAcross(page, "Restricted content", text, "restrictedAfter", "Next restricted content page");
+      try {
+        await login(staff, options.staffCookie);
+        const page = await staff.newPage();
+        await page.goto(moderation);
+        await page.getByRole("button", { name: "Staff queue" }).click();
+        const cases = page.getByRole("region", { name: "Cases", exact: true });
+        await cases.waitFor();
+        assert.equal(await cases.getByRole("article").count(), 24);
+        await pageBy(page, "Cases", "caseAfter", "Next cases page");
+        assert.ok((await cases.getByRole("article").count()) > 0);
+        await page.getByRole("button", { name: "First cases page" }).click();
+        await cases.waitFor();
+        const obsolete = await findAcross(page, "Cases", "Browser obsolete report", "caseAfter", "Next cases page");
+        await obsolete.getByText("Private evidence", { exact: true }).click();
+        await obsolete.getByText("Browser evidence before edit", { exact: true }).waitFor();
+        assert.equal(await obsolete.getByText("Hide reported content", { exact: true }).count(), 0);
+        await obsolete.getByText("Close superseded case", { exact: true }).click();
+        await obsolete.getByRole("textbox", { name: "Reason" }).fill("Closed from original evidence");
+        let closed = 0;
+        const loseClosureResponse = async route => {
+          if (route.request().method() !== "POST") { await route.fallback(); return; }
+          assert.equal(route.request().postDataJSON().op, "close-stale");
+          const result = await route.fetch();
+          assert.equal(result.status(), 200);
+          closed++;
+          await route.abort("failed");
+        };
+        await page.route(endpoint, loseClosureResponse);
+        await obsolete.getByRole("button", { name: "Submit close superseded case" }).click();
+        await obsolete.getByRole("alert").filter({ hasText: "could not be confirmed" }).waitFor();
+        assert.equal(await obsolete.getByRole("button", { name: "Submit close superseded case" }).isDisabled(), true);
+        await obsolete.getByRole("button", { name: "Check latest" }).click();
+        await obsolete.waitFor({ state: "detached" });
+        assert.equal(closed, 1);
+        await page.unroute(endpoint, loseClosureResponse);
+
+        const held = await restricted(page, "Moderation browser hide target");
+        await held.getByText("Hide content", { exact: true }).click();
+        await held.getByRole("textbox", { name: "Reason" }).fill("Reviewed in browser fixture");
+        if (process.env.FORUM_SCREENSHOTS) await page.screenshot({ path: join(process.env.FORUM_SCREENSHOTS, "forum-moderation-workspace.png"), fullPage: true });
+        const confirmation = page.waitForResponse(result => result.url() === endpoint && result.request().method() === "POST");
+        await held.getByRole("button", { name: "Submit hide content" }).click();
+        assert.equal((await confirmation).status(), 200);
+        await held.getByText("Hidden", { exact: true }).waitFor();
+
+        await login(owner, options.ownerCookie);
+        const ownerPage = await owner.newPage();
+        await ownerPage.goto(moderation);
+        await ownerPage.getByRole("region", { name: "Restricted content" }).waitFor();
+        await pageBy(ownerPage, "Restricted content", "restrictedAfter", "Next restricted content page");
+        await ownerPage.getByRole("button", { name: "First restricted content page" }).click();
+        await ownerPage.getByRole("region", { name: "Restricted content" }).waitFor();
+        const mine = await restricted(ownerPage, "Moderation browser held target");
+        const heldUrl = options.origin + "/api/forums/" + options.browserHeld.postId;
+        const hiddenUrl = options.origin + "/api/forums/" + options.browserHidden.postId;
+        const deletionStatus = ownerPage.getByRole("status").filter({ hasText: "Your content was deleted." });
+        let deleteCalls = 0;
+        ownerPage.on("request", request => { if (request.method() === "DELETE") deleteCalls++; });
+        await mine.getByText("Delete my post", { exact: true }).focus();
+        await ownerPage.keyboard.press("Enter");
+        const confirm = mine.getByRole("form", { name: "Confirm deletion of this post" });
+        await confirm.waitFor();
+        assert.equal(deleteCalls, 0);
+        const match = await ownerPage.locator("#root").getAttribute("data-account-match");
+        const edited = await ownerPage.request.patch(heldUrl, {
+          data: { title: "Moderation browser held target", body: "Held owner edit", version: 1 },
+          headers: { Origin: options.origin, "X-Community-Account": match },
+        });
+        assert.equal(edited.status(), 200);
+        const stale = ownerPage.waitForResponse(result => result.url() === heldUrl && result.request().method() === "DELETE");
+        await confirm.getByRole("button", { name: "Confirm deletion" }).press("Enter");
+        const staleResult = await stale;
+        assert.equal(staleResult.status(), 409);
+        assert.deepEqual(staleResult.request().postDataJSON(), { version: 1, reviewVersion: 1 });
+        await confirm.getByRole("button", { name: "Check latest" }).click();
+        await mine.getByText("Held owner edit", { exact: true }).waitFor();
+        assert.equal(await deletionStatus.count(), 0, "refreshing after a stale deletion cannot confirm removal");
+        assert.equal(deleteCalls, 1);
+        await mine.getByText("Delete my post", { exact: true }).click();
+        const removed = ownerPage.waitForResponse(result => result.url() === heldUrl && result.request().method() === "DELETE");
+        await confirm.getByRole("button", { name: "Confirm deletion" }).click();
+        assert.equal((await removed).status(), 200);
+        await deletionStatus.waitFor();
+        await mine.waitFor({ state: "detached" });
+        assert.equal(deleteCalls, 2);
+
+        await ownerPage.goto(moderation);
+        await ownerPage.getByRole("region", { name: "Restricted content" }).waitFor();
+        const hidden = await restricted(ownerPage, "Moderation browser hide target");
+        await hidden.getByText("Hidden", { exact: true }).waitFor();
+        await hidden.getByText("Delete my post", { exact: true }).click();
+        const removeHidden = ownerPage.waitForResponse(result => result.url() === hiddenUrl && result.request().method() === "DELETE");
+        await hidden.getByRole("button", { name: "Confirm deletion" }).click();
+        assert.equal((await removeHidden).status(), 200);
+        await deletionStatus.waitFor();
+        await hidden.waitFor({ state: "detached" });
+
+        await ownerPage.getByRole("button", { name: "Staff queue" }).click();
+        await ownerPage.getByRole("alert").filter({ hasText: "Request not permitted" }).waitFor();
+        assert.equal(await deletionStatus.count(), 0, "a prior removal cannot confirm an unrelated failed action");
+        assert.equal(await ownerPage.getByText("Private evidence", { exact: true }).count(), 0);
+      } finally {
+        await staff.close();
+        await owner.close();
+      }
+    }
     const entries = [{ width: 375, scheme: "dark" }, { width: 1440, scheme: "light" }];
     for (const { width, scheme } of entries) {
       const viewport = { width, height: 900 };

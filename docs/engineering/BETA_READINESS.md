@@ -1,3 +1,7 @@
+## Forums Phase 3A closing review (4 December 2026)
+
+Draft [#351](https://github.com/Physcratic/physcratic/pull/351) adds independent closure for superseded cases, bounded moderation queues and confirmed owner removal in the disposable workspace. Review the [closing lifecycle and release obligations](FORUMS.md#closing-lifecycle-and-queues) before Phase 3B.
+
 ## Forums fixture preview (3 December 2026)
 
 The [Forums fixture preview](FORUMS.md) covers feed, threads, bounded maths and an in-memory composer. The built-app browser workflow covers the default-off and Production-denied boundaries. The work uses synthetic data.

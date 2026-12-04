@@ -22,8 +22,12 @@ CREATE TABLE post (
  body text,
  created_at timestamptz(3) NOT NULL DEFAULT clock_timestamp(),
  version integer NOT NULL DEFAULT 1 CHECK (version>0),
- visibility text NOT NULL DEFAULT 'visible' CHECK (visibility IN ('visible','hidden','held')),
+ policy jsonb,
+ review_version integer NOT NULL DEFAULT 1 CHECK (review_version>0),
+ reviewer_id text REFERENCES public."user"(id) ON DELETE RESTRICT,
+ visibility text NOT NULL DEFAULT 'held' CHECK (visibility IN ('visible','hidden','held')),
  locked boolean NOT NULL DEFAULT false,
+ lock_version integer NOT NULL DEFAULT 0 CHECK (lock_version>=0),
  deleted boolean NOT NULL DEFAULT false,
  score integer NOT NULL DEFAULT 0 CHECK (score>=0),
  UNIQUE(author_id,request_id),
@@ -44,7 +48,10 @@ CREATE TABLE reply (
  body text,
  created_at timestamptz(3) NOT NULL DEFAULT clock_timestamp(),
  version integer NOT NULL DEFAULT 1 CHECK (version>0),
- visibility text NOT NULL DEFAULT 'visible' CHECK (visibility IN ('visible','hidden','held')),
+ policy jsonb,
+ review_version integer NOT NULL DEFAULT 1 CHECK (review_version>0),
+ reviewer_id text REFERENCES public."user"(id) ON DELETE RESTRICT,
+ visibility text NOT NULL DEFAULT 'held' CHECK (visibility IN ('visible','hidden','held')),
  deleted boolean NOT NULL DEFAULT false,
  score integer NOT NULL DEFAULT 0 CHECK (score>=0),
  UNIQUE(author_id,request_id),
@@ -71,9 +78,61 @@ CREATE TABLE reply_vote (
 
 CREATE INDEX post_new ON post(created_at DESC,id DESC) WHERE visibility='visible' AND NOT deleted;
 CREATE INDEX post_top ON post(score DESC,created_at DESC,id DESC) WHERE visibility='visible' AND NOT deleted;
+CREATE INDEX post_restricted ON post(id) WHERE visibility IN ('held','hidden') AND NOT deleted;
+CREATE INDEX reply_restricted ON reply(post_id,id) WHERE visibility IN ('held','hidden') AND NOT deleted;
 CREATE INDEX reply_siblings ON reply(post_id,parent_id,created_at,id) WHERE visibility='visible';
 CREATE INDEX post_vote_voter ON post_vote(voter_id);
 CREATE INDEX reply_vote_voter ON reply_vote(voter_id);
+
+CREATE TABLE quota (
+ action text NOT NULL,
+ bucket text NOT NULL CHECK (char_length(bucket)<=200),
+ window_start timestamptz NOT NULL,
+ used integer NOT NULL CHECK (used>0),
+ PRIMARY KEY(action,bucket)
+);
+
+CREATE FUNCTION charge(actor text, ip text, action_value text) RETURNS void
+LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+DECLARE budget integer; k text; used_count integer; cutoff timestamptz:=date_trunc('minute',clock_timestamp());
+BEGIN
+ budget:=CASE action_value WHEN 'post' THEN 20 WHEN 'reply' THEN 36 WHEN 'edit' THEN 40
+  WHEN 'vote' THEN 80 WHEN 'report' THEN 5 WHEN 'appeal' THEN 3 WHEN 'staff' THEN 40 END;
+ IF budget IS NULL OR ip IS NULL OR ip !~ '^(local|unknown|[a-f0-9]{64})$' THEN
+  RAISE EXCEPTION 'Invalid rate bucket' USING ERRCODE='23514';
+ END IF;
+ FOREACH k IN ARRAY ARRAY['account:'||actor,'ip:'||ip] LOOP
+  INSERT INTO quota VALUES(action_value,k,cutoff,1)
+  ON CONFLICT(action,bucket) DO UPDATE SET
+   used=CASE WHEN quota.window_start<cutoff THEN 1 ELSE quota.used+1 END,
+   window_start=greatest(quota.window_start,cutoff)
+  RETURNING used INTO used_count;
+  IF used_count>(CASE WHEN k LIKE 'ip:%' THEN budget*4 ELSE budget END) THEN
+   RAISE EXCEPTION 'Forum rate limit' USING ERRCODE='P0429';
+  END IF;
+ END LOOP;
+END $$;
+
+CREATE FUNCTION policy_state(review jsonb, title_value text, body_value text) RETURNS text
+LANGUAGE plpgsql IMMUTABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+DECLARE digest text;
+BEGIN
+ digest:=coalesce(encode(sha256(convert_to(title_value,'UTF8')),'hex'),'')||encode(sha256(convert_to(body_value,'UTF8')),'hex');
+ IF jsonb_typeof(review) IS DISTINCT FROM 'object' OR review->>'digest' IS DISTINCT FROM digest
+ OR review->>'policyVersion' IS DISTINCT FROM 'community-text-v3'
+ OR coalesce(review->>'state','') NOT IN ('visible','held','blocked')
+ OR jsonb_typeof(review->'codes') IS DISTINCT FROM 'array'
+ OR octet_length(review::text)>1500 THEN
+  RAISE EXCEPTION 'A matching content review is required' USING ERRCODE='23514';
+ END IF;
+ IF jsonb_array_length(review->'codes')>10 THEN RAISE EXCEPTION 'Policy detail limit' USING ERRCODE='23514'; END IF;
+ IF review->>'state'='blocked' THEN RAISE EXCEPTION 'This text cannot be posted' USING ERRCODE='P0422'; END IF;
+ RETURN review->>'state';
+END $$;
+
+-- A visible revision needs a matching review, including when written by the fixture owner.
+ALTER TABLE post ADD CHECK (deleted OR visibility<>'visible' OR policy_state(policy,title,body) IN ('visible','held'));
+ALTER TABLE reply ADD CHECK (deleted OR visibility<>'visible' OR policy_state(policy,NULL,body) IN ('visible','held'));
 
 CREATE FUNCTION immutable_content() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
@@ -97,7 +156,7 @@ CREATE TRIGGER reply_identity BEFORE UPDATE ON reply FOR EACH ROW EXECUTE FUNCTI
 
 -- Same live-account row lock as the canonical eraser and user restriction routine.
 -- Every mutation takes this lock before any forum row lock.
-CREATE FUNCTION lock_actor(actor text) RETURNS void
+CREATE FUNCTION lock_account(actor text) RETURNS void
 LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 BEGIN
  IF current_setting('transaction_isolation')<>'read committed' THEN
@@ -105,9 +164,16 @@ BEGIN
  END IF;
  PERFORM 1 FROM public."user"
  WHERE id=actor AND "emailVerified" AND id<>'__physcratic_deleted_principal_v1__' FOR UPDATE;
- IF NOT FOUND OR EXISTS (
-  SELECT FROM public.community_restriction WHERE kind='user' AND user_id=actor AND restricted
- ) THEN
+ IF NOT FOUND THEN
+  RAISE EXCEPTION 'Verified account required' USING ERRCODE='42501';
+ END IF;
+END $$;
+
+CREATE FUNCTION lock_actor(actor text) RETURNS void
+LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+BEGIN
+ PERFORM lock_account(actor);
+ IF EXISTS (SELECT FROM public.community_restriction WHERE kind='user' AND user_id=actor AND restricted) THEN
   RAISE EXCEPTION 'Verified unrestricted account required' USING ERRCODE='42501';
  END IF;
 END $$;
@@ -137,7 +203,7 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
  SELECT coalesce(bool_and(visibility='visible'),false) FROM path
 $$;
 
-CREATE FUNCTION create_post(actor text, request_key uuid, category_value text, title_value text, body_value text)
+CREATE FUNCTION create_post(actor text, request_key uuid, category_value text, title_value text, body_value text, review jsonb, ip text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 DECLARE original bytea:=sha256(convert_to(jsonb_build_array(category_value,title_value,body_value)::text,'UTF8')); existing post;
 BEGIN
@@ -147,12 +213,13 @@ BEGIN
   IF original<>existing.original_digest THEN RAISE EXCEPTION 'Request conflict' USING ERRCODE='P0409'; END IF;
   RETURN existing.id;
  END IF;
- INSERT INTO post(author_id,request_id,original_digest,category,title,body)
- VALUES(actor,request_key,original,category_value,title_value,body_value) RETURNING id INTO existing.id;
+ PERFORM charge(actor,ip,'post');
+ INSERT INTO post(author_id,request_id,original_digest,category,title,body,policy,visibility)
+ VALUES(actor,request_key,original,category_value,title_value,body_value,review,policy_state(review,title_value,body_value)) RETURNING id INTO existing.id;
  RETURN existing.id;
 END $$;
 
-CREATE FUNCTION create_reply(actor text, request_key uuid, root_id uuid, parent_key uuid, body_value text)
+CREATE FUNCTION create_reply(actor text, request_key uuid, root_id uuid, parent_key uuid, body_value text, review jsonb, ip text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 DECLARE original bytea:=sha256(convert_to(jsonb_build_array(root_id,parent_key,body_value)::text,'UTF8')); existing reply; level smallint:=1;
 BEGIN
@@ -162,6 +229,7 @@ BEGIN
   IF original<>existing.original_digest THEN RAISE EXCEPTION 'Request conflict' USING ERRCODE='P0409'; END IF;
   RETURN existing.id;
  END IF;
+ PERFORM charge(actor,ip,'reply');
  PERFORM lock_post(root_id);
  IF parent_key IS NOT NULL THEN
   SELECT depth+1 INTO level FROM reply WHERE post_id=root_id AND id=parent_key AND NOT deleted;
@@ -169,44 +237,79 @@ BEGIN
    RAISE EXCEPTION 'Reply unavailable' USING ERRCODE='P0002';
   END IF;
  END IF;
- INSERT INTO reply(post_id,parent_id,depth,author_id,request_id,original_digest,body)
- VALUES(root_id,parent_key,level,actor,request_key,original,body_value) RETURNING id INTO existing.id;
+ INSERT INTO reply(post_id,parent_id,depth,author_id,request_id,original_digest,body,policy,visibility)
+ VALUES(root_id,parent_key,level,actor,request_key,original,body_value,review,policy_state(review,NULL,body_value)) RETURNING id INTO existing.id;
  RETURN existing.id;
 END $$;
 
-CREATE FUNCTION change_post(actor text, root_id uuid, expected integer, title_value text, body_value text)
+CREATE FUNCTION change_post(actor text, root_id uuid, expected integer, title_value text, body_value text, review jsonb, ip text, expected_review integer DEFAULT NULL)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
-DECLARE item post; removing boolean:=title_value IS NULL AND body_value IS NULL;
+DECLARE item post; removing boolean:=title_value IS NULL AND body_value IS NULL; next_state text;
 BEGIN
- PERFORM lock_actor(actor);
- item:=lock_post(root_id,removing);
+ IF removing THEN
+  PERFORM lock_account(actor);
+ ELSE
+  PERFORM lock_actor(actor);
+  PERFORM charge(actor,ip,'edit');
+ END IF;
+ item:=lock_post(root_id,true);
+ IF NOT removing AND item.locked THEN RAISE EXCEPTION 'Thread closed' USING ERRCODE='P0409'; END IF;
  IF item.author_id<>actor THEN RAISE EXCEPTION 'Owner required' USING ERRCODE='42501'; END IF;
  IF item.deleted OR expected IS DISTINCT FROM item.version THEN RAISE EXCEPTION 'Post changed' USING ERRCODE='P0409'; END IF;
- UPDATE post SET title=title_value,body=body_value,deleted=removing,version=version+1 WHERE id=root_id RETURNING version INTO expected;
+ IF removing AND (item.visibility<>'visible' OR expected_review IS NOT NULL) THEN
+  IF expected_review IS DISTINCT FROM item.review_version THEN
+   RAISE EXCEPTION 'Review changed' USING ERRCODE='P0409';
+  END IF;
+  IF item.visibility<>'visible' THEN
+   PERFORM preserve_owner_removal(root_id,NULL,actor,item.version,item.review_version,item.title,item.body);
+  END IF;
+ END IF;
+ IF NOT removing THEN next_state:=policy_state(review,title_value,body_value); END IF;
+ UPDATE post SET title=title_value,body=body_value,deleted=removing,version=version+1,
+  policy=review,review_version=review_version+1,
+  visibility=CASE WHEN removing OR visibility<>'visible' THEN visibility ELSE next_state END WHERE id=root_id RETURNING version INTO expected;
  RETURN expected;
 END $$;
 
-CREATE FUNCTION change_reply(actor text, root_id uuid, item_id uuid, expected integer, body_value text)
+CREATE FUNCTION change_reply(actor text, root_id uuid, item_id uuid, expected integer, body_value text, review jsonb, ip text, expected_review integer DEFAULT NULL)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
-DECLARE item reply; removing boolean:=body_value IS NULL;
+DECLARE item reply; removing boolean:=body_value IS NULL; next_state text; root post;
 BEGIN
- PERFORM lock_actor(actor);
- PERFORM lock_post(root_id,removing);
+ IF removing THEN
+  PERFORM lock_account(actor);
+ ELSE
+  PERFORM lock_actor(actor);
+  PERFORM charge(actor,ip,'edit');
+ END IF;
+ root:=lock_post(root_id,true);
+ IF NOT removing AND (root.locked OR root.deleted) THEN RAISE EXCEPTION 'Thread closed' USING ERRCODE='P0409'; END IF;
  SELECT * INTO item FROM reply WHERE post_id=root_id AND id=item_id FOR UPDATE;
- IF NOT FOUND OR (NOT removing AND NOT reply_path_visible(root_id,item_id)) THEN
+ IF NOT FOUND THEN
   RAISE EXCEPTION 'Reply unavailable' USING ERRCODE='P0002';
  END IF;
  IF item.author_id<>actor THEN RAISE EXCEPTION 'Owner required' USING ERRCODE='42501'; END IF;
  IF item.deleted OR expected IS DISTINCT FROM item.version THEN RAISE EXCEPTION 'Reply changed' USING ERRCODE='P0409'; END IF;
- UPDATE reply SET body=body_value,deleted=removing,version=version+1 WHERE id=item_id RETURNING version INTO expected;
+ IF removing AND (item.visibility<>'visible' OR expected_review IS NOT NULL) THEN
+  IF expected_review IS DISTINCT FROM item.review_version THEN
+   RAISE EXCEPTION 'Review changed' USING ERRCODE='P0409';
+  END IF;
+  IF item.visibility<>'visible' THEN
+   PERFORM preserve_owner_removal(root_id,item_id,actor,item.version,item.review_version,NULL,item.body);
+  END IF;
+ END IF;
+ IF NOT removing THEN next_state:=policy_state(review,NULL,body_value); END IF;
+ UPDATE reply SET body=body_value,deleted=removing,version=version+1,
+  policy=review,review_version=review_version+1,
+  visibility=CASE WHEN removing OR visibility<>'visible' THEN visibility ELSE next_state END WHERE id=item_id RETURNING version INTO expected;
  RETURN expected;
 END $$;
 
-CREATE FUNCTION set_vote(actor text, root_id uuid, item_id uuid, desired boolean)
+CREATE FUNCTION set_vote(actor text, root_id uuid, item_id uuid, desired boolean, ip text)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
 DECLARE root post; item reply; affected integer; new_score integer; step integer;
 BEGIN
  PERFORM lock_actor(actor);
+ PERFORM charge(actor,ip,'vote');
  root:=lock_post(root_id);
  IF desired IS NULL THEN RAISE EXCEPTION 'Vote state required' USING ERRCODE='23514'; END IF;
  step:=CASE WHEN desired THEN 1 ELSE -1 END;
@@ -239,12 +342,27 @@ BEGIN
 END $$;
 
 -- The disposable installer supplies the existing public profile predicates.
+CREATE FUNCTION attribution(subject text) RETURNS jsonb
+LANGUAGE plpgsql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+ BEGIN
+ RETURN (SELECT CASE
+  WHEN subject='__physcratic_deleted_principal_v1__' THEN jsonb_build_object('state','deleted')
+  WHEN cp.user_id IS NULL THEN jsonb_build_object('state','unavailable')
+  WHEN NOT coalesce((/* PROFILE_ELIGIBLE */ false),false)
+    OR EXISTS(SELECT FROM public.community_restriction WHERE kind='user' AND user_id=subject AND restricted)
+   THEN jsonb_build_object('state','private')
+  ELSE jsonb_build_object('state','eligible','author',jsonb_build_object('handle',cp.handle,
+    'displayName',/* PROFILE_NAME */ cp.handle,'medals',/* PUBLIC_MEDALS */ '[]'::jsonb))
+ END
+ FROM (VALUES (subject)) account(user_id) LEFT JOIN public.community_profile cp ON cp.user_id=account.user_id);
+ EXCEPTION WHEN undefined_table OR insufficient_privilege THEN
+  RETURN jsonb_build_object('state','unavailable');
+ END
+$$;
+
 CREATE FUNCTION byline(subject text) RETURNS jsonb
 LANGUAGE sql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
- SELECT jsonb_build_object('handle',cp.handle,'displayName',/* PROFILE_NAME */ cp.handle)
- FROM public.community_profile cp
- WHERE cp.user_id=subject AND (/* PROFILE_ELIGIBLE */ false)
- AND NOT EXISTS(SELECT FROM public.community_restriction WHERE kind='user' AND user_id=subject AND restricted)
+ SELECT attribution(subject)->'author'
 $$;
 
 -- SQL projections enumerate every public field. No ownership data goes to the read role.
@@ -260,7 +378,7 @@ BEGIN
   RAISE EXCEPTION 'Invalid feed position' USING ERRCODE='23514';
  END IF;
  RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id',p.id,'category',p.category,'title',p.title,
-  'preview',left(p.body,220),'createdAt',p.created_at,'score',p.score,'author',byline(p.author_id))
+  'revision',p.version,'preview',left(p.body,220),'createdAt',p.created_at,'score',p.score,'author',byline(p.author_id))
   ORDER BY p.position_score DESC,p.created_at DESC,p.id DESC),'[]') FROM (
   SELECT post.*,CASE WHEN sorting='top' THEN score ELSE 0 END AS position_score FROM post
   WHERE visibility='visible' AND NOT deleted AND (category_value='all' OR category=category_value)
@@ -298,7 +416,7 @@ CREATE FUNCTION thread(root_id uuid) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
  SELECT jsonb_build_object('id',id,'category',category,'title',title,'body',body,
   'createdAt',CASE WHEN deleted THEN NULL ELSE created_at END,'score',CASE WHEN deleted THEN NULL ELSE score END,
-  'deleted',deleted,'locked',locked OR deleted,'author',CASE WHEN NOT deleted THEN byline(author_id) END)
+  'deleted',deleted,'revision',CASE WHEN NOT deleted THEN version END,'locked',locked OR deleted,'author',CASE WHEN NOT deleted THEN byline(author_id) END)
  FROM post WHERE id=root_id AND visibility='visible' AND
  (NOT deleted OR has_visible_contributions(root_id,NULL))
 $$;
@@ -312,9 +430,9 @@ BEGIN
  IF thread(root_id) IS NULL OR (parent_key IS NOT NULL AND NOT reply_is_public(root_id,parent_key)) THEN RETURN NULL; END IF;
  RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id',r.id,'depth',r.depth,'body',r.body,'deleted',r.deleted,
    'createdAt',CASE WHEN r.deleted THEN NULL ELSE r.created_at END,'score',CASE WHEN r.deleted THEN NULL ELSE r.score END,
-   'hasChildren',CASE WHEN r.deleted THEN true ELSE has_visible_contributions(root_id,r.id) END,
+   'revision',CASE WHEN NOT r.deleted THEN r.version END,'hasChildren',CASE WHEN r.deleted THEN true ELSE has_visible_contributions(root_id,r.id) END,
    'positionCreatedAt',r.created_at,'author',CASE WHEN NOT r.deleted THEN byline(r.author_id) END) ORDER BY r.created_at,r.id),'[]')
- FROM (SELECT id,depth,body,deleted,created_at,score,author_id FROM reply
+ FROM (SELECT id,depth,body,deleted,created_at,score,author_id,version FROM reply
   WHERE post_id=root_id AND (parent_id=parent_key OR (parent_key IS NULL AND parent_id IS NULL)) AND visibility='visible'
    AND (NOT deleted OR has_visible_contributions(root_id,reply.id))
    AND (after_id IS NULL OR (created_at,id)>(after_created,after_id))
@@ -350,6 +468,8 @@ BEGIN
    jsonb_build_object('version',version_value,'title',CASE WHEN item_id IS NULL THEN root.title END,
     'body',CASE WHEN item_id IS NULL THEN root.body ELSE item.body END) END);
 END $$;
+
+/* FORUM_MODERATION */
 
 REVOKE ALL ON ALL TABLES IN SCHEMA forum_fixture FROM PUBLIC;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA forum_fixture FROM PUBLIC;
