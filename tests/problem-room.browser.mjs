@@ -38,11 +38,11 @@ try {
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin='http://127.0.0.1:'+server.address().port;
   browser = await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   await mkdir('work',{recursive:true});
-  for (const kind of ['practice','arena','imported']) for (const width of [375,1440]) for (const theme of ['light','dark']) {
+  for (const kind of ['practice','arena','imported','checked']) for (const width of [375,1440]) for (const theme of ['light','dark']) {
     const context = await browser.newContext({viewport:{width,height:900}});
     await context.addInitScript(theme=>document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.toggle('dark',theme==='dark')),theme);
     const page = await context.newPage(); page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(origin+'/?kind='+kind);await page.locator('[data-answer-workspace]').waitFor();
+    await page.goto(origin+'/?kind='+kind);await page.locator(kind==='imported'?'[role="tablist"][aria-label="Problem steps"]':'[data-answer-workspace]').waitFor();
     assert.equal(await page.getByRole('heading',{level:1}).count(),1);checks++;
     assert.equal(await page.locator('main#solver-main').count(),1);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);checks++;
@@ -62,16 +62,25 @@ try {
       await page.goBack();await field.waitFor();assert.equal(await field.inputValue(),'123','tab-session draft survives continuation and browser return');
       checks+=3;
     }
-    assert.equal(await rail.evaluate(el=>getComputedStyle(el).position),width===375?'static':'sticky');checks++;
     if(kind==='imported') {
-      await page.getByRole('tab',{name:'Worked solution',exact:false}).click();
-      assert.equal(await page.locator('[aria-label="Your solution"]').count(),1,'submission remains mounted beside document tabs');checks++;
+      // The written solution is hidden for now (SHOW_WRITTEN_SOLUTION), so an archive problem without automatic checks has no answer column.
+      assert.equal(await rail.count(),0,'no answer column without automatic checks');
+      for (const name of ['Your solution','Check your answer']) assert.equal(await page.locator(`[aria-label="${name}"]`).count(),0,name+' is absent');
+      assert.equal(await page.getByRole('link',{name:'Sign in to submit',exact:true}).count(),0,'no submission form');checks+=4;
+    } else {
+      assert.equal(await rail.evaluate(el=>getComputedStyle(el).position),width===375?'static':'sticky');checks++;
+      if(kind==='checked') {
+        await page.getByRole('tab',{name:'Worked solution',exact:false}).click();
+        assert.equal(await page.locator('[aria-label="Check your answer"]').count(),1,'the answer check remains mounted beside document tabs');checks++;
+        assert.equal(await page.locator('[aria-label="Your solution"]').count(),0,'the written solution is hidden');
+        assert.equal(await page.getByText('Save full working or attachments',{exact:true}).count(),0,'no full working block');checks+=2;
+      }
+      await rail.focus();assert.equal(await rail.evaluate(el=>document.activeElement===el),true);checks++;
     }
-    await rail.focus();assert.equal(await rail.evaluate(el=>document.activeElement===el),true);checks++;
     const axe = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     assert.deepEqual(axe.violations.filter(v=>['serious','critical'].includes(v.impact)),[]);checks++;
     await page.screenshot({path:'work/room-'+kind+'-'+width+'-'+theme+'.png',fullPage:false});
     await context.close();
   }
-  assert.deepEqual(errors,[]);console.log('PASS '+checks+' shared room layout, keyboard and axe checks across three readers, two widths and two themes. Sessions and source failures are synthetic.');
+  assert.deepEqual(errors,[]);console.log('PASS '+checks+' shared room layout, keyboard and axe checks across four readers, two widths and two themes. Sessions and source failures are synthetic.');
 } finally { await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));await rm(temp,{recursive:true,force:true}); }

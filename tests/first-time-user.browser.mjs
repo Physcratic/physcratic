@@ -262,10 +262,12 @@ try {
     const archiveTabs = page.getByRole("tablist", { name: "Problem steps" });
     await archiveTabs.waitFor({ timeout: 30000 });
     const tabNames = await archiveTabs.getByRole("tab").allInnerTexts();
-    // The unified workspace (#137) keeps Your solution on the page as step 2, so the tabs are the statement (1) and the worked solution (4).
-    ok(tabNames.length === 2 && /^1\s*Problem statement/.test(tabNames[0].replace(/\n/g, " ")) && /^4\s*Worked solution/.test(tabNames[1].replace(/\n/g, " ")), `archive tabs follow the steps (${tag})`);
+    // With no answer column (SHOW_WRITTEN_SOLUTION is false and this problem has no automatic checks) the tabs carry no
+    // step numbers, so a student never sees 1 then 4.
+    ok(tabNames.length === 2 && tabNames[0].trim() === "Problem statement" && tabNames[1].trim() === "Worked solution", `archive tabs have no step numbers without an answer column (${tag}: ${JSON.stringify(tabNames)})`);
     await tapTarget(archiveTabs.getByRole("tab").first(), `archive tab ${tag}`);
-    ok(await page.getByRole("region", { name: "Your solution", exact: true }).count() === 1, `Your solution stays on the page, named (${tag})`);
+    // The written solution is hidden for now (SHOW_WRITTEN_SOLUTION). This problem has no automatic checks, so it has no answer column.
+    ok(await page.getByRole("region", { name: "Check your answer", exact: true }).count() === 0 && await page.getByRole("region", { name: "Your solution", exact: true }).count() === 0, `no answer column without automatic checks (${tag})`);
     await noSidewaysScroll(page, `archive ${tag}`);
     await shot(page, `03b-archive-${tag}`);
 
