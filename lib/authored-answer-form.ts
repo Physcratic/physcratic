@@ -20,7 +20,7 @@ const labels: Record<AnswerBuffer["kind"], string> = {
 const help: Record<AnswerBuffer["kind"], string> = {
   numeric: "A finite, representable decimal or scientific-notation number, for example -0.5 or 1.2e3.",
   expression: "Type / for a fraction, ^ for a power, or sqrt for a square root. You can also type supported LaTeX.",
-  manual: "Up to 4000 characters. This answer is saved with an explicit ungraded outcome.",
+  manual: "Your answer is saved to your account but not checked automatically. Up to 4000 characters.",
 };
 /** The longest text each box takes. They match the stored buffer, so a typed edit is never refused. Null is no limit. */
 export const answerLimits: Readonly<Record<AnswerBuffer["kind"], number | null>> = { numeric: 80, expression: null, manual: 4000 };
@@ -38,6 +38,11 @@ export function answerPart(part: { id: string; label: string; answerMode: Answer
     symbolConditions: [],
     help: help[part.answerMode],
   };
+}
+
+/** The note above a manual answer. It points to the worked solution only when the problem publishes one. */
+export function manualNote(help: string, hasWorkedSolution: boolean): string {
+  return hasWorkedSolution ? `${help} You can compare it with the worked solution.` : help;
 }
 
 /** The text in the part's box. Units have their own box. */

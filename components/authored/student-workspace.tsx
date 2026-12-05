@@ -32,7 +32,7 @@ import { FeedbackBox, PartChip, SolveSteps, StepNumber } from "@/components/phys
 import { AnswerCheckForm, type AnswerFieldOptions } from "@/components/physics/answer-check-form";
 import { Input } from "@/components/ui/input";
 import { FieldDescription, FieldLabel } from "@/components/ui/field";
-import { answerLimits, answerPart, bufferText, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
+import { answerLimits, answerPart, bufferText, manualNote, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/authoring/editor-fields";
 import { numericUnitsHelp } from "@/lib/authored-grading-contracts";
@@ -731,12 +731,14 @@ function PrivateWorkspace({
                     busy={state.busy}
                     error=""
                     reasoningBoxes
-                    locked={Boolean(receipt) || pendingHere || state.rawRecovery !== null}
+                    locked={receipt ? "Attempt already saved" : pendingHere || state.rawRecovery !== null}
                     checkDisabled={!ready || Boolean(pending) || Boolean(receipt) || state.rawRecovery !== null}
                     onTryAgain={() => session.startAnother(revision.id, part.id)}
-                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next))}
+                    tryAgainDisabled={state.busy || Boolean(pending) || !ready}
+                    focusableCheckHeading
+                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next), manualNote(checkPart.help, revision.solutionPolicy === publicSolutionPolicy))}
                     notices={receipt && verdict && (
-                      <div ref={resultRef} tabIndex={-1} className="focus:outline-none">
+                      <div ref={resultRef} tabIndex={-1} role="status" className="focus:outline-none">
                         <p className="break-words text-sm text-muted-foreground">
                           Saved attempt {receipt.attempt.attemptNumber}. {attemptRecord(receipt.attempt)}
                         </p>
@@ -810,11 +812,12 @@ function attemptRecord(a: AuthoredAttempt) {
   return `${a.solutionEvidence ? "" : a.assisted ? "Assisted (server record). " : "Unassisted (server record). "}Submitted answer: ${answerText(a.answer)}`;
 }
 /** Input limits match the stored buffer. A numeric part adds its Units box and an expression its draft error. */
-function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onChange: (next: AnswerBuffer) => void): AnswerFieldOptions {
+function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onChange: (next: AnswerBuffer) => void, note: string): AnswerFieldOptions {
   const maxLength = answerLimits[buffer.kind];
   if (buffer.kind === "numeric")
     return {
       maxLength,
+      inlineHelp: true,
       after: (
         <div className="flex flex-col gap-2">
           <FieldLabel htmlFor={`${fieldId}-units`}>Units</FieldLabel>
@@ -827,6 +830,7 @@ function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onCha
     const error = expressionDraftError(buffer.expression);
     return {
       maxLength,
+      inlineHelp: true,
       loadTimeoutMs: 10000,
       checkSymbols: !error,
       invalid: Boolean(error),
@@ -834,5 +838,5 @@ function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onCha
       after: <p id={`${fieldId}-limit`} role="status" aria-live="polite" className="text-sm text-destructive empty:hidden">{error}</p>,
     };
   }
-  return { maxLength };
+  return { maxLength, note };
 }

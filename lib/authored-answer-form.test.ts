@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { answerLimits, answerPart, bufferText, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "./authored-answer-form";
+import { answerLimits, answerPart, manualNote, bufferText, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "./authored-answer-form";
 import { StudentSolverSession, type AnswerBuffer } from "./authored-student";
 import { unreadableAnswerMessage } from "./authored-feedback";
 
@@ -20,7 +20,7 @@ test("each community part kind is drawn as the matching archive box", () => {
   const manual = answerPart({ id: "p3", label: "C", answerMode: "manual" }, 2, []);
   assert.equal(manual.kind, "self-review", "a manual answer is the self-review box with its reasoning field");
   assert.equal(manual.label, "Manual answer");
-  assert.match(manual.help, /explicit ungraded outcome/);
+  assert.equal(manual.help, "Your answer is saved to your account but not checked automatically. Up to 4000 characters.");
   assert.equal(answerPart({ id: "p4", label: "", answerMode: "numeric" }, 3, []).sourcePart, "4", "an unlabelled part is numbered from one");
   assert.equal(answerPart({ id: "p5", label: "", answerMode: "numeric" }, 0, []).sourcePart, "1");
 });
@@ -79,4 +79,15 @@ test("the box limits are exactly what the stored buffer accepts", () => {
   assert.notEqual(edit({ kind: "manual", text: fill(answerLimits.manual! + 1) }), "");
   assert.equal(answerLimits.expression, null, "an expression box has no limit, the recovery budget reports long work");
   assert.equal(edit({ kind: "expression", expression: fill(5000) }), "");
+});
+
+test("the manual note names the worked solution only when the problem has one, and says not checked once", () => {
+  const help = answerPart({ id: "p", label: "C", answerMode: "manual" }, 2, []).help;
+  assert.equal(manualNote(help, false), help);
+  assert.equal(manualNote(help, true), `${help} You can compare it with the worked solution.`);
+  for (const note of [manualNote(help, false), manualNote(help, true)]) {
+    assert.doesNotMatch(note, /graded/i);
+    assert.equal(note.match(/not checked/g)?.length, 1);
+  }
+  assert.doesNotMatch(manualNote(help, false), /solution/i);
 });

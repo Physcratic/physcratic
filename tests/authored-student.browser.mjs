@@ -483,7 +483,8 @@ try {
   const archiveWords = { Correct: "Correct.", Incorrect: "Not correct.", "Needs review": "Could not be decided.", Ungraded: "Review your working" };
   async function saved(status) {
     await page.locator("#answer-workspace").getByText(archiveWords[status], { exact: true }).waitFor();
-    await page.locator("#answer-workspace").getByText(/^Saved attempt \d+\./).waitFor();
+    // The saved attempt line is a status, so a screen reader hears it when focus moves there.
+    await page.locator("#answer-workspace").getByRole("status").filter({ hasText: /^Saved attempt \d+\./ }).waitFor();
   }
   await account();
   assert.equal(
@@ -593,6 +594,19 @@ try {
     console.log(`PASS denied solution feedback visible/focused at ${width}px`);
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
+  // The number help and the typing hint sit under their boxes and describe them. No collapsed notes.
+  {
+    const help = page.locator("#answer-workspace").getByText("A finite, representable decimal or scientific-notation number, for example -0.5 or 1.2e3.", { exact: true });
+    assert.equal(await help.isVisible(), true);
+    const helpId = await help.getAttribute("id");
+    const describedBy = (await page.getByLabel(/Numerical answer$/).getAttribute("aria-describedby")).split(" ");
+    assert.ok(helpId && describedBy.includes(helpId), "the number help describes the box");
+    for (const id of describedBy) if (!id.endsWith("-result")) assert.equal(await page.locator(`[id="${id}"]`).count(), 1, `aria-describedby ${id} exists`);
+    assert.equal(await page.getByText("Notes for each part", { exact: true }).count(), 0);
+  }
+  // The steps link to Check moves focus to the Check heading.
+  await page.getByRole("link", { name: /Check$/ }).click();
+  await until(() => page.evaluate(() => document.activeElement?.id === "step-check" && document.activeElement.tagName === "H3"), "Check step link focuses the heading");
   await page.getByLabel(/Numerical answer$/).fill("2");
   await page.getByLabel("Units", { exact: true }).fill("1");
   await page
@@ -602,7 +616,9 @@ try {
   // A saved attempt locks its boxes and Check until another attempt starts, and the summary says it is saved.
   assert.equal(await page.getByLabel(/Numerical answer$/).isDisabled(), true);
   assert.equal(await page.getByLabel("Units", { exact: true }).isDisabled(), true);
-  assert.equal(await page.getByRole("button", { name: "Check answer", exact: true }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Attempt already saved", exact: true }).isDisabled(), true, "the locked Check says the attempt is saved");
+  assert.equal(await page.getByRole("button", { name: "Check answer", exact: true }).count(), 0);
+  await until(() => page.evaluate(() => document.activeElement?.getAttribute("role") === "status" && /^Saved attempt 1\./.test(document.activeElement.textContent ?? "")), "focus moves to the saved attempt status");
   await page.getByText("1 correct, 0 incorrect. Saved to your account.", { exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Start another attempt", exact: true }).count(), 1, "a correct attempt offers another attempt");
   assert.equal(await page.getByRole("button", { name: "Try again", exact: true }).count(), 0);
@@ -627,8 +643,26 @@ try {
   await submit();
   await saved("Incorrect");
   await choose(1);
+  // The expression typing hint sits under the maths field and describes it.
+  {
+    const hint = page.locator("#answer-workspace").getByText(/^Type \/ for a fraction/);
+    await hint.waitFor();
+    const hintId = await hint.getAttribute("id");
+    assert.ok(hintId);
+    await until(async () => ((await page.locator("math-field").first().getAttribute("aria-describedby")) ?? "").split(" ").includes(hintId), "the typing hint describes the maths field");
+  }
   await fillExpression(page, "x*x+137");
+  // While another part's submission is in flight, part A's Try again cannot start another attempt.
+  delayNext = true;
   await submit();
+  await until(() => Boolean(releasePost), "delayed post");
+  await choose(0);
+  await saved("Incorrect");
+  assert.equal(await page.getByRole("button", { name: "Try again", exact: true }).isDisabled(), true, "Try again waits for the pending submission");
+  releasePost();
+  releasePost = undefined;
+  await until(() => page.getByRole("button", { name: "Try again", exact: true }).isEnabled(), "Try again returns once nothing is pending");
+  await choose(1);
   await saved("Correct");
   await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
   // Phase 1: sin^2 + cos^2 is now checked like any expression (incorrect against x^2 + 137). A symbol the key does not use still needs review.
@@ -638,6 +672,14 @@ try {
   assert.equal(await page.getByRole("button", { name: "Try again", exact: true }).count(), 1, "an undecided attempt still offers another attempt");
   await page.getByText("Some checks could not be decided", { exact: true }).waitFor();
   await choose(2);
+  // The manual note says once that the answer is not checked, and names the worked solution only when there is one.
+  {
+    const note = await page.locator("#answer-workspace [role=alert], #answer-workspace [data-slot=alert]").first().innerText();
+    const solution = (await page.getByRole("tab", { name: /Worked solution/ }).count()) > 0;
+    assert.match(note, /Your answer is saved to your account but not checked automatically\. Up to 4000 characters\./);
+    assert.equal(/worked solution/i.test(note), solution, note);
+    assert.doesNotMatch(note, /ungraded|not graded/i, note);
+  }
   await page
     .getByLabel(/^Your reasoning for /)
     .fill("Energy is conserved; <script>never execute</script>");
