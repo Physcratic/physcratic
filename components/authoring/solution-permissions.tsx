@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { readReply, requestFailureMessage } from "@/lib/request-failure";
+import { failureCopy } from "@/lib/request-failure-copy";
 import { z } from "zod";
 import {
   studentRequest,
@@ -149,17 +151,14 @@ export function SolutionPermissions({ problemId }: { problemId: string }) {
           expiresAt: enabled ? expiry || null : null,
         }),
       });
-      if (!response.ok) throw Error();
-      await response.json();
+      await readReply(response);
       if (serial === epoch.current)
         setMessage(
           "Change acknowledged. Reload permission metadata to verify its current state.",
         );
-    } catch {
+    } catch (error) {
       if (serial === epoch.current)
-        setMessage(
-          "Change uncertain or conflicted (possibly 409). Do not retry the PUT. Reload permission metadata before another deliberate change.",
-        );
+        setMessage(requestFailureMessage(error, failureCopy.solutionPermission));
     } finally {
       if (serial === epoch.current) {
         lock.current = false;

@@ -10,6 +10,8 @@ export class ApiRequestError extends Error {
     message: string,
     readonly kind: ApiFailure,
     readonly status?: number,
+    /** True when the message is the server's own words rather than this client's fallback. */
+    readonly serverMessage = false,
   ) {
     super(message);
     this.name = "ApiRequestError";
@@ -69,17 +71,21 @@ export async function fetchJson<T>(
           response.status,
         );
     }
-    if (!response.ok)
-      throw new ApiRequestError(
+    if (!response.ok) {
+      const serverMessage =
         result &&
-          typeof result === "object" &&
-          "error" in result &&
-          typeof result.error === "string"
+        typeof result === "object" &&
+        "error" in result &&
+        typeof result.error === "string"
           ? result.error
-          : "The service is unavailable. Please retry.",
+          : "";
+      throw new ApiRequestError(
+        serverMessage || "The service is unavailable. Please retry.",
         "http",
         response.status,
+        Boolean(serverMessage),
       );
+    }
     return result as T;
   } catch (error) {
     if (controller.signal.aborted) {

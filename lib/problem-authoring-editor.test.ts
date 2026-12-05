@@ -12,6 +12,7 @@ import {
   type EditorDraft,
 } from "./problem-authoring-editor";
 import { authoredDraftSchema } from "./problem-authoring";
+import { RequestFailure, requestFailureText } from "./request-failure";
 function fixture(): EditorDraft {
   return {
     problemId: randomUUID(),
@@ -498,4 +499,62 @@ test("recovery and conflict decisions retain current publication policy without 
     assert.equal(session.snapshot().draft.publishedSolutionPolicy, next.publishedSolutionPolicy);
     session.dispose();
   }
+});
+
+// Plain messages by cause, for the request adapter, autosave and publish. The raw browser text never reaches the student.
+const causeFetchers: Record<string, { fetcher: typeof fetch; text: string; uncertain: boolean }> = {
+  offline: { fetcher: async () => { throw new TypeError("Failed to fetch"); }, text: requestFailureText.offline, uncertain: true },
+  timeout: { fetcher: async () => { throw new DOMException("signal timed out", "TimeoutError"); }, text: requestFailureText.timeout, uncertain: true },
+  unreadable: { fetcher: async () => new Response("<html>Unexpected token</html>", { status: 200 }), text: requestFailureText.unreadable, uncertain: true },
+  server: { fetcher: async () => Response.json({ error: "PRIVATE_STACK" }, { status: 500 }), text: requestFailureText.server, uncertain: true },
+  "rate-limit": { fetcher: async () => new Response("slow down", { status: 429 }), text: requestFailureText["rate-limit"], uncertain: false },
+};
+const leaks = /Failed to fetch|signal timed out|Unexpected token|PRIVATE|SyntaxError|TimeoutError/;
+for (const [cause, { fetcher, text, uncertain }] of Object.entries(causeFetchers)) {
+  test(`Studio autosave, ${cause}: a plain message, work kept in this tab, autosave paused for Retry saving`, async () => {
+    const local = storage();
+    const session = new DraftEditorSession(fixture(), (d) => draftRequest("/draft", "PUT", d, fetcher), local, "u:d", 10000);
+    session.edit((d) => {
+      d.content.title = "Kept";
+    });
+    assert.equal(await session.flush(), false);
+    const { phase, message } = session.snapshot();
+    assert.equal(phase, "error");
+    assert.doesNotMatch(message, leaks);
+    assert.equal(
+      message,
+      `${uncertain ? "Saving wasn't confirmed." : "Not saved."} ${text} Your changes are kept in this tab. Use Retry saving when you're ready.`,
+    );
+    assert.ok(local.getItem("u:d")?.includes("Kept"));
+    session.dispose();
+  });
+  test(`Studio publish, ${cause}: a plain message that says whether it may have gone through`, async () => {
+    const session = new DraftEditorSession(fixture(), saved, storage(), "u:d", 10000);
+    assert.equal(await session.publish("publish", (d) => draftRequest("/publish", "POST", { version: d.version }, fetcher)), false);
+    const { message } = session.snapshot();
+    assert.doesNotMatch(message, leaks);
+    assert.equal(
+      message,
+      uncertain
+        ? `Publishing wasn't confirmed. ${text} Your draft is kept in this tab. Reload Studio to see whether it went through before publishing again.`
+        : `Couldn't publish. ${text} Your draft is kept in this tab.`,
+    );
+    session.dispose();
+  });
+}
+test("Studio publish keeps the server's own 4xx words", async () => {
+  const session = new DraftEditorSession(fixture(), saved, storage(), "u:d", 10000);
+  await session.publish("publish", (d) =>
+    draftRequest("/publish", "POST", { version: d.version }, async () => Response.json({ error: "Add a title before publishing." }, { status: 400 })),
+  );
+  assert.equal(session.snapshot().message, "Couldn't publish. Add a title before publishing. Your draft is kept in this tab.");
+  session.dispose();
+});
+test("draftRequest turns a non-JSON success into an unreadable failure and keeps the status of a bare error", async () => {
+  await assert.rejects(draftRequest("/d", "GET", undefined, async () => new Response("<html>", { status: 200 })), (e) => e instanceof RequestFailure && e.kind === "unreadable");
+  await assert.rejects(
+    draftRequest("/d", "GET", undefined, async () => new Response("<html>", { status: 409 })),
+    (e) => e instanceof DraftRequestError && e.status === 409 && !e.readable,
+  );
+  assert.equal(await draftRequest("/d", "DELETE", undefined, async () => new Response(null, { status: 204 })), null);
 });

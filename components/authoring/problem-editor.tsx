@@ -1,5 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ReadableRequestError, requestFailureMessage } from "@/lib/request-failure";
+import { failureCopy } from "@/lib/request-failure-copy";
 import { ArrowLeft, Eye, FilePenLine, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,7 +80,7 @@ export function ProblemEditor({
       async (draft) => {
         if (creating) {
           // Only the first save creates. A later save from this session would race the saved draft that replaces it.
-          if (created) throw new Error("Your first draft was saved.");
+          if (created) throw new ReadableRequestError("Your first draft was saved.");
           const saved = editorDraftSchema.parse(await draftRequest(editorBase, "POST", draftPayload(draft)));
           created = true;
           try {
@@ -219,11 +221,7 @@ export function ProblemEditor({
       );
       setLatest(server);
     } catch (error) {
-      setNotice(
-        error instanceof Error
-          ? error.message
-          : "Could not load the server copy. Local work is retained.",
-      );
+      setNotice(requestFailureMessage(error, failureCopy.studioServerCopy));
     } finally {
       setFetchingLatest(false);
     }

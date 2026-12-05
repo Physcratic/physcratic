@@ -5,9 +5,12 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type Rea
 import useSWR, { useSWRConfig } from "swr";
 import { FileUp, Loader2, Save, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { submissionLimits, type SubmissionEvidence, type SolutionSubmission } from "@/lib/solution-grading";
+import { solutionSubmissionSchema, submissionLimits, type SubmissionEvidence, type SolutionSubmission } from "@/lib/solution-grading";
+import { submissionIssueMessage } from "@/lib/submission-issue";
 import { SolutionRecovery, type SolutionDraft } from "@/lib/solution-recovery";
 import { practiceSessionStorage } from "@/lib/practice-check-client";
+import { readReply, requestFailureMessage } from "@/lib/request-failure";
+import { failureCopy } from "@/lib/request-failure-copy";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -104,12 +107,11 @@ function SolutionEditor({ account, problemId, source, sourceError, retrySource }
         const form = new FormData();
         form.set("file", file);
         const response = await fetch("/api/solution-evidence", { method: "POST", headers: { "X-Practice-Account": account }, body: form, signal: controller.signal });
-        const result = await response.json();
+        const result = await readReply(response);
         if (!active.current || controller.signal.aborted) return;
-        if (!response.ok) throw new Error(result.error ?? "Upload failed. Please retry.");
-        setEvidence((current) => [...current, result]);
+        setEvidence((current) => [...current, result as UploadedEvidence]);
       }
-    } catch (reason) { if (active.current && !controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Upload failed. Please retry."); } finally { if (active.current && flight.current === controller) { flight.current = null; setUploading(false); } }
+    } catch (reason) { if (active.current && !controller.signal.aborted) setError(requestFailureMessage(reason, failureCopy.solutionUpload)); } finally { if (active.current && flight.current === controller) { flight.current = null; setUploading(false); } }
   }
   async function send(request: SolutionSubmission) {
     if (!active.current || flight.current || !journal) return;
@@ -118,25 +120,32 @@ function SolutionEditor({ account, problemId, source, sourceError, retrySource }
     setSaving(true);
     try {
       const response = await fetch("/api/submissions", { method: "POST", headers: { "Content-Type": "application/json", "X-Practice-Account": account }, body: JSON.stringify(request), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]) });
-      const result = await response.json();
+      let result: unknown;
+      try { result = await readReply(response); } catch (reason) { if (!active.current || controller.signal.aborted) return; if (!response.ok) journal.reject(response.status); throw reason; }
       if (!active.current || controller.signal.aborted) return;
-      if (!response.ok) { journal.reject(response.status); throw new Error(result.error ?? "Saving failed. Please retry."); }
       journal.accept(result);
       void mutate((key) => Array.isArray(key) && ["/api/submissions", "/api/dashboard", "/api/individual-rating"].includes(key[0]) && key[1] === account);
-    } catch (reason) { if (active.current && !controller.signal.aborted) setError(reason instanceof Error ? reason.message : "The save could not be confirmed. Retry the original save."); } finally { if (active.current && flight.current === controller) { flight.current = null; setSaving(false); refresh(n => n + 1); } }
+    } catch (reason) { if (active.current && !controller.signal.aborted) setError(requestFailureMessage(reason, failureCopy.solutionSave)); } finally { if (active.current && flight.current === controller) { flight.current = null; setSaving(false); refresh(n => n + 1); } }
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!journal || saving || uploading || flight.current || changedVersion || sourceError) return;
+    const attempt = {
+      problemId, problemVersion: version, partId, working, finalAnswer,
+      evidence: evidence.map(({ id, mediaType, bytes, sha256 }) => ({ id, mediaType, bytes, sha256 })),
+      ...(evidence.length ? { transcription: { text: transcription, confirmed: confirmed as true } } : {}),
+    };
+    // Checked here first so the schema's own wording never reaches the student. The journal checks again.
+    const check = solutionSubmissionSchema.safeParse({ ...attempt, idempotencyKey: crypto.randomUUID() });
+    if (!check.success) { setError(submissionIssueMessage(check.error.issues)); return; }
     try {
-      const request = journal.begin({
-        problemId, problemVersion: version, partId, working, finalAnswer,
-        evidence: evidence.map(({ id, mediaType, bytes, sha256 }) => ({ id, mediaType, bytes, sha256 })),
-        ...(evidence.length ? { transcription: { text: transcription, confirmed: confirmed as true } } : {}),
-      });
+      const request = journal.begin(attempt);
       refresh(n => n + 1);
       void send(request);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Check your submission."); refresh(n => n + 1); }
+    } catch (reason) {
+      // With the schema checked above, the journal only throws its own sentences: finish the current attempt, the version changed, too large, or could not keep it for retry.
+      setError(reason instanceof Error ? reason.message : "Check your attempt and save again."); refresh(n => n + 1);
+    }
   }
   if (!journal) return <p role="status">Recovering working from this tab.</p>;
   return <Card className="shadow-none">

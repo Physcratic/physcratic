@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ReadableRequestError, readReply, requestFailureMessage } from "./request-failure";
+import { failureCopy } from "./request-failure-copy";
 import {
   authoredDraftSchema,
   authoredDocumentSchema,
@@ -60,12 +62,13 @@ export const editorDraftSchema = z.object({
 export type EditorDraft = z.infer<typeof editorDraftSchema>;
 export type EditorBlock = AuthoredDocument["context"][number];
 export const editorBase = "/api/authored-problems/drafts";
-export class DraftRequestError extends Error {
+export class DraftRequestError extends ReadableRequestError {
   constructor(
     public status: number,
     message: string,
   ) {
-    super(message);
+    super(message || "The request didn't go through.", status, message.trim().length > 0);
+    this.name = "DraftRequestError";
   }
 }
 export async function draftRequest(
@@ -82,13 +85,13 @@ export async function draftRequest(
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const result = response.status === 204 ? null : await response.json();
-  if (!response.ok)
-    throw new DraftRequestError(
-      response.status,
-      result?.error || "Request failed. Your local work is retained.",
-    );
-  return result;
+  try {
+    // Call sites parse what they use, as they did with response.json().
+    return (await readReply(response)) as any;
+  } catch (error) {
+    if (error instanceof ReadableRequestError) throw new DraftRequestError(response.status, error.message);
+    throw error;
+  }
 }
 export function newProblem() {
   return {
@@ -317,15 +320,20 @@ export class DraftEditorSession {
       this.emit({ phase: "saved", message: "All changes saved" });
     return !this.closed;
   }
-  fail(error: unknown) {
+  fail(error: unknown, action: "save" | "publish" | "unpublish" = "save") {
     const conflict = error instanceof DraftRequestError && error.status === 409;
     this.emit({
       phase: conflict ? "conflict" : "error",
       message: conflict
-        ? "A newer version exists. Autosave is paused; your local work is retained."
-        : error instanceof Error
-          ? error.message
-          : "Could not save. Your local work is retained.",
+        ? "A newer version exists. Autosave is paused and your changes are kept in this tab."
+        : requestFailureMessage(
+            error,
+            action === "publish"
+              ? failureCopy.studioPublish
+              : action === "unpublish"
+                ? failureCopy.studioUnpublish
+                : failureCopy.studioSave,
+          ),
     });
     this.backup();
   }
@@ -416,7 +424,7 @@ export class DraftEditorSession {
       this.backup();
       return true;
     } catch (error) {
-      this.fail(error);
+      this.fail(error, action);
       return false;
     } finally {
       this.emit({ busy: false });

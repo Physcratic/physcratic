@@ -1,0 +1,156 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { z } from "zod";
+import { ApiRequestError } from "./api-client";
+import {
+  ReadableRequestError,
+  RequestFailure,
+  readReply,
+  requestFailureKind,
+  requestFailureMessage,
+  requestFailureText,
+  type RequestFailureKind,
+} from "./request-failure";
+import { failureCopy } from "./request-failure-copy";
+
+const caught = async (work: () => unknown) => {
+  try {
+    await work();
+  } catch (error) {
+    return error;
+  }
+  throw new Error("expected a failure");
+};
+const zodError = () => {
+  try {
+    z.object({ id: z.uuid() }).parse({ id: "PRIVATE_DUMP" });
+  } catch (error) {
+    return error;
+  }
+  throw new Error("expected a ZodError");
+};
+const htmlReply = (status: number) =>
+  new Response("<html>PRIVATE_PAGE Unexpected token</html>", { status, headers: { "content-type": "text/html" } });
+
+/** Real failures as the browser and the server produce them, by cause. Every raw text says PRIVATE or is a browser string. */
+const raw: Record<RequestFailureKind, () => Promise<unknown>> = {
+  offline: async () => new TypeError("Failed to fetch"),
+  timeout: async () => new DOMException("signal timed out", "TimeoutError"),
+  unreadable: () => caught(() => readReply(htmlReply(200))),
+  server: () => caught(() => readReply(Response.json({ error: "PRIVATE_STACK at db.query" }, { status: 503 }))),
+  "rate-limit": () => caught(() => readReply(htmlReply(429))),
+};
+const rawTexts = ["Failed to fetch", "Load failed", "NetworkError", "signal timed out", "Unexpected token", "PRIVATE", "TimeoutError", "SyntaxError", "ZodError", "invalid_format"];
+const assertNoRawText = (message: string) => {
+  for (const text of rawTexts) assert.ok(!message.includes(text), `${JSON.stringify(message)} leaks ${text}`);
+};
+const kinds = Object.keys(raw) as RequestFailureKind[];
+const uncertainKinds = new Set<RequestFailureKind>(["offline", "timeout", "unreadable", "server"]);
+
+test("offline: every browser's fetch rejection and an offline navigator say cannot connect", () => {
+  for (const message of ["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource."]) {
+    assert.equal(requestFailureKind(new TypeError(message)), "offline");
+    assert.equal(requestFailureMessage(new TypeError(message)), requestFailureText.offline);
+  }
+  assert.equal(requestFailureKind(new Error("PRIVATE"), false), "offline");
+  assert.equal(requestFailureKind(new ApiRequestError("x", "network")), "offline");
+});
+
+test("timeout: an AbortSignal timeout, a 408 and a 504 say it took too long", async () => {
+  assert.equal(requestFailureKind(new DOMException("signal timed out", "TimeoutError")), "timeout");
+  assert.equal(requestFailureKind(await caught(() => readReply(htmlReply(408)))), "timeout");
+  assert.equal(requestFailureKind(await caught(() => readReply(htmlReply(504)))), "timeout");
+  assert.equal(requestFailureKind(new ApiRequestError("x", "timeout")), "timeout");
+  assert.equal(requestFailureMessage(new DOMException("signal timed out", "TimeoutError")), requestFailureText.timeout);
+});
+
+test("unreadable: a non-JSON success, a JSON parse error and a validation dump say the reply couldn't be read", async () => {
+  const html = await caught(() => readReply(htmlReply(200)));
+  assert.ok(html instanceof RequestFailure);
+  assert.equal(requestFailureKind(html), "unreadable");
+  assert.equal(requestFailureKind(new SyntaxError("Unexpected token < in JSON at position 0")), "unreadable");
+  assert.equal(requestFailureKind(zodError()), "unreadable");
+  assert.equal(requestFailureKind(new ApiRequestError("x", "invalid-response")), "unreadable");
+  assertNoRawText(requestFailureMessage(zodError()));
+  assert.equal(requestFailureMessage(zodError()), requestFailureText.unreadable);
+});
+
+test("server: a 5xx says something went wrong on our side and never shows the server's text", async () => {
+  for (const status of [500, 502, 503]) {
+    const error = await caught(() => readReply(Response.json({ error: "PRIVATE_STACK" }, { status })));
+    assert.equal(requestFailureKind(error), "server");
+    assert.equal(requestFailureMessage(error), requestFailureText.server);
+  }
+  const html = await caught(() => readReply(htmlReply(502)));
+  assert.equal(requestFailureMessage(html), requestFailureText.server);
+  assert.equal(requestFailureMessage(new ApiRequestError("PRIVATE", "http", 500, true)), requestFailureText.server);
+});
+
+test("rate limit: a 429 uses the server's own words when it gave some, else asks to wait", async () => {
+  const bare = await caught(() => readReply(htmlReply(429)));
+  assert.equal(requestFailureKind(bare), "rate-limit");
+  assert.equal(requestFailureMessage(bare), requestFailureText["rate-limit"]);
+  const daily = await caught(() => readReply(Response.json({ error: "Daily submission limit reached. Try again tomorrow." }, { status: 429 })));
+  assert.equal(requestFailureMessage(daily), "Daily submission limit reached. Try again tomorrow.");
+});
+
+test("a 4xx message the server wrote for a person passes through, a bare 4xx uses the fallback", async () => {
+  const conflict = await caught(() => readReply(Response.json({ error: "This revision uses public worked solutions." }, { status: 409 })));
+  assert.equal(requestFailureKind(conflict), null);
+  assert.equal(requestFailureMessage(conflict, { fallback: "Fallback." }), "This revision uses public worked solutions.");
+  const bare = await caught(() => readReply(htmlReply(413)));
+  assert.equal(requestFailureMessage(bare, { fallback: "Fallback." }), "Fallback.");
+  assert.equal(requestFailureMessage(new ApiRequestError("The service is unavailable. Please retry.", "http", 403)), "Something went wrong.");
+  assert.equal(requestFailureMessage(new ApiRequestError("Registration closed.", "http", 403, true)), "Registration closed.");
+});
+
+test("a server message without a full stop gets one, so it doesn't run into the next sentence", () => {
+  assert.equal(requestFailureMessage(new ReadableRequestError("Account changed", 409), { lead: "Not saved.", after: "Kept." }), "Not saved. Account changed. Kept.");
+  assert.equal(requestFailureMessage(new ReadableRequestError("Done?", 409)), "Done?");
+});
+
+test("an unknown exception never shows its own text", () => {
+  for (const error of [new Error("PRIVATE internal"), new RangeError("PRIVATE"), "PRIVATE string", { message: "PRIVATE" }, null, undefined])
+    assert.equal(requestFailureMessage(error, {}, true), "Something went wrong.");
+});
+
+test("readReply returns JSON on success and an empty body on 204", async () => {
+  assert.deepEqual(await readReply(Response.json({ ok: 1 })), { ok: 1 });
+  assert.equal(await readReply(new Response(null, { status: 204 })), null);
+  const error = await caught(() => readReply(Response.json({ error: "Gone." }, { status: 404 })));
+  assert.ok(error instanceof ReadableRequestError);
+  assert.equal(error.status, 404);
+});
+
+test("lead, uncertain lead, after and ifUncertain compose in that order", async () => {
+  const copy = { lead: "Lead.", uncertainLead: "Unsure.", after: "After.", ifUncertain: "Check." };
+  assert.equal(requestFailureMessage(new TypeError("Failed to fetch"), copy), `Unsure. ${requestFailureText.offline} After. Check.`);
+  assert.equal(requestFailureMessage(await raw["rate-limit"](), copy), `Lead. ${requestFailureText["rate-limit"]} After.`);
+  assert.equal(requestFailureMessage(new ReadableRequestError("Title is required.", 400), copy), "Lead. Title is required. After.");
+});
+
+// One test per cause per screen. The lead names what did not happen, the cause comes from the helper, the promise
+// is the screen's own, and the "may have gone through" words appear only when the request may really have.
+for (const [screen, copy] of Object.entries(failureCopy) as [string, (typeof failureCopy)[keyof typeof failureCopy]][])
+  for (const kind of kinds)
+    test(`${screen}: ${kind}`, async () => {
+      const error = await raw[kind]();
+      const message = requestFailureMessage(error, copy, true);
+      const unsure = uncertainKinds.has(kind);
+      assertNoRawText(message);
+      assert.ok(message.includes(requestFailureText[kind]), message);
+      const lead = unsure && "uncertainLead" in copy ? copy.uncertainLead : "lead" in copy ? copy.lead : undefined;
+      if (lead) assert.ok(message.startsWith(lead), message);
+      if ("after" in copy) assert.ok(message.includes(copy.after), message);
+      if ("ifUncertain" in copy) assert.equal(message.includes(copy.ifUncertain), unsure, message);
+    });
+
+test("every message follows the copy rules: no dashes or semicolons, sentence case, no promise of an automatic retry", () => {
+  const texts = [...Object.values(requestFailureText), ...Object.values(failureCopy).flatMap((copy) => Object.values(copy))];
+  for (const text of texts) {
+    assert.doesNotMatch(text, /[—–;]|\s-\s/, text);
+    assert.match(text, /^[A-Z]/, text);
+    assert.doesNotMatch(text, /we('|’)ll (try|retry)|automatically|try again for you/i, text);
+    assert.doesNotMatch(text, /\b409\b|\bPUT\b|\bJSON\b/, text);
+  }
+});
