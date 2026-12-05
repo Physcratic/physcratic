@@ -33,10 +33,10 @@ const text = (id, value) => ({ id, kind: "text", spans: [{ kind: "text", text: v
 const longLabel = "Energy balance for the sliding block while friction acts along the whole incline";
 assert.equal(longLabel.length, 80);
 const community = (empty) => ({ problemId, revisionId, policy: publicSolutionPolicy, media: [], parts: [
-  { partId: "33333333-3333-4333-8333-333333333333", label: "a", solution: empty ? [] : [text("44444444-4444-4444-8444-444444444444", "Community derivation for part a.")] },
-  { partId: "55555555-5555-4555-8555-555555555555", label: "b", solution: empty ? [] : [text("66666666-6666-4666-8666-666666666666", "Community derivation for part b.")] },
+  { partId: "33333333-3333-4333-8333-333333333333", label: "a", hints: [], solution: empty ? [] : [text("44444444-4444-4444-8444-444444444444", "Community derivation for part a.")] },
+  { partId: "55555555-5555-4555-8555-555555555555", label: "b", hints: [], solution: empty ? [] : [text("66666666-6666-4666-8666-666666666666", "Community derivation for part b.")] },
   // The longest label an author can give, 80 characters.
-  { partId: "77777777-7777-4777-8777-777777777777", label: longLabel, solution: empty ? [] : [text("88888888-8888-4888-8888-888888888888", "Community derivation for the long part.")] },
+  { partId: "77777777-7777-4777-8777-777777777777", label: longLabel, hints: [], solution: empty ? [] : [text("88888888-8888-4888-8888-888888888888", "Community derivation for the long part.")] },
 ] });
 
 const temp = await mkdtemp(join(tmpdir(), "physcratic-solution-frame-"));
