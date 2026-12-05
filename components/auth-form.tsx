@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { getSignupCaptchaToken } from "@/lib/signup-captcha-client";
 import { authClient } from "@/lib/auth-client";
+import { SIGN_IN_MESSAGES, SIGN_UP_MESSAGES, signInCause, signUpCause, type AuthFormFix, type SignInCause, type SignUpCause } from "@/lib/auth-form-errors";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -26,8 +27,10 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError =
   const [busy, setBusy] = useState(false);
   const [error, setErrorText] = useState("");
   // What the button under an error does: sign in instead, reset a password, jump to the Terms box, or try the same thing again.
-  const [fix, setFix] = useState<"sign-in" | "reset" | "terms" | "retry" | "reload" | null>(null);
-  const setError = (text: string, next: typeof fix = null) => { setErrorText(text); setFix(next); };
+  const [fix, setFix] = useState<AuthFormFix>(null);
+  const setError = (text: string, next: AuthFormFix = null) => { setErrorText(text); setFix(next); };
+  const showSignIn = (cause: Exclude<SignInCause, "unverified">) => setError(SIGN_IN_MESSAGES[cause].text, SIGN_IN_MESSAGES[cause].fix);
+  const showSignUp = (cause: SignUpCause) => setError(SIGN_UP_MESSAGES[cause].text, SIGN_UP_MESSAGES[cause].fix);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const creating = mode === "sign-up";
@@ -50,29 +53,23 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError =
     }
     const credentials = { email: String(form.get("email")).trim(), password: String(form.get("password")) };
     const callbackURL = `/sign-in?verified=1&returnTo=${encodeURIComponent(returnTo)}`;
+    let captchaToken: string | undefined;
+    if (creating) {
+      try { captchaToken = await getSignupCaptchaToken(); } catch {
+        showSignUp(signUpCause(null, { captchaFailed: true, online: navigator.onLine }));
+        setBusy(false);
+        return;
+      }
+    }
     try {
-      const captchaToken = creating ? await getSignupCaptchaToken() : undefined;
       const result = creating
         ? await authClient.signUp.email({ ...credentials, name: signUpName(form, publicProfileSignup), callbackURL }, { body: { termsAccepted, termsVersion: TERMS_VERSION, ...(username?.success ? { username: username.data, profileDisclosureVersion: PROFILE_PUBLICATION_POLICY_VERSION } : {}) }, headers: { "x-captcha-response": captchaToken! } })
         : await authClient.signIn.email({ ...credentials, callbackURL });
       if (result.error) {
-        if (creating && result.error.code === "TERMS_ACCEPTANCE_REQUIRED") {
-          setError("The Terms of Service have changed since this page opened. Reload the page, read them and tick the box again.", "reload");
-          return;
-        }
-        if (creating && publicProfileSignup && result.error.code === "PROFILE_SIGNUP_REQUIRED") {
-          setError("Reload this page to review the current public profile notice and check your username.", "reload");
-          return;
-        }
-        if (creating && publicProfileSignup && result.error.code === "FAILED_TO_CREATE_USER") {
-          setError("We could not create your account. Try a different username, or sign in if you already have an account.", "sign-in");
-          return;
-        }
-        if (!creating && result.error.code === "EMAIL_NOT_VERIFIED") {
-          setVerificationEmail(credentials.email);
-          return;
-        }
-        setError(creating ? "We could not create your account. Check that your email is spelled right and your password has at least 8 characters. If you already have an account, sign in instead." : "That email and password did not match. Check them and try again, or reset your password.", creating ? "sign-in" : "reset");
+        if (creating) { showSignUp(signUpCause(result.error, { publicProfileSignup })); return; }
+        const cause = signInCause(result.error);
+        if (cause === "unverified") { setVerificationEmail(credentials.email); return; }
+        showSignIn(cause);
         return;
       }
       if (creating) {
@@ -82,7 +79,8 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError =
       router.push(returnTo);
       router.refresh();
     } catch {
-      setError("We could not reach the account service. Check your connection and try again. What you typed is still here.", "retry");
+      if (creating) showSignUp(signUpCause(null, { thrown: true }));
+      else showSignIn("offline");
     } finally {
       setBusy(false);
     }
