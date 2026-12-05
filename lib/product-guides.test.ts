@@ -160,9 +160,17 @@ const studio = source("components/authoring/problem-editor.tsx", "components/aut
 const solving = source("components/physics/problem-room.tsx", "components/physics/archive-answer-panel.tsx", "components/physics/answer-check-form.tsx", "components/physics/problem-reader.tsx", "components/physics/problem-card.tsx", "components/physics/problem-library.tsx", "components/physics/topic-chips.tsx", "components/physics/arena-problem-reader.tsx", "components/physics/imported-problem-reader.tsx", "components/physics/corpus-problem-reader.tsx", "components/physics/solve-ui.tsx", "components/kokonutui/content.tsx", "components/kokonutui/sidebar.tsx", "lib/solve-feedback.ts", "lib/theme-setting.ts", "components/community/appearance-settings.tsx", "components/account-nav.tsx", "components/physics/dashboard-highlights.tsx", "components/tour/tours.ts", "components/tour/tour-help.tsx");
 
 test("every button, card and tab the write guide names exists in Problem Studio", () => {
-  for (const label of ["My drafts", "Help", "Write your first problem", "Equation", "What&apos;s the question?", "Main question", "Choose an image", "Describe the image", "Final Answer (Solution)", "Answer preview", "Worked solution (required)", "Add part", "Where&apos;s it from?", "Difficulty rating", "Done", "Publish", "All changes saved", "Correct", "Incorrect", "Needs review"]) {
+  for (const label of ["My drafts", "Help", "Write your first problem", "Equation", "What&apos;s the question?", "Main question", "Choose an image", "Describe the image", "Final Answer (Solution)", "Answer preview", "Worked solution (required)", "Add part", "Add sub-part", "Add equation to", "Add text to", "Students will see these hints.", "Part label shown to students", "More options", "Where&apos;s it from?", "Difficulty rating", "Done", "Publish", "All changes saved", "Correct", "Incorrect", "Needs review"]) {
     assert.ok(studio.includes(label), `Problem Studio has no "${label}"`);
   }
+});
+
+test("the write guide says hints and the worked solution are visible to students and that parts have no colour", () => {
+  const guide = text("how-to-write-a-problem");
+  assert.match(guide, /Students can open it and your hints/);
+  assert.match(guide, /Add sub-part a\(i\)/);
+  assert.match(guide, /Part label shown to students/);
+  assert.doesNotMatch(guide, /stays private until|own colour|one column/i);
 });
 
 test("removed quick practice shortcut stays absent from the solving screens and guide", () => {
