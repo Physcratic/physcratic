@@ -61,6 +61,22 @@ try {
   assert.equal(await b.evaluate(el => document.activeElement === el), true, 'Try again focuses part b'); checks++;
   assert.equal(await page.getByText('All checkable answers correct',{exact:true}).count(), 0); checks++;
 
+  // Try again follows the results, not the position: with a wrong and b right it goes to a, and it keeps what was typed.
+  await page.evaluate(() => { window.__probe.next = [{partId:'a',status:'incorrect',message:'A is off.'},{partId:'b',status:'correct',message:'B is right.'},{partId:'c',status:'inconclusive',message:'Unsure.'}]; });
+  await a.fill('9'); await b.fill('2');
+  await page.getByRole('button',{name:'Check answer',exact:true}).click();
+  await page.getByText('A is off.').waitFor();
+  await b.focus();
+  await page.getByRole('button',{name:'Try again'}).click();
+  assert.equal(await a.evaluate(el => document.activeElement === el), true, 'Try again focuses part a when a is the first part not correct'); checks++;
+  assert.equal(await a.inputValue(), '9', 'Try again keeps the typed answer'); checks++;
+  assert.equal(await b.inputValue(), '2', 'Try again keeps the other typed answer'); checks++;
+
+  // The Check button carries the tour target, and it stays on the button while busy.
+  const checkButton = page.getByRole('button',{name:'Check answer',exact:true});
+  assert.equal(await page.locator('[data-tour="check-button"]').count(), 1, 'one tour target for the Check button'); checks++;
+  assert.equal(await checkButton.getAttribute('data-tour'), 'check-button', 'the tour target is the Check button itself'); checks++;
+
   // The special kind offers infinity in its palette. Numeric parts have no palette.
   const field = page.locator('[data-field$="-c"]');
   await field.locator('math-field').first().waitFor({timeout:20000});
@@ -69,6 +85,18 @@ try {
   // The key sits in one of the pad's tabs. Look through each.
   const hasInfinity = async () => { const tabs = page.getByRole('tab'); for (let i = 0; i < await tabs.count(); i++) { await tabs.nth(i).click(); if (await page.getByRole('button',{name:/infinity/}).count()) return true; } return (await page.getByRole('button',{name:/infinity/}).count()) > 0; };
   assert.equal(await hasInfinity(), true, 'the special part has an infinity key'); checks++;
+
+  // While a check is running every box is disabled, the maths field included, and Check says it is working.
+  await page.evaluate(() => window.__probe.setBusy(true));
+  const busyButton = page.getByRole('button',{name:'Checking…'});
+  await busyButton.waitFor();
+  assert.equal(await busyButton.isDisabled(), true, 'Check is disabled while busy'); checks++;
+  assert.equal(await a.isDisabled(), true, 'the numeric box is disabled while busy'); checks++;
+  assert.equal(await field.locator('math-field').first().evaluate(el => el.disabled === true), true, 'the maths field is disabled while busy'); checks++;
+  await page.evaluate(() => window.__probe.setBusy(false));
+  await page.getByRole('button',{name:'Check answer',exact:true}).waitFor();
+  assert.equal(await field.locator('math-field').first().evaluate(el => el.disabled === true), false, 'the maths field is enabled again'); checks++;
+  assert.equal(await a.isDisabled(), false); checks++;
 
   // The solved note appears when every gradable part turns correct.
   await field.locator('math-field').first().click(); await page.keyboard.type('3'); await page.waitForTimeout(200);

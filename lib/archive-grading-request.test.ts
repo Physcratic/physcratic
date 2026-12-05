@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import net from "node:net";
+import test, { mock } from "node:test";
 import { readFileSync } from "node:fs";
 import { handleArchiveGrade } from "./archive-grading-request";
 import { getArchiveDefinition, archiveVersion } from "./archive-grading/catalog";
@@ -54,4 +55,40 @@ test("grading dependency graph has no auth, database, storage, progress or submi
   assert.doesNotMatch(reader + panel + form, /useProblemHistory|recordResult|\/api\/progress|\/api\/submissions|localStorage|sessionStorage/);
   assert.match(panel, /JSON\.stringify\(\{ problemId, version: data\.version, answers:/);
   assert.doesNotMatch(panel, /JSON\.stringify\([^\n]*working/);
+});
+
+test("grading makes no network call of any kind while it runs", async () => {
+  // Behaviour: every way out of the process is stubbed to record a call, then a correct, a wrong and an unreadable answer are graded.
+  const calls: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: unknown) => { calls.push(`fetch ${String(input)}`); throw new Error("network is off"); }) as typeof fetch;
+  const connect = mock.method(net.Socket.prototype, "connect", function () { calls.push("socket connect"); throw new Error("network is off"); });
+  try {
+    for (const latex of [String.raw`\frac{49}{10}`, "1", String.raw`\frac{`]) {
+      const response = await handleArchiveGrade(request({ ...body, answers: [{ partId: "answer", latex }] }), origins);
+      assert.equal(response.status, 200, latex);
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+    connect.mock.restore();
+  }
+  assert.deepEqual(calls, [], "grading touched the network");
+});
+
+test("no file in the grading graph can reach the network", () => {
+  // Source: the request handler and everything it imports from lib/ may not name any network primitive.
+  const network = /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|from\s*["'](?:node:)?(?:https?|net|tls|dns|http2|dgram)["']|require\(["'](?:node:)?(?:https?|net|tls|dns)["']\)|import\(\s*["']https?:/;
+  const seen = new Set<string>();
+  function walk(path: string) {
+    if (seen.has(path)) return;
+    seen.add(path);
+    const source = readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.doesNotMatch(source, network, `${path} names a network primitive`);
+    for (const match of source.matchAll(/(?:import|export)[\s\S]*?from\s*["'](\.[^"']+)["']/g)) {
+      const target = new URL(`${match[1]}.ts`, new URL(path, import.meta.url));
+      if (target.pathname.includes("/lib/")) walk(target.href);
+    }
+  }
+  walk("./archive-grading-request.ts");
+  assert.ok(seen.size > 3, "the walk reached the grading code");
 });

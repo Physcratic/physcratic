@@ -289,6 +289,31 @@ test(
         },
       );
       await t.test(
+        "the library reply carries no hints, private parts or solutions",
+        async () => {
+          // Each published problem has a private text hint. A reply must not hold it, in any shape, on any page or sort.
+          const keysOf = (value: unknown): string[] =>
+            Array.isArray(value)
+              ? value.flatMap(keysOf)
+              : value && typeof value === "object"
+                ? Object.entries(value).flatMap(([key, inner]) => [key, ...keysOf(inner)])
+                : [];
+          for (const params of [{}, { q: "pendulum" }, { sort: "rating" }, { tag: "Mechanics" }]) {
+            const response = await list(params);
+            assert.equal(response.status, 200);
+            const raw = await response.text();
+            const page = JSON.parse(raw);
+            assert.ok(page.problems.length > 0, "the page has problems to inspect");
+            assert.doesNotMatch(raw, /PRIVATE_HINT_SENTINEL/);
+            assert.deepEqual(
+              keysOf(page).filter((key) => /hint|solution|privateParts|answerKey/i.test(key)),
+              [],
+              "no hint, solution or private key anywhere in the reply",
+            );
+          }
+        },
+      );
+      await t.test(
         "taxonomy aliases filter legacy JSON before pagination without rewriting revisions",
         async () => {
           await pool.query("DELETE FROM authored_write_limit");
