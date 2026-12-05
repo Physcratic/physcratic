@@ -80,7 +80,7 @@ export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail})
   await reader.getByRole('button',{name:'Next page',exact:true}).click();await reader.getByText('Synthetic statement page two',{exact:true}).waitFor();
   const statementResponse=await guest.request.get(base+'/'+id+'/media/'+statement+'?revision='+rev);assert.equal(statementResponse.status(),200);assert.match(statementResponse.headers()['content-disposition'],/^attachment/);assert.match(statementResponse.headers()['content-security-policy'],/sandbox/);
   assert.equal((await guest.request.get(base+'/'+id+'/media/'+secret+'?revision='+rev)).status(),404);
-  assert.equal((await guest.request.get(base+'/drafts/'+id)).status(),401);assert.equal(await reader.getByRole('button',{name:'Submit answer',exact:true}).count(),0);
+  assert.equal((await guest.request.get(base+'/drafts/'+id)).status(),401);assert.equal(await reader.getByRole('button',{name:'Check answer',exact:true}).count(),0);
   const learner=await browser.newContext({viewport:{width,height:1000}});await learner.addInitScript(theme=>addEventListener('DOMContentLoaded',()=>document.documentElement.classList.toggle('dark',theme==='dark'),{once:true}),theme);await learner.addCookies([{name:'viewer',value:'workflow-student',url:origin}]);
   assert.equal((await learner.request.get(base+'/drafts/'+id)).status(),404);
   const view=()=>learner.request.post(base+'/'+id+'/solutions/'+part+'/view',{headers,data:{revisionId:rev}});
@@ -89,9 +89,9 @@ export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail})
   const allow=await context.request.put(permission,{headers,data:{revisionId:rev,version:meta.version,enabled:true,mediaIds:[secret],expiresAt:null}});assert.equal(allow.status(),200,await allow.text());
   const reveal=await view();assert.equal(reveal.status(),200,await reveal.text());const revealed=await reveal.json();assert.equal(JSON.stringify(revealed).includes('expected'),false);
   const solution=await learner.request.get(base+'/'+id+'/solutions/'+part+'/media/'+secret+'?revision='+rev);assert.equal(solution.status(),200);assert.deepEqual(await solution.body(),pdf);
-  const student=await learner.newPage();student.on('dialog',d=>d.accept());await student.goto(origin+'/dashboard/authored/'+id);await student.getByLabel('Numerical answer',{exact:true}).fill('7');await student.getByLabel('Units',{exact:true}).fill('m');await student.getByRole('button',{name:'Submit answer',exact:true}).click();await student.getByRole('heading',{name:/^Correct, saved attempt/}).waitFor();
+  const student=await learner.newPage();student.on('dialog',d=>d.accept());await student.goto(origin+'/dashboard/authored/'+id);await student.getByLabel(/Numerical answer$/).fill('7');await student.getByLabel('Units',{exact:true}).fill('m');await student.getByRole('button',{name:'Check answer',exact:true}).click();await student.getByText('Correct.',{exact:true}).waitFor();
   assert.equal((await pool.query('SELECT assisted FROM authored_attempt WHERE user_id=$1 AND revision_id=$2',['workflow-student',rev])).rows[0].assisted,true);
-  await student.getByLabel('Choose part',{exact:true}).selectOption(pub.content.sections[0].parts[1].id);await student.getByLabel('Expression answer',{exact:true}).and(student.locator('math-field')).waitFor();
+  await student.getByLabel('Choose part',{exact:true}).selectOption(pub.content.sections[0].parts[1].id);await student.getByLabel(/Expression answer$/).and(student.locator('math-field')).waitFor();
   meta=await(await context.request.get(permission+'?revision='+rev)).json();assert.equal((await context.request.put(permission,{headers,data:{revisionId:rev,version:meta.version,enabled:false,mediaIds:[],expiresAt:null}})).status(),200);assert.equal((await view()).status(),404);assert.equal((await learner.request.get(base+'/'+id+'/solutions/'+part+'/media/'+secret+'?revision='+rev)).status(),404);
   // Change the same problem to images only, preserving keys, old revision and original PDF bindings.
   await page.getByRole('button',{name:'Remove PDF reference',exact:true}).first().click();

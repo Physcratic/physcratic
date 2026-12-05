@@ -221,14 +221,15 @@ try {
 
     await page.goto(origin + authoredPath);
     await control(page, false).waitFor();
-    await page.getByLabel("Numerical answer", { exact: true }).fill("2");
+    await page.getByLabel(/Numerical answer$/).fill("2");
     await page.getByLabel("Units", { exact: true }).fill("1");
     const graded = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/attempts") && r.request().method() === "POST");
-    await page.getByRole("button", { name: "Submit answer", exact: true }).click();
+    await page.getByRole("button", { name: "Check answer", exact: true }).click();
     const attempt = await graded;
     assert.equal(attempt.status(), 201);
     assert.equal((await attempt.json()).attempt.status, "correct");
-    await page.getByRole("heading", { name: "Correct, saved attempt 1", exact: true }).waitFor();
+    await page.getByText("Correct.", { exact: true }).waitFor();
+    await page.getByText(/^Saved attempt 1\./).waitFor();
     assert.equal(await control(page, false).count(), 1, "Correct grading does not complete the problem.");
     await page.keyboard.press("Tab");
     await control(page, false).focus();

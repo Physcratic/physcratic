@@ -838,13 +838,13 @@ try {
   await cardLinks.first().waitFor();
   assert.equal(await cardLinks.count(), 1);
   await cardLinks.click();
-  await learner.getByLabel("Numerical answer", { exact: true }).fill("-0.5");
+  await learner.getByLabel(/Numerical answer$/).fill("-0.5");
   await learner.getByLabel("Units", { exact: true }).fill("1");
   await learner
-    .getByRole("button", { name: "Submit answer", exact: true })
+    .getByRole("button", { name: "Check answer", exact: true })
     .click();
   await learner
-    .getByRole("heading", { name: /^Correct, saved attempt/ })
+    .getByText("Correct.", { exact: true })
     .waitFor();
   assert.equal(
     (await learner.locator("body").innerText()).includes(
@@ -873,23 +873,23 @@ try {
     .selectOption(symbolic.id);
   await fillExpression(learner, "x*x");
   await learner
-    .getByRole("button", { name: "Submit answer", exact: true })
+    .getByRole("button", { name: "Check answer", exact: true })
     .click();
   await learner
-    .getByRole("heading", { name: /^Correct, saved attempt/ })
+    .getByText("Correct.", { exact: true })
     .waitFor();
   await learner.getByText(/Assisted \(server record\)/).waitFor();
   await learner
     .getByLabel("Choose part", { exact: true })
     .selectOption(manual.id);
   await learner
-    .getByLabel("Manual answer", { exact: true })
+    .getByLabel(/^Your reasoning for /)
     .fill("Energy is conserved in the ideal model.");
   await learner
-    .getByRole("button", { name: "Submit answer", exact: true })
+    .getByRole("button", { name: "Check answer", exact: true })
     .click();
   await learner
-    .getByRole("heading", { name: /^Ungraded, saved attempt/ })
+    .getByText("Review your working", { exact: true })
     .waitFor();
   const records = (
     await pool.query(
