@@ -1050,7 +1050,7 @@ try {
     .getByRole("button", { name: "Confirm student access", exact: true })
     .click();
   await page
-    .getByText("Change uncertain or conflicted", { exact: false })
+    .getByText("This change wasn't confirmed. Something went wrong on our side. Reload permission metadata before changing it again.", { exact: true })
     .waitFor();
   assert.ok((await confirmsAsked(page)).some((a) => /available to verified students/.test(a.title)), "the permission sheet appeared");
   assert.equal(

@@ -63,7 +63,7 @@ export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail})
   await wait(async()=>await page.getByText('Synthetic statement page one',{exact:true}).count()===2 && await page.locator('[data-pdf-rendered=true] canvas').count()===2,'both owner PDF previews display their pages after save');
   if(process.env.PDF_STUDIO_SCREENSHOTS){await mkdir(process.env.PDF_STUDIO_SCREENSHOTS,{recursive:true});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:join(process.env.PDF_STUDIO_SCREENSHOTS,`studio-pdf-${width}-${theme}.png`),fullPage:true});}
   // Lost/failed writes remain recoverable and do not silently create a new version.
-  setFail(1);await typeAnswer(page,first,'7');await page.getByRole('status',{name:'Problem status',exact:true}).filter({hasText:'Temporary save failure'}).waitFor();
+  setFail(1);await typeAnswer(page,first,'7');await page.getByRole('status',{name:'Problem status',exact:true}).filter({hasText:"Saving wasn't confirmed. Something went wrong on our side. Your changes are kept in this tab."}).waitFor();
   await page.reload();await page.getByRole('button',{name:'Restore local work',exact:true}).click();await page.getByRole('button',{name:'Save now',exact:true}).click();await saved();
   assert.equal(await page.getByLabel('Upload PDFs instead',{exact:true}).isChecked(),true);assert.equal(await answerBox(first).evaluate(el=>el.value),'7');
   const before=await draft();assert.equal(before.content.context.length,0);assert.equal(before.content.sections.flatMap(s=>s.parts).every(p=>p.blocks.length===0),true);assert.equal(before.privateParts.length,3);
