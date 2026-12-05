@@ -13,7 +13,7 @@ const {default:AxeBuilder}=tools('@axe-core/playwright');
 const file=(name,buffer,mimeType)=>({name,buffer,mimeType});
 const pdf=statementPdfFixture();
 // PDF mode has the same final answer box as the steps. A new part's box is an equation field. A saved answer opens as a plain box.
-const answerBox=part=>part.locator('[data-simple-field^="a:"]').getByLabel('Final Answer (Solution)',{exact:true}).first();
+const answerBox=part=>part.locator('[data-simple-field^="a:"]').getByLabel('Final answer (solution)',{exact:true}).first();
 const typeAnswer=async(page,part,text)=>{const field=part.locator('math-field').first();await field.waitFor({timeout:20000});await field.evaluate(el=>el.focus());await page.waitForTimeout(300);await page.keyboard.press('Control+a');await page.keyboard.type(text);};
 const openOptions=async(part,name)=>{const s=part.locator(`summary[aria-label="${name}"]`);if(!(await s.evaluate(el=>el.parentElement.open)))await s.click();};
 export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail}) {
@@ -107,7 +107,7 @@ export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail})
   assert.equal((await pool.query('SELECT state FROM author_media WHERE id=$1',[statement])).rows[0].state,'ready','historical/recoverable uploads are not physically deleted');
   const imageDraft=await draft();await page.reload();await page.waitForFunction(()=>document.querySelector('#simple-title')?.value==='Moving Cart');await page.getByLabel('Upload PDFs instead',{exact:true}).waitFor();assert.equal(await page.getByLabel('Upload PDFs instead',{exact:true}).isChecked(),true);assert.deepEqual((await draft()).privateParts,imageDraft.privateParts);
   // Preview must not discard an incomplete native answer held by Simple's input buffer.
-  await page.getByLabel('Upload PDFs instead',{exact:true}).uncheck();await goStep(page,'Answer');const nativePart=page.getByRole('region',{name:'Part a',exact:true});const field=nativePart.getByLabel('Final Answer (Solution)',{exact:true}).and(nativePart.locator('input'));await field.waitFor();
+  await page.getByLabel('Upload PDFs instead',{exact:true}).uncheck();await goStep(page,'Answer');const nativePart=page.getByRole('region',{name:'Part a',exact:true});const field=nativePart.getByLabel('Final answer (solution)',{exact:true}).and(nativePart.locator('input'));await field.waitFor();
   const enter=value=>field.fill(value);
   await enter('x+');await page.getByText('The answer stops too soon. Something is missing after the last operator.',{exact:true}).waitFor();await page.getByRole('button',{name:'Student preview',exact:true}).click();await page.getByRole('button',{name:'Write',exact:true}).click();
   assert.equal(await field.inputValue(),'x+');await goStep(page,'Details');await page.getByLabel('Upload PDFs instead',{exact:true}).click();await page.getByText('Correct the current final answer before changing workflows. Your input is retained.',{exact:true}).waitFor();assert.equal(await page.getByLabel('Upload PDFs instead',{exact:true}).isChecked(),false);

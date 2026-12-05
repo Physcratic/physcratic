@@ -110,7 +110,7 @@ async function expressionInBothModes({ browser, origin, pool, AxeBuilder, width,
   await page.getByLabel("Upload PDFs instead", { exact: true }).check();
   await page.getByRole("navigation", { name: "Steps" }).waitFor({ state: "detached" });
   // A saved answer opens as a plain box until it is edited, in both modes.
-  const box = first.locator('[data-simple-field^="a:"]').getByLabel("Final Answer (Solution)", { exact: true }).first();
+  const box = first.locator('[data-simple-field^="a:"]').getByLabel("Final answer (solution)", { exact: true }).first();
   await box.waitFor({ timeout: 20000 });
   assert.equal(await box.evaluate((el) => el.value), typed, `${tag}: PDF mode shows the saved expression in the same field`);
   assert.equal(await page.getByText("Answer key", { exact: true }).count(), 0, `${tag}: no old answer panel`);
