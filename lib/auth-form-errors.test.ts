@@ -80,6 +80,9 @@ test("verification email: a network failure is not blamed on the email service",
   assert.equal(verificationCause({ code: "INVALID_EMAIL", status: 400 }), "other");
   assert.match(VERIFICATION_MESSAGES.offline, /internet connection/);
   assert.doesNotMatch(VERIFICATION_MESSAGES.offline, /email service|our side/);
+  // Neutral for any other refusal, so nothing hints at whether the address has an account.
+  assert.equal(VERIFICATION_MESSAGES.other, "We could not send the email. Try again in a moment.");
+  assert.doesNotMatch(VERIFICATION_MESSAGES.other, /address|account/);
 });
 
 test("every auth form message follows the copy rules", () => {

@@ -4,7 +4,7 @@ import { COMPLETION_REFUSED_MESSAGES, completionRefusal } from "./completion-mes
 
 test("each refused completion status has its own message", () => {
   assert.match(COMPLETION_REFUSED_MESSAGES[completionRefusal(401)!], /signed out/);
-  assert.match(COMPLETION_REFUSED_MESSAGES[completionRefusal(403)!], /email is verified/);
+  assert.equal(COMPLETION_REFUSED_MESSAGES[completionRefusal(403)!], "Your mark was not saved. Reload the page and try again. If it keeps happening, sign out and sign in again.");
   assert.match(COMPLETION_REFUSED_MESSAGES[completionRefusal(404)!], /no longer available/);
   assert.match(COMPLETION_REFUSED_MESSAGES[completionRefusal(409)!], /another tab/);
   const texts = Object.values(COMPLETION_REFUSED_MESSAGES);

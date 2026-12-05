@@ -75,5 +75,5 @@ export const VERIFICATION_MESSAGES: Record<VerificationCause, string> = {
   "rate-limited": "Too many requests. Wait a minute, then try again.",
   server: "Something went wrong on our side, so the email was not sent. Try again in a few minutes.",
   offline: "We could not connect. Check your internet connection and try again.",
-  other: "We could not send that email. Check the address and try again.",
+  other: "We could not send the email. Try again in a moment.",
 };

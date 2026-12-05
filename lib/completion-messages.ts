@@ -2,7 +2,7 @@
 // message is the only thing the reader sees.
 export const COMPLETION_REFUSED_MESSAGES = {
   401: "You were signed out. Sign in again to save your mark.",
-  403: "Your mark was not saved. Check that your email is verified, then reload the page.",
+  403: "Your mark was not saved. Reload the page and try again. If it keeps happening, sign out and sign in again.",
   404: "This problem is no longer available, so it cannot be marked.",
   409: "Your account changed in another tab. Reload the page to continue.",
 } as const;
