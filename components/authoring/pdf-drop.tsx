@@ -9,6 +9,7 @@ import { CONFIRM_LAYER } from "@/components/tour/tour-layer";
 import { authorMediaMaxBytes, authorMediaPurpose, type AuthorMediaInfo } from "@/lib/author-media";
 import { editorBase } from "@/lib/problem-authoring-editor";
 import { assignPdfs, checkPdfDrop } from "@/lib/pdf-drop";
+import { RequestFailure, readReply } from "@/lib/request-failure";
 
 export type PdfAssignment = { file: File; purpose: "statement-pdf" | "solution-pdf" };
 /** What a drop handler reports back: words for the done state, or the error to show. */
@@ -24,16 +25,14 @@ export async function uploadPdf(problemId: string, file: File, purpose: PdfAssig
   form.set("file", file);
   form.set("purpose", purpose);
   const response = await fetch(`${editorBase}/${problemId}/media`, { method: "POST", credentials: "same-origin", cache: "no-store", body: form, signal: AbortSignal.timeout(30000) });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || "Upload failed.");
-  const result = fileInfo.parse(body);
-  if (result.problemId !== problemId || result.purpose !== purpose) throw new Error("Upload response did not match this problem.");
+  const result = fileInfo.parse(await readReply(response));
+  if (result.problemId !== problemId || result.purpose !== purpose) throw new RequestFailure("unreadable");
   return result;
 }
 /** Deletes an upload nothing refers to. The server refuses one a saved draft or a published version still uses. */
 export async function deleteUpload(problemId: string, mediaId: string) {
   const response = await fetch(`/api/authored-problems/${encodeURIComponent(problemId)}/media/${encodeURIComponent(mediaId)}`, { method: "DELETE", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: "{}", signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw Object.assign(new Error((await response.json().catch(() => ({}))).error || "Could not delete the upload."), { status: response.status });
+  if (!response.ok) await readReply(response);
 }
 
 const head = async (file: File) => new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
