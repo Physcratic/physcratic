@@ -13,7 +13,7 @@ export function AccountNav() {
   const [failed, setFailed] = useState(false);
   const router = useRouter();
   if (isPending) return <span role="status" className="text-sm text-muted-foreground">Account…</span>;
-  if (error) return <Button size="sm" variant="outline" onClick={() => refetch()}>Retry account</Button>;
+  if (error) return <div className="flex items-center gap-2"><span role="status" className="text-sm text-muted-foreground">Account didn’t load.</span><Button size="sm" variant="outline" onClick={() => refetch()}>Retry account</Button></div>;
   if (!data?.user) return <Button asChild variant="outline" size="sm"><Link href="/sign-in">Sign in</Link></Button>;
   async function signOut() {
     setBusy(true);
@@ -25,5 +25,5 @@ export function AccountNav() {
       router.refresh();
     } catch { setFailed(true); } finally { setBusy(false); }
   }
-  return <div className="flex items-center gap-2"><Button size="icon" variant="ghost" onClick={signOut} disabled={busy} aria-label={failed ? "Sign-out failed. Retry sign out" : "Sign out"} title={failed ? "Sign-out failed. Retry" : `Sign out ${data.user.name}`}><LogOut /></Button>{failed && <span role="alert" className="text-sm text-destructive">Try again</span>}</div>;
+  return <div className="flex items-center gap-2"><Button size="icon" variant="ghost" onClick={signOut} disabled={busy} aria-label={failed ? "Retry sign out" : "Sign out"} title={failed ? "Sign out failed. Try again." : `Sign out ${data.user.name}`}><LogOut /></Button>{failed && <span role="alert" className="text-sm text-destructive">Sign out failed. Try again.</span>}</div>;
 }
