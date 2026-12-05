@@ -1041,6 +1041,9 @@ test(
             await assertStatus(await submit(student, d, r), 201)
           ).json();
           assert.equal(result.attempt.status, "correct");
+          // Hints are public on the solution read, never on grading.
+          assert.deepEqual(Object.keys(result).sort(), ["attempt", "replayed"]);
+          assert.equal("hints" in result.attempt, false);
           const publicJson = await (
               await author("public", req(student), d.problemId)
             ).text(),
@@ -1058,6 +1061,7 @@ test(
               file.id,
               "PRIVATE_HINT_SENTINEL",
               "PRIVATE_SOLUTION_SENTINEL",
+              '"hints"',
               "author-media/",
               "solution-pdf",
             ])

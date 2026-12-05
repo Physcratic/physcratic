@@ -406,6 +406,16 @@ try {
   const solutionBox = part.getByRole("textbox", { name: "Worked solution (required)" });
   await solutionBox.click();
   await solutionBox.pressSequentially("At the top the speed is zero, so all the kinetic energy is potential energy.");
+  // The hints card, in the worked solution step's More options, tells the author that students will see the hints.
+  const hintsOptions = part.locator('[data-simple-field^="w:"] > details');
+  const hintsWereOpen = await hintsOptions.evaluate((d) => d.open);
+  if (!hintsWereOpen) await hintsOptions.locator("> summary").click();
+  const hintsCard = part.getByRole("group", { name: "Hints", exact: true });
+  await hintsCard.waitFor();
+  const hintsHelp = await hintsCard.getAttribute("aria-describedby");
+  assert.equal((await page.locator(`[id="${hintsHelp}"]`).innerText()).trim(), "Students will see these hints.", "the hints card says students will see them");
+  // Left as it was, so the later steps see the same page.
+  if (!hintsWereOpen) await hintsOptions.locator("> summary").click();
   // The answer key and Answer preview.
   await goStep(page, "Answer");
   counts.steps++;
