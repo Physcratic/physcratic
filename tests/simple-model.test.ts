@@ -57,6 +57,14 @@ import {
   knownUnit,
   movePart,
   partLetter,
+  subPartOf,
+  nextTopLetter,
+  addSubPart,
+  canMovePart,
+  groupOf,
+  removePart,
+  nextSubLabel,
+  canRemovePart,
   partNeedsOptions,
   privateFor,
   readAnswer,
@@ -829,6 +837,141 @@ test("a part moves up and down inside its section", () => {
   assert.deepEqual(ids(), [a, c, b], "the first part stays first");
   movePart(d, b, 1);
   assert.deepEqual(ids(), [a, c, b], "the last part stays last");
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Sub-parts: a(i), a(ii) directly after a, grouped by label only
+// ---------------------------------------------------------------------------------------------------------------
+
+const labels = (d: EditorDraft) => allParts(d).map((r) => r.part.label);
+const idOf = (d: EditorDraft, label: string) => allParts(d).find((r) => r.part.label === label)!.part.id;
+
+test("subPartOf reads a parent letter and a roman numeral directly after it", () => {
+  assert.deepEqual(subPartOf("a(i)"), { parent: "a", n: 1 });
+  assert.deepEqual(subPartOf("b(iv)"), { parent: "b", n: 4 });
+  assert.deepEqual(subPartOf("a2(xix)"), { parent: "a2", n: 19 });
+  for (const label of ["a", "a (i)", "a(iiii)", "a(I)", "(i)", "a(i) more", "a(vx)", ""]) assert.equal(subPartOf(label), null, label);
+});
+
+test("a sub-part goes after the parent's last sub-part, and Add part skips the sub-parts", () => {
+  const d = blank();
+  addPart(d);
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["a", "a(i)", "a(ii)", "b"]);
+  addSubPart(d, idOf(d, "b"));
+  addSubPart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["a", "a(i)", "a(ii)", "a(iii)", "b", "b(i)"]);
+  assert.equal(nextTopLetter(d), "c");
+  addPart(d);
+  assert.deepEqual(labels(d).slice(-1), ["c"]);
+  assert.equal(addSubPart(d, idOf(d, "a(i)")), null, "a sub-part has no sub-parts");
+  assert.ok(allParts(d).every((r) => d.privateParts.some((p) => p.partId === r.part.id)), "each new part has its private entry");
+  assert.ok(draftPayload(d), "the stored shape is unchanged");
+});
+
+test("a parent moves with its sub-parts, and a sub-part stays in its group", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  addPart(d);
+  addSubPart(d, idOf(d, "b"));
+  movePart(d, idOf(d, "b"), -1);
+  assert.deepEqual(labels(d), ["b", "b(i)", "a", "a(i)", "a(ii)"]);
+  assert.equal(canMovePart(d, idOf(d, "b"), -1), false);
+  assert.equal(canMovePart(d, idOf(d, "a"), 1), false);
+  movePart(d, idOf(d, "a(ii)"), -1);
+  assert.deepEqual(labels(d), ["b", "b(i)", "a", "a(ii)", "a(i)"]);
+  assert.equal(canMovePart(d, idOf(d, "a(ii)"), -1), false, "a sub-part cannot pass its parent");
+  assert.equal(canMovePart(d, idOf(d, "a(i)"), 1), false);
+  assert.equal(canMovePart(d, idOf(d, "b(i)"), 1), false, "a sub-part cannot leave its group");
+  movePart(d, idOf(d, "a"), -1);
+  assert.deepEqual(labels(d), ["a", "a(ii)", "a(i)", "b", "b(i)"]);
+});
+
+test("removing a parent removes its sub-parts and their answers, and nothing else", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  addPart(d);
+  const b = idOf(d, "b");
+  assert.equal(groupOf(d, idOf(d, "a")).length, 3);
+  removePart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["b"]);
+  assert.deepEqual(d.privateParts.map((p) => p.partId), [b]);
+  addSubPart(d, b);
+  removePart(d, idOf(d, "b(i)"));
+  assert.deepEqual(labels(d), ["b"], "a sub-part goes alone");
+});
+
+test("no sub-part is added at the 50 part cap", () => {
+  const d = blank();
+  for (let i = 0; i < 48; i++) addPart(d);
+  assert.ok(addSubPart(d, idOf(d, "a")));
+  assert.equal(allParts(d).length, 50);
+  assert.equal(addSubPart(d, idOf(d, "a")), null);
+  assert.equal(allParts(d).length, 50);
+});
+
+test("an edited label leaves its group", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  addPart(d);
+  allParts(d)[1].part.label = "Bonus";
+  assert.deepEqual(groupOf(d, idOf(d, "a")).length, 1, "the group stops at the renamed part");
+  movePart(d, idOf(d, "a"), 1);
+  assert.deepEqual(labels(d), ["Bonus", "a", "a(ii)", "b"], "a moves alone past Bonus");
+  assert.equal(groupOf(d, idOf(d, "a")).length, 2, "a(ii) is directly after a again, so it is back in the group");
+  assert.equal(nextTopLetter(d), "c");
+  removePart(d, idOf(d, "Bonus"));
+  assert.deepEqual(labels(d), ["a", "a(ii)", "b"]);
+});
+
+test("nextSubLabel skips a label used anywhere, after a renamed sub-part split the group", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  allParts(d)[1].part.label = "Bonus";
+  assert.equal(nextSubLabel(d, idOf(d, "a")), "a(i)", "a(i) is free again");
+  addSubPart(d, idOf(d, "a"));
+  assert.equal(nextSubLabel(d, idOf(d, "a")), "a(iii)", "a(ii) is still used further down, so it is skipped");
+  addSubPart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["a", "a(i)", "a(iii)", "Bonus", "a(ii)"]);
+  assert.equal(new Set(labels(d)).size, labels(d).length, "no label twice");
+});
+
+test("nextTopLetter counts bracketed and capital letters as used", () => {
+  const withLabels = (...names: string[]) => {
+    const d = blank();
+    for (let i = 1; i < names.length; i++) addPart(d);
+    allParts(d).forEach((r, i) => (r.part.label = names[i]));
+    return d;
+  };
+  assert.equal(nextTopLetter(withLabels("(a)", "(b)")), "c");
+  assert.equal(nextTopLetter(withLabels("A", "B")), "c");
+  assert.equal(nextTopLetter(withLabels("[a]", "B", "Bonus")), "c", "a mixed set");
+  assert.equal(nextTopLetter(withLabels("(A)", "c")), "d", "the letter after the last one in use");
+  assert.equal(nextTopLetter(withLabels("Bonus", "Extra")), "c", "no plain letter, so it counts the parts");
+  assert.equal(nextTopLetter(withLabels("Bonus", "(C)")), "d", "the letter after the last one in use");
+  assert.equal(nextTopLetter(withLabels("Bonus", "Extra", "(c)")), "d", "a used label in another spelling is skipped");
+  for (const names of [["(a)", "(b)"], ["A", "B"], ["[a]", "B", "Bonus"], ["Bonus", "Extra", "(C)"], ["x", "(A)", "Y"]]) {
+    const d = withLabels(...names);
+    const next = nextTopLetter(d);
+    assert.ok(!names.some((n) => n.replace(/[()[\]]/g, "").toLowerCase() === next), `${names.join(", ")} gives ${next}, which is not in use`);
+  }
+});
+
+test("a lone parent with sub-parts cannot be removed, and its sub-parts can", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  assert.equal(canRemovePart(d, idOf(d, "a")), false, "it would leave no part");
+  assert.equal(canRemovePart(d, idOf(d, "a(i)")), true);
+  assert.equal(canRemovePart(d, idOf(d, "a(ii)")), true);
+  addPart(d);
+  assert.equal(canRemovePart(d, idOf(d, "a")), true, "with b left it can go");
+  assert.equal(canRemovePart(d, idOf(d, "b")), true);
 });
 
 test("edits made through More options keep the key, hints and solution in privateParts and out of the public content", () => {

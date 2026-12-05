@@ -683,6 +683,33 @@ try {
     }
   }
 
+  // 15. Sub-parts: a(i) and a(ii) go under part a, indented, Add part names b, and removing part a asks first and takes its sub-parts.
+  for (const width of [375, 1440]) {
+    const { context, page } = await open("draft", { width, step: "Question" });
+    const step = page.locator("[data-studio-step]:not([hidden])");
+    const labels = () => page.evaluate(() => window.__draft.content.sections.flatMap((s) => s.parts.map((p) => p.label)));
+    await step.getByRole("button", { name: "Add sub-part a(i)", exact: true }).click();
+    await step.getByRole("button", { name: "Add sub-part a(ii)", exact: true }).click();
+    await page.getByRole("button", { name: "Add part b", exact: true }).click();
+    assert.deepEqual(await labels(), ["a", "a(i)", "a(ii)", "b"], `${width}: sub-parts follow their parent and Add part skips them`);
+    assert.equal(await step.getByRole("button", { name: /^Add sub-part .*\)\(/ }).count(), 0, `${width}: a sub-part has no Add sub-part`);
+    const left = (name) => step.getByRole("region", { name, exact: true }).evaluate((el) => el.getBoundingClientRect().left);
+    assert.ok((await left("Part a(i)")) > (await left("Part a")), `${width}: a(i) is indented under a`);
+    assert.equal(await left("Part b"), await left("Part a"), `${width}: b is not indented`);
+    await axe(page, `${width} sub-parts`, "[data-studio-step]:not([hidden])");
+    await setConfirmMode(page, "cancel");
+    await step.getByRole("button", { name: "Remove part a", exact: true }).click();
+    await page.waitForFunction(() => window.__confirmMode === "cancel");
+    assert.deepEqual((await confirmsAsked(page)).map((c) => c.title).at(-1), "Remove part a, its sub-parts and their answers?", `${width}: the confirm names the sub-parts`);
+    assert.deepEqual(await labels(), ["a", "a(i)", "a(ii)", "b"], `${width}: cancel keeps everything`);
+    await setConfirmMode(page, "accept");
+    await step.getByRole("button", { name: "Remove part a", exact: true }).click();
+    await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1);
+    assert.deepEqual(await labels(), ["b"], `${width}: part a went with its sub-parts`);
+    checks++;
+    await context.close();
+  }
+
   assert.deepEqual(errors, []);
   console.log(`Simple options browser checks passed: ${checks}`);
 } finally {

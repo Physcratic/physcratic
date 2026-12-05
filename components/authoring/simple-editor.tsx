@@ -43,7 +43,13 @@ import {
   ensureSimpleShape,
   mathSymbols,
   movePart,
-  partLetter,
+  addSubPart,
+  canMovePart,
+  canRemovePart,
+  groupOf,
+  isNested,
+  nextSubLabel,
+  nextTopLetter,
   partNeedsAnswerOptions,
   problemOptionsHaveContent,
   pictureOf,
@@ -297,7 +303,8 @@ export function SimpleEditor(props: SimpleProps) {
           multipart={parts.length > 1}
           letter={part.label || String(position + 1)}
           typed={part.id in typed ? typed[part.id] : answerText(privateFor(draft, part.id).key)}
-          canRemove={parts.length > 1}
+          canRemove={canRemovePart(draft, part.id)}
+          nested={isNested(draft, part.id)}
           provisional={provisional}
           questionIssue={shown(`question:${part.id}`)?.message}
           solutionIssue={shown(`solution:${part.id}`)?.message}
@@ -313,14 +320,15 @@ export function SimpleEditor(props: SimpleProps) {
           onHandGraded={(on) => markHandGraded(part.id, on)}
           onForgetTyped={() => setTyped((t) => Object.fromEntries(Object.entries(t).filter(([id]) => id !== part.id)))}
           onRemove={async () => {
-            if (!(await confirm({ title: "Remove this part and its answer?", confirmLabel: "Remove part", danger: true }))) return;
+            const title = groupOf(draft, part.id).length > 1 ? `Remove part ${part.label}, its sub-parts and their answers?` : "Remove this part and its answer?";
+            if (!(await confirm({ title, confirmLabel: "Remove part", danger: true }))) return;
             edit((d) => removePart(d, part.id));
           }}
         />
       ));
   const addPartButton = <Button type="button" variant="outline" className="min-h-12 border-2 text-base" disabled={parts.length >= 50} onClick={() => edit((d) => addPart(d))}>
         <Plus aria-hidden="true" className="mr-2 size-5" />
-        Add part {partLetter(parts.length)}
+        Add part {nextTopLetter(draft)}
       </Button>;
   const moreOptions = <ProblemMoreOptions draft={draft} edit={edit} open={moreOpen} onOpenChange={setMoreOpen} issue={optionsIssue} pdf={pdfChoice} onUnpublish={draft.state === "published" ? onUnpublish : undefined}
     card={{ provisional, issue: shown("picture:main")?.message, fieldKey: fileFirst ? "p:main" : undefined, onTouch: () => touch("picture:main") }} />;
@@ -722,7 +730,7 @@ function TopicRow({ values, change, issue }: { values: string[]; change: (values
 type PartStep = "question" | "answer" | "worked-solution";
 
 function PartEditor({
-  step, draft, partId, first, fileFirst, multipart, letter, typed, canRemove, provisional, questionIssue, solutionIssue, answerIssue, unitIssue, pictureIssue, optionsIssue, solutionOptionsIssue,
+  step, draft, partId, first, fileFirst, multipart, letter, typed, canRemove, nested, provisional, questionIssue, solutionIssue, answerIssue, unitIssue, pictureIssue, optionsIssue, solutionOptionsIssue,
   touch, edit, onAnswer, handGraded, onHandGraded, onForgetTyped, onRemove,
 }: {
   step?: PartStep;
@@ -734,6 +742,8 @@ function PartEditor({
   letter: string;
   typed: string;
   canRemove: boolean;
+  /** A sub-part, indented under its parent. */
+  nested: boolean;
   provisional: boolean;
   questionIssue?: string;
   solutionIssue?: string;
@@ -781,6 +791,7 @@ function PartEditor({
   useEffect(() => { if (needsOptions) setOptionsOpen(true); }, [needsOptions]);
   const section = draft.content.sections.find((s) => s.parts.some((p) => p.id === partId))!;
   const position = section.parts.findIndex((p) => p.id === partId);
+  const subLabel = nextSubLabel(draft, partId);
   const optionsRef = useRef<HTMLDivElement>(null);
   const [focusBox, setFocusBox] = useState(false);
   const upload = useImageUpload(provisional, (mediaId) =>
@@ -819,7 +830,7 @@ function PartEditor({
   return (
     <section
       aria-label={multipart ? `Part ${letter}` : "Question and answer"}
-      className={`space-y-10 rounded-xl border-2 bg-card p-5 sm:p-8`}
+      className={`space-y-10 rounded-xl border-2 bg-card p-5 sm:p-8 ${nested ? "ml-4 sm:ml-12" : ""}`}
     >
       {!multipart && <h2 className="sr-only">Question and answer</h2>}
       {multipart && <div className="flex items-center justify-between gap-3">
@@ -877,12 +888,17 @@ function PartEditor({
           {(id) => <input id={id} className={fieldClass} maxLength={80} value={part.label} onChange={(e) => edit((d) => { const ref = allParts(d).find((r) => r.part.id === partId); if (ref) ref.part.label = e.target.value; })} />}
         </Field>
         {multipart && <div className="flex flex-wrap gap-2" role="group" aria-label={`Order of part ${letter}`}>
-          <Button type="button" variant="outline" className="min-h-11" disabled={position === 0} onClick={() => edit((d) => movePart(d, partId, -1))}><ArrowUp aria-hidden="true" className="mr-2 size-4" />Move part {letter} up</Button>
-          <Button type="button" variant="outline" className="min-h-11" disabled={position === section.parts.length - 1} onClick={() => edit((d) => movePart(d, partId, 1))}><ArrowDown aria-hidden="true" className="mr-2 size-4" />Move part {letter} down</Button>
+          <Button type="button" variant="outline" className="min-h-11" disabled={!canMovePart(draft, partId, -1)} onClick={() => edit((d) => movePart(d, partId, -1))}><ArrowUp aria-hidden="true" className="mr-2 size-4" />Move part {letter} up</Button>
+          <Button type="button" variant="outline" className="min-h-11" disabled={!canMovePart(draft, partId, 1)} onClick={() => edit((d) => movePart(d, partId, 1))}><ArrowDown aria-hidden="true" className="mr-2 size-4" />Move part {letter} down</Button>
         </div>}
         {statementExtras}
       </>)}
       </>}
+
+      {show("question") && subLabel && <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={allParts(draft).length >= 50} onClick={() => edit((d) => void addSubPart(d, partId))}>
+        <Plus aria-hidden="true" className="mr-2 size-5" />
+        Add sub-part {subLabel}
+      </Button>}
 
       {!fileFirst && show("worked-solution") && <div className="space-y-3 rounded-lg border bg-card p-3 sm:p-4" data-tour={first ? "studio-solution" : undefined}>
         <div className="flex items-center gap-2"><BookOpen aria-hidden="true" className="size-5 shrink-0" /><p id={`${base}-s-label`} className={labelClass}>{draft.state === "draft" ? "Worked solution (required)" : "Worked solution"}</p></div>

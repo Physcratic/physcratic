@@ -28,7 +28,7 @@ export const howToWriteAProblem: ArticleDraft = {
     { type: "paragraph", text: "Answer preview sits right under it, and only you see it. Type what a student might write, and it shows Correct, Incorrect or Needs review, the same as a student would see." },
 
     { type: "heading", level: 2, text: "More parts, source and publishing" },
-    { type: "paragraph", text: "Add part b repeats the question, solution and answer for the next part, and the button names the next letter. Each part gets its own colour." },
+    { type: "paragraph", text: "Add part b repeats the question, solution and answer for the next part, and the button names the next letter. Add sub-part a(i) puts a smaller part under part a. Part a moves with its sub-parts, and removing part a removes them too." },
     { type: "paragraph", text: "Studio saves by itself. Wait for All changes saved. Say where it is from: I wrote it, or Adapted from with the source. Give it a difficulty rating, a whole number from 0 to 4,000. Its difficulty band appears beside the number. Publish needs a rating. Pick a topic such as Mechanics so people can find the problem. Tick the box that says you have the right to share it, then choose Publish. The server checks everything again." },
     { type: "paragraph", text: "A published problem appears in the library under Physcratic Arena, on a card marked Community." },
     { type: "siteLink", href: "/dashboard?view=problems&collection=authored", label: "Browse published community problems" },
