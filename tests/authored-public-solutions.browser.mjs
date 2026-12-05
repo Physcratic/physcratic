@@ -15,6 +15,7 @@ import {createAuthorMediaApi} from '../lib/author-media-api.ts';
 import {createAuthoredAttemptApi} from '../lib/authored-attempt-api.ts';
 import {createProblemProgressApi} from '../lib/problem-progress-api.ts';
 import {publicSolutionPolicy, publicSolutionsEnabled} from '../lib/authored-solution-policy.ts';
+import {parsePublicSolution} from '../lib/authored-public-hints.ts';
 import {memoryAuthorStorage,statementPdfFixture,png} from './author-media-fixtures.ts';
 const require=createRequire(import.meta.url),tools=createRequire(join(process.env.AUTHORING_BROWSER_TOOLS||'/workspace/work/p2-browser','package.json'));
 const {chromium}=tools('playwright'),{default:AxeBuilder}=tools('@axe-core/playwright'),{build}=createRequire(require.resolve('tsx'))('esbuild');
@@ -26,6 +27,7 @@ const pool=new Pool({connectionString:u.href,options:`-c search_path=${schema},p
 const screenshotRoot=process.env.PUBLIC_SOLUTION_SCREENSHOTS||join(process.cwd(),'work');
 await mkdir(screenshotRoot,{recursive:true});const temp=await mkdtemp(join(screenshotRoot,'public-solutions-browser-'));
 let server,browser,origin,problem,version=1,fail=false,failStatement=false;const errors=[],requests=[];
+const HINT_ONE='HINT_ONE_SENTINEL think about Bob on the cart.',HINT_TWO='HINT_TWO_SENTINEL now use the energy.';
 try{
  await installAchievementFixtures(pool);const f=achievementFixtures(pool);await f.user('author');await f.user('student');await f.user('unverified');await f.user('other');
  delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;
@@ -36,6 +38,8 @@ try{
  const document=await upload('solution-pdf',statementPdfFixture()),image=await upload('solution-image',png);
  problem.privateParts[0].solution=[{id:randomUUID(),kind:'text',spans:[{kind:'text',text:'The public derivation follows conservation of momentum.'}]},{id:randomUUID(),kind:'math',latex:'p=mv'},{id:randomUUID(),kind:'image',mediaId:image,alt:'Synthetic solution diagram',caption:'Solution diagram'}];
  problem.content.attachments.push({id:document,purpose:'solution-pdf'});
+ // Two hints: the first is a sentence with a display equation after it, the second a sentence.
+ problem.privateParts[0].hints=[{id:randomUUID(),kind:'text',spans:[{kind:'text',text:HINT_ONE}]},{id:randomUUID(),kind:'math',latex:'E=\\tfrac{1}{2}mv^2'},{id:randomUUID(),kind:'text',spans:[{kind:'text',text:HINT_TWO}]}];
  const updated=await parsed(await f.author('update',req('author',{version:problem.version,content:problem.content,privateParts:problem.privateParts}),problem.id));version=updated.version;
  await pool.query(`BEGIN; ${await readFile('migrations/0020_authored_public_solutions.up.sql','utf8')} COMMIT`);
  process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';
@@ -72,14 +76,43 @@ try{
   if(url.pathname.startsWith('/fonts/')){res.end(await readFile(join(require.resolve('katex/dist/katex.min.css'),'../fonts',basename(url.pathname))));return;}
   if(url.pathname==='/api/auth/get-session'){res.setHeader('content-type','application/json');res.end(JSON.stringify(who?{user:{id:who,emailVerified:who!=='unverified'},session:{userId:who}}:null));return;}
   const draft=url.pathname==='/author'?await parsed(await f.author('read',req('author'),problem.id)):undefined;
-  const fixture={problemId:url.searchParams.get('problem')||problem.id,viewer:who?{state:who==='unverified'?'unverified':'verified',id:who}:{state:'guest'},draft,publicSolutionsEnabled:publicSolutionsEnabled()};
+  const problemId=url.searchParams.get('problem')||problem.id;
+  // The server read the page makes for initialSolution, parsed the way the page parses it. ?hints= shapes the reply
+  // as an older deploy (absent), a broken one (malformed) or a problem without hints (none). It is read even with the
+  // flag off, so the browser gate is what keeps hints away then.
+  let initialSolution=null;
+  if(!draft){const current=await f.author('public',req(),problemId);if(current.ok){const response=await publicApi(req(undefined,undefined,'GET',`/api?revision=${(await current.json()).id}`),problemId);if(response.ok){
+    const raw=await response.json(),mode=url.searchParams.get('hints');
+    for(const p of raw.parts){if(mode==='absent')delete p.hints;if(mode==='malformed')p.hints=[{kind:'text',spans:'broken'}];if(mode==='none')p.hints=[];}
+    initialSolution=parsePublicSolution(raw);}}}
+  const fixture={problemId,viewer:who?{state:who==='unverified'?'unverified':'verified',id:who}:{state:'guest'},draft,publicSolutionsEnabled:publicSolutionsEnabled(),initialSolution};
   res.setHeader('content-type','text/html');res.end(`<!doctype html><html lang="en" class="${url.searchParams.get('theme')==='dark'?'dark':''}"><head><title>Public solution qualification</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/bundle.css"><link rel="stylesheet" href="/katex.css"></head><body><div id="root"></div><script>window.__publicFixture=${JSON.stringify(fixture).replaceAll('<','\\u003c')}</script><script type="module" src="/bundle.js"></script></body></html>`);
  }catch(e){console.error(e);res.statusCode=500;res.end('Synthetic harness error');}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));origin=`http://127.0.0.1:${server.address().port}`;
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+ const rootText=page=>page.evaluate(()=>document.getElementById('root').textContent);
+ const hintsHeading=page=>page.getByRole('heading',{name:'Hints',level:2,exact:true});
  for(const width of [375,1440])for(const theme of ['light','dark']){
   const context=await browser.newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`${origin}/?theme=${theme}`);await page.getByRole('tab',{name:'Worked solution',exact:true}).waitFor();
+  // Hints sit in the answer column, closed. A hint not asked for is not in the page at all.
+  await hintsHeading(page).waitFor();
+  assert.match(await page.locator('#community-hints').innerText(),/Contains spoilers\. The community author's hints, as published\. Opening a hint counts as using help\./);
+  for(const s of ['HINT_ONE_SENTINEL','HINT_TWO_SENTINEL'])assert.equal((await rootText(page)).includes(s),false,`${s} not in the DOM before reveal`);
+  const first=page.getByRole('button',{name:'Show hint 1 of 2 for part (1)',exact:true});
+  assert.equal(await first.getAttribute('aria-expanded'),'false');assert.ok((await first.boundingBox()).height>=44,'44px reveal button');
+  {const axe=await new AxeBuilder({page}).include('#community-hints').analyze();assert.deepEqual(axe.violations.map(v=>v.id),[]);}
+  await first.focus();await page.keyboard.press('Enter');
+  const hintOne=page.getByRole('listitem',{name:'Hint 1',exact:true});await hintOne.getByText(HINT_ONE,{exact:true}).waitFor();
+  assert.ok(await hintOne.locator('.katex, math').count()>0,'the equation renders inside hint 1');
+  assert.equal((await rootText(page)).includes('HINT_TWO_SENTINEL'),false,'hint 2 stays out until asked for');
+  // Focus stays on the button, which now offers the next hint.
+  assert.equal(await page.evaluate(()=>document.activeElement?.textContent),'Show hint 2 of 2 for part (1)');
+  await page.keyboard.press('Enter');
+  await page.getByRole('listitem',{name:'Hint 2',exact:true}).getByText(HINT_TWO,{exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:/^Show hint/}).count(),0,'no button once every hint is open');
+  // The button went away with the last hint, so focus moved to that hint.
+  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-labelledby')&&document.getElementById(document.activeElement.getAttribute('aria-labelledby'))?.textContent),'Hint 2');
   assert.equal(await page.getByRole('link',{name:'Your previous work',exact:true}).getAttribute('href'),'/dashboard#problem-history');
   assert.equal(await page.getByText('The public derivation follows conservation of momentum.').count(),0,'solution tab starts closed');
   await page.getByRole('tab',{name:'Problem statement',exact:true}).focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
@@ -96,6 +129,25 @@ try{
   await page.screenshot({path:join(temp,`${width}-${theme}.png`),fullPage:true});
   await context.close();
  }
+ // Hints absent, malformed or empty: the worked solution still shows, and there is no Hints heading at all.
+ for(const mode of ['absent','malformed','none']){
+  const context=await browser.newContext({viewport:{width:375,height:950}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(`${origin}/?hints=${mode}`);await page.getByRole('heading',{name:'Sign in to practise'}).waitFor();
+  await page.getByRole('tab',{name:'Worked solution',exact:true}).click();await page.getByText('The public derivation follows conservation of momentum.').waitFor();
+  assert.equal(await hintsHeading(page).count(),0,`no Hints heading with ${mode} hints`);assert.equal(await page.getByRole('button',{name:/^Show hint/}).count(),0);
+  assert.equal(/HINT_(ONE|TWO)_SENTINEL/.test(await rootText(page)),false);
+  await context.close();
+ }
+ // Flag off: the worked solution is unavailable, so the hints are too, even with a hint reply on hand.
+ {
+  delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;
+  const context=await browser.newContext({viewport:{width:1440,height:950}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(origin);await page.getByRole('heading',{name:'Sign in to practise'}).waitFor();
+  await page.getByRole('tab',{name:'Worked solution',exact:true}).click();await page.getByText('The worked solution is temporarily unavailable.').waitFor();
+  assert.equal(await hintsHeading(page).count(),0,'no hints with the flag off');assert.equal(/HINT_(ONE|TWO)_SENTINEL/.test(await rootText(page)),false);
+  await context.close();
+  process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';
+ }
  const cardStatus=(page,text)=>page.getByRole('article',{name:problem.content.title}).getByText(text,{exact:true});
  const checkArena=async(page,text)=>{
   await page.goto(origin+'/arena');await cardStatus(page,text).waitFor();
@@ -103,6 +155,7 @@ try{
  };
  for(const who of ['student','unverified']){
   const context=await browser.newContext();const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await context.addCookies([{name:'test_user',value:who,url:origin}]);await page.goto(origin);await page.getByRole('tab',{name:'Worked solution',exact:true}).click();await page.getByText('The public derivation follows conservation of momentum.').waitFor();
+  await page.getByRole('button',{name:'Show hint 1 of 2 for part (1)',exact:true}).click();await page.getByText(HINT_ONE,{exact:true}).waitFor();
   if(who==='student'){
     await page.setViewportSize({width:375,height:950});
     await checkArena(page,'No saved attempt');
@@ -158,5 +211,5 @@ try{
  assert.equal(requests.some(r=>r.path.includes('/solutions/')&&r.path.endsWith('/view')),false);
  assert.equal((await publicApi(req(undefined,undefined,'GET',`/api?revision=${legacyId}`),problem.id)).status,409);
  assert.deepEqual(errors,[]);
- console.log('PASS public-solutions browser: guest/verified/unverified, inline PDF pages/download, images/math, keyboard, 375/1440 light/dark axe, stale Studio rollout guard, publish without separate consent, private Arena attempt status after reload, no reveal writes.');console.log('Screenshots:',temp);
+ console.log('PASS public-solutions browser: hints closed and absent from the DOM until asked for, one at a time with focus kept, equation in a hint, absent/malformed/empty hints and flag off show no Hints heading, guest/verified/unverified, inline PDF pages/download, images/math, keyboard, 375/1440 light/dark axe, stale Studio rollout guard, publish without separate consent, private Arena attempt status after reload, no reveal writes.');console.log('Screenshots:',temp);
 }finally{await browser?.close();if(server)await new Promise(r=>server.close(r));await pool.end();await admin.query(`DROP SCHEMA ${schema} CASCADE`);await admin.end();}

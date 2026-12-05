@@ -1,5 +1,6 @@
 "use client";
 import { PublicSolutionPanel, PublicSolutionUnavailable } from "./public-solution-panel";
+import { PublicHints } from "./public-hints";
 import type { PublicSolution } from "@/lib/authored-public-solution-contracts";
 import { DocumentCard, ProblemDocumentTabs, ProblemFrame } from "@/components/physics/problem-frame";
 import { Card, CardContent } from "@/components/ui/card";
@@ -208,6 +209,10 @@ export function StudentWorkspace({
   // The frame both problem pages share: document tabs on the left, the answer column after the statement.
   // The Worked solution tab is there only for a revision sealed as public. A legacy revision keeps its per-part button.
   const solutionTab = availability === "ready" && revision?.solutionPolicy === publicSolutionPolicy;
+  // Hints show exactly when the worked solution would: the flag, the public policy and the published current revision
+  // the server read them for. They come from that same read, so a stale or newer revision shows none.
+  const hints = solutionTab && publicSolutionsEnabled && revision && initialSolution?.problemId === problemId && initialSolution.revisionId === revision.id
+    ? <PublicHints key={revision.id} solution={initialSolution} /> : null;
   // The steps strip lists only what this page has: Read, Answer, Check once the answer form is there, and Solution with the tab.
   const frame = (statement: ReactNode, answer: ReactNode, hasCheck = false) => {
     const ready = availability === "ready" && revision;
@@ -264,6 +269,7 @@ export function StudentWorkspace({
             invalidate={invalidate}
             denyAuth={denyAuth}
             frame={frame}
+            hints={hints}
           />
         ) : (
           frame(
@@ -289,7 +295,7 @@ export function StudentWorkspace({
               <Button asChild className="min-h-11">
                 <a href={`/sign-in?returnTo=${encodeURIComponent(`/dashboard/authored/${problemId}`)}`}>Sign in to submit</a>
               </Button>
-            </CardContent></Card></AnswerWorkspace>
+            </CardContent></Card>{hints}</AnswerWorkspace>
           )
         )}
         {commentsEnabled && availability === "ready" && <Discussions moderationEnabled={moderationEnabled} problemKey={`authored:${problemId}`}/>}
@@ -373,6 +379,7 @@ function PrivateWorkspace({
   invalidate,
   denyAuth,
   frame,
+  hints,
 }: {
   userId: string;
   problemId: string;
@@ -382,6 +389,8 @@ function PrivateWorkspace({
   denyAuth: () => void;
   /** Places the statement and the answer column in the shared problem frame. */
   frame: (statement: ReactNode, answer: ReactNode, hasCheck?: boolean) => ReactNode;
+  /** The author's hints when the worked solution is public, or null. */
+  hints: ReactNode;
 }) {
   const { mutate } = useSWRConfig();
   const [session] = useState(() => {
@@ -801,6 +810,7 @@ function PrivateWorkspace({
               )}
             </section>
             {availability === "ready" && revision && !revision.solutionPolicy && part && <WorkedSolution key={`${revision.id}:${part.id}`} partLabel={bareLabel(part.label) || String(parts.indexOf(part) + 1)} problemId={problemId} revisionId={revision.id} partId={part.id} onStale={invalidate} onAuth={denyAuth} />}
+            {hints}
           </AnswerWorkspace>,
           Boolean(availability === "ready" && revision && part && buffer),
         )}

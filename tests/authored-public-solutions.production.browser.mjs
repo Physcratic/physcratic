@@ -38,6 +38,10 @@ export async function runPublicSolutionProduction({pool,origin,userId,cookie}) {
  assert.equal(count(html,hint),1,'hint appears once in the page');assert.equal(count(flight,hint),1,'that one is in the flight payload');
  assert.equal(count(flight.slice(0,start)+flight.slice(end),hint),0,'no hint outside initialSolution');
  assert.equal(count(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,''),hint),0,'no hint in rendered markup');
+ // The page draws the hints card closed: its reveal button is in the markup, the hint is not.
+ assert.ok(html.includes('Show hint 1 of 1 for part (a)'),'closed hint reveal button in the server markup');
+ // Page text without scripts, where the flight payload keeps its one copy.
+ const pageText=page=>page.evaluate(()=>{const c=document.body.cloneNode(true);c.querySelectorAll('script,template').forEach(e=>e.remove());return c.textContent;});
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try{
    const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:900}}),page=await nojs.newPage();await page.goto(url);
@@ -50,6 +54,12 @@ export async function runPublicSolutionProduction({pool,origin,userId,cookie}) {
      // Synthetic PDF bytes only. Real server media authorization is covered by PG tests.
      await member.route('**/public-solution/media/**',route=>route.fulfill({status:200,contentType:'application/pdf',body:pdf}));
      await member.goto(url);await member.waitForFunction(dark=>document.documentElement.classList.contains('dark')===dark,theme==='dark');
+     // Closed by default and not in the page. After the click it is there once, inside its hint, which takes focus.
+     const reveal=member.getByRole('button',{name:'Show hint 1 of 1 for part (a)',exact:true});await reveal.waitFor();
+     assert.equal(await reveal.getAttribute('aria-expanded'),'false');assert.equal(count(await pageText(member),hint),0,'no hint in the page before reveal');
+     await reveal.click();await member.getByRole('listitem',{name:'Hint 1',exact:true}).getByText(hint,{exact:true}).waitFor();
+     assert.equal(count(await pageText(member),hint),1,'one hint in the page after reveal');
+     assert.equal(await member.evaluate(()=>document.activeElement?.tagName),'LI');
      await member.getByRole('tab',{name:'Worked solution',exact:true}).click();await member.getByText('A server-rendered derivation uses momentum conservation.',{exact:true}).waitFor();
      await member.waitForFunction(()=>document.querySelector('[data-pdf-rendered="true"]'));await member.getByRole('button',{name:'Next page',exact:true}).click();await member.getByText('Page 2 of 2',{exact:true}).waitFor();await member.getByText('Synthetic statement page two',{exact:true}).waitFor();
      await member.waitForFunction(()=>document.querySelector('[aria-label="Solution PDF 1, page 2"][data-pdf-rendered="true"]'));
@@ -57,5 +67,5 @@ export async function runPublicSolutionProduction({pool,origin,userId,cookie}) {
      await member.screenshot({path:join(screenshots,`${width}-${theme}.png`),fullPage:true});await context.close();
    }
  }finally{await browser.close();await author('unpublish',request({version}),draft.problemId);}
- console.log('PASS production Next reader: guest SSR MathML/noindex/no-store/no keys, mobile no-JS native solution/PDF links, real signed session, inline PDF pagination (synthetic bytes only).');
+ console.log('PASS production Next reader: guest SSR MathML/noindex/no-store/no keys, hint closed in markup and shown once after reveal, mobile no-JS native solution/PDF links, real signed session, inline PDF pagination (synthetic bytes only).');
 }
