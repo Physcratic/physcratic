@@ -153,10 +153,15 @@ try {
   // Real local answer checking, with no persistence or remote service access.
   {
     const c = await context(), p = await c.newPage();
-    await p.goto(origin + '/dashboard/problems/incline', { waitUntil: 'networkidle' });
-    await p.getByRole('textbox', { name: /Final answer/ }).fill('4.9');
+    // The retired /dashboard/problems/incline route now redirects to Arena, so check a live Arena problem.
+    await p.goto(origin + '/dashboard/problems/arena-mind-the-gap', { waitUntil: 'networkidle' });
+    const field = p.getByRole('textbox', { name: /Fitted lens radius/ });
+    await field.fill('1');
     await p.getByRole('button', { name: 'Check answer', exact: true }).click();
-    await p.locator('[aria-live="polite"]').getByText(/correct/i).first().waitFor();
+    await p.getByText(/Not correct/).first().waitFor();
+    await field.fill('0.90');
+    await p.getByRole('button', { name: 'Check answer', exact: true }).click();
+    await p.getByText(/Correct within this part/).first().waitFor();
     checks++;
     await c.close();
   }
