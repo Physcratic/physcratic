@@ -35,7 +35,7 @@ export function ProfileBannerUpload({ media, busy, onUpload, onRemove }: {
         setError(""); setSelection(null);
         if (!file) return;
         if (file.size > profileMediaPolicy.banner.inputBytes || file.size === 0) {
-          event.target.value = ""; setError("Choose a nonempty image up to 5 MB."); return;
+          event.target.value = ""; setError("That file is empty or over 5 MB. Choose another image."); return;
         }
         setSelection({ file, id: ++version.current });
       }} />

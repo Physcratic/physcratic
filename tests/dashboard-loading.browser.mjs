@@ -228,7 +228,10 @@ try {
     await p.getByText('Equation calculator', { exact: true }).first().click();
     await p.getByLabel('Equation', { exact: true }).first().fill('2+2');
     await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-    await p.getByText('Could not load the calculator. Please retry.', { exact: true }).waitFor();
+    await p.getByText("Calculator didn't load", { exact: true }).waitFor();
+    await p.getByText('Press Calculate to try again.', { exact: true }).waitFor();
+    // A load failure never blames the expression.
+    assert.equal(await p.getByText('Check the expression', { exact: true }).count(), 0);
     fail = false;
     await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
     await p.getByText('result = 4', { exact: true }).waitFor();

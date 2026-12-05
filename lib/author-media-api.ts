@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Pool, PoolClient } from "pg";
 import {
   authorMediaMaxBytes,
+  authorMediaSizeMessage,
   authorMediaPurpose,
   type AuthorMediaInfo,
 } from "./author-media";
@@ -49,6 +50,10 @@ class MediaError extends Error {
   }
 }
 const uuid = z.uuid().transform((v) => v.toLowerCase());
+/** Studio never sends these requests, so the author can only reload and try again. */
+export const mediaUploadRetryText = "Reload the page and try the upload again.";
+/** The fallback for every media action, not only uploads. */
+export const mediaRequestRetryText = "Reload the page and try again.";
 const reply = (data: unknown, status = 200) =>
   Response.json(data, {
     status,
@@ -294,7 +299,7 @@ export function createAuthorMediaApi(deps: Deps) {
           request.headers.get("content-type") ?? "",
         )
       )
-        throw new MediaError(415, "Send a multipart file upload.");
+        throw new MediaError(415, mediaUploadRetryText);
       const form = await readSubmissionForm(
         request,
         authorMediaMaxBytes + 65536,
@@ -304,7 +309,7 @@ export function createAuthorMediaApi(deps: Deps) {
         form.getAll("purpose").length !== 1 ||
         [...form.keys()].some((k) => !["file", "purpose"].includes(k))
       )
-        throw new MediaError(400, "Send exactly one file and its purpose.");
+        throw new MediaError(400, mediaUploadRetryText);
       const purpose = authorMediaPurpose.parse(form.get("purpose")),
         file = form.get("file");
       if (
@@ -312,7 +317,7 @@ export function createAuthorMediaApi(deps: Deps) {
         file.size <= 0 ||
         file.size > authorMediaMaxBytes
       )
-        throw new MediaError(413, "Choose a nonempty file up to 3 MiB.");
+        throw new MediaError(413, authorMediaSizeMessage);
       const bytes = new Uint8Array(await file.arrayBuffer()),
         type = detectAuthorMedia(bytes);
       if (
@@ -400,7 +405,7 @@ export function createAuthorMediaApi(deps: Deps) {
         error instanceof SyntaxError ||
         error instanceof TypeError
       )
-        return reply({ error: "Invalid media request." }, 400);
+        return reply({ error: mediaRequestRetryText }, 400);
       if (error instanceof RangeError)
         return reply(
           { error: "Upload is too large. Use a file up to 3 MiB." },

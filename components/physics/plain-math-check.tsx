@@ -23,7 +23,7 @@ export function PlainMathCheck() {
   const id = useId();
   const [expression, setExpression] = useState("");
   const [bindings, setBindings] = useState("");
-  const [feedback, setFeedback] = useState<{ error?: string; value?: ReturnType<typeof runPlainMath> } | null>(null);
+  const [feedback, setFeedback] = useState<{ error?: string; loadFailed?: boolean; value?: ReturnType<typeof runPlainMath> } | null>(null);
   const [calculating, setCalculating] = useState(false);
   const generation = useRef(0);
   function clearFeedback() {
@@ -35,9 +35,14 @@ export function PlainMathCheck() {
     setCalculating(true);
     setFeedback(null);
     try {
-      const calculator = await loadCalculator().catch(() => {
-        throw new Error("Could not load the calculator. Please retry.");
-      });
+      let calculator: Awaited<ReturnType<typeof loadCalculator>>;
+      try {
+        calculator = await loadCalculator();
+      } catch {
+        // The engine did not download. The expression was never read, so the title must not blame it.
+        if (generation.current === request) setFeedback({ loadFailed: true, error: "Press Calculate to try again." });
+        return;
+      }
       if (generation.current === request) setFeedback({ value: calculator.runPlainMath(expression, bindings) });
     } catch (error) {
       if (generation.current === request) setFeedback({ error: error instanceof Error ? error.message : "Could not read this expression." });
@@ -82,7 +87,7 @@ export function PlainMathCheck() {
           <p className="text-sm leading-relaxed text-muted-foreground">Angles in <strong className="font-medium text-foreground">radians</strong>. Keep units separate.</p>
         </div>
         <div aria-live="polite" role="status" aria-busy={calculating}>
-          {feedback?.error && <Alert variant="destructive"><AlertTitle>Check the expression</AlertTitle><AlertDescription>{feedback.error}</AlertDescription></Alert>}
+          {feedback?.error && <Alert variant="destructive"><AlertTitle>{feedback.loadFailed ? "Calculator didn't load" : "Check the expression"}</AlertTitle><AlertDescription>{feedback.error}</AlertDescription></Alert>}
           {feedback?.value && <Alert><AlertTitle>{feedback.value.result === null ? "Notation understood" : "Calculated result"}</AlertTitle><AlertDescription><MathFormula formula={`$$${feedback.value.symbol ? `${feedback.value.symbol} = ` : ""}${feedback.value.tex}$$`} /><p className="text-lg font-semibold text-foreground">{feedback.value.result === null ? `Add values for: ${feedback.value.missing.join(", ")}` : `${feedback.value.symbol ?? "result"} = ${Number(feedback.value.result.toPrecision(12))}`}</p></AlertDescription></Alert>}
         </div>
         <Separator />

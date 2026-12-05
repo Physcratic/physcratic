@@ -34,7 +34,7 @@ export function ProfilePictureUpload({ media, busy, onUpload, onRemove }: {
         setError(""); setSelection(null);
         if (!file) return;
         if (file.size > profileMediaPolicy.avatar.inputBytes || file.size === 0) {
-          event.target.value = ""; setError("Choose a nonempty image up to 2 MB."); return;
+          event.target.value = ""; setError("That file is empty or over 2 MB. Choose another image."); return;
         }
         setSelection({ file, id: ++version.current });
       }} />

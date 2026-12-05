@@ -278,12 +278,13 @@ try {
   await page.getByRole("button",{name:"Cancel selection",exact:true}).click();
   const spoof = Buffer.from("<svg><script>window.evil=1</script></svg>");
   await avatar.setInputFiles({name:"spoof.png",mimeType:"image/png",buffer:spoof});
-  await page.getByRole("alert").filter({hasText:"Choose a valid PNG, JPEG or WebP image"}).waitFor();
+  await page.getByRole("alert").filter({hasText:/^We can't use that image\. Choose a PNG, JPEG or WebP image from 32 to 8192 pixels on each side and up to 20 megapixels\.$/}).waitFor();
   check(await page.getByRole("button",{name:"Save picture",exact:true}).isDisabled(),true,"invalid image cannot be saved from the crop editor");
   check((await context.request.put(`${origin}/api/community/profile-media/avatar`,{headers:{"Content-Type":"image/png",Origin:origin},data:spoof})).status(),400,"server independently rejects a forged image");
   check(await page.evaluate(()=>window.evil),undefined);
   await page.getByRole("button",{name:"Cancel selection",exact:true}).click();
-  await avatar.setInputFiles({name:"too-large.png",mimeType:"image/png",buffer:Buffer.alloc(2*1024*1024+1)});await page.getByText("Choose a nonempty image up to 2 MB.",{exact:true}).waitFor();
+  await avatar.setInputFiles({name:"too-large.png",mimeType:"image/png",buffer:Buffer.alloc(2*1024*1024+1)});await page.getByText("That file is empty or over 2 MB. Choose another image.",{exact:true}).waitFor();
+  await page.locator("#banner-file").setInputFiles({name:"too-large-banner.png",mimeType:"image/png",buffer:Buffer.alloc(5*1024*1024+1)});await page.getByText("That file is empty or over 5 MB. Choose another image.",{exact:true}).waitFor();
   await page.getByLabel("Display name",{exact:true}).fill("Still editable");await page.getByRole("button",{name:"Save changes",exact:true}).click();await waitText("Profile saved.");
   check((await pool.query("SELECT display_name FROM community_profile WHERE user_id='owner'")).rows[0].display_name,"Still editable","media failure never blocks profile editing");
   await page.goto(`${origin}/dashboard`);check(await page.getByRole("heading",{name:"Set up your community profile"}).count(),0,"completed setup stays quiet");

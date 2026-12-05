@@ -65,7 +65,7 @@ export function SolutionPermissions({ problemId }: { problemId: string }) {
     } catch {
       if (serial === epoch.current)
         setMessage(
-          "Publication unavailable. Previously loaded permission may still be revoked. Enabling requires current publication.",
+          "We couldn't load the published problem. Try again.",
         );
     } finally {
       if (serial === epoch.current) {
@@ -101,7 +101,7 @@ export function SolutionPermissions({ problemId }: { problemId: string }) {
     } catch {
       if (serial === epoch.current)
         setMessage(
-          "Permission could not be loaded. Retry this read. No change was sent.",
+          "We couldn't load this setting. Try again.",
         );
     } finally {
       if (serial === epoch.current) {
