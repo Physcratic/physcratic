@@ -128,6 +128,81 @@ test("the error says what happened, keeps the fixed wording and ends with the gi
   assert.doesNotMatch(render({ error: "" }), /Could not check your answers/);
 });
 
+test("a caller's box settings replace the limit, add describing ids, mark the box invalid and add content before the result", () => {
+  const parts = [part("a", "numeric"), part("b", "expression"), part("c", "self-review")];
+  const out = render({
+    parts, reasoningBoxes: true, results: [result("a", "correct")],
+    fieldOptions: (item, fieldId) => item.id === "a" ? { maxLength: 80, describedBy: `${fieldId}-units-help`, after: createElement("p", { id: "extra-a" }, "Units box") }
+      : item.id === "b" ? { maxLength: null, invalid: true } : { maxLength: 4000 },
+  });
+  assert.match(card(out, "a"), /<input[^>]*maxLength="80"/i);
+  assert.match(card(out, "a"), /aria-describedby="[^"]*-a-help [^"]*-a-result [^"]*-a-units-help"/);
+  assert.match(card(out, "a"), /<p id="extra-a">Units box<\/p>/);
+  assert.ok(card(out, "a").indexOf('id="extra-a"') < card(out, "a").search(/<p id="[^"]*-a-result"/), "the extra content sits before the result line");
+  assert.ok(card(out, "a").search(/<p id="[^"]*-a-result"/) > 0);
+  assert.match(card(out, "b"), /data-invalid="true"/, "a draft error marks the box invalid without a result");
+  assert.match(card(out, "c"), /<textarea[^>]*maxLength="4000"/i);
+  const unlimited = render({ parts: [part("a", "numeric")], fieldOptions: () => ({ maxLength: null }) });
+  assert.doesNotMatch(unlimited, /maxLength=/i, "null means no limit");
+  // Without settings every box keeps the archive limit.
+  assert.match(render({ parts: [part("a", "numeric")] }), /maxLength="1024"/i);
+});
+
+test("a locked form can name its Check button, and busy still wins", () => {
+  const named = render({ locked: "Attempt already saved", checkDisabled: true });
+  assert.match(named, /<input[^>]*disabled=""/i);
+  assert.match(text(named), /Attempt already saved/);
+  assert.doesNotMatch(text(named), /Check answer/);
+  assert.match(text(render({ locked: "Attempt already saved", busy: true })), /Checking/);
+});
+
+test("Try again can be disabled by the caller and stays enabled by default", () => {
+  const results = [result("a", "incorrect")];
+  const tryAgain = (out: string) => out.match(/<button[^>]*>(?:(?!<\/button>).)*Try again<\/button>/)?.[0] ?? "";
+  assert.match(tryAgain(render({ results, tryAgainDisabled: true })), /disabled=""/);
+  assert.doesNotMatch(tryAgain(render({ results })), /disabled=""/);
+  assert.ok(tryAgain(render({ results })));
+});
+
+test("the Check heading takes focus only when asked", () => {
+  assert.match(render({ focusableCheckHeading: true }), /<h3 id="step-check" tabindex="-1" class="[^"]*focus:outline-none/i);
+  assert.doesNotMatch(render({}), /<h3 id="step-check" tabindex/i);
+});
+
+test("every id a number box is described by exists, short help, long help and a caller's inline help", () => {
+  const long = "A numeric help line that is clearly longer than sixty characters in all.";
+  const ids = (out: string) => [...out.matchAll(/<input[^>]*aria-describedby="([^"]+)"/gi)].flatMap((m) => m[1].split(" ")).filter((id) => !id.endsWith("-result"));
+  for (const help of ["", "Short help.", long]) {
+    const out = render({ parts: [part("a", "numeric", { help })] });
+    for (const id of ids(out)) assert.ok(out.includes(`id="${id}"`), `${JSON.stringify(help)} ${id}`);
+  }
+  const notes = render({ parts: [part("a", "numeric", { help: long })] });
+  assert.match(notes, /<li id="[^"]*-a-help">/, "long number help in the notes is the described element");
+  const inline = render({ parts: [part("a", "numeric", { help: long }), part("b", "expression", { help: long })], fieldOptions: () => ({ inlineHelp: true }) });
+  assert.doesNotMatch(inline, /Notes for each part/, "inline help leaves nothing for the notes");
+  assert.match(card(inline, "a"), new RegExp(`<p[^>]*id="[^"]*-a-help"[^>]*>${long}</p>`));
+  assert.match(card(inline, "b"), new RegExp(`<p[^>]*id="[^"]*-b-help"[^>]*>${long}</p>`));
+  assert.match(card(inline, "b"), /Loading math editor/);
+});
+
+test("a caller's note replaces the self-review words", () => {
+  const out = render({ parts: [part("c", "self-review", { help: "Ignored." })], fieldOptions: () => ({ note: "Saved, not checked." }) });
+  assert.match(text(out), /Saved, not checked\./);
+  assert.doesNotMatch(text(out), /It is not graded|Ignored/);
+});
+
+test("locked boxes take no edits while Check keeps its label, and busy still says Checking", () => {
+  const parts = [part("a", "numeric"), part("c", "self-review")];
+  const locked = render({ parts, reasoningBoxes: true, locked: true, checkDisabled: true });
+  assert.match(locked, /<input[^>]*disabled=""/i);
+  assert.match(locked, /<textarea[^>]*disabled=""/i);
+  assert.match(locked, /data-disabled="true"/);
+  assert.match(text(locked), /Check answer/);
+  assert.doesNotMatch(text(locked), /Checking/);
+  const open = render({ parts, reasoningBoxes: true });
+  assert.doesNotMatch(open, /disabled=""/i);
+});
+
 test("the Check button is the one tour target for the check step, in every state", () => {
   // The Studio and welcome tours point at data-tour="check-button". It must sit on the submit button and nowhere else.
   const results = [result("a", "incorrect")];

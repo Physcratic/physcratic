@@ -812,8 +812,8 @@ try {
     await field.click();
     await student.waitForTimeout(300);
     await student.keyboard.type("m*a");
-    await student.getByRole("button", { name: "Submit answer", exact: true }).click();
-    await student.getByRole("heading", { name: /Correct, saved attempt/ }).waitFor({ timeout: 10000 });
+    await student.getByRole("button", { name: "Check answer", exact: true }).click();
+    await student.getByText("Correct.", { exact: true }).waitFor({ timeout: 10000 });
     log(`Student at ${width}: Correct`);
     await s.close();
   }
