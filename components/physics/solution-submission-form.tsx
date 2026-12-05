@@ -9,7 +9,7 @@ import { solutionSubmissionSchema, submissionLimits, type SubmissionEvidence, ty
 import { submissionIssueMessage } from "@/lib/submission-issue";
 import { SolutionRecovery, type SolutionDraft } from "@/lib/solution-recovery";
 import { practiceSessionStorage } from "@/lib/practice-check-client";
-import { readReply, requestFailureMessage } from "@/lib/request-failure";
+import { confirmReply, readReply, requestFailureMessage } from "@/lib/request-failure";
 import { failureCopy } from "@/lib/request-failure-copy";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -123,7 +123,7 @@ function SolutionEditor({ account, problemId, source, sourceError, retrySource }
       let result: unknown;
       try { result = await readReply(response); } catch (reason) { if (!active.current || controller.signal.aborted) return; if (!response.ok) journal.reject(response.status); throw reason; }
       if (!active.current || controller.signal.aborted) return;
-      journal.accept(result);
+      confirmReply(() => journal.accept(result));
       void mutate((key) => Array.isArray(key) && ["/api/submissions", "/api/dashboard", "/api/individual-rating"].includes(key[0]) && key[1] === account);
     } catch (reason) { if (active.current && !controller.signal.aborted) setError(requestFailureMessage(reason, failureCopy.solutionSave)); } finally { if (active.current && flight.current === controller) { flight.current = null; setSaving(false); refresh(n => n + 1); } }
   }

@@ -104,6 +104,18 @@ export function requestFailureMessage(error: unknown, copy: RequestFailureCopy =
     .join(" ");
 }
 
+/**
+ * Runs the step that confirms a reply after it arrived, such as storing a receipt. If that step fails, the save may
+ * still have gone through, so it reads as an unconfirmed reply rather than as the step's own error text.
+ */
+export function confirmReply<T>(confirm: () => T): T {
+  try {
+    return confirm();
+  } catch {
+    throw new RequestFailure("unreadable");
+  }
+}
+
 function serverText(body: unknown) {
   return body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : "";
 }

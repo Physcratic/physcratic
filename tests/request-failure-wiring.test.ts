@@ -50,3 +50,13 @@ test("the submissions route returns a plain validation message and logs only fie
   assert.match(source, /submissionError\(submissionIssueMessage\(parsed\.error\.issues\), 400\)/);
   assert.match(source, /console\.warn\("submission rejected by validation", parsed\.error\.issues\.map\(\(issue\) => \(\{ path: issue\.path\.join\("\."\), code: issue\.code \}\)\)\)/);
 });
+
+test("the written solution confirms its receipt through confirmReply, so a failed confirmation reads as unconfirmed", () => {
+  assert.match(read("components/physics/solution-submission-form.tsx"), /confirmReply\(\(\) => journal\.accept\(result\)\)/);
+});
+
+test("the Studio error heading comes from errorHeading, not a fixed lost save sentence", () => {
+  const source = read("components/authoring/problem-editor.tsx");
+  assert.match(source, /errorHeading\(phase, snapshot\.failed\)/);
+  assert.doesNotMatch(source, /"Your work has not been saved"/);
+});

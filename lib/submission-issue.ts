@@ -13,7 +13,7 @@ export const submissionIssueText = {
   finalAnswer: "Your final answer is too long. Shorten it before saving.",
   transcription: "Check the transcription of your files. It can't be empty or longer than the working limit.",
   evidence: "Check your attached files and attach them again.",
-  other: "This attempt couldn't be saved as sent. Reload the problem, then save again. Your working is kept in this tab.",
+  other: "This attempt couldn't be saved as sent. Reload the problem, then save again.",
 } as const;
 
 export function submissionIssueMessage(issues: readonly Issue[]): string {

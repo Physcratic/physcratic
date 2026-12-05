@@ -6,6 +6,7 @@ import {
   DraftRequestError,
   draftRequest,
   editorDraftSchema,
+  errorHeading,
   moveItem,
   newBlock,
   newProblem,
@@ -557,4 +558,29 @@ test("draftRequest turns a non-JSON success into an unreadable failure and keeps
     (e) => e instanceof DraftRequestError && e.status === 409 && !e.readable,
   );
   assert.equal(await draftRequest("/d", "DELETE", undefined, async () => new Response(null, { status: 204 })), null);
+});
+
+test("the error heading says publishing or unpublishing did not finish, and keeps the lost save heading for saves", async () => {
+  const failing = async () => Response.json({ error: "PRIVATE" }, { status: 503 });
+  const publish = new DraftEditorSession(fixture(), saved, storage(), "u:p", 10000);
+  await publish.publish("publish", (d) => draftRequest("/publish", "POST", { version: d.version }, failing));
+  assert.equal(errorHeading(publish.snapshot().phase, publish.snapshot().failed), "Publishing did not finish");
+  const unpublish = new DraftEditorSession(fixture(), saved, storage(), "u:u", 10000);
+  await unpublish.publish("unpublish", (d) => draftRequest("/unpublish", "POST", { version: d.version }, failing));
+  assert.equal(errorHeading(unpublish.snapshot().phase, unpublish.snapshot().failed), "Unpublishing did not finish");
+  const save = new DraftEditorSession(fixture(), (d) => draftRequest("/draft", "PUT", d, failing), storage(), "u:s", 10000);
+  save.edit((d) => { d.content.title = "Kept"; });
+  await save.flush();
+  assert.equal(errorHeading(save.snapshot().phase, save.snapshot().failed), "Your work has not been saved");
+  // A save that fails after a failed publish goes back to the lost save heading.
+  let saveFails = false;
+  const both = new DraftEditorSession(fixture(), async (d) => (saveFails ? draftRequest("/draft", "PUT", d, failing) : saved(d)), storage(), "u:b", 10000);
+  await both.publish("publish", (d) => draftRequest("/publish", "POST", { version: d.version }, failing));
+  assert.equal(errorHeading(both.snapshot().phase, both.snapshot().failed), "Publishing did not finish");
+  saveFails = true;
+  both.edit((d) => { d.content.title = "Later"; });
+  await both.flush();
+  assert.equal(errorHeading(both.snapshot().phase, both.snapshot().failed), "Your work has not been saved");
+  assert.equal(errorHeading("conflict", "publish"), "Resolve a version conflict");
+  for (const s of [publish, unpublish, save, both]) s.dispose();
 });

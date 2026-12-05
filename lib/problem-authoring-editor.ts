@@ -152,7 +152,16 @@ export type EditorSnapshot = {
   recovery: EditorDraft | null;
   recoveryRaw: string | null;
   storageWarning: boolean;
+  /** What the last failure was. Publish and unpublish save the draft first, so their failure is not a lost save. */
+  failed: "save" | "publish" | "unpublish";
 };
+/** The heading over the error panel. It says only what is true for the action that failed. */
+export function errorHeading(phase: Phase, failed: EditorSnapshot["failed"]) {
+  if (phase === "conflict") return "Resolve a version conflict";
+  if (failed === "publish") return "Publishing did not finish";
+  if (failed === "unpublish") return "Unpublishing did not finish";
+  return "Your work has not been saved";
+}
 type Save = (draft: EditorDraft) => Promise<EditorDraft>;
 
 export class DraftEditorSession {
@@ -181,6 +190,7 @@ export class DraftEditorSession {
       recovery: null,
       recoveryRaw: null,
       storageWarning: !storage,
+      failed: "save",
     };
     try {
       const raw = storage?.getItem(key);
@@ -324,6 +334,7 @@ export class DraftEditorSession {
     const conflict = error instanceof DraftRequestError && error.status === 409;
     this.emit({
       phase: conflict ? "conflict" : "error",
+      failed: action,
       message: conflict
         ? "A newer version exists. Autosave is paused and your changes are kept in this tab."
         : requestFailureMessage(

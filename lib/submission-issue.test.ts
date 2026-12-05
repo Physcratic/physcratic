@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { solutionSubmissionSchema } from "./solution-grading";
 import { submissionIssueMessage, submissionIssueText } from "./submission-issue";
+import { ReadableRequestError, requestFailureMessage } from "./request-failure";
+import { failureCopy } from "./request-failure-copy";
 
 const base = {
   problemId: "ipho-2024-t1",
@@ -41,4 +43,15 @@ test("the sentences follow the copy rules", () => {
     assert.doesNotMatch(text, /[—–;]/);
     assert.match(text, /^[A-Z].*\.$/);
   }
+});
+
+test("a rejected attempt on the written solution says your working is kept exactly once", () => {
+  for (const text of Object.values(submissionIssueText)) {
+    const shown = requestFailureMessage(new ReadableRequestError(text, 400), failureCopy.solutionSave, true);
+    assert.equal(shown.split("Your working is kept in this tab.").length - 1, 1, shown);
+  }
+  assert.equal(
+    requestFailureMessage(new ReadableRequestError(submissionIssueText.other, 400), failureCopy.solutionSave, true),
+    "Not saved. This attempt couldn't be saved as sent. Reload the problem, then save again. Your working is kept in this tab.",
+  );
 });

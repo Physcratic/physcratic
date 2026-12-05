@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { z } from "zod";
 import { ApiRequestError } from "./api-client";
+import { SolutionRecovery } from "./solution-recovery";
 import {
+  confirmReply,
   ReadableRequestError,
   RequestFailure,
   readReply,
@@ -153,4 +155,35 @@ test("every message follows the copy rules: no dashes or semicolons, sentence ca
     assert.doesNotMatch(text, /we('|’)ll (try|retry)|automatically|try again for you/i, text);
     assert.doesNotMatch(text, /\b409\b|\bPUT\b|\bJSON\b/, text);
   }
+});
+
+// The written solution's save reply arrives, then the tab journal confirms it. Both ways that confirmation can fail
+// read as an unconfirmed save, with Retry original save, because the save may have gone through.
+test("written solution: a 2xx reply that is not a receipt, and a receipt the tab could not store, both say the save wasn't confirmed", () => {
+  const unconfirmed = `Saving wasn't confirmed. ${requestFailureText.unreadable} Your working is kept in this tab. Use Retry original save to check whether it went through.`;
+  const values = new Map<string, string>();
+  const store = { getItem: (k: string) => values.get(k) ?? null, setItem: (k: string, v: string) => { values.set(k, v); } };
+  const attempt = { problemId: "ipho-2025-t1", problemVersion: "a".repeat(64), partId: "A.1", working: "F = ma", finalAnswer: "2", evidence: [] };
+  const receipt = { id: "00000000-0000-4000-8000-000000000002", check: null, ratingEvent: null };
+
+  const mismatch = new SolutionRecovery("A", attempt.problemId, attempt.problemVersion, store);
+  mismatch.begin(attempt, () => "00000000-0000-4000-8000-000000000001");
+  let error: unknown;
+  try { confirmReply(() => mismatch.accept({ unexpected: true })); } catch (e) { error = e; }
+  assert.equal(requestFailureMessage(error, failureCopy.solutionSave, true), unconfirmed);
+  assert.ok(mismatch.book.pending, "the pending save is kept for Retry original save");
+
+  values.clear();
+  const unstored = new SolutionRecovery("A", attempt.problemId, attempt.problemVersion, store);
+  unstored.begin(attempt, () => "00000000-0000-4000-8000-000000000001");
+  store.setItem = () => { throw Error("quota"); };
+  error = undefined;
+  try { confirmReply(() => unstored.accept(receipt)); } catch (e) { error = e; }
+  assert.equal(requestFailureMessage(error, failureCopy.solutionSave, true), unconfirmed);
+  assert.ok(unstored.book.pending, "the pending save is kept for Retry original save");
+  assert.equal(unstored.book.receipt, null);
+});
+
+test("confirmReply passes a successful confirmation through unchanged", () => {
+  assert.equal(confirmReply(() => 7), 7);
 });

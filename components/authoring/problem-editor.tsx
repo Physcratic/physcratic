@@ -16,6 +16,7 @@ import {
   draftRequest,
   editorBase,
   editorDraftSchema,
+  errorHeading,
   type EditorDraft,
 } from "@/lib/problem-authoring-editor";
 import { normalizeStatementImages } from "@/lib/author-media";
@@ -455,9 +456,7 @@ export function ProblemEditor({
             className="mb-6 space-y-3 rounded-lg border border-destructive/40 bg-destructive/5 p-5"
           >
             <h2 className="font-semibold">
-              {phase === "conflict"
-                ? "Resolve a version conflict"
-                : "Your work has not been saved"}
+              {errorHeading(phase, snapshot.failed)}
             </h2>
             <p className="text-sm">
               {message} Downloaded copies include private keys. Keep them
