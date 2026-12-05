@@ -2,12 +2,14 @@
 import React,{createContext,useContext,useEffect,useRef,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {authClient} from '@/lib/auth-client';
+import {ReadableRequestError,requestFailureMessage} from '@/lib/request-failure';
+import {failureCopy} from '@/lib/request-failure-copy';
 import {Button} from '@/components/ui/button';
 import {Textarea} from '@/components/ui/textarea';
 import {ReportControl,AppealControl} from './report-controls';
 import {commentsPageSchema,commentBodySchema,commentAckSchema,type DiscussionComment} from '@/lib/community/comments-contracts';
 type Write=Record<string,unknown>;
-class DiscussionError extends Error{constructor(public status:number){super(status===401||status===403?'Your session changed. Refresh your account before writing.':status===404?'This problem or comment is no longer available. Reload the discussion.':status===422?'This text could not be posted. Revise it before retrying.':status===423?'This thread is locked. Reload the discussion.':status===409?'This comment changed or repeats recent text. Reload before retrying.':status===429?'Discussion limit reached. Wait before retrying.':status===400||status===413?'Use 1 to 2000 characters of plain text.':'The request could not be confirmed. Reload the discussion before retrying.');}}
+class DiscussionError extends ReadableRequestError{constructor(public status:number){super(status===401||status===403?'Your session changed. Refresh your account before writing.':status===404?'This problem or comment is no longer available. Reload the discussion.':status===422?'This text could not be posted. Revise it before retrying.':status===423?'This thread is locked. Reload the discussion.':status===409?'This comment changed or repeats recent text. Reload before retrying.':status===429?'Discussion limit reached. Wait before retrying.':status===400||status===413?'Use 1 to 2000 characters of plain text.':'The request could not be confirmed. Reload the discussion before retrying.',status);}}
 type ContextValue={moderationEnabled:boolean;problemKey:string;verified:boolean;signedIn:boolean;sort:'newest'|'top';refresh:number;changedParent:string|null|undefined;write:(v:Write,parent?:string|null)=>Promise<void>;reload:()=>void};
 const Context=createContext<ContextValue|null>(null);
 export function Discussions({problemKey,moderationEnabled=false}:{problemKey:string;moderationEnabled?:boolean}){
@@ -21,7 +23,7 @@ function DiscussionWorkspace({problemKey,signedIn,verified,moderationEnabled}:{p
  async function write(v:Write,parent?:string|null){const c=new AbortController();actions.current.add(c);try{
   const r=await fetch('/api/community/comments',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({...v,key:problemKey}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(15000)])});
   if(!r.ok){if(r.status===401||r.status===403){setDenied(true);authClient.$store.notify('$sessionSignal');}throw new DiscussionError(r.status);}
-  const ack=commentAckSchema.parse(await r.json());if(v.id&&ack.id!==v.id)throw new Error('The response did not match this comment. Reload before retrying.');
+  const ack=commentAckSchema.parse(await r.json());if(v.id&&ack.id!==v.id)throw new ReadableRequestError('The response did not match this comment. Reload before retrying.');
   if(c.signal.aborted)throw new Error('Request interrupted. Reload before retrying.');setChangedParent(parent);setRefresh(n=>n+1);
  }finally{actions.current.delete(c);}}
  const value:ContextValue={moderationEnabled,problemKey,verified:verified&&!denied,signedIn,sort,refresh,changedParent,write,reload:()=>{setChangedParent(undefined);setRefresh(n=>n+1);}};
@@ -39,7 +41,7 @@ function Composer({parent,onDone}:{parent:string|null;onDone?:()=>void}){
  const intent=useRef<Write|null>(null),inFlight=useRef(false);
  async function submit(e:FormEvent){e.preventDefault();if(inFlight.current)return;const parsed=commentBodySchema.safeParse(body);if(!parsed.success){setError('Use 1 to 2000 characters of plain text.');return;}if(!intent.current)intent.current={action:'create',parent,requestId:crypto.randomUUID(),body:parsed.data};inFlight.current=true;setBusy(true);setError('');
  try{await context.write(intent.current,parent);intent.current=null;setBody('');setUncertain(false);onDone?.();}
- catch(e){setError(e instanceof Error?e.message:'Comment unavailable.');if(e instanceof DiscussionError&&[400,401,403,404,409,413,415,422,423].includes(e.status)){intent.current=null;setUncertain(false);}else setUncertain(true);}
+ catch(e){setError(requestFailureMessage(e,failureCopy.discussionWrite));if(e instanceof DiscussionError&&[400,401,403,404,409,413,415,422,423].includes(e.status)){intent.current=null;setUncertain(false);}else setUncertain(true);}
  finally{inFlight.current=false;setBusy(false);}}
  return <form onSubmit={submit} className="space-y-3"><label className="block space-y-2 text-sm">{parent?'Your reply':'New comment'}<Textarea aria-label={parent?'Your reply':'New comment'} value={body} onChange={e=>setBody(e.target.value)} readOnly={uncertain} disabled={busy} maxLength={2000} rows={3}/></label><p className="text-xs text-muted-foreground">{body.length}/2000 characters</p>{error&&<p role="alert" className="text-sm">{error}</p>}{uncertain&&<p className="text-sm">Retry sends the same request reference. Reload to check whether it was posted. Text stays fixed until that request is confirmed. Reload before discarding it.</p>}<Button className="min-h-11" disabled={busy||!context.verified} type="submit">{busy?'Posting…':uncertain?'Retry same comment':parent?'Post reply':'Post comment'}</Button>{uncertain&&<Button type="button" variant="ghost" disabled={busy} onClick={()=>{intent.current=null;setBody('');setUncertain(false);setError('');}}>Discard pending draft</Button>}</form>;
 }
@@ -48,7 +50,7 @@ function ThreadPage({parent}:{parent:string|null}){
  const heading=useRef<HTMLDivElement>(null),focus=useRef(false),after=cursors.at(-1),key=JSON.stringify([parent,after]);
  useEffect(()=>{if(context.changedParent===parent)setCursors([undefined]);},[context.refresh,context.changedParent,parent]);
  useEffect(()=>{const c=new AbortController();setLoading(true);setError('');const p=new URLSearchParams({key:context.problemKey,sort:context.sort});if(parent)p.set('parent',parent);if(after)p.set('after',after);
- fetch('/api/community/comments?'+p,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([c.signal,AbortSignal.timeout(15000)])}).then(async r=>{if(!r.ok)throw new DiscussionError(r.status);const value=commentsPageSchema.parse(await r.json());if(!c.signal.aborted){setPage({key,value});if(focus.current){heading.current?.focus();focus.current=false;}}}).catch(e=>{if(!c.signal.aborted){setPage(undefined);setError(e instanceof Error?e.message:'Discussion unavailable.');}}).finally(()=>{if(!c.signal.aborted)setLoading(false);});return()=>c.abort();
+ fetch('/api/community/comments?'+p,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.any([c.signal,AbortSignal.timeout(15000)])}).then(async r=>{if(!r.ok)throw new DiscussionError(r.status);const value=commentsPageSchema.parse(await r.json());if(!c.signal.aborted){setPage({key,value});if(focus.current){heading.current?.focus();focus.current=false;}}}).catch(e=>{if(!c.signal.aborted){setPage(undefined);setError(requestFailureMessage(e,failureCopy.discussionRead));}}).finally(()=>{if(!c.signal.aborted)setLoading(false);});return()=>c.abort();
  },[context.problemKey,context.sort,context.refresh,parent,after,key]);
  const current=page?.key===key?page.value:undefined;
  return <div id={parent?'replies-'+parent:'discussion-roots'} role="group" ref={heading} tabIndex={-1} className="min-w-0 space-y-4 focus:outline-none" aria-label={parent?'Replies':'Comments'}>
@@ -61,7 +63,7 @@ function ThreadPage({parent}:{parent:string|null}){
 }
 function CommentNode({comment:c}:{comment:DiscussionComment}){
  const context=useContext(Context)!,[open,setOpen]=useState(false),[reply,setReply]=useState(false),[edit,setEdit]=useState<{body:string;version:number}|null>(null),[confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');const flight=useRef(false);
- async function action(v:Write,onDone?:()=>void){if(flight.current)return;flight.current=true;setBusy(true);setError('');try{await context.write(v);onDone?.();}catch(e){setError(e instanceof Error?e.message:'Comment unavailable.');}finally{flight.current=false;setBusy(false);}}
+ async function action(v:Write,onDone?:()=>void){if(flight.current)return;flight.current=true;setBusy(true);setError('');try{await context.write(v);onDone?.();}catch(e){setError(requestFailureMessage(e,failureCopy.discussionWrite));}finally{flight.current=false;setBusy(false);}}
  return <><article id={'comment-'+c.id} data-comment-id={c.id} data-depth={c.depth} className="min-w-0 space-y-3 rounded-lg border p-3 [overflow-wrap:anywhere]" style={{marginLeft:Math.min(c.depth,3)*12}}>
   <header className="flex flex-wrap items-center gap-2 text-sm"><span className="font-medium">{c.deleted?'Deleted comment':c.author?<Link className="underline" href={'/u/'+c.author.handle}>{c.author.displayName||'@'+c.author.handle}</Link>:'Community member'}</span><time dateTime={c.createdAt} className="text-xs text-muted-foreground">{new Date(c.createdAt).toISOString()}</time>{c.editedAt&&!c.deleted&&<span className="text-xs">Edited</span>}</header>
   {c.parentId&&<p className="text-xs text-muted-foreground">Replying to {c.replyAuthor?<Link className="underline" href={'/u/'+c.replyAuthor.handle}>@{c.replyAuthor.handle}</Link>:'a community member or deleted comment'}, <a className="underline" href={'#comment-'+c.parentId}>Parent {c.parentId.slice(0,8)}</a></p>}

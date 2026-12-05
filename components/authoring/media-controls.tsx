@@ -14,6 +14,8 @@ import { AuthoredPdf, StatementPdfs } from "@/components/authored/statement-pdfs
 import useSWR from "swr";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "./studio-ui";
+import { RequestFailure, readReply, requestFailureMessage } from "@/lib/request-failure";
+import { failureCopy } from "@/lib/request-failure-copy";
 import { PdfDropZone, deleteUpload, uploadPdf, type DropProgress, type PdfAssignment } from "./pdf-drop";
 import { useConfirm } from "./confirm-sheet";
 import {
@@ -91,15 +93,13 @@ export function useAuthorMediaUpload(purpose: AuthorMediaPurpose) {
           body: form,
           signal: AbortSignal.timeout(30000),
         });
-        const body = await response.json();
-        if (!response.ok) throw new Error(body.error || "Upload failed.");
-        const result = fileInfo.parse(body);
+        const result = fileInfo.parse(await readReply(response));
         if (result.problemId !== ctx.problemId || result.purpose !== purpose)
-          throw new Error("Upload response did not match this problem.");
+          throw new RequestFailure("unreadable");
         setMessage(`Uploaded ${result.filename}. Save document changes to attach it.`);
         return result;
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Upload failed. Existing files are unchanged.");
+        setError(requestFailureMessage(e, failureCopy.studioMediaUpload));
         return null;
       } finally {
         ctx.pending(-1);
@@ -241,7 +241,7 @@ export function MediaAttachments({
     } catch (e) {
       // Nothing is half attached: an upload that went through before the failure is deleted again.
       const kept = (await Promise.allSettled(done.map((f) => deleteUpload(problemId, f.id)))).filter((r) => r.status === "rejected").length;
-      const why = e instanceof Error ? e.message : "Upload failed.";
+      const why = requestFailureMessage(e, failureCopy.studioUpload);
       return { error: `${why} ${kept ? `${kept} uploaded ${kept === 1 ? "file was" : "files were"} kept and not attached.` : "Nothing was attached."}` };
     } finally {
       pending(-1);
@@ -349,7 +349,7 @@ export function OldUploads({ draft }: { draft: EditorDraft }) {
           setBusy(true);
           const results = await Promise.allSettled(old.map((f) => deleteUpload(problemId, f.id)));
           const refused = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
-          setNote(`Deleted ${results.length - refused.length} of ${old.length}.${refused.length ? ` ${refused[0].reason instanceof Error ? refused[0].reason.message : "Some were kept."}` : ""}`);
+          setNote(`Deleted ${results.length - refused.length} of ${old.length}.${refused.length ? ` ${requestFailureMessage(refused[0].reason, failureCopy.studioOldUploads)}` : ""}`);
           await mutate();
           setBusy(false);
         }}>

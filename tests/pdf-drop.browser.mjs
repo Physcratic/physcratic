@@ -267,7 +267,9 @@ export async function runPdfDropBrowser({ browser, origin, pool, AxeBuilder, sto
     storage.failDelete = true;
     await drop(page, zone, [file("one.pdf"), file("two.pdf")]);
     await chooseStatement("one.pdf");
-    await zone.getByRole("alert").filter({ hasText: "Temporary save failure. Your work is retained. The 2 uploaded files are kept in a new draft in My drafts." }).waitFor({ timeout: 20000 });
+    // A 503 says so in plain words. The server's own text is not shown.
+    await zone.getByRole("alert").filter({ hasText: "Upload didn't finish. Something went wrong on our side. The 2 uploaded files are kept in a new draft in My drafts." }).waitFor({ timeout: 20000 });
+    assert.equal(await zone.getByText("Temporary save failure", { exact: false }).count(), 0);
     storage.failDelete = false;
     setFail(0);
     now = await rows();
