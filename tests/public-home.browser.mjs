@@ -128,6 +128,7 @@ try {
       if (width < 640) await page.getByRole("button", { name: "Menu", exact: true }).click();
       await page.getByRole("button", { name: "Retry account", exact: true }).first().waitFor();
       ok(await page.getByRole("button", { name: "Retry account", exact: true }).first().isVisible(), "account error has recovery");
+      ok(await page.getByRole("status").filter({ hasText: "Account didn’t load." }).first().isVisible(), "account error says what failed in words");
       await context.close();
     }
   }

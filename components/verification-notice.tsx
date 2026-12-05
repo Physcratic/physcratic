@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { VERIFICATION_MESSAGES, verificationCause } from "@/lib/auth-form-errors";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -34,13 +35,13 @@ export function VerificationNotice({ email: initialEmail, returnTo, onBack }: { 
         callbackURL: `${signInPath}&verified=1`,
       });
       if (result.error) {
-        setError("We could not request an email right now. Wait a minute and try again.");
+        setError(VERIFICATION_MESSAGES[verificationCause(result.error)]);
         return;
       }
       setRetryAt(Date.now() + 60_000);
       setMessage("If this address belongs to an account awaiting verification, a new link will arrive shortly. Check your spam folder too.");
     } catch {
-      setError("The email service is temporarily unavailable. Please try again.");
+      setError(VERIFICATION_MESSAGES[verificationCause(null, true)]);
     } finally {
       setBusy(false);
     }

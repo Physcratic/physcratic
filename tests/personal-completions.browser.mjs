@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { Pool } from "pg";
 import arena from "../lib/arena/index.json" with { type: "json" };
+import { COMPLETION_REFUSED_MESSAGES } from "../lib/completion-messages.ts";
 import { verifyArenaPersonalization } from "./arena-personalization.browser.mjs";
 import { achievementFixtures, achievementParsed, achievementRequest, installAchievementFixtures } from "./community-achievement-fixtures.ts";
 
@@ -201,6 +202,17 @@ try {
     await page.getByRole("alert").filter({ hasText: "Could not save completion." }).waitFor();
     await control(page, true).waitFor();
     await page.unroute(pattern);
+    // A refused write hides the button and says why, one message per status.
+    for (const [status, text] of Object.entries(COMPLETION_REFUSED_MESSAGES)) {
+      await page.route(pattern, route => route.request().method() === "PUT"
+        ? route.fulfill({ status: Number(status), json: { error: "Fixture refusal" } }) : route.continue());
+      await control(page, true).click();
+      await page.getByRole("alert").filter({ hasText: text }).waitFor();
+      assert.equal(await control(page, true).or(control(page, false)).count(), 0, `button hidden after ${status}`);
+      await page.unroute(pattern);
+      await page.reload();
+      await control(page, true).waitFor();
+    }
     await toggle(page, true);
     await page.goBack();
     await count(page, 0).waitFor();
