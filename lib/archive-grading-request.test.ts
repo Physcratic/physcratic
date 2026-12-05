@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import net from "node:net";
 import test, { mock } from "node:test";
 import { readFileSync } from "node:fs";
-import { handleArchiveGrade } from "./archive-grading-request";
+import { archiveRequestMessages, handleArchiveGrade } from "./archive-grading-request";
+import { archiveGradeMessages } from "./archive-grading";
 import { getArchiveDefinition, archiveVersion } from "./archive-grading/catalog";
 
 const origins = ["https://physcratic.example"];
@@ -34,6 +35,34 @@ test("origin, content type, stale versions, malformed JSON and bounded bodies", 
   assert.equal((await handleArchiveGrade(request({ ...body, problemId: "contest" }), origins)).status, 404);
   assert.equal((await handleArchiveGrade(request({ ...body, expected: 4.9 }), origins)).status, 400);
   assert.equal((await handleArchiveGrade(request({ ...body, answers: Array(65).fill(body.answers[0]) }), origins)).status, 400);
+});
+test("each refusal says what to do in plain words", async () => {
+  const error = async (response: Response | Promise<Response>) => (await (await response).json()).error;
+  assert.equal(await error(handleArchiveGrade(request(body, { Origin: "https://evil.example" }), origins)), archiveRequestMessages.reload);
+  assert.equal(await error(handleArchiveGrade(request(body, { "Content-Type": "text/plain" }), origins)), archiveRequestMessages.reload);
+  assert.equal(await error(handleArchiveGrade(request("{"), origins)), archiveRequestMessages.reload);
+  assert.equal(await error(handleArchiveGrade(request(" ".repeat(65537)), origins)), archiveRequestMessages.tooLarge);
+  assert.equal(await error(handleArchiveGrade(request(body, { "Content-Length": "65537" }), origins)), archiveRequestMessages.tooLarge);
+  assert.equal(await error(handleArchiveGrade(request({ ...body, version: "0".repeat(64) }), origins)), archiveGradeMessages.updated);
+  assert.equal(await error(handleArchiveGrade(request({ ...body, problemId: "contest" }), origins)), archiveGradeMessages.noChecks);
+  assert.equal(await error(handleArchiveGrade(request({ ...body, expected: 4.9 }), origins)), archiveGradeMessages.unreadable);
+  assert.equal(await error(handleArchiveGrade(request({ ...body, answers: [body.answers[0], body.answers[0]] }), origins)), archiveGradeMessages.unreadable);
+  assert.equal(await error(handleArchiveGrade(request({ ...body, answers: [{ partId: "nope", latex: "1" }] }), origins)), archiveGradeMessages.unreadable);
+  // A body that never finishes, and a failure the route did not expect.
+  const stalled = new Request("https://physcratic.example/api/archive-grade", { method: "POST", headers: { Origin: origins[0], "Content-Type": "application/json" }, body: new ReadableStream({ start() {} }), duplex: "half" } as RequestInit);
+  const timers = mock.timers; timers.enable({ apis: ["setTimeout"] });
+  try {
+    const pending = handleArchiveGrade(stalled, origins);
+    timers.tick(15_000);
+    const response = await pending;
+    assert.equal(response.status, 408);
+    assert.equal(await error(response), archiveRequestMessages.slow);
+  } finally { timers.reset(); }
+  const broken = new Request("https://physcratic.example/api/archive-grade", { method: "POST", headers: { Origin: origins[0], "Content-Type": "application/json" }, body: "{}" });
+  Object.defineProperty(broken, "body", { get() { throw new Error("PRIVATE_SENTINEL"); } });
+  const failed = await handleArchiveGrade(broken, origins);
+  assert.equal(failed.status, 503);
+  assert.equal(await error(failed), archiveRequestMessages.unavailable);
 });
 test("grading dependency graph has no auth, database, storage, progress or submission writes", () => {
   const checked = new Set<string>();

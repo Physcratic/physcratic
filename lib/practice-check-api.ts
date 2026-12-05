@@ -14,14 +14,30 @@ type Dependencies={pool:Pool;user:(r:Request)=>Promise<User|null|undefined>;orig
 export type PracticeCheckAction='submit'|'history'|'progress';
 type Row={id:string;user_id:string;kind:'practice'|'arena';problem_id:string;version:string;answers:unknown;results:unknown;created_at:Date};
 const headers={'Cache-Control':'private, no-store','Vary':'Cookie, X-Practice-Account','X-Content-Type-Options':'nosniff'};
-class CheckError extends Error {constructor(public status:number,message:string,public retryAfter?:string){super(message);}}
+/** final: the same save would be refused again soon, so the client shows the message and does not retry it on a timer. */
+class CheckError extends Error {constructor(public status:number,message:string,public retryAfter?:string,public final=false){super(message);}}
+/** Words a student reads. The answer panel adds what it does next, such as trying the save again. */
+export const practiceCheckMessages={
+  reload:'Reload the page and try again.',
+  tooLarge:"That's too much to check at once. Shorten your answers.",
+  minuteLimit:'Too many checks in a minute.',
+  readLimit:'Too many requests in a minute. Wait a moment and try again.',
+  dailyLimit:"You've reached today's limit for saved checks. You can still check without saving.",
+  signedOut:"You've been signed out. Sign in again to save this check.",
+  signedOutRead:"You've been signed out. Sign in again to see your saved checks.",
+  otherAccount:'You signed in as someone else in another tab. Reload this page to continue.',
+  mixedUp:'Something got mixed up saving this. Use Check without saving.',
+  updated:'This problem was updated since you opened it. Copy your answers, then press Refresh answer fields and check again.',
+  slow:'That took too long to send.',
+  unsaved:"We couldn't save this check.",
+} as const;
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers});
 function view(row:Row){return practiceCheckSchema.parse({id:row.id,kind:row.kind,problemId:row.problem_id,version:row.version,answers:row.answers,results:row.results,createdAt:row.created_at.toISOString()});}
 function cursor(row:Row){return Buffer.from(JSON.stringify([row.created_at.toISOString(),row.id])).toString('base64url');}
 function decodeCursor(raw:string):[string,string]{
-  if(!/^[A-Za-z0-9_-]{1,256}$/.test(raw))throw new CheckError(400,'Invalid history cursor.');
+  if(!/^[A-Za-z0-9_-]{1,256}$/.test(raw))throw new CheckError(400,practiceCheckMessages.reload);
   try {return z.tuple([z.iso.datetime(),z.uuid()]).parse(JSON.parse(Buffer.from(raw,'base64url').toString('utf8')));}
-  catch{throw new CheckError(400,'Invalid history cursor.');}
+  catch{throw new CheckError(400,practiceCheckMessages.reload);}
 }
 function boundedQuery<R extends QueryResultRow=QueryResultRow>(pool:Pool,text:string,values:unknown[]){
   const config={text,values,query_timeout:5000};
@@ -33,7 +49,7 @@ async function charge(pool:Pool,userId:string,submit:boolean){
     requests=CASE WHEN practice_check_rate.window_start>=EXCLUDED.window_start THEN least(practice_check_rate.requests+1,61) ELSE 1 END,
     submissions=CASE WHEN practice_check_rate.window_start>=EXCLUDED.window_start THEN least(practice_check_rate.submissions+$2,21) ELSE $2 END,
     window_start=greatest(practice_check_rate.window_start,EXCLUDED.window_start) RETURNING requests,submissions`,[userId,submit?1:0]);
-  if(rows[0].requests>policy.requestsPerMinute||(submit&&rows[0].submissions>policy.submissionsPerMinute))throw new CheckError(429,'Checked-answer request limit reached. Retry next minute.','60');
+  if(rows[0].requests>policy.requestsPerMinute||(submit&&rows[0].submissions>policy.submissionsPerMinute))throw new CheckError(429,submit?practiceCheckMessages.minuteLimit:practiceCheckMessages.readLimit,'60');
 }
 /** Internal authenticated dashboard reads share the same persistent read allowance. */
 export const chargePracticeRead = (pool:Pool,userId:string) => charge(pool,userId,false);
@@ -46,22 +62,22 @@ export function createPracticeCheckApi(deps:Dependencies){
     let client:PoolClient|undefined,transaction=false;
     try {
       const user=await deps.user(request);
-      if(!user)throw new CheckError(401,'Sign in to access saved checks.');
+      if(!user)throw new CheckError(401,action==='submit'?practiceCheckMessages.signedOut:practiceCheckMessages.signedOutRead);
       if(action==='submit'){
         if(user.emailVerified!==true)throw new CheckError(403,'Verify your email before saving checks.');
-        if(!deps.origin(request))throw new CheckError(403,'Request origin rejected.');
-        if(request.method!=='POST')throw new CheckError(405,'Use POST to save a check.');
-      }else if(request.method!=='GET')throw new CheckError(405,'Use GET to read saved checks.');
+        if(!deps.origin(request))throw new CheckError(403,practiceCheckMessages.reload);
+        if(request.method!=='POST')throw new CheckError(405,practiceCheckMessages.reload);
+      }else if(request.method!=='GET')throw new CheckError(405,practiceCheckMessages.reload);
       // A consistency guard only. The authenticated session remains the SQL identity.
       // It prevents stale account-A clients from saving/reading account-B data after a cookie switch.
-      if(request.headers.get('x-practice-account')!==user.id)throw new CheckError(409,'Your account changed. Recheck your sign-in before continuing.');
+      if(request.headers.get('x-practice-account')!==user.id)throw new CheckError(409,practiceCheckMessages.otherAccount);
       const url=new URL(request.url);
-      if(request.url.length>4096||[...url.searchParams.keys()].some(k=>url.searchParams.getAll(k).length!==1))throw new CheckError(400,'Invalid check query.');
-      if(action!=='history'&&url.search)throw new CheckError(400,'Unexpected check query.');
+      if(request.url.length>4096||[...url.searchParams.keys()].some(k=>url.searchParams.getAll(k).length!==1))throw new CheckError(400,practiceCheckMessages.reload);
+      if(action!=='history'&&url.search)throw new CheckError(400,practiceCheckMessages.reload);
       await charge(deps.pool,user.id,action==='submit');
       if(action==='history'){
         const parsed=z.strictObject({after:z.string().max(256).optional(),problemId:archiveGradeRequestSchema.shape.problemId.optional()}).safeParse(Object.fromEntries(url.searchParams));
-        if(!parsed.success)throw new CheckError(400,'Invalid history filters.');
+        if(!parsed.success)throw new CheckError(400,practiceCheckMessages.reload);
         const filters=parsed.data;
         const after=filters.after?decodeCursor(filters.after):null;
         const {rows}=await boundedQuery<Row>(deps.pool,`SELECT * FROM practice_check_attempt WHERE user_id=$1
@@ -70,12 +86,12 @@ export function createPracticeCheckApi(deps:Dependencies){
         return reply(practiceCheckHistorySchema.parse({attempts:rows.slice(0,50).map(view),nextCursor:rows.length>50?cursor(rows[49]):null}));
       }
       if(action==='progress')return reply(await readPracticeProgress(deps.pool,user.id,(deps.catalog??practiceCheckCatalog)()));
-      if(request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')throw new CheckError(415,'Send JSON.');
+      if(request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')throw new CheckError(415,practiceCheckMessages.reload);
       let input:PracticeCheckRequest;
       try {input=practiceCheckRequestSchema.parse(await readSubmissionJson(request,policy.maxBodyBytes));}
       catch(error){
-        if(error instanceof RangeError)throw new CheckError(413,'Checked-answer body is too large.');
-        if(error instanceof z.ZodError||error instanceof SyntaxError||error instanceof TypeError)throw new CheckError(400,'Invalid checked-answer request.');
+        if(error instanceof RangeError)throw new CheckError(413,practiceCheckMessages.tooLarge);
+        if(error instanceof z.ZodError||error instanceof SyntaxError||error instanceof TypeError)throw new CheckError(400,practiceCheckMessages.reload);
         throw error;
       }
       client=await deps.pool.connect();await client.query('BEGIN');transaction=true;
@@ -83,15 +99,15 @@ export function createPracticeCheckApi(deps:Dependencies){
       await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,17))",[`practice-check:${user.id}`]);
       const existing=await client.query<Row>('SELECT * FROM practice_check_attempt WHERE user_id=$1 AND idempotency_key=$2',[user.id,input.idempotencyKey]);
       if(existing.rows[0]){
-        if(!same(existing.rows[0],input))throw new CheckError(409,'This retry key belongs to different work. Retry the original answer.');
+        if(!same(existing.rows[0],input))throw new CheckError(409,practiceCheckMessages.mixedUp);
         const result=practiceCheckReceiptSchema.parse({attempt:view(existing.rows[0]),saved:true,replayed:true});
         await client.query('COMMIT');transaction=false;return reply(result);
       }
       const entry=(deps.catalog??practiceCheckCatalog)().find(e=>e.metadata.problemId===input.problemId);
       if(!entry)throw new CheckError(404,'This problem cannot save checked answers.');
-      if(entry.metadata.version!==input.version)throw new CheckError(409,'The grading version changed. Reload the problem before a new check.');
+      if(entry.metadata.version!==input.version)throw new CheckError(409,practiceCheckMessages.updated);
       const used=await client.query("SELECT count(*)::integer AS total FROM practice_check_attempt WHERE user_id=$1 AND created_at>clock_timestamp()-interval '24 hours'",[user.id]);
-      if(used.rows[0].total>=policy.attemptsPerDay)throw new CheckError(429,'The rolling 24-hour save limit was reached. Keep your answer and retry later.');
+      if(used.rows[0].total>=policy.attemptsPerDay)throw new CheckError(429,practiceCheckMessages.dailyLimit,undefined,true);
       const {idempotencyKey,...gradeInput}=input;
       const grade=archiveGradeResponseSchema.parse((deps.grade??gradeArchiveAnswers)(gradeInput));
       const expectedIds=new Set(entry.metadata.parts.map(p=>p.id));
@@ -108,10 +124,10 @@ export function createPracticeCheckApi(deps:Dependencies){
       await client.query('COMMIT');transaction=false;return reply(result,201);
     }catch(error){
       if(transaction)try{await client?.query('ROLLBACK');}catch{/* Original request remains unconfirmed. */}
-      if(error instanceof CheckError){const response=reply({error:error.message,saveState:[401,403,429].includes(error.status)?'unconfirmed':'rejected'},error.status);if(error.retryAfter)response.headers.set('Retry-After',error.retryAfter);return response;}
+      if(error instanceof CheckError){const response=reply({error:error.message,saveState:[401,403,429].includes(error.status)&&!error.final?'unconfirmed':'rejected'},error.status);if(error.retryAfter)response.headers.set('Retry-After',error.retryAfter);return response;}
       if(error instanceof ArchiveGradeRequestError)return reply({error:error.message,saveState:'rejected'},error.status);
-      if(error instanceof RequestBodyTimeoutError)return reply({error:'The save request timed out. Retry the original answer and key.',saveState:'unconfirmed'},408);
-      return reply(action==='submit'?{error:'We could not confirm the save. Retry the original answer and key.',saveState:'unconfirmed'}:{error:'Your saved checks could not be loaded. Retry.'},503);
+      if(error instanceof RequestBodyTimeoutError)return reply({error:practiceCheckMessages.slow,saveState:'unconfirmed'},408);
+      return reply(action==='submit'?{error:practiceCheckMessages.unsaved,saveState:'unconfirmed'}:{error:'Your saved checks could not be loaded. Retry.'},503);
     }finally{client?.release();}
   };
 }

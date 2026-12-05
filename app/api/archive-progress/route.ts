@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 import { db } from "@/lib/db";
 import { archiveProgress } from "@/lib/db/schema";
 import { iphoSubproblems } from "@/lib/ipho-archive";
@@ -12,18 +11,13 @@ const allowedTaskIds = new Set([
   ),
 ]);
 import { readSubmissionJson } from "@/lib/submission-request";
+import { archiveProgressBodyError, archiveProgressInputError, archiveProgressSchema } from "@/lib/archive-progress-input";
 import {
   isSubmissionOrigin,
   submissionError,
   submissionUser,
 } from "@/lib/submission-server";
 
-const progressSchema = z.object({
-  taskId: z.string().min(1).max(100),
-  notes: z.string().max(12_000),
-  answer: z.string().max(200),
-  reviewed: z.boolean(),
-});
 export const runtime = "nodejs";
 const privateHeaders = { "Cache-Control": "private, no-store", Vary: "Cookie, X-Practice-Account", "X-Content-Type-Options": "nosniff" };
 function accountChanged(request: Request, userId: string) {
@@ -69,21 +63,22 @@ export async function POST(request: Request) {
     let body: unknown;
     try {
       body = await readSubmissionJson(request);
-    } catch {
-      return submissionError("Invalid or oversized archive progress.", 400);
+    } catch (reason) {
+      const failed = archiveProgressBodyError(reason);
+      return submissionError(failed.error, failed.status);
     }
-    const parsed = progressSchema.safeParse(body);
-    if (!parsed.success || !allowedTaskIds.has(parsed.data.taskId))
-      return submissionError("Check the archive task, answer and notes.", 400);
+    const rejected = archiveProgressInputError(body, (taskId) => allowedTaskIds.has(taskId));
+    if (rejected) return submissionError(rejected, 400);
+    const parsed = archiveProgressSchema.parse(body);
     await db
       .insert(archiveProgress)
-      .values({ ...parsed.data, userId: user.id })
+      .values({ ...parsed, userId: user.id })
       .onConflictDoUpdate({
         target: [archiveProgress.userId, archiveProgress.taskId],
         set: {
-          notes: parsed.data.notes,
-          answer: parsed.data.answer,
-          reviewed: parsed.data.reviewed,
+          notes: parsed.notes,
+          answer: parsed.answer,
+          reviewed: parsed.reviewed,
           updatedAt: new Date(),
         },
       });

@@ -4,6 +4,7 @@ import {
   API_READ_TIMEOUT_MS,
   API_WRITE_TIMEOUT_MS,
   ApiRequestError,
+  apiClientMessages,
   apiReadSWRConfig,
   fetchJson,
   shouldRetryApiRead,
@@ -55,10 +56,18 @@ test("HTML error pages are safe HTTP failures, not successful JSON or leaked mar
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "http");
     assert.equal(error.status, 503);
-    assert.equal(error.message, "The service is unavailable. Please retry.");
+    assert.equal(error.message, apiClientMessages.readFailed);
     assert.equal(shouldRetryApiRead(error), true);
     return true;
   });
+});
+
+test("a write error page without words is unsure on a server error and refused otherwise", async (t) => {
+  for (const [status, message] of [[503, apiClientMessages.writeUnsure], [500, apiClientMessages.writeUnsure], [400, apiClientMessages.writeRefused], [404, apiClientMessages.writeRefused]] as const) {
+    const fetchMock = t.mock.method(globalThis, "fetch", async () => new Response("<h1>Proxy</h1>", { status }));
+    await assert.rejects(fetchJson("/api/progress", { method: "POST", body: "{}" }), (error: unknown) => error instanceof ApiRequestError && error.message === message);
+    fetchMock.mock.restore();
+  }
 });
 
 test("malformed and empty successful bodies reject instead of resolving as null", async (t) => {
@@ -80,7 +89,7 @@ test("an unreadable write acknowledgement preserves the uncertain outcome withou
   await assert.rejects(fetchJson("/api/progress", { method: "POST", body: "{}" }), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "invalid-response");
-    assert.match(error.message, /Changes may have been saved/);
+    assert.equal(error.message, apiClientMessages.writeUnsure);
     return true;
   });
   assert.equal(fetchMock.mock.callCount(), 1);
@@ -91,7 +100,7 @@ test("network failures have a recoverable message without browser internals", as
   await assert.rejects(fetchJson("/api/dashboard"), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "network");
-    assert.match(error.message, /Check your connection/);
+    assert.equal(error.message, apiClientMessages.readOffline);
     assert.equal(shouldRetryApiRead(error), true);
     return true;
   });
@@ -107,7 +116,7 @@ test("a stalled read aborts at its deadline without a duplicate request", async 
   const result = assert.rejects(fetchJson("/api/dashboard"), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "timeout");
-    assert.match(error.message, /Please retry/);
+    assert.equal(error.message, apiClientMessages.readSlow);
     return true;
   });
   t.mock.timers.tick(API_READ_TIMEOUT_MS - 1);
@@ -146,7 +155,7 @@ test("writes have a longer deadline and warn about an uncertain outcome without 
   const result = assert.rejects(fetchJson("/api/progress", { method: "POST", body: "{}" }), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "timeout");
-    assert.match(error.message, /Changes may have been saved/);
+    assert.equal(error.message, apiClientMessages.writeUnsure);
     return true;
   });
   t.mock.timers.tick(API_READ_TIMEOUT_MS);
@@ -161,7 +170,7 @@ test("a network-disconnected write does not imply changes were discarded or repl
   await assert.rejects(fetchJson("/api/progress", { method: "POST", body: "{}" }), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "network");
-    assert.match(error.message, /Changes may have been saved/);
+    assert.equal(error.message, apiClientMessages.writeUnsure);
     return true;
   });
   assert.equal(fetchMock.mock.callCount(), 1);

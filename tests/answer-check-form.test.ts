@@ -3,7 +3,7 @@ import test from "node:test";
 import * as React from "react";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AnswerCheckForm, partIsCorrect, shortHelp, type AnswerCheckFormProps, type AnswerPart } from "../components/physics/answer-check-form";
+import { AnswerCheckForm, checkErrorKept, checkErrorTitle, checkIntro, partIsCorrect, shortHelp, type AnswerCheckFormProps, type AnswerPart } from "../components/physics/answer-check-form";
 import type { ArchivePartResult } from "../lib/archive-grading-contracts";
 
 (globalThis as { React?: unknown }).React = React;
@@ -119,13 +119,37 @@ test("busy disables every box and the Check button, and Check can also be disabl
   assert.doesNotMatch(blocked, /<input[^>]*disabled=""/, "only the button is blocked from outside");
 });
 
-test("the error says what happened, keeps the fixed wording and ends with the given action, between the notices and the buttons", () => {
-  const out = render({ error: "Type an answer first.", errorAction: createElement("button", { type: "button" }, "Fix it"), notices: createElement("p", null, "Notice line"), footer: createElement("button", { type: "button" }, "Footer button") });
-  assert.match(text(out), /Could not check your answers Type an answer first\. Your input is unchanged\. Copy your answers before refreshing if the problem changed\. Fix it/);
+test("a request error says what happened, that the answers are still there, and ends with the given action, between the notices and the buttons", () => {
+  const out = render({ error: "The checker took too long. Try again.", errorAction: createElement("button", { type: "button" }, "Fix it"), notices: createElement("p", null, "Notice line"), footer: createElement("button", { type: "button" }, "Footer button") });
+  assert.equal(checkErrorTitle, "Could not check your answers");
+  assert.equal(checkErrorKept, "Your answers are still in the boxes.");
+  assert.match(text(out), /Could not check your answers The checker took too long\. Try again\. Your answers are still in the boxes\. Fix it/);
+  assert.match(out, /role="alert"/);
   const order = ["Notice line", "Could not check your answers", "Check answer", "Footer button"].map((words) => out.indexOf(words));
   assert.deepEqual([...order].sort((x, y) => x - y), order, "notices, error, Check, footer");
   assert.ok(order.every((at) => at > 0));
   assert.doesNotMatch(render({ error: "" }), /Could not check your answers/);
+});
+
+test("an input error sits under the boxes as an alert with an icon and no title or action", () => {
+  const out = render({ parts: [part("a", "numeric"), part("b", "expression")], inputError: "Type an answer first.", errorAction: createElement("button", { type: "button" }, "Fix it") });
+  assert.match(out, /<p role="alert"[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>Type an answer first\.<\/p>/);
+  assert.doesNotMatch(out, /Could not check your answers|Your answers are still in the boxes|Fix it/);
+  // Under the last box, before the Check heading.
+  assert.ok(out.indexOf("Type an answer first.") > out.indexOf("Part b label"));
+  assert.ok(out.indexOf("Type an answer first.") < out.indexOf('id="step-check"'));
+  assert.doesNotMatch(render({ inputError: "" }), /role="alert"/);
+});
+
+test("the line under Check names the worked solution only when the page has one to open", () => {
+  const withSolution = "Only final answers are checked. Review your reasoning and any self-review parts with the worked solution.";
+  assert.equal(checkIntro(true), withSolution);
+  assert.equal(checkIntro(false), "Only final answers are checked.");
+  // Arena and the archive pass nothing and keep the full line.
+  assert.match(text(render({})), new RegExp(withSolution.replace(/\./g, "\\.")));
+  const none = text(render({ workedSolution: false }));
+  assert.match(none, /Only final answers are checked\./);
+  assert.doesNotMatch(none, /worked solution/);
 });
 
 test("a caller's box settings replace the limit, add describing ids, mark the box invalid and add content before the result", () => {
