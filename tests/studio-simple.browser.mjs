@@ -343,7 +343,7 @@ try {
   };
   await inOrder("Question", [page.getByText("Main question (optional)", { exact: true }), page.getByText("What's the question?", { exact: true }), page.getByText("Add an image (optional)", { exact: true }).last(), page.getByRole("button", { name: "Add part b" })]);
   await goStep(page, "Answer");
-  await inOrder("Answer", [page.getByText("Final Answer (Solution)", { exact: true }), page.getByText("Answer preview", { exact: true })]);
+  await inOrder("Answer", [page.getByText("Final answer (solution)", { exact: true }), page.getByText("Answer preview", { exact: true })]);
   await page.getByText("Only you see this", { exact: true }).waitFor();
   await goStep(page, "Worked solution");
   await page.getByText("Worked solution (required)", { exact: true }).waitFor();
@@ -419,7 +419,7 @@ try {
   // The answer key and Answer preview.
   await goStep(page, "Answer");
   counts.steps++;
-  const answerBox = await mathField(part.getByText("Final Answer (Solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
+  const answerBox = await mathField(part.getByText("Final answer (solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
   await focusClick(answerBox);
   await page.waitForTimeout(300);
   await page.keyboard.type("m*a");
@@ -699,7 +699,7 @@ try {
   assert.ok(panelBox.x >= 0 && panelBox.x + panelBox.width <= 376, "the equation panel fits the screen");
   await m.keyboard.press("Escape");
   await goStep(m, "Answer");
-  const nb = await mathField(mpart.getByText("Final Answer (Solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
+  const nb = await mathField(mpart.getByText("Final answer (solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
   await nb.click();
   await m.waitForTimeout(300);
   await m.keyboard.type("9.8");
@@ -942,7 +942,7 @@ try {
     await gchooser.setFiles(process.env.GUIDE_PICTURE || { name: "ball.png", mimeType: "image/png", buffer: png });
     await gpart.getByLabel("Describe the image").waitFor({ timeout: 20000 });
     await gpart.getByLabel("Describe the image").fill("A ball thrown upwards from the ground, rising along a curve");
-    const gans = await mathField(gpart.getByText("Final Answer (Solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
+    const gans = await mathField(gpart.getByText("Final answer (solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
     await gans.click();
     await gp.waitForTimeout(400);
     await gp.keyboard.type("v^2/(2g)");

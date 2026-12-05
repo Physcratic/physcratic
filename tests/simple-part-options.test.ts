@@ -42,7 +42,7 @@ test("a new part shows the answer box and a closed More options row of 44px with
   assert.match(html, /<summary[^>]*aria-label="More options"[^>]*min-h-11[^>]*>/);
   assert.equal(optionsOpen(html), false);
   assert.doesNotMatch(html, new RegExp(NOTE));
-  assert.match(html, /Final Answer \(Solution\)/);
+  assert.match(html, /Final answer \(solution\)/);
   assert.doesNotMatch(html, /Leave this empty/);
 });
 
@@ -75,7 +75,7 @@ test("an empty manual part on a published problem keeps the box until the author
   d.content.sections[0].parts[0].answerMode = "manual";
   const html = render(d);
   assert.doesNotMatch(html, /Students explain this part and nothing is checked automatically\./);
-  assert.match(html, /Final Answer \(Solution\)<\/label>/);
+  assert.match(html, /Final answer \(solution\)<\/label>/);
   assert.match(html, /Set by the final answer above<\/option>/, "the saved type is kept, and the box asks for the answer");
   assert.equal(optionsOpen(html), false);
 });
@@ -109,7 +109,7 @@ function withMarked<T>(d: EditorDraft, ids: string[], run: () => T): T {
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } } });
   try { return run(); } finally { if (previous) Object.defineProperty(globalThis, "localStorage", previous); else delete (globalThis as { localStorage?: unknown }).localStorage; }
 }
-const BOX = /Final Answer \(Solution\)<\/label>/;
+const BOX = /Final answer \(solution\)<\/label>/;
 
 test("the answer box shows exactly when simpleIssues asks for the final answer, and only the author's hand-grading pick replaces it", () => {
   for (const state of ["draft", "published"] as const) {
