@@ -54,7 +54,7 @@ test("no part colour appears in the solve page or the Arena page, in the rendere
   ].join("\n");
   assert.equal((markup.match(/Part /g) ?? []).length >= 5, true, "the Arena document rendered its part chips");
   assert.doesNotMatch(markup, partColour);
-  for (const file of ["components/physics/archive-answer-panel.tsx", "components/physics/arena-document.tsx", "components/physics/part-progress.tsx", "components/physics/solve-ui.tsx", "components/physics/progress-summary.tsx"]) {
+  for (const file of ["components/physics/archive-answer-panel.tsx", "components/physics/answer-check-form.tsx", "components/physics/arena-document.tsx", "components/physics/part-progress.tsx", "components/physics/solve-ui.tsx", "components/physics/progress-summary.tsx"]) {
     const source = readFileSync(file, "utf8");
     assert.doesNotMatch(source, partColour, `${file} has no part colour class or variable`);
   }
@@ -93,9 +93,9 @@ test("the invalid field and the Not correct line use the same danger ink, and no
   const wrong = html(createElement(ResultLine, { status: "incorrect", message: "Your answer gives a different value." }));
   assert.match(wrong, /\btext-danger-ink\b/);
   assert.equal(/\btext-danger-ink\b/.exec(invalidFieldText)![0], /\btext-danger-ink\b/.exec(wrong)![0]);
-  const panel = readFileSync("components/physics/archive-answer-panel.tsx", "utf8");
-  assert.match(panel, /className=\{invalidFieldText\}/);
-  assert.doesNotMatch(panel, /invalid[^"`]*destructive/, "the invalid field adds no destructive colour of its own");
+  const form = readFileSync("components/physics/answer-check-form.tsx", "utf8");
+  assert.match(form, /className=\{invalidFieldText\}/);
+  assert.doesNotMatch(form + readFileSync("components/physics/archive-answer-panel.tsx", "utf8"), /invalid[^"`]*destructive/, "the invalid field adds no destructive colour of its own");
 });
 
 test("every result state says its status in words beside an icon, not by colour alone", () => {

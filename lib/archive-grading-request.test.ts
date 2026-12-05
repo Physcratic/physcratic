@@ -49,7 +49,9 @@ test("grading dependency graph has no auth, database, storage, progress or submi
   inspect("./archive-grading-request.ts");
   const reader = readFileSync(new URL("../components/physics/problem-reader.tsx", import.meta.url), "utf8");
   const panel = readFileSync(new URL("../components/physics/archive-answer-panel.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(reader + panel, /useProblemHistory|recordResult|\/api\/progress|\/api\/submissions|localStorage|sessionStorage/);
+  const form = readFileSync(new URL("../components/physics/answer-check-form.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(form, /fetch\(|journal|PracticeCheck/, "the form only draws, the panel sends and keeps checks");
+  assert.doesNotMatch(reader + panel + form, /useProblemHistory|recordResult|\/api\/progress|\/api\/submissions|localStorage|sessionStorage/);
   assert.match(panel, /JSON\.stringify\(\{ problemId, version: data\.version, answers:/);
   assert.doesNotMatch(panel, /JSON\.stringify\([^\n]*working/);
 });
