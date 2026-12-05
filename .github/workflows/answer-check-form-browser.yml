@@ -1,0 +1,36 @@
+name: Answer check form browser
+on:
+  pull_request:
+    paths:
+      - 'components/**'
+      - 'lib/**'
+      - 'tests/**'
+      - 'app/globals.css'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'tsconfig*.json'
+      - 'tailwind.config.*'
+      - 'postcss.config.*'
+      - '.github/workflows/answer-check-form-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/check-form-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$RUNNER_TEMP/check-form-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Check form, composing Enter, Try again target, infinity key, tour target and busy fields
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/check-form-tools
+        run: node tests/answer-check-form.browser.mjs
