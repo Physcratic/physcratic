@@ -159,3 +159,13 @@ test("locked boxes take no edits while Check keeps its label, and busy still say
   const open = render({ parts, reasoningBoxes: true });
   assert.doesNotMatch(open, /disabled=""/i);
 });
+
+test("the Check button is the one tour target for the check step, in every state", () => {
+  // The Studio and welcome tours point at data-tour="check-button". It must sit on the submit button and nowhere else.
+  const results = [result("a", "incorrect")];
+  for (const props of [{}, { busy: true }, { checkDisabled: true }, { results, onSeeHint() {} }] as Partial<AnswerCheckFormProps>[]) {
+    const out = render({ ...props, results: props.results ?? null });
+    assert.equal(out.match(/data-tour="check-button"/g)?.length, 1, JSON.stringify(Object.keys(props)));
+    assert.match(out, /<button[^>]*type="submit"[^>]*data-tour="check-button"|<button[^>]*data-tour="check-button"[^>]*type="submit"/);
+  }
+});

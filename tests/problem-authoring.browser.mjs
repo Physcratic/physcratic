@@ -326,7 +326,8 @@ try {
   await page.keyboard.type(" and the string is light. ");
   // The chip is the equation inline in the text. Its accessible name holds the text it shows, and axe below covers it.
   const chipName = await main.locator("[data-math-id]").first().getAttribute("aria-label");
-  assert.match(chipName ?? "", /^Equation .*T.*2.*π/);
+  // The name is the spoken equation (spokenEquation), so pi is the word "pi", not the symbol.
+  assert.match(chipName ?? "", /^Equation T equals 2 pi\. Press Enter to edit\.$/);
   assert.ok(!(chipName ?? "").includes("\\"), "the name is the shown text, not LaTeX");
   const problemOptions = page.locator('summary[aria-label="More options for the whole problem"]');
   if (!(await problemOptions.evaluate((el) => el.parentElement.open))) await problemOptions.click();

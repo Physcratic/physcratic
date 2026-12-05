@@ -147,7 +147,7 @@ try{
  await page.getByRole('navigation',{name:'Steps'}).getByRole('button',{name:/^Review/}).click();await publishButton.waitFor();
  await page.getByRole('button',{name:'Publish new version',exact:true}).click();await sheet.waitFor();await sheet.getByRole('button',{name:'Cancel',exact:true}).click();await sheet.waitFor({state:'detached'});
  await page.waitForTimeout(200);const before=requests.filter(r=>r.path.endsWith('/publish')).length;
- await page.getByRole('button',{name:'Publish new version',exact:true}).click();await sheet.waitFor();assert.match(await sheet.innerText(),/worked solution, including attached files, will be public/);await sheet.getByRole('button',{name:'Publish',exact:true}).click();await page.getByRole('status',{name:'Problem status',exact:true}).filter({hasText:'Published successfully'}).waitFor();
+ await page.getByRole('button',{name:'Publish new version',exact:true}).click();await sheet.waitFor();assert.match(await sheet.innerText(),/worked solution, including attached files, will be public/);assert.match(await sheet.innerText(),/Hints and the worked solution become visible to students when you publish\./);await sheet.getByRole('button',{name:'Publish',exact:true}).click();await page.getByRole('status',{name:'Problem status',exact:true}).filter({hasText:'Published successfully'}).waitFor();
  assert.equal(requests.filter(r=>r.path.endsWith('/publish')).length,before+1);assert.deepEqual(JSON.parse(requests.filter(r=>r.path.endsWith('/publish')).at(-1).body),{version,solutionPolicy:publicSolutionPolicy});
  const current=(await parsed(await f.author('public',req(),problem.id))).id;
  assert.notEqual(current,problem.revision.id);

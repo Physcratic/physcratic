@@ -267,6 +267,7 @@ export function BlocksEditor({
   tone?: "hint" | "solution";
 }) {
   const headingId = useId();
+  const helpId = useId();
   const [notice, setNotice] = useState("");
   const confirm = useConfirm();
   // The sheet answers later than the click, so a block is removed from the blocks and the handler of the latest render.
@@ -319,6 +320,7 @@ export function BlocksEditor({
     <div
       role={tone ? "group" : undefined}
       aria-labelledby={tone ? headingId : undefined}
+      aria-describedby={tone === "hint" ? helpId : undefined}
       className={`space-y-4 ${
         tone === "hint"
           ? "rounded-lg border border-amber-ink/40 bg-amber-tint p-3 text-foreground sm:p-4 [&_.text-muted-foreground]:text-foreground"
@@ -345,6 +347,7 @@ export function BlocksEditor({
           {blocks.length} blocks
         </span>
       </div>
+      {tone === "hint" && <p id={helpId} className="text-sm text-muted-foreground">Students will see these hints.</p>}
       {blocks.map((block, index) => (
         <div
           key={block.id}

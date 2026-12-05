@@ -88,10 +88,33 @@ test("automatic public solutions, migration, restricted LOGIN, privacy and integ
       for(const visitor of [undefined,student,unverified,other]){
         const response=await runtimePublic(req(visitor,undefined,'GET',publicSolutionPath(legacy.id,legacy.revision.id)),legacy.id);
         const data=await parsed(response);assert.equal(data.parts[0].solution[0].spans[0].text,'A private explanation');
-        const text=JSON.stringify(data);for(const forbidden of ['absTol','relTol','expected','variables','hints','key','pathname',author])assert.ok(!text.includes(forbidden),forbidden);
+        assert.deepEqual(Object.keys(data.parts[0]).sort(),['hints','label','partId','solution']);assert.deepEqual(data.parts[0].hints,[]);
+        const text=JSON.stringify(data);for(const forbidden of ['absTol','relTol','expected','variables','key','pathname',author])assert.ok(!text.includes(forbidden),forbidden);
       }
       assert.equal(Number((await pool.query('SELECT count(*) n FROM authored_solution_reveal')).rows[0].n),0);
       assert.deepEqual((await readAuthoredProgress(runtime!,other)).attemptedIds,[]);
+    });
+    await t.test('published hints come back in stored order for each part, grading key stays out',async()=>{
+      process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';
+      const p=await f.problem(author,['numeric','expression','manual'],false);
+      const hint=(v:string)=>({id:randomUUID(),kind:'text' as const,spans:[{kind:'text' as const,text:v}]});
+      // Distinct counts per part and a stored order that is not alphabetical, so a sort or a cross-part mix-up shows.
+      const stored=[['zeta first','alpha second','mu third'],['only hint'],['second-to-last','first-to-last']];
+      p.privateParts.forEach((part,i)=>{part.hints=stored[i].map(hint);});
+      const draft=await parsed(await f.author('read',req(author),p.id));
+      const saved=await parsed(await f.author('update',req(author,{version:draft.version,content:p.content,privateParts:p.privateParts}),p.id));
+      const published=await parsed(await runtimeAuthor('publish',req(author,{version:saved.version,solutionPolicy:publicSolutionPolicy}),p.id));
+      const before=Number((await pool.query('SELECT count(*) n FROM authored_solution_reveal')).rows[0].n);
+      for(const visitor of [undefined,student]){
+        const data=await parsed(await runtimePublic(req(visitor,undefined,'GET',publicSolutionPath(p.id,published.revision.id)),p.id));
+        assert.deepEqual(data.parts.map((x:{partId:string})=>x.partId),p.parts.map(x=>x.id));
+        assert.deepEqual(data.parts.map((x:{hints:{spans:{text:string}[]}[]})=>x.hints.map(h=>h.spans[0].text)),stored);
+        assert.deepEqual(data.parts.map((x:{hints:{id:string}[]})=>x.hints.map(h=>h.id)),p.privateParts.map(x=>x.hints.map(h=>h.id)));
+        for(const part of data.parts)assert.deepEqual(Object.keys(part).sort(),['hints','label','partId','solution']);
+        const text=JSON.stringify(data);
+        for(const forbidden of ['absTol','relTol','variables','"key"','"expected"','x+1','exclusions','angleUnit','"value"','"units"'])assert.ok(!text.includes(forbidden),forbidden);
+      }
+      assert.equal(Number((await pool.query('SELECT count(*) n FROM authored_solution_reveal')).rows[0].n),before,'reading hints records no reveal');
     });
     await t.test('correctness preserved; receipts/replay/history use original revision evidence even when OFF',async()=>{
       const idempotencyKey=randomUUID(),body={revisionId:legacy.revision.id,partId:legacy.parts[0].id,answer:{kind:'numeric',value:2,units:'1'},idempotencyKey};
@@ -129,7 +152,7 @@ test("automatic public solutions, migration, restricted LOGIN, privacy and integ
       const stats=await readProblemStats(runtime!,[`authored:${legacy.id}`,`authored:${independent.id}`],null);
       assert.deepEqual(stats.problems.map(p=>p.solves),[null,1]);
     });
-    await t.test('public images/PDFs only, hint/draft/unrelated files denied',async()=>{
+    await t.test('public images/PDFs and hint images only, draft/older/unrelated files denied',async()=>{
       const mediaApi=createAuthorMediaApi({...f.deps,storage:store.storage});
       async function upload(purpose:string,bytes:Uint8Array){const form=new FormData();form.set('purpose',purpose);form.set('file',new File([new Uint8Array(bytes)],purpose==='solution-pdf'?'solution.pdf':'image.png',{type:purpose==='solution-pdf'?'application/pdf':'image/png'}));const response=await mediaApi('upload',new Request('https://physcratic.test/api',{method:'POST',headers:{origin:'https://physcratic.test','x-test-user':author},body:form}),legacy.id);return (await parsed(response,201)).id as string;}
       const image=await upload('solution-image',png),hint=await upload('solution-image',png),document=await upload('solution-pdf',pdf),unrelated=await upload('solution-pdf',pdf);
@@ -137,9 +160,27 @@ test("automatic public solutions, migration, restricted LOGIN, privacy and integ
       const updated=await parsed(await f.author('update',req(author,{version:legacy.version,content:legacy.content,privateParts:legacy.privateParts}),legacy.id));legacy.version=updated.version;
       // The older public-aware Studio request remains compatible.
       process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';const published=await parsed(await runtimeAuthor('publish',req(author,{version:legacy.version,publicSolutionConsent:true}),legacy.id));legacy.version=published.version;legacy.revision=published.revision;
-      const content=await parsed(await read());assert.deepEqual(content.media.map((m:{id:string})=>m.id).sort(),[image,document].sort());
-      for(const file of [image,document]){const r=await read(legacy,undefined,file);assert.equal(r.status,200);assert.ok((await r.arrayBuffer()).byteLength>0);assert.match(r.headers.get('content-security-policy')!,/sandbox/);}
-      for(const file of [hint,unrelated,randomUUID()])assert.equal((await read(legacy,undefined,file)).status,404);
+      const content=await parsed(await read());assert.deepEqual(content.media.map((m:{id:string})=>m.id).sort(),[image,hint,document].sort());
+      assert.equal(content.parts[0].hints.at(-1).mediaId,hint);
+      const reveals=async()=>Number((await pool.query('SELECT count(*) n FROM authored_solution_reveal')).rows[0].n),revealsBefore=await reveals();
+      for(const file of [image,hint,document]){const r=await read(legacy,undefined,file);assert.equal(r.status,200);assert.ok((await r.arrayBuffer()).byteLength>0);assert.match(r.headers.get('content-security-policy')!,/sandbox/);assert.equal(r.headers.get('cache-control'),'private, no-store');}
+      assert.match((await read(legacy,undefined,hint)).headers.get('content-disposition')!,/^inline; filename="worked-solution\.png"$/);
+      for(const file of [unrelated,randomUUID()])assert.equal((await read(legacy,undefined,file)).status,404);
+      // A hint image that only the unpublished draft references stays private.
+      const draftHint=await upload('solution-image',png);legacy.privateParts[0].hints.push({id:randomUUID(),kind:'image',mediaId:draftHint,alt:'Draft hint',caption:''});
+      legacy.version=(await parsed(await f.author('update',req(author,{version:legacy.version,content:legacy.content,privateParts:legacy.privateParts}),legacy.id))).version;
+      assert.equal((await read(legacy,undefined,draftHint)).status,404);
+      assert.ok(!JSON.stringify(await parsed(await read())).includes(draftHint));
+      // A hint image the previous published revision referenced, dropped from the current one, is not served for the current one.
+      const olderHint=await upload('solution-image',png);legacy.privateParts[0].hints.push({id:randomUUID(),kind:'image',mediaId:olderHint,alt:'Older hint',caption:''});
+      legacy.version=(await parsed(await f.author('update',req(author,{version:legacy.version,content:legacy.content,privateParts:legacy.privateParts}),legacy.id))).version;
+      let next=await parsed(await runtimeAuthor('publish',req(author,{version:legacy.version,solutionPolicy:publicSolutionPolicy}),legacy.id));legacy.version=next.version;legacy.revision=next.revision;
+      assert.equal((await read(legacy,undefined,olderHint)).status,200);assert.equal((await read(legacy,undefined,draftHint)).status,200);
+      legacy.privateParts[0].hints=legacy.privateParts[0].hints.filter(b=>b.kind!=='image'||b.mediaId!==olderHint);
+      legacy.version=(await parsed(await f.author('update',req(author,{version:legacy.version,content:legacy.content,privateParts:legacy.privateParts}),legacy.id))).version;
+      next=await parsed(await runtimeAuthor('publish',req(author,{version:legacy.version,solutionPolicy:publicSolutionPolicy}),legacy.id));legacy.version=next.version;legacy.revision=next.revision;
+      assert.equal((await read(legacy,undefined,olderHint)).status,404);assert.equal((await read(legacy,undefined,hint)).status,200);
+      assert.equal(await reveals(),revealsBefore,'hint and solution reads record no reveal');
       assert.equal((await f.solutions('view',req(student,{revisionId:legacy.revision.id}),legacy.id,legacy.parts[0].id)).status,404);
       const broken = createPublicAuthoredSolutionApi({pool,storage:{get:async()=>new Uint8Array(1)}});
       assert.equal((await broken(req(undefined,undefined,'GET',publicSolutionPath(legacy.id,legacy.revision.id,document)),legacy.id,document)).status,503);
@@ -158,7 +199,8 @@ test("automatic public solutions, migration, restricted LOGIN, privacy and integ
     });
     await t.test('populated down refuses without altering consent or history',async()=>{
       await assert.rejects(pool.query(`BEGIN; ${down} COMMIT`),/consent must be retained/);await pool.query('ROLLBACK');
-      assert.equal((await pool.query("SELECT count(*)::int n FROM authored_revision WHERE solution_policy='public-solutions-v1'")).rows[0].n,2);
+      // Two from the original flow, one from the hint order problem and two hint image republishes.
+      assert.equal((await pool.query("SELECT count(*)::int n FROM authored_revision WHERE solution_policy='public-solutions-v1'")).rows[0].n,5);
       assert.deepEqual((await pool.query('SELECT to_jsonb(a) AS value FROM authored_attempt a WHERE id=$1',[original.id])).rows[0].value,oldRow);
       await assert.rejects(pool.query("UPDATE authored_revision SET solution_policy='legacy-private-v1' WHERE solution_policy='public-solutions-v1'"),/immutable/);
     });
