@@ -1,3 +1,13 @@
+## Launch copy cleanup, auth limit, footer links, connection error and settings cards (4 December 2026)
+
+Five merged PRs, recorded together.
+
+- **#346 Launch copy cleanup (text only).** Removed helper text on the Lobby, problem list, Arena, rating card, progress, authoring and Terms pages. Added static Coming soon states to Rankings and Contests and hid the home page Featured contest card. Removed the solution attempts UI from the lobby and top bar. Skipped the pinned `lib/authored-student.ts` and `lib/community/profile-client.ts`. Pins unchanged: public-solutions-release 23, CI manifests 0.
+- **#348 Higher auth limit for get-session on a shared network.** `/get-session` has its own rule at 1000 requests a minute. All other limits and database storage are unchanged. Better Auth counts per IP and path, and per /64 for IPv6. Requests with no usable IP share one bucket. Each request costs a read and a write on its rate limit row, then the session read.
+- **#349 Privacy and Terms footer row.** Added to the public pages, plus a Privacy link in Settings. Server rendered, theme tokens only, 44px targets, no CSP change.
+- **#350 Offline check error.** When an Arena or archive check request cannot connect, the panel shows "Can't connect. Check your internet and try again." instead of the browser's text. A saving check keeps the unconfirmed save note. Everything else is unchanged.
+- **#337 U3b part 1.** Redesigned the unpinned account settings cards (Email, Password, Profile customization, medals or achievements, Appearance, Help and tours) with a shared `components/account/settings-section.tsx`, and removed most helper text. The pinned nav, section order, Profile form and deactivation area move to part 2, so no pinned file changed and all six CI manifests verify.
+
 ## Account settings redesign, part 1 of 2, U3b (3 December 2026)
 
 Branch `claude/awesome-gauss-l5f0i9`. Visual redesign of the Settings cards that are not pinned by any `scripts/*/PACKAGE_SHA256SUMS`: Email, Password, Profile customization, Verified medals or Achievements, Appearance and Help and tours. `components/community/account-settings.tsx` and `tests/community-profile.browser.mjs` are pinned by `scripts/activation` and are untouched here. The page shell, the nav, the section order, the Profile form, the deactivation area and the four copy decisions follow in part 2 with the one approved manifest regeneration.
@@ -1969,3 +1979,15 @@ The `browser` job in `.github/workflows/authored-student-browser.yml` ran 14m21s
 - **`browser-studio`** (check name "Authored student browser, PDF Studio"): the PDF-first Studio, publication and private solution boundaries step, plus the Studio screenshots upload. About 330s of test time.
 - **Unchanged:** every step, command, environment variable and the trigger paths. No test was added or removed. Branch protection is untouched. The owner can add the new check as required if wanted.
 - **Manifests:** the workflow file is pinned only in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already fails 23 lines before and after. The four manifests that CI checks still pass.
+
+## Default Ocean colour (4 December 2026)
+
+Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
+
+## 2026-12-04 - Community result labels mapper (Phase 16, PR 1)
+
+`lib/authored-feedback.ts` maps one community per part result onto the archive labels and tones in `lib/solve-feedback.ts`. It is pure, display only and not imported yet, so nothing on screen changes.
+
+- **Mapping:** correct becomes Correct, incorrect becomes Not correct, every needs-review reason becomes Could not be decided, ungraded manual becomes Check this one yourself, and ungraded invalid-input becomes Could not read this answer with the message "Could not read this answer. Check the symbols, brackets and units, then try again." Ungraded not-authorized and revision-unavailable are access problems, so the mapper returns null and a caller keeps its own handling.
+- **Untouched:** `lib/authored-grading*`, `lib/authored-student.ts` and every stored status and reason. The contract is only type imported.
+- **Tests:** `lib/authored-feedback.test.ts` has a table row for every status and reason in the contract, checks the table against the contract source so a new reason cannot be missed, checks that only an unreadable answer carries the message, and builds seven source mutants of the mapper, each of which the table must reject.

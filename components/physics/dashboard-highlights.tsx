@@ -31,13 +31,10 @@ import { LoadingLines } from "@/components/loading-lines";
 const arenaProblems = arena.problems;
 const arenaIds = arenaProblems.map((item) => item.id);
 
-/** Contests are coming soon, so the home page does not lead with an empty contest card. */
-const SHOW_FEATURED_CONTEST = false as boolean;
-
 export function DashboardHighlights() {
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-5">
-      {SHOW_FEATURED_CONTEST && <FeaturedContest />}
+    <div className="grid min-w-0 grid-cols-1 gap-5 min-[1100px]:grid-cols-[1.65fr_1fr]">
+      <FeaturedContest />
       <ProblemToCheckOut />
     </div>
   );

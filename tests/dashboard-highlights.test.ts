@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { SWRConfig } from "swr";
+import { Contests } from "../components/physics/contests";
 import { DashboardHighlights } from "../components/physics/dashboard-highlights";
 import arena from "../lib/arena/index.json";
 
@@ -16,6 +18,19 @@ test("Random discovery renders a real Arena title, summary and enabled reader li
   assert.doesNotMatch(html, /Choosing a problem/);
   assert.doesNotMatch(html, /<button[^>]+disabled[^>]*>Solve problem/);
   assert.match(html, /Random Arena problem/);
+  assert.match(html, /Featured contest/);
+  assert.match(html, /href="\/dashboard\?view=contests"/);
   assert.doesNotMatch(html, /Chosen at random/);
   assert.doesNotMatch(html, /Recommended problem/);
+});
+
+test("Contests retains the published card and staff management access while coming soon", () => {
+  for (const canManage of [false, true]) {
+    const html = renderToStaticMarkup(React.createElement(SWRConfig, {
+      value: { provider: () => new Map(), fallback: { "/api/contests/access": { canManage } }, revalidateOnMount: false },
+    }, React.createElement(Contests)));
+    assert.match(html, /Published contests/);
+    assert.match(html, /data-slot="empty-title"[^>]*>Coming soon/);
+    assert.equal(html.includes('href="/dashboard/contests/manage"'), canManage);
+  }
 });

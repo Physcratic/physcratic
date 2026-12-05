@@ -92,7 +92,7 @@ test("the existing server renderer produces equations, citations and real Mechan
   }
 });
 
-test("the published article retains canonical metadata and pending-review markup", async () => {
+test("the published article retains canonical metadata without visible review claims", async () => {
   const fixture = article;
   const previousOrigin = process.env.NEXT_PUBLIC_SITE_URL;
   process.env.NEXT_PUBLIC_SITE_URL = "https://physcratic.com";
@@ -104,8 +104,7 @@ test("the published article retains canonical metadata and pending-review markup
     assert.equal(metadata.openGraph?.url, learnPath(slug));
     assert.ok(`${article.title} | Physcratic`.length <= 60);
     const html = renderToStaticMarkup(await LearnArticlePage(props()));
-    assert.match(html, /Editorial review pending/);
-    assert.doesNotMatch(html, /Reviewed by|reviewedBy|Arrow Dunatos|bronze medallist/);
+    assert.doesNotMatch(html, /Editorial review pending|No independent human review|Tips reviewed by an IPhO medallist|Reviewed by|reviewedBy|Arrow Dunatos|bronze medallist/);
     for (const source of article.sources) assert.ok(html.includes(source.url));
     const graph = articleGraph(fixture);
     assert.equal(graph[1].url, `https://physcratic.com${learnPath(slug)}`);
