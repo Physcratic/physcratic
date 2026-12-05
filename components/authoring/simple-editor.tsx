@@ -920,7 +920,7 @@ function PartEditor({
 
       {show("answer") && <div className="space-y-3" data-tour={first ? "studio-answer" : undefined}>
         {!owns ? <div className="space-y-3" data-simple-field={`a:${partId}`}>
-          <p className={labelClass}>Final Answer (Solution)</p>
+          <p className={labelClass}>Final answer (solution)</p>
           <p className="text-base">{key?.kind === "manual" ? "Students explain this part and nothing is checked automatically." : "This part uses answer settings in More options."}</p>
           <div className="flex flex-wrap gap-2">
             {key?.kind === "manual" && <Button type="button" variant="outline" className="min-h-11 border-2" onClick={() => { setFocusBox(true); onHandGraded(false); edit((d) => setDefaultAnswer(d, partId)); }}>Type a final answer instead</Button>}
@@ -928,7 +928,7 @@ function PartEditor({
           </div>
           {answerIssue && <ErrorLine id={`${base}-a-error`}>{answerIssue}</ErrorLine>}
         </div> : <>
-        <label id={`${base}-a-label`} htmlFor={`${base}-a`} className={labelClass}>Final Answer (Solution)</label>
+        <label id={`${base}-a-label`} htmlFor={`${base}-a`} className={labelClass}>Final answer (solution)</label>
         <div data-simple-field={`a:${partId}`}>
           <MathAnswerField
             id={`${base}-a`}

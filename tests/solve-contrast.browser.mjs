@@ -149,10 +149,10 @@ const stages = [
   ["archive reader", async (page) => { await page.goto(`${origin}/dashboard/problems/${fixtures.archive.id}`); await page.getByRole("tablist", { name: "Problem steps" }).waitFor({ timeout: 30000 }); }],
   ["guided reader", async (page) => { await page.goto(origin + "/dashboard?view=problems&collection=pilot"); await page.getByRole("button", { name: /^Open problem:/ }).first().click(); await page.getByRole("heading", { name: "Step 1: Read the problem" }).waitFor(); }],
   ["contests", async (page) => {
-    const contest = (id, name, offset, ids) => ({ id, name, description: `${name} description.`, startsAt: new Date(Date.now() + offset).toISOString(), durationMinutes: 120, rated: false, registrationOpen: true, problemIds: ids, creators: ["Physcratic"], participants: 12, registered: false });
+    // The Contests page shows the "Published contests" card with a "Coming soon" empty state (#361). It lists nothing from /api/dashboard.
     await page.route("**/api/auth/get-session*", (route) => route.fulfill({ json: null }));
-    await page.route("**/api/dashboard", (route) => route.fulfill({ json: { user: null, savedAttempts: 0, practiceAttempts: 0, solvedProblems: 0, archiveReviewed: 0, ratings: [], contests: [contest("c-up", "Autumn contest", 3 * 86_400_000, []), contest("c-past", "Spring contest", -30 * 86_400_000, [fixtures.practice.id])] } }));
-    await page.goto(`${origin}/dashboard?view=contests`); await page.getByRole("heading", { name: "Spring contest" }).waitFor();
+    await page.goto(`${origin}/dashboard?view=contests`);
+    await page.getByRole("region", { name: "Published contests" }).locator('[data-slot="empty-title"]').getByText("Coming soon", { exact: true }).waitFor();
   }],
 ];
 
