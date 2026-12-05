@@ -1,6 +1,5 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { verificationRecipient } from "./authoring-staging";
 import { deliverAuthEmail } from "./auth-email-transport";
 import {
   changeEmailApprovalEmail, changeEmailVerifyEmail, passwordResetEmail, signupVerificationEmail, type AuthEmailContent,
@@ -9,7 +8,7 @@ import {
 const key = (kind: string, token: string) => `${kind}/${createHash("sha256").update(token).digest("hex")}`;
 
 async function send(email: string, url: string, content: AuthEmailContent, idempotencyKey: string) {
-  await deliverAuthEmail({ ...content, to: verificationRecipient(email, url), idempotencyKey });
+  await deliverAuthEmail({ ...content, to: email, idempotencyKey }, url);
 }
 
 export async function sendVerificationEmail({ email, url, token }: { email: string; url: string; token: string }) {
