@@ -4,7 +4,8 @@
 // The check request is answered by the test (no grading, no database): the point is what the box sends.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
+import { join } from "node:path";
+const require = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, "package.json")) : createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const origin = process.env.BROWSER_TEST_ORIGIN || "http://127.0.0.1:3100";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
