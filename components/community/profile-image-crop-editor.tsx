@@ -34,7 +34,7 @@ export function ProfileImageCropEditor({ kind, file, busy, onUpload, onCancel }:
         profileImageCropBounds(picture.naturalWidth, picture.naturalHeight, defaultProfilePictureCrop, kind);
         if (active) setImage(picture);
       } catch {
-        if (active) setError("We can't use that image. Choose a PNG, JPEG or WebP image from 32 to 8192 pixels on each side and up to 20 megapixels.");
+        if (active) setError("Choose a valid PNG, JPEG or WebP image. Use 32 to 8192 pixels per side and no more than 20 megapixels.");
       }
     }
     void load();
