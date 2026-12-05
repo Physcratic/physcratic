@@ -127,3 +127,35 @@ test("the error says what happened, keeps the fixed wording and ends with the gi
   assert.ok(order.every((at) => at > 0));
   assert.doesNotMatch(render({ error: "" }), /Could not check your answers/);
 });
+
+test("a caller's box settings replace the limit, add describing ids, mark the box invalid and add content before the result", () => {
+  const parts = [part("a", "numeric"), part("b", "expression"), part("c", "self-review")];
+  const out = render({
+    parts, reasoningBoxes: true, results: [result("a", "correct")],
+    fieldOptions: (item, fieldId) => item.id === "a" ? { maxLength: 80, describedBy: `${fieldId}-units-help`, after: createElement("p", { id: "extra-a" }, "Units box") }
+      : item.id === "b" ? { maxLength: null, invalid: true } : { maxLength: 4000 },
+  });
+  assert.match(card(out, "a"), /<input[^>]*maxLength="80"/i);
+  assert.match(card(out, "a"), /aria-describedby="[^"]*-a-help [^"]*-a-result [^"]*-a-units-help"/);
+  assert.match(card(out, "a"), /<p id="extra-a">Units box<\/p>/);
+  assert.ok(card(out, "a").indexOf('id="extra-a"') < card(out, "a").search(/<p id="[^"]*-a-result"/), "the extra content sits before the result line");
+  assert.ok(card(out, "a").search(/<p id="[^"]*-a-result"/) > 0);
+  assert.match(card(out, "b"), /data-invalid="true"/, "a draft error marks the box invalid without a result");
+  assert.match(card(out, "c"), /<textarea[^>]*maxLength="4000"/i);
+  const unlimited = render({ parts: [part("a", "numeric")], fieldOptions: () => ({ maxLength: null }) });
+  assert.doesNotMatch(unlimited, /maxLength=/i, "null means no limit");
+  // Without settings every box keeps the archive limit.
+  assert.match(render({ parts: [part("a", "numeric")] }), /maxLength="1024"/i);
+});
+
+test("locked boxes take no edits while Check keeps its label, and busy still says Checking", () => {
+  const parts = [part("a", "numeric"), part("c", "self-review")];
+  const locked = render({ parts, reasoningBoxes: true, locked: true, checkDisabled: true });
+  assert.match(locked, /<input[^>]*disabled=""/i);
+  assert.match(locked, /<textarea[^>]*disabled=""/i);
+  assert.match(locked, /data-disabled="true"/);
+  assert.match(text(locked), /Check answer/);
+  assert.doesNotMatch(text(locked), /Checking/);
+  const open = render({ parts, reasoningBoxes: true });
+  assert.doesNotMatch(open, /disabled=""/i);
+});

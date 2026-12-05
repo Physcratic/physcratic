@@ -108,8 +108,8 @@ try{
     await checkArena(page,'No saved attempt');
     await page.getByRole('link',{name:/Open problem/}).click();
     await page.getByRole('tab',{name:'Problem statement',exact:true}).click();
-    await page.getByRole('textbox',{name:'Numerical answer',exact:true}).fill('1');await page.getByRole('textbox',{name:'Units',exact:true}).fill('1');await page.getByRole('button',{name:'Submit answer',exact:true}).click();
-    await page.getByRole('heading',{name:'Incorrect, saved attempt 1',exact:true}).waitFor();
+    await page.getByRole('textbox',{name:/Numerical answer$/}).fill('1');await page.getByRole('textbox',{name:'Units',exact:true}).fill('1');await page.getByRole('button',{name:'Check answer',exact:true}).click();
+    await page.getByText('Not correct.',{exact:true}).waitFor();await page.getByText(/^Saved attempt 1\./).waitFor();
     assert.equal(await page.getByText(/assistance cannot be verified|unassisted/i).count(),0);
     await checkArena(page,'Saved attempt');
     await page.reload();await cardStatus(page,'Saved attempt').waitFor();
@@ -122,9 +122,9 @@ try{
  }
  {
   const faultContext=await browser.newContext();await faultContext.addInitScript(()=>Object.defineProperty(window,'sessionStorage',{get(){throw Error('synthetic storage failure')}}));await faultContext.addCookies([{name:'test_user',value:'student',url:origin}]);const faultPage=await faultContext.newPage();await faultPage.goto(origin);
-    await faultPage.getByRole('tab',{name:'Problem statement',exact:true}).click();await faultPage.getByRole('textbox',{name:'Numerical answer',exact:true}).fill('42');
+    await faultPage.getByRole('tab',{name:'Problem statement',exact:true}).click();await faultPage.getByRole('textbox',{name:/Numerical answer$/}).fill('42');
     failStatement=true;await faultPage.evaluate(()=>window.dispatchEvent(new Event('focus')));await faultPage.getByText('We could not confirm the current publication. New submissions are paused. Your local work is retained.',{exact:true}).waitFor();
-    failStatement=false;await faultPage.getByRole('button',{name:'Recheck publication',exact:true}).click();await faultPage.getByRole('textbox',{name:'Numerical answer',exact:true}).waitFor();assert.equal(await faultPage.getByRole('textbox',{name:'Numerical answer',exact:true}).inputValue(),'42','in-memory answer survives publication failure without storage');
+    failStatement=false;await faultPage.getByRole('button',{name:'Recheck publication',exact:true}).click();await faultPage.getByRole('textbox',{name:/Numerical answer$/}).waitFor();assert.equal(await faultPage.getByRole('textbox',{name:/Numerical answer$/}).inputValue(),'42','in-memory answer survives publication failure without storage');
   await faultContext.close();
   const recovery=await browser.newContext(),p=await recovery.newPage();fail=true;await p.goto(origin);await p.getByRole('tab',{name:'Worked solution',exact:true}).click();await p.getByRole('button',{name:'Retry worked solution',exact:true}).waitFor();await p.getByRole('alert').filter({hasText:'Could not load the worked solution'}).waitFor();fail=false;await p.getByRole('button',{name:'Retry worked solution',exact:true}).click();await p.getByText('The public derivation follows conservation of momentum.').waitFor();await recovery.close();
   const empty=await f.problem('author',['numeric'],false);empty.privateParts[0].solution=[];

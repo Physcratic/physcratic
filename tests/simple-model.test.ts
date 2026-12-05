@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { studentGradeSchema } from "../lib/authored-attempt-contracts";
 import test from "node:test";
 import { ratingBands } from "../lib/rating-bands"
 import { publishableDraftSchema, authoredDraftSchema, authoredDocumentSchema, publicAuthoredContent } from "../lib/problem-authoring";
@@ -499,9 +500,14 @@ test("the unit list is the one the student checker knows", async () => {
   assert.ok(knownUnit("1") && knownUnit(""));
 });
 
-test("the verdict labels are the ones the student page shows", () => {
+test("Studio names every stored community status, while the student page uses the archive words", () => {
+  // Studio's Test an answer keeps its own words for now. The student page shows the archive labels through
+  // lib/authored-answer-form.ts since Phase 16 PR 3. Aligning Studio is a separate follow-up.
+  const stored = studentGradeSchema.options.map((option) => option.shape.status.value);
+  assert.deepEqual(Object.keys(verdictLabel).sort(), [...stored].sort());
+  assert.deepEqual(verdictLabel, { correct: "Correct", incorrect: "Incorrect", "needs-review": "Needs review", ungraded: "Ungraded" });
   const source = readFileSync(new URL("../components/authored/student-workspace.tsx", import.meta.url), "utf8");
-  for (const label of Object.values(verdictLabel)) assert.ok(source.includes(`label: "${label}"`), label);
+  assert.ok(source.includes("savedResults(receipt.attempt)"), "the student page maps a saved attempt to the archive words");
 });
 
 test("Studio's Final Answer refuses a bare log, so a new key is explicit, and accepts ln and log10", () => {

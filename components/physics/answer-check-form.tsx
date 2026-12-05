@@ -27,6 +27,21 @@ export function partIsCorrect(correctAnswers: Readonly<Record<string, string>>, 
   return correctAnswers[partId] !== undefined && correctAnswers[partId] === answers[partId];
 }
 
+/** Settings a caller can give one part's box. Arena and the archive give none, so their boxes keep the defaults. */
+export type AnswerFieldOptions = {
+  /** Replaces the archive input limit. Null means no limit on the box. */
+  maxLength?: number | null;
+  /** How long the maths field waits for its editor before it offers the plain box. */
+  loadTimeoutMs?: number;
+  checkSymbols?: boolean;
+  /** Marks the box invalid for a reason the result does not give, such as a draft that cannot be sent. */
+  invalid?: boolean;
+  /** More ids that describe the box. */
+  describedBy?: string;
+  /** Shown under the box, before its result line. */
+  after?: ReactNode;
+};
+
 export type AnswerCheckFormProps = {
   /** One part or all parts of the problem. Self-review parts are shown but never checked. */
   parts: readonly AnswerPart[];
@@ -55,6 +70,12 @@ export type AnswerCheckFormProps = {
   footer?: ReactNode;
   onSeeHint?: () => void;
   nextHref?: string;
+  /** Settings for one part's box, given its id. */
+  fieldOptions?: (part: AnswerPart, fieldId: string) => AnswerFieldOptions | undefined;
+  /** The boxes take no edits, for example while a saved attempt is shown. Unlike busy, Check keeps its label. */
+  locked?: boolean;
+  /** Runs on Try again before focus moves to the first part that is not correct. */
+  onTryAgain?: () => void;
 };
 
 /**
@@ -62,7 +83,7 @@ export type AnswerCheckFormProps = {
  * and the error. It holds no answers or results of its own. Whoever renders it decides how a check is sent and kept.
  * An expression is typed in one maths field with a palette under it. A number is a plain box.
  */
-export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref }: AnswerCheckFormProps) {
+export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain }: AnswerCheckFormProps) {
   const fieldPrefix = useId();
   const summary = results ? (saved ? summariseSavedCheck(results) : summariseCheck(results)) : null;
   const gradable = parts.filter((part) => part.kind !== "self-review");
@@ -72,10 +93,15 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
   /** The first part still empty, outlined. Only when there is more than one part to choose from. */
   const nextPartId = gradable.length > 1 ? gradable.find((part) => !answers[part.id]?.trim())?.id : undefined;
   const tryAgain = () => {
-    // Moves focus only. It keeps the typed answers and the result, and nothing is counted or reset.
+    // Moves focus only. It keeps the typed answers and the result, and nothing is counted or reset here.
     const target = parts.find((part) => part.kind !== "self-review" && results?.find((item) => item.partId === part.id)?.status !== "correct");
-    if (target) document.getElementById(`${fieldPrefix}-${target.id}`)?.focus();
+    const focus = () => { if (target) document.getElementById(`${fieldPrefix}-${target.id}`)?.focus(); };
+    if (!onTryAgain) return focus();
+    // The caller may unlock the boxes, so focus waits for that render.
+    onTryAgain();
+    requestAnimationFrame(focus);
   };
+  const off = busy || locked;
   const notes = parts.filter((part) => part.kind !== "self-review" && part.help && !(part.kind === "numeric" && part.help.length <= shortHelp));
 
   return <form onSubmit={(event) => { event.preventDefault(); void check(answers); }} className="flex min-w-0 flex-col gap-6" onKeyDown={(event) => {
@@ -84,23 +110,27 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
     <FieldGroup>
       {parts.map((part, position) => {
         const id = `${fieldPrefix}-${part.id}`;
+        const options = fieldOptions?.(part, id);
+        const limit = options && "maxLength" in options ? options.maxLength ?? undefined : archiveAnswerLimit;
+        const describedBy = options?.describedBy ? ` ${options.describedBy}` : "";
         const feedback = results?.find((item) => item.partId === part.id) ?? (isCorrect(part.id) ? { partId: part.id, status: "correct" as const, message: correctMessages[part.id] ?? "" } : undefined);
-        const invalid = feedback?.status === "invalid" || feedback?.status === "incorrect";
+        const invalid = feedback?.status === "invalid" || feedback?.status === "incorrect" || Boolean(options?.invalid);
         const card = answerCardClass(part.id === nextPartId);
-        if (part.kind === "self-review") return <div key={part.id} className={card}><Alert><AlertTitle className="flex flex-wrap items-center gap-2"><PartChip>{bareLabel(part.sourcePart)}</PartChip>{part.label}</AlertTitle><AlertDescription>Check this one yourself. {part.help} Compare your reasoning with the worked solution. It is not graded.</AlertDescription></Alert>{reasoningBoxes && <Field className="mt-4"><FieldLabel htmlFor={id}>Your reasoning for {bareLabel(part.sourcePart)}</FieldLabel><textarea id={id} className="min-h-28 w-full rounded-md border border-input bg-background p-3 text-base" value={answers[part.id] ?? ""} maxLength={archiveAnswerLimit} onChange={event => onAnswerChange(part.id, event.target.value)} disabled={busy} /></Field>}</div>;
+        if (part.kind === "self-review") return <div key={part.id} className={card}><Alert><AlertTitle className="flex flex-wrap items-center gap-2"><PartChip>{bareLabel(part.sourcePart)}</PartChip>{part.label}</AlertTitle><AlertDescription>Check this one yourself. {part.help} Compare your reasoning with the worked solution. It is not graded.</AlertDescription></Alert>{reasoningBoxes && <Field className="mt-4"><FieldLabel htmlFor={id}>Your reasoning for {bareLabel(part.sourcePart)}</FieldLabel><textarea id={id} className="min-h-28 w-full rounded-md border border-input bg-background p-3 text-base" value={answers[part.id] ?? ""} maxLength={limit} onChange={event => onAnswerChange(part.id, event.target.value)} disabled={off} /></Field>}</div>;
         const conditions = conditionPhrases(part.symbolConditions);
-        return <div key={part.id} data-tour={position === 0 ? "answer-box" : undefined} className={card}><Field data-invalid={invalid} data-disabled={busy} className={invalidFieldText}>
+        return <div key={part.id} data-tour={position === 0 ? "answer-box" : undefined} className={card}><Field data-invalid={invalid} data-disabled={off} className={invalidFieldText}>
           <FieldLabel id={`${id}-label`} htmlFor={id} className="flex-wrap items-center"><PartChip>{bareLabel(part.sourcePart)}</PartChip><span className="text-base font-medium">{part.label}{part.unit && <span className="font-normal text-muted-foreground"> ({part.unit})</span>}</span></FieldLabel>
           <ConditionsLine phrases={conditions} />
           {part.kind === "numeric"
             ? <>
               <div className="flex min-w-0 items-center gap-2">
-                <Input id={id} className="h-11 min-w-0 flex-1" inputMode="decimal" value={answers[part.id] ?? ""} maxLength={archiveAnswerLimit} autoComplete="off" spellCheck={false} disabled={busy} placeholder="Number" aria-invalid={invalid} aria-describedby={`${id}-help ${id}-result`} onChange={(event) => onAnswerChange(part.id, event.target.value)} />
+                <Input id={id} className="h-11 min-w-0 flex-1" inputMode="decimal" value={answers[part.id] ?? ""} maxLength={limit} autoComplete="off" spellCheck={false} disabled={off} placeholder="Number" aria-invalid={invalid} aria-describedby={`${id}-help ${id}-result${describedBy}`} onChange={(event) => onAnswerChange(part.id, event.target.value)} />
                 {part.unit && <span aria-hidden="true" className="shrink-0 text-sm text-muted-foreground">{part.unit}</span>}
               </div>
               {part.help.length <= shortHelp && <FieldDescription id={`${id}-help`}>{part.help}</FieldDescription>}
             </>
-            : <MathAnswerField id={id} labelId={`${id}-label`} value={answers[part.id] ?? ""} onChange={(latex) => onAnswerChange(part.id, latex)} symbols={part.symbols} extraItems={part.kind === "special" ? [infinity] : undefined} upgradeOnBlur undoConversions disabled={busy} invalid={invalid} describedBy={`${id}-result`} maxLength={archiveAnswerLimit} />}
+            : <MathAnswerField id={id} labelId={`${id}-label`} value={answers[part.id] ?? ""} onChange={(latex) => onAnswerChange(part.id, latex)} symbols={part.symbols} extraItems={part.kind === "special" ? [infinity] : undefined} upgradeOnBlur undoConversions disabled={off} invalid={invalid} describedBy={`${id}-result${describedBy}`} maxLength={options && "maxLength" in options ? options.maxLength ?? null : archiveAnswerLimit} loadTimeoutMs={options?.loadTimeoutMs} checkSymbols={options?.checkSymbols} />}
+          {options?.after}
           {feedback && <ResultLine id={`${id}-result`} status={feedback.status} message={feedback.message} />}
         </Field></div>;
       })}

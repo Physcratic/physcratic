@@ -79,7 +79,9 @@ test("public revision, signed in: steps Read Answer Check Solution and the check
   const html = workspace(true, true, signedIn);
   assert.match(html, /<h2[^>]*>Problem statement<\/h2>/);
   assert.deepEqual(steps(html), ["1 Read", "2 Answer", "3 Check", "4 Solution"]);
-  assert.match(html, /<form id="step-check"/);
+  // The check target is the Check heading inside the answer form.
+  assert.match(html, /<form[^>]*>(?:(?!<\/form>)[\s\S])*<h3 id="step-check"/);
+  assert.equal(html.match(/id="step-check"/g)?.length, 1);
   assert.match(html, /<a href="#step-check"/);
 });
 

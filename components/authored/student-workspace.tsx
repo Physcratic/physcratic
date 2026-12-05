@@ -18,7 +18,6 @@ import { WorkedSolution } from "./worked-solution";
 import {
   useCallback,
   useEffect,
-  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -30,8 +29,10 @@ import {
 } from "lucide-react";
 import { bareLabel } from "@/lib/part-colors";
 import { FeedbackBox, PartChip, SolveSteps, StepNumber } from "@/components/physics/solve-ui";
-import { MathAnswerField } from "@/components/physics/math-answer-field";
-import type { FeedbackTone } from "@/lib/solve-feedback";
+import { AnswerCheckForm, type AnswerFieldOptions } from "@/components/physics/answer-check-form";
+import { Input } from "@/components/ui/input";
+import { FieldDescription, FieldLabel } from "@/components/ui/field";
+import { answerLimits, answerPart, bufferText, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/authoring/editor-fields";
 import { numericUnitsHelp } from "@/lib/authored-grading-contracts";
@@ -51,31 +52,12 @@ import {
 } from "@/lib/authored-student";
 import type { AuthoredAttempt } from "@/lib/authored-attempt-contracts";
 import { StatementBlocks } from "./public-content";
-const feedbackTone: Record<AuthoredAttempt["status"], FeedbackTone> = {
-  correct: "success",
-  incorrect: "error",
-  "needs-review": "warning",
-  ungraded: "neutral",
-};
-const feedback: Record<AuthoredAttempt["status"], { label: string; text?: string; color: string }> = {
-  correct: {
-    label: "Correct",
-    color: "border-emerald-500/40 bg-emerald-500/5",
-  },
-  incorrect: {
-    label: "Incorrect",
-    color: "border-rose-500/40 bg-rose-500/5",
-  },
-  "needs-review": {
-    label: "Needs review",
-    text: "The checker could not establish a result.",
-    color: "border-amber-600 bg-amber-500/5",
-  },
-  ungraded: {
-    label: "Ungraded",
-    text: "Your answer was saved without an automatic correctness decision. Manual answers are ungraded.",
-    color: "border-slate-400/40 bg-muted/30",
-  },
+/** The saved receipt holds a part's result, so the form keeps no correct answers. A Solved note for one part of many would mislead. */
+const noAnswers: Readonly<Record<string, string>> = Object.freeze({});
+/** A saved attempt the checker could not judge for an access reason has no archive label, so it keeps this box. */
+const accessOutcome = {
+  label: "Ungraded",
+  text: "Your answer was saved without an automatic correctness decision. Manual answers are ungraded.",
 };
 function answerText(a: AuthoredAttempt["answer"]) {
   return a.kind === "numeric"
@@ -558,6 +540,11 @@ function PrivateWorkspace({
     return () => clearInterval(timer);
   }, [state.retryAt]);
   const remaining = Math.max(0, Math.ceil((state.retryAt - Date.now()) / 1000));
+  // The saved attempt drawn with the archive's words. Access outcomes have no archive label and keep their own box.
+  const results = receipt ? savedResults(receipt.attempt) : null,
+    verdict = Boolean(results),
+    offersTryAgain = results ? summaryOffersTryAgain(results) : false,
+    checkPart = part ? answerPart(part, parts.indexOf(part), info?.parts.find((p) => p.partId === part.id)?.symbols ?? []) : null;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -680,7 +667,7 @@ function PrivateWorkspace({
                 </h2>
               </div>
               {part && (parts.length > 1 || part.sectionTitle) && <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">{parts.length > 1 && <PartChip>Part {bareLabel(part.label) || parts.indexOf(part) + 1}</PartChip>}{part.sectionTitle}</p>}
-              {availability === "ready" && revision && part && buffer ? (
+              {availability === "ready" && revision && part && buffer && checkPart ? (
                 <>
                   {parts.length > 1 && <Field label="Choose part">
                     {(id) => (
@@ -699,7 +686,7 @@ function PrivateWorkspace({
                       </select>
                     )}
                   </Field>}
-                  {receipt && (
+                  {receipt && !verdict && (
                     <div
                       ref={resultRef}
                       tabIndex={-1}
@@ -709,97 +696,64 @@ function PrivateWorkspace({
                     >
                       <FeedbackBox
                         titleAs="h3"
-                        tone={feedbackTone[receipt.attempt.status]}
-                        title={`${feedback[receipt.attempt.status].label}, saved attempt ${receipt.attempt.attemptNumber}`}
+                        tone="neutral"
+                        title={`${accessOutcome.label}, saved attempt ${receipt.attempt.attemptNumber}`}
                       >
-                        {feedback[receipt.attempt.status].text && <p>{feedback[receipt.attempt.status].text}</p>}
+                        <p>{accessOutcome.text}</p>
                         <p className="break-words text-xs">
-                          {!receipt.attempt.solutionEvidence && (receipt.attempt.assisted ? "Assisted (server record). " : "Unassisted (server record). ")}
-                          Submitted answer: {answerText(receipt.attempt.answer)}
+                          {attemptRecord(receipt.attempt)}
                         </p>
-                        {receipt.attempt.status !== "correct" && (
-                          <div className="pt-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              className="min-h-11 bg-background"
-                              disabled={state.busy || Boolean(pending) || !ready}
-                              onClick={() => session.startAnother(revision.id, part.id)}
-                            >
-                              Try again
-                            </Button>
-                          </div>
-                        )}
+                        <div className="pt-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="min-h-11 bg-background"
+                            disabled={state.busy || Boolean(pending) || !ready}
+                            onClick={() => session.startAnother(revision.id, part.id)}
+                          >
+                            Try again
+                          </Button>
+                        </div>
                       </FeedbackBox>
                     </div>
                   )}
-                  <form
-                    id="step-check"
-                    tabIndex={-1}
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (ready)
-                        void session.submit(
-                          revision.id,
-                          part.id,
-                          part.answerMode,
-                        );
+                  <AnswerCheckForm
+                    parts={[checkPart]}
+                    answers={{ [part.id]: bufferText(buffer) }}
+                    onAnswerChange={(_, value) => session.edit(revision.id, part.id, withText(buffer, value))}
+                    check={() => {
+                      if (ready) void session.submit(revision.id, part.id, part.answerMode);
                     }}
-                    className="scroll-mt-24 space-y-4 focus:outline-none"
-                  >
-                    <fieldset
-                      disabled={
-                        Boolean(receipt) ||
-                        pendingHere ||
-                        state.busy ||
-                        state.rawRecovery !== null
-                      }
-                      className="min-w-0 space-y-4"
-                    >
-                      <legend className="sr-only">
-                        Answer for part {bareLabel(part.label)}
-                      </legend>
-                      <AnswerFields
-                        symbols={info?.parts.find((p) => p.partId === part.id)?.symbols ?? []}
-                        buffer={buffer}
-                        onChange={(next) =>
-                          session.edit(revision.id, part.id, next)
-                        }
-                      />
-                    </fieldset>
-                    <Button
-                      type="submit"
-                      className="min-h-11 w-full"
-                      disabled={
-                        !ready ||
-                        state.busy ||
-                        Boolean(pending) ||
-                        Boolean(receipt) ||
-                        state.rawRecovery !== null
-                      }
-                    >
-                      {state.busy
-                        ? "Saving…"
-                        : receipt
-                          ? "Attempt already saved"
-                          : "Submit answer"}
-                    </Button>
-                  </form>
-                  {receipt && receipt.attempt.status === "correct" && (
-                    <div className="border-t pt-4">
+                    results={results}
+                    saved
+                    correctAnswers={noAnswers}
+                    correctMessages={noAnswers}
+                    busy={state.busy}
+                    error=""
+                    reasoningBoxes
+                    locked={Boolean(receipt) || pendingHere || state.rawRecovery !== null}
+                    checkDisabled={!ready || Boolean(pending) || Boolean(receipt) || state.rawRecovery !== null}
+                    onTryAgain={() => session.startAnother(revision.id, part.id)}
+                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next))}
+                    notices={receipt && verdict && (
+                      <div ref={resultRef} tabIndex={-1} className="focus:outline-none">
+                        <p className="break-words text-sm text-muted-foreground">
+                          Saved attempt {receipt.attempt.attemptNumber}. {attemptRecord(receipt.attempt)}
+                        </p>
+                      </div>
+                    )}
+                    footer={receipt && verdict && !offersTryAgain && (
                       <Button
                         type="button"
                         variant="outline"
-                        className="min-h-11 w-full"
+                        className="min-h-11"
                         disabled={state.busy || Boolean(pending) || !ready}
-                        onClick={() =>
-                          session.startAnother(revision.id, part.id)
-                        }
+                        onClick={() => session.startAnother(revision.id, part.id)}
                       >
-                        Start another attempt
+                        {receipt.attempt.status === "correct" ? "Start another attempt" : "Try again"}
                       </Button>
-                    </div>
-                  )}
+                    )}
+                  />
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">
@@ -851,95 +805,34 @@ function PrivateWorkspace({
     </div>
   );
 }
-function AnswerFields({
-  buffer,
-  onChange,
-  symbols,
-}: {
-  buffer: AnswerBuffer;
-  onChange: (b: AnswerBuffer) => void;
-  /** The variable names the problem declares, for the palette. Empty when the problem declares none. */
-  symbols: readonly string[];
-}) {
-  const expressionId = useId();
+/** The server record line of a saved attempt. */
+function attemptRecord(a: AuthoredAttempt) {
+  return `${a.solutionEvidence ? "" : a.assisted ? "Assisted (server record). " : "Unassisted (server record). "}Submitted answer: ${answerText(a.answer)}`;
+}
+/** Input limits match the stored buffer. A numeric part adds its Units box and an expression its draft error. */
+function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onChange: (next: AnswerBuffer) => void): AnswerFieldOptions {
+  const maxLength = answerLimits[buffer.kind];
   if (buffer.kind === "numeric")
-    return (
-      <>
-        <Field
-          label="Numerical answer"
-          help="A finite, representable decimal or scientific-notation number, for example -0.5 or 1.2e3."
-        >
-          {(id) => (
-            <input
-              id={id}
-              className={inputClass}
-              value={buffer.value}
-              maxLength={80}
-              inputMode="decimal"
-              autoComplete="off"
-              onChange={(e) => onChange({ ...buffer, value: e.target.value })}
-            />
-          )}
-        </Field>
-        <Field label="Units" help={numericUnitsHelp}>
-          {(id) => (
-            <input
-              id={id}
-              className={inputClass}
-              value={buffer.units}
-              maxLength={80}
-              autoComplete="off"
-              onChange={(e) => onChange({ ...buffer, units: e.target.value })}
-            />
-          )}
-        </Field>
-      </>
-    );
+    return {
+      maxLength,
+      after: (
+        <div className="flex flex-col gap-2">
+          <FieldLabel htmlFor={`${fieldId}-units`}>Units</FieldLabel>
+          <Input id={`${fieldId}-units`} className="h-11 min-w-0" value={buffer.units} maxLength={unitsLimit} autoComplete="off" spellCheck={false} disabled={off} aria-describedby={`${fieldId}-units-help`} onChange={(e) => onChange({ ...buffer, units: e.target.value })} />
+          <FieldDescription id={`${fieldId}-units-help`}>{numericUnitsHelp}</FieldDescription>
+        </div>
+      ),
+    };
   if (buffer.kind === "expression") {
     const error = expressionDraftError(buffer.expression);
-    return (
-      <div className="space-y-2">
-        <label id={`${expressionId}-label`} htmlFor={expressionId} className="block text-sm font-medium">
-          Expression answer
-        </label>
-        <MathAnswerField
-          id={expressionId}
-          labelId={`${expressionId}-label`}
-          value={buffer.expression}
-          onChange={(latex) => onChange({ ...buffer, expression: latex })}
-          symbols={symbols}
-          maxLength={null}
-          upgradeOnBlur
-          undoConversions
-          loadTimeoutMs={10000}
-          invalid={Boolean(error)}
-          describedBy={`${expressionId}-limit`}
-          checkSymbols={!error}
-        />
-        <p id={`${expressionId}-limit`} role="status" aria-live="polite" className="text-sm text-destructive empty:hidden">
-          {error}
-        </p>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Type / for a fraction, ^ for a power, or sqrt for a square root. You can also type supported LaTeX.
-        </p>
-      </div>
-    );
+    return {
+      maxLength,
+      loadTimeoutMs: 10000,
+      checkSymbols: !error,
+      invalid: Boolean(error),
+      describedBy: `${fieldId}-limit`,
+      after: <p id={`${fieldId}-limit`} role="status" aria-live="polite" className="text-sm text-destructive empty:hidden">{error}</p>,
+    };
   }
-  return (
-    <Field
-      label="Manual answer"
-      help="Up to 4000 characters. This answer is saved with an explicit ungraded outcome."
-    >
-      {(id) => (
-        <textarea
-          id={id}
-          className={inputClass}
-          rows={6}
-          value={buffer.text}
-          maxLength={4000}
-          onChange={(e) => onChange({ ...buffer, text: e.target.value })}
-        />
-      )}
-    </Field>
-  );
+  return { maxLength };
 }

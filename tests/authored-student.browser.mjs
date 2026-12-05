@@ -475,13 +475,15 @@ try {
   }
   async function submit() {
     await page
-      .getByRole("button", { name: "Submit answer", exact: true })
+      .getByRole("button", { name: "Check answer", exact: true })
       .click();
   }
-  async function saved(label) {
-    await page
-      .getByRole("heading", { name: new RegExp(`^${label}, saved attempt`) })
-      .waitFor();
+  // A saved attempt shows the archive's words: the part's result line, or for a manual answer the summary, and the
+  // saved attempt line. Each community status maps to one archive label.
+  const archiveWords = { Correct: "Correct.", Incorrect: "Not correct.", "Needs review": "Could not be decided.", Ungraded: "Review your working" };
+  async function saved(status) {
+    await page.locator("#answer-workspace").getByText(archiveWords[status], { exact: true }).waitFor();
+    await page.locator("#answer-workspace").getByText(/^Saved attempt \d+\./).waitFor();
   }
   await account();
   assert.equal(
@@ -529,7 +531,7 @@ try {
     .getByRole("heading", { name: "Verify your email to submit" })
     .waitFor();
   assert.equal(
-    await page.getByLabel("Numerical answer", { exact: true }).count(),
+    await page.getByLabel(/Numerical answer$/).count(),
     0,
   );
   console.log("PASS public reading, media and account gates");
@@ -545,12 +547,12 @@ try {
     const slow = await slowContext.newPage();
     slow.on("pageerror", error => errors.push(error.message));
     await slow.goto(`${origin}/dashboard/authored/${problemId}`);
-    await slow.getByLabel("Numerical answer", { exact: true }).waitFor();
+    await slow.getByLabel(/Numerical answer$/).waitFor();
     await slow.clock.install();
     await slow.getByLabel("Choose part", { exact: true }).selectOption({ index: 1 });
     await slow.getByRole("status").filter({ hasText: "Loading math editor…" }).waitFor();
     await slow.clock.runFor(11000);
-    const fallback = slow.getByLabel("Expression answer", { exact: true });
+    const fallback = slow.getByLabel(/Expression answer$/);
     assert.equal(await fallback.count(), 1, "A stalled editor must expose its fallback within eleven seconds");
     await fallback.fill(draft);
     const fallbackAudit = await new AxeBuilder({ page: slow }).analyze();
@@ -591,12 +593,19 @@ try {
     console.log(`PASS denied solution feedback visible/focused at ${width}px`);
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByLabel("Numerical answer", { exact: true }).fill("2");
+  await page.getByLabel(/Numerical answer$/).fill("2");
   await page.getByLabel("Units", { exact: true }).fill("1");
   await page
-    .getByRole("button", { name: "Submit answer", exact: true })
+    .getByRole("button", { name: "Check answer", exact: true })
     .dblclick();
   await saved("Correct");
+  // A saved attempt locks its boxes and Check until another attempt starts, and the summary says it is saved.
+  assert.equal(await page.getByLabel(/Numerical answer$/).isDisabled(), true);
+  assert.equal(await page.getByLabel("Units", { exact: true }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Check answer", exact: true }).isDisabled(), true);
+  await page.getByText("1 correct, 0 incorrect. Saved to your account.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Start another attempt", exact: true }).count(), 1, "a correct attempt offers another attempt");
+  assert.equal(await page.getByRole("button", { name: "Try again", exact: true }).count(), 0);
   // Optional evidence for visual reviews. Does nothing unless SHOT_DIR is set.
   const shoot = async (name) => process.env.SHOT_DIR && (await page.screenshot({ path: join(process.env.SHOT_DIR, `${name}.png`), fullPage: true }));
   await shoot("authored-correct-desktop");
@@ -610,11 +619,11 @@ try {
     "reload does not send acknowledged attempt",
   );
   await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
-  await page.getByLabel("Numerical answer", { exact: true }).fill("1e-9999");
+  await page.getByLabel(/Numerical answer$/).fill("1e-9999");
   await submit();
   await page.getByRole("alert").filter({ hasText: "representable" }).waitFor();
   assert.equal(postBodies.length, 1);
-  await page.getByLabel("Numerical answer", { exact: true }).fill("3");
+  await page.getByLabel(/Numerical answer$/).fill("3");
   await submit();
   await saved("Incorrect");
   await choose(1);
@@ -626,15 +635,11 @@ try {
   await fillExpression(page, "y*y+137");
   await submit();
   await saved("Needs review");
-  await page
-    .getByText("The checker could not establish a result.", {
-      exact: false,
-    })
-    .first()
-    .waitFor();
+  assert.equal(await page.getByRole("button", { name: "Try again", exact: true }).count(), 1, "an undecided attempt still offers another attempt");
+  await page.getByText("Some checks could not be decided", { exact: true }).waitFor();
   await choose(2);
   await page
-    .getByLabel("Manual answer", { exact: true })
+    .getByLabel(/^Your reasoning for /)
     .fill("Energy is conserved; <script>never execute</script>");
   await submit();
   await saved("Ungraded");
@@ -648,25 +653,27 @@ try {
     true,
   );
   await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
-  await page.getByLabel("Numerical answer", { exact: true }).fill("-");
+  // The summary's Try again starts another attempt and puts the cursor back in the box.
+  await until(() => page.getByLabel(/Numerical answer$/).evaluate((e) => !e.disabled && document.activeElement === e), "Try again focuses the open box");
+  await page.getByLabel(/Numerical answer$/).fill("-");
   await choose(1);
   await choose(0);
   assert.equal(
-    await page.getByLabel("Numerical answer", { exact: true }).inputValue(),
+    await page.getByLabel(/Numerical answer$/).inputValue(),
     "-",
   );
   await page.goto("about:blank");
   await page.goto(route);
   assert.equal(
-    await page.getByLabel("Numerical answer", { exact: true }).inputValue(),
+    await page.getByLabel(/Numerical answer$/).inputValue(),
     "-",
   );
   await page.reload();
   assert.equal(
-    await page.getByLabel("Numerical answer", { exact: true }).inputValue(),
+    await page.getByLabel(/Numerical answer$/).inputValue(),
     "-",
   );
-  await page.getByLabel("Numerical answer", { exact: true }).fill("2");
+  await page.getByLabel(/Numerical answer$/).fill("2");
   console.log(
     "PASS all answer modes, numeric validation and local form recovery",
   );
@@ -780,7 +787,7 @@ try {
     0,
   );
   // Session invalidation removes cached private views rather than trusting a stale client hook.
-  await page.getByLabel("Numerical answer", { exact: true }).fill("2");
+  await page.getByLabel(/Numerical answer$/).fill("2");
   nextFault = 401;
   await submit();
   await page
@@ -798,7 +805,7 @@ try {
     .click();
   await saved("Correct");
   await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
-  await page.getByLabel("Numerical answer", { exact: true }).fill("2");
+  await page.getByLabel(/Numerical answer$/).fill("2");
   delayNext = true;
   await submit();
   await until(() => Boolean(releasePost), "delayed post");
@@ -807,7 +814,7 @@ try {
   await page.evaluate(() => window.__setViewer({ state: "verified", id: "A" }));
   releasePost();
   releasePost = undefined;
-  await page.getByLabel("Numerical answer", {exact:true}).waitFor();
+  await page.getByLabel(/Numerical answer$/).waitFor();
   assert.equal(
     await page
       .getByText("Resolve the original submission", { exact: true })
@@ -818,7 +825,7 @@ try {
   await resetRates();
   await account("A");
   await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
-  await page.getByLabel("Numerical answer", { exact: true }).fill("7");
+  await page.getByLabel(/Numerical answer$/).fill("7");
   const oldRevision = revision.id;
   doc.content.title = "Revised harmonic trap";
   await json(
@@ -860,7 +867,7 @@ try {
     .getByRole("heading", { name: doc.content.title, exact: true })
     .waitFor();
   assert.equal(
-    await page.getByLabel("Numerical answer", { exact: true }).inputValue(),
+    await page.getByLabel(/Numerical answer$/).inputValue(),
     "",
   );
   assert.equal(postBodies.at(-1).revisionId, oldRevision);
@@ -1092,7 +1099,7 @@ try {
       .length;
   await account("C");
   const n = revealCount();
-  await page.getByLabel("Numerical answer", { exact: true }).waitFor();
+  await page.getByLabel(/Numerical answer$/).waitFor();
   assert.equal(revealCount(), n, "initial rendering never reveals");
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
@@ -1136,14 +1143,14 @@ try {
     0,
   );
   assert.equal(await page.getByText("x^2+137", { exact: true }).count(), 0);
-  await page.getByLabel("Numerical answer", { exact: true }).fill("2");
+  await page.getByLabel(/Numerical answer$/).fill("2");
   await submit();
   await saved("Correct");
   await page.getByText("Assisted (server record)", { exact: false }).waitFor();
   users.set("D", { id: "D", emailVerified: true });
   await pool.query("INSERT INTO \"user\" VALUES('D')");
   await account("D");
-  await page.getByLabel("Numerical answer", { exact: true }).fill("2");
+  await page.getByLabel(/Numerical answer$/).fill("2");
   loseNext = true;
   await submit();
   await page
