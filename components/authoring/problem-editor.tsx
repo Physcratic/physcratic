@@ -126,7 +126,7 @@ export function ProblemEditor({
   const confirm = useConfirm();
   async function publishRequest(d: EditorDraft) {
     const message = publicSolutionsEnabled
-      ? "The problem and its worked solution, including attached files, will be public. Your grading keys stay private."
+      ? "The problem and its worked solution, including attached files, will be public. Hints and the worked solution become visible to students when you publish. Your grading keys stay private."
       : "Its statement becomes public. Your grading keys stay private.";
     if (!(await confirm({ title: "Publish this version?", message, confirmLabel: "Publish" }))) return undefined;
     return draftRequest(`${editorBase}/${d.problemId}/publish`, "POST", {
