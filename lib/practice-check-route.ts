@@ -7,8 +7,9 @@ export function practiceChecksEnabled(env: Record<string, string | undefined> = 
 
 function unavailable(action: PracticeCheckAction, disabled = false) {
   return Response.json({
-    error: disabled ? 'Saved practice checks are disabled.' : 'Saved practice checks are temporarily unavailable.',
-    ...(action === 'submit' ? { saveState: 'unconfirmed' } : {}),
+    error: disabled ? (action === 'submit' ? 'Saving checks is turned off right now. Use Check without saving.' : 'Saving checks is turned off right now.') : 'Saved practice checks are temporarily unavailable.',
+    // Turned off is not a passing fault, so the page does not resend the save on a timer. A new signal, such as the next Check press, sends it again.
+    ...(action === 'submit' ? { saveState: disabled ? 'rejected' : 'unconfirmed' } : {}),
   }, { status: 503, headers: {
     'Cache-Control': 'private, no-store',
     'Vary': 'Cookie, X-Practice-Account',

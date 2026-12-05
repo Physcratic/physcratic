@@ -63,8 +63,8 @@ test('server-owned practice/Arena ledger on disposable PostgreSQL',{skip:!url&&'
         const original=request(user,action==='submit'?input():undefined,{query:'?PRACTICE_CHECKS_ENABLED=true&enabled=true'});
         const headers=new Headers(original.headers);headers.set('PRACTICE_CHECKS_ENABLED','true');headers.set('cookie','PRACTICE_CHECKS_ENABLED=true');
         const response=await disabled(action,new Request(original,{headers}));
-        const body=await json(response,503);assert.equal(body.error,'Saved practice checks are disabled.');assert.notEqual(body.saved,true);
-        if(action==='submit')assert.equal(body.saveState,'unconfirmed');
+        const body=await json(response,503);assert.equal(body.error,action==='submit'?'Saving checks is turned off right now. Use Check without saving.':'Saving checks is turned off right now.');assert.notEqual(body.saved,true);
+        if(action==='submit')assert.equal(body.saveState,'rejected');
       }
       assert.equal(loads,0);assert.deepEqual(await counts(),before);
     });

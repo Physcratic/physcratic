@@ -69,8 +69,9 @@ export async function POST(request: Request) {
     let body: unknown;
     try {
       body = await readSubmissionJson(request);
-    } catch {
-      return submissionError("Invalid or oversized archive progress.", 400);
+    } catch (reason) {
+      // Only a body over the byte limit is too long. Anything else came from a page that should be reloaded.
+      return submissionError(reason instanceof RangeError ? "Your notes are too long to save. Shorten them and try again." : "Reload the page and try again.", 400);
     }
     const parsed = progressSchema.safeParse(body);
     if (!parsed.success || !allowedTaskIds.has(parsed.data.taskId))

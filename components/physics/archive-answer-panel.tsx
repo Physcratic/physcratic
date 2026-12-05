@@ -16,12 +16,10 @@ import { PartProgressBar } from "./part-progress";
 import { AnswerCheckForm, partIsCorrect } from "./answer-check-form";
 import { markSolved } from "./solved-problems";
 import { Skeleton } from "@/components/ui/skeleton";
+import { checkFailureText, connectionText, errorReplyText, failedCheckText, localCheckText, unreadableText } from "@/lib/archive-check-copy";
 
 /** The server said it will not save this check. The same request would be refused again, so it is not retried on a timer. */
 class SaveRejected extends Error {}
-/** The request itself threw, for example offline or timed out. Only the words shown change. Callers still check their own abort first. */
-const connectionMessage = "Can't connect. Check your internet and try again.";
-class ConnectionFailed extends Error {}
 
 async function loadMetadata(url: string) {
   const response = await fetch(url);
@@ -67,6 +65,9 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
   const [conflict, setConflict] = useState(false);
   const [result, setResult] = useState<ArchiveGradeResponse | null>(null);
   const [error, setError] = useState("");
+  /** The error is about this page, such as nothing typed, not the checker or the connection. It is shown without a title. */
+  const [localError, setLocalError] = useState(false);
+  const fail = (message: string, local = false) => { setError(message); setLocalError(local); };
   const [resultSaved, setResultSaved] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -105,29 +106,32 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
   /** One POST and its checks. `request` is the journal's snapshot when the check is saved, and null for a check without saving. Null back means it was cancelled. */
   async function postCheck(request: PracticeCheckRequest | null, answersToCheck: { partId: string; latex: string }[], controller: AbortController) {
     if (request) retryAfter.current = undefined;
+    // If the request itself throws, for example offline or timed out, only the words shown change. Callers still check their own abort first.
     const response = await fetch(request ? "/api/practice-checks" : "/api/archive-grade", {
       method: "POST", headers: { "Content-Type": "application/json", ...(request ? { "X-Practice-Account": account } : {}) }, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
       cache: "no-store", credentials: "same-origin", body: request ? JSON.stringify(request) : JSON.stringify({ problemId, version: data.version, answers: answersToCheck }),
-    }).catch((reason: unknown) => { throw new ConnectionFailed(connectionMessage, { cause: reason }); });
+    }).catch((reason: unknown) => { throw new Error(connectionText(reason), { cause: reason }); });
     // Read before the body, so a 429 with a body that is not JSON still counts. A network error leaves nothing stale either.
     if (request) retryAfter.current = response.status === 429 ? parseRetryAfter(response.headers.get("Retry-After")) : undefined;
-    const body = await response.json();
+    const body = await response.json().catch((reason: unknown) => { throw new Error(unreadableText(reason), { cause: reason }); });
     if (controller.signal.aborted) return null;
     if (!response.ok) {
-      const message = typeof body.error === "string" ? body.error : "Could not check your answers. Please retry.";
-      throw request && body.saveState === "rejected" ? new SaveRejected(message) : new Error(message);
+      const message = errorReplyText(body);
+      throw request && body?.saveState === "rejected" ? new SaveRejected(message) : new Error(message);
     }
-    const receipt = request ? practiceCheckReceiptSchema.parse(body) : null;
-    const checked = archiveGradeResponseSchema.parse(receipt ? { problemId: receipt.attempt.problemId, version: receipt.attempt.version, results: receipt.attempt.results } : body);
-    if (checked.problemId !== problemId || checked.version !== data.version || checked.results.length !== data.parts.length || new Set(checked.results.map(p => p.partId)).size !== data.parts.length || checked.results.some(p => !data.parts.some(part => part.id === p.partId))) throw new Error("The problem changed. Reload the answer fields and retry.");
-    return { receipt, checked };
+    const receipt = request ? practiceCheckReceiptSchema.safeParse(body) : null;
+    const graded = archiveGradeResponseSchema.safeParse(receipt?.success ? { problemId: receipt.data.attempt.problemId, version: receipt.data.attempt.version, results: receipt.data.attempt.results } : body);
+    if (receipt?.success === false || !graded.success) throw new Error(checkFailureText.updated);
+    const checked = graded.data;
+    if (checked.problemId !== problemId || checked.version !== data.version || checked.results.length !== data.parts.length || new Set(checked.results.map(p => p.partId)).size !== data.parts.length || checked.results.some(p => !data.parts.some(part => part.id === p.partId))) throw new Error(checkFailureText.updated);
+    return { receipt: receipt?.success ? receipt.data : null, checked };
   }
 
   /** What happens once the server answered, for a normal check and for a quiet retry alike. Typed answers are never replaced here. */
   function finishCheck(checked: ArchiveGradeResponse, receipt: ReturnType<typeof practiceCheckReceiptSchema.parse> | null, checkedInput: { partId: string; latex: string }[]) {
     if (receipt) {
       journal.accept(receipt);
-      setSaveMessage(journal.book.pending ? "Saved to your account. Local retry cleanup failed. Retrying the same check is safe." : "Saved to your account. Your dashboard will update.");
+      setSaveMessage(journal.book.pending ? "Saved to your account." : "Saved to your account. Your dashboard will update.");
       void mutate(key => Array.isArray(key) && key[1] === account && ["/api/practice-progress", "/api/problem-progress", "/api/dashboard"].includes(key[0]));
     } else setSaveMessage("Checked without saving. This result does not update account progress.");
     const gradedAnswers = receipt?.attempt.answers ?? checkedInput;
@@ -149,14 +153,14 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     if (pending.current || syncing.current) return;
     const input = { problemId, version: data.version, answers: data.parts.filter(part => part.kind !== "self-review" && answers[part.id]?.trim()).map(part => ({ partId: part.id, latex: answers[part.id] })) };
     const shouldSave = !withoutSaving && Boolean(saveAccount);
-    if (shouldSave && (conflict || journal.account !== account)) { setError("Choose which draft to use before saving."); return; }
+    if (shouldSave && (conflict || journal.account !== account)) { fail(localCheckText.chooseDraft, true); return; }
     let request: PracticeCheckRequest | null = null;
-    if (!input.answers.length) { setError("Type an answer first."); return; }
-    if (!practiceCheckInputSchema.safeParse(input).success) { setError("Type a supported answer within the input limit first."); return; }
+    if (!input.answers.length) { fail(localCheckText.empty, true); return; }
+    if (!practiceCheckInputSchema.safeParse(input).success) { fail(localCheckText.tooLong, true); return; }
     try {
       if (shouldSave) request = journal.begin(input);
-      if (shouldSave && !request) { setError("Recovery could not prepare a safe retry. Use Check without saving and keep your answers before leaving."); redraw(n => n + 1); return; }
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not prepare the check."); return; }
+      if (shouldSave && !request) { fail(localCheckText.noBackup, true); redraw(n => n + 1); return; }
+    } catch (reason) { fail(reason instanceof Error ? reason.message : "Could not prepare the check.", true); return; }
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true); setError(""); setResult(null); setSaveMessage(""); redraw(n => n + 1);
@@ -165,7 +169,8 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       if (!sent) return;
       finishCheck(sent.checked, sent.receipt, input.answers);
     } catch (reason) {
-      if (!controller.signal.aborted) setError((reason instanceof ConnectionFailed ? connectionMessage : reason instanceof Error ? reason.message : "Could not check your answers.") + (shouldSave ? " The save is unconfirmed. Your answer stays on this device and is sent again automatically, or you can check without saving." : ""));
+      // A save the server rejected is tried once more on the timer and then waits for the next Check press, so it makes no promise.
+      if (!controller.signal.aborted) fail(failedCheckText(reason instanceof Error ? reason.message : checkFailureText.fault, shouldSave, reason instanceof SaveRejected));
     } finally {
       if (!controller.signal.aborted) { pending.current = null; setBusy(false); redraw(n => n + 1); }
     }
@@ -189,7 +194,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       return "saved";
     } catch (reason) {
       if (controller.signal.aborted) return "skipped";
-      if (reason instanceof SaveRejected) { setError(reason.message); return "rejected"; }
+      if (reason instanceof SaveRejected) { fail(reason.message); return "rejected"; }
       return "failed";
     } finally {
       if (syncing.current === controller) syncing.current = null;
@@ -232,13 +237,14 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
         void checkAnswers();
       }}
       results={result?.results ?? null} saved={resultSaved} correctAnswers={correctAnswers.current} correctMessages={correctMessages.current}
-      busy={busy} error={error} checkDisabled={Boolean(saveAccount && (conflict || journal.account !== account))} reasoningBoxes={saveProgress === false}
+      busy={busy} error={localError ? "" : error} checkDisabled={Boolean(saveAccount && (conflict || journal.account !== account))} reasoningBoxes={saveProgress === false}
       errorAction={<Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={refreshMetadata}>Refresh answer fields</Button>}
       notices={<>
         {conflict && <Alert><AlertTitle>Choose your draft</AlertTitle><AlertDescription>Another recovery entry exists for this account. Choose the answer fields to keep. Pending saves stay unchanged. Until you choose, copy new edits before leaving or reloading.
           <div className="flex flex-wrap gap-3"><Button type="button" variant="outline" className="min-h-11" onClick={() => { journal.edit(currentAnswers.current); setConflict(false); redraw(n => n + 1); }}>Keep current draft</Button><Button type="button" variant="outline" className="min-h-11" onClick={() => { currentAnswers.current = journal.book.answers; setAnswers(journal.book.answers); setConflict(false); setResult(null); }}>Restore account draft</Button></div>
         </AlertDescription></Alert>}
         {journal.warning && <p role="status" className="text-sm text-destructive">{journal.warning}</p>}
+        {localError && error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {journal.book.pending && <Alert><AlertTitle>Pending save</AlertTitle><AlertDescription>Editing or clearing fields does not change the check that is waiting to be saved.</AlertDescription></Alert>}
         {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
       </>}

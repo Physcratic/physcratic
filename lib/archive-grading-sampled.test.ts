@@ -93,7 +93,7 @@ test("the answer to a part with no valid test values is undecided in plain words
   const part = { ...getArchiveDefinition("arena-the-phantom-charge")!.parts.find((p) => p.kind === "expression")!, canonical: "sqrt(-1-c^2)", alternatives: [] };
   const result = checkArchivePart(part, "c", "x");
   assert.equal(result.status, "inconclusive");
-  assert.match(result.message, /^Could not be decided\./);
+  assert.equal(result.message, "We couldn't check this one automatically. Compare your answer with the worked solution.");
   assert.doesNotMatch(result.message, /proven|subset|checker/);
 });
 
@@ -105,7 +105,7 @@ test("the grading version names the new engine and changes with it", () => {
   assert.equal(gradeArchiveAnswers(input).results[0].status, "correct");
   // A page holding the version from before this change is refused and told to refresh.
   const old = "d417e8ce42f18339bdb15eddd5e46892c267aeec1f8d7d83cb1e1e950d13f00f";
-  assert.throws(() => gradeArchiveAnswers({ ...input, version: old }), /has changed/);
+  assert.throws(() => gradeArchiveAnswers({ ...input, version: old }), { message: "This problem was updated since you opened it. Press Refresh answer fields, then check again." });
 });
 
 test("messages follow the copy rules", () => {

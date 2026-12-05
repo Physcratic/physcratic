@@ -109,3 +109,19 @@ test("a manual answer's note names the worked solution only on a revision that p
   assert.match(legacy, /not checked automatically\. Up to 4000 characters\.$/);
   assert.doesNotMatch(legacy, /solution/i);
 });
+
+test("the Check line and a manual answer's note name the worked solution only when the tab really shows one", () => {
+  const checkLine = (html: string) => html.match(/id="step-check"[\s\S]*?<\/h3>\s*<p[^>]*>([^<]*)<\/p>/)?.[1] ?? "";
+  const note = (html: string) => html.match(/<div[^>]*role="alert"[^>]*>(?:(?!<\/div>)[\s\S])*Your answer is saved to your account[\s\S]*?<\/div>/)?.[0].replace(/<[^>]*>/g, "") ?? "";
+  const opens = workspace(true, true, signedIn, "manual");
+  assert.match(checkLine(opens), /with the worked solution\.$/);
+  assert.match(note(opens), /You can compare it with the worked solution\./);
+  // Public solutions switched off: the tab only says the solution is unavailable, so nothing points to it.
+  const off = workspace(true, false, signedIn, "manual");
+  assert.equal(checkLine(off), "Only final answers are checked.");
+  assert.match(note(off), /not checked automatically\. Up to 4000 characters\.$/);
+  // A revision that publishes no solution says neither.
+  const none = workspace(false, true, signedIn, "manual");
+  assert.equal(checkLine(none), "Only final answers are checked.");
+  assert.doesNotMatch(note(none), /solution/i);
+});

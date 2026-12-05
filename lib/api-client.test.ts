@@ -55,7 +55,7 @@ test("HTML error pages are safe HTTP failures, not successful JSON or leaked mar
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "http");
     assert.equal(error.status, 503);
-    assert.equal(error.message, "The service is unavailable. Please retry.");
+    assert.equal(error.message, "We couldn't load this. Check your connection and try again.");
     assert.equal(shouldRetryApiRead(error), true);
     return true;
   });
@@ -68,6 +68,7 @@ test("malformed and empty successful bodies reject instead of resolving as null"
       assert.ok(error instanceof ApiRequestError);
       assert.equal(error.kind, "invalid-response");
       assert.equal(error.status, 200);
+      assert.equal(error.message, "We couldn't load this. Check your connection and try again.");
       assert.equal(shouldRetryApiRead(error), false);
       return true;
     });
@@ -80,7 +81,7 @@ test("an unreadable write acknowledgement preserves the uncertain outcome withou
   await assert.rejects(fetchJson("/api/progress", { method: "POST", body: "{}" }), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "invalid-response");
-    assert.match(error.message, /Changes may have been saved/);
+    assert.equal(error.message, "We're not sure this saved. Reload to check before you try again.");
     return true;
   });
   assert.equal(fetchMock.mock.callCount(), 1);
@@ -91,7 +92,7 @@ test("network failures have a recoverable message without browser internals", as
   await assert.rejects(fetchJson("/api/dashboard"), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "network");
-    assert.match(error.message, /Check your connection/);
+    assert.equal(error.message, "We couldn't load this. Check your connection and try again.");
     assert.equal(shouldRetryApiRead(error), true);
     return true;
   });
@@ -107,7 +108,7 @@ test("a stalled read aborts at its deadline without a duplicate request", async 
   const result = assert.rejects(fetchJson("/api/dashboard"), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "timeout");
-    assert.match(error.message, /Please retry/);
+    assert.equal(error.message, "We couldn't load this. Check your connection and try again.");
     return true;
   });
   t.mock.timers.tick(API_READ_TIMEOUT_MS - 1);
@@ -146,7 +147,7 @@ test("writes have a longer deadline and warn about an uncertain outcome without 
   const result = assert.rejects(fetchJson("/api/progress", { method: "POST", body: "{}" }), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "timeout");
-    assert.match(error.message, /Changes may have been saved/);
+    assert.equal(error.message, "We're not sure this saved. Reload to check before you try again.");
     return true;
   });
   t.mock.timers.tick(API_READ_TIMEOUT_MS);
@@ -161,7 +162,7 @@ test("a network-disconnected write does not imply changes were discarded or repl
   await assert.rejects(fetchJson("/api/progress", { method: "POST", body: "{}" }), (error: unknown) => {
     assert.ok(error instanceof ApiRequestError);
     assert.equal(error.kind, "network");
-    assert.match(error.message, /Changes may have been saved/);
+    assert.equal(error.message, "We're not sure this saved. Reload to check before you try again.");
     return true;
   });
   assert.equal(fetchMock.mock.callCount(), 1);
@@ -221,4 +222,14 @@ test("read retries are finite and exclude permanent errors, rate limits and canc
   assert.equal(shouldRetryApiRead(new ApiRequestError("Unreadable", "invalid-response", 200)), false);
   assert.equal(shouldRetryApiRead(new Error("Unknown failure")), false);
   assert.equal(shouldRetryApiRead(new DOMException("Cancelled", "AbortError")), false);
+});
+
+test("a failed write without the server's words keeps its own fallback, not the read message", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response("<h1>Bad gateway</h1>", { status: 502 }));
+  await assert.rejects(fetchJson("/api/progress", { method: "POST", body: "{}" }), (error: unknown) => {
+    assert.ok(error instanceof ApiRequestError);
+    assert.equal(error.kind, "http");
+    assert.equal(error.message, "The service is unavailable. Please retry.");
+    return true;
+  });
 });

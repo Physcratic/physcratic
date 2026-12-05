@@ -61,6 +61,7 @@ export type AnswerCheckFormProps = {
   correctAnswers: Readonly<Record<string, string>>;
   correctMessages: Readonly<Record<string, string>>;
   busy: boolean;
+  /** A server or connection failure, shown under a title. A problem with what was typed goes in `notices` without one. */
   error: string;
   /** Shown at the end of the error, for example a button that reloads the fields. */
   errorAction?: ReactNode;
@@ -84,14 +85,21 @@ export type AnswerCheckFormProps = {
   tryAgainDisabled?: boolean;
   /** The Check heading takes focus, so a link to #step-check moves focus there. */
   focusableCheckHeading?: boolean;
+  /** The problem has a worked solution the student can open. False drops it from the line under the Check heading. */
+  workedSolution?: boolean;
 };
+
+/** The line under the Check heading. It names the worked solution only when there is one to open. */
+export function checkIntro(workedSolution: boolean): string {
+  return workedSolution ? "Only final answers are checked. Review your reasoning and any self-review parts with the worked solution." : "Only final answers are checked.";
+}
 
 /**
  * Step 3 and the answer boxes of step 2: a field for each part, the Check button, each part's result line, the summary
  * and the error. It holds no answers or results of its own. Whoever renders it decides how a check is sent and kept.
  * An expression is typed in one maths field with a palette under it. A number is a plain box.
  */
-export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
+export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false, workedSolution = true }: AnswerCheckFormProps) {
   const fieldPrefix = useId();
   const summary = results ? (saved ? summariseSavedCheck(results) : summariseCheck(results)) : null;
   const gradable = parts.filter((part) => part.kind !== "self-review");
@@ -152,9 +160,9 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
     {notes.length > 0 && <details className="min-w-0 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Notes for each part</summary><ul className="flex flex-col gap-2 pt-3 text-sm leading-relaxed text-muted-foreground">{notes.map((part) => <li key={part.id} id={part.kind === "numeric" ? `${fieldId(part.id)}-help` : undefined}><strong className="font-medium text-foreground">{bareLabel(part.sourcePart)} {part.label}.</strong> {part.help}</li>)}</ul></details>}
     <div className="flex min-w-0 flex-col gap-4">
       <StepHeading step={3} as="h3" id="step-check" tabIndex={focusableCheckHeading ? -1 : undefined} className={focusableCheckHeading ? "scroll-mt-24 focus:outline-none" : undefined}>Check</StepHeading>
-      <p className="text-sm text-muted-foreground">Only final answers are checked. Review your reasoning and any self-review parts with the worked solution.</p>
+      <p className="text-sm text-muted-foreground">{checkIntro(workedSolution)}</p>
       {notices}
-      {error && <Alert variant="destructive"><AlertTitle>Could not check your answers</AlertTitle><AlertDescription>{error} Your input is unchanged. Copy your answers before refreshing if the problem changed. {errorAction}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive"><AlertTitle>Could not check your answers</AlertTitle><AlertDescription>{error} Your answers are still in the boxes. {errorAction}</AlertDescription></Alert>}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" data-tour="check-button" className="min-h-11 px-6" disabled={busy || checkDisabled}>{busy && <Loader2 className="animate-spin" data-icon="inline-start" />}{busy ? "Checking…" : typeof locked === "string" ? locked : "Check answer"}</Button>
         {footer}

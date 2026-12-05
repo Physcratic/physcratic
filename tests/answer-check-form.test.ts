@@ -120,8 +120,8 @@ test("busy disables every box and the Check button, and Check can also be disabl
 });
 
 test("the error says what happened, keeps the fixed wording and ends with the given action, between the notices and the buttons", () => {
-  const out = render({ error: "Type an answer first.", errorAction: createElement("button", { type: "button" }, "Fix it"), notices: createElement("p", null, "Notice line"), footer: createElement("button", { type: "button" }, "Footer button") });
-  assert.match(text(out), /Could not check your answers Type an answer first\. Your input is unchanged\. Copy your answers before refreshing if the problem changed\. Fix it/);
+  const out = render({ error: "The checker had a problem. Try again.", errorAction: createElement("button", { type: "button" }, "Fix it"), notices: createElement("p", null, "Notice line"), footer: createElement("button", { type: "button" }, "Footer button") });
+  assert.match(text(out), /Could not check your answers The checker had a problem\. Try again\. Your answers are still in the boxes\. Fix it/);
   const order = ["Notice line", "Could not check your answers", "Check answer", "Footer button"].map((words) => out.indexOf(words));
   assert.deepEqual([...order].sort((x, y) => x - y), order, "notices, error, Check, footer");
   assert.ok(order.every((at) => at > 0));
@@ -211,4 +211,11 @@ test("the Check button is the one tour target for the check step, in every state
     assert.equal(out.match(/data-tour="check-button"/g)?.length, 1, JSON.stringify(Object.keys(props)));
     assert.match(out, /<button[^>]*type="submit"[^>]*data-tour="check-button"|<button[^>]*data-tour="check-button"[^>]*type="submit"/);
   }
+});
+
+test("the line under Check names the worked solution unless the caller says there is none to open", () => {
+  const line = (markup: string) => text(markup.match(/<h3[^>]*id="step-check"[\s\S]*?<\/h3>\s*<p[^>]*>([^<]*)<\/p>/)?.[1] ?? "");
+  assert.equal(line(render({})), "Only final answers are checked. Review your reasoning and any self-review parts with the worked solution.", "Arena and the archive pass nothing");
+  assert.equal(line(render({ workedSolution: true })), "Only final answers are checked. Review your reasoning and any self-review parts with the worked solution.");
+  assert.equal(line(render({ workedSolution: false })), "Only final answers are checked.");
 });

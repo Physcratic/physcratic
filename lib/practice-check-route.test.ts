@@ -23,7 +23,7 @@ test('disabled practice routes reject before loading any database/session bindin
       headers: { 'PRACTICE_CHECKS_ENABLED': 'true', 'X-Practice-Checks-Enabled': 'true', cookie: 'PRACTICE_CHECKS_ENABLED=true', 'X-Practice-Account': 'victim' },
     }));
     assert.equal(response.status, 503);
-    assert.deepEqual(await response.json(), { error: 'Saved practice checks are disabled.', ...(action === 'submit' ? { saveState: 'unconfirmed' } : {}) });
+    assert.deepEqual(await response.json(), action === 'submit' ? { error: 'Saving checks is turned off right now. Use Check without saving.', saveState: 'rejected' } : { error: 'Saving checks is turned off right now.' });
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     assert.equal(response.headers.get('vary'), 'Cookie, X-Practice-Account');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
@@ -63,10 +63,10 @@ test('actual disabled endpoint exports never import database/session/server bind
     const checks = require('./app/api/practice-checks/route.ts');
     const progress = require('./app/api/practice-progress/route.ts');
     (async () => {
-      for (const handler of [checks.GET, checks.POST, progress.GET]) {
+      for (const [handler, said] of [[checks.GET, 'Saving checks is turned off right now.'], [checks.POST, 'Saving checks is turned off right now. Use Check without saving.'], [progress.GET, 'Saving checks is turned off right now.']]) {
         const response = await handler(new Request('https://physcratic.test/api?enabled=true', {headers:{cookie:'PRACTICE_CHECKS_ENABLED=true','PRACTICE_CHECKS_ENABLED':'true'}}));
         assert.equal(response.status,503);
-        assert.equal((await response.json()).error,'Saved practice checks are disabled.');
+        assert.equal((await response.json()).error,said);
       }
     })().catch(error => { console.error(error); process.exitCode=1; });
   `;

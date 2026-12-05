@@ -29,7 +29,7 @@ export class PracticeCheckJournal {
       this.book = book;
     } catch {
       this.damaged = true;
-      this.warning = "Saved recovery could not be read. It has been left untouched. Keep this tab open and copy your answers before leaving.";
+      this.warning = "We couldn't read your saved answers from last time. Copy anything you need before you leave this tab.";
     }
   }
   private persist(book: Book): boolean {
@@ -41,7 +41,7 @@ export class PracticeCheckJournal {
       this.warning = "";
       return true;
     } catch {
-      this.warning = "Recovery is unavailable. Keep this tab open and copy your answers before leaving. Checks can continue without saving.";
+      this.warning = "This browser can't keep a backup of your answers. Copy them before you leave. You can still check them.";
       return false;
     }
   }
@@ -71,7 +71,7 @@ export class PracticeCheckJournal {
     if (!pending) throw Error("There is no pending check to confirm.");
     const { problemId, version, answers } = receipt.attempt;
     const confirmed = practiceCheckRequestSchema.parse({ problemId, version, answers, idempotencyKey: pending.idempotencyKey });
-    if (JSON.stringify(confirmed) !== JSON.stringify(pending)) throw Error("The save response did not match the pending answer. Retry the original check.");
+    if (JSON.stringify(confirmed) !== JSON.stringify(pending)) throw Error("Something got mixed up saving this. Reload the page and check again.");
     const next = { ...this.book, pending: null };
     if (this.persist(next)) this.book = next;
     return receipt;

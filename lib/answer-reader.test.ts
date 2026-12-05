@@ -223,3 +223,7 @@ test("log: a key keeps reading it as ln, a student's bare log is refused, base 1
   // Other bases are not base 10.
   assert.throws(() => answer(String.raw`\log_{100}(x)`));
 });
+
+test("an unknown LaTeX command is named in plain words, with what can be used instead", () => {
+  assert.throws(() => readNumber(String.raw`\int x`), { message: String.raw`We can't check \int. Use ordinary arithmetic, fractions, roots and functions.` });
+});

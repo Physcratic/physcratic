@@ -19,7 +19,7 @@ export function CompletionHistory({ account, active }: { account: string; active
 
   return <section aria-labelledby="completed-problems-heading" className="space-y-2 border-t pt-4">
     <h3 id="completed-problems-heading" className="font-semibold">Problems you marked complete</h3>
-    {error ? <p role="alert" className="text-sm text-destructive">Could not load problems you marked complete.</p>
+    {error ? <p role="alert" className="text-sm text-destructive">We couldn&apos;t load the problems you marked complete. Reload the page to try again.</p>
       : !data ? <p role="status" className="text-sm text-muted-foreground">Loading problems you marked complete…</p>
       : <>
         <p role="status" className="text-sm text-muted-foreground">{data.count} marked complete</p>

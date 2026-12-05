@@ -3,6 +3,7 @@ import net from "node:net";
 import test, { mock } from "node:test";
 import { readFileSync } from "node:fs";
 import { handleArchiveGrade } from "./archive-grading-request";
+import { gradeArchiveAnswers } from "./archive-grading";
 import { getArchiveDefinition, archiveVersion } from "./archive-grading/catalog";
 
 const origins = ["https://physcratic.example"];
@@ -91,4 +92,38 @@ test("no file in the grading graph can reach the network", () => {
   }
   walk("./archive-grading-request.ts");
   assert.ok(seen.size > 3, "the walk reached the grading code");
+});
+
+test("each refused check says what to do in plain words, with no semicolons", async (t) => {
+  const said = async (req: Request) => { const response = await handleArchiveGrade(req, origins); return [response.status, (await response.json()).error]; };
+  const reload = "Reload the page and try again.";
+  assert.deepEqual(await said(request(body, { Origin: "https://evil.example" })), [403, reload]);
+  assert.deepEqual(await said(request(body, { "Content-Type": "text/plain" })), [415, reload]);
+  assert.deepEqual(await said(request("{")), [400, reload]);
+  assert.deepEqual(await said(request(" ".repeat(65537))), [413, "That's too much to check at once. Shorten your answers."]);
+  assert.deepEqual(await said(request(body, { "Content-Length": "65537" })), [413, "That's too much to check at once. Shorten your answers."]);
+  const unreadable = "We couldn't read this check. Reload the page and try again.";
+  assert.deepEqual(await said(request({ ...body, expected: 4.9 })), [400, unreadable]);
+  assert.deepEqual(await said(request({ ...body, answers: [{ partId: "nope", latex: "1" }] })), [400, unreadable]);
+  assert.deepEqual(await said(request({ ...body, answers: [body.answers[0], body.answers[0]] })), [400, unreadable]);
+  assert.deepEqual(await said(request({ ...body, problemId: "contest" })), [404, "This problem has no automatic checks. Compare your answer with the worked solution."]);
+  assert.deepEqual(await said(request({ ...body, version: "0".repeat(64) })), [409, "This problem was updated since you opened it. Press Refresh answer fields, then check again."]);
+  // A body that never finishes arrives after the 15 second read limit.
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const stalled = new Request("https://physcratic.example/api/archive-grade", { method: "POST", headers: { Origin: origins[0], "Content-Type": "application/json" }, body: new ReadableStream({ pull() { return new Promise(() => {}); } }), duplex: "half" } as RequestInit);
+  const pending = said(stalled);
+  await new Promise((resolve) => setImmediate(resolve));
+  t.mock.timers.tick(15_000);
+  assert.deepEqual(await pending, [408, "That took too long to send. Check again."]);
+  t.mock.timers.reset();
+  const source = readFileSync(new URL("./archive-grading-request.ts", import.meta.url), "utf8") + readFileSync(new URL("./archive-grading.ts", import.meta.url), "utf8");
+  assert.match(source, /\{ error: "The checker isn't working right now\. Your answers are still here\. Try again in a minute\." \}, 503\);/);
+  for (const text of source.matchAll(/(?:error: |ArchiveGradeRequestError\(|message: )"([^"]+)"/g)) assert.doesNotMatch(text[1], /[;–—]/, text[1]);
+});
+
+test("a check that runs past its time limit asks for a simpler form of the same answer", (t) => {
+  let calls = 0;
+  t.mock.method(performance, "now", () => (calls++ === 0 ? 0 : 10_000));
+  const result = gradeArchiveAnswers(body);
+  assert.deepEqual(result.results[0], { partId: "answer", status: "inconclusive", message: "This one took too long to check. Try a simpler form of the same answer." });
 });

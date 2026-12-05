@@ -46,14 +46,14 @@ test("storage failures preserve full visible draft and prevent a saved-check req
   journal.edit({ answer: "old" }); const previous = disk.getItem(journal.key);
   disk.setItem = () => { throw Error("quota"); };
   const value = "x".repeat(210); journal.edit({ answer: value });
-  assert.equal(journal.book.answers.answer, value); assert.match(journal.warning, /copy your answers/);
+  assert.equal(journal.book.answers.answer, value); assert.equal(journal.warning, "This browser can't keep a backup of your answers. Copy them before you leave. You can still check them.");
   assert.equal(journal.begin(input(), randomUUID), null); assert.equal(journal.retry(), null);
   assert.equal(disk.getItem(journal.key), previous);
 });
 test("hard recovery budget preserves the complete in-memory draft without truncation", () => {
   const disk = storage(), journal = new PracticeCheckJournal("A", "incline", version, disk);
   const value = "x".repeat(2_000_001); journal.edit({ answer: value });
-  assert.equal(journal.book.answers.answer, value); assert.match(journal.warning, /Recovery is unavailable/);
+  assert.equal(journal.book.answers.answer, value); assert.equal(journal.warning, "This browser can't keep a backup of your answers. Copy them before you leave. You can still check them.");
   assert.equal(journal.begin(input(), randomUUID), null); assert.equal(disk.values.size, 0);
 });
 test("unreadable or retargeted recovery is left untouched and blocks new saved intents", () => {
@@ -87,4 +87,19 @@ test("multibyte body overflow is rejected before allocating a retry key", () => 
   const large = { ...input(), answers: Array.from({ length: 64 }, (_, i) => ({ partId: `p${i}`, latex: "θ".repeat(1024) })) };
   assert.throws(() => journal.begin(large, () => { allocated++; return randomUUID(); }), /too large/);
   assert.equal(allocated, 0); assert.equal(journal.retry(), null);
+});
+
+test("saved answers that cannot be read say so plainly and are left as they are", () => {
+  const disk = storage(), key = practiceRecoveryKey("A", "incline", version);
+  disk.setItem(key, "{not json");
+  const journal = new PracticeCheckJournal("A", "incline", version, disk);
+  assert.equal(journal.warning, "We couldn't read your saved answers from last time. Copy anything you need before you leave this tab.");
+  assert.equal(disk.getItem(key), "{not json");
+});
+
+test("a save reply for other answers says it got mixed up and keeps the pending check", () => {
+  const disk = storage(), journal = new PracticeCheckJournal("A", "incline", version, disk);
+  const pending = journal.begin(input(), randomUUID)!;
+  assert.throws(() => journal.accept(receipt(input("5"))), { message: "Something got mixed up saving this. Reload the page and check again." });
+  assert.deepEqual(journal.retry(), pending);
 });

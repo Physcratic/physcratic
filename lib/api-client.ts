@@ -64,9 +64,7 @@ export async function fetchJson<T>(
     } catch {
       if (response.ok)
         throw new ApiRequestError(
-          isRead
-            ? "The service returned an unreadable response. Please retry."
-            : "The service returned an unreadable response. Changes may have been saved. Check before retrying.",
+          isRead ? "We couldn't load this. Check your connection and try again." : "We're not sure this saved. Reload to check before you try again.",
           "invalid-response",
           response.status,
         );
@@ -80,7 +78,7 @@ export async function fetchJson<T>(
           ? result.error
           : "";
       throw new ApiRequestError(
-        serverMessage || "The service is unavailable. Please retry.",
+        serverMessage || (isRead ? "We couldn't load this. Check your connection and try again." : "The service is unavailable. Please retry."),
         "http",
         response.status,
         Boolean(serverMessage),
@@ -91,17 +89,13 @@ export async function fetchJson<T>(
     if (controller.signal.aborted) {
       if (controller.signal.reason !== timeoutReason) throw controller.signal.reason;
       throw new ApiRequestError(
-        isRead
-          ? "The request took too long. Please retry."
-          : "The request timed out. Changes may have been saved. Check before retrying.",
+        isRead ? "We couldn't load this. Check your connection and try again." : "We're not sure this saved. Reload to check before you try again.",
         "timeout",
       );
     }
     if (error instanceof ApiRequestError) throw error;
     throw new ApiRequestError(
-      isRead
-        ? "Could not connect to the service. Check your connection and retry."
-        : "The connection was interrupted. Changes may have been saved. Check before retrying.",
+      isRead ? "We couldn't load this. Check your connection and try again." : "We're not sure this saved. Reload to check before you try again.",
       "network",
     );
   } finally {
