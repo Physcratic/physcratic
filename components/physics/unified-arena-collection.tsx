@@ -14,13 +14,13 @@ import { parseRating } from '@/lib/rating-bands';
 import { arenaCardImage } from '@/lib/arena/card-image';
 
 // Card props for the favourite control. Empty without statistics, so the card renders as it did before.
-function likeProps(f:ProblemFavourite|null){
+export function likeProps(f:ProblemFavourite|null){
  if(!f)return {};
  const s=f.stat;
  return {likeCount:s?.favourites,liked:s?.favourite??false,onToggleLike:s?f.toggle:undefined,
   likeAccess:!f.signedIn?'signed-out' as const:!f.verified?'unverified' as const:'ready' as const,
   likeBusy:f.busy||f.loading,
-  likeStatus:!s?(f.loading?'Loading statistics…':f.loadError?'Statistics unavailable.':'Problem is no longer public or statistics are unavailable.'):f.loading?'Refreshing statistics…':undefined,
+  likeStatus:!s?(f.loading?'Loading statistics…':f.loadError?'Statistics unavailable.':"Statistics aren't available for this problem right now."):f.loading?'Refreshing statistics…':undefined,
   likeError:f.actionError||f.loadError||undefined};
 }
 // A community problem's rating is the author's difficulty, a whole number from 0 to 4000. The card gets it as the same `elo`

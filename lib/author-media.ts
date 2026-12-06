@@ -20,6 +20,8 @@ export type AuthorMediaInfo = {
   createdAt?: string;
 };
 export const authorMediaMaxBytes = 3 * 1024 * 1024;
+/** Shown by Studio before upload and by the server for the same check. */
+export const authorMediaSizeMessage = "That file is empty or over 3 MB. Choose another.";
 export function authorMediaPath(
   problemId: string,
   mediaId: string,

@@ -1063,9 +1063,25 @@ try {
   await context.clearCookies();
   await context.addCookies([{ name: "viewer", value: "author", url: origin }]);
   await page.goto(route + "?permissions");
+  // A failed read says so in plain words. Each one is retried by pressing the same button again.
+  const publishedRead = `**/api/authored-problems/${problemId}`;
+  await page.route(publishedRead, (r) => r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "PRIVATE synthetic" }) }));
   await page
     .getByRole("button", { name: "Load current published solution controls" })
     .click();
+  await page.getByText("We couldn't load the published problem. Try again.", { exact: true }).waitFor();
+  await page.unroute(publishedRead);
+  await page
+    .getByRole("button", { name: "Load current published solution controls" })
+    .click();
+  const permissionRead = (r) => (r.request().method() === "GET" ? r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "PRIVATE synthetic" }) }) : r.continue());
+  await page.route("**/permission?*", permissionRead);
+  await page
+    .getByRole("button", { name: "Reload permission metadata" })
+    .click();
+  await page.getByText("We couldn't load this setting. Try again.", { exact: true }).waitFor();
+  assert.equal(await page.getByText("PRIVATE synthetic", { exact: false }).count(), 0);
+  await page.unroute("**/permission?*", permissionRead);
   await page
     .getByRole("button", { name: "Reload permission metadata" })
     .click();

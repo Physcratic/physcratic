@@ -21,6 +21,7 @@ import { useConfirm } from "./confirm-sheet";
 import {
   collectAuthorMedia,
   authorMediaMaxBytes,
+  authorMediaSizeMessage,
   authorMediaPath,
   authorMediaPurpose,
   type AuthorMediaInfo,
@@ -77,7 +78,7 @@ export function useAuthorMediaUpload(purpose: AuthorMediaPurpose) {
       setMessage("");
       setError("");
       if (file.size <= 0 || file.size > authorMediaMaxBytes) {
-        setError("Choose a nonempty file up to 3 MiB.");
+        setError(authorMediaSizeMessage);
         return null;
       }
       setBusy(true);

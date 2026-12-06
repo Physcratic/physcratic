@@ -322,7 +322,7 @@ export function ImportedProblemReader({
       )}
       {translationError && language === "en" && (
         <Alert variant="destructive">
-          <AlertTitle>Could not load the English draft</AlertTitle>
+          <AlertTitle>{"We couldn't load the English version"}</AlertTitle>
           <AlertDescription>
             <div className="flex flex-wrap gap-3">
               <Button
@@ -353,9 +353,9 @@ export function ImportedProblemReader({
       )}
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>Could not open the imported problem</AlertTitle>
+          <AlertTitle>{"We couldn't load this problem"}</AlertTitle>
           <AlertDescription>
-            <p>The local document failed to load. Please retry.</p>
+            <p>Try again.</p>
             <Button variant="outline" size="sm" onClick={() => mutate()}>
               <RotateCcw data-icon="inline-start" /> Retry
             </Button>
