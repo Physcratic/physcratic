@@ -275,6 +275,9 @@ try {
     // The five Studio steps, in both modes too.
     const {runStudioStepsBrowser} = await import("./studio-steps.browser.mjs");
     await runStudioStepsBrowser({browser, origin, pool, AxeBuilder});
+    // The solution PDF on the Worked solution step, in both modes too.
+    const {runSolutionPdfStudioBrowser} = await import("./solution-pdf-studio.browser.mjs");
+    await runSolutionPdfStudioBrowser({browser, origin, pool, AxeBuilder});
     // PDF drops on My drafts and in the editor, in both modes too.
     const {runPdfDropBrowser} = await import("./pdf-drop.browser.mjs");
     await runPdfDropBrowser({browser, origin, pool, AxeBuilder, storage: mediaStorage, setFail: (count) => { failNext = count; }});
@@ -468,10 +471,10 @@ try {
     .getByRole("link", { name: "Open or download Statement PDF", exact: true })
     .waitFor();
   await page
-    .getByLabel("Upload Solution PDF", { exact: true })
+    .getByLabel("Upload a solution PDF", { exact: true })
     .setInputFiles(uploadFile("solution.pdf", pdf, "application/pdf"));
   await page
-    .getByRole("link", { name: "Open or download Private solution PDF", exact: true })
+    .getByRole("link", { name: "Open or download Solution PDF", exact: true })
     .waitFor();
   await until(
     async () =>
@@ -509,7 +512,7 @@ try {
   );
   assert.equal(
     (await page.locator("body").innerText()).includes(
-      "Open or download Private solution PDF",
+      "Open or download Solution PDF",
     ),
     false,
   );

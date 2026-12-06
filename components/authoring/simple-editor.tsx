@@ -15,7 +15,7 @@ import { DifficultyRatingField } from "./difficulty-rating-field";
 import { MediaImage } from "./media-controls";
 import { useImageUpload } from "./image-upload";
 import { RichMathText } from "./rich-math-text";
-import { MediaAttachments } from "./media-controls";
+import { MediaAttachments, SolutionPdfField } from "./media-controls";
 import { PROBLEM_OPTIONS_ERROR_ID, ProblemMoreOptions, SIMPLE_TEXT_SCOPE } from "./simple-more-options";
 import { BlocksEditor } from "./editor-fields";
 import { useConfirm } from "./confirm-sheet";
@@ -77,6 +77,7 @@ import {
   setUnits,
   sourceState,
   simpleIssues,
+  hasSolutionPdf,
   describeTestResult,
   testAnswer,
   unitHint,
@@ -455,7 +456,10 @@ export function SimpleEditor(props: SimpleProps) {
             {addPartButton}
           </>)}
           {stepSection("answer", partEditors("answer"))}
-          {stepSection("worked-solution", partEditors("worked-solution"))}
+          {stepSection("worked-solution", <>
+            <fieldset disabled={provisional} className="min-w-0"><SolutionPdfField draft={draft} edit={edit} /></fieldset>
+            {partEditors("worked-solution")}
+          </>)}
           {stepSection("details", <>
             {titleField}
             {metadata}
@@ -900,7 +904,7 @@ function PartEditor({
       </Button>}
 
       {!fileFirst && show("worked-solution") && <div className="space-y-3 rounded-lg border bg-card p-3 sm:p-4" data-tour={first ? "studio-solution" : undefined}>
-        <div className="flex items-center gap-2"><BookOpen aria-hidden="true" className="size-5 shrink-0" /><p id={`${base}-s-label`} className={labelClass}>{draft.state === "draft" ? "Worked solution (required)" : "Worked solution"}</p></div>
+        <div className="flex items-center gap-2"><BookOpen aria-hidden="true" className="size-5 shrink-0" /><p id={`${base}-s-label`} className={labelClass}>{draft.state === "draft" && !hasSolutionPdf(draft) ? "Worked solution (required)" : "Worked solution"}</p></div>
         <div data-simple-field={`s:${partId}`} onBlur={() => touch(`solution:${partId}`)}>
           <RichMathText
             id={`${base}-s`}
