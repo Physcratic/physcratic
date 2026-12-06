@@ -78,11 +78,13 @@ try{
   const draft=url.pathname==='/author'?await parsed(await f.author('read',req('author'),problem.id)):undefined;
   const problemId=url.searchParams.get('problem')||problem.id;
   // The server read the page makes for initialSolution, parsed the way the page parses it. ?hints= shapes the reply
-  // as an older deploy (absent), a broken one (malformed) or a problem without hints (none). It is read even with the
+  // as an older deploy (absent), a broken one (malformed), a problem without hints (none) or a read for another
+  // revision that still holds hints (stale). It is read even with the
   // flag off, so the browser gate is what keeps hints away then.
   let initialSolution=null;
   if(!draft){const current=await f.author('public',req(),problemId);if(current.ok){const response=await publicApi(req(undefined,undefined,'GET',`/api?revision=${(await current.json()).id}`),problemId);if(response.ok){
     const raw=await response.json(),mode=url.searchParams.get('hints');
+    if(mode==='stale')raw.revisionId=randomUUID();
     for(const p of raw.parts){if(mode==='absent')delete p.hints;if(mode==='malformed')p.hints=[{kind:'text',spans:'broken'}];if(mode==='none')p.hints=[];}
     initialSolution=parsePublicSolution(raw);}}}
   const fixture={problemId,viewer:who?{state:who==='unverified'?'unverified':'verified',id:who}:{state:'guest'},draft,publicSolutionsEnabled:publicSolutionsEnabled(),initialSolution};
@@ -97,7 +99,8 @@ try{
   await page.goto(`${origin}/?theme=${theme}`);await page.getByRole('tab',{name:'Worked solution',exact:true}).waitFor();
   // Hints sit in the answer column, closed. A hint not asked for is not in the page at all.
   await hintsHeading(page).waitFor();
-  assert.match(await page.locator('#community-hints').innerText(),/Contains spoilers\. The community author's hints, as published\. Opening a hint counts as using help\./);
+  assert.match(await page.locator('#community-hints').innerText(),/Contains spoilers\. The community author's hints, as published\./);
+  assert.doesNotMatch(await page.locator('#community-hints').innerText(),/using help/i,'nothing is recorded, so the card makes no claim about help');
   for(const s of ['HINT_ONE_SENTINEL','HINT_TWO_SENTINEL'])assert.equal((await rootText(page)).includes(s),false,`${s} not in the DOM before reveal`);
   const first=page.getByRole('button',{name:'Show hint 1 of 2 for part (1)',exact:true});
   assert.equal(await first.getAttribute('aria-expanded'),'false');assert.ok((await first.boundingBox()).height>=44,'44px reveal button');
@@ -129,8 +132,9 @@ try{
   await page.screenshot({path:join(temp,`${width}-${theme}.png`),fullPage:true});
   await context.close();
  }
- // Hints absent, malformed or empty: the worked solution still shows, and there is no Hints heading at all.
- for(const mode of ['absent','malformed','none']){
+ // Hints absent, malformed or empty, or read for another revision: the worked solution still shows, and there is no
+ // Hints heading at all.
+ for(const mode of ['absent','malformed','none','stale']){
   const context=await browser.newContext({viewport:{width:375,height:950}}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`${origin}/?hints=${mode}`);await page.getByRole('heading',{name:'Sign in to practise'}).waitFor();
   await page.getByRole('tab',{name:'Worked solution',exact:true}).click();await page.getByText('The public derivation follows conservation of momentum.').waitFor();

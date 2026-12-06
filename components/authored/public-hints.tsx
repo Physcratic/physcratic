@@ -7,10 +7,10 @@ import { publicSolutionPath, type PublicSolution } from "@/lib/authored-public-s
 import { partsWithHints } from "@/lib/authored-public-hints";
 import { StatementBlocks } from "./public-content";
 
-/** The same spoiler line the worked solution carries, and a plain note that a hint is help. */
+/** The same spoiler line the worked solution carries. Nothing is recorded when a hint opens. */
 export const hintsCopy = {
   title: "Hints",
-  description: "Contains spoilers. The community author's hints, as published. Opening a hint counts as using help.",
+  description: "Contains spoilers. The community author's hints, as published.",
 } as const;
 
 /*
