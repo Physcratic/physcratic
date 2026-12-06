@@ -37,12 +37,12 @@ export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail})
   storage.failPut=true;await upload.setInputFiles(file('failure.pdf',pdf,'application/pdf'));
   await wait(async()=>await upload.isEnabled(),'failed upload settled');assert.equal(await page.getByRole('link',{name:'Open or download Statement PDF',exact:true}).count(),0);storage.failPut=false;
   await upload.setInputFiles(file('statement.pdf',pdf,'application/pdf'));await page.getByRole('link',{name:'Open or download Statement PDF',exact:true}).waitFor();
-  await page.getByLabel('Upload Solution PDF',{exact:true}).setInputFiles(file('solution.pdf',pdf,'application/pdf'));await page.getByRole('link',{name:'Open or download Private solution PDF',exact:true}).waitFor();
+  await page.getByLabel('Upload a solution PDF',{exact:true}).setInputFiles(file('solution.pdf',pdf,'application/pdf'));await page.getByRole('link',{name:'Open or download Solution PDF',exact:true}).waitFor();
   assert.equal(await page.getByText('Manage uploaded files and safe cleanup',{exact:true}).count(),0);
   assert.equal(await page.getByRole('radiogroup',{name:'Quick pick a band'}).count(),0);
   assert.equal(await page.getByRole('heading',{name:'Part a',exact:true}).count(),0);
   assert.equal(await page.getByLabel('Upload problem PDF',{exact:true}).count(),0,'replacement control takes the initial upload slot');
-  await page.getByRole('region',{name:'Private solution PDF',exact:true}).getByText('Synthetic statement page one',{exact:true}).waitFor();
+  await page.getByRole('region',{name:'Solution PDF',exact:true}).getByText('Synthetic statement page one',{exact:true}).waitFor();
   await wait(async()=>(await draft()).content.attachments.some(a=>a.purpose==='statement-pdf'),'initial statement saved');
   const oldStatement=(await draft()).content.attachments.find(a=>a.purpose==='statement-pdf').id;
   await page.getByLabel('Replace statement PDF',{exact:true}).setInputFiles(file('replacement.pdf',pdf,'application/pdf'));

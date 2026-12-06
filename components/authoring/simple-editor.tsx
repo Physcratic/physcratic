@@ -457,7 +457,7 @@ export function SimpleEditor(props: SimpleProps) {
           </>)}
           {stepSection("answer", partEditors("answer"))}
           {stepSection("worked-solution", <>
-            <fieldset disabled={provisional} className="min-w-0"><legend className="sr-only">Solution PDF</legend><SolutionPdfField draft={draft} edit={edit} /></fieldset>
+            <fieldset disabled={provisional} className="min-w-0"><SolutionPdfField draft={draft} edit={edit} /></fieldset>
             {partEditors("worked-solution")}
           </>)}
           {stepSection("details", <>

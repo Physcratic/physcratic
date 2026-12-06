@@ -361,7 +361,7 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     await studioBar(page).getByRole("button", { name: "Publish", exact: true }).click();
     await page.getByRole("heading", { level: 2, name: "Worked solution", exact: true }).waitFor();
     assert.equal(await currentStep(page), "Worked solution", "Publish opens the step Simple still asks about");
-    await page.getByText("Add the worked solution.", { exact: true }).waitFor();
+    await page.getByText("Add the worked solution, or upload a solution PDF.", { exact: true }).waitFor();
     await context.close();
   }
 

@@ -471,10 +471,10 @@ try {
     .getByRole("link", { name: "Open or download Statement PDF", exact: true })
     .waitFor();
   await page
-    .getByLabel("Upload Solution PDF", { exact: true })
+    .getByLabel("Upload a solution PDF", { exact: true })
     .setInputFiles(uploadFile("solution.pdf", pdf, "application/pdf"));
   await page
-    .getByRole("link", { name: "Open or download Private solution PDF", exact: true })
+    .getByRole("link", { name: "Open or download Solution PDF", exact: true })
     .waitFor();
   await until(
     async () =>
@@ -512,7 +512,7 @@ try {
   );
   assert.equal(
     (await page.locator("body").innerText()).includes(
-      "Open or download Private solution PDF",
+      "Open or download Solution PDF",
     ),
     false,
   );

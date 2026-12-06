@@ -571,7 +571,7 @@ test("the worked solution is required in Simple, and only in Simple", () => {
   const id = allParts(d)[0].part.id;
   assert.deepEqual(simpleIssues(d), []);
   setSolutionSpans(d, id, words("   "));
-  assert.deepEqual(simpleIssues(d).map((i) => [i.field, i.message]), [[`solution:${id}`, "Add the worked solution."]]);
+  assert.deepEqual(simpleIssues(d).map((i) => [i.field, i.message]), [[`solution:${id}`, "Add the worked solution, or upload a solution PDF."]]);
   // The saved draft is still valid: Advanced and older problems publish without a solution.
   const payload = { problemId: d.problemId, version: d.version, ...draftPayload(d) };
   assert.ok(authoredDraftSchema.safeParse(payload).success);
@@ -582,7 +582,7 @@ test("an uploaded solution PDF counts as the worked solution on every part, and 
   addPart(d);
   const ids = allParts(d).map(({ part }) => part.id);
   for (const id of ids) setSolutionSpans(d, id, words(""));
-  const asked = () => simpleIssues(d).filter((i) => i.message === "Add the worked solution.").map((i) => i.field);
+  const asked = () => simpleIssues(d).filter((i) => i.message === "Add the worked solution, or upload a solution PDF.").map((i) => i.field);
   assert.deepEqual(asked(), ids.map((id) => `solution:${id}`));
   assert.equal(hasSolutionPdf(d), false);
   // A statement PDF is not a worked solution.

@@ -863,7 +863,7 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
     if (undescribed(entry.solution)) issues.push({ field: solutionOptions, message: "Describe each image in the worked solution, in More options." });
     // Simple asks for a worked solution. Older problems can still publish without one.
     if (!fileFirst && neverPublished && !solutionPdf && !blocksSpans(entry.solution).some((s) => (s.kind === "text" ? s.text.trim() : s.latex.trim())))
-      issues.push({ field: `solution:${part.id}`, message: "Add the worked solution." });
+      issues.push({ field: `solution:${part.id}`, message: "Add the worked solution, or upload a solution PDF." });
     const typed = part.id in reads ? reads[part.id] : answerText(entry.key);
     const read = readAnswer(typed);
     const keyOk = authoredKeySchema.safeParse(entry.key).success;

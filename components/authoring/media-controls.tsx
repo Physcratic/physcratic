@@ -5,8 +5,10 @@ import {
   useContext,
   useEffect,
   useId,
+  useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from "react";
 import { z } from "zod";
 import Image from "next/image";
@@ -116,11 +118,14 @@ export function UploadControl({
   label,
   onUploaded,
   disabled = false,
+  inputRef,
 }: {
   purpose: AuthorMediaPurpose;
   label: string;
   onUploaded: (file: AuthorMediaInfo) => void;
   disabled?: boolean;
+  /** Lets a parent move focus to this file input. */
+  inputRef?: Ref<HTMLInputElement>;
 }) {
   const id = useId();
   const { available, locked, busy, message, error, upload } = useAuthorMediaUpload(purpose);
@@ -132,6 +137,7 @@ export function UploadControl({
       </label>
       <input
         id={id}
+        ref={inputRef}
         type="file"
         className="block min-h-11 w-full min-w-0 text-sm file:mr-3 file:rounded-md file:border file:bg-background file:text-foreground file:px-3 file:py-2 file:text-sm"
         aria-describedby={`${id}-status`}
@@ -264,7 +270,7 @@ export function MediaAttachments({
             label={
               purpose === "statement-pdf"
                 ? "Upload problem PDF"
-                : "Upload Solution PDF"
+                : "Upload a solution PDF"
             }
             onUploaded={(file) => {
               edit((d) => {
@@ -281,13 +287,13 @@ export function MediaAttachments({
           <div key={ref.id} className="space-y-3 rounded-md border p-4">
             <p className="text-sm font-medium">
               {ref.purpose === "solution-pdf"
-                ? "Private solution PDF"
+                ? "Solution PDF"
                 : "Statement PDF"}, {file?.filename ?? "Saved attachment"}
             </p>
-            <AuthoredPdf url={authorMediaPath(ctx.problemId, ref.id)} label={ref.purpose === "solution-pdf" ? "Private solution PDF" : "Statement PDF"} />
+            <AuthoredPdf url={authorMediaPath(ctx.problemId, ref.id)} label={ref.purpose === "solution-pdf" ? "Solution PDF" : "Statement PDF"} />
             <UploadControl
               purpose={ref.purpose as "statement-pdf" | "solution-pdf"}
-              label={`Replace ${ref.purpose === "solution-pdf" ? "private solution" : "statement"} PDF`}
+              label={ref.purpose === "solution-pdf" ? "Replace the solution PDF" : "Replace statement PDF"}
               onUploaded={(next) => {
                 edit((d) => {
                   d.content.attachments = d.content.attachments.map((a) =>
@@ -308,7 +314,7 @@ export function MediaAttachments({
                 })
               }
             >
-              Remove PDF reference
+              {ref.purpose === "solution-pdf" ? "Remove the solution PDF" : "Remove PDF reference"}
             </Button>
           </div>
         );
@@ -375,6 +381,19 @@ export function SolutionPdfField({
   edit: (fn: (d: EditorDraft) => void) => void;
 }) {
   const ctx = useContext(context);
+  // The one file input on screen: Upload when there is no PDF, Replace when there is one.
+  const input = useRef<HTMLInputElement>(null);
+  const [said, setSaid] = useState("");
+  const [focusNext, setFocusNext] = useState(false);
+  const attached = draft.content.attachments.some((a) => a.purpose === "solution-pdf");
+  const locked = !ctx || ctx.disabled;
+  // An upload locks the form, so focus waits until the control that is now on screen can take it.
+  useEffect(() => {
+    const el = input.current;
+    if (!focusNext || !el || el.matches(":disabled")) return;
+    el.focus();
+    setFocusNext(false);
+  }, [focusNext, locked, attached]);
   const { data: files = [], mutate } = useSWR<AuthorMediaInfo[]>(
     ctx ? [`${editorBase}/${ctx.problemId}/media`, draft.version] : null,
     async ([url]: [string, number]) => (await draftRequest(url)).files,
@@ -389,10 +408,13 @@ export function SolutionPdfField({
       d.content.attachments = [...d.content.attachments.filter((a) => a.purpose !== "solution-pdf"), { id: file.id, purpose: "solution-pdf" }];
     });
     void mutate((previous = []) => [...previous, file], { revalidate: false });
+    setSaid(`Attached ${file.filename}.`);
+    setFocusNext(true);
   };
   return (
     <section aria-labelledby="studio-solution-pdf" className="space-y-3 rounded-lg border p-4">
       <h3 id="studio-solution-pdf" className="text-lg font-medium">Solution PDF</h3>
+      <p role="status" className="sr-only">{said}</p>
       <p className="text-sm text-muted-foreground">
         Have the official solution as a PDF? Upload it here for the whole problem. It counts as the worked solution, so typing one for each part is optional. Students can open it from the Worked solution tab. Files must be at most 3 MB.
       </p>
@@ -407,22 +429,24 @@ export function SolutionPdfField({
           >
             Open the solution PDF
           </a>
-          <UploadControl purpose="solution-pdf" label="Replace the solution PDF" onUploaded={attach} />
+          <UploadControl purpose="solution-pdf" label="Replace the solution PDF" onUploaded={attach} inputRef={input} />
           <Button
             type="button"
             variant="outline"
             className="min-h-11"
-            onClick={() =>
+            onClick={() => {
               edit((d) => {
                 d.content.attachments = d.content.attachments.filter((a) => a.purpose !== "solution-pdf");
-              })
-            }
+              });
+              setSaid("Removed the solution PDF.");
+              setFocusNext(true);
+            }}
           >
             Remove the solution PDF
           </Button>
         </div>
       ) : (
-        <UploadControl purpose="solution-pdf" label="Upload a solution PDF" onUploaded={attach} />
+        <UploadControl purpose="solution-pdf" label="Upload a solution PDF" onUploaded={attach} inputRef={input} />
       )}
     </section>
   );

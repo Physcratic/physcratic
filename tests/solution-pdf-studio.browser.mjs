@@ -35,6 +35,17 @@ export async function runSolutionPdfStudioBrowser({ browser, origin, pool, AxeBu
       assert.ok(box && box.height >= 44, `${tag}: ${what} is at least 44px (${box?.height})`);
     };
     const saved = () => page.getByText("All changes saved").first().waitFor();
+    /** Focus is on the file input with this label, never dropped to the page body. */
+    const focusedOn = async (label, when) => {
+      await page.waitForFunction((l) => document.activeElement?.labels?.[0]?.textContent === l, label, { timeout: 10000 }).catch(() => {});
+      const now = await page.evaluate(() => document.activeElement?.labels?.[0]?.textContent ?? document.activeElement?.tagName);
+      assert.equal(now, label, `${tag}: focus ${when}`);
+    };
+    /** The always mounted status line of the section says this. */
+    const announced = async (text) => {
+      await section.locator("p[role=status].sr-only").filter({ hasText: text }).waitFor();
+      assert.equal(await section.locator("p[role=status].sr-only").textContent(), text, `${tag}: announced ${text}`);
+    };
 
     await page.goto(origin);
     await page.getByRole("button", { name: "New problem", exact: true }).click();
@@ -60,6 +71,8 @@ export async function runSolutionPdfStudioBrowser({ browser, origin, pool, AxeBu
     await saved();
     await upload.setInputFiles({ name: "official.pdf", ...pdf });
     await section.getByText("Solution PDF attached: official.pdf", { exact: true }).waitFor();
+    await focusedOn("Replace the solution PDF", "after upload");
+    await announced("Attached official.pdf.");
     await saved();
     assert.equal(await part.getByRole("textbox", { name: "Worked solution", exact: true }).count(), 1, `${tag}: with a PDF the typed working is optional`);
     assert.match(await typedBox().innerText(), /Energy is conserved\./, `${tag}: typed working kept when the PDF is added`);
@@ -79,6 +92,8 @@ export async function runSolutionPdfStudioBrowser({ browser, origin, pool, AxeBu
     // Replace: one PDF for the problem, the new one in place of the old one.
     await section.getByLabel("Replace the solution PDF", { exact: true }).setInputFiles({ name: "second.pdf", ...pdf });
     await section.getByText("Solution PDF attached: second.pdf", { exact: true }).waitFor();
+    await focusedOn("Replace the solution PDF", "after replace");
+    await announced("Attached second.pdf.");
     await saved();
     const id = new URL(page.url()).searchParams.get("draft");
     const stored = (await pool.query("SELECT content->'attachments' AS a FROM authored_draft WHERE problem_id=$1", [id])).rows[0].a;
@@ -87,6 +102,8 @@ export async function runSolutionPdfStudioBrowser({ browser, origin, pool, AxeBu
     // Remove: typed working stays and is asked for again only if empty.
     await section.getByRole("button", { name: "Remove the solution PDF", exact: true }).click();
     await section.getByLabel("Upload a solution PDF", { exact: true }).waitFor();
+    await focusedOn("Upload a solution PDF", "after remove");
+    await announced("Removed the solution PDF.");
     await saved();
     assert.match(await typedBox().innerText(), /Energy is conserved\./, `${tag}: typed working kept when the PDF is removed`);
     assert.equal(await part.getByRole("textbox", { name: "Worked solution (required)", exact: true }).count(), 1, `${tag}: typed working is required again`);
@@ -97,5 +114,5 @@ export async function runSolutionPdfStudioBrowser({ browser, origin, pool, AxeBu
     assert.deepEqual(errors, [], `${tag}: no page errors`);
     await context.close();
   }
-  console.log("PASS solution PDF on the Worked solution step: upload, reload, replace and remove at 375 and 1440, light and dark, axe, 44px, typed working kept.");
+  console.log("PASS solution PDF on the Worked solution step: upload, reload, replace and remove at 375 and 1440, light and dark, axe, 44px, focus and announcements, typed working kept.");
 }

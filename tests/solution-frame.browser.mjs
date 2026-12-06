@@ -36,11 +36,12 @@ const longLabel = "Energy balance for the sliding block while friction acts alon
 assert.equal(longLabel.length, 80);
 // One uploaded solution PDF for the whole problem, listed by the public read with its gated public path.
 const pdfId = "99999999-9999-4999-8999-999999999999", pdfBytes = statementPdfFixture();
-const community = (empty, pdf = false) => ({ problemId, revisionId, policy: publicSolutionPolicy, media: pdf ? [{ id: pdfId, purpose: "solution-pdf", mediaType: "application/pdf", url: publicSolutionPath(problemId, revisionId, pdfId) }] : [], parts: [
-  { partId: "33333333-3333-4333-8333-333333333333", label: "a", hints: [], solution: empty ? [] : [text("44444444-4444-4444-8444-444444444444", "Community derivation for part a.")] },
-  { partId: "55555555-5555-4555-8555-555555555555", label: "b", hints: [], solution: empty ? [] : [text("66666666-6666-4666-8666-666666666666", "Community derivation for part b.")] },
+// blank: each part keeps one empty text block, as after typed working is deleted, and only the PDF has content.
+const community = (empty, pdf = false, blank = false) => ({ problemId, revisionId, policy: publicSolutionPolicy, media: pdf ? [{ id: pdfId, purpose: "solution-pdf", mediaType: "application/pdf", url: publicSolutionPath(problemId, revisionId, pdfId) }] : [], parts: [
+  { partId: "33333333-3333-4333-8333-333333333333", label: "a", hints: [], solution: empty ? [] : [text("44444444-4444-4444-8444-444444444444", blank ? "" : "Community derivation for part a.")] },
+  { partId: "55555555-5555-4555-8555-555555555555", label: "b", hints: [], solution: empty ? [] : [text("66666666-6666-4666-8666-666666666666", blank ? "" : "Community derivation for part b.")] },
   // The longest label an author can give, 80 characters.
-  { partId: "77777777-7777-4777-8777-777777777777", label: longLabel, hints: [], solution: empty ? [] : [text("88888888-8888-4888-8888-888888888888", "Community derivation for the long part.")] },
+  { partId: "77777777-7777-4777-8777-777777777777", label: longLabel, hints: [], solution: empty ? [] : [text("88888888-8888-4888-8888-888888888888", blank ? "" : "Community derivation for the long part.")] },
 ] });
 
 const temp = await mkdtemp(join(tmpdir(), "physcratic-solution-frame-"));
@@ -70,7 +71,7 @@ try {
         return json(empty);
       }
       if (url.pathname === `/api/authored-problems/${problemId}/public-solution/media/${pdfId}`) { res.writeHead(200, { "Content-Type": "application/pdf" }); res.end(pdfBytes); return; }
-      if (url.pathname.startsWith("/api/authored-problems/")) return json(community(state === "empty", state === "pdf"));
+      if (url.pathname.startsWith("/api/authored-problems/")) return json(community(state === "empty", state === "pdf" || state === "pdfonly", state === "pdfonly"));
       if (url.pathname.endsWith("/pdfjs-dist/build/pdf.worker.min.mjs")) { res.setHeader("Content-Type", "text/javascript"); res.end(await readFile(require.resolve("pdfjs-dist/build/pdf.worker.min.mjs"))); return; }
       if (assets.has(url.pathname) || url.pathname === "/style.css") { res.setHeader("Content-Type", url.pathname.endsWith(".css") ? "text/css" : "application/javascript"); res.end(await readFile(join(temp, basename(url.pathname)))); return; }
       if (url.pathname === "/katex.css") { res.setHeader("Content-Type", "text/css"); res.end(await readFile(require.resolve("katex/dist/katex.min.css"))); return; }
@@ -137,6 +138,14 @@ try {
       await section.locator('[data-pdf-rendered="true"]').first().waitFor();
       await section.getByText("Synthetic statement page one", { exact: true }).waitFor();
       assert.equal(await page.getByRole("link", { name: "Open or download Solution PDF 1", exact: true }).count(), 1, "the viewer keeps its own link");
+    }],
+    ["community", "", "pdfonly", async (page) => {
+      // A PDF-only problem whose parts each keep one empty text block: no blank part heading reaches the student.
+      await card(page).getByRole("region", { name: "Official solution (PDF)", exact: true }).getByRole("link", { name: "Open the official solution (PDF)", exact: true }).waitFor();
+      for (const p of ["a", "b", longLabel]) assert.equal(await card(page).getByRole("region", { name: `Part ${p}`, exact: true }).count(), 0, `no blank Part ${p} section`);
+      assert.equal(await card(page).getByRole("heading", { level: 3, name: /^Part / }).count(), 0, "no blank part heading");
+      assert.equal(await card(page).getByText("No worked solution has been supplied for this problem.").count(), 0, "the PDF is the worked solution");
+      await card(page).getByText(/Contains spoilers/).waitFor();
     }],
     ["community", "", "loading", async (page) => { await card(page).getByRole("status").filter({ hasText: "Loading worked solution…" }).waitFor(); }],
     ["community", "", "retry", async (page) => { await retry(page); await card(page).getByRole("region", { name: "Part a", exact: true }).waitFor(); }],

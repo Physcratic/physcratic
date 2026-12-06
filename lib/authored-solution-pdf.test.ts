@@ -10,7 +10,7 @@ import { publicSolutionPath, publicSolutionSchema } from "./authored-public-solu
 import { publicSolutionPolicy } from "./authored-solution-policy";
 import { createAuthorMediaApi } from "./author-media-api";
 import { authorMediaPath } from "./author-media";
-import { memoryAuthorStorage, pdf } from "../tests/author-media-fixtures";
+import { memoryAuthorStorage, pdf, png } from "../tests/author-media-fixtures";
 
 // One uploaded solution PDF for a whole problem. It is served only by the public worked solution read, under the same
 // flag, policy and published current revision checks as the typed worked solution.
@@ -52,11 +52,12 @@ test("the solution PDF file route refuses everything the typed worked solution r
     const mediaApi = createAuthorMediaApi({ ...f.deps, storage: store.storage });
     // The real route wrapper with the flag passed in, so flag off is tested on the same path the page uses.
     const route = (on: boolean) => createPublicSolutionRoute(() => on, async () => ({ publicAuthoredSolutionApi: api }) as never);
-    async function upload(problemId: string) {
-      const form = new FormData(); form.set("purpose", "solution-pdf"); form.set("file", new File([new Uint8Array(pdf)], "official.pdf", { type: "application/pdf" }));
+    async function upload(problemId: string, purpose = "solution-pdf") {
+      const image = purpose.endsWith("image");
+      const form = new FormData(); form.set("purpose", purpose); form.set("file", new File([new Uint8Array(image ? png : pdf)], image ? "figure.png" : "official.pdf", { type: image ? "image/png" : "application/pdf" }));
       return (await parsed(await mediaApi("upload", new Request("https://physcratic.test/api", { method: "POST", headers: { origin: "https://physcratic.test", "x-test-user": author }, body: form }), problemId), 201)).id as string;
     }
-    type Fixture = Awaited<ReturnType<typeof f.problem>> & { pdf: string };
+    type Fixture = Awaited<ReturnType<typeof f.problem>> & { pdf: string; others: Record<string, string> };
     async function publish(p: Awaited<ReturnType<typeof f.problem>>, pub: boolean) {
       flag(pub);
       try {
@@ -67,9 +68,13 @@ test("the solution PDF file route refuses everything the typed worked solution r
     async function withPdf(pub: boolean): Promise<Fixture> {
       const p = await f.problem(author, ["numeric"], false), id = await upload(p.id);
       p.content.attachments.push({ id, purpose: "solution-pdf" });
+      // Other files of the same problem: a statement PDF and a statement image published in the same revision, and a
+      // solution image that is uploaded but not used by the worked solution.
+      const others = { "statement PDF": await upload(p.id, "statement-pdf"), "statement image": await upload(p.id, "statement-image"), "unused solution image": await upload(p.id, "solution-image") };
+      p.content.attachments.push({ id: others["statement PDF"], purpose: "statement-pdf" }, { id: others["statement image"], purpose: "statement-image" });
       p.version = (await parsed(await f.author("update", req(author, { version: p.version, content: p.content, privateParts: p.privateParts }), p.id))).version;
       await publish(p, pub);
-      return Object.assign(p, { pdf: id });
+      return Object.assign(p, { pdf: id, others });
     }
     const call = (on: boolean, p: { id: string }, rev: string, media?: string) => route(on)(new Request(`https://physcratic.test${publicSolutionPath(p.id, rev, media)}`), p.id, media);
     const body = async (r: Response) => ({ status: r.status, body: await r.json() });
@@ -93,6 +98,11 @@ test("the solution PDF file route refuses everything the typed worked solution r
     // Policy not public: published without public solutions, so neither the typed solution nor the PDF is served.
     const privateRead = await body(await call(true, closed, closed.revision.id)), privateFile = await body(await call(true, closed, closed.revision.id, closed.pdf));
     assert.equal(privateRead.status, 404); assert.deepEqual(privateFile, privateRead);
+
+    // Another file of the same problem and revision is never served by the worked solution file route.
+    const inRevision = (await pool.query("SELECT media_id,purpose FROM author_revision_media WHERE revision_id=$1", [open.revision.id])).rows.map(r => r.purpose).sort();
+    assert.deepEqual(inRevision, ["solution-pdf", "statement-image", "statement-pdf"], "the statement files are published in the same revision");
+    for (const [what, other] of Object.entries(open.others)) assert.equal((await call(true, open, open.revision.id, other)).status, 404, what);
 
     // A guessed file id: another problem's PDF, a public neighbour's PDF, or a random id, on this problem's route.
     for (const guess of [closed.pdf, neighbour.pdf, randomUUID()]) assert.equal((await call(true, open, open.revision.id, guess)).status, 404, guess);
