@@ -128,7 +128,7 @@ try{
  }
  flags.COMMUNITY_PROFILES_ENABLED='false';flags.ACCOUNT_DELETION_ENABLED='true';
  await pool.query("UPDATE authored_problem SET owner_id='__physcratic_deleted_principal_v1__'");
- await page.reload();await focus(page);await text(page,'Published by Deleted user');await noPublisher(page);checks++;
+ await page.reload();await focus(page);await page.getByRole('button',{name:'[deleted]',exact:true}).click();await text(page,'This account has been deleted.');await noPublisher(page);checks++;
  await pool.query("UPDATE authored_problem SET owner_id='PRIVATE_OWNER_ID'");
  delete flags.ACCOUNT_DELETION_ENABLED;flags.COMMUNITY_PROFILES_ENABLED='true';
  await focus(page);await profileLink(page);

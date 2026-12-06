@@ -5,7 +5,7 @@
  * Rules this class keeps:
  * - one attempt in flight at a time, so two triggers close together cause one save,
  * - a backoff timer with a cap, then it stops until the person or the browser gives a new signal,
- * - a save the server rejected for good is not tried on a timer at all,
+ * - a refusal on the retrier path stops the retrier with no timer, and a refusal on the Check path is followed by at most one timer resend,
  * - a 429 with a Retry-After in seconds makes the next timer wait the longer of the policy delay and Retry-After, capped at 120 seconds,
  * - a new signal is the next Check press, the browser coming back online or the tab becoming visible again,
  * - nothing here reads or changes the typed answers, and a failed attempt never discards the pending check.

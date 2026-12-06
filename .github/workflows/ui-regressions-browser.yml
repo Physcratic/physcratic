@@ -53,3 +53,22 @@ jobs:
         env:
           BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
         run: node tests/tour-phone-tap.browser.mjs
+      - name: Public home, random Lobby problem, account status region and no JavaScript
+        env:
+          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
+          HOME_CANONICAL_ORIGIN: http://localhost:3000
+          PLAYWRIGHT_MODULE: ${{ github.workspace }}/../ui-regression-tools/node_modules/playwright-core/index.mjs
+          HOME_EVIDENCE_DIR: ${{ runner.temp }}/home-evidence
+        run: node tests/public-home.browser.mjs
+      - name: Library tags
+        env:
+          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
+        run: node tests/library-tags.browser.mjs
+      - name: Checkbox size and radius
+        run: node --import tsx tests/checkbox-radius.browser.mjs
+      - name: Contest session
+        run: node --import tsx tests/contest-session.browser.mjs
+      - name: Olympiad host flags
+        env:
+          BROWSER_SCREENSHOTS: ${{ runner.temp }}/olympiad-host-flags
+        run: node --import tsx tests/olympiad-host-flags.browser.mjs

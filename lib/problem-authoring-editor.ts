@@ -62,6 +62,10 @@ export const editorDraftSchema = z.object({
 export type EditorDraft = z.infer<typeof editorDraftSchema>;
 export type EditorBlock = AuthoredDocument["context"][number];
 export const editorBase = "/api/authored-problems/drafts";
+/** Autosave stays paused after this. Retry saving turns on once every box is valid. */
+export const draftInvalidMessage = "Fix the highlighted boxes, then use Retry saving. Your work stays in this tab.";
+/** Unpublishing only clears the published revision. Every revision row is kept. */
+export const unpublishedMessage = "Unpublished. Earlier versions are kept.";
 export class DraftRequestError extends ReadableRequestError {
   constructor(
     public status: number,
@@ -289,7 +293,7 @@ export class DraftEditorSession {
         this.emit({
           phase: "error",
           message:
-            "Complete the highlighted validation fields before saving. Your work stays in this tab.",
+            draftInvalidMessage,
         });
         return false;
       }
@@ -430,7 +434,7 @@ export class DraftEditorSession {
         message:
           action === "publish"
             ? "Published successfully"
-            : "Unpublished; earlier revisions retained",
+            : unpublishedMessage,
       });
       this.backup();
       return true;

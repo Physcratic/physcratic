@@ -284,7 +284,7 @@ export function SimpleEditor(props: SimpleProps) {
   const pdfChoice = <div className="space-y-2">
       <label className="flex min-h-11 items-center gap-3 text-base">
         <input type="checkbox" className="size-5" checked={fileFirst} onChange={e => {
-          if (Object.values(typed).some(value => readAnswer(value).kind === "error")) { setWorkflowError("Correct the current final answer before changing workflows. Your input is retained."); return; }
+          if (Object.values(typed).some(value => readAnswer(value).kind === "error")) { setWorkflowError("Fix the final answer first, then switch."); return; }
           setTyped({}); setWorkflowError(""); setFileFirst(e.target.checked);
         }} />
         Upload PDFs instead

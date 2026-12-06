@@ -427,12 +427,20 @@ try {
   await page
     .getByLabel("Card picture file", { exact: true })
     .setInputFiles(uploadFile("failed.png"));
+  const failedUploadSentence =
+    "Upload didn't finish. Something went wrong on our side. Files already attached are unchanged.";
   await until(
     async () =>
-      (await page.getByRole("alert").allTextContents()).some((t) =>
-        t.includes("temporarily unavailable"),
+      (await page.getByRole("alert").allTextContents()).some(
+        (t) => t.trim() === failedUploadSentence,
       ),
     "failed upload feedback",
+  );
+  // The raw storage error must not reach the page, in an alert or anywhere else.
+  assert.equal(
+    await page.getByText("temporarily unavailable").count(),
+    0,
+    "raw storage error text is gone",
   );
   assert.equal(
     await page

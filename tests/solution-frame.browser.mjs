@@ -69,6 +69,8 @@ try {
       if (assets.has(url.pathname) || url.pathname === "/style.css") { res.setHeader("Content-Type", url.pathname.endsWith(".css") ? "text/css" : "application/javascript"); res.end(await readFile(join(temp, basename(url.pathname)))); return; }
       if (url.pathname === "/katex.css") { res.setHeader("Content-Type", "text/css"); res.end(await readFile(require.resolve("katex/dist/katex.min.css"))); return; }
       if (url.pathname.startsWith("/fonts/")) { res.end(await readFile(join(require.resolve("katex/dist/katex.min.css"), "../fonts", basename(url.pathname)))); return; }
+      // The English version of a Russian source problem fails to load, while the original still loads.
+      if (state === "english" && url.pathname.startsWith("/corpus/translations/")) return json({ error: "synthetic unavailable" }, 503);
       if (url.pathname.startsWith("/corpus/") && !url.pathname.includes("..")) { res.setHeader("Content-Type", url.pathname.endsWith(".svg") ? "image/svg+xml" : "image/png"); res.end(await readFile("public" + url.pathname)); return; }
       if (url.pathname === "/api/auth/get-session") return json(null);
       if (url.pathname.startsWith("/api/")) return json({}, 404);
@@ -92,8 +94,9 @@ try {
     ["arena", arenaId, "loading", async (page) => { await openSolution(page); await card(page).getByRole("status").filter({ hasText: "Loading worked solution…" }).waitFor(); }],
     ["arena", arenaId, "retry", async (page) => { await openSolution(page); await retry(page); await card(page).getByRole("heading", { name: "Part a", exact: true }).waitFor(); }],
     ["imported", nativeOk.id, "ok", async (page) => { await openSolution(page); await card(page).getByText(/Contains spoilers/).waitFor(); }],
+    ["imported", "apho-2006-t2", "english", async (page) => { const failed = page.getByRole("alert").filter({ hasText: "We couldn't load the English version" }); await failed.getByText("We couldn't load the English version", { exact: true }).waitFor(); await failed.getByRole("button", { name: "Retry English", exact: true }).waitFor(); await failed.getByRole("button", { name: "Read Russian original", exact: true }).waitFor(); assert.equal(await page.getByText("Could not load the English draft").count(), 0); }],
     ["imported", nativeOk.id, "loading", async (page) => { await page.getByRole("status").filter({ hasText: "Loading imported statement and solution…" }).waitFor(); }],
-    ["imported", nativeOk.id, "retry", async (page) => { failing = true; await page.getByRole("button", { name: "Retry", exact: true }).waitFor(); failing = false; await page.getByRole("button", { name: "Retry", exact: true }).click(); await openSolution(page); await card(page).getByText(/Contains spoilers/).waitFor(); }],
+    ["imported", nativeOk.id, "retry", async (page) => { failing = true; await page.getByRole("button", { name: "Retry", exact: true }).waitFor(); const failed = page.getByRole("alert").filter({ hasText: "We couldn't load this problem" }); await failed.getByText("We couldn't load this problem", { exact: true }).waitFor(); await failed.getByText("Try again.", { exact: true }).waitFor(); failing = false; await page.getByRole("button", { name: "Retry", exact: true }).click(); await openSolution(page); await card(page).getByText(/Contains spoilers/).waitFor(); }],
     ["imported", nativeOk.id, "empty", async (page) => {
       await openSolution(page);
       await card(page).getByRole("status").filter({ hasText: "No worked solution has been supplied for this problem." }).waitFor();
@@ -146,7 +149,7 @@ try {
     await page.goto(`${origin}/?kind=${kind}&id=${id}&state=${state}&theme=${theme}`);
     await check(page);
     // Old wording and the old community heading are gone everywhere.
-    for (const old of ["Loading typeset problem…", "The worked solution could not be loaded. Please retry.", "for this revision", "Imported page, no derivation supplied"]) assert.equal(await page.getByText(old).count(), 0, `${kind} ${state}: no "${old}"`);
+    for (const old of ["Could not open the imported problem", "The local document failed to load. Please retry.", "Loading typeset problem…", "The worked solution could not be loaded. Please retry.", "for this revision", "Imported page, no derivation supplied"]) assert.equal(await page.getByText(old).count(), 0, `${kind} ${state}: no "${old}"`);
     assert.equal(await page.locator('h3.font-semibold', { hasText: /^Part / }).count(), 0, `${kind} ${state}: no plain Part heading`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${kind} ${state} ${width} ${theme}: no horizontal overflow`);
     const axe = await new AxeBuilder({ page }).analyze();

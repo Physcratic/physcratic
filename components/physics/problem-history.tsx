@@ -15,7 +15,7 @@ export function ProblemHistory({}: { onOpen: (problem: Problem) => void }) {
   const { progress, error, isLoading, signedIn, mutate } = useProblemHistory();
   return <section id="problem-history" tabIndex={-1} aria-label="Your problem history" className="flex min-w-0 scroll-mt-6 flex-col gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
     {isLoading ? <LoadingLines label="Loading your saved progress…" /> : error ? <div className="flex flex-col items-start gap-3">
-      <p role="alert" className="flex items-start gap-2 text-sm text-danger-ink"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />Your progress could not be loaded. No completion count is available.</p>
+      <p role="alert" className="flex items-start gap-2 text-sm text-danger-ink"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{"We couldn't load your progress. Try again."}</p>
       <Button variant="outline" className="min-h-11" onClick={() => mutate()}>Retry progress</Button>
     </div> : !signedIn ? <Card className="shadow-none"><CardHeader><CardTitle><h2 className="text-base font-medium">Not signed in</h2></CardTitle><CardDescription>Sign in to view your saved answer checks. Your history stays private.</CardDescription></CardHeader><CardContent><Button asChild variant="outline" className="min-h-11"><Link href="/sign-in?returnTo=%2Fdashboard">Sign in to view progress</Link></Button></CardContent></Card> : progress ? <>
       <SolvedSummary solved={progress.solvedProblems} recent={checkedInLastWeek(progress.progress, Date.now())} />

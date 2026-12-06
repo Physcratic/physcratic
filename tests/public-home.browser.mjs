@@ -42,12 +42,17 @@ try {
       page.on("pageerror", error => hydrationErrors.push(error.message));
       await page.goto(origin, { waitUntil: "networkidle" });
       ok(hydrationErrors.length === 0, `no hydration errors: ${hydrationErrors.join("\n")}`);
-      ok(await page.getByRole("link", { name: "Solve problem", exact: true }).getAttribute("href") === `/dashboard/problems/${selected.id}`, "existing unsolved selection runs after hydration");
+      // The Lobby picks a random Arena problem and ignores the solved memory in this browser, so the test reads which one it got.
+      const chosenHref = await page.getByRole("link", { name: "Solve problem", exact: true }).getAttribute("href");
+      const chosen = arena.find(p => chosenHref === `/dashboard/problems/${p.id}`);
+      ok(Boolean(chosen), "random selection is an Arena problem after hydration");
       ok(await page.locator("h1").count() === 1, "one h1");
+      // The account status region is mounted empty for a healthy signed-out guest, so the failure text is announced when it fills in later.
+      ok(await page.locator('header [role="status"].sr-only:empty').count() >= 1, "account status region is mounted and empty for a guest");
       ok(await page.locator("header").first().evaluate(el => { const style = getComputedStyle(el); return style.zIndex === "40" && style.position === "sticky"; }), "public sticky header retains tour layer 40");
       ok(await page.locator("h1").textContent() === "Lobby", "meaningful h1");
       ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no horizontal overflow");
-      for (const href of ["/problems", "/problems/archive", "/learn", "/coaching", "/dashboard?view=contests", "/dashboard?view=problems&collection=arena", `/dashboard/problems/${selected.id}`]) {
+      for (const href of ["/problems", "/problems/archive", "/learn", "/coaching", "/dashboard?view=contests", "/dashboard?view=problems&collection=arena", chosenHref]) {
         ok(await page.locator(`main a[href="${href}"]`).count() > 0, `public action ${href}`);
       }
       const primary = page.getByRole("navigation", { name: "Practice and guides", exact: true });
@@ -75,22 +80,28 @@ try {
       const lobbyHeadings = await page.locator("main h2").allTextContents();
       const cardGeometry = await page.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
         const rect = card.getBoundingClientRect();
-        return { x: rect.x, width: rect.width, height: rect.height };
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
       }));
       const reference = await context.newPage();
       await reference.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
       ok(JSON.stringify(await reference.locator("main h2").allTextContents()) === JSON.stringify(lobbyHeadings), "same Lobby sections and order as dashboard");
       const referenceGeometry = await reference.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
         const rect = card.getBoundingClientRect();
-        return { x: rect.x, width: rect.width, height: rect.height };
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
       }));
       ok(cardGeometry.length === referenceGeometry.length && cardGeometry.length === 5, "same five original Lobby cards");
-      ok(cardGeometry.every((card, index) => ["x", "width", "height"].every(key => Math.abs(card[key] - referenceGeometry[index][key]) < 1)), "original Lobby card widths, heights and columns preserved");
+      // The random problem card shows a different problem on each page, so its height follows that problem's text.
+      // At wide widths the Featured contest card shares a grid row with it and stretches to the same height, so a card is
+      // exempt from the height check when any card in its row is the random one. Every other height must match.
+      const rowHasRandom = cards => cards.map(card => cards.some(other => other.random && Math.abs(other.y - card.y) < 1));
+      const cardRowRandom = rowHasRandom(cardGeometry);
+      const referenceRowRandom = rowHasRandom(referenceGeometry);
+      ok(cardGeometry.every((card, index) => ["x", "width", ...(cardRowRandom[index] || referenceRowRandom[index] ? [] : ["height"])].every(key => Math.abs(card[key] - referenceGeometry[index][key]) < 1)), "original Lobby card widths, heights and columns preserved");
       await reference.screenshot({ path: `${evidence}/dashboard-${width}-${theme}.png`, fullPage: true });
       await reference.close();
       await practice.click();
-      await page.waitForURL(`${origin}/dashboard/problems/${selected.id}`);
-      ok(await page.locator("h1").textContent() === selected.title, "guest practice opens actual reader");
+      await page.waitForURL(`${origin}${chosenHref}`);
+      ok(await page.locator("h1").textContent() === chosen.title, "guest practice opens actual reader");
       await page.goto(origin);
       if (width < 1024) {
         await page.getByRole("button", { name: "Menu", exact: true }).click();

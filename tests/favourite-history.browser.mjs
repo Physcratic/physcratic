@@ -49,10 +49,10 @@ try {
     await next.focus();await page.keyboard.press('Enter');await page.getByRole('link',{name:'A favourite two',exact:true}).waitFor();assert.equal(await next.isDisabled(),true);
     assert.match(await page.evaluate(()=>document.activeElement.textContent),/Refresh to show favourites/);
     await prev.click();await page.getByRole('link',{name:'A favourite one',exact:true}).waitFor();
-    down=true;await refresh.click();await page.getByText('Your favourites could not be loaded. No list is available.',{exact:true}).waitFor();assert.equal(await page.getByText(/No public favourites/).count(),0);assert.equal(await page.getByText('A favourite one',{exact:true}).count(),0);
+    down=true;await refresh.click();await page.getByText("We couldn't load your favourites. Refresh to try again.",{exact:true}).waitFor();assert.equal(await page.getByText(/No public favourites/).count(),0);assert.equal(await page.getByText('A favourite one',{exact:true}).count(),0);
     down=false;empty=true;await refresh.click();await page.getByText(/No public favourites to show/).waitFor();
     empty=false;limited=true;await refresh.click();await page.getByText(/Too many favourite requests/).waitFor();limited=false;
-    invalid=true;await refresh.click();await page.getByText(/No list is available/).waitFor();assert.equal(await page.locator('a[href^="javascript:"]').count(),0);invalid=false;
+    invalid=true;await refresh.click();await page.getByText("We couldn't load your favourites. Refresh to try again.",{exact:true}).waitFor();assert.equal(await page.locator('a[href^="javascript:"]').count(),0);invalid=false;
     await refresh.click();await page.getByRole('link',{name:'A favourite one',exact:true}).waitFor();
     // A response started for A must not appear after switching to B or reattaching A later.
     hold=true;await refresh.click();for(let n=0;!release&&n<100;n++)await new Promise(r=>setTimeout(r,20));

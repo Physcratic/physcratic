@@ -48,23 +48,33 @@ function invalid(reason: unknown): Omit<ArchivePartResult, "partId"> {
   if (reason instanceof AnswerReadError) return { status: "invalid", message: reason.message };
   return { status: "invalid", message: "This could not be read as a maths expression. Simplify it and retry." };
 }
+/**
+ * What the checker says when it cannot check a request. Nothing here refreshes or retries by itself: the answer panel
+ * shows a Refresh answer fields button with each request error, and the student presses Check again.
+ */
+export const archiveGradeMessages = {
+  unreadable: "We couldn't read this check. Reload the page and try again.",
+  noChecks: "This problem has no automatic checks. Compare your answer with the worked solution.",
+  updated: "This problem was updated since you opened it. Copy your answers, then press Refresh answer fields and check again.",
+  timeLimit: "This one took too long to check. Try a simpler form of the same answer.",
+} as const;
 export class ArchiveGradeRequestError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
 export function gradeArchiveAnswers(input: unknown): ArchiveGradeResponse {
   const parsed = archiveGradeRequestSchema.safeParse(input);
-  if (!parsed.success) throw new ArchiveGradeRequestError("Invalid request. Send only problem ID, current version, and part-ID/LaTeX answers.", 400);
+  if (!parsed.success) throw new ArchiveGradeRequestError(archiveGradeMessages.unreadable, 400);
   const definition = getArchiveDefinition(parsed.data.problemId);
-  if (!definition) throw new ArchiveGradeRequestError("This problem does not have configured answer checks.", 404);
+  if (!definition) throw new ArchiveGradeRequestError(archiveGradeMessages.noChecks, 404);
   const version = archiveVersion(definition);
-  if (parsed.data.version !== version) throw new ArchiveGradeRequestError("The problem or answer key has changed. The answer fields are being refreshed; keep your input and retry.", 409);
+  if (parsed.data.version !== version) throw new ArchiveGradeRequestError(archiveGradeMessages.updated, 409);
   const answers = new Map<string, string>();
   for (const answer of parsed.data.answers) {
-    if (answers.has(answer.partId) || !definition.parts.some((part) => part.id === answer.partId)) throw new ArchiveGradeRequestError("Unknown or duplicate answer part.", 400);
+    if (answers.has(answer.partId) || !definition.parts.some((part) => part.id === answer.partId)) throw new ArchiveGradeRequestError(archiveGradeMessages.unreadable, 400);
     answers.set(answer.partId, answer.latex);
   }
   const deadline = performance.now() + 1500;
   return { problemId: definition.problemId, version, results: definition.parts.map((part) => ({ partId: part.id,
-    ...(performance.now() > deadline && answers.get(part.id)?.trim() && part.kind !== "self-review" ? { status: "inconclusive" as const, message: "The bounded check reached its time limit. Keep your answer and retry this part separately." } : checkArchivePart(part, answers.get(part.id) ?? "", definition.problemId)),
+    ...(performance.now() > deadline && answers.get(part.id)?.trim() && part.kind !== "self-review" ? { status: "inconclusive" as const, message: archiveGradeMessages.timeLimit } : checkArchivePart(part, answers.get(part.id) ?? "", definition.problemId)),
   })) };
 }

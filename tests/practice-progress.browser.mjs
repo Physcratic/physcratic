@@ -87,7 +87,7 @@ try{
   await grade(page,'1');await waitText(page,'Saved to your account. Your dashboard will update.');assert.equal(await page.getByText(/Nothing is saved\./).count(),0,'durable receipt feedback must not claim unsaved');
   await page.locator('[data-testid="dashboard"]').filter({hasText:'0 solved, 1 saved'}).waitFor();
   await page.getByRole('heading',{name:'Checks unfinished 1',exact:true}).waitFor();
-  dropNext=true;await grade(page,'4.9');await waitText(page,'The save is unconfirmed.');assert.equal(await count(id),2);
+  dropNext=true;await grade(page,'4.9');await waitText(page,"We haven't saved it yet.");assert.equal(await count(id),2);
   const original=bodies.at(-1);await page.locator('input[inputmode="decimal"]').fill('2');
   await page.reload();await session(page,id);await page.getByText('Your answer is saved on this device and will sync when you are back online.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Retry pending save',exact:true}).count(),0,'the manual retry button is gone');
   assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'2');const before=posts;await page.waitForTimeout(100);assert.equal(posts,before,'reload does not post straight away, the first automatic retry waits');
@@ -107,7 +107,7 @@ try{
  // Actual installed-schema OFF gate must not write or report saved. Its pending save is retried only on a capped backoff.
  // Actual combined ProblemReader + B4 rail must clear draft fields without remounting or losing a pending save.
  const real=await browser.newContext({viewport:{width:1440,height:950}}),realPage=await real.newPage();await realPage.goto(origin+'?reader=1');await session(realPage,'RealReader');
- await realPage.locator('[data-answer-workspace]').waitFor();dropNext=true;await grade(realPage,'4.9');await waitText(realPage,'The save is unconfirmed.');
+ await realPage.locator('[data-answer-workspace]').waitFor();dropNext=true;await grade(realPage,'4.9');await waitText(realPage,"We haven't saved it yet.");
  const realOriginal=bodies.at(-1);await realPage.locator('input[inputmode="decimal"]').fill('3');
  await realPage.locator('input[inputmode="decimal"]').evaluate(el=>{window.__combinedResetField=el;});
  await realPage.getByRole('button',{name:'Start over',exact:true}).click();
@@ -116,15 +116,24 @@ try{
  await waitText(realPage,'The original pending check is saved. Your current answers have not been checked.');
  assert.deepEqual(bodies.at(-1),realOriginal);assert.equal(await count('RealReader'),1);await real.close();
  const off=await browser.newContext(),offPage=await off.newPage();enabled=false;await offPage.clock.install();await offPage.goto(origin);await session(offPage,'Disabled');
- await waitText(offPage,'No completion count is available.');await grade(offPage,'4.9');await waitText(offPage,'Saved practice checks are disabled.');
+ await waitText(offPage,"We couldn't load your progress. Try again.");await grade(offPage,'4.9');await waitText(offPage,'Saving checks is turned off right now. Use Check without saving.');
+ assert.equal(await offPage.getByText(/We'll try again shortly/).count(),0,'a save that is turned off promises no retry');
+ // Read at once, in the same render as the error, before the retrier's first timer resend could set it.
+ assert.equal(await offPage.getByText("This check wasn't saved. You can still use Check without saving.",{exact:true}).count(),1,'the refusal itself sets the line');assert.equal(await offPage.getByText(/will sync when you are back online|Press Check to send it again/).count(),0,'the line under the boxes agrees with the refusal');
  assert.equal(await offPage.getByText('Saved to your account. Your dashboard will update.',{exact:true}).count(),0);assert.equal(await count('Disabled'),0);
+ // Check without saving saves nothing, so the line under the boxes keeps the refusal and never reads Saving your answer.
+ await offPage.evaluate(()=>{window.__sawSaving=false;const look=()=>{if(document.body.innerText.includes('Saving your answer'))window.__sawSaving=true;};look();new MutationObserver(look).observe(document.body,{subtree:true,childList:true,characterData:true});});
  const disabledPosts=posts;await offPage.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(offPage,'Checked without saving.');
+ assert.equal(await offPage.evaluate(()=>window.__sawSaving),false,'Check without saving never shows Saving your answer');
+ assert.equal(await offPage.getByText("This check wasn't saved. You can still use Check without saving.",{exact:true}).count(),1,'the line keeps the refusal through Check without saving');
  const readsBefore=progressReads;await offPage.clock.fastForward(45000);await offPage.waitForTimeout(50);
  assert.ok(progressReads-readsBefore<=2,'read retries remain bounded');
- // The pending save is sent again on a capped backoff while saving is off. It never writes, and it stops at the cap.
+ // Turned off is final: the retrier's first timer meets the same refusal and stops. It never writes.
  const step=async()=>{await offPage.clock.fastForward(60000);await offPage.waitForTimeout(150);};
  for(let n=0;n<12;n++)await step();
- const retried=posts-disabledPosts;assert.ok(retried>=1&&retried<=6,'automatic save retries are capped');
+ const retried=posts-disabledPosts;assert.ok(retried<=1,'after a final refusal there is at most one timer resend');
+ // The timer resend met the same refusal, so the retrier path keeps the refused line too.
+ await offPage.getByText("This check wasn't saved. You can still use Check without saving.",{exact:true}).waitFor({timeout:2000});
  for(let n=0;n<4;n++)await step();
  assert.equal(posts-disabledPosts,retried,'and they stop once the cap is reached');assert.equal(await count('Disabled'),0);
  await off.close();enabled=true;
@@ -143,13 +152,13 @@ try{
  await conflictPage.getByRole('button',{name:'Restore account draft',exact:true}).click();assert.equal(await conflictPage.locator('input[inputmode="decimal"]').inputValue(),'old account draft');await conflict.close();
  // Provider/storage outage must preserve working guest feedback and an immutable pending save.
  const context=await browser.newContext(),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin);unavailable=true;await session(page,'Failure');
- await grade(page,'4.9');await waitText(page,'The save is unconfirmed.');await waitText(page,'No completion count is available.');
+ await grade(page,'4.9');await waitText(page,"We haven't saved it yet. We'll try again shortly, or you can check without saving.");await waitText(page,"We couldn't load your progress. Try again.");
  await page.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(page,'Checked without saving.');assert.equal(await count('Failure'),0);
  unavailable=false;await page.getByRole('button',{name:'Check answer',exact:true}).click();await waitText(page,'Saved to your account. Your dashboard will update.');assert.equal(await count('Failure'),1);
  await page.getByRole('button',{name:'Start over fixture',exact:true}).click();assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'');
  // A dropped connection makes fetch itself throw. One plain message shows, never the browser's own words. A saving check adds the unconfirmed save note, a guest check does not, and the save is still sent later.
- const offlineMessage="Can't connect. Check your internet and try again.";
- const offlineText=async(saving)=>{await waitText(page,offlineMessage);const text=await page.getByRole('alert').filter({hasText:offlineMessage}).innerText();assert.ok(!/Failed to fetch|NetworkError|Load failed/i.test(text),text);assert.equal(text.split(offlineMessage).length,2,'the message shows once');assert.equal(text.includes(offlineMessage+' The save is unconfirmed. Your answer stays on this device and is sent again automatically, or you can check without saving.'),saving,saving?'a saving check keeps the save note after the message':'a guest check has no save note');assert.equal(/The save is unconfirmed/.test(text),saving,text);};
+ const offlineMessage="Can't connect. Check your internet and try again.",savingOffline="Can't connect. Check your internet. We haven't saved it yet. We'll try again shortly, or you can check without saving.";
+ const offlineText=async(saving)=>{const expected=saving?savingOffline:offlineMessage;await waitText(page,expected);const text=await page.getByRole('alert').filter({hasText:expected}).innerText();assert.ok(!/Failed to fetch|NetworkError|Load failed/i.test(text),text);assert.equal(text.split(expected).length,2,'the message shows once');assert.match(text,/^Could not check your answers\s+/,'a connection error keeps its title');assert.ok(text.includes(expected+' Your answers are still in the boxes.'),text);assert.equal(/We haven't saved it yet/.test(text),saving,text);};
  await session(page,'Offline');offline=true;dropped=0;await grade(page,'4.9');await offlineText(true);offline=false;assert.ok(dropped>0,'the request was dropped');assert.equal(await count('Offline'),0);
  await page.getByRole('button',{name:'Check answer',exact:true}).click();await waitText(page,'Saved to your account.');assert.equal(await count('Offline'),1);
  await page.getByRole('button',{name:'Start over fixture',exact:true}).click();
@@ -157,7 +166,7 @@ try{
  await session(page,'Unverified',false);const beforeGuest=guestPosts;await grade(page,'4.9');await waitText(page,'Checked without saving.');assert.ok(guestPosts>beforeGuest);assert.equal(await count('Unverified'),0);
  await session(page,'Invalid');await grade(page,'banana');await waitText(page,'Saved to your account.');await page.getByRole('heading',{name:'Not graded 1',exact:true}).waitFor();
  await session(page,'Storage');await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('physcratic.practice.v1:'))throw Error('quota fixture');return original.call(this,key,value);};});
- const beforePosts=posts;await grade(page,'4.9');await waitText(page,'Recovery could not prepare a safe retry.');assert.equal(posts,beforePosts);assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'4.9');
+ const beforePosts=posts;await grade(page,'4.9');await waitText(page,"We can't keep a backup in this browser, so we can't save this check.");assert.equal(await page.getByText('Could not check your answers').count(),0,'an input problem has no request error title');assert.equal(posts,beforePosts);assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'4.9');
  await page.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(page,'Checked without saving.');assert.equal(await count('Storage'),0);
  await page.reload();await session(page,'Slow');holdNext=true;await grade(page,'4.9');
  for(let n=0;!releaseHeld&&n<100;n++)await new Promise(r=>setTimeout(r,20));assert.equal(typeof releaseHeld,'function');

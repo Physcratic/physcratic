@@ -10,6 +10,8 @@ import {
   moveItem,
   newBlock,
   newProblem,
+  draftInvalidMessage,
+  unpublishedMessage,
   type EditorDraft,
 } from "./problem-authoring-editor";
 import { authoredDraftSchema } from "./problem-authoring";
@@ -583,4 +585,33 @@ test("the error heading says publishing or unpublishing did not finish, and keep
   assert.equal(errorHeading(both.snapshot().phase, both.snapshot().failed), "Your work has not been saved");
   assert.equal(errorHeading("conflict", "publish"), "Resolve a version conflict");
   for (const s of [publish, unpublish, save, both]) s.dispose();
+});
+
+test("an invalid draft says to fix the boxes and use Retry saving, because autosave stays paused once fixed", async () => {
+  let saves = 0;
+  const session = new DraftEditorSession(fixture(), async (d) => { saves++; return saved(d); }, storage(), "u:v", 5);
+  session.edit((d) => {
+    d.content.title = "x".repeat(201);
+  });
+  assert.equal(await session.flush(), false);
+  assert.deepEqual([session.snapshot().phase, session.snapshot().message], ["error", draftInvalidMessage]);
+  assert.equal(draftInvalidMessage, "Fix the highlighted boxes, then use Retry saving. Your work stays in this tab.");
+  // Fixing the box does not start autosave again, which is why the message names Retry saving.
+  session.edit((d) => {
+    d.content.title = "Fixed";
+  });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(saves, 0);
+  assert.equal(session.snapshot().phase, "error");
+  assert.equal(await session.flush(), true);
+  assert.equal(saves, 1);
+  session.dispose();
+});
+
+test("unpublishing says earlier versions are kept", async () => {
+  const session = new DraftEditorSession(fixture(), saved, storage(), "u:a", 10000);
+  assert.equal(await session.publish("unpublish", async (d) => ({ version: d.version + 1 })), true);
+  assert.deepEqual([session.snapshot().draft.state, session.snapshot().message], ["archived", "Unpublished. Earlier versions are kept."]);
+  assert.equal(unpublishedMessage, "Unpublished. Earlier versions are kept.");
+  session.dispose();
 });

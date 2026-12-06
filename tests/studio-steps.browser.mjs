@@ -92,7 +92,7 @@ async function expressionInBothModes({ browser, origin, pool, AxeBuilder, width,
   };
   // The draft saved with an expression part and no answer yet. Autosave did not stop on it.
   let d = await saved((x) => x.content.sections[0].parts[0].answerMode === "expression" && x.privateParts[0].key === null, "the new draft saves as an expression");
-  assert.equal(await page.getByText("Complete the highlighted validation fields before saving.", { exact: false }).count(), 0, `${tag}: autosave did not stop`);
+  assert.equal(await page.getByText("Fix the highlighted boxes, then use Retry saving.", { exact: false }).count(), 0, `${tag}: autosave did not stop`);
 
   // The steps: type an expression.
   await goStep(page, "Answer");

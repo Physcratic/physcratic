@@ -209,12 +209,14 @@ export function StudentWorkspace({
   // The frame both problem pages share: document tabs on the left, the answer column after the statement.
   // The Worked solution tab is there only for a revision sealed as public. A legacy revision keeps its per-part button.
   const solutionTab = availability === "ready" && revision?.solutionPolicy === publicSolutionPolicy;
+  // The answer form names the worked solution only when the tab shows it. With public solutions off, the tab only says it is unavailable.
+  const workedSolution = solutionTab && publicSolutionsEnabled;
   // Hints show exactly when the worked solution would: the flag, the public policy and the published current revision
   // the server read them for. They come from that same read, so a stale or newer revision shows none.
   // Open hints are kept here, for this revision only, because the answer column holding them changes once the session loads.
   const [openHints, setOpenHints] = useState<{ revision: string; shown: Record<string, number> }>({ revision: "", shown: {} });
   const showHint = useCallback((partId: string, count: number) => setOpenHints(current => ({ revision: revision?.id ?? "", shown: { ...(current.revision === revision?.id ? current.shown : {}), [partId]: count } })), [revision?.id]);
-  const hints = solutionTab && publicSolutionsEnabled && revision && initialSolution?.problemId === problemId && initialSolution.revisionId === revision.id
+  const hints = workedSolution && revision && initialSolution?.problemId === problemId && initialSolution.revisionId === revision.id
     ? <PublicHints key={revision.id} solution={initialSolution} shown={openHints.revision === revision.id ? openHints.shown : {}} onShownChange={showHint} /> : null;
   // The steps strip lists only what this page has: Read, Answer, Check once the answer form is there, and Solution with the tab.
   const frame = (statement: ReactNode, answer: ReactNode, hasCheck = false) => {
@@ -273,6 +275,7 @@ export function StudentWorkspace({
             denyAuth={denyAuth}
             frame={frame}
             hints={hints}
+            workedSolution={workedSolution}
           />
         ) : (
           frame(
@@ -383,6 +386,7 @@ function PrivateWorkspace({
   denyAuth,
   frame,
   hints,
+  workedSolution,
 }: {
   userId: string;
   problemId: string;
@@ -394,6 +398,8 @@ function PrivateWorkspace({
   frame: (statement: ReactNode, answer: ReactNode, hasCheck?: boolean) => ReactNode;
   /** The author's hints when the worked solution is public, or null. */
   hints: ReactNode;
+  /** The Worked solution tab shows the solution, not only a note that it is unavailable. */
+  workedSolution: boolean;
 }) {
   const { mutate } = useSWRConfig();
   const [session] = useState(() => {
@@ -748,7 +754,8 @@ function PrivateWorkspace({
                     onTryAgain={() => session.startAnother(revision.id, part.id)}
                     tryAgainDisabled={state.busy || Boolean(pending) || !ready}
                     focusableCheckHeading
-                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next), manualNote(checkPart.help, revision.solutionPolicy === publicSolutionPolicy))}
+                    workedSolution={workedSolution}
+                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next), manualNote(checkPart.help, workedSolution))}
                     notices={receipt && verdict && (
                       <div ref={resultRef} tabIndex={-1} role="status" className="focus:outline-none">
                         <p className="break-words text-sm text-muted-foreground">

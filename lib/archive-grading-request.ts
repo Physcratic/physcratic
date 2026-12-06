@@ -10,20 +10,27 @@ export function archiveTrustedOrigins() {
     ...(process.env.VERCEL_PROJECT_PRODUCTION_URL ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`] : []),
   ];
 }
+/** Nothing is saved by this route, so none of these mention saving. */
+export const archiveRequestMessages = {
+  reload: "Reload the page and try again.",
+  tooLarge: "That's too much to check at once. Shorten your answers.",
+  slow: "That took too long to send. Check again.",
+  unavailable: "The checker isn't working right now. Your answers are still here. Try again in a minute.",
+} as const;
 function json(value: unknown, status = 200) {
   return Response.json(value, { status, headers: { "Cache-Control": "no-store", "Vary": "Origin" } });
 }
 export async function handleArchiveGrade(request: Request, trustedOrigins = archiveTrustedOrigins()) {
-  if (!isAllowedSubmissionOrigin(request, trustedOrigins)) return json({ error: "Untrusted request origin." }, 403);
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return json({ error: "Use application/json." }, 415);
-  if (Number(request.headers.get("content-length")) > 65536) return json({ error: "Request body is too large." }, 413);
+  if (!isAllowedSubmissionOrigin(request, trustedOrigins)) return json({ error: archiveRequestMessages.reload }, 403);
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return json({ error: archiveRequestMessages.reload }, 415);
+  if (Number(request.headers.get("content-length")) > 65536) return json({ error: archiveRequestMessages.tooLarge }, 413);
   try {
     return json(gradeArchiveAnswers(await readSubmissionJson(request, 65536)));
   } catch (reason) {
     if (reason instanceof ArchiveGradeRequestError) return json({ error: reason.message }, reason.status);
-    if (reason instanceof RangeError) return json({ error: "Request body is too large." }, 413);
-    if (reason instanceof RequestBodyTimeoutError) return json({ error: "Request body timed out. Keep your input and retry." }, 408);
-    if (reason instanceof SyntaxError || reason instanceof TypeError) return json({ error: "Invalid JSON request body." }, 400);
-    return json({ error: "The checker is temporarily unavailable. Your input has not been saved; please retry." }, 503);
+    if (reason instanceof RangeError) return json({ error: archiveRequestMessages.tooLarge }, 413);
+    if (reason instanceof RequestBodyTimeoutError) return json({ error: archiveRequestMessages.slow }, 408);
+    if (reason instanceof SyntaxError || reason instanceof TypeError) return json({ error: archiveRequestMessages.reload }, 400);
+    return json({ error: archiveRequestMessages.unavailable }, 503);
   }
 }

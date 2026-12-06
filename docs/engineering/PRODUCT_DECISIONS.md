@@ -2,6 +2,8 @@
 
 These are the current owner-approved requirements. They supersede conflicting historical plans. They preserve security and privacy requirements and confer no authority to operate Production. Update this document when the owner changes a requirement.
 
+- **APhO 2017 difficulty ratings.** Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings.
+
 - **Contest and ranking launch placeholders.** Keep the homepage Featured contest card alongside Random Arena problem, with the existing no-upcoming-contest, loading and error states. Preserve the Contests and Rankings card containers and show Coming soon inside them. Keep live contest and ranking lists and ranking search disabled in those views until separately approved. Preserve staff contest management access.
 - **Problem reader copy.** Omit the signed-in saving preamble, the redundant derivation sentence after a correct sampled answer, the repeated mismatch sentence after an incorrect sampled answer, and the Arena transcription subtitle. Preserve actual save confirmations, unsaved warnings, sampled-check qualifications, actionable feedback, provenance and grader behavior.
 - **Learn review copy.** Remove the numbered-sources sentence from the Learn hub and the review-pending and named-reviewer lines from guide headers. Use a concise medallist review credit only for guides with recorded IPhO medallist review. Keep review records, structured metadata and citations accurate and unchanged.

@@ -279,7 +279,7 @@ export async function runPdfDropBrowser({ browser, origin, pool, AxeBuilder, sto
 
     // Deletes refused by the write limit: the files are kept in that draft, and the words say where and how to remove them.
     setFail(1);
-    const limited = (route) => (route.request().method() === "DELETE" ? route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: "Authoring write limit reached. Retry next minute." }) }) : route.continue());
+    const limited = (route) => (route.request().method() === "DELETE" ? route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: "Too many changes in a short time. Wait a minute and try again." }) }) : route.continue());
     await page.route("**/media/*", limited);
     await drop(page, zone, [file("three.pdf"), file("four.pdf")]);
     await chooseStatement("three.pdf");
