@@ -131,6 +131,24 @@ try{
   const saved=await parsed(await f.author('update',req('author',{version:empty.version,content:empty.content,privateParts:empty.privateParts}),empty.id));
   await parsed(await f.author('publish',req('author',{version:saved.version,solutionPolicy:publicSolutionPolicy}),empty.id));
   const blankContext=await browser.newContext(),blank=await blankContext.newPage();await blank.goto(origin+'/?problem='+empty.id);await blank.getByRole('tab',{name:'Worked solution',exact:true}).click();await blank.getByRole('status').filter({hasText:'No worked solution has been supplied for this problem.'}).waitFor();await blankContext.close();
+  // The line under Check and the note above a manual answer name the worked solution only when its tab can show it.
+  const manual=await f.problem('author',['manual','numeric'],false);
+  const manualSaved=await parsed(await f.author('update',req('author',{version:manual.version,content:manual.content,privateParts:manual.privateParts}),manual.id));
+  await parsed(await f.author('publish',req('author',{version:manualSaved.version,solutionPolicy:publicSolutionPolicy}),manual.id));
+  const fullIntro='Only final answers are checked. Review your reasoning and any self-review parts with the worked solution.';
+  const compare='You can compare it with the worked solution.';
+  for(const enabled of [true,false]){
+   if(enabled)process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';else delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;
+   const noteContext=await browser.newContext();await noteContext.addCookies([{name:'test_user',value:'student',url:origin}]);const notePage=await noteContext.newPage();notePage.on('pageerror',e=>errors.push(e.message));
+   await notePage.goto(origin+'/?problem='+manual.id);await notePage.getByRole('tab',{name:'Worked solution',exact:true}).waitFor();
+   const intros=notePage.getByText(/^Only final answers are checked\./);await intros.first().waitFor();
+   const note=notePage.getByText(/^Your answer is saved to your account but not checked automatically\./);await note.waitFor();
+   assert.ok(await intros.count()>=1);
+   for(const text of await intros.allInnerTexts())assert.equal(text,enabled?fullIntro:'Only final answers are checked.');
+   assert.equal((await note.innerText()).includes(compare),enabled,'the manual note points to the solution only when it opens');
+   await noteContext.close();
+  }
+  process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';
  }
  delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;
  const context=await browser.newContext();await autoConfirm(context,'manual');const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await context.addCookies([{name:'test_user',value:'author',url:origin}]);await page.goto(origin+'/author');

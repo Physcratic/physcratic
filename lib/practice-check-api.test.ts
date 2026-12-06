@@ -3,8 +3,8 @@ import test from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
-import { createPracticeCheckApi } from './practice-check-api';
-import { createPracticeCheckRoute, practiceChecksEnabled } from './practice-check-route';
+import { createPracticeCheckApi, practiceCheckMessages } from './practice-check-api';
+import { createPracticeCheckRoute, practiceChecksEnabled, practiceRouteMessages } from './practice-check-route';
 import { practiceCheckCatalog } from './practice-check-catalog';
 import { practiceCatalogWithLegacyFixture as fixtureCatalog } from '../tests/fixtures/practice-catalog';
 import { gradeArchiveAnswers } from './archive-grading';
@@ -63,17 +63,18 @@ test('server-owned practice/Arena ledger on disposable PostgreSQL',{skip:!url&&'
         const original=request(user,action==='submit'?input():undefined,{query:'?PRACTICE_CHECKS_ENABLED=true&enabled=true'});
         const headers=new Headers(original.headers);headers.set('PRACTICE_CHECKS_ENABLED','true');headers.set('cookie','PRACTICE_CHECKS_ENABLED=true');
         const response=await disabled(action,new Request(original,{headers}));
-        const body=await json(response,503);assert.equal(body.error,'Saved practice checks are disabled.');assert.notEqual(body.saved,true);
-        if(action==='submit')assert.equal(body.saveState,'unconfirmed');
+        const body=await json(response,503);assert.equal(body.error,action==='submit'?practiceRouteMessages.disabledSave:practiceRouteMessages.disabledRead);assert.notEqual(body.saved,true);
+        if(action==='submit')assert.equal(body.saveState,'rejected');
       }
       assert.equal(loads,0);assert.deepEqual(await counts(),before);
     });
     await t.test('guest checker remains independent, while private writes require verified session and origin',async()=>{
       const guest=await handleArchiveGrade(request(undefined,{problemId:'incline',version:numeric.metadata.version,answers:input().answers}),['https://physcratic.test']);
       assert.equal(guest.status,200);assert.equal((await guest.json()).results[0].status,'correct');
-      await json(await api('submit',request(undefined,input())),401);
-      const unverified=await actor(false);await json(await submit(unverified,input()),403);
-      const user=await actor();await json(await api('submit',request(user,input(),{origin:'https://attacker.invalid'})),403);
+      assert.equal((await json(await api('submit',request(undefined,input())),401)).error,practiceCheckMessages.signedOut);
+      // Both 403s are final: the same save is refused again, so the panel adds no retry note.
+      const unverified=await actor(false);assert.deepEqual(await json(await submit(unverified,input()),403),{error:'Verify your email before saving checks.',saveState:'rejected'});
+      const user=await actor();assert.deepEqual(await json(await api('submit',request(user,input(),{origin:'https://attacker.invalid'})),403),{error:practiceCheckMessages.reload,saveState:'rejected'});
       assert.equal((await pool.query('SELECT count(*)::int AS n FROM practice_check_rate')).rows[0].n,0);
     });
     await t.test('actual correct and incorrect numeric results are private and best-correct is monotonic',async()=>{
@@ -84,7 +85,7 @@ test('server-owned practice/Arena ledger on disposable PostgreSQL',{skip:!url&&'
       await json(await submit(user,input('1')),201);p=await progress(user);
       assert.equal(p.progress[0].status,'solved');assert.equal(p.progress[0].correctParts,1);assert.equal(p.solvedProblems,1);assert.equal(p.progress.length,1);assert.equal(p.savedChecks,3);
       assert.equal((await progress(other)).progress.length,0);
-      await json(await api('progress',request(other,undefined,{account:user})),409);
+      assert.equal((await json(await api('progress',request(other,undefined,{account:user})),409)).error,practiceCheckMessages.otherAccount);
       await json(await api('submit',request(other,input(),{account:user})),409);
       assert.equal((await progress(other)).savedChecks,0);
       const own=await json(await api('history',request(user)));assert.equal(own.attempts.length,3);
@@ -140,7 +141,8 @@ test('server-owned practice/Arena ledger on disposable PostgreSQL',{skip:!url&&'
       const user=await actor(),body=input(),before=gradeCalls;
       const responses=await Promise.all([submit(user,body),submit(user,body)]);assert.deepEqual(responses.map(r=>r.status).sort(),[200,201]);
       const receipts=await Promise.all(responses.map(r=>r.json()));assert.equal(receipts[0].attempt.id,receipts[1].attempt.id);assert.equal(gradeCalls-before,1);
-      await json(await submit(user,{...body,answers:[{partId:'answer',latex:'1'}]}),409);
+      // A reused key for other answers would be refused again, so the panel shows this and offers Check without saving.
+      assert.deepEqual(await json(await submit(user,{...body,answers:[{partId:'answer',latex:'1'}]}),409),{error:practiceCheckMessages.mixedUp,saveState:'rejected'});
       assert.equal((await progress(user)).savedChecks,1);
     });
     await t.test('concurrent distinct-part successes are not lost',async()=>{
@@ -174,7 +176,7 @@ test('server-owned practice/Arena ledger on disposable PostgreSQL',{skip:!url&&'
       const user=await actor(),body=input();let lose=true;
       const unstable=Object.create(pool) as Pool;unstable.query=pool.query.bind(pool);
       unstable.connect=(async()=>{const c=await pool.connect();return new Proxy(c,{get(target,key,receiver){if(key==='query')return async(...args:unknown[])=>{const value=await (target.query as(...a:unknown[])=>Promise<unknown>)(...args);if(args[0]==='COMMIT'&&lose){lose=false;throw new TypeError('lost receipt');}return value;};const value=Reflect.get(target,key,receiver);return typeof value==='function'?value.bind(target):value;}});}) as Pool['connect'];
-      const faulty=createPracticeCheckApi({...deps,pool:unstable});const unknown=await json(await faulty('submit',request(user,body)),503);assert.equal(unknown.saveState,'unconfirmed');
+      const faulty=createPracticeCheckApi({...deps,pool:unstable});const unknown=await json(await faulty('submit',request(user,body)),503);assert.equal(unknown.saveState,'unconfirmed');assert.equal(unknown.error,practiceCheckMessages.unsaved);
       const retry=await json(await submit(user,body));assert.equal(retry.replayed,true);assert.equal((await progress(user)).savedChecks,1);
     });
     await t.test('history keyset is stable at equal millisecond timestamps and forged cursors remain account-scoped',async()=>{
@@ -183,15 +185,19 @@ test('server-owned practice/Arena ledger on disposable PostgreSQL',{skip:!url&&'
       const second=await json(await api('history',request(user,undefined,{query:'?after='+first.nextCursor})));assert.equal(second.attempts.length,5);
       assert.equal(new Set([...first.attempts,...second.attempts].map(a=>a.id)).size,55);
       assert.equal((await json(await api('history',request(other,undefined,{query:'?after='+first.nextCursor})))).attempts.every((a:{id:string})=>a.id!==first.attempts[0].id),true);
-      await json(await api('history',request(user,undefined,{query:'?after=broken'})),400);
+      assert.equal((await json(await api('history',request(user,undefined,{query:'?after=broken'})),400)).error,practiceCheckMessages.reload);
       await json(await api('progress',request(user,undefined,{query:'?userId=victim'})),400);
     });
     await t.test('rolling-day and minute limits are bounded and replay does not consume new-attempt quota',async()=>{
       const user=await actor(),records=await seed(user,100);
       const limit=await submit(user,input());assert.equal(limit.status,429);assert.equal(limit.headers.get('retry-after'),null);
+      // The daily limit is final for this save: the panel shows it and offers Check without saving, with no retry note.
+      assert.deepEqual(await limit.clone().json(),{error:practiceCheckMessages.dailyLimit,saveState:'rejected'});
       await json(await submit(user,{...input(),idempotencyKey:records[0].key}),200);
       await pool.query("UPDATE practice_check_rate SET window_start=date_trunc('minute',clock_timestamp()),requests=20,submissions=20 WHERE user_id=$1",[user]);
       const minute=await submit(user,input());assert.equal(minute.status,429);assert.equal(minute.headers.get('retry-after'),'60');
+      // The minute limit passes, so the save stays unconfirmed and the panel sends it again after Retry-After.
+      assert.deepEqual(await minute.clone().json(),{error:practiceCheckMessages.minuteLimit,saveState:'unconfirmed'});
       await pool.query("UPDATE practice_check_rate SET window_start=clock_timestamp()-interval '2 minutes' WHERE user_id=$1",[user]);
       await progress(user);const bucket=(await pool.query('SELECT requests,submissions FROM practice_check_rate WHERE user_id=$1',[user])).rows[0];assert.deepEqual(bucket,{requests:1,submissions:0});
     });

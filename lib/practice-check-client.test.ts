@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
-import { PracticeCheckJournal, practiceRecoveryKey } from "./practice-check-client";
+import { PracticeCheckJournal, ReceiptMismatch, journalMessages, practiceRecoveryKey } from "./practice-check-client";
 const version = "a".repeat(64);
 const input = (latex = "4.9") => ({ problemId: "incline", version, answers: [{ partId: "answer", latex }] });
 function storage() {
@@ -46,14 +46,14 @@ test("storage failures preserve full visible draft and prevent a saved-check req
   journal.edit({ answer: "old" }); const previous = disk.getItem(journal.key);
   disk.setItem = () => { throw Error("quota"); };
   const value = "x".repeat(210); journal.edit({ answer: value });
-  assert.equal(journal.book.answers.answer, value); assert.match(journal.warning, /copy your answers/);
+  assert.equal(journal.book.answers.answer, value); assert.equal(journal.warning, journalMessages.unavailable);
   assert.equal(journal.begin(input(), randomUUID), null); assert.equal(journal.retry(), null);
   assert.equal(disk.getItem(journal.key), previous);
 });
 test("hard recovery budget preserves the complete in-memory draft without truncation", () => {
   const disk = storage(), journal = new PracticeCheckJournal("A", "incline", version, disk);
   const value = "x".repeat(2_000_001); journal.edit({ answer: value });
-  assert.equal(journal.book.answers.answer, value); assert.match(journal.warning, /Recovery is unavailable/);
+  assert.equal(journal.book.answers.answer, value); assert.equal(journal.warning, journalMessages.unavailable);
   assert.equal(journal.begin(input(), randomUUID), null); assert.equal(disk.values.size, 0);
 });
 test("unreadable or retargeted recovery is left untouched and blocks new saved intents", () => {
@@ -62,12 +62,16 @@ test("unreadable or retargeted recovery is left untouched and blocks new saved i
     const journal = new PracticeCheckJournal("A", "incline", version, disk);
     journal.edit({ answer: "new typed work" }); assert.equal(journal.begin(input(), randomUUID), null);
     assert.equal(disk.getItem(key), raw); assert.equal(journal.book.answers.answer, "new typed work");
+    // The unreadable entry keeps its own warning after an edit, instead of the general one about this browser.
+    assert.equal(journal.warning, journalMessages.unreadable);
   }
 });
 test("mismatched and malformed receipts retain the original immutable retry", () => {
   const journal = new PracticeCheckJournal("A", "incline", version, storage()); journal.begin(input(), randomUUID);
   const original = journal.retry();
   for (const value of [{}, receipt(input("1")), receipt({ ...input(), version: "b".repeat(64) })]) assert.throws(() => journal.accept(value));
+  // A reply for other answers says so in plain words, and the panel shows it instead of retrying.
+  assert.throws(() => journal.accept(receipt(input("1"))), (error: unknown) => error instanceof ReceiptMismatch && error.message === journalMessages.mixedUp);
   assert.deepEqual(journal.retry(), original);
 });
 test("local cleanup failure after a saved receipt keeps the same safe retry key", () => {

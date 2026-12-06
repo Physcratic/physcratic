@@ -83,6 +83,8 @@ export type RequestFailureCopy = {
   uncertainLead?: string;
   /** Used when the cause is unknown. Defaults to a plain sentence. */
   fallback?: string;
+  /** This screen's words for a cause, in place of the general sentence, such as "The checker took too long." */
+  kinds?: Partial<Record<RequestFailureKind, string>>;
   /** Always true of this screen, such as where the student's work is kept. */
   after?: string;
   /** Added only when the request may have gone through anyway: lost connection, timeout, unreadable reply, server error. */
@@ -97,7 +99,7 @@ export function requestFailureMessage(error: unknown, copy: RequestFailureCopy =
   // A server message without a full stop would run into the next sentence.
   const body = server
     ? /[.!?]$/.test(server) ? server : `${server}.`
-    : kind ? requestFailureText[kind] : copy.fallback ?? "Something went wrong.";
+    : kind ? copy.kinds?.[kind] ?? requestFailureText[kind] : copy.fallback ?? "Something went wrong.";
   const unsure = kind !== null && uncertain.has(kind) && !readableMessage(error);
   return [unsure ? copy.uncertainLead ?? copy.lead : copy.lead, body, copy.after, unsure ? copy.ifUncertain : undefined]
     .filter((part): part is string => Boolean(part))

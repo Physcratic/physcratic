@@ -2,7 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Lightbulb, Loader2, RotateCcw } from "lucide-react";
+import { ArrowRight, CircleAlert, Lightbulb, Loader2, RotateCcw } from "lucide-react";
 import { archiveAnswerLimit, type ArchiveMetadata, type ArchivePartResult } from "@/lib/archive-grading-contracts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,14 @@ export type AnswerPart = ArchiveMetadata["parts"][number];
 const infinity: PaletteItem = { id: "infinity-part", label: "∞", name: "∞ infinity", insert: "\\infty", group: "other", readable: true };
 /** A help line this short is shown under its box. Longer help goes into the notes at the end. */
 export const shortHelp = 60;
+
+/** The line under the Check heading. It names the worked solution only when the page has one the student can open. */
+export function checkIntro(workedSolution: boolean) {
+  return workedSolution ? "Only final answers are checked. Review your reasoning and any self-review parts with the worked solution." : "Only final answers are checked.";
+}
+/** Above a request error. Typed answers are never cleared by a failed check. */
+export const checkErrorTitle = "Could not check your answers";
+export const checkErrorKept = "Your answers are still in the boxes.";
 
 /** A part is correct while its answer is the one a check marked correct. The bar, the cards and the Solved note all read this. */
 export function partIsCorrect(correctAnswers: Readonly<Record<string, string>>, answers: Readonly<Record<string, string>>, partId: string) {
@@ -61,9 +69,14 @@ export type AnswerCheckFormProps = {
   correctAnswers: Readonly<Record<string, string>>;
   correctMessages: Readonly<Record<string, string>>;
   busy: boolean;
+  /** A failed request: the server or the connection. Shown with a title, the note that answers are kept, and errorAction. */
   error: string;
   /** Shown at the end of the error, for example a button that reloads the fields. */
   errorAction?: ReactNode;
+  /** A problem with what was typed, such as an empty box. Shown under the boxes with no title. */
+  inputError?: string;
+  /** The page has a worked solution the student can open. Arena and the archive leave it out and always have one. */
+  workedSolution?: boolean;
   /** Check is disabled for a reason the form does not know about. Busy always disables it. */
   checkDisabled?: boolean;
   /** Self-review parts get a box for the student's reasoning. */
@@ -91,7 +104,7 @@ export type AnswerCheckFormProps = {
  * and the error. It holds no answers or results of its own. Whoever renders it decides how a check is sent and kept.
  * An expression is typed in one maths field with a palette under it. A number is a plain box.
  */
-export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
+export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
   const fieldPrefix = useId();
   const summary = results ? (saved ? summariseSavedCheck(results) : summariseCheck(results)) : null;
   const gradable = parts.filter((part) => part.kind !== "self-review");
@@ -149,12 +162,13 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
         </Field></div>;
       })}
     </FieldGroup>
+    {inputError && <p role="alert" className="flex items-start gap-2 text-sm text-danger-ink"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{inputError}</p>}
     {notes.length > 0 && <details className="min-w-0 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Notes for each part</summary><ul className="flex flex-col gap-2 pt-3 text-sm leading-relaxed text-muted-foreground">{notes.map((part) => <li key={part.id} id={part.kind === "numeric" ? `${fieldId(part.id)}-help` : undefined}><strong className="font-medium text-foreground">{bareLabel(part.sourcePart)} {part.label}.</strong> {part.help}</li>)}</ul></details>}
     <div className="flex min-w-0 flex-col gap-4">
       <StepHeading step={3} as="h3" id="step-check" tabIndex={focusableCheckHeading ? -1 : undefined} className={focusableCheckHeading ? "scroll-mt-24 focus:outline-none" : undefined}>Check</StepHeading>
-      <p className="text-sm text-muted-foreground">Only final answers are checked. Review your reasoning and any self-review parts with the worked solution.</p>
+      <p className="text-sm text-muted-foreground">{checkIntro(workedSolution)}</p>
       {notices}
-      {error && <Alert variant="destructive"><AlertTitle>Could not check your answers</AlertTitle><AlertDescription>{error} Your input is unchanged. Copy your answers before refreshing if the problem changed. {errorAction}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive"><AlertTitle>{checkErrorTitle}</AlertTitle><AlertDescription>{error} {checkErrorKept} {errorAction}</AlertDescription></Alert>}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" data-tour="check-button" className="min-h-11 px-6" disabled={busy || checkDisabled}>{busy && <Loader2 className="animate-spin" data-icon="inline-start" />}{busy ? "Checking…" : typeof locked === "string" ? locked : "Check answer"}</Button>
         {footer}

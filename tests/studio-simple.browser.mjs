@@ -444,6 +444,8 @@ try {
   await studioBar(page).getByRole("button", { name: "2 things left" }).click();
   await studioBar(page).getByRole("button", { name: "Details: Tick the box to say you wrote this problem." }).waitFor();
   await studioBar(page).getByRole("button", { name: "Details: Add a difficulty rating from 0 to 4,000." }).click();
+  // The bar sets the target and the editor moves focus on the next animation frame, so the click can resolve first. Wait for focus, then assert.
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-simple-field") === "difficulty", null, { timeout: 3000 }).catch(() => {});
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-simple-field")), "difficulty", "the bar moves focus to the rating");
   await page.getByText("Add a difficulty rating from 0 to 4,000.", { exact: true }).waitFor({ timeout: 3000 });
   assert.equal((await pool.query("SELECT state FROM authored_problem WHERE id=$1", [id])).rows[0].state !== "published", true, "nothing was published");
