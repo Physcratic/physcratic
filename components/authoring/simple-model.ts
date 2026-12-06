@@ -14,8 +14,10 @@ import {
 import { bareLabel } from "@/lib/part-colors";
 import { parseRating } from "@/lib/rating-bands";
 import { checkSampled, undecidedMessage } from "@/lib/sampled-check";
+import { describeAuthoredResult } from "@/lib/authored-feedback";
+import { resultMessage } from "@/lib/solve-feedback";
 import { answerFromBuffer } from "@/lib/authored-student";
-import { normalizeNumericUnits } from "@/lib/authored-grading-contracts";
+import { normalizeNumericUnits, type GradeEvaluation } from "@/lib/authored-grading-contracts";
 import { authoredKeySchema, hasAuthoredStatement, publishableDraftSchema } from "@/lib/problem-authoring";
 import { draftPayload, moveItem, setPartAnswerMode, type EditorBlock, type EditorDraft } from "@/lib/problem-authoring-editor";
 import { codeOfIssue, type IssueCode } from "@/lib/problem-authoring-codes";
@@ -898,12 +900,20 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
 // ---------------------------------------------------------------------------------------------------------------
 
 export type Verdict = "correct" | "incorrect" | "needs-review" | "ungraded";
-/** The labels a student sees. tests/simple-model.test.ts checks they still match the student page. */
+/** The student's result for a Studio verdict. Words and tone come from lib/authored-feedback.ts, as on the student page. */
+function studentResult(verdict: Verdict) {
+  // The mapper only reads the status, and the reason for an ungraded one. A Studio part with no key is the manual case.
+  const evaluation = (verdict === "ungraded" ? { status: "ungraded", reason: "manual" } : { status: verdict, reason: "" }) as GradeEvaluation;
+  const shown = describeAuthoredResult(evaluation);
+  if (!shown) throw new Error(`No student label for ${verdict}`);
+  return shown;
+}
+/** The labels a student sees, taken from the same mapper as the student page. */
 export const verdictLabel: Record<Verdict, string> = {
-  correct: "Correct",
-  incorrect: "Incorrect",
-  "needs-review": "Needs review",
-  ungraded: "Ungraded",
+  correct: studentResult("correct").label,
+  incorrect: studentResult("incorrect").label,
+  "needs-review": studentResult("needs-review").label,
+  ungraded: studentResult("ungraded").label,
 };
 export type TestResult =
   | { kind: "none"; message: string }
@@ -1003,21 +1013,34 @@ export function testAnswer(input: { key: Key; seed: string; text: string; units:
 
 /** Plain words under the verdict. The labels are the student's. The reasons are for the author. */
 export function verdictExplanation(verdict: Verdict, reason: string): string {
+  const sees = `A student who types this sees ${verdictLabel[verdict]}.`;
   switch (verdict) {
     case "correct":
-      return "A student who types this sees Correct.";
+      return sees;
     case "incorrect":
-      return reason === "outside-tolerance"
-        ? "A student who types this sees Incorrect. It is outside the allowed tolerance."
-        : "A student who types this sees Incorrect. It disagrees with your answer for some test values.";
+      return reason === "outside-tolerance" ? `${sees} It is outside the allowed tolerance.` : `${sees} It disagrees with your answer for some test values.`;
     case "ungraded":
       return "This part is not checked automatically.";
     default:
-      if (reason === "units-mismatch") return "A student who types this sees Needs review. The unit is not the one in your answer.";
-      if (reason === "units-unsupported") return "A student who types this sees Needs review. The checker does not know this unit.";
-      if (reason === "symbolic-unsupported") return "A student who types this sees Needs review. The checker could not read it, or it uses a symbol the problem does not have.";
+      if (reason === "units-mismatch") return `${sees} The unit is not the one in your answer.`;
+      if (reason === "units-unsupported") return `${sees} The checker does not know this unit.`;
+      if (reason === "symbolic-unsupported") return `${sees} The checker could not read it, or it uses a symbol the problem does not have.`;
       if (reason === "time-limit" || reason === "few-valid-sets" || reason === "key-unreadable" || reason === "exclusion")
-        return `A student who types this sees Needs review. ${undecidedMessage(reason)}`;
-      return "A student who types this sees Needs review.";
+        return `${sees} ${resultMessage("inconclusive", undecidedMessage(reason))}`;
+      return sees;
   }
+}
+
+/**
+ * What the Test an answer box prints for a result the checker gave. The label and the sentence under it are the
+ * student page's words. An unreadable answer shows the student's label and message, not the reader's own error.
+ * Null for the author only states with no student result (no key yet, nothing typed).
+ */
+export function describeTestResult(result: TestResult): { label: string; text: string } | null {
+  if (result.kind === "checked") return { label: verdictLabel[result.verdict], text: verdictExplanation(result.verdict, result.reason) };
+  if (result.kind === "unreadable") {
+    const shown = describeAuthoredResult({ status: "ungraded", reason: "invalid-input" });
+    return shown ? { label: shown.label, text: resultMessage(shown.status, shown.message ?? "") } : null;
+  }
+  return null;
 }

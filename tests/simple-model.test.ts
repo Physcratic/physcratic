@@ -3,6 +3,8 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { studentGradeSchema } from "../lib/authored-attempt-contracts";
 import test from "node:test";
+import { describePartResult } from "../lib/solve-feedback";
+import type { Verdict } from "../components/authoring/simple-model";
 import { ratingBands } from "../lib/rating-bands"
 import { publishableDraftSchema, authoredDraftSchema, authoredDocumentSchema, publicAuthoredContent } from "../lib/problem-authoring";
 import type { EditorDraft } from "../lib/problem-authoring-editor";
@@ -73,6 +75,7 @@ import {
   setRights,
   setUnits,
   spansToText,
+  describeTestResult,
   testAnswer,
   textToSpans,
   unitHint,
@@ -500,14 +503,56 @@ test("the unit list is the one the student checker knows", async () => {
   assert.ok(knownUnit("1") && knownUnit(""));
 });
 
-test("Studio names every stored community status, while the student page uses the archive words", () => {
-  // Studio's Test an answer keeps its own words for now. The student page shows the archive labels through
-  // lib/authored-answer-form.ts since Phase 16 PR 3. Aligning Studio is a separate follow-up.
+test("Studio's Test an answer uses the student page's words for every result it can get", () => {
+  // The stored statuses are the same four. Their words come from lib/authored-feedback.ts, as on the student page.
   const stored = studentGradeSchema.options.map((option) => option.shape.status.value);
   assert.deepEqual(Object.keys(verdictLabel).sort(), [...stored].sort());
-  assert.deepEqual(verdictLabel, { correct: "Correct", incorrect: "Incorrect", "needs-review": "Needs review", ungraded: "Ungraded" });
-  const source = readFileSync(new URL("../components/authored/student-workspace.tsx", import.meta.url), "utf8");
-  assert.ok(source.includes("savedResults(receipt.attempt)"), "the student page maps a saved attempt to the archive words");
+  assert.deepEqual(verdictLabel, { correct: "Correct", incorrect: "Not correct", "needs-review": "Could not be decided", ungraded: "Check this one yourself" });
+  const checked = (verdict: Verdict, reason: string) => describeTestResult({ kind: "checked", verdict, reason });
+  const sentence = (label: string, rest = "") => ({ label, text: `A student who types this sees ${label}.${rest}` });
+  assert.deepEqual(checked("correct", "within-tolerance"), sentence("Correct"));
+  assert.deepEqual(checked("correct", "symbolic-equivalent"), sentence("Correct"));
+  assert.deepEqual(checked("incorrect", "outside-tolerance"), sentence("Not correct", " It is outside the allowed tolerance."));
+  assert.deepEqual(checked("incorrect", "symbolic-counterexample"), sentence("Not correct", " It disagrees with your answer for some test values."));
+  assert.deepEqual(checked("needs-review", "units-mismatch"), sentence("Could not be decided", " The unit is not the one in your answer."));
+  assert.deepEqual(checked("needs-review", "units-unsupported"), sentence("Could not be decided", " The checker does not know this unit."));
+  assert.deepEqual(checked("needs-review", "symbolic-unsupported"), sentence("Could not be decided", " The checker could not read it, or it uses a symbol the problem does not have."));
+  assert.deepEqual(checked("needs-review", "time-limit"), sentence("Could not be decided", " The check took too long, so nothing was marked. Try a shorter form of the answer."));
+  assert.deepEqual(checked("needs-review", "few-valid-sets"), sentence("Could not be decided", " We could not find enough test values where the reference answer is defined, so nothing was marked. Compare your answer with the worked solution."));
+  assert.deepEqual(checked("needs-review", "key-unreadable"), sentence("Could not be decided", " This part cannot be checked automatically. Compare your answer with the worked solution."));
+  assert.deepEqual(checked("needs-review", "other"), sentence("Could not be decided"));
+  assert.deepEqual(checked("ungraded", "manual"), { label: "Check this one yourself", text: "This part is not checked automatically." });
+  // An answer the reader refuses gets the student's label and message, not the reader's own error.
+  assert.deepEqual(describeTestResult({ kind: "unreadable", message: "Enter a number." }), { label: "Could not read this answer", text: "Check the symbols, brackets and units, then try again." });
+  // The author only states keep their own text and have no student result.
+  assert.equal(describeTestResult({ kind: "none", message: "Type an answer to see what the checker says." }), null);
+  // Every result the Studio produces is the mapper's own label for the same status.
+  for (const [verdict, status] of [["correct", "correct"], ["incorrect", "incorrect"], ["needs-review", "inconclusive"], ["ungraded", "self-review"]] as const)
+    assert.equal(verdictLabel[verdict], describePartResult(status).label);
+});
+
+test("every result the Studio gives for a real answer reads as the student's words", () => {
+  const d = easyDraft("9.8", "m");
+  const key = privateFor(d, allParts(d)[0].part.id).key;
+  const words = (text: string, units: string) => describeTestResult(testAnswer({ key, seed: "x", text, units }));
+  assert.equal(words("9.8", "m")?.label, "Correct");
+  assert.equal(words("1", "m")?.label, "Not correct");
+  assert.equal(words("9.8", "s")?.label, "Could not be decided");
+  assert.equal(words("abc", "m")?.label, "Could not read this answer");
+});
+
+test("Studio's Test an answer does not go back to its own result strings", () => {
+  const model = readFileSync(new URL("../components/authoring/simple-model.ts", import.meta.url), "utf8");
+  const editor = readFileSync(new URL("../components/authoring/simple-editor.tsx", import.meta.url), "utf8");
+  // The words come from the shared mapper and message helpers.
+  assert.ok(model.includes('from "@/lib/authored-feedback"') && model.includes("describeAuthoredResult"));
+  assert.ok(model.includes('from "@/lib/solve-feedback"') && model.includes("resultMessage"));
+  assert.ok(editor.includes("describeTestResult(result)"), "the preview prints the mapped result");
+  assert.ok(editor.includes("<strong>{shown.label}.</strong> {shown.text}"), "the preview prints the mapped label and sentence as they are");
+  // None of the old Studio words, and no label written by hand, appears in either file.
+  for (const source of [model, editor])
+    for (const old of ["sees Incorrect", "sees Needs review", "sees Correct", "sees Ungraded", '"Needs review"', '"Incorrect"', '"Ungraded"'])
+      assert.ok(!source.includes(old), `Studio source has its own string ${old}`);
 });
 
 test("Studio's Final Answer refuses a bare log, so a new key is explicit, and accepts ln and log10", () => {

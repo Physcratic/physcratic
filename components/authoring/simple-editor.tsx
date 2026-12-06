@@ -77,10 +77,9 @@ import {
   setUnits,
   sourceState,
   simpleIssues,
+  describeTestResult,
   testAnswer,
   unitHint,
-  verdictExplanation,
-  verdictLabel,
   type Key,
 } from "./simple-model";
 
@@ -1044,6 +1043,7 @@ function TryAnswer({ draft, partId, label, tour }: { draft: EditorDraft; partId:
   const key: Key = privateFor(draft, partId).key;
   const symbols = key?.kind === "expression" ? key.variables.map((v) => v.name) : [];
   const result = testAnswer({ key, seed: `${draft.problemId}:${partId}`, text, units });
+  const shown = text.trim() ? describeTestResult(result) : null;
   return (
     <div className="space-y-3 rounded-lg border-2 border-dashed border-muted-foreground/70 bg-muted/60 p-4" data-tour={tour ? "studio-try" : undefined} data-answer-preview="">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1068,11 +1068,11 @@ function TryAnswer({ draft, partId, label, tour }: { draft: EditorDraft; partId:
         <MathAnswerField id={`${base}-t`} labelId={`${base}-label`} value={text} onChange={setText} symbols={symbols} maxLength={180} placeholder="" />
       ) : null}
       <p role="status" aria-live="polite" data-test-result="" className="text-base">
-        {result.kind === "checked" ? (
+        {shown ? (
           <>
-            <strong>{verdictLabel[result.verdict]}.</strong> {verdictExplanation(result.verdict, result.reason)}
+            <strong>{shown.label}.</strong> {shown.text}
           </>
-        ) : text.trim() ? (
+        ) : text.trim() && result.kind === "none" ? (
           result.message
         ) : null}
       </p>
