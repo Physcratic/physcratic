@@ -1339,6 +1339,66 @@ try {
     0,
   );
   assert.equal(revealCount(), beforeStale);
+  // A lead-in: part a has sub-parts and Studio saved it as a manual part, so its text is part of the problem with no box,
+  // no manual note and no attempt. Part b has a numeric answer and a sub-part, as an older problem can, and keeps its box.
+  {
+    const p = (label, answerMode, words) => ({ id: randomUUID(), label, answerMode, blocks: [text(words)] });
+    const leadParts = [
+      p("a", "manual", "Two springs hang from a ceiling."),
+      p("a(i)", "numeric", "Find the ratio of the stretches."),
+      p("a(ii)", "numeric", "Find the ratio of the energies."),
+      p("b", "numeric", "Find the ratio of the periods."),
+      p("b(i)", "numeric", "Find it again for a heavier mass."),
+    ];
+    const lead = {
+      content: { ...doc.content, title: "Two Springs", context: [text("Two springs and one mass.")], attachments: [], sections: [{ id: randomUUID(), title: "", blocks: [], parts: leadParts }] },
+      privateParts: leadParts.map((x) => ({ partId: x.id, key: x.answerMode === "manual" ? { kind: "manual" } : { kind: "numeric", value: 2, units: "1", absTol: 0, relTol: 0 }, hints: [], solution: [] })),
+    };
+    problemId = (await json(await author("create", req("author", lead)), 201)).problemId;
+    await json(await author("publish", req("author", { version: 1 }), problemId));
+    const [leadIn, ai, aii, b, bi] = leadParts;
+    await context.clearCookies();
+    await context.addCookies([{ name: "viewer", value: "A", url: origin }]);
+    await page.goto(`${origin}/dashboard/authored/${problemId}`);
+    await page.getByRole("heading", { name: "Two Springs", exact: true }).waitFor();
+    const statement = page.getByRole("article", { name: "Published problem statement" });
+    for (const width of [375, 1440]) {
+      for (const theme of ["light", "dark"]) {
+        const label = `${width} ${theme} lead-in`;
+        await page.setViewportSize({ width, height: width === 375 ? 812 : 1000 });
+        await page.evaluate((t) => document.documentElement.classList.toggle("dark", t === "dark"), theme);
+        await statement.getByText("Two springs hang from a ceiling.", { exact: true }).waitFor();
+        assert.equal(await statement.getByRole("button", { name: "Answer part a", exact: true }).count(), 0, `${label}: no answer button for the lead-in`);
+        for (const x of ["a(i)", "a(ii)", "b", "b(i)"]) assert.equal(await statement.getByRole("button", { name: `Answer part ${x}`, exact: true }).count(), 1, `${label}: part ${x} is answered`);
+        const choose = page.getByLabel("Choose part", { exact: true });
+        assert.deepEqual(await choose.locator("option").evaluateAll((os) => os.map((o) => o.value)), [ai.id, aii.id, b.id, bi.id], `${label}: the lead-in is not in the part list`);
+        assert.equal(await choose.inputValue(), ai.id, `${label}: the first part to answer is a(i)`);
+        const workspace = page.locator("#answer-workspace");
+        assert.equal(await workspace.getByText(/Manual answer|Your answer is saved to your account but not checked automatically/).count(), 0, `${label}: no manual note`);
+        assert.equal(await workspace.locator("textarea").count(), 0, `${label}: no self-review box`);
+        const audit = await new AxeBuilder({ page }).analyze();
+        assert.deepEqual(audit.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })), [], `${label}: axe`);
+        const small = await page.evaluate(() => [...document.querySelectorAll("article button, #answer-workspace button, #answer-workspace select, #answer-workspace input")].filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 43.5).map((el) => (el.getAttribute("aria-label") || el.textContent).trim().slice(0, 30)));
+        assert.deepEqual(small, [], `${label}: 44px targets`);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${label}: no sideways scroll`);
+      }
+    }
+    // Check works with only the sub-part's answer, and no answer is ever sent for the lead-in.
+    const before = postBodies.length;
+    await page.getByLabel(/Numerical answer$/).fill("2");
+    await page.getByLabel("Units", { exact: true }).fill("1");
+    await submit();
+    await saved("Correct");
+    await page.getByRole("button", { name: "Answer part b", exact: true }).click();
+    await page.getByLabel(/Numerical answer$/).fill("2");
+    await page.getByLabel("Units", { exact: true }).fill("1");
+    await submit();
+    await saved("Correct");
+    assert.deepEqual(postBodies.slice(before).map((x) => x.partId), [ai.id, b.id], "only the answered parts are sent, the numeric parent included");
+    assert.equal(postBodies.some((x) => x.partId === leadIn.id), false, "nothing is sent for the lead-in");
+    assert.deepEqual(errors, []);
+    console.log("PASS lead-in: no box, note or attempt for the lead-in, boxes for the sub-parts and a numeric parent, 375 and 1440, light and dark, axe and 44px");
+  }
   console.log(
     "PASS Phase6C-B author opt-in/revoke, PDF-only explicit reveal, no preload, assisted submission, account clearing and axe",
   );
