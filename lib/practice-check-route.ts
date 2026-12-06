@@ -5,10 +5,21 @@ export function practiceChecksEnabled(env: Record<string, string | undefined> = 
   return env.PRACTICE_CHECKS_ENABLED === 'true';
 }
 
+export const practiceRouteMessages = {
+  disabledSave: 'Saving checks is turned off right now. Use Check without saving.',
+  disabledRead: 'Saved checks are turned off right now.',
+  unavailable: 'Saved practice checks are temporarily unavailable.',
+} as const;
+
+/**
+ * Turned off is final for a save: the same request is refused again until the setting changes, so the answer panel
+ * shows the message with no retry note and the retrier stops instead of backing off. A temporary failure stays
+ * unconfirmed and is retried.
+ */
 function unavailable(action: PracticeCheckAction, disabled = false) {
   return Response.json({
-    error: disabled ? 'Saved practice checks are disabled.' : 'Saved practice checks are temporarily unavailable.',
-    ...(action === 'submit' ? { saveState: 'unconfirmed' } : {}),
+    error: disabled ? (action === 'submit' ? practiceRouteMessages.disabledSave : practiceRouteMessages.disabledRead) : practiceRouteMessages.unavailable,
+    ...(action === 'submit' ? { saveState: disabled ? 'rejected' : 'unconfirmed' } : {}),
   }, { status: 503, headers: {
     'Cache-Control': 'private, no-store',
     'Vary': 'Cookie, X-Practice-Account',

@@ -140,7 +140,8 @@ for (const [screen, copy] of Object.entries(failureCopy) as [string, (typeof fai
       const message = requestFailureMessage(error, copy, true);
       const unsure = uncertainKinds.has(kind);
       assertNoRawText(message);
-      assert.ok(message.includes(requestFailureText[kind]), message);
+      const own = "kinds" in copy ? (copy.kinds as Partial<Record<RequestFailureKind, string>>)[kind] : undefined;
+      assert.ok(message.includes(own ?? requestFailureText[kind]), message);
       const lead = unsure && "uncertainLead" in copy ? copy.uncertainLead : "lead" in copy ? copy.lead : undefined;
       if (lead) assert.ok(message.startsWith(lead), message);
       if ("after" in copy) assert.ok(message.includes(copy.after), message);
@@ -148,7 +149,7 @@ for (const [screen, copy] of Object.entries(failureCopy) as [string, (typeof fai
     });
 
 test("every message follows the copy rules: no dashes or semicolons, sentence case, no promise of an automatic retry", () => {
-  const texts = [...Object.values(requestFailureText), ...Object.values(failureCopy).flatMap((copy) => Object.values(copy))];
+  const texts = [...Object.values(requestFailureText), ...Object.values(failureCopy).flatMap((copy) => Object.values(copy).flatMap((value) => typeof value === "string" ? [value] : Object.values(value)))];
   for (const text of texts) {
     assert.doesNotMatch(text, /[—–;]|\s-\s/, text);
     assert.match(text, /^[A-Z]/, text);

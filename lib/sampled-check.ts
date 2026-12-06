@@ -173,6 +173,6 @@ export function checkSampled(input: SampledInput): SampledOutcome {
 /** Plain words for an undecided check. Shown to the student. */
 export function undecidedMessage(reason: Extract<SampledOutcome, { status: "undecided" }>["reason"]): string {
   if (reason === "time-limit") return "Could not be decided. The check took too long, so nothing was marked. Try a shorter form of the answer.";
-  if (reason === "few-valid-sets") return "Could not be decided. We could not find enough test values where the reference answer is defined, so nothing was marked. Compare your answer with the worked solution.";
+  if (reason === "few-valid-sets") return "We couldn't check this one automatically. Compare your answer with the worked solution.";
   return "Could not be decided. This part cannot be checked automatically. Compare your answer with the worked solution.";
 }

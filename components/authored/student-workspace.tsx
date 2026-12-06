@@ -208,6 +208,8 @@ export function StudentWorkspace({
   // The frame both problem pages share: document tabs on the left, the answer column after the statement.
   // The Worked solution tab is there only for a revision sealed as public. A legacy revision keeps its per-part button.
   const solutionTab = availability === "ready" && revision?.solutionPolicy === publicSolutionPolicy;
+  // The answer form names the worked solution only when the tab shows it. With public solutions off, the tab only says it is unavailable.
+  const workedSolution = solutionTab && publicSolutionsEnabled;
   // The steps strip lists only what this page has: Read, Answer, Check once the answer form is there, and Solution with the tab.
   const frame = (statement: ReactNode, answer: ReactNode, hasCheck = false) => {
     const ready = availability === "ready" && revision;
@@ -264,6 +266,7 @@ export function StudentWorkspace({
             invalidate={invalidate}
             denyAuth={denyAuth}
             frame={frame}
+            workedSolution={workedSolution}
           />
         ) : (
           frame(
@@ -373,6 +376,7 @@ function PrivateWorkspace({
   invalidate,
   denyAuth,
   frame,
+  workedSolution,
 }: {
   userId: string;
   problemId: string;
@@ -382,6 +386,8 @@ function PrivateWorkspace({
   denyAuth: () => void;
   /** Places the statement and the answer column in the shared problem frame. */
   frame: (statement: ReactNode, answer: ReactNode, hasCheck?: boolean) => ReactNode;
+  /** The Worked solution tab shows the solution, not only a note that it is unavailable. */
+  workedSolution: boolean;
 }) {
   const { mutate } = useSWRConfig();
   const [session] = useState(() => {
@@ -736,7 +742,8 @@ function PrivateWorkspace({
                     onTryAgain={() => session.startAnother(revision.id, part.id)}
                     tryAgainDisabled={state.busy || Boolean(pending) || !ready}
                     focusableCheckHeading
-                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next), manualNote(checkPart.help, revision.solutionPolicy === publicSolutionPolicy))}
+                    workedSolution={workedSolution}
+                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next), manualNote(checkPart.help, workedSolution))}
                     notices={receipt && verdict && (
                       <div ref={resultRef} tabIndex={-1} role="status" className="focus:outline-none">
                         <p className="break-words text-sm text-muted-foreground">
