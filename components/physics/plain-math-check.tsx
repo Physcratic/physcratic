@@ -19,11 +19,39 @@ function loadCalculator() {
   });
 }
 
+export type CalculatorFeedbackState = { error?: string; loadFailed?: boolean; value?: ReturnType<typeof runPlainMath> };
+
+/** What one press of Calculate shows. A failed engine download never reads the expression, so it is not blamed. */
+export async function calculationFeedback(
+  load: () => Promise<{ runPlainMath: typeof runPlainMath }>,
+  expression: string,
+  bindings: string,
+): Promise<CalculatorFeedbackState> {
+  let calculator: { runPlainMath: typeof runPlainMath };
+  try {
+    calculator = await load();
+  } catch {
+    return { loadFailed: true, error: "Press Calculate to try again." };
+  }
+  try {
+    return { value: calculator.runPlainMath(expression, bindings) };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not read this expression." };
+  }
+}
+
+export function CalculatorFeedback({ feedback }: { feedback: CalculatorFeedbackState | null }) {
+  return <>
+    {feedback?.error && <Alert variant="destructive"><AlertTitle>{feedback.loadFailed ? "Calculator didn't load" : "Check the expression"}</AlertTitle><AlertDescription>{feedback.error}</AlertDescription></Alert>}
+    {feedback?.value && <Alert><AlertTitle>{feedback.value.result === null ? "Notation understood" : "Calculated result"}</AlertTitle><AlertDescription><MathFormula formula={`$$${feedback.value.symbol ? `${feedback.value.symbol} = ` : ""}${feedback.value.tex}$$`} /><p className="text-lg font-semibold text-foreground">{feedback.value.result === null ? `Add values for: ${feedback.value.missing.join(", ")}` : `${feedback.value.symbol ?? "result"} = ${Number(feedback.value.result.toPrecision(12))}`}</p></AlertDescription></Alert>}
+  </>;
+}
+
 export function PlainMathCheck() {
   const id = useId();
   const [expression, setExpression] = useState("");
   const [bindings, setBindings] = useState("");
-  const [feedback, setFeedback] = useState<{ error?: string; value?: ReturnType<typeof runPlainMath> } | null>(null);
+  const [feedback, setFeedback] = useState<CalculatorFeedbackState | null>(null);
   const [calculating, setCalculating] = useState(false);
   const generation = useRef(0);
   function clearFeedback() {
@@ -35,12 +63,8 @@ export function PlainMathCheck() {
     setCalculating(true);
     setFeedback(null);
     try {
-      const calculator = await loadCalculator().catch(() => {
-        throw new Error("Could not load the calculator. Please retry.");
-      });
-      if (generation.current === request) setFeedback({ value: calculator.runPlainMath(expression, bindings) });
-    } catch (error) {
-      if (generation.current === request) setFeedback({ error: error instanceof Error ? error.message : "Could not read this expression." });
+      const next = await calculationFeedback(loadCalculator, expression, bindings);
+      if (generation.current === request) setFeedback(next);
     } finally {
       setCalculating(false);
     }
@@ -82,8 +106,7 @@ export function PlainMathCheck() {
           <p className="text-sm leading-relaxed text-muted-foreground">Angles in <strong className="font-medium text-foreground">radians</strong>. Keep units separate.</p>
         </div>
         <div aria-live="polite" role="status" aria-busy={calculating}>
-          {feedback?.error && <Alert variant="destructive"><AlertTitle>Check the expression</AlertTitle><AlertDescription>{feedback.error}</AlertDescription></Alert>}
-          {feedback?.value && <Alert><AlertTitle>{feedback.value.result === null ? "Notation understood" : "Calculated result"}</AlertTitle><AlertDescription><MathFormula formula={`$$${feedback.value.symbol ? `${feedback.value.symbol} = ` : ""}${feedback.value.tex}$$`} /><p className="text-lg font-semibold text-foreground">{feedback.value.result === null ? `Add values for: ${feedback.value.missing.join(", ")}` : `${feedback.value.symbol ?? "result"} = ${Number(feedback.value.result.toPrecision(12))}`}</p></AlertDescription></Alert>}
+          <CalculatorFeedback feedback={feedback} />
         </div>
         <Separator />
         <div className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">

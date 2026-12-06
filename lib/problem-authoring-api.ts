@@ -13,6 +13,23 @@ import { encodeDraftCursor, parseDraftCursor } from "./problem-authoring-list";
 type Action = "create" | "list" | "read" | "update" | "delete" | "preview" | "publish" | "unpublish" | "public";
 type Dependencies = { pool: Pool; user: (request: Request) => Promise<{ id: string; emailVerified?: boolean } | null | undefined>; origin: (request: Request) => boolean };
 const uuid = z.uuid().transform(v => v.toLowerCase());
+/**
+ * Studio shows these word for word, so each is a fixed sentence for the author, never built from an error.
+ * The problem limit counts every problem the author owns, published ones too, and deleting a draft does not always free
+ * a place, so the message does not promise that. PostgreSQL error 42501 can come from the moderation guard, which runs
+ * only when a problem moves to published, or from a plain permission denied when the runtime role is missing a grant.
+ * So only a publish says a moderator may have taken the problem down, and every other action blames nothing.
+ */
+export const authoringErrorText = {
+  writeLimit: "Too many changes in a short time. Wait a minute and try again.",
+  problemLimit: "You've reached the limit of 100 problems. You can still edit the ones you have.",
+  invalid: "Something in this draft can't be saved. Check what you changed last and try again.",
+  tooLarge: "This draft is too long to save. Shorten some of the text.",
+  timedOut: "Sending this change took too long. Try again.",
+  clash: "This change clashed with another one. Reload and try again.",
+  restricted: "This problem can't be published. A moderator may have taken it down.",
+  denied: "We couldn't save this right now. Try again in a minute.",
+} as const;
 const version = z.number().int().positive().max(2_147_483_646);
 const saveSchema = z.strictObject({ content: authoredDocumentSchema, privateParts: z.array(privatePartSchema).max(1500) });
 const updateSchema = saveSchema.extend({ version });
@@ -58,7 +75,7 @@ export function createProblemAuthoringApi(deps: Dependencies) {
           ON CONFLICT(user_id) DO UPDATE SET
           requests=CASE WHEN authored_write_limit.window_start=date_trunc('minute',clock_timestamp()) THEN least(authored_write_limit.requests+1,61) ELSE 1 END,
           window_start=date_trunc('minute',clock_timestamp()) RETURNING requests`, [owner]);
-        if (rows[0].requests > 60) return new Response(JSON.stringify({ error: "Authoring write limit reached. Retry next minute." }), { status: 429, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", "Retry-After": "60" } });
+        if (rows[0].requests > 60) return new Response(JSON.stringify({ error: authoringErrorText.writeLimit }), { status: 429, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store", "Retry-After": "60" } });
       }
       let body: unknown;
       if (writes.has(action)) {
@@ -99,7 +116,7 @@ export function createProblemAuthoringApi(deps: Dependencies) {
         const draft = authoredDraftSchema.parse({ ...input, problemId, version: 1 });
         await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,1))", [`author-create:${owner}`]);
         const { rows } = await client.query<{ total: number }>("SELECT count(*)::integer AS total FROM authored_problem WHERE owner_id=$1", [owner]);
-        if (rows[0].total >= 100) throw new HttpError(429, "Author problem quota reached.");
+        if (rows[0].total >= 100) throw new HttpError(429, authoringErrorText.problemLimit);
         const slug = `problem-${problemId}`;
         await client.query("INSERT INTO authored_problem(id,slug,owner_id) VALUES($1,$2,$3)", [problemId, slug, owner]);
         await client.query("INSERT INTO authored_draft(problem_id,content) VALUES($1,$2)", [problemId, JSON.stringify(draft.content)]);
@@ -166,11 +183,11 @@ export function createProblemAuthoringApi(deps: Dependencies) {
       if (client && inTransaction) await client.query("ROLLBACK").catch(() => {});
       if (error instanceof MediaReferenceError) return reply({ error: error.message }, 400);
       if (error instanceof HttpError) return reply({ error: error.message }, error.status);
-      if (error instanceof z.ZodError || error instanceof SyntaxError || error instanceof TypeError) return reply({ error: "Invalid authoring request." }, 400);
-      if (error instanceof RangeError) return reply({ error: "Authoring request too large." }, 413);
-      if (error instanceof RequestBodyTimeoutError) return reply({ error: "Authoring request timed out." }, 408);
-      if ((error as { code?: string }).code === "23505") return reply({ error: "Conflicting authoring change. Reload and retry." }, 409);
-      if ((error as { code?: string }).code === "42501") return reply({ error: "Publication is restricted. Contact an administrator for a review." }, 403);
+      if (error instanceof z.ZodError || error instanceof SyntaxError || error instanceof TypeError) return reply({ error: authoringErrorText.invalid }, 400);
+      if (error instanceof RangeError) return reply({ error: authoringErrorText.tooLarge }, 413);
+      if (error instanceof RequestBodyTimeoutError) return reply({ error: authoringErrorText.timedOut }, 408);
+      if ((error as { code?: string }).code === "23505") return reply({ error: authoringErrorText.clash }, 409);
+      if ((error as { code?: string }).code === "42501") return reply({ error: action === "publish" ? authoringErrorText.restricted : authoringErrorText.denied }, 403);
       return reply({ error: "Authoring is temporarily unavailable. Retry without discarding your draft." }, 503);
     } finally { client?.release(); }
   };
