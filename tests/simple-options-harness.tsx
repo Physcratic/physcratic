@@ -57,6 +57,8 @@ function start(): EditorDraft {
       allParts(d)[0].part.answerMode = "manual";
       d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, key: { kind: "manual" as const } } : p));
     }
+    // &solutionpdf=1: a solution PDF uploaded for the whole problem.
+    if (params.get("solutionpdf")) d.content.attachments = [...d.content.attachments, { id: crypto.randomUUID(), purpose: "solution-pdf" as const }];
     // &hintimage=1: a hint on part a with an image that has no description.
     if (params.get("hintimage")) d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, hints: [{ id: crypto.randomUUID(), kind: "image" as const, mediaId: crypto.randomUUID(), alt: "", caption: "" }] } : p));
   }

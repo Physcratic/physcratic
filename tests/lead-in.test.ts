@@ -18,6 +18,7 @@ import {
   ensureSimpleShape,
   groupOf,
   isHandGraded,
+  hasSolutionPdf,
   isLeadIn,
   privateFor,
   readAnswer,
@@ -114,7 +115,7 @@ test("a normal part still asks for its answer and worked solution", () => {
   addPart(d);
   const b = idOf(d, "b");
   setQuestion(d, b, words("Now cut one spring."));
-  assert.deepEqual(asked(d, b), ["Add the worked solution.", "Add the final answer."]);
+  assert.deepEqual(asked(d, b), ["Add the worked solution, or upload a solution PDF.", "Add the final answer."]);
   assert.deepEqual(asked(d, idOf(d, "a")), []);
   assert.deepEqual(stepSummary(d).blockers.map((x) => [x.code, x.partId]), [["part-needs-key", b]], "only part b blocks Publish");
 });
@@ -139,7 +140,7 @@ test("removing the last sub-part makes the part ask for its answer again, saved 
     assert.deepEqual(labels(d), ["a"]);
     assert.equal(isLeadIn(d, a), false);
     assert.equal(isHandGraded(d, a), false, "the automatic key is not the author picking hand-grading");
-    assert.deepEqual(asked(d, a), ["Add the worked solution.", "Add the final answer."], saved ? "with the saved key" : "with no key");
+    assert.deepEqual(asked(d, a), ["Add the worked solution, or upload a solution PDF.", "Add the final answer."], saved ? "with the saved key" : "with no key");
   }
 });
 
@@ -148,7 +149,7 @@ test("a sub-part renamed out of the group turns the parent back into a normal pa
   const a = idOf(d, "a");
   allParts(d).find((r) => r.part.label === "a(i)")!.part.label = "Part one";
   assert.equal(isLeadIn(d, a), false);
-  assert.deepEqual(asked(d, a), ["Add the worked solution.", "Add the final answer."]);
+  assert.deepEqual(asked(d, a), ["Add the worked solution, or upload a solution PDF.", "Add the final answer."]);
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -309,7 +310,7 @@ test("a lead-in that loses its sub-parts after a save goes back to an empty answ
   assert.equal(stepSummary(last).blockers.length, 0, "with the manual key the bar would say Ready to publish");
   for (const id of formerLeadIns(after, last)) setDefaultAnswer(last, id);
   assert.equal(privateFor(last, a).key, null);
-  assert.deepEqual(asked(last, a), ["Add the worked solution.", "Add the final answer."]);
+  assert.deepEqual(asked(last, a), ["Add the worked solution, or upload a solution PDF.", "Add the final answer."]);
   assert.deepEqual(stepSummary(last).blockers.map((b) => [b.code, b.partId]), [["part-needs-key", a]], "the bar asks for the final answer");
   // A sub-part renamed out of the group counts too.
   const renamed = structuredClone(after);
@@ -319,4 +320,46 @@ test("a lead-in that loses its sub-parts after a save goes back to an empty answ
   assert.deepEqual(formerLeadIns(after, last, new Set([a])), []);
   // A part that was never a lead-in is left alone.
   assert.deepEqual(formerLeadIns(last, last), []);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// With a problem level solution PDF: a lead-in never asks for a worked solution, and any other part counts the PDF
+// ---------------------------------------------------------------------------------------------------------------
+
+/** The lead-in problem with part b, a normal part with a question and an answer but no typed worked solution. */
+function withPartB(pdf: boolean): EditorDraft {
+  const d = leadInDraft();
+  addPart(d);
+  const b = idOf(d, "b");
+  setQuestion(d, b, words("Now cut one spring."));
+  applyAnswer(d, b, readAnswer("2"), "2");
+  if (pdf) d.content.attachments = [...d.content.attachments, { id: uuid(), purpose: "solution-pdf" as const }];
+  return d;
+}
+const SOLUTION_ASK = "Add the worked solution, or upload a solution PDF.";
+
+test("a lead-in with a solution PDF uploaded asks for nothing, and part b counts the PDF as its worked solution", () => {
+  const d = withPartB(true);
+  assert.equal(hasSolutionPdf(d), true);
+  assert.deepEqual(asked(d, idOf(d, "a")), [], "the lead-in asks for nothing");
+  assert.deepEqual(asked(d, idOf(d, "b")), [], "the PDF is part b's worked solution");
+  assert.deepEqual(simpleIssues(d), []);
+  assert.equal(accepts(withLeadInKeys(d)), true);
+});
+
+test("a lead-in without a solution PDF still asks for no worked solution, while part b asks for one", () => {
+  const d = withPartB(false);
+  assert.equal(hasSolutionPdf(d), false);
+  assert.deepEqual(asked(d, idOf(d, "a")), [], "the lead-in asks for nothing");
+  assert.deepEqual(asked(d, idOf(d, "b")), [SOLUTION_ASK], "part b asks for typed working or the PDF");
+});
+
+test("a non lead-in part with a solution PDF uploaded is not asked for typed working, exactly as without lead-ins", () => {
+  const d = withPartB(true);
+  // Without the sub-parts, part a is a normal part with an empty answer: the PDF covers its working, the answer is still asked.
+  removePart(d, idOf(d, "a(i)"));
+  removePart(d, idOf(d, "a(ii)"));
+  assert.equal(isLeadIn(d, idOf(d, "a")), false);
+  assert.deepEqual(asked(d, idOf(d, "a")), ["Add the final answer."]);
+  assert.ok(!simpleIssues(d).some((i) => i.message === SOLUTION_ASK), "no part asks for typed working");
 });

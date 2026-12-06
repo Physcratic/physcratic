@@ -801,11 +801,14 @@ try {
   }
 
   // 19. PDF mode: a lead-in's hints and worked solution stay editable, so an undescribed hint image can be fixed, and Publish focuses it.
+  // At 1440 with a solution PDF uploaded, at 375 without one. The PDF upload control and the lead-in's section are both on the page.
   for (const width of [375, 1440]) {
-    const { context, page } = await open("draft", { width, extra: "&leadin=1&hintimage=1", session: ["physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001", "files"] });
+    const { context, page } = await open("draft", { width, extra: `&leadin=1&hintimage=1${width === 1440 ? "&solutionpdf=1" : ""}`, session: ["physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001", "files"] });
     const a = await page.evaluate(() => window.__draft.content.sections[0].parts[0].id);
     const field = page.locator(`[data-simple-field="o:${a}"]`);
     await field.waitFor();
+    assert.equal(await page.getByRole("group", { name: "PDF attachments" }).count(), 1, `${width}: the PDF upload control is there`);
+    assert.equal(await page.getByRole("alert").filter({ hasText: /worked solution/ }).count(), 0, `${width}: no worked solution is asked for`);
     assert.equal(await field.getByText(/Answer type/).count(), 0, `${width}: no answer settings for the lead-in`);
     await publish(page);
     await until(() => page.evaluate((id) => !!document.activeElement?.closest(`[data-simple-field="o:${id}"]`) || document.activeElement?.closest("[data-simple-field]")?.getAttribute("data-simple-field") === `o:${id}`, a), "Publish focuses the lead-in's hints");
