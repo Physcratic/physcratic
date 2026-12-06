@@ -432,7 +432,7 @@ try {
   const result = part.locator("[data-test-result]");
   await until(async () => /^Correct\./.test(await result.innerText()), "answer preview: correct");
   await page.keyboard.press("Control+A"); await page.keyboard.type("m+a");
-  await until(async () => /^Incorrect\./.test(await result.innerText()), "answer preview: incorrect");
+  await until(async () => /^Not correct\./.test(await result.innerText()), "answer preview: incorrect");
   log("Answer preview:", JSON.stringify(await result.innerText()));
 
   // Where it's from (I wrote it is the default), an estimated difficulty band, then the rights tick and Publish.
@@ -711,10 +711,10 @@ try {
   const mr = mpart.locator("[data-test-result]");
   await until(async () => /^Correct\./.test(await mr.innerText()), "number correct");
   await mpart.getByLabel("Unit for part a").fill("m");
-  await until(async () => /^Needs review\./.test(await mr.innerText()), "unit mismatch");
+  await until(async () => /^Could not be decided\./.test(await mr.innerText()), "unit mismatch");
   await tn.fill("12");
   await mpart.getByLabel("Unit for part a").fill("m/s^2");
-  await until(async () => /^Incorrect\./.test(await mr.innerText()), "number incorrect");
+  await until(async () => /^Not correct\./.test(await mr.innerText()), "number incorrect");
   log("Number answer at 375:", JSON.stringify(await mr.innerText()));
   await saved(m);
   const k2 = await savedKey(draftId(m));
