@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { beginnerOwnerRatings, beginnerOwnerRatingSource, ownerRatings, ownerRatingSource } from "./owner-ratings";
+import { apho2017OwnerRatings, beginnerOwnerRatings, beginnerOwnerRatingSource, ownerRatings, ownerRatingSource } from "./owner-ratings";
 import { readFileSync } from "node:fs";
 import { beginnerOwnerRatingSource as beginnerSource, getArchiveStats, getEstimatedProblemElo, matchesEstimatedDifficulty } from "./problem-archive";
 import arena from "./arena/index.json";
@@ -179,12 +179,27 @@ test("owner-set ratings are exactly the owner's file, with their source, and cha
     "arena-the-cosmic-kitchen": 2200, "arena-the-five-fold-collision": 1650, "arena-the-gas-with-elbows": 2100,
     "arena-the-quantum-escape-room": 1950, "arena-the-string-that-answered-back": 1750, "arena-the-three-way-wave-split": 1550,
   }
-  assert.deepEqual(ownerRatings, { ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings })
-  for (const [id, rating] of Object.entries({ ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings })) assert.equal(getEstimatedProblemElo(id), rating, id)
+  assert.deepEqual(ownerRatings, { ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings })
+  for (const [id, rating] of Object.entries({ ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings })) assert.equal(getEstimatedProblemElo(id), rating, id)
   assert.equal(Object.keys(arenaRatings).filter((id) => !arena.problems.some((problem) => problem.id === id)).length, 0)
   const reviewed = new Map(difficultyReview.problems.map((problem) => [problem.id, problem.proposed]))
   for (const problem of [...arena.problems, ...catalogProblems].filter((entry) => !(entry.id in ownerRatings))) {
     const expected = reviewed.get(problem.id)
     if (expected !== undefined) assert.equal(getEstimatedProblemElo(problem.id), expected, problem.id)
   }
+})
+
+test("the owner's APhO 2017 ratings override only those three archive estimates", () => {
+  assert.deepEqual(apho2017OwnerRatings, {
+    "apho-2017-t1": 3000,
+    "apho-2017-t2": 2600,
+    "apho-2017-t3": 3000,
+  })
+  for (const [id, rating] of Object.entries(apho2017OwnerRatings)) {
+    assert.ok(catalogProblems.some((problem) => problem.id === id), id)
+    assert.equal(getEstimatedProblemElo(id), rating, id)
+  }
+  assert.equal(ratingBand(getEstimatedProblemElo("apho-2017-t1")).id, "mastery")
+  assert.equal(ratingBand(getEstimatedProblemElo("apho-2017-t2")).id, "advanced")
+  assert.equal(ratingBand(getEstimatedProblemElo("apho-2017-t3")).id, "mastery")
 })
