@@ -80,18 +80,23 @@ try {
       const lobbyHeadings = await page.locator("main h2").allTextContents();
       const cardGeometry = await page.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
         const rect = card.getBoundingClientRect();
-        return { x: rect.x, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
       }));
       const reference = await context.newPage();
       await reference.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
       ok(JSON.stringify(await reference.locator("main h2").allTextContents()) === JSON.stringify(lobbyHeadings), "same Lobby sections and order as dashboard");
       const referenceGeometry = await reference.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
         const rect = card.getBoundingClientRect();
-        return { x: rect.x, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
       }));
       ok(cardGeometry.length === referenceGeometry.length && cardGeometry.length === 5, "same five original Lobby cards");
-      // The random problem card shows a different problem on each page, so its height follows that problem's text. Every other height must match.
-      ok(cardGeometry.every((card, index) => ["x", "width", ...(card.random || referenceGeometry[index].random ? [] : ["height"])].every(key => Math.abs(card[key] - referenceGeometry[index][key]) < 1)), "original Lobby card widths, heights and columns preserved");
+      // The random problem card shows a different problem on each page, so its height follows that problem's text.
+      // At wide widths the Featured contest card shares a grid row with it and stretches to the same height, so a card is
+      // exempt from the height check when any card in its row is the random one. Every other height must match.
+      const rowHasRandom = cards => cards.map(card => cards.some(other => other.random && Math.abs(other.y - card.y) < 1));
+      const cardRowRandom = rowHasRandom(cardGeometry);
+      const referenceRowRandom = rowHasRandom(referenceGeometry);
+      ok(cardGeometry.every((card, index) => ["x", "width", ...(cardRowRandom[index] || referenceRowRandom[index] ? [] : ["height"])].every(key => Math.abs(card[key] - referenceGeometry[index][key]) < 1)), "original Lobby card widths, heights and columns preserved");
       await reference.screenshot({ path: `${evidence}/dashboard-${width}-${theme}.png`, fullPage: true });
       await reference.close();
       await practice.click();
