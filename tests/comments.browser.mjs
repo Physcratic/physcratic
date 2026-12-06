@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {mkdtemp,readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
+import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {Pool} from 'pg';
 import {createCommentsApi} from '../lib/community/comments-api.ts';
@@ -11,7 +12,7 @@ import {achievementFixtures,achievementMigrations} from './community-achievement
 const require=createRequire(import.meta.url),tools=createRequire(join(process.env.AUTHORING_BROWSER_TOOLS,'package.json'));
 const {chromium}=tools('playwright'),{default:AxeBuilder}=tools('@axe-core/playwright'),{build}=createRequire(require.resolve('tsx'))('esbuild');
 const target=new URL(process.env.AUTHORING_TEST_DATABASE_URL);assert.equal(target.hostname,'127.0.0.1');assert.equal(target.pathname,'/physcratic_authoring_test');
-const schema='comments_ui_'+randomUUID().replaceAll('-',''),admin=new Pool({connectionString:target.href}),pool=new Pool({connectionString:target.href,options:`-c search_path=${schema},public`}),key='arena:arena-mind-the-gap';const temp=await mkdtemp('/workspace/work/4-browser-');let browser,server,origin,fail=false,delay=0,ambiguous=false;const errors=[];
+const schema='comments_ui_'+randomUUID().replaceAll('-',''),admin=new Pool({connectionString:target.href}),pool=new Pool({connectionString:target.href,options:`-c search_path=${schema},public`}),key='arena:arena-mind-the-gap';const temp=await mkdtemp(join(tmpdir(),'comments-browser-'));let browser,server,origin,fail=false,delay=0,ambiguous=false;const errors=[];
 try{
  await admin.query(`CREATE SCHEMA ${schema}`);await pool.query('CREATE TABLE "user"(id text PRIMARY KEY)');for(const name of achievementMigrations.filter(n=>!n.startsWith('0007')))await pool.query('BEGIN;'+await readFile('migrations/'+name+'.up.sql','utf8')+'COMMIT;');await pool.query('BEGIN;'+await readFile('migrations/0013_community_comments.up.sql','utf8')+'COMMIT;');const f=achievementFixtures(pool);await f.user('owner',false);await f.user('other',false);const authored=await f.problem('owner');
  const root=randomUUID();await pool.query('INSERT INTO community_comment(id,problem_key,user_id,parent_id,request_id,body) VALUES($1,$2,\'other\',NULL,$3,\'Existing thread\')',[root,key,randomUUID()]);let parent=root;
