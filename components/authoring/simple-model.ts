@@ -831,6 +831,10 @@ export function issueTarget(field: string | PublishBlocker, draft?: EditorDraft)
   return kind === "question" ? `q:${id}` : kind === "answer" ? `a:${id}` : kind === "units" ? `u:${id}` : kind === "picture" ? `p:${id}` : kind === "solution" ? `s:${id}` : kind === "options" ? `o:${id}` : kind === "solution-options" ? `w:${id}` : kind;
 }
 export type SimpleIssue = { field: string; message: string };
+/** True when the draft has an uploaded solution PDF. It is problem level, not tied to a part. */
+export function hasSolutionPdf(d: Pick<EditorDraft, "content">): boolean {
+  return d.content.attachments.some((a) => a.purpose === "solution-pdf");
+}
 /** `reads` holds what the author has typed for each part's answer, when it differs from the saved key. */
 export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, string>> = {}, fileFirst = false, handGraded: ReadonlySet<string> = new Set()): SimpleIssue[] {
   const issues: SimpleIssue[] = [];
@@ -841,6 +845,8 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
   if (!fileFirst && parts.length > 0 && !hasAuthoredStatement(d.content)) issues.push({ field: `question:${parts[0].part.id}`, message: "Write the question first." });
   // A worked solution is asked for on a problem that has never been published. Older problems publish without one.
   const neverPublished = d.state === "draft";
+  // An uploaded solution PDF is the worked solution for the whole problem, so no part asks for typed working.
+  const solutionPdf = hasSolutionPdf(d);
   for (const { part } of parts) {
     const pictures = part.blocks.filter((b) => b.kind === "image");
     // Simple shows the first picture of a part in its picture box. A later one is described in the part's More options.
@@ -856,8 +862,8 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
     if (undescribed(entry.hints)) issues.push({ field: solutionOptions, message: "Describe each image in the hints." });
     if (undescribed(entry.solution)) issues.push({ field: solutionOptions, message: "Describe each image in the worked solution, in More options." });
     // Simple asks for a worked solution. Older problems can still publish without one.
-    if (!fileFirst && neverPublished && !blocksSpans(entry.solution).some((s) => (s.kind === "text" ? s.text.trim() : s.latex.trim())))
-      issues.push({ field: `solution:${part.id}`, message: "Add the worked solution." });
+    if (!fileFirst && neverPublished && !solutionPdf && !blocksSpans(entry.solution).some((s) => (s.kind === "text" ? s.text.trim() : s.latex.trim())))
+      issues.push({ field: `solution:${part.id}`, message: "Add the worked solution, or upload a solution PDF." });
     const typed = part.id in reads ? reads[part.id] : answerText(entry.key);
     const read = readAnswer(typed);
     const keyOk = authoredKeySchema.safeParse(entry.key).success;
