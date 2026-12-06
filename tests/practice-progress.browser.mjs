@@ -118,6 +118,8 @@ try{
  const off=await browser.newContext(),offPage=await off.newPage();enabled=false;await offPage.clock.install();await offPage.goto(origin);await session(offPage,'Disabled');
  await waitText(offPage,"We couldn't load your progress. Try again.");await grade(offPage,'4.9');await waitText(offPage,'Saving checks is turned off right now. Use Check without saving.');
  assert.equal(await offPage.getByText(/We'll try again shortly/).count(),0,'a save that is turned off promises no retry');
+ // Read at once, in the same render as the error, before the retrier's first timer resend could set it.
+ assert.equal(await offPage.getByText("This check wasn't saved. You can still use Check without saving.",{exact:true}).count(),1,'the refusal itself sets the line');assert.equal(await offPage.getByText(/will sync when you are back online|Press Check to send it again/).count(),0,'the line under the boxes agrees with the refusal');
  assert.equal(await offPage.getByText('Saved to your account. Your dashboard will update.',{exact:true}).count(),0);assert.equal(await count('Disabled'),0);
  const disabledPosts=posts;await offPage.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(offPage,'Checked without saving.');
  const readsBefore=progressReads;await offPage.clock.fastForward(45000);await offPage.waitForTimeout(50);
@@ -125,7 +127,7 @@ try{
  // Turned off is final: the retrier's first timer meets the same refusal and stops. It never writes.
  const step=async()=>{await offPage.clock.fastForward(60000);await offPage.waitForTimeout(150);};
  for(let n=0;n<12;n++)await step();
- const retried=posts-disabledPosts;assert.ok(retried<=1,'a refused save is not sent again on a timer');
+ const retried=posts-disabledPosts;assert.ok(retried<=1,'after a final refusal there is at most one timer resend');
  for(let n=0;n<4;n++)await step();
  assert.equal(posts-disabledPosts,retried,'and they stop once the cap is reached');assert.equal(await count('Disabled'),0);
  await off.close();enabled=true;

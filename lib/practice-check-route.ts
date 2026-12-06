@@ -13,7 +13,8 @@ export const practiceRouteMessages = {
 
 /**
  * Turned off is final for a save: the same request is refused again until the setting changes, so the answer panel
- * shows the message instead of sending it again on a timer. A temporary failure stays unconfirmed and is retried.
+ * shows the message with no retry note and the retrier stops instead of backing off. A temporary failure stays
+ * unconfirmed and is retried.
  */
 function unavailable(action: PracticeCheckAction, disabled = false) {
   return Response.json({

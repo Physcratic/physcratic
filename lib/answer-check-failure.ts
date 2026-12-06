@@ -2,7 +2,7 @@ import { ReceiptMismatch } from "./practice-check-client";
 import { requestFailureMessage } from "./request-failure";
 import { answerSaveRetry, failureCopy } from "./request-failure-copy";
 
-/** The server said it will not save this check. The same request would be refused again, so it is not retried on a timer. */
+/** The server said it will not save this check. The same request would be refused again, so the retrier stops instead of backing off. */
 export class SaveRejected extends Error {}
 
 /** What the student reads before checking, about their own input. It is shown under the boxes with no title. */
@@ -24,11 +24,27 @@ export const problemUpdatedMessage = "This problem was updated. Copy your answer
  * check that is still pending adds answerSaveRetry, because the pending save retrier sends it again.
  */
 export function checkFailureMessage(reason: unknown, saving: boolean) {
-  if (reason instanceof SaveRejected || reason instanceof ReceiptMismatch) return reason.message;
+  if (isFinalRefusal(reason)) return (reason as Error).message;
   if (!saving) return requestFailureMessage(reason, failureCopy.answerCheck);
   return `${requestFailureMessage(reason, failureCopy.answerSave)} ${answerSaveRetry}`;
 }
 
 export function serverWords(body: unknown) {
   return body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : "";
+}
+
+/** The server refused this save for good, or replied for other answers. Sending the same pending check again cannot help. */
+export function isFinalRefusal(reason: unknown) {
+  return reason instanceof SaveRejected || reason instanceof ReceiptMismatch;
+}
+
+/**
+ * The line under the boxes while a saved check is pending. After a final refusal the pending check stays in this tab,
+ * but it was not saved, so the line says that and points to Check without saving, which the panel shows with it.
+ */
+export function pendingSaveLine({ saving, stalled, refused }: { saving: boolean; stalled: boolean; refused: boolean }) {
+  if (saving) return "Saving your answer…";
+  if (refused) return "This check wasn't saved. You can still use Check without saving.";
+  if (stalled) return "Your answer is still saved on this device. Press Check to send it again.";
+  return "Your answer is saved on this device and will sync when you are back online.";
 }

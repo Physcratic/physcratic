@@ -3,9 +3,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import { authClient } from "@/lib/auth-client";
-import { PracticeCheckJournal, ReceiptMismatch, practiceSessionStorage } from "@/lib/practice-check-client";
+import { PracticeCheckJournal, practiceSessionStorage } from "@/lib/practice-check-client";
 import { ReadableRequestError, RequestFailure, confirmReply } from "@/lib/request-failure";
-import { SaveRejected, answerInputMessages, checkFailureMessage, problemUpdatedMessage, serverWords } from "@/lib/answer-check-failure";
+import { SaveRejected, answerInputMessages, checkFailureMessage, isFinalRefusal, pendingSaveLine, problemUpdatedMessage, serverWords } from "@/lib/answer-check-failure";
 import { practiceCheckInputSchema, practiceCheckReceiptSchema, type PracticeCheckRequest } from "@/lib/practice-check-contracts";
 import { PendingSaveRetrier, parseRetryAfter, type RetryStatus, type SaveOutcome } from "@/lib/pending-save-retry";
 import useSWRImmutable from "swr/immutable";
@@ -75,6 +75,8 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
   /** A quiet retry of the pending save. It never disables the answer boxes. */
   const syncing = useRef<AbortController | null>(null);
   const [syncStatus, setSyncStatus] = useState<RetryStatus>("idle");
+  /** The last save attempt ended in a final refusal. Only the words under the boxes change. */
+  const [refused, setRefused] = useState(false);
   const retrierRef = useRef<PendingSaveRetrier | null>(null);
   const syncRef = useRef<() => Promise<SaveOutcome>>(async () => "skipped");
   /** What a 429 on a save asked for with Retry-After. The retrier takes it once when it sets the next timer. */
@@ -87,7 +89,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     if (journal.account === account) return;
     pending.current?.abort(); pending.current = null; syncing.current?.abort(); syncing.current = null; setBusy(false); setResult(null); setFailure({ text: "", input: false }); setSaveMessage(""); correctAnswers.current = {}; correctMessages.current = {};
     const next = new PracticeCheckJournal(account, problemId, data.version, practiceSessionStorage());
-    setJournal(next);
+    setJournal(next); setRefused(false);
     if (journal.account === "guest" && typedWhileResolving.current && Object.keys(currentAnswers.current).length) {
       if (next.book.pending || Object.keys(next.book.answers).length || next.warning) setConflict(true);
       else next.edit(currentAnswers.current);
@@ -166,13 +168,13 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not prepare the check.", true); return; }
     const controller = new AbortController();
     pending.current = controller;
-    setBusy(true); setError(""); setResult(null); setSaveMessage(""); redraw(n => n + 1);
+    setBusy(true); setError(""); setResult(null); setSaveMessage(""); if (request) setRefused(false); redraw(n => n + 1);
     try {
       const sent = await postCheck(request, input.answers, controller);
       if (!sent) return;
       finishCheck(sent.checked, sent.receipt, input.answers);
     } catch (reason) {
-      if (!controller.signal.aborted) setError(checkFailureMessage(reason, shouldSave));
+      if (!controller.signal.aborted) { setError(checkFailureMessage(reason, shouldSave)); if (shouldSave && isFinalRefusal(reason)) setRefused(true); }
     } finally {
       if (!controller.signal.aborted) { pending.current = null; setBusy(false); redraw(n => n + 1); }
     }
@@ -188,6 +190,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     if (!request || !now.saveAccount || now.conflict || now.journal.account !== now.account || pending.current || syncing.current) return "skipped";
     const controller = new AbortController();
     syncing.current = controller;
+    setRefused(false);
     try {
       const sent = await postCheck(request, [], controller);
       if (!sent) return "skipped";
@@ -196,7 +199,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       return "saved";
     } catch (reason) {
       if (controller.signal.aborted) return "skipped";
-      if (reason instanceof SaveRejected || reason instanceof ReceiptMismatch) { setError(reason.message); return "rejected"; }
+      if (isFinalRefusal(reason)) { setError((reason as Error).message); setRefused(true); return "rejected"; }
       return "failed";
     } finally {
       if (syncing.current === controller) syncing.current = null;
@@ -250,7 +253,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
         {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
       </>}
       footer={<>
-        {journal.book.pending && saveAccount && !conflict && <p role="status" aria-live="polite" className="flex min-h-11 w-full items-center text-sm text-muted-foreground">{busy || syncStatus === "saving" ? "Saving your answer…" : syncStatus === "stalled" ? "Your answer is still saved on this device. Press Check to send it again." : "Your answer is saved on this device and will sync when you are back online."}</p>}
+        {journal.book.pending && saveAccount && !conflict && <p role="status" aria-live="polite" className="flex min-h-11 w-full items-center text-sm text-muted-foreground">{pendingSaveLine({ saving: busy || syncStatus === "saving", stalled: syncStatus === "stalled", refused })}</p>}
         {saveAccount && (journal.book.pending || journal.warning || error || conflict) && <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { void checkAnswers(true); }}>Check without saving</Button>}
         <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { currentAnswers.current = {}; correctAnswers.current = {}; correctMessages.current = {}; setAnswers({}); if (!conflict) journal.edit({}); redraw(n => n + 1); setResult(null); setError(""); }}><RotateCcw data-icon="inline-start" />Clear answers</Button>
       </>}

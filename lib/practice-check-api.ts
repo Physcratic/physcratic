@@ -14,7 +14,10 @@ type Dependencies={pool:Pool;user:(r:Request)=>Promise<User|null|undefined>;orig
 export type PracticeCheckAction='submit'|'history'|'progress';
 type Row={id:string;user_id:string;kind:'practice'|'arena';problem_id:string;version:string;answers:unknown;results:unknown;created_at:Date};
 const headers={'Cache-Control':'private, no-store','Vary':'Cookie, X-Practice-Account','X-Content-Type-Options':'nosniff'};
-/** final: the same save would be refused again soon, so the client shows the message and does not retry it on a timer. */
+/**
+ * final: the same save would be refused again soon. The reply says rejected, so the panel shows the message with no retry
+ * note, and the retrier stops after that attempt instead of backing off. At most one timer resend follows a final refusal.
+ */
 class CheckError extends Error {constructor(public status:number,message:string,public retryAfter?:string,public final=false){super(message);}}
 /** Words a student reads. The answer panel adds what it does next, such as trying the save again. */
 export const practiceCheckMessages={
@@ -22,7 +25,7 @@ export const practiceCheckMessages={
   tooLarge:"That's too much to check at once. Shorten your answers.",
   minuteLimit:'Too many checks in a minute.',
   readLimit:'Too many requests in a minute. Wait a moment and try again.',
-  dailyLimit:"You've reached today's limit for saved checks. You can still check without saving.",
+  dailyLimit:"You've reached the limit for saved checks for now. You can still check without saving.",
   signedOut:"You've been signed out. Sign in again to save this check.",
   signedOutRead:"You've been signed out. Sign in again to see your saved checks.",
   otherAccount:'You signed in as someone else in another tab. Reload this page to continue.',
@@ -64,8 +67,10 @@ export function createPracticeCheckApi(deps:Dependencies){
       const user=await deps.user(request);
       if(!user)throw new CheckError(401,action==='submit'?practiceCheckMessages.signedOut:practiceCheckMessages.signedOutRead);
       if(action==='submit'){
-        if(user.emailVerified!==true)throw new CheckError(403,'Verify your email before saving checks.');
-        if(!deps.origin(request))throw new CheckError(403,practiceCheckMessages.reload);
+        // Final: the session says the email is not verified, so sending the same save again cannot help until it is.
+        if(user.emailVerified!==true)throw new CheckError(403,'Verify your email before saving checks.',undefined,true);
+        // Final: a request from the wrong origin is refused every time. A reload gives the page the right one.
+        if(!deps.origin(request))throw new CheckError(403,practiceCheckMessages.reload,undefined,true);
         if(request.method!=='POST')throw new CheckError(405,practiceCheckMessages.reload);
       }else if(request.method!=='GET')throw new CheckError(405,practiceCheckMessages.reload);
       // A consistency guard only. The authenticated session remains the SQL identity.

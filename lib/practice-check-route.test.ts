@@ -23,7 +23,7 @@ test('disabled practice routes reject before loading any database/session bindin
       headers: { 'PRACTICE_CHECKS_ENABLED': 'true', 'X-Practice-Checks-Enabled': 'true', cookie: 'PRACTICE_CHECKS_ENABLED=true', 'X-Practice-Account': 'victim' },
     }));
     assert.equal(response.status, 503);
-    // Turned off is final for a save, so the answer panel shows the words and does not send it again on a timer.
+    // Turned off is final for a save, so the answer panel shows the words with no retry note and the retrier stops.
     assert.deepEqual(await response.json(), action === 'submit' ? { error: practiceRouteMessages.disabledSave, saveState: 'rejected' } : { error: practiceRouteMessages.disabledRead });
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     assert.equal(response.headers.get('vary'), 'Cookie, X-Practice-Account');

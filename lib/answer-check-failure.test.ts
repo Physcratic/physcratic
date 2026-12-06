@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SaveRejected, answerInputMessages, checkFailureMessage, problemUpdatedMessage } from "./answer-check-failure";
+import { SaveRejected, answerInputMessages, checkFailureMessage, isFinalRefusal, pendingSaveLine, problemUpdatedMessage } from "./answer-check-failure";
 import { ReceiptMismatch, journalMessages } from "./practice-check-client";
 import { ReadableRequestError, RequestFailure } from "./request-failure";
 import { answerSaveRetry, failureCopy } from "./request-failure-copy";
@@ -45,7 +45,9 @@ test("a saved check that is still pending says it is not saved yet and that it w
 });
 
 test("a save refused for good, or a reply for other answers, promises no retry", () => {
-  for (const words of [practiceCheckMessages.dailyLimit, practiceRouteMessages.disabledSave, practiceCheckMessages.mixedUp]) {
+  // A rolling 24 hours, so not "today".
+  assert.equal(practiceCheckMessages.dailyLimit, "You've reached the limit for saved checks for now. You can still check without saving.");
+  for (const words of [practiceCheckMessages.dailyLimit, practiceRouteMessages.disabledSave, practiceCheckMessages.mixedUp, practiceCheckMessages.reload, "Verify your email before saving checks."]) {
     assert.equal(checkFailureMessage(new SaveRejected(words), true), words);
     assert.doesNotMatch(checkFailureMessage(new SaveRejected(words), true), /try again shortly/);
   }
@@ -75,4 +77,16 @@ test("every new message follows the copy rules", () => {
   }
   // Only the panel's own retry note promises a retry.
   for (const text of texts.filter((text) => text !== answerSaveRetry)) assert.doesNotMatch(text, /we('|’)ll (try|retry)|automatically sent/i, text);
+});
+
+test("after a final refusal the line under the boxes says the check wasn't saved, not that it will sync", () => {
+  const refusedLine = "This check wasn't saved. You can still use Check without saving.";
+  for (const stalled of [false, true]) assert.equal(pendingSaveLine({ saving: false, stalled, refused: true }), refusedLine);
+  assert.equal(pendingSaveLine({ saving: true, stalled: false, refused: true }), "Saving your answer…");
+  assert.equal(pendingSaveLine({ saving: false, stalled: false, refused: false }), "Your answer is saved on this device and will sync when you are back online.");
+  assert.equal(pendingSaveLine({ saving: false, stalled: true, refused: false }), "Your answer is still saved on this device. Press Check to send it again.");
+  assert.equal(isFinalRefusal(new SaveRejected("x")), true);
+  assert.equal(isFinalRefusal(new ReceiptMismatch()), true);
+  assert.equal(isFinalRefusal(new ReadableRequestError("", 503)), false);
+  assert.doesNotMatch(refusedLine, /[—–;]|sync|send it again/);
 });

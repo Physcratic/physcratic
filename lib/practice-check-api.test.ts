@@ -72,8 +72,9 @@ test('server-owned practice/Arena ledger on disposable PostgreSQL',{skip:!url&&'
       const guest=await handleArchiveGrade(request(undefined,{problemId:'incline',version:numeric.metadata.version,answers:input().answers}),['https://physcratic.test']);
       assert.equal(guest.status,200);assert.equal((await guest.json()).results[0].status,'correct');
       assert.equal((await json(await api('submit',request(undefined,input())),401)).error,practiceCheckMessages.signedOut);
-      const unverified=await actor(false);await json(await submit(unverified,input()),403);
-      const user=await actor();await json(await api('submit',request(user,input(),{origin:'https://attacker.invalid'})),403);
+      // Both 403s are final: the same save is refused again, so the panel adds no retry note.
+      const unverified=await actor(false);assert.deepEqual(await json(await submit(unverified,input()),403),{error:'Verify your email before saving checks.',saveState:'rejected'});
+      const user=await actor();assert.deepEqual(await json(await api('submit',request(user,input(),{origin:'https://attacker.invalid'})),403),{error:practiceCheckMessages.reload,saveState:'rejected'});
       assert.equal((await pool.query('SELECT count(*)::int AS n FROM practice_check_rate')).rows[0].n,0);
     });
     await t.test('actual correct and incorrect numeric results are private and best-correct is monotonic',async()=>{
@@ -190,7 +191,7 @@ test('server-owned practice/Arena ledger on disposable PostgreSQL',{skip:!url&&'
     await t.test('rolling-day and minute limits are bounded and replay does not consume new-attempt quota',async()=>{
       const user=await actor(),records=await seed(user,100);
       const limit=await submit(user,input());assert.equal(limit.status,429);assert.equal(limit.headers.get('retry-after'),null);
-      // The daily limit is final for this save: the panel shows it and offers Check without saving, with no retry timer.
+      // The daily limit is final for this save: the panel shows it and offers Check without saving, with no retry note.
       assert.deepEqual(await limit.clone().json(),{error:practiceCheckMessages.dailyLimit,saveState:'rejected'});
       await json(await submit(user,{...input(),idempotencyKey:records[0].key}),200);
       await pool.query("UPDATE practice_check_rate SET window_start=date_trunc('minute',clock_timestamp()),requests=20,submissions=20 WHERE user_id=$1",[user]);

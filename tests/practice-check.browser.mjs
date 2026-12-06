@@ -57,7 +57,7 @@ try{
   await cookie(context,'A');
   for(const path of ['/api/practice-checks','/api/practice-progress'])assert.equal((await call(page,path)).status,503);
   const disabled=await page.request.post(origin+'/api/practice-checks?PRACTICE_CHECKS_ENABLED=true',{headers:{origin,'X-Practice-Account':'A','PRACTICE_CHECKS_ENABLED':'true',cookie:'viewer=A; PRACTICE_CHECKS_ENABLED=true'},data:body('4.9')});
-  // Turned off is final for a save, so the panel shows it and does not send it again on a timer.
+  // Turned off is final for a save, so the panel shows it with no retry note and the retrier stops.
   assert.equal(disabled.status(),503);assert.equal((await disabled.json()).saveState,'rejected');assert.equal(loads,0);
   assert.deepEqual((await pool.query('SELECT (SELECT count(*)::int FROM practice_check_attempt) AS attempts,(SELECT count(*)::int FROM practice_check_rate) AS rates')).rows[0],{attempts:0,rates:0});
   enabled=true;await cookie(context);
