@@ -1,5 +1,6 @@
 import { publicSolutionsEnabled, publicSolutionPolicy } from "@/lib/authored-solution-policy";
-import { publicSolutionPath, publicSolutionSchema } from "@/lib/authored-public-solution-contracts";
+import { publicSolutionPath } from "@/lib/authored-public-solution-contracts";
+import { parsePublicSolution } from "@/lib/authored-public-hints";
 import { PublicSolutionView } from "@/components/authored/public-solution-panel";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -48,7 +49,7 @@ export default async function AuthoredProblemPage({
     try {
       const { publicSolutionRoute } = await import("@/lib/authored-public-solution-route");
       const response = await publicSolutionRoute(new Request(`http://localhost${publicSolutionPath(initialRevision.problemId, initialRevision.id)}`), initialRevision.problemId);
-      if (response.ok) initialSolution = publicSolutionSchema.parse(await response.json());
+      if (response.ok) initialSolution = parsePublicSolution(await response.json());
     } catch { /* The client retains retry and stale-publication recovery. */ }
   }
   return <><StudentPageClient initialSolution={initialSolution} publicSolutionsEnabled={publicSolutionsEnabled()} attributionEnabled={authoredAttributionEnabled()} initialRevision={initialRevision} moderationEnabled={communityModerationUiEnabled()} commentsEnabled={communityCommentsEnabled()} statsEnabled={communityProblemStatsEnabled()} completionsEnabled={personalCompletionsEnabled()} problemId={parsed.data.toLowerCase()} />{initialSolution && <noscript><PublicSolutionView solution={initialSolution} /></noscript>}</>;
