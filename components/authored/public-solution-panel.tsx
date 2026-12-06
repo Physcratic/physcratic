@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { StatementBlocks } from "./public-content";
 import { buttonVariants } from "@/components/ui/button";
 import { AuthoredPdf } from "./statement-pdfs";
-import { publicSolutionPath, publicSolutionSchema, type PublicSolution } from "@/lib/authored-public-solution-contracts";
+import { publicSolutionPath, type PublicSolution } from "@/lib/authored-public-solution-contracts";
+import { parsePublicSolution } from "@/lib/authored-public-hints";
 import { PartLabel, SolutionCard, SolutionEmpty, SolutionLoading, SolutionRetry, SolutionSection, SolutionUnavailable } from "@/components/physics/solution-frame";
 
 /*
@@ -57,7 +58,7 @@ export function PublicSolutionPanel({ problemId, revisionId, onStale, initialSol
         if (!alive) return;
         if (response.status === 409 || response.status === 404) { setSolution(null); onStale(); return; }
         if (!response.ok) throw Error("Unavailable");
-        const data = publicSolutionSchema.parse(await response.json());
+        const data = parsePublicSolution(await response.json());
         if (data.problemId !== problemId || data.revisionId !== revisionId || data.media.some(m => m.url !== publicSolutionPath(problemId, revisionId, m.id))) throw Error("Wrong selection");
         if (alive) { setSolution(data); setFailed(false); }
       } catch { if (alive && !abort.signal.aborted) { setSolution(null); setFailed(true); } }
