@@ -81,10 +81,16 @@ test("every new message follows the copy rules", () => {
 
 test("after a final refusal the line under the boxes says the check wasn't saved, not that it will sync", () => {
   const refusedLine = "This check wasn't saved. You can still use Check without saving.";
-  for (const stalled of [false, true]) assert.equal(pendingSaveLine({ saving: false, stalled, refused: true }), refusedLine);
-  assert.equal(pendingSaveLine({ saving: true, stalled: false, refused: true }), "Saving your answer…");
-  assert.equal(pendingSaveLine({ saving: false, stalled: false, refused: false }), "Your answer is saved on this device and will sync when you are back online.");
-  assert.equal(pendingSaveLine({ saving: false, stalled: true, refused: false }), "Your answer is still saved on this device. Press Check to send it again.");
+  const idle = { syncing: false, checking: false, checkSaves: false, stalled: false, refused: false };
+  for (const stalled of [false, true]) assert.equal(pendingSaveLine({ ...idle, stalled, refused: true }), refusedLine);
+  assert.equal(pendingSaveLine({ ...idle, syncing: true, refused: true }), "Saving your answer…");
+  assert.equal(pendingSaveLine({ ...idle, checking: true, checkSaves: true, refused: true }), "Saving your answer…");
+  assert.equal(pendingSaveLine(idle), "Your answer is saved on this device and will sync when you are back online.");
+  assert.equal(pendingSaveLine({ ...idle, stalled: true }), "Your answer is still saved on this device. Press Check to send it again.");
+  // Check without saving sends nothing to save, so the line keeps what it said.
+  assert.equal(pendingSaveLine({ ...idle, checking: true, refused: true }), refusedLine);
+  assert.equal(pendingSaveLine({ ...idle, checking: true, stalled: true }), "Your answer is still saved on this device. Press Check to send it again.");
+  assert.equal(pendingSaveLine({ ...idle, checking: true }), "Your answer is saved on this device and will sync when you are back online.");
   assert.equal(isFinalRefusal(new SaveRejected("x")), true);
   assert.equal(isFinalRefusal(new ReceiptMismatch()), true);
   assert.equal(isFinalRefusal(new ReadableRequestError("", 503)), false);

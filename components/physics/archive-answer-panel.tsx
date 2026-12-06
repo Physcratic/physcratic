@@ -77,6 +77,8 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
   const [syncStatus, setSyncStatus] = useState<RetryStatus>("idle");
   /** The last save attempt ended in a final refusal. Only the words under the boxes change. */
   const [refused, setRefused] = useState(false);
+  /** The running check saves. Check without saving sets this false. */
+  const [checkSaves, setCheckSaves] = useState(false);
   const retrierRef = useRef<PendingSaveRetrier | null>(null);
   const syncRef = useRef<() => Promise<SaveOutcome>>(async () => "skipped");
   /** What a 429 on a save asked for with Retry-After. The retrier takes it once when it sets the next timer. */
@@ -168,7 +170,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not prepare the check.", true); return; }
     const controller = new AbortController();
     pending.current = controller;
-    setBusy(true); setError(""); setResult(null); setSaveMessage(""); if (request) setRefused(false); redraw(n => n + 1);
+    setBusy(true); setCheckSaves(Boolean(request)); setError(""); setResult(null); setSaveMessage(""); if (request) setRefused(false); redraw(n => n + 1);
     try {
       const sent = await postCheck(request, input.answers, controller);
       if (!sent) return;
@@ -253,7 +255,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
         {saveMessage && <p role="status" className="text-sm">{saveMessage}</p>}
       </>}
       footer={<>
-        {journal.book.pending && saveAccount && !conflict && <p role="status" aria-live="polite" className="flex min-h-11 w-full items-center text-sm text-muted-foreground">{pendingSaveLine({ saving: busy || syncStatus === "saving", stalled: syncStatus === "stalled", refused })}</p>}
+        {journal.book.pending && saveAccount && !conflict && <p role="status" aria-live="polite" className="flex min-h-11 w-full items-center text-sm text-muted-foreground">{pendingSaveLine({ syncing: syncStatus === "saving", checking: busy, checkSaves, stalled: syncStatus === "stalled", refused })}</p>}
         {saveAccount && (journal.book.pending || journal.warning || error || conflict) && <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { void checkAnswers(true); }}>Check without saving</Button>}
         <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { currentAnswers.current = {}; correctAnswers.current = {}; correctMessages.current = {}; setAnswers({}); if (!conflict) journal.edit({}); redraw(n => n + 1); setResult(null); setError(""); }}><RotateCcw data-icon="inline-start" />Clear answers</Button>
       </>}

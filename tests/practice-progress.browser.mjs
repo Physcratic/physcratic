@@ -121,13 +121,19 @@ try{
  // Read at once, in the same render as the error, before the retrier's first timer resend could set it.
  assert.equal(await offPage.getByText("This check wasn't saved. You can still use Check without saving.",{exact:true}).count(),1,'the refusal itself sets the line');assert.equal(await offPage.getByText(/will sync when you are back online|Press Check to send it again/).count(),0,'the line under the boxes agrees with the refusal');
  assert.equal(await offPage.getByText('Saved to your account. Your dashboard will update.',{exact:true}).count(),0);assert.equal(await count('Disabled'),0);
+ // Check without saving saves nothing, so the line under the boxes keeps the refusal and never reads Saving your answer.
+ await offPage.evaluate(()=>{window.__sawSaving=false;const look=()=>{if(document.body.innerText.includes('Saving your answer'))window.__sawSaving=true;};look();new MutationObserver(look).observe(document.body,{subtree:true,childList:true,characterData:true});});
  const disabledPosts=posts;await offPage.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(offPage,'Checked without saving.');
+ assert.equal(await offPage.evaluate(()=>window.__sawSaving),false,'Check without saving never shows Saving your answer');
+ assert.equal(await offPage.getByText("This check wasn't saved. You can still use Check without saving.",{exact:true}).count(),1,'the line keeps the refusal through Check without saving');
  const readsBefore=progressReads;await offPage.clock.fastForward(45000);await offPage.waitForTimeout(50);
  assert.ok(progressReads-readsBefore<=2,'read retries remain bounded');
  // Turned off is final: the retrier's first timer meets the same refusal and stops. It never writes.
  const step=async()=>{await offPage.clock.fastForward(60000);await offPage.waitForTimeout(150);};
  for(let n=0;n<12;n++)await step();
  const retried=posts-disabledPosts;assert.ok(retried<=1,'after a final refusal there is at most one timer resend');
+ // The timer resend met the same refusal, so the retrier path keeps the refused line too.
+ await offPage.getByText("This check wasn't saved. You can still use Check without saving.",{exact:true}).waitFor({timeout:2000});
  for(let n=0;n<4;n++)await step();
  assert.equal(posts-disabledPosts,retried,'and they stop once the cap is reached');assert.equal(await count('Disabled'),0);
  await off.close();enabled=true;

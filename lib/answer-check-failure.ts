@@ -42,8 +42,17 @@ export function isFinalRefusal(reason: unknown) {
  * The line under the boxes while a saved check is pending. After a final refusal the pending check stays in this tab,
  * but it was not saved, so the line says that and points to Check without saving, which the panel shows with it.
  */
-export function pendingSaveLine({ saving, stalled, refused }: { saving: boolean; stalled: boolean; refused: boolean }) {
-  if (saving) return "Saving your answer…";
+export function pendingSaveLine({ syncing, checking, checkSaves, stalled, refused }: {
+  /** The retrier is sending the pending save. */
+  syncing: boolean;
+  /** A check is running. */
+  checking: boolean;
+  /** That check saves. Check without saving does not, so it keeps the line as it was. */
+  checkSaves: boolean;
+  stalled: boolean;
+  refused: boolean;
+}) {
+  if (syncing || (checking && checkSaves)) return "Saving your answer…";
   if (refused) return "This check wasn't saved. You can still use Check without saving.";
   if (stalled) return "Your answer is still saved on this device. Press Check to send it again.";
   return "Your answer is saved on this device and will sync when you are back online.";
