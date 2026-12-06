@@ -519,7 +519,7 @@ test("Studio's Test an answer uses the student page's words for every result it 
   assert.deepEqual(checked("needs-review", "units-unsupported"), sentence("Could not be decided", " The checker does not know this unit."));
   assert.deepEqual(checked("needs-review", "symbolic-unsupported"), sentence("Could not be decided", " The checker could not read it, or it uses a symbol the problem does not have."));
   assert.deepEqual(checked("needs-review", "time-limit"), sentence("Could not be decided", " The check took too long, so nothing was marked. Try a shorter form of the answer."));
-  assert.deepEqual(checked("needs-review", "few-valid-sets"), sentence("Could not be decided", " We could not find enough test values where the reference answer is defined, so nothing was marked. Compare your answer with the worked solution."));
+  assert.deepEqual(checked("needs-review", "few-valid-sets"), sentence("Could not be decided", " We couldn't check this one automatically. Compare your answer with the worked solution."));
   assert.deepEqual(checked("needs-review", "key-unreadable"), sentence("Could not be decided", " This part cannot be checked automatically. Compare your answer with the worked solution."));
   assert.deepEqual(checked("needs-review", "other"), sentence("Could not be decided"));
   assert.deepEqual(checked("ungraded", "manual"), { label: "Check this one yourself", text: "This part is not checked automatically." });

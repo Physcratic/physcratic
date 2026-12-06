@@ -1,3 +1,7 @@
+## APhO 2017 rating correction (6 December 2026)
+
+Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Added exact override, identity and rating band regression assertions. No hosted changes. Local/full CI not yet run; see the focused PR for exact-head results.
+
 ## Error messages, community answer check, Studio label and guide (6 December 2026)
 
 Five merged PRs, recorded together.

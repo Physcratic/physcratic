@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { archiveDefinitions, archiveVersion, getArchiveDefinition } from "./archive-grading/catalog";
-import { checkArchivePart, gradeArchiveAnswers } from "./archive-grading";
+import { archiveGradeMessages, checkArchivePart, gradeArchiveAnswers } from "./archive-grading";
 import { numberVariants, variantsOf } from "../tests/answer-rewrites";
 
 const S = String.raw;
@@ -93,8 +93,8 @@ test("the answer to a part with no valid test values is undecided in plain words
   const part = { ...getArchiveDefinition("arena-the-phantom-charge")!.parts.find((p) => p.kind === "expression")!, canonical: "sqrt(-1-c^2)", alternatives: [] };
   const result = checkArchivePart(part, "c", "x");
   assert.equal(result.status, "inconclusive");
-  assert.match(result.message, /^Could not be decided\./);
-  assert.doesNotMatch(result.message, /proven|subset|checker/);
+  assert.equal(result.message, "We couldn't check this one automatically. Compare your answer with the worked solution.");
+  assert.doesNotMatch(result.message, /proven|subset|checker|test values/);
 });
 
 test("the grading version names the new engine and changes with it", () => {
@@ -105,7 +105,8 @@ test("the grading version names the new engine and changes with it", () => {
   assert.equal(gradeArchiveAnswers(input).results[0].status, "correct");
   // A page holding the version from before this change is refused and told to refresh.
   const old = "d417e8ce42f18339bdb15eddd5e46892c267aeec1f8d7d83cb1e1e950d13f00f";
-  assert.throws(() => gradeArchiveAnswers({ ...input, version: old }), /has changed/);
+  // It names the button that really refreshes the fields. Nothing refreshes by itself.
+  assert.throws(() => gradeArchiveAnswers({ ...input, version: old }), (error: unknown) => error instanceof Error && error.message === archiveGradeMessages.updated && /press Refresh answer fields/.test(error.message));
 });
 
 test("messages follow the copy rules", () => {
@@ -130,3 +131,15 @@ test("an ambiguous division in plain typing is refused with both readings, and b
   assert.equal(checkArchivePart(stress, "(Y/R)y", "x").status, "correct");
   assert.equal(checkArchivePart(stress, "Y/(R)y", "x").status, "correct");
 });
+
+test("a check that runs out of time asks for a simpler form, not a separate retry", (t) => {
+  const definition = getArchiveDefinition("incline")!;
+  const input = { problemId: "incline", version: archiveVersion(definition), answers: [{ partId: "answer", latex: "4.9" }] };
+  let now = 0;
+  // The deadline is read once, then every later reading is past it.
+  t.mock.method(performance, "now", () => (now += 2_000));
+  const result = gradeArchiveAnswers(input).results[0];
+  assert.equal(result.status, "inconclusive");
+  assert.equal(result.message, archiveGradeMessages.timeLimit);
+});
+

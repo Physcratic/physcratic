@@ -101,7 +101,7 @@ test("tolerance is 1e-6 relative with a 1e-9 floor near zero", () => {
 test("exactly 10 valid sets are needed", () => {
   // The reference is defined for about one draw in a thousand. Not enough valid sets can be found.
   assert.deepEqual(run("x", "sqrt(1/(x^6)-1e9)", real("x")), { status: "undecided", reason: "few-valid-sets" });
-  assert.match(undecidedMessage("few-valid-sets"), /^Could not be decided\./);
+  assert.equal(undecidedMessage("few-valid-sets"), "We couldn't check this one automatically. Compare your answer with the worked solution.");
   assert.doesNotMatch(undecidedMessage("few-valid-sets"), /proven|subset/);
 });
 
