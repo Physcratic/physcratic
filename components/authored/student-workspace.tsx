@@ -211,8 +211,11 @@ export function StudentWorkspace({
   const solutionTab = availability === "ready" && revision?.solutionPolicy === publicSolutionPolicy;
   // Hints show exactly when the worked solution would: the flag, the public policy and the published current revision
   // the server read them for. They come from that same read, so a stale or newer revision shows none.
+  // Open hints are kept here, for this revision only, because the answer column holding them changes once the session loads.
+  const [openHints, setOpenHints] = useState<{ revision: string; shown: Record<string, number> }>({ revision: "", shown: {} });
+  const showHint = useCallback((partId: string, count: number) => setOpenHints(current => ({ revision: revision?.id ?? "", shown: { ...(current.revision === revision?.id ? current.shown : {}), [partId]: count } })), [revision?.id]);
   const hints = solutionTab && publicSolutionsEnabled && revision && initialSolution?.problemId === problemId && initialSolution.revisionId === revision.id
-    ? <PublicHints key={revision.id} solution={initialSolution} /> : null;
+    ? <PublicHints key={revision.id} solution={initialSolution} shown={openHints.revision === revision.id ? openHints.shown : {}} onShownChange={showHint} /> : null;
   // The steps strip lists only what this page has: Read, Answer, Check once the answer form is there, and Solution with the tab.
   const frame = (statement: ReactNode, answer: ReactNode, hasCheck = false) => {
     const ready = availability === "ready" && revision;

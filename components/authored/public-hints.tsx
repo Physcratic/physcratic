@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,8 +18,12 @@ export const hintsCopy = {
  * in the answer column, a section per part, each hint shown one at a time on request and never open by default.
  * Hints not yet asked for are not rendered at all. Nothing is recorded when a hint opens.
  */
-export function PublicHints({ solution }: { solution: PublicSolution }) {
-  const [shown, setShown] = useState<Record<string, number>>({});
+export function PublicHints({ solution, shown, onShownChange }: {
+  solution: PublicSolution;
+  /** How many hints of each part are open. Kept by the page, so a hint stays open when the answer column changes after sign-in. */
+  shown: Readonly<Record<string, number>>;
+  onShownChange: (partId: string, count: number) => void;
+}) {
   const last = useRef<Record<string, HTMLLIElement | null>>({});
   const parts = partsWithHints(solution);
   if (!parts.length) return null;
@@ -35,7 +39,7 @@ export function PublicHints({ solution }: { solution: PublicSolution }) {
           const total = part.hints.length, count = Math.min(shown[part.partId] ?? 0, total), list = `community-hints-${part.partId}`;
           const reveal = () => {
             const next = count + 1;
-            setShown(current => ({ ...current, [part.partId]: next }));
+            onShownChange(part.partId, next);
             // The button goes away with the last hint, so focus moves to that hint instead of being lost.
             if (next === total) requestAnimationFrame(() => last.current[part.partId]?.focus());
           };

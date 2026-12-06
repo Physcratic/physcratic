@@ -54,12 +54,15 @@ export async function runPublicSolutionProduction({pool,origin,userId,cookie}) {
      // Synthetic PDF bytes only. Real server media authorization is covered by PG tests.
      await member.route('**/public-solution/media/**',route=>route.fulfill({status:200,contentType:'application/pdf',body:pdf}));
      await member.goto(url);await member.waitForFunction(dark=>document.documentElement.classList.contains('dark')===dark,theme==='dark');
+     // Wait for the signed-in answer column, so the click lands in the layout the student keeps.
+     await member.getByRole('button',{name:'Check answer',exact:true}).waitFor();
      // Closed by default and not in the page. After the click it is there once, inside its hint, which takes focus.
      const reveal=member.getByRole('button',{name:'Show hint 1 of 1 for part (a)',exact:true});await reveal.waitFor();
      assert.equal(await reveal.getAttribute('aria-expanded'),'false');assert.equal(count(await pageText(member),hint),0,'no hint in the page before reveal');
      await reveal.click();await member.getByRole('listitem',{name:'Hint 1',exact:true}).getByText(hint,{exact:true}).waitFor();
      assert.equal(count(await pageText(member),hint),1,'one hint in the page after reveal');
-     assert.equal(await member.evaluate(()=>document.activeElement?.tagName),'LI');
+     // Focus moves after the hint renders, so wait for it rather than read it once.
+     await member.waitForFunction(()=>document.activeElement?.tagName==='LI'&&document.activeElement.textContent.includes('PUBLICATION_HINT_SENTINEL'),undefined,{timeout:5000});
      await member.getByRole('tab',{name:'Worked solution',exact:true}).click();await member.getByText('A server-rendered derivation uses momentum conservation.',{exact:true}).waitFor();
      await member.waitForFunction(()=>document.querySelector('[data-pdf-rendered="true"]'));await member.getByRole('button',{name:'Next page',exact:true}).click();await member.getByText('Page 2 of 2',{exact:true}).waitFor();await member.getByText('Synthetic statement page two',{exact:true}).waitFor();
      await member.waitForFunction(()=>document.querySelector('[aria-label="Solution PDF 1, page 2"][data-pdf-rendered="true"]'));
