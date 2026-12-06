@@ -361,3 +361,69 @@ export function OldUploads({ draft }: { draft: EditorDraft }) {
     </div>
   );
 }
+
+/**
+ * One solution PDF for the whole problem, on the Worked solution step. It counts as the worked solution, so an author can
+ * publish with only the PDF. Adding, replacing or removing it never touches the typed worked solutions or the hints.
+ * Students reach it only through the public worked solution read, under the same rules as the typed solution.
+ */
+export function SolutionPdfField({
+  draft,
+  edit,
+}: {
+  draft: EditorDraft;
+  edit: (fn: (d: EditorDraft) => void) => void;
+}) {
+  const ctx = useContext(context);
+  const { data: files = [], mutate } = useSWR<AuthorMediaInfo[]>(
+    ctx ? [`${editorBase}/${ctx.problemId}/media`, draft.version] : null,
+    async ([url]: [string, number]) => (await draftRequest(url)).files,
+    { revalidateOnFocus: false },
+  );
+  if (!ctx) return null;
+  const ref = draft.content.attachments.find((a) => a.purpose === "solution-pdf");
+  const name = ref && files.find((f) => f.id === ref.id)?.filename;
+  const attach = (file: AuthorMediaInfo) => {
+    edit((d) => {
+      // One solution PDF per problem. A new one takes the place of the old one, and nothing else changes.
+      d.content.attachments = [...d.content.attachments.filter((a) => a.purpose !== "solution-pdf"), { id: file.id, purpose: "solution-pdf" }];
+    });
+    void mutate((previous = []) => [...previous, file], { revalidate: false });
+  };
+  return (
+    <section aria-labelledby="studio-solution-pdf" className="space-y-3 rounded-lg border p-4">
+      <h3 id="studio-solution-pdf" className="text-lg font-medium">Solution PDF</h3>
+      <p className="text-sm text-muted-foreground">
+        Have the official solution as a PDF? Upload it here for the whole problem. It counts as the worked solution, so typing one for each part is optional. Students can open it from the Worked solution tab. Files must be at most 3 MB.
+      </p>
+      {ref ? (
+        <div className="space-y-3">
+          <p className="break-words text-sm font-medium">Solution PDF attached: {name ?? "saved file"}</p>
+          <a
+            href={authorMediaPath(ctx.problemId, ref.id)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          >
+            Open the solution PDF
+          </a>
+          <UploadControl purpose="solution-pdf" label="Replace the solution PDF" onUploaded={attach} />
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() =>
+              edit((d) => {
+                d.content.attachments = d.content.attachments.filter((a) => a.purpose !== "solution-pdf");
+              })
+            }
+          >
+            Remove the solution PDF
+          </Button>
+        </div>
+      ) : (
+        <UploadControl purpose="solution-pdf" label="Upload a solution PDF" onUploaded={attach} />
+      )}
+    </section>
+  );
+}

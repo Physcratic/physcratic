@@ -47,6 +47,7 @@ import {
   setPictureAlt,
   setSolution as setSolutionSpans,
   simpleIssues,
+  hasSolutionPdf,
   allParts,
   answerText,
   applyAnswer,
@@ -574,6 +575,31 @@ test("the worked solution is required in Simple, and only in Simple", () => {
   // The saved draft is still valid: Advanced and older problems publish without a solution.
   const payload = { problemId: d.problemId, version: d.version, ...draftPayload(d) };
   assert.ok(authoredDraftSchema.safeParse(payload).success);
+});
+
+test("an uploaded solution PDF counts as the worked solution on every part, and removing it asks again", () => {
+  const d = easyDraft("9.8", "m/s^2");
+  addPart(d);
+  const ids = allParts(d).map(({ part }) => part.id);
+  for (const id of ids) setSolutionSpans(d, id, words(""));
+  const asked = () => simpleIssues(d).filter((i) => i.message === "Add the worked solution.").map((i) => i.field);
+  assert.deepEqual(asked(), ids.map((id) => `solution:${id}`));
+  assert.equal(hasSolutionPdf(d), false);
+  // A statement PDF is not a worked solution.
+  d.content.attachments.push({ id: crypto.randomUUID(), purpose: "statement-pdf" });
+  assert.deepEqual(asked(), ids.map((id) => `solution:${id}`));
+  const pdfId = crypto.randomUUID();
+  d.content.attachments.push({ id: pdfId, purpose: "solution-pdf" });
+  assert.equal(hasSolutionPdf(d), true);
+  assert.deepEqual(asked(), []);
+  // Typed working can be combined with the PDF and is left as it is.
+  setSolutionSpans(d, ids[0], words("Use energy."));
+  assert.deepEqual(asked(), []);
+  // The saved draft with only the PDF is valid, so Publish goes through.
+  assert.ok(authoredDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(d) }).success);
+  d.content.attachments = d.content.attachments.filter((a) => a.purpose !== "solution-pdf");
+  assert.deepEqual(asked(), [`solution:${ids[1]}`]);
+  assert.equal(JSON.stringify(privateFor(d, ids[0]).solution).includes("Use energy."), true);
 });
 
 test("Where's it from: I wrote it, or Adapted from with a source and its own rights tick", () => {

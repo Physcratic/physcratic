@@ -50,4 +50,6 @@ export async function runPdfStudioProduction({origin,pool,sessionCookie}) {
     assert.equal(await new Promise(resolve=>child.on('close',resolve)),0,cookie?'Signed-in sweep':'Guest sweep');
   }
  } finally {await browser.close();await api('unpublish',request({version:3}),id);}
+ // The solution PDF on its own production server and disposable database, when this run serves public solutions.
+ if(process.env.HOME_PUBLIC_SOLUTION_BROWSER==='1'){const {runSolutionPdfProduction}=await import('./authored-solution-pdf.production.browser.mjs');await runSolutionPdfProduction({pool});}
 }
