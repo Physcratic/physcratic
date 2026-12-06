@@ -105,5 +105,12 @@ export const beginnerOwnerRatings: Readonly<Record<string, number>> = {
   "arena-hosing-the-wall": 1000,
 }
 
-/** Every owner-set rating: the 14 November ones, then the 15 beginner Arena problems of 15 November. */
-export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings }
+/** Owner-directed APhO 2017 archive ratings, 6 December 2026. */
+export const apho2017OwnerRatings: Readonly<Record<string, number>> = {
+  "apho-2017-t1": 3000,
+  "apho-2017-t2": 2600,
+  "apho-2017-t3": 3000,
+}
+
+/** Every owner-set rating, in chronological order. */
+export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings }

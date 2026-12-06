@@ -1,5 +1,9 @@
 # Agent handoff
 
+## APhO 2017 rating correction (6 December 2026)
+
+Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Candidate branch `chatgpt/apho-2017-ratings`. Review exact-head CI before owner-authorized merge. No database, deployment or Integration changes.
+
 ## Learn copy cleanup (4 December 2026)
 
 Owner requests a shorter Learn hub introduction and guide review copy. Display concise credit only on reviewed guides, omit review disclaimers and preserve review records and citations. Browser assertions cover all seven guides and hub. See the PR for exact-head verification status. No data or deployment changes.
