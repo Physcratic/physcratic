@@ -31,13 +31,21 @@ export function leadsSubParts(parts: readonly { label: string }[], index: number
   return !!head && !!next && canParent(head.label) && subPartOf(next.label)?.parent === head.label;
 }
 
-type PublishedPart = { label: string; answerMode: string };
+/** What a part's answer is, as the lead-in rule reads it. Null is no answer: no key yet, or a box the author cleared. */
+export type LeadInAnswer = "numeric" | "expression" | "manual" | null;
 /**
- * A lead-in on a published problem. Studio saves a lead-in as a manual part, so only a manual part with sub-parts counts.
- * A parent with a numeric or expression answer keeps its answer box, as it did before lead-ins.
+ * The one lead-in rule, for Problem Studio and the community problem page. A part is a lead-in when it has a sub-part
+ * directly after it and its answer is empty or manual. A part with a numeric or expression answer keeps its answer box,
+ * sub-parts or not, so a typed answer is never hidden and older problems keep every box.
  */
+export function isLeadInPart(parts: readonly { label: string }[], index: number, answer: LeadInAnswer): boolean {
+  return (answer === null || answer === "manual") && leadsSubParts(parts, index);
+}
+
+type PublishedPart = { label: string; answerMode: "numeric" | "expression" | "manual" };
+/** A lead-in on a published problem, read from its answer type. Studio publishes a lead-in as a manual part. */
 export function isPublishedLeadIn(parts: readonly PublishedPart[], index: number): boolean {
-  return parts[index]?.answerMode === "manual" && leadsSubParts(parts, index);
+  return !!parts[index] && isLeadInPart(parts, index, parts[index].answerMode);
 }
 /** The ids of the lead-ins in a published problem, section by section. */
 export function publishedLeadIns(sections: readonly { parts: readonly (PublishedPart & { id: string })[] }[]): Set<string> {

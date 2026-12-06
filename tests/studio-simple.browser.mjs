@@ -846,11 +846,14 @@ try {
     await until(async () => (await lp.getByRole("button", { name: /^Remove part a\(/ }).count()) === 0, "the sub-parts are removed");
     await goStep(lp, "Answer");
     assert.equal(await lp.getByText("No answer needed here. Each sub-part below has its own answer.").count(), 0, "no lead-in line without sub-parts");
-    // The saved manual key satisfies the server, so the bar is clear. Publish itself asks for the final answer, as it does for any manual key the author did not pick.
+    // The manual key a save gave it goes back to an empty answer, so the bar asks for the final answer and Publish waits.
+    await until(async () => (await barStatus(lp)) === "1 thing left", "the bar asks for the final answer again");
+    await saved(lp);
+    assert.equal((await keys())[parts[0].id], null, "the saved key is empty again");
+    await studioBar(lp).getByRole("button", { name: "1 thing left" }).click();
+    await studioBar(lp).getByRole("button", { name: "Answer: Add the final answer." }).waitFor();
     await goStep(lp, "Review");
-    await lp.getByRole("button", { name: /^Publish/ }).last().click();
-    await lp.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
-    assert.equal(await currentStep(lp), "Answer", "Publish opens the Answer step for it");
+    assert.equal(await lp.getByRole("button", { name: /^Publish/ }).last().isDisabled(), true, "Publish waits for the answer");
     await lctx.close();
     log("A lead-in with two sub-parts: nothing asked for it, saved with the manual key, published, and asks again without its sub-parts.");
   }

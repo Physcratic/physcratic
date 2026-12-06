@@ -40,6 +40,8 @@ import {
   boxOwnsAnswer,
   isHandGraded,
   isLeadIn,
+  answersWithSubParts,
+  formerLeadIns,
   contextPictureOf,
   ensureSimpleShape,
   mathSymbols,
@@ -157,6 +159,16 @@ export function SimpleEditor(props: SimpleProps) {
   useEffect(() => {
     if (noParts && !locked) edit((d) => ensureSimpleShape(d));
   }, [noParts, locked, edit]);
+  // A lead-in that loses its sub-parts keeps the manual key a save gave it. In the steps it goes back to an empty answer,
+  // so the bar and Publish both ask for the final answer. In PDF mode a saved manual key is the author's pick, so it stays.
+  const before = useRef(draft);
+  useEffect(() => {
+    const prev = before.current;
+    before.current = draft;
+    if (fileFirst || locked || prev === draft) return;
+    const ids = formerLeadIns(prev, draft, handGraded);
+    if (ids.length) edit((d) => { for (const id of ids) setDefaultAnswer(d, id); });
+  }, [draft, fileFirst, locked, handGraded, edit]);
 
   function answerChanged(partId: string, text: string) {
     setTyped((t) => ({ ...t, [partId]: text }));
@@ -794,6 +806,8 @@ function PartEditor({
   const subLabel = nextSubLabel(draft, partId);
   // A lead-in has sub-parts after it, and only they are answered. It has no answer box, answer settings or units.
   const leadIn = isLeadIn(draft, partId);
+  // A part with sub-parts and a typed answer keeps its box, with a line saying how to make it an introduction instead.
+  const withSubParts = answersWithSubParts(draft, partId);
   const optionsRef = useRef<HTMLDivElement>(null);
   const [focusBox, setFocusBox] = useState(false);
   const upload = useImageUpload(provisional, (mediaId) =>
@@ -1004,6 +1018,23 @@ function PartEditor({
           uploadsDisabled={provisional}
           blocks={entry.solution}
           update={(change) => edit((d) => setSolutionBlocks(d, partId, change(privateFor(d, partId).solution)))}
+        />
+      </>)}
+      {show("answer") && withSubParts && <p className="text-base text-muted-foreground" data-lead-in-note="">Clear this answer to make part {part.label} an introduction to its sub-parts.</p>}
+      {fileFirst && show("answer") && leadIn && disclosure(optionsName, `o:${partId}`, optionsIssue, <>
+        <BlocksEditor
+          scope="solution"
+          label="Hints"
+          tone="hint"
+          blocks={entry.hints}
+          onChange={(hints) => edit((d) => { d.privateParts = [...d.privateParts.filter((p) => p.partId !== partId), { ...privateFor(d, partId), hints }]; })}
+        />
+        <BlocksEditor
+          scope="solution"
+          label="Worked solution"
+          tone="solution"
+          blocks={entry.solution}
+          onChange={(solution) => edit((d) => { d.privateParts = [...d.privateParts.filter((p) => p.partId !== partId), { ...privateFor(d, partId), solution }]; })}
         />
       </>)}
       {show("answer") && !leadIn && <TryAnswer draft={draft} partId={partId} label={letter} tour={first} />}

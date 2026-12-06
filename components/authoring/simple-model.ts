@@ -12,7 +12,7 @@ import {
   readNumber,
 } from "@/lib/answer-reader";
 import { bareLabel } from "@/lib/part-colors";
-import { canParent, leadsSubParts, roman, subPartOf } from "@/lib/part-groups";
+import { canParent, isLeadInPart, roman, subPartOf, type LeadInAnswer } from "@/lib/part-groups";
 import { parseRating } from "@/lib/rating-bands";
 import { checkSampled, undecidedMessage } from "@/lib/sampled-check";
 import { describeAuthoredResult } from "@/lib/authored-feedback";
@@ -281,21 +281,30 @@ export function isNested(d: EditorDraft, partId: string): boolean {
   }
   return false;
 }
+/** The part's saved answer as the lead-in rule reads it. A cleared box saves no key, and an expression with nothing typed is empty too. */
+export function leadInAnswer(entry: PrivatePart): LeadInAnswer {
+  const key = entry.key;
+  if (!key || (key.kind === "expression" && !key.expected.trim())) return null;
+  return key.kind;
+}
 /**
- * A lead-in is a part with sub-parts directly after it. Its text introduces them and only the sub-parts are answered,
- * so it asks for no final answer, answer settings or worked solution. The same rule as groupOf(d, partId).length > 1.
+ * A lead-in is a part with sub-parts directly after it and an empty or manual answer. Its text introduces the sub-parts and
+ * only they are answered, so it asks for no final answer, answer settings or worked solution. A part with a typed answer and
+ * sub-parts keeps its box. The rule is isLeadInPart, the same one the community problem page uses.
  */
 export function isLeadIn(d: EditorDraft, partId: string): boolean {
   const section = d.content.sections.find((s) => s.parts.some((p) => p.id === partId));
-  return !!section && leadsSubParts(section.parts, section.parts.findIndex((p) => p.id === partId));
+  return !!section && isLeadInPart(section.parts, section.parts.findIndex((p) => p.id === partId), leadInAnswer(privateFor(d, partId)));
 }
+/** A part with sub-parts that keeps its own answer box because the author typed an answer. */
+export const answersWithSubParts = (d: EditorDraft, partId: string) => groupOf(d, partId).length > 1 && !isLeadIn(d, partId);
 /**
- * The draft as it is saved and published. The server wants a key for every part, so a lead-in with no key gets the explicit
- * manual key here. The author never sees it, and it is not the author picking hand-grading: isHandGraded reads only the
- * parts the author marked. A part that has a key keeps it. The draft passed in is not changed.
+ * The draft as it is saved and published. The server wants a key for every part, so a lead-in that is not manual yet gets
+ * the explicit manual key here. Only an empty answer is filled, never a typed one. The author never sees it, and it is not
+ * the author picking hand-grading: isHandGraded reads only the parts the author marked. The draft passed in is not changed.
  */
 export function withLeadInKeys(d: EditorDraft): EditorDraft {
-  const ids = allParts(d).map((r) => r.part.id).filter((id) => isLeadIn(d, id) && !privateFor(d, id).key);
+  const ids = allParts(d).map((r) => r.part.id).filter((id) => isLeadIn(d, id) && privateFor(d, id).key?.kind !== "manual");
   if (ids.length === 0) return d;
   const next = structuredClone(d);
   for (const id of ids) {
@@ -303,6 +312,16 @@ export function withLeadInKeys(d: EditorDraft): EditorDraft {
     upsertPrivate(next, { ...privateFor(next, id), key: { kind: "manual" } });
   }
   return next;
+}
+/**
+ * The parts that were lead-ins in `before` and lost their sub-parts in `after`, still with exactly the manual key a save
+ * gave them and not marked hand-graded by the author. Simple puts each back to an empty answer, so it asks for one again.
+ */
+export function formerLeadIns(before: EditorDraft, after: EditorDraft, marked: ReadonlySet<string> = new Set()): string[] {
+  return allParts(after).map((r) => r.part.id).filter((id) => {
+    const key = privateFor(after, id).key;
+    return allParts(before).some((r) => r.part.id === id) && isLeadIn(before, id) && groupOf(after, id).length === 1 && key?.kind === "manual" && Object.keys(key).length === 1 && !marked.has(id);
+  });
 }
 /** One spelling for a label: (a), [a], A and a are the same label. */
 const labelKey = (label: string) => bareLabel(label).toLowerCase();

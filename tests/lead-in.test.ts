@@ -3,13 +3,17 @@ import { createRequire } from "node:module";
 import test from "node:test";
 import { publishableDraftSchema } from "../lib/problem-authoring";
 import { draftPayload, newProblem, type EditorDraft } from "../lib/problem-authoring-editor";
-import { isPublishedLeadIn, leadsSubParts, publishedLeadIns } from "../lib/part-groups";
+import { isLeadInPart, isPublishedLeadIn, leadsSubParts, publishedLeadIns } from "../lib/part-groups";
 import { answerPart, answerableParts } from "../lib/authored-answer-form";
-import { stepSummary } from "../components/authoring/studio-steps";
+import { blockerJump, stepSummary } from "../components/authoring/studio-steps";
 import {
   addPart,
   addSubPart,
   allParts,
+  answersWithSubParts,
+  formerLeadIns,
+  leadInAnswer,
+  setDefaultAnswer,
   applyAnswer,
   ensureSimpleShape,
   groupOf,
@@ -206,4 +210,113 @@ test("older problems keep every answer box", () => {
   assert.deepEqual(answerableParts([{ parts: [p("a", "numeric"), p("a(i)", "numeric")] }]).map((x) => x.id), ["a", "a(i)"]);
   // A hand-graded part with no sub-parts.
   assert.deepEqual(answerableParts([{ parts: [p("a", "manual"), p("b", "numeric")] }]).map((x) => x.id), ["a", "b"]);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// One rule on both sides: a part with sub-parts is a lead-in only when its answer is empty or manual
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Part a with sub-part a(i), and a's answer set one way. */
+function withAnswer(kind: "none" | "manual" | "numeric" | "expression" | "cleared"): EditorDraft {
+  const d = leadInDraft();
+  removePart(d, idOf(d, "a(ii)"));
+  const a = idOf(d, "a");
+  if (kind === "manual") {
+    allParts(d)[0].part.answerMode = "manual";
+    d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, key: { kind: "manual" as const } } : p));
+  }
+  if (kind === "numeric" || kind === "cleared") applyAnswer(d, a, readAnswer("9.8"), "9.8");
+  if (kind === "expression") applyAnswer(d, a, readAnswer("k x"), "k x");
+  if (kind === "cleared") applyAnswer(d, a, readAnswer(""), "");
+  return d;
+}
+
+test("Studio and the student page agree on every kind of answer", () => {
+  const table = { none: true, manual: true, numeric: false, expression: false, cleared: true } as const;
+  for (const [kind, expected] of Object.entries(table) as [keyof typeof table, boolean][]) {
+    const d = withAnswer(kind);
+    const a = idOf(d, "a");
+    assert.equal(isLeadIn(d, a), expected, `Studio, ${kind}`);
+    // What the student page gets is the saved draft's content, read by its answer type alone.
+    const published = withLeadInKeys(d).content.sections[0].parts;
+    assert.equal(isPublishedLeadIn(published, 0), expected, `student page, ${kind}`);
+    assert.equal(isLeadInPart(published, 0, published[0].answerMode), isLeadIn(d, a), `one rule, ${kind}`);
+    assert.equal(answerableParts(withLeadInKeys(d).content.sections).some((p) => p.id === a), !expected, `answer form, ${kind}`);
+  }
+});
+
+test("a cleared box is stored as no key, so typed then cleared becomes a lead-in", () => {
+  const d = withAnswer("numeric");
+  const a = idOf(d, "a");
+  assert.equal(isLeadIn(d, a), false);
+  applyAnswer(d, a, readAnswer(""), "");
+  assert.equal(privateFor(d, a).key, null, "a cleared box saves no key");
+  assert.equal(leadInAnswer(privateFor(d, a)), null);
+  assert.equal(isLeadIn(d, a), true);
+  assert.deepEqual(privateFor(withLeadInKeys(d), a).key, { kind: "manual" });
+  // An expression with nothing typed, as More options can leave it, is empty too.
+  const e = withAnswer("none");
+  const ea = idOf(e, "a");
+  e.privateParts = e.privateParts.map((p) => (p.partId === ea ? { ...p, key: { kind: "expression" as const, expected: " ", variables: [], angleUnit: "radians" as const, exclusions: [] } } : p));
+  assert.equal(isLeadIn(e, ea), true);
+});
+
+test("a typed answer then Add sub-part keeps the box and its key, and is never overwritten", () => {
+  const d = leadInDraft();
+  removePart(d, idOf(d, "a(i)"));
+  removePart(d, idOf(d, "a(ii)"));
+  const a = idOf(d, "a");
+  applyAnswer(d, a, readAnswer("9.8"), "9.8");
+  addSubPart(d, a);
+  assert.equal(isLeadIn(d, a), false, "not a lead-in");
+  assert.equal(answersWithSubParts(d, a), true, "the card shows the note under its box");
+  const key = structuredClone(privateFor(d, a).key);
+  assert.deepEqual(privateFor(withLeadInKeys(d), a).key, key, "saving keeps the typed key");
+  assert.equal(withLeadInKeys(d).content.sections[0].parts[0].answerMode, "numeric");
+  assert.ok(!asked(d, a).includes("Add the final answer."));
+});
+
+test("an older published problem with a numeric parent and sub-parts keeps its box and key on both sides", () => {
+  const d = { ...withAnswer("numeric"), state: "published" as const };
+  const a = idOf(d, "a");
+  assert.equal(isLeadIn(d, a), false);
+  assert.equal(privateFor(d, a).key?.kind, "numeric");
+  assert.equal(withLeadInKeys(d), d, "nothing is filled in");
+  assert.deepEqual(answerableParts(d.content.sections).map((p) => p.label), ["a", "a(i)"], "the student page keeps both boxes");
+});
+
+test("an invalid typed key on a parent with sub-parts is a blocker the author can see and fix", () => {
+  const d = withAnswer("expression");
+  const a = idOf(d, "a");
+  // A symbol named pi, which the checker reserves, saved earlier in the answer settings.
+  d.privateParts = d.privateParts.map((p) => (p.partId === a && p.key?.kind === "expression" ? { ...p, key: { ...p.key, variables: p.key.variables.map((v, i) => (i === 1 ? { ...v, name: "pi" } : v)) } } : p));
+  assert.equal(isLeadIn(d, a), false, "the box and the answer settings stay on the page");
+  assert.ok(simpleIssues(d).some((i) => i.field === `answer:${a}`), "Simple says it next to the part's answer");
+  const blocker = stepSummary(d).blockers.find((b) => b.partId === a);
+  assert.ok(blocker, "the bar lists it");
+  assert.equal(blockerJump(blocker!, d).field, `answer:${a}`, "and opens the part's answer");
+});
+
+test("a lead-in that loses its sub-parts after a save goes back to an empty answer and asks for it", () => {
+  const before = withLeadInKeys(leadInDraft());
+  const a = idOf(before, "a");
+  const after = structuredClone(before);
+  removePart(after, idOf(after, "a(i)"));
+  assert.deepEqual(formerLeadIns(before, after), [], "one sub-part left, still a lead-in");
+  const last = structuredClone(after);
+  removePart(last, idOf(last, "a(ii)"));
+  assert.deepEqual(formerLeadIns(after, last), [a]);
+  assert.equal(stepSummary(last).blockers.length, 0, "with the manual key the bar would say Ready to publish");
+  for (const id of formerLeadIns(after, last)) setDefaultAnswer(last, id);
+  assert.equal(privateFor(last, a).key, null);
+  assert.deepEqual(asked(last, a), ["Add the worked solution.", "Add the final answer."]);
+  assert.deepEqual(stepSummary(last).blockers.map((b) => [b.code, b.partId]), [["part-needs-key", a]], "the bar asks for the final answer");
+  // A sub-part renamed out of the group counts too.
+  const renamed = structuredClone(after);
+  allParts(renamed).find((r) => r.part.label === "a(ii)")!.part.label = "Part two";
+  assert.deepEqual(formerLeadIns(after, renamed), [a]);
+  // A part the author marked hand-graded keeps its manual key.
+  assert.deepEqual(formerLeadIns(after, last, new Set([a])), []);
+  // A part that was never a lead-in is left alone.
+  assert.deepEqual(formerLeadIns(last, last), []);
 });

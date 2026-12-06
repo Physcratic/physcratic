@@ -52,6 +52,13 @@ function start(): EditorDraft {
       applyAnswer(d, part.id, readAnswer("9.8"), "9.8");
       setSolution(d, part.id, [{ kind: "text", text: "Use Hooke's law." }]);
     }
+    // &leadkey=manual: part a as a save sends it back, with the explicit manual key.
+    if (params.get("leadkey") === "manual") {
+      allParts(d)[0].part.answerMode = "manual";
+      d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, key: { kind: "manual" as const } } : p));
+    }
+    // &hintimage=1: a hint on part a with an image that has no description.
+    if (params.get("hintimage")) d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, hints: [{ id: crypto.randomUUID(), kind: "image" as const, mediaId: crypto.randomUUID(), alt: "", caption: "" }] } : p));
   }
   // &provenance=nosource: rights in the author's own words and a permission with no source, which only the server notices.
   if (params.get("provenance") === "nosource") d.content.provenance = { kind: "authorized", source: "", rightsDeclaration: "The school gave written permission." };

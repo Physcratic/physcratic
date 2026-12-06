@@ -27,10 +27,9 @@ import {
 } from "./media-controls";
 import { HowItWorksLink, RecoverySection, StatusBar, studioTokens } from "./studio-ui";
 import { SimpleEditor } from "./simple-editor";
-import { leadsSubParts } from "@/lib/part-groups";
 import { GuidedTour } from "@/components/tour/guided-tour";
 import { TourHelpButton } from "@/components/tour/tour-help";
-import { otherIssueMessages, withLeadInKeys } from "./simple-model";
+import { isLeadIn, otherIssueMessages, withLeadInKeys } from "./simple-model";
 import { PartChip } from "@/components/physics/solve-ui";
 import { ReaderBlocks } from "./editor-fields";
 import { useConfirm } from "./confirm-sheet";
@@ -663,7 +662,7 @@ export function ProblemEditor({
                         <PartChip>Part {part.label || pi + 1}</PartChip>
                       </PartHeading>
                       <ReaderBlocks blocks={part.blocks} />
-                      {!leadsSubParts(section.parts, pi) && <p className="text-xs text-muted-foreground">
+                      {!isLeadIn(draft, part.id) && <p className="text-xs text-muted-foreground">
                         {part.answerMode === "manual"
                           ? "Manual / ungraded response"
                           : `${part.answerMode === "numeric" ? "Numeric" : "Expression"} response`}

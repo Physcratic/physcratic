@@ -757,6 +757,69 @@ try {
     }
   }
 
+  const until = async (check, label) => { for (let i = 0; i < 100; i++) { if (await check()) return; await new Promise((r) => setTimeout(r, 100)); } throw Error(`Timed out: ${label}`); };
+  // 17. A typed answer keeps its box when sub-parts are added, with a line saying how to make the part an introduction.
+  // Clearing the answer makes it a lead-in. One rule with the student page: a part with sub-parts is a lead-in only when its answer is empty or manual.
+  for (const width of [375, 1440]) {
+    const { context, page } = await open("draft", { width });
+    const step = page.locator("[data-studio-step]:not([hidden])");
+    await page.locator('math-field[id$="-a"]').first().click();
+    await page.keyboard.type("9.8");
+    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "numeric");
+    await goStep(page, "Question");
+    await step.getByRole("button", { name: "Add sub-part a(i)", exact: true }).click();
+    await goStep(page, "Answer");
+    const partA = step.getByRole("region", { name: "Part a", exact: true });
+    await partA.getByText("Clear this answer to make part a an introduction to its sub-parts.", { exact: true }).waitFor();
+    assert.equal(await partA.locator('math-field[id$="-a"]').count(), 1, `${width}: part a keeps its answer box`);
+    assert.equal(await partA.getByText(leadInLine).count(), 0, `${width}: not a lead-in`);
+    assert.equal(await partA.locator('summary[aria-label^="More options"]').count(), 1, `${width}: its answer settings stay`);
+    await axe(page, `${width} typed parent`, "[data-studio-step]:not([hidden])");
+    await partA.locator('math-field[id$="-a"]').click();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.press("Backspace");
+    await partA.getByText(leadInLine, { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => window.__draft.privateParts[0].key), null, `${width}: the cleared answer is no key`);
+    assert.equal(await partA.getByText(/^Clear this answer/).count(), 0, `${width}: the note goes with the box`);
+    checks++;
+    await context.close();
+  }
+
+  // 18. After a save gives the lead-in its manual key, removing its sub-parts makes the bar ask for the final answer again.
+  {
+    const { context, page } = await open("draft", { width: 1440, extra: "&leadin=1&leadkey=manual", step: "Answer" });
+    assert.equal(await barStatus(page), "Ready to publish");
+    await goStep(page, "Question");
+    const step = page.locator("[data-studio-step]:not([hidden])");
+    for (const sub of ["a(ii)", "a(i)"]) await step.getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
+    await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1 && window.__draft.privateParts[0].key === null);
+    await until(async () => (await barStatus(page)) !== "Ready to publish", "the bar asks for the final answer");
+    await publish(page);
+    await page.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
+    checks++;
+    await context.close();
+  }
+
+  // 19. PDF mode: a lead-in's hints and worked solution stay editable, so an undescribed hint image can be fixed, and Publish focuses it.
+  for (const width of [375, 1440]) {
+    const { context, page } = await open("draft", { width, extra: "&leadin=1&hintimage=1", session: ["physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001", "files"] });
+    const a = await page.evaluate(() => window.__draft.content.sections[0].parts[0].id);
+    const field = page.locator(`[data-simple-field="o:${a}"]`);
+    await field.waitFor();
+    assert.equal(await field.getByText(/Answer type/).count(), 0, `${width}: no answer settings for the lead-in`);
+    await publish(page);
+    await until(() => page.evaluate((id) => !!document.activeElement?.closest(`[data-simple-field="o:${id}"]`) || document.activeElement?.closest("[data-simple-field]")?.getAttribute("data-simple-field") === `o:${id}`, a), "Publish focuses the lead-in's hints");
+    await field.getByText("Describe each image in the hints.", { exact: true }).waitFor();
+    const alt = field.getByLabel("Hints image 1 alt text", { exact: true });
+    await alt.fill("A spring");
+    await until(() => page.evaluate((id) => !!window.__draft.privateParts.find((p) => p.partId === id).hints[0].alt, a), "the description is saved");
+    // The harness has no real image, so the image preview shows its unavailable line. That line is not part of this change.
+    const audit = await new AxeBuilder({ page }).include(`[data-simple-field="o:${a}"]`).exclude("figure").analyze();
+    assert.deepEqual(audit.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })), [], `${width} PDF lead-in: axe`);
+    checks++;
+    await context.close();
+  }
+
   assert.deepEqual(errors, []);
   console.log(`Simple options browser checks passed: ${checks}`);
 } finally {
