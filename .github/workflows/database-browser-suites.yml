@@ -1,0 +1,140 @@
+name: Database browser suites
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'tests/**'
+      - 'migrations/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'next.config.*'
+      - 'tsconfig*.json'
+      - 'tailwind.config.*'
+      - 'postcss.config.*'
+      - '.github/workflows/database-browser-suites.yml'
+permissions:
+  contents: read
+env:
+  AUTHORING_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/physcratic_authoring_test
+  AUTHORING_BROWSER_TOOLS: ${{ github.workspace }}/../database-browser-tools
+  BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+jobs:
+  community:
+    name: Personal completions and community suites
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Browser tooling
+        run: |
+          npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Production build with personal completions on
+        env:
+          BETTER_AUTH_URL: http://127.0.0.1:3107
+          PERSONAL_COMPLETIONS_ENABLED: "true"
+        run: pnpm build
+      - name: Personal completions with the flag on, signed in, guest and unverified, with axe
+        env:
+          BETTER_AUTH_URL: http://127.0.0.1:3107
+          PERSONAL_COMPLETIONS_ENABLED: "true"
+          COMPLETIONS_SCREENSHOTS: ${{ runner.temp }}/completions-screenshots
+        run: |
+          PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
+          node --require ./tests/server-only-register.cjs --import tsx tests/personal-completions.browser.mjs
+      - name: Comments
+        run: |
+          PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
+          node --require ./tests/server-only-register.cjs --import tsx tests/comments.browser.mjs
+      - name: Community achievements
+        run: |
+          PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
+          node --require ./tests/server-only-register.cjs --import tsx tests/community-achievements.browser.mjs
+      - name: Community verification and medals
+        run: |
+          PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
+          node --require ./tests/server-only-register.cjs --import tsx tests/community-verification.browser.mjs
+      - name: Authored attribution, deleted author byline
+        run: |
+          PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
+          node --require ./tests/server-only-register.cjs --import tsx tests/authored-metadata.browser.mjs
+
+  problem-authoring:
+    name: Problem Studio full suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Browser tooling
+        run: |
+          npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Problem Studio, all steps, failed card picture upload, publish and student view
+        run: |
+          PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
+          node --require ./tests/server-only-register.cjs --import tsx tests/problem-authoring.browser.mjs
+
+  studio-simple:
+    name: Simple Studio editor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Browser tooling
+        run: |
+          npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+      - name: One editor end to end, two parts, units, preview, publish and student view
+        run: |
+          PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
+          node --require ./tests/server-only-register.cjs --import tsx tests/studio-simple.browser.mjs
