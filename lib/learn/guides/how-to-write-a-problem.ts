@@ -25,7 +25,7 @@ export const howToWriteAProblem: ArticleDraft = {
 
     { type: "heading", level: 2, text: "Add the final answer and the worked solution" },
     { type: "paragraph", text: "Final answer (solution) is on the Answer step and is what the checker compares students against. Type a number and choose its unit, or type an expression in the maths field. Studio finds the symbols for you and lists them. A number within 1 percent counts as right, so 10.08 N is accepted for an answer of 10 N. Units are not converted. For a logarithm, write ln for the natural log or log₁₀ for base 10. A bare log is not accepted." },
-    { type: "paragraph", text: "Answer preview sits right under it, and only you see it. Type what a student might write, and it shows Correct, Incorrect or Needs review, the same as a student would see." },
+    { type: "paragraph", text: "Answer preview sits right under it, and only you see it. Type what a student might write, and it shows Correct, Not correct or Could not be decided, the same as a student would see." },
     { type: "paragraph", text: "Worked solution is required and uses the same equation box. Students can open it and your hints once the problem is published. Hints are in the Hints card inside More options on the Worked solution step. Add text and Add equation put a new line of text or maths under your hints." },
 
     { type: "heading", level: 2, text: "More parts, source and publishing" },
