@@ -54,6 +54,10 @@ const uuid = z.uuid().transform((v) => v.toLowerCase());
 export const mediaUploadRetryText = "Reload the page and try the upload again.";
 /** The fallback for every media action, not only uploads. */
 export const mediaRequestRetryText = "Reload the page and try again.";
+/** Same words as the authoring write limit, which counts in the same table. */
+export const mediaWriteLimitText = "Too many changes in a short time. Wait a minute and try again.";
+/** The upload body went past the limit while it was read. */
+export const mediaTooLargeText = "That file is over 3 MB. Choose another.";
 const reply = (data: unknown, status = 200) =>
   Response.json(data, {
     status,
@@ -105,7 +109,7 @@ async function charge(pool: Pool, owner: string, upload: boolean) {
   if (rows[0].requests > 60)
     throw new MediaError(
       429,
-      "Authoring write limit reached. Retry next minute.",
+      mediaWriteLimitText,
     );
   if (upload) {
     const usage = await pool.query<{ attempts: number }>(
@@ -408,7 +412,7 @@ export function createAuthorMediaApi(deps: Deps) {
         return reply({ error: mediaRequestRetryText }, 400);
       if (error instanceof RangeError)
         return reply(
-          { error: "Upload is too large. Use a file up to 3 MiB." },
+          { error: mediaTooLargeText },
           413,
         );
       if (error instanceof RequestBodyTimeoutError)

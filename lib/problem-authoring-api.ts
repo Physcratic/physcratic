@@ -16,8 +16,9 @@ const uuid = z.uuid().transform(v => v.toLowerCase());
 /**
  * Studio shows these word for word, so each is a fixed sentence for the author, never built from an error.
  * The problem limit counts every problem the author owns, published ones too, and deleting a draft does not always free
- * a place, so the message does not promise that. A 403 from PostgreSQL here comes from the moderation guard that stops a
- * taken-down problem from being published again.
+ * a place, so the message does not promise that. PostgreSQL error 42501 can come from the moderation guard, which runs
+ * only when a problem moves to published, or from a plain permission denied when the runtime role is missing a grant.
+ * So only a publish says a moderator may have taken the problem down, and every other action blames nothing.
  */
 export const authoringErrorText = {
   writeLimit: "Too many changes in a short time. Wait a minute and try again.",
@@ -27,6 +28,7 @@ export const authoringErrorText = {
   timedOut: "Sending this change took too long. Try again.",
   clash: "This change clashed with another one. Reload and try again.",
   restricted: "This problem can't be published. A moderator may have taken it down.",
+  denied: "We couldn't save this right now. Try again in a minute.",
 } as const;
 const version = z.number().int().positive().max(2_147_483_646);
 const saveSchema = z.strictObject({ content: authoredDocumentSchema, privateParts: z.array(privatePartSchema).max(1500) });
@@ -185,7 +187,7 @@ export function createProblemAuthoringApi(deps: Dependencies) {
       if (error instanceof RangeError) return reply({ error: authoringErrorText.tooLarge }, 413);
       if (error instanceof RequestBodyTimeoutError) return reply({ error: authoringErrorText.timedOut }, 408);
       if ((error as { code?: string }).code === "23505") return reply({ error: authoringErrorText.clash }, 409);
-      if ((error as { code?: string }).code === "42501") return reply({ error: authoringErrorText.restricted }, 403);
+      if ((error as { code?: string }).code === "42501") return reply({ error: action === "publish" ? authoringErrorText.restricted : authoringErrorText.denied }, 403);
       return reply({ error: "Authoring is temporarily unavailable. Retry without discarding your draft." }, 503);
     } finally { client?.release(); }
   };

@@ -14,6 +14,7 @@ const expected = {
   timedOut: "Sending this change took too long. Try again.",
   clash: "This change clashed with another one. Reload and try again.",
   restricted: "This problem can't be published. A moderator may have taken it down.",
+  denied: "We couldn't save this right now. Try again in a minute.",
 };
 
 function draftBody() {
@@ -29,10 +30,11 @@ function draftBody() {
   };
 }
 
-/** A pool whose write-limit count and owned-problem count are set by the test, and whose count query can throw. */
+/** A pool whose write-limit count and owned-problem count are set by the test. The count query and the draft lock can throw. */
 function api({ requests = 1, total = 0, fail }: { requests?: number; total?: number; fail?: unknown } = {}) {
   const client = {
     query: async (text: string) => {
+      if (text.includes("FOR UPDATE") && fail) throw fail;
       if (text.includes("count(*)")) {
         if (fail) throw fail;
         return { rows: [{ total }] };
@@ -45,8 +47,8 @@ function api({ requests = 1, total = 0, fail }: { requests?: number; total?: num
   return createProblemAuthoringApi({ pool, user: async () => ({ id: "bob", emailVerified: true }), origin: () => true });
 }
 
-const create = (body: string) =>
-  new Request("https://physcratic.test/api/authored-problems/drafts", { method: "POST", headers: { "content-type": "application/json" }, body });
+const create = (body: string, method = "POST") =>
+  new Request("https://physcratic.test/api/authored-problems/drafts", { method, headers: { "content-type": "application/json" }, body });
 
 async function said(response: Response) {
   return [response.status, ((await response.json()) as { error: string }).error];
@@ -65,7 +67,19 @@ test("each authoring failure sends its fixed sentence with its status", async ()
   assert.deepEqual(await said(await api()("create", create(JSON.stringify({ huge: "x".repeat(2_000_001) })))), [413, expected.tooLarge]);
   assert.deepEqual(await said(await api({ fail: new RequestBodyTimeoutError() })("create", create(valid))), [408, expected.timedOut]);
   assert.deepEqual(await said(await api({ fail: Object.assign(new Error("duplicate key"), { code: "23505" }) })("create", create(valid))), [409, expected.clash]);
-  assert.deepEqual(await said(await api({ fail: Object.assign(new Error("Question removed by moderation"), { code: "42501" }) })("create", create(valid))), [403, expected.restricted]);
+});
+
+// 42501 comes from the moderation guard only on publish. Elsewhere it is a plain permission denied, such as a missing grant.
+test("a 403 from PostgreSQL names moderation only on publish", async () => {
+  const denied = () => Object.assign(new Error("permission denied for table authored_draft"), { code: "42501" });
+  const id = randomUUID();
+  assert.deepEqual(await said(await api({ fail: denied() })("publish", create(JSON.stringify({ version: 1 })), id)), [403, expected.restricted]);
+  assert.deepEqual(await said(await api({ fail: denied() })("create", create(JSON.stringify(draftBody())))), [403, expected.denied]);
+  for (const [action, body, method] of [["update", { ...draftBody(), version: 1 }, "PUT"], ["unpublish", { version: 1 }, "POST"], ["delete", { version: 1 }, "DELETE"]] as const) {
+    const [status, message] = await said(await api({ fail: denied() })(action, create(JSON.stringify(body), method), id));
+    assert.deepEqual([status, message], [403, expected.denied], action);
+    assert.doesNotMatch(String(message), /moderator|published|permission denied/);
+  }
 });
 
 test("a database error's own text never reaches the author", async () => {

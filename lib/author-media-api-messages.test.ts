@@ -3,11 +3,12 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import type { Pool } from "pg";
 import { authorMediaMaxBytes, authorMediaSizeMessage } from "./author-media";
-import { createAuthorMediaApi, mediaRequestRetryText, mediaUploadRetryText } from "./author-media-api";
+import { createAuthorMediaApi, mediaRequestRetryText, mediaTooLargeText, mediaUploadRetryText, mediaWriteLimitText } from "./author-media-api";
+import { authoringErrorText } from "./problem-authoring-api";
 
 // Studio shows these server sentences word for word, so each is pinned here without a database or storage.
-function api() {
-  const pool = { query: async () => ({ rows: [{ requests: 1, total: 0 }] }) } as unknown as Pool;
+function api(requests = 1) {
+  const pool = { query: async () => ({ rows: [{ requests, total: 0 }] }) } as unknown as Pool;
   return createAuthorMediaApi({ pool, storage: {} as never, user: async () => ({ id: "bob", emailVerified: true }), origin: () => true });
 }
 const url = "https://physcratic.test/api/authored-problems/drafts/x/media";
@@ -24,6 +25,19 @@ test("the media sentences are the fixed plain ones", () => {
   assert.equal(mediaUploadRetryText, "Reload the page and try the upload again.");
   assert.equal(mediaRequestRetryText, "Reload the page and try again.");
   assert.equal(authorMediaSizeMessage, "That file is empty or over 3 MB. Choose another.");
+  assert.equal(mediaWriteLimitText, "Too many changes in a short time. Wait a minute and try again.");
+  assert.equal(mediaTooLargeText, "That file is over 3 MB. Choose another.");
+});
+
+test("the media write limit uses the same words as the authoring write limit", async () => {
+  assert.equal(mediaWriteLimitText, authoringErrorText.writeLimit);
+  assert.deepEqual(await said(await api(61)("upload", form([["purpose", "statement-image"]]), randomUUID())), [429, mediaWriteLimitText]);
+  assert.deepEqual(await said(await api(61)("delete", new Request(url, { method: "DELETE" }), randomUUID(), randomUUID())), [429, mediaWriteLimitText]);
+});
+
+test("an upload body over the limit gets the plain over 3 MB sentence", async () => {
+  const huge = form([["file", new Blob([new Uint8Array(authorMediaMaxBytes + 70_000)], { type: "image/png" }), "big.png"], ["purpose", "statement-image"]]);
+  assert.deepEqual(await said(await api()("upload", huge, randomUUID())), [413, mediaTooLargeText]);
 });
 
 test("a malformed upload asks for a reload and a new upload", async () => {
