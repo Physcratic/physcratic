@@ -710,6 +710,53 @@ try {
     await context.close();
   }
 
+  // 16. A lead-in: part a has sub-parts, so it has no answer box, answer settings or units, and Publish asks nothing for it.
+  // Removing its sub-parts makes it a normal part that asks for its answer again. At 375 and 1440, dark and light, with axe and 44px.
+  const leadInLine = "No answer needed here. Each sub-part below has its own answer.";
+  for (const width of [375, 1440]) {
+    for (const theme of ["dark", "light"]) {
+      const { context, page } = await open("draft", { width, extra: "&leadin=1", step: "Answer" });
+      await page.evaluate((t) => document.documentElement.classList.toggle("dark", t === "dark"), theme);
+      const label = `${width} ${theme} lead-in`;
+      const step = page.locator("[data-studio-step]:not([hidden])");
+      const partA = step.getByRole("region", { name: "Part a", exact: true });
+      await partA.getByText(leadInLine, { exact: true }).waitFor();
+      assert.equal(await partA.locator("math-field, input, select, textarea").count(), 0, `${label}: no answer box, units or answer settings`);
+      assert.equal(await partA.locator('summary[aria-label^="More options"]').count(), 0, `${label}: no answer settings`);
+      assert.equal(await partA.getByText("Test an answer").count(), 0, `${label}: nothing to test`);
+      for (const sub of ["a(i)", "a(ii)"]) {
+        const region = step.getByRole("region", { name: `Part ${sub}`, exact: true });
+        assert.equal(await region.getByText(leadInLine).count(), 0, `${label}: ${sub} has no lead-in line`);
+        assert.equal(await region.locator('[data-simple-field^="a:"]').getByRole("textbox").count() + await region.locator('math-field[id$="-a"]').count() > 0, true, `${label}: ${sub} has its answer box`);
+      }
+      assert.equal(await barStatus(page), "Ready to publish", `${label}: nothing is left`);
+      assert.equal(await page.evaluate(() => window.__savedPublishes()), true, `${label}: the server publishes the draft as it is saved`);
+      await axe(page, label, "[data-studio-step]:not([hidden])");
+      const small = await step.evaluate((root) => [...root.querySelectorAll("button,select,textarea,input:not([type=hidden]),summary")].filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 43.5).map((el) => (el.getAttribute("aria-label") || el.textContent).trim().slice(0, 30)));
+      assert.deepEqual(small, [], `${label}: 44px targets`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${label}: no sideways scroll`);
+      await goStep(page, "Worked solution");
+      await step.getByRole("region", { name: "Part a", exact: true }).getByText("Worked solution (optional)", { exact: true }).waitFor();
+      await publish(page);
+      await page.waitForFunction(() => window.__published === 1);
+      assert.equal(await page.getByRole("alert").filter({ hasText: "Add the final answer." }).count(), 0, `${label}: Publish asks for no answer`);
+      if (width === 1440 && theme === "dark") {
+        // Without its sub-parts, part a is a normal part again and asks for its answer.
+        await goStep(page, "Question");
+        for (const sub of ["a(ii)", "a(i)"]) await step.getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
+        await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1);
+        await goStep(page, "Answer");
+        assert.equal(await page.getByText(leadInLine).count(), 0, "no lead-in line without sub-parts");
+        await page.locator('math-field[id$="-a"]').first().waitFor();
+        assert.notEqual(await barStatus(page), "Ready to publish", "the answer is asked for again");
+        await publish(page);
+        await page.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
+      }
+      checks++;
+      await context.close();
+    }
+  }
+
   assert.deepEqual(errors, []);
   console.log(`Simple options browser checks passed: ${checks}`);
 } finally {

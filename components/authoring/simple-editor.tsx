@@ -39,6 +39,7 @@ import {
   captionOf,
   boxOwnsAnswer,
   isHandGraded,
+  isLeadIn,
   contextPictureOf,
   ensureSimpleShape,
   mathSymbols,
@@ -791,6 +792,8 @@ function PartEditor({
   const section = draft.content.sections.find((s) => s.parts.some((p) => p.id === partId))!;
   const position = section.parts.findIndex((p) => p.id === partId);
   const subLabel = nextSubLabel(draft, partId);
+  // A lead-in has sub-parts after it, and only they are answered. It has no answer box, answer settings or units.
+  const leadIn = isLeadIn(draft, partId);
   const optionsRef = useRef<HTMLDivElement>(null);
   const [focusBox, setFocusBox] = useState(false);
   const upload = useImageUpload(provisional, (mediaId) =>
@@ -900,7 +903,7 @@ function PartEditor({
       </Button>}
 
       {!fileFirst && show("worked-solution") && <div className="space-y-3 rounded-lg border bg-card p-3 sm:p-4" data-tour={first ? "studio-solution" : undefined}>
-        <div className="flex items-center gap-2"><BookOpen aria-hidden="true" className="size-5 shrink-0" /><p id={`${base}-s-label`} className={labelClass}>{draft.state === "draft" ? "Worked solution (required)" : "Worked solution"}</p></div>
+        <div className="flex items-center gap-2"><BookOpen aria-hidden="true" className="size-5 shrink-0" /><p id={`${base}-s-label`} className={labelClass}>{leadIn ? "Worked solution (optional)" : draft.state === "draft" ? "Worked solution (required)" : "Worked solution"}</p></div>
         <div data-simple-field={`s:${partId}`} onBlur={() => touch(`solution:${partId}`)}>
           <RichMathText
             id={`${base}-s`}
@@ -917,7 +920,11 @@ function PartEditor({
         {solutionIssue && <ErrorLine id={`${base}-s-error`}>{solutionIssue}</ErrorLine>}
       </div>}
 
-      {show("answer") && <div className="space-y-3" data-tour={first ? "studio-answer" : undefined}>
+      {show("answer") && leadIn && <div className="space-y-3" data-simple-field={`a:${partId}`}>
+        <p className={labelClass}>Final answer (solution)</p>
+        <p className="text-base">No answer needed here. Each sub-part below has its own answer.</p>
+      </div>}
+      {show("answer") && !leadIn && <div className="space-y-3" data-tour={first ? "studio-answer" : undefined}>
         {!owns ? <div className="space-y-3" data-simple-field={`a:${partId}`}>
           <p className={labelClass}>Final answer (solution)</p>
           <p className="text-base">{key?.kind === "manual" ? "Students explain this part and nothing is checked automatically." : "This part uses answer settings in More options."}</p>
@@ -999,8 +1006,8 @@ function PartEditor({
           update={(change) => edit((d) => setSolutionBlocks(d, partId, change(privateFor(d, partId).solution)))}
         />
       </>)}
-      {show("answer") && <TryAnswer draft={draft} partId={partId} label={letter} tour={first} />}
-      {show("answer") && <div ref={optionsRef} data-simple-field={fileFirst ? `o:${partId}` : undefined}><PartOptions
+      {show("answer") && !leadIn && <TryAnswer draft={draft} partId={partId} label={letter} tour={first} />}
+      {show("answer") && !leadIn && <div ref={optionsRef} data-simple-field={fileFirst ? `o:${partId}` : undefined}><PartOptions
         part={part}
         si={draft.content.sections.indexOf(section)}
         pi={position}

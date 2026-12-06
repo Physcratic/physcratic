@@ -798,6 +798,61 @@ try {
     log("Two parts, adapted from a source, a band chosen: published and every tour target is on the page.");
   }
 
+  // ------------------------------------------------------------------ 3c. A lead-in with two sub-parts, published through the real editor
+  // Part a is only a lead-in sentence. Studio asks nothing for it, saves it with the explicit manual key, and the server publishes it.
+  {
+    const { context: lctx, page: lp } = await newPage(1440);
+    await lp.goto(origin);
+    await lp.getByRole("button", { name: "New problem", exact: true }).click();
+    await lp.getByRole("heading", { level: 1, name: "Problem Studio" }).waitFor();
+    const region = (partName) => lp.getByRole("region", { name: partName === "Part a" ? /^(Part a|Question and answer)$/ : partName, exact: true });
+    const typeIn = async (partName, name, text) => { const box = region(partName).getByRole("textbox", { name }); await box.click(); await box.pressSequentially(text); };
+    await typeIn("Part a", "What's the question?", "Two springs hang from a ceiling.");
+    await lp.getByRole("button", { name: "Add sub-part a(i)", exact: true }).click();
+    await lp.getByRole("button", { name: "Add sub-part a(ii)", exact: true }).click();
+    await typeIn("Part a(i)", "What's the question?", "Find the stretch.");
+    await typeIn("Part a(ii)", "What's the question?", "Find the energy.");
+    await goStep(lp, "Answer");
+    await region("Part a").getByText("No answer needed here. Each sub-part below has its own answer.", { exact: true }).waitFor();
+    for (const [partName, answer] of [["Part a(i)", "2"], ["Part a(ii)", "3"]]) {
+      const ans = await mathField(region(partName).locator("[data-simple-field^='a:']"));
+      await ans.click();
+      await lp.keyboard.type(answer, { delay: 20 });
+    }
+    await goStep(lp, "Worked solution");
+    await region("Part a").getByText("Worked solution (optional)", { exact: true }).waitFor();
+    await typeIn("Part a(i)", "Worked solution (required)", "Use Hooke's law.");
+    await typeIn("Part a(ii)", "Worked solution (required)", "Use the energy of a spring.");
+    await goStep(lp, "Details");
+    await lp.getByLabel("Difficulty rating", { exact: true }).fill("1200");
+    await lp.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/).check();
+    await lp.waitForURL((url) => url.searchParams.has("draft"));
+    const lid = draftId(lp);
+    await saved(lp);
+    assert.equal(await barStatus(lp), "Ready to publish", "nothing is asked for the lead-in");
+    const keys = async () => Object.fromEntries((await pool.query("SELECT part_id, data FROM authored_draft_private_part WHERE problem_id=$1", [lid])).rows.map((r) => [r.part_id, r.data.key]));
+    const parts = (await savedContent(lid)).sections[0].parts;
+    assert.deepEqual(parts.map((x) => x.label), ["a", "a(i)", "a(ii)"]);
+    assert.equal(parts[0].answerMode, "manual", "the lead-in is saved as a manual part");
+    assert.deepEqual((await keys())[parts[0].id], { kind: "manual" }, "the lead-in is saved with the explicit manual key");
+    await goStep(lp, "Review");
+    await lp.getByRole("button", { name: "Publish", exact: true }).click();
+    await until(async () => (await pool.query("SELECT state FROM authored_problem WHERE id=$1", [lid])).rows[0].state === "published", "the lead-in problem publishes");
+    // The lead-in is not hand-graded in Studio, so without its sub-parts it asks for a final answer again.
+    await goStep(lp, "Question");
+    for (const sub of ["a(ii)", "a(i)"]) await region(`Part ${sub}`).getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
+    await until(async () => (await lp.getByRole("button", { name: /^Remove part a\(/ }).count()) === 0, "the sub-parts are removed");
+    await goStep(lp, "Answer");
+    assert.equal(await lp.getByText("No answer needed here. Each sub-part below has its own answer.").count(), 0, "no lead-in line without sub-parts");
+    // The saved manual key satisfies the server, so the bar is clear. Publish itself asks for the final answer, as it does for any manual key the author did not pick.
+    await goStep(lp, "Review");
+    await lp.getByRole("button", { name: /^Publish/ }).last().click();
+    await lp.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
+    assert.equal(await currentStep(lp), "Answer", "Publish opens the Answer step for it");
+    await lctx.close();
+    log("A lead-in with two sub-parts: nothing asked for it, saved with the manual key, published, and asks again without its sub-parts.");
+  }
+
   // ------------------------------------------------------------------ 4. The student side of the Simple problem
   for (const width of [375, 1440]) {
     const s = await browser.newContext({ viewport: { width, height: 900 } });

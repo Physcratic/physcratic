@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { AuthorMediaProvider } from "../components/authoring/media-controls";
 import { SimpleEditor } from "../components/authoring/simple-editor";
 import { ConfirmProvider } from "../components/authoring/confirm-sheet";
-import { addPart, allParts, applyAnswer, ensureSimpleShape, otherIssueMessages, readAnswer, setDifficulty, setQuestion, setSolution } from "../components/authoring/simple-model";
+import { addPart, addSubPart, allParts, applyAnswer, ensureSimpleShape, otherIssueMessages, readAnswer, setDifficulty, setQuestion, setRights, setSolution, withLeadInKeys } from "../components/authoring/simple-model";
 import { authoredDraftSchema, publishableDraftSchema } from "../lib/problem-authoring";
 import { normalizeStatementImages } from "../lib/author-media";
 import { draftPayload, newProblem, type EditorDraft } from "../lib/problem-authoring-editor";
@@ -36,6 +36,21 @@ function start(): EditorDraft {
       setQuestion(d, part.id, [{ kind: "text", text: "Find the acceleration." }]);
       applyAnswer(d, part.id, readAnswer("9.8"), "9.8");
       setSolution(d, part.id, [{ kind: "text", text: "Use gravity along the slope." }]);
+    }
+  }
+  // &leadin=1: part a is only a lead-in sentence, and a(i) and a(ii) each have a question, an answer and a worked solution.
+  if (params.get("leadin")) {
+    const a = allParts(d)[0].part.id;
+    d.content.title = "Two Springs";
+    setDifficulty(d, "1200");
+    setRights(d, true);
+    setQuestion(d, a, [{ kind: "text", text: "Two springs hang from a ceiling." }]);
+    addSubPart(d, a);
+    addSubPart(d, a);
+    for (const { part } of allParts(d).slice(1)) {
+      setQuestion(d, part.id, [{ kind: "text", text: `Find part ${part.label}.` }]);
+      applyAnswer(d, part.id, readAnswer("9.8"), "9.8");
+      setSolution(d, part.id, [{ kind: "text", text: "Use Hooke's law." }]);
     }
   }
   // &provenance=nosource: rights in the author's own words and a permission with no source, which only the server notices.
@@ -99,15 +114,17 @@ function Harness() {
     // What a save sends and the server schema accepts, as the editor would read it back.
     w.__saved = () => { const saved = authoredDraftSchema.parse({ problemId: draft.problemId, version: draft.version, ...draftPayload(draft) }); return JSON.parse(JSON.stringify({ content: saved.content, privateParts: saved.privateParts })); };
     w.__noopEdit = () => edit(() => {});
+    // Whether the server would publish the draft as the real editor saves it, with a lead-in's key filled in.
+    (w as unknown as { __savedPublishes: () => boolean }).__savedPublishes = () => publishableDraftSchema.safeParse({ problemId: draft.problemId, version: draft.version, ...draftPayload(withLeadInKeys(draft)) }).success;
   }, [draft, edit]);
   // The same list the real editor passes: the server's publish rules that Simple does not word itself.
-  const publishable = publishableDraftSchema.safeParse({ problemId: draft.problemId, version: draft.version, ...draftPayload(draft) });
+  const publishable = publishableDraftSchema.safeParse({ problemId: draft.problemId, version: draft.version, ...draftPayload(withLeadInKeys(draft)) });
   const otherIssues = publishable.success ? [] : otherIssueMessages(publishable.error.issues);
   return (
     <ConfirmProvider><AuthorMediaProvider problemId={draft.problemId} disabled={false} pending={() => {}}>
       <main className="mx-auto max-w-3xl p-4">
         <h1 className="sr-only">Simple editor test</h1>
-        <SimpleEditor draft={draft} userId="browser-author" edit={edit} locked={false} provisional={params.get("provisional") === "1"} otherIssues={otherIssues} onPublish={() => {}} publishing={false} onUnpublish={() => ((window as unknown as { __unpublished: number }).__unpublished = ((window as unknown as { __unpublished?: number }).__unpublished ?? 0) + 1)} />
+        <SimpleEditor draft={draft} userId="browser-author" edit={edit} locked={false} provisional={params.get("provisional") === "1"} otherIssues={otherIssues} onPublish={() => ((window as unknown as { __published: number }).__published = ((window as unknown as { __published?: number }).__published ?? 0) + 1)} publishing={false} onUnpublish={() => ((window as unknown as { __unpublished: number }).__unpublished = ((window as unknown as { __unpublished?: number }).__unpublished ?? 0) + 1)} />
       </main>
     </AuthorMediaProvider></ConfirmProvider>
   );
