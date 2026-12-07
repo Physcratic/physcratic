@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, BookOpen, Check, ChevronDown, CircleAlert, Eye, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MathAnswerField } from "@/components/physics/math-answer-field";
@@ -39,6 +39,9 @@ import {
   captionOf,
   boxOwnsAnswer,
   isHandGraded,
+  isLeadIn,
+  answersWithSubParts,
+  formerLeadIns,
   contextPictureOf,
   ensureSimpleShape,
   mathSymbols,
@@ -114,10 +117,17 @@ export type SimpleProps = {
   onUnpublish?: () => void;
   /** Opens the editor's Student preview. The Review step offers it. */
   onPreview?: () => void;
+  /** The parts whose manual key a save in this editing session wrote through withLeadInKeys. */
+  autoLeadIns?: ReadonlySet<string>;
 };
+const noAutoLeadIns: ReadonlySet<string> = new Set();
 
 export function SimpleEditor(props: SimpleProps) {
-  const { draft, userId, edit, locked, provisional, otherIssues, onPublish, publishing, onUnpublish, onPreview } = props;
+  const { draft, userId, edit: putEdit, locked, provisional, otherIssues, onPublish, publishing, onUnpublish, onPreview, autoLeadIns = noAutoLeadIns } = props;
+  // Every edit Simple makes is the author's. A draft the editor puts in place, such as a load, a saved copy or a restore,
+  // does not come through here, so the lead-in reset below can tell the two apart.
+  const byAuthor = useRef(false);
+  const edit = useCallback((fn: (d: EditorDraft) => void) => { byAuthor.current = true; putEdit(fn); }, [putEdit]);
   const confirm = useConfirm();
   const workflowKey = `physcratic.studio.files.v1:${userId}:${draft.problemId}`;
   /** What the author typed for each answer, which can be ahead of the saved key when it cannot be read yet. */
@@ -155,8 +165,23 @@ export function SimpleEditor(props: SimpleProps) {
   // A draft can have no part yet. Simple starts it with part a.
   const noParts = parts.length === 0;
   useEffect(() => {
-    if (noParts && !locked) edit((d) => ensureSimpleShape(d));
-  }, [noParts, locked, edit]);
+    if (noParts && !locked) putEdit((d) => ensureSimpleShape(d));
+  }, [noParts, locked, putEdit]);
+  // A lead-in that loses its sub-parts keeps the manual key a save gave it. In the steps it goes back to an empty answer,
+  // so the bar and Publish both ask for the final answer. Only when the author removed the sub-parts in this session and
+  // this session's save wrote the key. A manual key that came with the draft is the author's, so it stays. In PDF mode a
+  // saved manual key is the author's pick, so it stays too.
+  const before = useRef(draft);
+  useEffect(() => {
+    const prev = before.current;
+    if (prev === draft) return;
+    before.current = draft;
+    const authored = byAuthor.current;
+    byAuthor.current = false;
+    if (fileFirst || locked) return;
+    const ids = formerLeadIns(prev, draft, { byAuthor: authored, written: autoLeadIns, marked: handGraded });
+    if (ids.length) putEdit((d) => { for (const id of ids) setDefaultAnswer(d, id); });
+  }, [draft, fileFirst, locked, handGraded, autoLeadIns, putEdit]);
 
   function answerChanged(partId: string, text: string) {
     setTyped((t) => ({ ...t, [partId]: text }));
@@ -795,6 +820,10 @@ function PartEditor({
   const section = draft.content.sections.find((s) => s.parts.some((p) => p.id === partId))!;
   const position = section.parts.findIndex((p) => p.id === partId);
   const subLabel = nextSubLabel(draft, partId);
+  // A lead-in has sub-parts after it, and only they are answered. It has no answer box, answer settings or units.
+  const leadIn = isLeadIn(draft, partId);
+  // A part with sub-parts and a typed answer keeps its box, with a line saying how to make it an introduction instead.
+  const withSubParts = answersWithSubParts(draft, partId);
   const optionsRef = useRef<HTMLDivElement>(null);
   const [focusBox, setFocusBox] = useState(false);
   const upload = useImageUpload(provisional, (mediaId) =>
@@ -904,7 +933,7 @@ function PartEditor({
       </Button>}
 
       {!fileFirst && show("worked-solution") && <div className="space-y-3 rounded-lg border bg-card p-3 sm:p-4" data-tour={first ? "studio-solution" : undefined}>
-        <div className="flex items-center gap-2"><BookOpen aria-hidden="true" className="size-5 shrink-0" /><p id={`${base}-s-label`} className={labelClass}>{draft.state === "draft" && !hasSolutionPdf(draft) ? "Worked solution (required)" : "Worked solution"}</p></div>
+        <div className="flex items-center gap-2"><BookOpen aria-hidden="true" className="size-5 shrink-0" /><p id={`${base}-s-label`} className={labelClass}>{leadIn ? "Worked solution (optional)" : draft.state === "draft" && !hasSolutionPdf(draft) ? "Worked solution (required)" : "Worked solution"}</p></div>
         <div data-simple-field={`s:${partId}`} onBlur={() => touch(`solution:${partId}`)}>
           <RichMathText
             id={`${base}-s`}
@@ -921,7 +950,11 @@ function PartEditor({
         {solutionIssue && <ErrorLine id={`${base}-s-error`}>{solutionIssue}</ErrorLine>}
       </div>}
 
-      {show("answer") && <div className="space-y-3" data-tour={first ? "studio-answer" : undefined}>
+      {show("answer") && leadIn && <div className="space-y-3" data-simple-field={`a:${partId}`}>
+        <p className={labelClass}>Final answer (solution)</p>
+        <p className="text-base">No answer needed here. Each sub-part below has its own answer.</p>
+      </div>}
+      {show("answer") && !leadIn && <div className="space-y-3" data-tour={first ? "studio-answer" : undefined}>
         {!owns ? <div className="space-y-3" data-simple-field={`a:${partId}`}>
           <p className={labelClass}>Final answer (solution)</p>
           <p className="text-base">{key?.kind === "manual" ? "Students explain this part and nothing is checked automatically." : "This part uses answer settings in More options."}</p>
@@ -1003,8 +1036,25 @@ function PartEditor({
           update={(change) => edit((d) => setSolutionBlocks(d, partId, change(privateFor(d, partId).solution)))}
         />
       </>)}
-      {show("answer") && <TryAnswer draft={draft} partId={partId} label={letter} tour={first} />}
-      {show("answer") && <div ref={optionsRef} data-simple-field={fileFirst ? `o:${partId}` : undefined}><PartOptions
+      {show("answer") && withSubParts && <p className="text-base text-muted-foreground" data-lead-in-note="">Clear this answer to make part {part.label} an introduction to its sub-parts.</p>}
+      {fileFirst && show("answer") && leadIn && disclosure(optionsName, `o:${partId}`, optionsIssue, <>
+        <BlocksEditor
+          scope="solution"
+          label="Hints"
+          tone="hint"
+          blocks={entry.hints}
+          onChange={(hints) => edit((d) => { d.privateParts = [...d.privateParts.filter((p) => p.partId !== partId), { ...privateFor(d, partId), hints }]; })}
+        />
+        <BlocksEditor
+          scope="solution"
+          label="Worked solution"
+          tone="solution"
+          blocks={entry.solution}
+          onChange={(solution) => edit((d) => { d.privateParts = [...d.privateParts.filter((p) => p.partId !== partId), { ...privateFor(d, partId), solution }]; })}
+        />
+      </>)}
+      {show("answer") && !leadIn && <TryAnswer draft={draft} partId={partId} label={letter} tour={first} />}
+      {show("answer") && !leadIn && <div ref={optionsRef} data-simple-field={fileFirst ? `o:${partId}` : undefined}><PartOptions
         part={part}
         si={draft.content.sections.indexOf(section)}
         pi={position}

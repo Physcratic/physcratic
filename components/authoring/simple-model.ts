@@ -12,6 +12,7 @@ import {
   readNumber,
 } from "@/lib/answer-reader";
 import { bareLabel } from "@/lib/part-colors";
+import { canParent, isLeadInPart, roman, subPartOf, type LeadInAnswer } from "@/lib/part-groups";
 import { parseRating } from "@/lib/rating-bands";
 import { checkSampled, undecidedMessage } from "@/lib/sampled-check";
 import { describeAuthoredResult } from "@/lib/authored-feedback";
@@ -250,25 +251,7 @@ export function mathSymbols(spans: readonly Span[]): string[] {
 
 export const partLetter = (index: number) => String.fromCharCode(97 + (index % 26)) + (index >= 26 ? String(Math.floor(index / 26) + 1) : "");
 
-const ROMAN: [number, string][] = [[40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]];
-/** 1 to 49 as a lower case roman numeral, enough for the 50 part cap. */
-export function roman(n: number): string {
-  let out = "";
-  for (const [value, digits] of ROMAN) while (n >= value) { out += digits; n -= value; }
-  return out;
-}
-/**
- * A sub-part label is a parent letter with a roman numeral in brackets directly after it, such as a(ii).
- * The group lives only in the labels, so a renamed label simply leaves its group.
- */
-export function subPartOf(label: string): { parent: string; n: number } | null {
-  const m = /^([a-z]\d*)\(([ivxl]+)\)$/.exec(label);
-  if (!m) return null;
-  for (let n = 1; n < 50; n++) if (roman(n) === m[2]) return { parent: m[1], n };
-  return null;
-}
-/** A label a sub-part can hang from: a letter, as Add part makes them. */
-const canParent = (label: string) => /^[a-z]\d*$/.test(label);
+export { roman, subPartOf } from "@/lib/part-groups";
 /** The part and the sub-parts directly after it, as ids. A sub-part's own group is itself. */
 export function groupOf(d: EditorDraft, partId: string): string[] {
   const section = d.content.sections.find((s) => s.parts.some((p) => p.id === partId));
@@ -297,6 +280,65 @@ export function isNested(d: EditorDraft, partId: string): boolean {
     }
   }
   return false;
+}
+/** The part's saved answer as the lead-in rule reads it. A cleared box saves no key, and an expression with nothing typed is empty too. */
+export function leadInAnswer(entry: PrivatePart): LeadInAnswer {
+  const key = entry.key;
+  if (!key || (key.kind === "expression" && !key.expected.trim())) return null;
+  return key.kind;
+}
+/**
+ * A lead-in is a part with sub-parts directly after it and an empty or manual answer. Its text introduces the sub-parts and
+ * only they are answered, so it asks for no final answer, answer settings or worked solution. A part with a typed answer and
+ * sub-parts keeps its box. The rule is isLeadInPart, the same one the community problem page uses.
+ */
+export function isLeadIn(d: EditorDraft, partId: string): boolean {
+  const section = d.content.sections.find((s) => s.parts.some((p) => p.id === partId));
+  return !!section && isLeadInPart(section.parts, section.parts.findIndex((p) => p.id === partId), leadInAnswer(privateFor(d, partId)));
+}
+/** A part with sub-parts that keeps its own answer box because the author typed an answer. */
+export const answersWithSubParts = (d: EditorDraft, partId: string) => groupOf(d, partId).length > 1 && !isLeadIn(d, partId);
+/**
+ * The draft as it is saved and published. The server wants a key for every part, so a lead-in that is not manual yet gets
+ * the explicit manual key here. Only an empty answer is filled, never a typed one. The author never sees it, and it is not
+ * the author picking hand-grading: isHandGraded reads only the parts the author marked. The draft passed in is not changed.
+ * A save passes `written`, and the ids of the parts given the key are added to it, so the editor knows which manual keys
+ * it wrote in this session. An empty expression key loses its angle unit and exclusions here. The server keeps neither
+ * on a manual key, and it refuses an expression key with nothing typed, so they could never be saved.
+ */
+export function withLeadInKeys(d: EditorDraft, written?: Set<string>): EditorDraft {
+  const ids = allParts(d).map((r) => r.part.id).filter((id) => isLeadIn(d, id) && privateFor(d, id).key?.kind !== "manual");
+  if (ids.length === 0) return d;
+  const next = structuredClone(d);
+  for (const id of ids) {
+    allParts(next).find((r) => r.part.id === id)!.part.answerMode = "manual";
+    upsertPrivate(next, { ...privateFor(next, id), key: { kind: "manual" } });
+    written?.add(id);
+  }
+  return next;
+}
+/** How the draft got from one state to the next, as the lead-in reset reads it. */
+export type DraftChange = {
+  /** True when the author edited the draft in the steps. False for a whole draft put in place: a load, a saved copy or a restore. */
+  byAuthor: boolean;
+  /** The parts whose manual key withLeadInKeys wrote in this editing session. */
+  written: ReadonlySet<string>;
+  /** The parts the author marked hand-graded in this browser. */
+  marked?: ReadonlySet<string>;
+};
+/**
+ * The parts that were lead-ins in `before` and lost their sub-parts in `after` through the author's own edit, still with
+ * exactly the manual key this session's save gave them, and not marked hand-graded. Simple puts each back to an empty
+ * answer, so it asks for one again. A manual key that was already there when the draft loaded or was restored is the
+ * author's choice, perhaps made in another browser, so it is never reset.
+ */
+export function formerLeadIns(before: EditorDraft, after: EditorDraft, change: DraftChange): string[] {
+  if (!change.byAuthor) return [];
+  const marked = change.marked ?? new Set<string>();
+  return allParts(after).map((r) => r.part.id).filter((id) => {
+    const key = privateFor(after, id).key;
+    return change.written.has(id) && allParts(before).some((r) => r.part.id === id) && isLeadIn(before, id) && groupOf(after, id).length === 1 && key?.kind === "manual" && Object.keys(key).length === 1 && !marked.has(id);
+  });
 }
 /** One spelling for a label: (a), [a], A and a are the same label. */
 const labelKey = (label: string) => bareLabel(label).toLowerCase();
@@ -861,6 +903,8 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
     const solutionOptions = fileFirst ? `options:${part.id}` : `solution-options:${part.id}`;
     if (undescribed(entry.hints)) issues.push({ field: solutionOptions, message: "Describe each image in the hints." });
     if (undescribed(entry.solution)) issues.push({ field: solutionOptions, message: "Describe each image in the worked solution, in More options." });
+    // A lead-in asks for nothing more. Its worked solution and hints stay optional, and its key is set when it is saved.
+    if (isLeadIn(d, part.id)) continue;
     // Simple asks for a worked solution. Older problems can still publish without one.
     if (!fileFirst && neverPublished && !solutionPdf && !blocksSpans(entry.solution).some((s) => (s.kind === "text" ? s.text.trim() : s.latex.trim())))
       issues.push({ field: `solution:${part.id}`, message: "Add the worked solution, or upload a solution PDF." });
@@ -886,7 +930,7 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
   const contextPicture = contextPictureOf(d);
   if (contextPicture && !contextPicture.alt.trim()) issues.push({ field: "picture:main", message: "Describe the image so everyone can follow it." });
   // What More options holds is judged by the server schema itself, never by a copy of its rules.
-  const server = publishableDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(d) }).error?.issues ?? [];
+  const server = publishableDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(withLeadInKeys(d)) }).error?.issues ?? [];
   const serverSays = (code: IssueCode, message: string) => server.some((i) => isCode(i, new Set([code]), message));
   const covered = (pattern: RegExp) => issues.some((i) => pattern.test(i.field));
   const inOptions = (message: string) => issues.push({ field: "options:problem", message });

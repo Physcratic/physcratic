@@ -29,7 +29,7 @@ import { HowItWorksLink, RecoverySection, StatusBar, studioTokens } from "./stud
 import { SimpleEditor } from "./simple-editor";
 import { GuidedTour } from "@/components/tour/guided-tour";
 import { TourHelpButton } from "@/components/tour/tour-help";
-import { otherIssueMessages } from "./simple-model";
+import { isLeadIn, otherIssueMessages, withLeadInKeys } from "./simple-model";
 import { PartChip } from "@/components/physics/solve-ui";
 import { ReaderBlocks } from "./editor-fields";
 import { useConfirm } from "./confirm-sheet";
@@ -67,6 +67,8 @@ export function ProblemEditor({
    * When that save is done the page swaps to an ordinary session for the saved draft. The page itself is not remounted,
    * so the cursor, an open equation and anything typed in the meantime stay where they are.
    */
+  // The parts whose manual key a save in this editing session wrote, so Simple only ever resets a key it wrote itself.
+  const [autoLeadIns] = useState(() => new Set<string>());
   const make = (start: EditorDraft, creating: boolean): DraftEditorSession => {
     let storage: Storage | undefined;
     try {
@@ -82,7 +84,7 @@ export function ProblemEditor({
         if (creating) {
           // Only the first save creates. A later save from this session would race the saved draft that replaces it.
           if (created) throw new ReadableRequestError("Your first draft was saved.");
-          const saved = editorDraftSchema.parse(await draftRequest(editorBase, "POST", draftPayload(draft)));
+          const saved = editorDraftSchema.parse(await draftRequest(editorBase, "POST", draftPayload(withLeadInKeys(draft, autoLeadIns))));
           created = true;
           try {
             storage?.removeItem(`physcratic:author:${userId}:${start.problemId}`);
@@ -105,7 +107,8 @@ export function ProblemEditor({
         return editorDraftSchema.parse(
           await draftRequest(`${editorBase}/${draft.problemId}`, "PUT", {
             version: draft.version,
-            ...draftPayload(draft),
+            // A lead-in's key is set here, as the server wants a key for every part.
+            ...draftPayload(withLeadInKeys(draft, autoLeadIns)),
           }),
         );
       },
@@ -153,7 +156,7 @@ export function ProblemEditor({
   const publishable = publishableDraftSchema.safeParse({
     problemId: draft.problemId,
     version: draft.version,
-    ...draftPayload(draft),
+    ...draftPayload(withLeadInKeys(draft)),
   });
   const issues = publishable.success ? [] : publishable.error.issues;
   // Publish rules Simple words and shows next to its own fields. Anything else is listed by the Publish button.
@@ -606,6 +609,7 @@ export function ProblemEditor({
               publishing={busy}
               onUnpublish={unpublish}
               onPreview={() => setTab("preview")}
+              autoLeadIns={autoLeadIns}
               onPublish={() => {
                 if (phase === "saving" || phase === "conflict") return;
                 void session.publish("publish", publishRequest);
@@ -661,11 +665,11 @@ export function ProblemEditor({
                         <PartChip>Part {part.label || pi + 1}</PartChip>
                       </PartHeading>
                       <ReaderBlocks blocks={part.blocks} />
-                      <p className="text-xs text-muted-foreground">
+                      {!isLeadIn(draft, part.id) && <p className="text-xs text-muted-foreground">
                         {part.answerMode === "manual"
                           ? "Manual / ungraded response"
                           : `${part.answerMode === "numeric" ? "Numeric" : "Expression"} response`}
-                      </p>
+                      </p>}
                     </section>
                   ); })}
                 </section>

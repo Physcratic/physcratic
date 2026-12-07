@@ -31,9 +31,10 @@ import {
 import { bareLabel } from "@/lib/part-colors";
 import { FeedbackBox, PartChip, SolveSteps, StepNumber } from "@/components/physics/solve-ui";
 import { AnswerCheckForm, type AnswerFieldOptions } from "@/components/physics/answer-check-form";
+import { isPublishedLeadIn } from "@/lib/part-groups";
 import { Input } from "@/components/ui/input";
 import { FieldDescription, FieldLabel } from "@/components/ui/field";
-import { answerLimits, answerPart, bufferText, manualNote, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
+import { answerLimits, answerPart, answerableParts, bufferText, manualNote, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/authoring/editor-fields";
 import { numericUnitsHelp } from "@/lib/authored-grading-contracts";
@@ -354,7 +355,7 @@ function PublicStatement({
                   <PartHeading className={multipart ? "text-base font-semibold" : "sr-only"}>
                     {multipart ? <PartChip>Part {bareLabel(part.label) || pi + 1}</PartChip> : "Question"}
                   </PartHeading>
-                  {onAnswer && (
+                  {onAnswer && !isPublishedLeadIn(section.parts, pi) && (
                     <button
                       type="button"
                       className="min-h-11 text-sm font-medium underline underline-offset-4"
@@ -426,10 +427,11 @@ function PrivateWorkspace({
     partTitle = useRef<HTMLHeadingElement>(null),
     seenResult = useRef<string | null>(null);
   const revisionId = revision?.id;
+  // Only the parts a student answers. A lead-in's text is in the statement, and it has no box and no attempt.
   const parts =
-      revision?.content.sections.flatMap((s) =>
-        s.parts.map((p) => ({ ...p, sectionTitle: s.title })),
-      ) ?? [],
+      answerableParts(revision?.content.sections.map((s) => ({
+        parts: s.parts.map((p) => ({ ...p, sectionTitle: s.title })),
+      })) ?? []),
     part = parts.find((p) => p.id === selected) ?? parts[0];
   const cancelInfo = useCallback(() => {
     infoSerial.current++;
