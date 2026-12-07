@@ -2046,3 +2046,12 @@ Owner decision: for now the archive does not show the "Your solution" written so
 - **Tests:** `tests/archive-written-solution.test.ts` renders the reader for a checked and an unchecked problem and fails if the form, the calculator, the full working block or the old region appears, and checks the constant. `tests/problem-room.browser.mjs` adds a checked archive kind with the rail, tab and axe checks and asserts the unchecked kind has no answer column. Flipping the constant to true fails three unit tests and the room browser test.
 - **Pre-existing, not from this change:** on unchanged main, `tests/dashboard-loading.browser.mjs` stops at the retired `/dashboard/problems/incline` page and `tests/first-time-user.browser.mjs` stops at "part chip keeps its letter". Neither suite runs in CI.
 
+
+## 2026-12-07 - Inverse hyperbolic functions in the answer reader
+
+A verifier found that `asinh(x)` was read as asin times the symbol h, so a correct Arena answer was marked wrong.
+
+- **Change:** `lib/answer-reader.ts` reads `asinh arsinh arcsinh`, `acosh arcosh arccosh` and `atanh artanh arctanh` as functions, in plain typing, as LaTeX commands and inside `\operatorname{}`. `\sinh^{-1}`, `\cosh^{-1}` and `\tanh^{-1}` (and `sinh^-1`) are their inverses. `\sin^{-1}` and the other circular ones are still refused with the same message. They evaluate with `Math.asinh`, `Math.acosh` and `Math.atanh`, with no angle conversion. Outside the domain the value is not finite, so the sampled check skips that set for a key and marks it a mismatch for an answer. `lib/sampled-check.ts` needed no change.
+- **Reading change:** a word that spells one of the new names is now one function even when its letters are declared symbols. `asinh(x)` with a symbol h was asin(hx) and is now asinh(x). `arsinh(x)` with symbols a and r was a·r·sinh(x) and is now arsinh(x). A space (`asin h`, `a r sinh`) reads as before.
+- **Student text:** no list of accepted functions is shown to students. The math field already writes `\operatorname{arsinh}` and the other names. `docs/engineering/answer-checking.md` lists the new names.
+- **Tests:** `lib/answer-reader.test.ts` (every spelling, domains, and asin, acos, atan, `\sin^{-1}` and products with h as before) and `lib/sampled-check.test.ts` (equal to the log forms, wrong forms fail, domain handling, regression for asin, acos, atan and h).

@@ -7,6 +7,8 @@
 //   precedence and associate to the left, so `1/2 m v^2` is (1/2)·m·v² and `a/bc` is (a/b)·c.
 // - `^` binds tighter than unary minus and is right-associative: -x^2 = -(x^2), 2^3^2 = 2^9.
 // - A function without brackets takes the symbols written next to it: `sin kz` is sin(kz), `sin x cos x` is two functions.
+// - `asinh`, `arsinh`, `arcsinh` and `\sinh^{-1}` are the inverse hyperbolic sine, and the same for cosh and tanh.
+//   `sin^{-1}` and the other circular ones are still refused.
 // - `ln` is the natural logarithm. In a key, a bare `log` is also the natural logarithm. In a student's answer a bare `log` is refused,
 //   and `\log_{10}`, `log10`, `log_10` and `log₁₀` are base 10. `e` and `pi` are constants unless the problem declares them as symbols.
 // - Symbols are matched by name after folding spelling: `\theta_0`, `theta_0`, `θ_0` and `θ₀` are one symbol. The letter o
@@ -58,7 +60,11 @@ const FUNCTIONS: Record<string, string> = {
   sin: "sin", cos: "cos", tan: "tan", cot: "cot", sec: "sec", csc: "csc", sinh: "sinh", cosh: "cosh", tanh: "tanh",
   exp: "exp", ln: "ln", log: "ln", log10: "log10", abs: "abs", sqrt: "sqrt",
   arcsin: "asin", arccos: "acos", arctan: "atan", asin: "asin", acos: "acos", atan: "atan",
+  asinh: "asinh", arsinh: "asinh", arcsinh: "asinh", acosh: "acosh", arcosh: "acosh", arccosh: "acosh",
+  atanh: "atanh", artanh: "atanh", arctanh: "atanh",
 };
+/** A hyperbolic function written with a power of -1, such as \sinh^{-1}, is its inverse. */
+const HYPERBOLIC_INVERSE: Record<string, string> = { sinh: "asinh", cosh: "acosh", tanh: "atanh" };
 const FUNCTION_NAMES = Object.keys(FUNCTIONS).sort((a, b) => b.length - a.length);
 const GREEK_DISPLAY: Record<string, string> = Object.fromEntries(Object.entries(GREEK_UNICODE).map(([glyph, name]) => [name, glyph]));
 
@@ -631,11 +637,16 @@ function parse(atoms: Atom[], srcs: string[]): Node {
       }
       if (a.k === "fn") {
         let pre: Node | null = null;
+        let inverse: string | null = null;
         const caret = peek();
         if (caret?.k === "op" && caret.s === "^") {
           position++;
           pre = exponent();
-          if (pre.t === "neg" && pre.a.t === "num" && pre.a.v === 1) syntax("Write arcsin, arccos or arctan for an inverse function.");
+          if (pre.t === "neg" && pre.a.t === "num" && pre.a.v === 1) {
+            if (!HYPERBOLIC_INVERSE[a.s]) syntax("Write arcsin, arccos or arctan for an inverse function.");
+            inverse = HYPERBOLIC_INVERSE[a.s];
+            pre = null;
+          }
         }
         const next = peek();
         let arg: Node;
@@ -643,7 +654,7 @@ function parse(atoms: Atom[], srcs: string[]): Node {
         else if (next?.k === "open" && next.s !== "{") arg = atom();
         else if (!startsAtom(next) || next?.k === "fn") return syntax(`${a.s} needs something to work on, such as ${a.s}(x).`);
         else arg = run();
-        const call = make({ t: "fn", f: a.s, a: arg });
+        const call = make({ t: "fn", f: inverse ?? a.s, a: arg });
         return pre ? make({ t: "bin", op: "^", a: call, b: pre }) : call;
       }
       return syntax();
@@ -675,6 +686,9 @@ function compile(node: Node, angle: AngleUnit): Evaluator {
     cot: (x) => 1 / Math.tan(toRadians(x)), sec: (x) => 1 / Math.cos(toRadians(x)), csc: (x) => 1 / Math.sin(toRadians(x)),
     sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, exp: Math.exp, ln: Math.log, log10: Math.log10, abs: Math.abs, sqrt: Math.sqrt,
     asin: (x) => fromRadians(Math.asin(x)), acos: (x) => fromRadians(Math.acos(x)), atan: (x) => fromRadians(Math.atan(x)),
+    // Hyperbolic inverses take no angle. Outside the domain (acosh below 1, atanh at magnitude 1 or more) the value is
+    // not finite, so the sampled check skips that set for a key and counts it as a mismatch for an answer.
+    asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
   };
   const build = (n: Node): Evaluator => {
     switch (n.t) {
