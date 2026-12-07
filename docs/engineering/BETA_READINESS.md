@@ -1,3 +1,7 @@
+## Arena comment key pattern migration 0031 (7 December 2026)
+
+A read only Production check found `community_comment_key_check` still allows only the first 18 Arena keys, so comments on the 15 newer Arena problems were refused. New `migrations/0031_arena_comment_key_pattern` up and down files widen it to the 0021 favourite pattern. Up checks existing rows under the lock before replacing the constraint. Down refuses while a comment uses a newer key. `lib/db/schema.ts` now declares the pattern for comments. Tests: `lib/community-comment-arena-keys.test.ts`, static checks plus an up, down, up run on disposable PostgreSQL that runs only with `AUTHORING_TEST_DATABASE_URL`. 0030 is held by the open account deletion PR. No pinned manifest lists migrations after 0018 or 0026, so none changed. Not applied to any database. The owner applies it separately.
+
 ## APhO 2017 rating correction (6 December 2026)
 
 Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Added exact override, identity and rating band regression assertions. No hosted changes. Local/full CI not yet run; see the focused PR for exact-head results.

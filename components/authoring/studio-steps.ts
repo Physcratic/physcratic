@@ -4,6 +4,7 @@
  */
 import type { EditorDraft } from "@/lib/problem-authoring-editor";
 import { PUBLISH_STEPS, blockerField, publishBlockers, type PublishBlocker, type PublishStep } from "./publish-blockers";
+import { withLeadInKeys } from "./simple-model";
 
 export const STUDIO_STEPS = PUBLISH_STEPS;
 export type StudioStep = PublishStep;
@@ -57,7 +58,8 @@ export const barText = (count: number) => (count === 0 ? "Ready to publish" : co
 
 /** Everything the rail and the bar show, from the server's own rules. Each blocker counts on the step its field is on. */
 export function stepSummary(d: EditorDraft) {
-  const blockers = publishBlockers(d);
+  // A lead-in's key is set when the draft is saved, so the bar judges the draft as it will be saved.
+  const blockers = publishBlockers(withLeadInKeys(d));
   const counts = Object.fromEntries(STUDIO_STEPS.map((s) => [s, 0])) as Record<StudioStep, number>;
   for (const b of blockers) counts[blockerJump(b, d).step]++;
   return { blockers, counts, text: barText(blockers.length) };

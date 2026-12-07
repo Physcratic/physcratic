@@ -8,6 +8,10 @@ import { getEstimatedProblemElo } from './problem-archive'
 import { createUnifiedArenaApi } from './unified-arena-api';
 import { compareByRating,problemKey,problemHref,problemKeySchema,unifiedArenaPageSchema } from './unified-arena';
 import { achievementFixtures,installAchievementFixtures } from '../tests/community-achievement-fixtures';
+
+// Page counts and the first page come from the catalogue, so a new Arena batch needs no edit here.
+const pageSize=24,pagesFor=(count:number)=>Math.max(1,Math.ceil(count/pageSize));
+const byRating=(a:{id:string},b:{id:string})=>getEstimatedProblemElo(a.id)-getEstimatedProblemElo(b.id)||(a.id<b.id?-1:a.id>b.id?1:0);
 test('namespaces preserve old readers and reject unknown identities',()=>{
  const id=randomUUID();assert.notEqual(problemKey({kind:'arena',id}),problemKey({kind:'authored',id}));
  assert.equal(problemHref({kind:'authored',id}),'/dashboard/authored/'+id);
@@ -30,12 +34,22 @@ test('rating filter URLs accept current bands and retired ranges without queryin
   ['fundamentals', 0, 200], ['under-1200', 0, 1200],
   ['1200-1599', 1200, 1600], ['1600-plus', 1600, Infinity],
  ] as const) {
-  const response = await api(new Request('https://test/?' + new URLSearchParams({ source: 'arena', difficulty })))
-  assert.equal(response.status, 200, difficulty)
-  const page = unifiedArenaPageSchema.parse(await response.json())
+  // Every page of the band, so a band larger than one page needs no edit here.
+  const ids: string[] = []
+  let after: string | null = null
+  for (let page = 0; page < pagesFor(arena.problems.length) + 1; page++) {
+   const response = await api(new Request('https://test/?' + new URLSearchParams({ source: 'arena', difficulty, ...(after ? { after } : {}) })))
+   assert.equal(response.status, 200, difficulty)
+   const body = unifiedArenaPageSchema.parse(await response.json())
+   ids.push(...body.problems.map(p => p.id))
+   after = body.nextCursor
+   if (!after) break
+   assert.equal(body.problems.length, pageSize, difficulty)
+  }
+  assert.equal(after, null, difficulty)
   // Library order: rating from low to high, then id.
   const expected = arena.problems.filter(p => getEstimatedProblemElo(p.id) >= min && getEstimatedProblemElo(p.id) < max).map(p => p.id).sort((a, b) => getEstimatedProblemElo(a) - getEstimatedProblemElo(b) || (a < b ? -1 : 1))
-  assert.deepEqual(page.problems.map(p => p.id), expected, difficulty)
+  assert.deepEqual(ids, expected, difficulty)
  }
 })
 const url=process.env.AUTHORING_TEST_DATABASE_URL;
@@ -45,10 +59,11 @@ test('library order: rating from low to high, unrated last, Physcratic before co
 });
 test('with no community problems the Arena pages run from the lowest rating to the highest',async()=>{
  const pool={query:async()=>{throw Error('Unexpected database query');}} as unknown as Pool;const api=createUnifiedArenaApi(pool);
- const seen:{id:string;elo?:number}[]=[];let after:string|undefined;
- for(let page=0;page<5;page++){const r=await api(new Request('https://test/?'+new URLSearchParams({source:'arena',...(after?{after}:{})})));const body=unifiedArenaPageSchema.parse(await r.json());seen.push(...body.problems);if(!body.nextCursor)break;after=body.nextCursor;}
- assert.equal(seen.length,arena.problems.length);assert.equal(new Set(seen.map(p=>p.id)).size,seen.length);
- assert.equal(seen[0].id,'arena-cat-on-a-plank');assert.equal(seen[0].elo,500);
+ const seen:{id:string;elo?:number}[]=[];let after:string|undefined,pages=0;
+ for(let page=0;page<pagesFor(arena.problems.length)+1;page++){pages++;const r=await api(new Request('https://test/?'+new URLSearchParams({source:'arena',...(after?{after}:{})})));const body=unifiedArenaPageSchema.parse(await r.json());seen.push(...body.problems);if(!body.nextCursor)break;after=body.nextCursor;}
+ assert.equal(seen.length,arena.problems.length);assert.equal(pages,pagesFor(arena.problems.length));assert.equal(new Set(seen.map(p=>p.id)).size,seen.length);
+ assert.equal(seen[0].id,[...arena.problems].sort(byRating)[0].id);assert.equal(seen[0].elo,500);
+ assert.deepEqual(seen.find(p=>p.id==='arena-cat-on-a-plank')?.elo,500);
  for(let i=1;i<seen.length;i++)assert.ok(seen[i-1].elo!<seen[i].elo!||(seen[i-1].elo===seen[i].elo&&seen[i-1].id<seen[i].id),`${seen[i-1].id} before ${seen[i].id}`);
 });
 test('mixed library on PostgreSQL is in rating order across pages, with unrated community problems last',{skip:!url},async()=>{
@@ -67,11 +82,11 @@ test('mixed library on PostgreSQL is in rating order across pages, with unrated 
   await pool.query('ALTER TABLE authored_revision ENABLE TRIGGER USER');
   const api=createUnifiedArenaApi(pool);
   const walk=async(params:Record<string,string>={})=>{const seen:{kind:'arena'|'authored';id:string;rating:number|null}[]=[];let after:string|undefined,pages=0;
-   for(;pages<10;pages++){const r=await api(new Request('https://test/?'+new URLSearchParams({...params,...(after?{after}:{})})));assert.equal(r.status,200);const body=unifiedArenaPageSchema.parse(await r.json());assert.equal(body.authoredUnavailable,false);
+   for(;pages<pagesFor(arena.problems.length+9)+1;pages++){const r=await api(new Request('https://test/?'+new URLSearchParams({...params,...(after?{after}:{})})));assert.equal(r.status,200);const body=unifiedArenaPageSchema.parse(await r.json());assert.equal(body.authoredUnavailable,false);
     seen.push(...body.problems.map(p=>({kind:p.kind,id:p.id,rating:p.kind==='arena'?p.elo!:made[p.id]})));if(!body.nextCursor)break;assert.equal(body.problems.length,24);after=body.nextCursor;}
    return {seen,pages:pages+1};};
   const all=await walk();
-  assert.equal(all.seen.length,arena.problems.length+9);assert.equal(all.pages,2);assert.equal(new Set(all.seen.map(p=>p.kind+p.id)).size,all.seen.length);
+  assert.equal(all.seen.length,arena.problems.length+9);assert.equal(all.pages,pagesFor(arena.problems.length+9));assert.equal(new Set(all.seen.map(p=>p.kind+p.id)).size,all.seen.length);
   assert.deepEqual(all.seen,[...all.seen].sort(compareByRating));
   assert.deepEqual(all.seen[0],{kind:'authored',id:all.seen[0].id,rating:0});
   assert.ok(all.seen.slice(-3).every(p=>p.kind==='authored'&&p.rating===null));assert.deepEqual(all.seen.slice(-3).map(p=>p.id),legacy.map(p=>p.id).sort());
@@ -110,13 +125,17 @@ test('mixed collection paginates complete filtered discovery and respects live a
  await pool.query("INSERT INTO community_badge_selection(user_id,badge_ids) VALUES($1,ARRAY['first-spark','problem-weaver'])",[owner]);
  const api=createUnifiedArenaApi(pool,()=>({authors:true,badges:true,medals:false}));
  const list=async(params:Record<string,string>={})=>{const r=await api(new Request('https://test/?'+new URLSearchParams(params)));assert.equal(r.status,200);return unifiedArenaPageSchema.parse(await r.json());};
- const first=await list();assert.ok(first.problems.some(p=>p.kind==='arena'));assert.ok(first.problems.some(p=>p.kind==='authored'));assert.ok(first.nextCursor);
+ // The 26 fixtures are rated 1200, so the first page holds every Arena problem up to 1200, then fixtures, then the rest.
+ const atOrBelow=arena.problems.filter(p=>getEstimatedProblemElo(p.id)<=1200).length,above=arena.problems.length-atOrBelow;
+ const firstKinds=[...Array(atOrBelow).fill('arena'),...Array(26).fill('authored'),...Array(above).fill('arena')].slice(0,pageSize);
+ const first=await list();assert.ok(first.problems.some(p=>p.kind==='arena'));assert.deepEqual(first.problems.map(p=>p.kind),firstKinds);assert.ok(first.nextCursor);
  const second=await list({after:first.nextCursor!});assert.equal(new Set([...first.problems,...second.problems].map(p=>p.key)).size,first.problems.length+second.problems.length);
  const search=await list({q:'fixture'});assert.equal(search.problems.length,24);const rest=await list({q:'fixture',after:search.nextCursor!});assert.equal(rest.problems.length,2);assert.equal(rest.nextCursor,null);
  assert.equal((await list({difficulty:'under-1200'})).problems.filter(p=>p.kind==='authored').length,0);
  // A rating filter uses the author's rating. The fixtures are rated 1200, so none of them is unrated.
  assert.equal((await list({difficulty:'unrated'})).problems.length,0);
- assert.equal((await list({difficulty:'1200-1599'})).problems.filter(p=>p.kind==='authored').length,24);assert.equal((await list({difficulty:'advanced'})).problems.filter(p=>p.kind==='authored').length,0);
+ // Arena problems rated exactly 1200 come before the fixtures, and the ones above 1200 after them.
+ assert.equal((await list({difficulty:'1200-1599'})).problems.filter(p=>p.kind==='authored').length,Math.min(26,pageSize-arena.problems.filter(p=>getEstimatedProblemElo(p.id)===1200).length));assert.equal((await list({difficulty:'advanced'})).problems.filter(p=>p.kind==='authored').length,0);
  // Publication/privacy changes between metadata discovery and author enrichment are rechecked.
  let intercepted=false;
  const racingPool={query:async(config:Parameters<Pool['query']>[0])=>{const result=await pool.query(config);if(!intercepted){intercepted=true;await pool.query('UPDATE "user" SET "emailVerified"=false WHERE id=$1',[owner]);}return result;}} as unknown as Pool;

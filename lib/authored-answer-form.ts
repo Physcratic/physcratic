@@ -4,6 +4,7 @@ import type { GradeEvaluation } from "./authored-grading-contracts";
 import type { AnswerBuffer } from "./authored-student";
 import { describeAuthoredResult } from "./authored-feedback";
 import { bareLabel } from "./part-colors";
+import { publishedLeadIns } from "./part-groups";
 import { summariseSavedCheck } from "./solve-feedback";
 
 /**
@@ -38,6 +39,15 @@ export function answerPart(part: { id: string; label: string; answerMode: Answer
     symbolConditions: [],
     help: help[part.answerMode],
   };
+}
+
+/**
+ * The parts a student answers, in reading order. A lead-in is left out: its text is part of the problem, it has no box,
+ * and no answer is ever sent for it. Every other part is kept as it was.
+ */
+export function answerableParts<P extends { id: string; label: string; answerMode: AnswerBuffer["kind"] }>(sections: readonly { parts: readonly P[] }[]): P[] {
+  const leadIns = publishedLeadIns(sections);
+  return sections.flatMap((s) => s.parts.filter((p) => !leadIns.has(p.id)));
 }
 
 /** The note above a manual answer. It points to the worked solution only when the problem publishes one. */

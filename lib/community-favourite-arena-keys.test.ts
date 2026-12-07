@@ -11,13 +11,16 @@ const up = () => readFile("migrations/0021_arena_favourite_key_pattern.up.sql", 
 const down = () => readFile("migrations/0021_arena_favourite_key_pattern.down.sql", "utf8");
 const original = async () => readFile("migrations/0012_community_problem_stats.up.sql", "utf8");
 const arenaKeysIn = (sql: string) => [...sql.matchAll(/'arena:(arena-[a-z0-9-]+)'/g)].map((m) => m[1]);
+// Counts come from the catalogue, so a new Arena batch needs no edit here.
 const catalogue = arena.problems.map((p) => p.id);
 
 test("0021 pattern accepts every catalogue key and every key 0012 allowed", async () => {
   const pattern = new RegExp((await up()).match(/problem_key ~ '(\^arena:[^']+)'/)![1]);
   const old = arenaKeysIn(await original());
   assert.equal(old.length, 18);
-  assert.equal(catalogue.length, 33);
+  assert.equal(catalogue.length, arena.count);
+  assert.ok(old.every((id) => catalogue.includes(id)));
+  assert.ok(catalogue.length >= old.length + 15);
   for (const id of [...catalogue, ...old]) assert.ok(pattern.test(`arena:${id}`), id);
 });
 
@@ -67,19 +70,20 @@ test("0021 up, down, up on disposable PostgreSQL keeps accepted, rejected and au
     const student = await f.user(undefined, false);
     const oldKeys = arenaKeysIn(await original()).map((id) => `arena:${id}`);
     const newKeys = catalogue.map((id) => `arena:${id}`).filter((key) => !oldKeys.includes(key));
-    assert.equal(newKeys.length, 15);
+    assert.equal(newKeys.length, catalogue.length - oldKeys.length);
+    assert.ok(newKeys.length >= 15);
     const insert = (key: string, who = student) => pool.query("INSERT INTO community_favourite(user_id,problem_key) VALUES($1,$2)", [who, key]);
     // 23514 is the CHECK or the guard. 22P02 is the generated authored id refusing text that is not a uuid, as in 0012.
     const rejects = (key: string, who = student) => assert.rejects(insert(key, who), (error: { code?: string }) => ["23514", "22P02"].includes(error.code ?? ""), key);
 
-    // Before 0021 the 15 newer Arena problems are rejected and the 18 old ones work.
+    // Before 0021 the newer Arena problems are rejected and the 18 old ones work.
     await rejects(newKeys[0]);
     await insert(oldKeys[0]);
     await pool.query("DELETE FROM community_favourite WHERE user_id=$1", [student]);
 
     await apply(await up());
     for (const key of [...oldKeys, ...newKeys]) await insert(key);
-    assert.equal(Number((await pool.query("SELECT count(*) FROM community_favourite WHERE user_id=$1", [student])).rows[0].count), 33);
+    assert.equal(Number((await pool.query("SELECT count(*) FROM community_favourite WHERE user_id=$1", [student])).rows[0].count), catalogue.length);
     assert.equal(Number((await pool.query("SELECT favourites FROM community_problem_total WHERE problem_key=$1", [newKeys[0]])).rows[0].favourites), 1);
     for (const key of ["foo:arena-mind-the-gap", "arena:mind-the-gap", "arena:arena-", "arena:arena--x", "arena:arena-X", "authored:not-a-uuid", "", "arena-the-infinite-v"]) await rejects(key, owner);
 

@@ -710,6 +710,154 @@ try {
     await context.close();
   }
 
+  // 16. A lead-in: part a has sub-parts, so it has no answer box, answer settings or units, and Publish asks nothing for it.
+  // Removing its sub-parts makes it a normal part that asks for its answer again. At 375 and 1440, dark and light, with axe and 44px.
+  const leadInLine = "No answer needed here. Each sub-part below has its own answer.";
+  for (const width of [375, 1440]) {
+    for (const theme of ["dark", "light"]) {
+      const { context, page } = await open("draft", { width, extra: "&leadin=1", step: "Answer" });
+      await page.evaluate((t) => document.documentElement.classList.toggle("dark", t === "dark"), theme);
+      const label = `${width} ${theme} lead-in`;
+      const step = page.locator("[data-studio-step]:not([hidden])");
+      const partA = step.getByRole("region", { name: "Part a", exact: true });
+      await partA.getByText(leadInLine, { exact: true }).waitFor();
+      assert.equal(await partA.locator("math-field, input, select, textarea").count(), 0, `${label}: no answer box, units or answer settings`);
+      assert.equal(await partA.locator('summary[aria-label^="More options"]').count(), 0, `${label}: no answer settings`);
+      assert.equal(await partA.getByText("Test an answer").count(), 0, `${label}: nothing to test`);
+      for (const sub of ["a(i)", "a(ii)"]) {
+        const region = step.getByRole("region", { name: `Part ${sub}`, exact: true });
+        assert.equal(await region.getByText(leadInLine).count(), 0, `${label}: ${sub} has no lead-in line`);
+        assert.equal(await region.locator('[data-simple-field^="a:"]').getByRole("textbox").count() + await region.locator('math-field[id$="-a"]').count() > 0, true, `${label}: ${sub} has its answer box`);
+      }
+      assert.equal(await barStatus(page), "Ready to publish", `${label}: nothing is left`);
+      assert.equal(await page.evaluate(() => window.__savedPublishes()), true, `${label}: the server publishes the draft as it is saved`);
+      await axe(page, label, "[data-studio-step]:not([hidden])");
+      const small = await step.evaluate((root) => [...root.querySelectorAll("button,select,textarea,input:not([type=hidden]),summary")].filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 43.5).map((el) => (el.getAttribute("aria-label") || el.textContent).trim().slice(0, 30)));
+      assert.deepEqual(small, [], `${label}: 44px targets`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${label}: no sideways scroll`);
+      await goStep(page, "Worked solution");
+      await step.getByRole("region", { name: "Part a", exact: true }).getByText("Worked solution (optional)", { exact: true }).waitFor();
+      await publish(page);
+      await page.waitForFunction(() => window.__published === 1);
+      assert.equal(await page.getByRole("alert").filter({ hasText: "Add the final answer." }).count(), 0, `${label}: Publish asks for no answer`);
+      if (width === 1440 && theme === "dark") {
+        // Without its sub-parts, part a is a normal part again and asks for its answer.
+        await goStep(page, "Question");
+        for (const sub of ["a(ii)", "a(i)"]) await step.getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
+        await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1);
+        await goStep(page, "Answer");
+        assert.equal(await page.getByText(leadInLine).count(), 0, "no lead-in line without sub-parts");
+        await page.locator('math-field[id$="-a"]').first().waitFor();
+        assert.notEqual(await barStatus(page), "Ready to publish", "the answer is asked for again");
+        await publish(page);
+        await page.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
+      }
+      checks++;
+      await context.close();
+    }
+  }
+
+  const until = async (check, label) => { for (let i = 0; i < 100; i++) { if (await check()) return; await new Promise((r) => setTimeout(r, 100)); } throw Error(`Timed out: ${label}`); };
+  // Lets React render and run its effects a few times, so a reset that should not happen would have happened by now.
+  const settle = async (page) => { for (let i = 0; i < 5; i++) await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null)))); await page.waitForTimeout(300); };
+  // 17. A typed answer keeps its box when sub-parts are added, with a line saying how to make the part an introduction.
+  // Clearing the answer makes it a lead-in. One rule with the student page: a part with sub-parts is a lead-in only when its answer is empty or manual.
+  for (const width of [375, 1440]) {
+    const { context, page } = await open("draft", { width });
+    const step = page.locator("[data-studio-step]:not([hidden])");
+    await page.locator('math-field[id$="-a"]').first().click();
+    await page.keyboard.type("9.8");
+    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "numeric");
+    await goStep(page, "Question");
+    await step.getByRole("button", { name: "Add sub-part a(i)", exact: true }).click();
+    await goStep(page, "Answer");
+    const partA = step.getByRole("region", { name: "Part a", exact: true });
+    await partA.getByText("Clear this answer to make part a an introduction to its sub-parts.", { exact: true }).waitFor();
+    assert.equal(await partA.locator('math-field[id$="-a"]').count(), 1, `${width}: part a keeps its answer box`);
+    assert.equal(await partA.getByText(leadInLine).count(), 0, `${width}: not a lead-in`);
+    assert.equal(await partA.locator('summary[aria-label^="More options"]').count(), 1, `${width}: its answer settings stay`);
+    await axe(page, `${width} typed parent`, "[data-studio-step]:not([hidden])");
+    await partA.locator('math-field[id$="-a"]').click();
+    await page.keyboard.press("Control+a");
+    await page.keyboard.press("Backspace");
+    await partA.getByText(leadInLine, { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => window.__draft.privateParts[0].key), null, `${width}: the cleared answer is no key`);
+    assert.equal(await partA.getByText(/^Clear this answer/).count(), 0, `${width}: the note goes with the box`);
+    checks++;
+    await context.close();
+  }
+
+  // 18. After a save in this session gives the lead-in its manual key, removing its sub-parts makes the bar ask for the final answer again.
+  {
+    const { context, page } = await open("draft", { width: 1440, extra: "&leadin=1", step: "Answer" });
+    assert.equal(await barStatus(page), "Ready to publish");
+    await page.evaluate(() => window.__save());
+    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "manual");
+    await goStep(page, "Question");
+    const step = page.locator("[data-studio-step]:not([hidden])");
+    for (const sub of ["a(ii)", "a(i)"]) await step.getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
+    await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1 && window.__draft.privateParts[0].key === null);
+    await until(async () => (await barStatus(page)) !== "Ready to publish", "the bar asks for the final answer");
+    await publish(page);
+    await page.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
+    checks++;
+    await context.close();
+  }
+
+  // 18b. A manual key the draft loaded with is the author's, perhaps marked hand-graded on another device. Removing the sub-parts keeps it.
+  {
+    const { context, page } = await open("draft", { width: 1440, extra: "&leadin=1&leadkey=manual", step: "Question" });
+    const step = page.locator("[data-studio-step]:not([hidden])");
+    for (const sub of ["a(ii)", "a(i)"]) await step.getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
+    await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1);
+    await settle(page);
+    assert.deepEqual(await page.evaluate(() => window.__draft.privateParts[0].key), { kind: "manual" }, "the loaded manual key stays");
+    checks++;
+    await context.close();
+  }
+
+  // 18c. A restore that puts back a draft without a(i) and a(ii) keeps the manual key, even one this session's save wrote.
+  {
+    const { context, page } = await open("draft", { width: 1440, extra: "&leadin=1", step: "Question" });
+    await page.evaluate(() => window.__save());
+    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "manual");
+    await page.evaluate(() => {
+      const next = structuredClone(window.__draft);
+      const keep = next.content.sections[0].parts[0].id;
+      next.content.sections[0].parts = next.content.sections[0].parts.slice(0, 1);
+      next.privateParts = next.privateParts.filter((p) => p.partId === keep);
+      window.__replace(next);
+    });
+    await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1);
+    await settle(page);
+    assert.deepEqual(await page.evaluate(() => window.__draft.privateParts[0].key), { kind: "manual" }, "the restored manual key stays");
+    checks++;
+    await context.close();
+  }
+
+  // 19. PDF mode: a lead-in's hints and worked solution stay editable, so an undescribed hint image can be fixed, and Publish focuses it.
+  // At 1440 with a solution PDF uploaded, at 375 without one. The PDF upload control and the lead-in's section are both on the page.
+  for (const width of [375, 1440]) {
+    const { context, page } = await open("draft", { width, extra: `&leadin=1&hintimage=1${width === 1440 ? "&solutionpdf=1" : ""}`, session: ["physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001", "files"] });
+    const a = await page.evaluate(() => window.__draft.content.sections[0].parts[0].id);
+    const field = page.locator(`[data-simple-field="o:${a}"]`);
+    await field.waitFor();
+    assert.equal(await page.getByRole("group", { name: "PDF attachments" }).count(), 1, `${width}: the PDF upload control is there`);
+    assert.equal(await page.getByRole("alert").filter({ hasText: /worked solution/ }).count(), 0, `${width}: no worked solution is asked for`);
+    assert.equal(await field.getByText(/Answer type/).count(), 0, `${width}: no answer settings for the lead-in`);
+    await publish(page);
+    await until(() => page.evaluate((id) => !!document.activeElement?.closest(`[data-simple-field="o:${id}"]`) || document.activeElement?.closest("[data-simple-field]")?.getAttribute("data-simple-field") === `o:${id}`, a), "Publish focuses the lead-in's hints");
+    await field.getByText("Describe each image in the hints.", { exact: true }).waitFor();
+    const alt = field.getByLabel("Hints image 1 alt text", { exact: true });
+    await alt.fill("A spring");
+    await until(() => page.evaluate((id) => !!window.__draft.privateParts.find((p) => p.partId === id).hints[0].alt, a), "the description is saved");
+    // The harness has no real image, so the image preview shows its unavailable line. That line is not part of this change.
+    const audit = await new AxeBuilder({ page }).include(`[data-simple-field="o:${a}"]`).exclude("figure").analyze();
+    assert.deepEqual(audit.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })), [], `${width} PDF lead-in: axe`);
+    checks++;
+    await context.close();
+  }
+
   assert.deepEqual(errors, []);
   console.log(`Simple options browser checks passed: ${checks}`);
 } finally {
