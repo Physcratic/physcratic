@@ -5,7 +5,7 @@ import type { MathfieldElement } from "mathlive";
 import { Input } from "@/components/ui/input";
 import { AnswerReadError, SymbolTable, bareLogMessage, normaliseName, readExpression } from "@/lib/answer-reader";
 import { cleanLatex, paletteItems, plainInsertion, type PaletteItem } from "./answer-palette";
-import { enableTouchKeyboard, focusSink, isTouchDevice, releasePrimedKeyboard } from "./mathfield-touch";
+import { composedWord, deleteKeyFor, enableTouchKeyboard, focusSink, isTouchDevice, releasePrimedKeyboard } from "./mathfield-touch";
 import { MathPad, useKeyboardDock, type PadMode } from "./math-pad";
 import { shortcutsFor } from "./math-typing";
 import { ConversionUndo, convertPlainNames, keptAtCaret, type ConvertibleField, type KeptRun } from "./mathfield-convert";
@@ -186,6 +186,8 @@ export function MathAnswerField({
           element.addEventListener(
             "keydown",
             (event) => {
+              // An Android key press with no key yet (keyCode 229). The key pressed for its edit comes next and counts.
+              if (event.keyCode === 229 || event.key === "Unidentified") return;
               if (event.key !== "Backspace" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || element.mode === "latex") {
                 undo.settle();
                 // Brackets, powers, fractions and spaces make structure, not a conversion.
@@ -242,6 +244,8 @@ export function MathAnswerField({
         // comes first, and MathLive reads it. Text with no key press gets one made for it per character: MathLive reads that,
         // and if it does not use it (no shortcut), the character goes in as usual.
         let hardwareKey: string | null = null;
+        // The keyboard's last key press, to tell whether MathLive already used it when the edit for it follows.
+        let pressed: KeyboardEvent | null = null;
         let own = false;
         const typeText = (sink: EventTarget, text: string) => {
           for (const ch of Array.from(text)) {
@@ -256,7 +260,10 @@ export function MathAnswerField({
         element.addEventListener(
           "keydown",
           (event) => {
-            if (!own && event.isTrusted) hardwareKey = event.key.length === 1 && !event.isComposing && event.keyCode !== 229 && !event.ctrlKey && !event.metaKey && !event.altKey ? event.key : null;
+            if (!own && event.isTrusted) {
+              pressed = event;
+              hardwareKey = event.key.length === 1 && !event.isComposing && event.keyCode !== 229 && !event.ctrlKey && !event.metaKey && !event.altKey ? event.key : null;
+            }
             // In a LaTeX command Tab finishes it, like Space and Enter.
             if (event.key === "Tab" && !event.shiftKey && element.mode === "latex") {
               event.preventDefault();
@@ -266,8 +273,8 @@ export function MathAnswerField({
           },
           true,
         );
-        element.addEventListener("keyup", event => { if (event.key === hardwareKey) hardwareKey = null; }, true);
-        element.addEventListener("focusout", () => { hardwareKey = null; });
+        element.addEventListener("keyup", event => { if (event.key === hardwareKey) hardwareKey = null; pressed = null; }, true);
+        element.addEventListener("focusout", () => { hardwareKey = null; pressed = null; });
         element.addEventListener("compositionstart", () => { hardwareKey = null; }, true);
         element.addEventListener(
           "beforeinput",
@@ -277,6 +284,21 @@ export function MathAnswerField({
             if (!input.isTrusted) return;
             const matchingHardwareKey = !input.isComposing && input.inputType === "insertText" && input.data === hardwareKey;
             hardwareKey = null;
+            const key = pressed;
+            pressed = null;
+            // A delete with no Backspace MathLive could read (Android sends "Unidentified", keyCode 229). The sink is empty, so
+            // the edit itself deletes nothing: press the key for it. A key MathLive used already is not pressed again.
+            const deleteKey = input.isComposing ? null : deleteKeyFor(input.inputType);
+            if (deleteKey) {
+              const sink = input.composedPath()[0];
+              if (!(sink instanceof EventTarget) || sink === element) return;
+              input.preventDefault();
+              if (key?.defaultPrevented) return;
+              own = true;
+              sink.dispatchEvent(new KeyboardEvent("keydown", { key: deleteKey, code: deleteKey, bubbles: true, cancelable: true, composed: true }));
+              own = false;
+              return;
+            }
             if (input.isComposing || !input.data || (input.inputType !== "insertText" && input.inputType !== "insertReplacementText")) return;
             const sink = input.composedPath()[0];
             if (!(sink instanceof EventTarget) || sink === element) return;
@@ -304,17 +326,18 @@ export function MathAnswerField({
           true,
         );
         // A composition (Android keyboards, and IMEs) ends with the word. MathLive types it in and then adds it again, so put
-        // the field back as it was when the composition began, and type the word the same way as the cases above.
+        // the field back as it was when the composition began, and type the word the same way as the cases above. A composition
+        // the keyboard emptied (Del on every letter) or cancelled ends with no word: the field goes back and nothing is typed.
         let before: { value: string; selection: typeof element.selection; mode: typeof element.mode } | null = null;
-        let lastWord = "";
-        element.addEventListener("compositionstart", () => { before = { value: element.value, selection: element.selection, mode: element.mode }; lastWord = ""; }, true);
-        element.addEventListener("compositionupdate", (event) => { lastWord = (event as CompositionEvent).data || lastWord; }, true);
+        let lastUpdate = "";
+        element.addEventListener("compositionstart", () => { before = { value: element.value, selection: element.selection, mode: element.mode }; lastUpdate = ""; }, true);
+        element.addEventListener("compositionupdate", (event) => { lastUpdate = (event as CompositionEvent).data ?? ""; }, true);
         element.addEventListener("compositionend", (event) => {
-          const word = (event as CompositionEvent).data || lastWord;
+          const word = composedWord((event as CompositionEvent).data, lastUpdate);
           const sink = event.composedPath()[0];
           const start = before;
           before = null;
-          if (!word || !start || !(sink instanceof EventTarget) || sink === element) return;
+          if (!start || !(sink instanceof EventTarget) || sink === element) return;
           // Inside a LaTeX command MathLive types the word once and has nothing to convert, so leave it.
           if (start.mode === "latex") return;
           // Back to how the field was. Leave LaTeX mode first (a word that starts with a backslash opens it), then reset the value.
@@ -322,6 +345,11 @@ export function MathAnswerField({
           element.value = start.value;
           element.mode = start.mode;
           element.selection = start.selection;
+          if (!word) {
+            reported.current = cleanLatex(element.value);
+            change.current(reported.current);
+            return;
+          }
           typeText(sink, word);
         });
 
