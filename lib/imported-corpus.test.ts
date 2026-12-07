@@ -7,7 +7,8 @@ import {
   importedProblemSchema,
   type ImportedNode,
 } from "./imported-corpus-schema";
-import { hasOlympiadAnswerFields } from "./olympiad/catalog";
+import "./olympiad/keys";
+import { nativeOlympiadContent } from "./olympiad/native-content";
 import { iphoA1OwnerRatings } from "./owner-ratings";
 import manifest from "./corpus/import-manifest.json";
 
@@ -115,7 +116,8 @@ test("all IPhO and APhO imports retain original English problem and solution PDF
   for (const problem of originals) {
     assert.equal(problem.language, "en", problem.id);
     for (const doc of [problem.statement, problem.solution]) {
-      if (hasOlympiadAnswerFields(problem.id)) { assert.equal(doc.format, "html"); if (doc.format === "html") assert.match(doc.referencePdf!, /^\/corpus\/documents\/english-/); }
+      // A native transcription is HTML with its original PDF kept. Every other import, keyed or not, is the original PDF.
+      if (Object.hasOwn(nativeOlympiadContent, problem.id)) { assert.equal(doc.format, "html"); if (doc.format === "html") assert.match(doc.referencePdf!, /^\/corpus\/documents\/english-/); }
       else assert.equal(doc.format, "pdf", problem.id);
     }
     for (const source of problem.sources) {

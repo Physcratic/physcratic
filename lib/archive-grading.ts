@@ -1,7 +1,7 @@
 import "server-only";
 import { archiveAnswerLimit, archiveGradeRequestSchema, type ArchiveGradeResponse, type ArchivePartResult } from "./archive-grading-contracts";
 import { archiveVersion, getArchiveDefinition } from "./archive-grading/catalog";
-import type { ArchiveKeyPart } from "./archive-grading/definitions";
+import type { ArchiveDefinition, ArchiveKeyPart } from "./archive-grading/definitions";
 import { AnswerReadError, readNumber } from "./answer-reader";
 import { checkSampled, undecidedMessage } from "./sampled-check";
 
@@ -61,10 +61,11 @@ export const archiveGradeMessages = {
 export class ArchiveGradeRequestError extends Error {
   constructor(message: string, public status: number) { super(message); }
 }
-export function gradeArchiveAnswers(input: unknown): ArchiveGradeResponse {
+/** `lookup` is only replaced by tests that grade a fixture key. The route always uses the built catalogue. */
+export function gradeArchiveAnswers(input: unknown, lookup: (problemId: string) => ArchiveDefinition | undefined = getArchiveDefinition): ArchiveGradeResponse {
   const parsed = archiveGradeRequestSchema.safeParse(input);
   if (!parsed.success) throw new ArchiveGradeRequestError(archiveGradeMessages.unreadable, 400);
-  const definition = getArchiveDefinition(parsed.data.problemId);
+  const definition = lookup(parsed.data.problemId);
   if (!definition) throw new ArchiveGradeRequestError(archiveGradeMessages.noChecks, 404);
   const version = archiveVersion(definition);
   if (parsed.data.version !== version) throw new ArchiveGradeRequestError(archiveGradeMessages.updated, 409);
