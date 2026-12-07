@@ -11,6 +11,7 @@ import { ArenaProblemReader } from "../components/physics/arena-problem-reader";
 import { ImportedProblemReader } from "../components/physics/imported-problem-reader";
 import { CrumbTrail } from "../components/problems/problem-links";
 import { catalogProblems } from "../lib/corpus-catalog";
+import { iphoA1OwnerRatings } from "../lib/owner-ratings";
 import arena from "../lib/arena/index.json";
 import { jsonLdScript, problemCrumbs, problemPageGraph } from "../lib/seo/json-ld";
 import { allProblemPages, findProblemPage } from "../lib/seo/problem-pages";
@@ -54,9 +55,10 @@ test("the breadcrumb is for guests and crawlers, not for a signed-in person", ()
 // Originals added after the beginner set F1 of 14 November 2026 are new pages, so they sit outside the fixed digest.
 const laterOriginals = new Set((arena.problems as ArenaCatalogEntry[]).filter((entry) => entry.original && entry.importedOn !== "2026-11-14").map((entry) => entry.id));
 
-test("the structured data of every problem page is byte for byte what it was", () => {
-  assert.equal(allProblemPages().length, 145 + laterOriginals.size);
-  const pages = allProblemPages().filter((page) => !laterOriginals.has(page.id));
+test("the original problem pages retain byte-identical structured data", () => {
+  const laterPages = new Set([...laterOriginals, ...Object.keys(iphoA1OwnerRatings)]);
+  assert.equal(allProblemPages().length, 145 + laterPages.size);
+  const pages = allProblemPages().filter((page) => !laterPages.has(page.id));
   const hash = createHash("sha256");
   for (const page of pages) hash.update(`${page.id}\n${jsonLdScript(problemPageGraph(page))}\n`);
   assert.equal(pages.length, 145);
