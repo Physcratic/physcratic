@@ -112,5 +112,25 @@ export const apho2017OwnerRatings: Readonly<Record<string, number>> = {
   "apho-2017-t3": 3000,
 }
 
+/** Owner-directed IPhO archive expansion ratings, 7 December 2026. */
+export const iphoA1OwnerRatings: Readonly<Record<string, number>> = {
+  "ipho-2004-t1": 1700,
+  "ipho-2004-t2": 1600,
+  "ipho-2005-t3": 1600,
+  "ipho-2007-t1": 1600,
+  "ipho-2007-t3": 1500,
+  "ipho-2008-t3": 1900,
+  "ipho-2009-t3": 1750,
+  "ipho-2010-t3": 1750,
+  "ipho-2011-t2": 1950,
+  "ipho-2011-t3": 1725,
+  "ipho-2012-t1": 2100,
+  "ipho-2012-t3": 1750,
+  "ipho-2014-t1": 1700,
+  "ipho-2014-t2": 1700,
+  "ipho-2016-t3": 1725,
+  "ipho-2017-t1": 2100,
+}
+
 /** Every owner-set rating, in chronological order. */
-export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings }
+export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings }

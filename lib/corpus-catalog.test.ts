@@ -1,3 +1,4 @@
+import { iphoA1OwnerRatings } from "./owner-ratings";
 import { getEstimatedProblemElo } from "./problem-archive";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -81,6 +82,7 @@ test("catalog displays original document titles, retains provenance and preserve
     "ipho-2025-t3": "Champagne!",
     "ipho-2018-t2": "Where is the neutrino?",
     "ipho-2017-t3": "Cosmic Inflation",
+    "ipho-2017-t1": "Dark Matter",
     "ipho-2023-t1": "Characterization of Soil Colloids",
     "apho-2025-t3": "Atmospheric Physics",
     "apho-2019-t3": "Tippe top",
@@ -115,9 +117,12 @@ test("untitled papers retain question labels instead of invented descriptive tit
   const untitled = catalogProblems.filter(
     (problem) => problem.titleOrigin === "problem-identifier",
   );
-  assert.equal(untitled.length, 5);
+  assert.equal(untitled.length, 7);
+  const colourLabels = new Map([["ipho-2007-t1", "Blue"], ["ipho-2007-t3", "Pink"]]);
   for (const problem of untitled) {
-    assert.match(problem.title, /^(?:Theoretical Problem|Question) [123]$/);
+    const colour = colourLabels.get(problem.id);
+    if (colour) assert.equal(problem.title, colour);
+    else assert.match(problem.title, /^(?:Theoretical Problem|Question) [123]$/);
     assert.equal(problem.titleLanguage, "en");
   }
 });
@@ -199,7 +204,7 @@ test("every external statement and solution has recorded successful URL verifica
         );
       else assert.ok(verified.has(url), `${problem.id}: ${url}`);
     }
-    assert.equal(problem.checkedOn, problem.year === 2026 ? "2026-11-10" : addedOn20261114.has(problem.id) ? "2026-11-14" : problem.sourceKind === "english-archive" ? "2026-10-31" : "2026-10-28")
+    assert.equal(problem.checkedOn, problem.id in iphoA1OwnerRatings ? "2026-12-07" : problem.year === 2026 ? "2026-11-10" : addedOn20261114.has(problem.id) ? "2026-11-14" : problem.sourceKind === "english-archive" ? "2026-10-31" : "2026-10-28")
     if (problem.sourceKind === "official-bundle") {
       assert.equal(problem.statementUrl, problem.solutionUrl);
       assert.match(
@@ -341,4 +346,12 @@ test("catalog export and original pilot endpoint remain separate downloadable JS
       .status,
     400,
   );
+});
+
+test("2014 T1 uses the owner's title while retaining the printed source label", () => {
+  const [problem] = filterCatalog({ query: "Three Problems", competition: "IPhO 2014" });
+  assert.equal(problem?.id, "ipho-2014-t1");
+  assert.equal(problem.title, "Three Problems");
+  assert.equal(problem.titleOrigin, "editorial");
+  assert.equal(problem.sourceTitle, "Problem 1");
 });

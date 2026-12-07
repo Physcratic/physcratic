@@ -24,7 +24,7 @@ const catalogSourceSchema = z.object({
     httpsUrl,
     z.string().regex(/^\/ipho\/\d{4}-t[123]-solutions\.pdf$/),
   ]),
-  sourceHost: z.enum(["eupho.ee", "ipho-new.org", "ipho2025.fr", "pho.rs", "olimpicos.net"]),
+  sourceHost: z.enum(["eupho.ee", "ipho-new.org", "ipho2025.fr", "pho.rs", "olimpicos.net", "physcratic.com", "raw.githubusercontent.com"]),
   language: z.enum(["en", "ru"]),
   sourceKind: z.enum([
     "official-pdf",
@@ -50,6 +50,7 @@ export const catalogProblemSchema = catalogSourceSchema
       "original-document",
       "source-title",
       "problem-identifier",
+      "editorial",
     ]),
     titleSourceUrl: httpsUrl,
     searchAliases: z.array(z.string()),
@@ -119,7 +120,7 @@ export const catalogProblems: CatalogProblem[] = (
     const englishReference = (
       englishTitleReferences as Record<
         string,
-        { title: string; url: string; untitled?: boolean }
+        { title: string; url: string; untitled?: boolean; editorial?: boolean }
       >
     )[id];
     const originalTitle =
@@ -127,6 +128,9 @@ export const catalogProblems: CatalogProblem[] = (
     const sourceTitle = source.sourceTitle?.includes("�")
       ? null
       : source.sourceTitle;
+    const usesOperatorPdf =
+      source.sourceHost === "physcratic.com" ||
+      source.sourceHost === "raw.githubusercontent.com";
     const displayTitle =
       originalTitle ?? sourceTitle ?? `${competition} ${year} ${code}`;
     return catalogProblemSchema.parse({
@@ -136,13 +140,15 @@ export const catalogProblems: CatalogProblem[] = (
       code,
       title: displayTitle,
       titleLanguage: /[А-Яа-яЁё]/.test(displayTitle) ? "ru" : "en",
-      titleOrigin: englishReference?.untitled
-        ? "problem-identifier"
-        : originalTitle
-          ? "original-document"
-          : sourceTitle
-            ? "source-title"
-            : "problem-identifier",
+      titleOrigin: englishReference?.editorial
+        ? "editorial"
+        : englishReference?.untitled
+          ? "problem-identifier"
+          : originalTitle
+            ? "original-document"
+            : sourceTitle
+              ? "source-title"
+              : "problem-identifier",
       titleSourceUrl: englishReference?.url ?? source.statementUrl,
       searchAliases: [title],
       primaryTopic,
@@ -154,7 +160,7 @@ export const catalogProblems: CatalogProblem[] = (
       hasPilotGuide: Boolean(imported),
       importPath: document.path,
       importLanguage: document.language,
-      attribution: `${competition} ${year}, theoretical problem ${code}. Original problem credited to the competition organisers. ${source.sourceKind === "english-archive" ? "Original English Problem and Solution PDFs collected by Olimpicos from competition sources. See the PDFs for contributor credits. No public-domain license is inferred." : source.sourceKind === "mirror" ? "Russian statement and solution hosted by pho.rs. Translation and solution authorship require review." : "Linked from the competition’s source archive. See the original documents for contributor credits."}`,
+      attribution: `${competition} ${year}, theoretical problem ${code}. Original problem credited to the competition organisers. ${source.sourceKind === "english-archive" ? "Original English Problem and Solution PDFs collected by Olimpicos from competition sources. See the PDFs for contributor credits. No public-domain license is inferred." : source.sourceKind === "mirror" ? "Russian statement and solution hosted by pho.rs. Translation and solution authorship require review." : usesOperatorPdf ? "Original English PDFs supplied by the operator. See the documents for contributor credits." : "Linked from the competition’s source archive. See the original documents for contributor credits."}`,
       reviewStatus: "independent-review-pending",
       rightsStatus: "reuse-allowed",
       rightsNote: RIGHTS_NOTE,
@@ -237,7 +243,7 @@ export const catalogExport = {
   checkedOn: sources.checkedOn,
   verification: sources.verification,
   notes:
-    "112 distinct imported theory statements: 47 IPhO, 38 APhO, 27 EuPhO. IPhO 2026 T1, T2 and T3, IPhO 2012 T2, APhO 2012 T1 and T3, EuPhO 2018 T1, T2 and T3 and EuPhO 2019 T1, T2 and T3 use native text and equations with original PDF references. The nine newly transcribed problems also offer stateless final-answer checks. Other IPhO and APhO entries use the original English Problem and Solution PDFs linked by Olimpicos. Legacy mirror sources and translation drafts are retained only for historical provenance. Includes the original five structured pilot guides. No imported PDF is automatically an approved grading rubric. Independent physics review remains pending. Reuse of the problems is allowed, as the owner confirmed on 7 November 2026.",
+    `${catalogProblems.length} distinct imported theory statements: ${competitions.map((competition) => `${catalogProblems.filter((problem) => problem.competition === competition).length} ${competition}`).join(", ")}. IPhO 2026 T1, T2 and T3, IPhO 2012 T2, APhO 2012 T1 and T3, EuPhO 2018 T1, T2 and T3 and EuPhO 2019 T1, T2 and T3 use native text and equations with original PDF references. The nine newly transcribed problems also offer stateless final-answer checks. Other IPhO and APhO entries use original English problem and solution PDFs. Legacy mirror sources and translation drafts are retained only for historical provenance. Includes the original five structured pilot guides. No imported PDF is automatically an approved grading rubric. Independent physics review remains pending. Reuse of the problems is allowed, as the owner confirmed on 7 November 2026.`,
   publication: {
     mode: "imported-local-corpus",
     rightsStatus: "reuse-allowed",

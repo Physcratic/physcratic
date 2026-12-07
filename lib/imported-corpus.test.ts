@@ -8,6 +8,7 @@ import {
   type ImportedNode,
 } from "./imported-corpus-schema";
 import { hasOlympiadAnswerFields } from "./olympiad/catalog";
+import { iphoA1OwnerRatings } from "./owner-ratings";
 import manifest from "./corpus/import-manifest.json";
 
 const readLocal = (path: string) => readFileSync(`public${path}`);
@@ -118,7 +119,9 @@ test("all IPhO and APhO imports retain original English problem and solution PDF
       else assert.equal(doc.format, "pdf", problem.id);
     }
     for (const source of problem.sources) {
-      assert.match(source.url, /^https:\/\/olimpicos\.net\/files\/(ipho|apho)\//);
+      if (problem.id in iphoA1OwnerRatings) {
+        assert.match(source.url, /^https:\/\/(?:physcratic\.com\/corpus\/documents\/english-ipho-2004-|raw\.githubusercontent\.com\/IPhO-KG\/ipho-kg\.github\.io\/[a-f0-9]{40}\/assets\/practice\/ipho-)/);
+      } else assert.match(source.url, /^https:\/\/olimpicos\.net\/files\/(ipho|apho)\//);
       assert.doesNotMatch(source.url, /_tex\.pdf$/);
       assert.ok(source.note?.includes("Original English"));
     }

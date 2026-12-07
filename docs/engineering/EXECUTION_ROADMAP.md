@@ -1,3 +1,7 @@
+## A1 IPhO archive expansion (7 December 2026)
+
+Import the 16 owner-approved IPhO problems through the PDF reader. The archive reaches 128 problems, including 63 IPhO. Apply the 16 exact owner ratings, including 1725 for 2011 T3 and 2016 T3. Use the owner title Three Problems for 2014 T1. Independent architect review follows the draft PR. Preserve the Integration writer fence and manual deployment policy.
+
 ## APhO 2017 rating correction (6 December 2026)
 
 Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Candidate branch `chatgpt/apho-2017-ratings`. Review exact-head CI before owner-authorized merge. No database, deployment or Integration changes.
