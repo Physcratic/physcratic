@@ -25,10 +25,10 @@ const S = String.raw;
 /** The ratings proposed for the integrator. They live in lib/owner-ratings.ts once wired. */
 const proposedRatings: Record<string, number> = {
   "arena-crate-on-a-braking-truck": 600,
-  "arena-jeff-on-a-swing": 700,
-  "arena-buoy-in-still-water": 775,
+  "arena-jeff-on-a-swing": 600,
+  "arena-buoy-in-still-water": 725,
   "arena-water-jet-on-a-cart": 925,
-  "arena-box-pulled-toward-a-pulley": 1200,
+  "arena-box-pulled-towards-a-pulley": 1100,
 };
 /** The numbered-option problem and its correct option for each part. */
 const optionProblem = "arena-jeff-on-a-swing";
@@ -68,7 +68,7 @@ test("shape: five mechanics problems, one answer box and three hints for each le
   for (const seed of seeds) {
     arenaProblemSchema.parse(seed);
     assert.equal(seed.topic, "Mechanics");
-    assert.equal(seed.importedOn, "2026-12-08");
+    assert.equal(seed.importedOn, "2026-12-07");
     assert.equal(seed.original, true);
     assert.equal(seed.statementFile, undefined);
     assert.equal(seed.solutionFile, undefined);
@@ -126,7 +126,7 @@ test("copy: British spelling, curly apostrophes, no dashes, semicolons, separato
       assert.deepEqual(findBannedWords(plain), [], `${seed.id}: ${plain.slice(0, 80)}`);
       assert.doesNotMatch(text, /[—–·•‧∙]/, seed.id);
       assert.doesNotMatch(plain, /'/, `${seed.id}: straight apostrophe`);
-      assert.doesNotMatch(plain, /\b(?:color|center|meter|meters|liter|behavior|analyze|gray)\b/i, `${seed.id}: American spelling`);
+      assert.doesNotMatch(plain, /\b(?:color|center|meter|meters|liter|behavior|analyze|gray|toward)\b/i, `${seed.id}: American spelling`);
       assert.doesNotMatch(plain, /\b(?:Ayu|she|her|hers)\b/i, `${seed.id}: names and pronouns`);
     }
   }
@@ -224,13 +224,13 @@ test("check A: Jeff on a Swing, stepping the pendulum and reading off the accele
   const end = samples.findIndex((s, i) => i > low && samples[i - 1].omega < 0 && s.omega >= 0);
   const aEnd = accelerationAt(end);
   const bob = [samples[end].x, samples[end].y];
-  const towardPivot = unit([-bob[0], -bob[1]]);
-  // Perpendicular to the rope, turned so that it points toward the lowest point.
+  const towardsPivot = unit([-bob[0], -bob[1]]);
+  // Perpendicular to the rope, turned so that it points towards the lowest point.
   const perpendicular = unit([-bob[1], bob[0]]);
-  const towardBottom = perpendicular[0] * -bob[0] > 0 ? perpendicular : [-perpendicular[0], -perpendicular[1]];
-  assert.ok(Math.abs(along(towardBottom, towardPivot)) < 1e-9);
-  assert.ok(along(towardBottom, [Math.sign(-bob[0]), 0]) > 0);
-  const endOptions = [Math.hypot(aEnd[0], aEnd[1]) < 0.05 * g, along(unit(aEnd), [0, -1]) > 0.999, along(unit(aEnd), towardPivot) > 0.999, along(unit(aEnd), towardBottom) > 0.999];
+  const towardsBottom = perpendicular[0] * -bob[0] > 0 ? perpendicular : [-perpendicular[0], -perpendicular[1]];
+  assert.ok(Math.abs(along(towardsBottom, towardsPivot)) < 1e-9);
+  assert.ok(along(towardsBottom, [Math.sign(-bob[0]), 0]) > 0);
+  const endOptions = [Math.hypot(aEnd[0], aEnd[1]) < 0.05 * g, along(unit(aEnd), [0, -1]) > 0.999, along(unit(aEnd), towardsPivot) > 0.999, along(unit(aEnd), towardsBottom) > 0.999];
   assert.equal(endOptions.filter(Boolean).length, 1);
   assert.equal(endOptions.indexOf(true) + 1, keyValue("jeff-on-a-swing", "b.option"), "b");
   // The rope force from Newton’s second law, F = m a - m g, at the lowest point on both swings.
@@ -312,8 +312,8 @@ test("check A: Water Jet on a Cart, following separate parcels of water from the
   assert.equal(twoFigures(v), 7.3);
 });
 
-test("check A: Box Pulled Toward a Pulley, stepping the box with the rope, normal and friction forces", () => {
-  /** Steps the box from x_0 toward the point below the pulley and adds up the work of each force on the way. */
+test("check A: Box Pulled Towards a Pulley, stepping the box with the rope, normal and friction forces", () => {
+  /** Steps the box from x_0 towards the point below the pulley and adds up the work of each force on the way. */
   const run = (m: number, mu: number, h: number, x_0: number, T: number, g: number) => {
     let x = x_0, v = 0, rope = 0, friction = 0;
     const dt = 2e-6;
@@ -332,12 +332,12 @@ test("check A: Box Pulled Toward a Pulley, stepping the box with the rope, norma
   };
   const g = 9.8;
   const c = run(4, 0.5, 1.2, 3, 30, g);
-  close(c.speed, keyValue("box-pulled-toward-a-pulley", "c.speed"), 2e-3, "c");
+  close(c.speed, keyValue("box-pulled-towards-a-pulley", "c.speed"), 2e-3, "c");
   assert.equal(twoFigures(c.speed), 4.0);
   const values = { m: 3.2, mu: 0.35, h: 0.9, x_0: 2.6, T: 21, g };
   const r = run(values.m, values.mu, values.h, values.x_0, values.T, g);
-  close(r.rope, keyValue("box-pulled-toward-a-pulley", "a.work", { T: values.T, x_0: values.x_0, h: values.h }), 1e-3, "a");
-  close(r.friction, keyValue("box-pulled-toward-a-pulley", "b.work", { [S`\mu`]: values.mu, m: values.m, g, T: values.T, x_0: values.x_0, h: values.h }), 1e-3, "b");
+  close(r.rope, keyValue("box-pulled-towards-a-pulley", "a.work", { T: values.T, x_0: values.x_0, h: values.h }), 1e-3, "a");
+  close(r.friction, keyValue("box-pulled-towards-a-pulley", "b.work", { [S`\mu`]: values.mu, m: values.m, g, T: values.T, x_0: values.x_0, h: values.h }), 1e-3, "b");
 });
 
 // Check B. `right` holds forms from a second route and other ways a student may type the answer. `wrong` holds the
@@ -368,10 +368,11 @@ const secondRoute: Record<string, Record<string, { right: string[]; wrong: strin
     "b.speed": { right: [S`\frac{1}{3}u`, "u/3"], wrong: [S`\frac{u}{2}`, "u", S`\frac{2u}{3}`] },
     "c.speed": { right: ["7.3", "7.26"], wrong: ["4.7", "10.1", "4.0"] },
   },
-  "box-pulled-toward-a-pulley": {
+  "box-pulled-towards-a-pulley": {
     "a.work": { right: [S`T\sqrt{x_0^2+h^2}-Th`, S`\frac{Tx_0^2}{\sqrt{x_0^2+h^2}+h}`], wrong: [S`Tx_0`, S`T\sqrt{x_0^2+h^2}`, S`T(x_0-h)`] },
     "b.work": {
-      right: [S`\mu mgx_0-\mu Th\ln\left(\frac{x_0}{h}+\sqrt{1+\frac{x_0^2}{h^2}}\right)`, S`\mu(mgx_0-Th(\ln(x_0+\sqrt{x_0^2+h^2})-\ln(h)))`],
+      // The statement asks for ln. The last form is the integral of the normal force evaluated term by term, with ln(h) split off.
+      right: [S`\mu mgx_0-\mu Th\ln\left(\frac{x_0}{h}+\sqrt{1+\frac{x_0^2}{h^2}}\right)`, S`\mu(mgx_0-Th(\ln(x_0+\sqrt{x_0^2+h^2})-\ln(h)))`, S`\mu mgx_0-\mu Th\ln(x_0+\sqrt{x_0^2+h^2})+\mu Th\ln(h)`],
       wrong: [S`\mu mgx_0`, S`\mu\left(mgx_0+Th\ln\left(\frac{x_0+\sqrt{x_0^2+h^2}}{h}\right)\right)`, S`\mu(mgx_0-T(\sqrt{x_0^2+h^2}-h))`],
     },
     "c.speed": { right: ["4.0", "3.99", "4"], wrong: ["1.0", "5.5", "3.3"] },
@@ -393,6 +394,13 @@ test("check B: a second route to each answer is marked correct and the usual mis
   }
   assert.equal(parts, Object.values(keys09).reduce((sum, keys) => sum + keys.length, 0));
   assert.equal(Object.keys(secondRoute).length, seeds.length);
+});
+
+test("Box Pulled Towards a Pulley asks for the answer to (b) with ln, in the statement and in the help text", () => {
+  const seed = seeds.find((item) => item.id === "arena-box-pulled-towards-a-pulley")!;
+  const b = seed.statement.split(/^## \(b\)$/m)[1].split(/^## \(c\)$/m)[0];
+  assert.match(b, /natural logarithm ln/);
+  assert.match(part("box-pulled-towards-a-pulley", "b.work").help, /natural logarithm ln/);
 });
 
 test("check B: every option number of the numbered-option problem, and only the right one passes", () => {

@@ -1,8 +1,8 @@
 import type { ArenaSeed } from "../arena-schema";
 
 // Arena set F2, batch 09: five mechanics problems, one of them a set of short conceptual questions with numbered
-// options. Original Physcratic problems written on 8 December 2026. They have no source PDF.
-const importedOn = "2026-12-08";
+// options. Original Physcratic problems written on 7 December 2026. They have no source PDF.
+const importedOn = "2026-12-07";
 
 export const source09: ArenaSeed[] = [
   {
@@ -31,7 +31,7 @@ $$\boxed{a_{\max}=\mu_sg.}$$
 
 ## (b)
 
-Work in the frame of the road. While the crate slides forward over the bed, kinetic friction pushes it backward with force $$\mu_kmg$$, so the crate slows at the steady rate $$\mu_kg$$. That rate is smaller than $$a$$, so the truck slows faster and the crate moves forward relative to the bed.
+Work in the frame of the road. While the crate slides forward over the bed, kinetic friction pushes it backwards with force $$\mu_kmg$$, so the crate slows at the steady rate $$\mu_kg$$. That rate is smaller than $$a$$, so the truck slows faster and the crate moves forward relative to the bed.
 
 The truck stops first. The crate is still moving then, and it keeps sliding forward on the stopped bed at the same rate $$\mu_kg$$ until it stops. So the crate slows at $$\mu_kg$$ the whole time, from $$v_0$$ to rest. In the road frame the two stopping distances are
 
@@ -79,7 +79,7 @@ At the lowest point of the arc, which way does Jeff’s acceleration point?
 
 (1) It is zero, because his speed is greatest there.
 
-(2) Straight up, toward the top of the ropes.
+(2) Straight up, towards the top of the ropes.
 
 (3) Straight down, in the direction of his weight.
 
@@ -93,9 +93,9 @@ At one end of the arc Jeff is at rest for an instant. Which way does his acceler
 
 (2) Straight down, the way a dropped ball would go.
 
-(3) Along the ropes, toward the top of the ropes.
+(3) Along the ropes, towards the top of the ropes.
 
-(4) Along the arc, toward the lowest point.
+(4) Along the arc, towards the lowest point.
 
 ## (c)
 
@@ -107,7 +107,7 @@ At the lowest point of the arc, how does the pull of the ropes on Jeff compare w
 
 (3) The pull is smaller than his weight.
 
-(4) It depends on whether he is swinging forward or backward.
+(4) It depends on whether he is swinging forwards or backwards.
 
 ## (d)
 
@@ -122,7 +122,7 @@ At one end of the arc, at the instant Jeff is at rest, a ball slips out of his h
 (4) A curve that moves forward the way the swing was going.`,
     solution: String.raw`## (a)
 
-At the lowest point Jeff moves on a circle about the top of the ropes. The only forces are his weight, straight down, and the pull of the ropes, straight up. Neither has a part along his motion, so his speed is not changing there. But his direction is changing, so he has the centripetal acceleration $$v^2/L$$, which points toward the centre of the circle, straight up.
+At the lowest point Jeff moves on a circle about the top of the ropes. The only forces are his weight, straight down, and the pull of the ropes, straight up. Neither has a part along his motion, so his speed is not changing there. But his direction is changing, so he has the centripetal acceleration $$v^2/L$$, which points towards the centre of the circle, straight up.
 
 Option 1 mixes up speed and acceleration. A greatest speed means the speed has stopped growing, not that the velocity has stopped changing. Option 3 looks at the weight alone and forgets the ropes. Option 4 confuses the direction of the velocity with the direction of the acceleration.
 
@@ -134,7 +134,7 @@ At the end of the arc the speed is zero, so the centripetal part $$v^2/L$$ is ze
 
 $$a=g\sin30^\circ=\frac g2,$$
 
-pointing along the arc toward the lowest point.
+pointing along the arc towards the lowest point.
 
 Option 1 fails because his velocity is about to change from zero to something, so he is accelerating. Option 2 would need the ropes to go slack, but they still pull with $$mg\cos30^\circ$$. Option 3 is the centripetal direction, and the centripetal acceleration is zero when the speed is zero.
 
@@ -165,7 +165,7 @@ $$\boxed{3}$$`,
       a: [
         String.raw`At the lowest point Jeff moves on part of a circle. Is his velocity changing, even if his speed is not?`,
         String.raw`List the forces there: weight straight down and the ropes straight up. Neither has a part along his motion.`,
-        String.raw`What is left is the centripetal acceleration $$v^2/L$$. It points toward the centre of the circle.`,
+        String.raw`What is left is the centripetal acceleration $$v^2/L$$. It points towards the centre of the circle.`,
       ],
       b: [
         String.raw`Zero velocity does not mean zero acceleration. Think about what his velocity does a moment later.`,
@@ -191,7 +191,7 @@ $$\boxed{3}$$`,
 
 ## (a)
 
-Find the period of the bobbing while the top of the buoy stays above the water and its base stays below. Give it in terms of $$m$$, $$\rho$$, $$A$$ and $$g$$.
+Find the period of the bobbing when the oscillations are small. Give it in terms of $$m$$, $$\rho$$, $$A$$ and $$g$$.
 
 ## (b)
 
@@ -255,7 +255,7 @@ $$\boxed{s=0.60\ \mathrm m.}$$`,
   },
   {
     id: "arena-water-jet-on-a-cart", title: "Water Jet on a Cart", topic: "Mechanics", tags: ["Momentum transfer", "Fluid flow", "Newton’s laws"], importedOn, original: true,
-    summary: "A water jet pushes a cart along a track by hitting a plate on it. Find the force, the best speed for power and the steady speed.",
+    summary: "A water jet pushes a cart along a track by hitting a plate on it. Find the force, the best speed for power and the speed it approaches.",
     statement: String.raw`A fixed nozzle sends a horizontal jet of water, of cross-sectional area $$A$$ and speed $$u$$, straight at a flat vertical plate. The plate is fixed to a cart that rolls along a straight level track in the direction of the jet. When the water hits the plate it spreads out sideways over it and leaves the plate with no velocity along the jet, relative to the plate. Water has density $$\rho$$. The jet keeps its speed and its cross-section all the way to the plate. Ignore the fall of the jet under gravity.
 
 ## (a)
@@ -268,7 +268,7 @@ Find the cart speed $$v$$ at which the water delivers power to the cart at the g
 
 ## (c)
 
-Take $$A=2.0\ \mathrm{cm^2}$$, $$u=12\ \mathrm{m/s}$$ and $$\rho=1000\ \mathrm{kg/m^3}$$. Rolling resistance on the cart is a constant force of $$4.5\ \mathrm N$$ against its motion. The cart starts from rest and speeds up until it moves at a steady speed. Find that speed.`,
+Take $$A=2.0\ \mathrm{cm^2}$$, $$u=12\ \mathrm{m/s}$$ and $$\rho=1000\ \mathrm{kg/m^3}$$. Rolling resistance on the cart is a constant force of $$4.5\ \mathrm N$$ against its motion. The cart starts from rest and speeds up. Find the speed it approaches.`,
     solution: String.raw`## (a)
 
 Work in the frame of the cart, which moves at a steady speed $$v$$. In that frame the jet comes in at speed $$u-v$$, so water reaches the plate at the mass rate
@@ -297,11 +297,11 @@ $$\boxed{v=\frac u3.}$$
 
 ## (c)
 
-At the steady speed the water force equals the rolling resistance $$f$$:
+At the speed the cart approaches, the water force equals the rolling resistance $$f$$:
 
 $$\rho A(u-v)^2=f,\qquad u-v=\sqrt{\frac f{\rho A}}=\sqrt{\frac{4.5}{1000\times2.0\times10^{-4}}}\ \mathrm{m/s}=4.7\ \mathrm{m/s}.$$
 
-At rest the water force is $$\rho Au^2=29\ \mathrm N$$, more than $$4.5\ \mathrm N$$, so the cart does start and speeds up to this point.
+At rest the water force is $$\rho Au^2=29\ \mathrm N$$, more than $$4.5\ \mathrm N$$, so the cart does start and speeds up towards this speed.
 
 $$\boxed{v=12-4.7\approx7.3\ \mathrm{m/s}.}$$`,
     hints: {
@@ -323,7 +323,7 @@ $$\boxed{v=12-4.7\approx7.3\ \mathrm{m/s}.}$$`,
     },
   },
   {
-    id: "arena-box-pulled-toward-a-pulley", title: "Box Pulled Toward a Pulley", topic: "Mechanics", tags: ["Friction", "Energy conservation", "Newton’s laws"], importedOn, original: true,
+    id: "arena-box-pulled-towards-a-pulley", title: "Box Pulled Towards a Pulley", topic: "Mechanics", tags: ["Friction", "Energy conservation", "Newton’s laws"], importedOn, original: true,
     summary: "A rope over a high pulley drags a box across a rough floor. The friction changes as the rope steepens. Find the final speed.",
     statement: String.raw`A small box of mass $$m$$ rests on a rough horizontal floor. The coefficient of friction between the box and the floor is $$\mu$$, for both static and sliding friction. A light rope is tied to the box. It runs up to a small smooth pulley fixed a height $$h$$ above the floor, then down to Jeff, who pulls it with a constant tension $$T$$. Treat the box as a point on the floor. At the start the box is at rest a horizontal distance $$x_0$$ from the point on the floor directly below the pulley. Take $$T<mg$$, so the box never lifts off the floor, and assume the box slides all the way to the point below the pulley. The free-fall acceleration is $$g$$.
 
@@ -333,14 +333,14 @@ Find the work done by the rope on the box as the box moves to the point below th
 
 ## (b)
 
-Find the work done against friction over the same trip. Give it in terms of $$\mu$$, $$m$$, $$g$$, $$T$$, $$x_0$$ and $$h$$.
+Find the work done against friction over the same trip. Give it in terms of $$\mu$$, $$m$$, $$g$$, $$T$$, $$x_0$$ and $$h$$, and write it using the natural logarithm ln.
 
 ## (c)
 
 Take $$m=4.0\ \mathrm{kg}$$, $$\mu=0.50$$, $$h=1.2\ \mathrm m$$, $$x_0=3.0\ \mathrm m$$, $$T=30\ \mathrm N$$ and $$g=9.8\ \mathrm{m/s^2}$$. Find the speed of the box when it reaches the point below the pulley.`,
     solution: String.raw`## (a)
 
-The rope pulls the box with force $$T$$ along the rope, toward the pulley. The rope is light and the pulley is smooth, so the work the rope does on the box equals $$T$$ times the length of rope that passes over the pulley. That length is how much shorter the straight piece from the pulley to the box becomes:
+The rope pulls the box with force $$T$$ along the rope, towards the pulley. The rope is light and the pulley is smooth, so the work the rope does on the box equals $$T$$ times the length of rope that passes over the pulley. That length is how much shorter the straight piece from the pulley to the box becomes:
 
 $$\sqrt{x_0^2+h^2}-h.$$
 

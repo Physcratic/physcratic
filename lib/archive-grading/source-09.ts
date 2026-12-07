@@ -25,11 +25,11 @@ export const keys09: Record<string, ArchiveKeyPart[]> = {
   "arena-water-jet-on-a-cart": [
     e("a.force", "Force of the water on the plate", S`\rho A(u-v)^2`, S`\rho A u v`, "Write rho for ρ. ρ, A, u and v are positive, and v is less than u.", { positive: [S`\rho`, "A", "u", "v"], ranges: { v: [0.1, 1], u: [2, 5] } }),
     e("b.speed", "Cart speed for the greatest power", S`\frac{u}{3}`, "u", "Give the speed in terms of u, which is positive.", { positive: ["u"] }),
-    n("c.speed", "Steady speed of the cart", 7.2566, "m/s", { canonical: "7.3" }),
+    n("c.speed", "Speed the cart approaches", 7.2566, "m/s", { canonical: "7.3" }),
   ],
-  "arena-box-pulled-toward-a-pulley": [
+  "arena-box-pulled-towards-a-pulley": [
     e("a.work", "Work done by the rope on the box", S`T\left(\sqrt{x_0^2+h^2}-h\right)`, "T x_0 h", "T, x_0 and h are positive.", { positive: ["T", "x_0", "h"] }),
-    e("b.work", "Work done against friction", S`\mu\left(mgx_0-Th\ln\left(\frac{x_0+\sqrt{x_0^2+h^2}}{h}\right)\right)`, S`\mu m g T x_0 h`, "Write mu for μ and ln for the natural logarithm. All six are positive and T is less than mg.", { positive: [S`\mu`, "m", "g", "T", "x_0", "h"] }),
+    e("b.work", "Work done against friction", S`\mu\left(mgx_0-Th\ln\left(\frac{x_0+\sqrt{x_0^2+h^2}}{h}\right)\right)`, S`\mu m g T x_0 h`, "Write the answer using the natural logarithm ln, and write mu for μ. All six are positive and T is less than mg.", { positive: [S`\mu`, "m", "g", "T", "x_0", "h"] }),
     n("c.speed", "Speed of the box below the pulley", 3.9864, "m/s", { canonical: "4.0" }),
   ],
 };
