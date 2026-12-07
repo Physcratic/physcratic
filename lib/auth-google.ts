@@ -163,9 +163,9 @@ export function createGoogleAuth({ settings, profileSignupEnabled }: {
     if (action === "sign-in" && local?.emailVerified !== true) return { error: "GOOGLE_EMAIL_UNVERIFIED" };
     if (action === "create-user") {
       if (flow.kind !== "sign-up") return { error: "GOOGLE_FLOW_EXPIRED" };
-      // Google is authoritative for Gmail and Workspace, but a verified third-party address can be stale.
-      if (!email.endsWith("@gmail.com") &&
-          !(typeof oauth.profile?.hd === "string" && oauth.profile.hd.length))
+      // New enrollment requires a verified personal Gmail identity. This runs after
+      // Google ID token validation. Returning subjects keep their existing account.
+      if (!email.endsWith("@gmail.com") || oauth.profile?.hd !== undefined)
         return { error: "GOOGLE_USE_EMAIL_SIGNUP" };
     }
     if (local?.email.toLowerCase() !== email) {

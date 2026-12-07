@@ -1,3 +1,7 @@
+## APhO 2017 rating correction (6 December 2026)
+
+Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Candidate branch `chatgpt/apho-2017-ratings`. Review exact-head CI before owner-authorized merge. No database, deployment or Integration changes.
+
 ## Learn copy cleanup (4 December 2026)
 
 Apply the [owner Learn copy decision](PRODUCT_DECISIONS.md), preserving recorded review and citation metadata. Verify focused browser assertions and exact-head CI before merge.
@@ -15,6 +19,8 @@ Restore the homepage contest status and card-based Coming soon states in the Con
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. Carry forward the accepted Integration and Production evidence within its recorded scope. The [prelaunch policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) keeps both Production persistence flags OFF pending separate activation approval. Unrestricted public persistence still requires qualified erasure and recovery.
 
 ## Google sign-in (4 December 2026)
+
+G5.1 reconciles current main in draft PR #357 and limits new Google enrollment to verified personal Gmail. The [candidate and shared-network review](GOOGLE_SIGN_IN_G5_1.md) records measured cohort capacity, unresolved abuse controls and the proposed read-only Production preflight.
 
 Review the default-off Google sign-in draft. Qualify an isolated protected Preview with designated accounts before seeking activation approval. See [Google configuration and protected acceptance](GOOGLE_SIGN_IN.md).
 

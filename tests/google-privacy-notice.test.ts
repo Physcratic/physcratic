@@ -13,6 +13,7 @@ test("privacy notice explains Google identity, token handling and recovery by re
   assert.ok(section);
   assert.match(section, /Google identity, email address and basic profile/);
   assert.match(section, /a stable account identifier called the Google subject/);
+  assert.match(section, /New Google signups require a personal Gmail account/);
   assert.match(section, /We discard any name or picture Google provides/);
   assert.match(section, /revoke the access Google granted before signing you in/);
   assert.match(section, /We discard Google tokens after the sign-in attempt/);

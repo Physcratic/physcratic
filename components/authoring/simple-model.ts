@@ -11,10 +11,14 @@ import {
   readExpression,
   readNumber,
 } from "@/lib/answer-reader";
+import { bareLabel } from "@/lib/part-colors";
+import { canParent, isLeadInPart, roman, subPartOf, type LeadInAnswer } from "@/lib/part-groups";
 import { parseRating } from "@/lib/rating-bands";
 import { checkSampled, undecidedMessage } from "@/lib/sampled-check";
+import { describeAuthoredResult } from "@/lib/authored-feedback";
+import { resultMessage } from "@/lib/solve-feedback";
 import { answerFromBuffer } from "@/lib/authored-student";
-import { normalizeNumericUnits } from "@/lib/authored-grading-contracts";
+import { normalizeNumericUnits, type GradeEvaluation } from "@/lib/authored-grading-contracts";
 import { authoredKeySchema, hasAuthoredStatement, publishableDraftSchema } from "@/lib/problem-authoring";
 import { draftPayload, moveItem, setPartAnswerMode, type EditorBlock, type EditorDraft } from "@/lib/problem-authoring-editor";
 import { codeOfIssue, type IssueCode } from "@/lib/problem-authoring-codes";
@@ -247,6 +251,134 @@ export function mathSymbols(spans: readonly Span[]): string[] {
 
 export const partLetter = (index: number) => String.fromCharCode(97 + (index % 26)) + (index >= 26 ? String(Math.floor(index / 26) + 1) : "");
 
+export { roman, subPartOf } from "@/lib/part-groups";
+/** The part and the sub-parts directly after it, as ids. A sub-part's own group is itself. */
+export function groupOf(d: EditorDraft, partId: string): string[] {
+  const section = d.content.sections.find((s) => s.parts.some((p) => p.id === partId));
+  if (!section) return [];
+  const at = section.parts.findIndex((p) => p.id === partId);
+  const head = section.parts[at];
+  const ids = [head.id];
+  if (!canParent(head.label)) return ids;
+  for (const p of section.parts.slice(at + 1)) {
+    if (subPartOf(p.label)?.parent !== head.label) break;
+    ids.push(p.id);
+  }
+  return ids;
+}
+/** True for a part that sits inside a group, directly under its parent or a sibling. */
+export function isNested(d: EditorDraft, partId: string): boolean {
+  for (const s of d.content.sections) {
+    const at = s.parts.findIndex((p) => p.id === partId);
+    if (at < 0) continue;
+    const sub = subPartOf(s.parts[at].label);
+    if (!sub) return false;
+    for (let i = at - 1; i >= 0; i--) {
+      const label = s.parts[i].label;
+      if (label === sub.parent) return true;
+      if (subPartOf(label)?.parent !== sub.parent) return false;
+    }
+  }
+  return false;
+}
+/** The part's saved answer as the lead-in rule reads it. A cleared box saves no key, and an expression with nothing typed is empty too. */
+export function leadInAnswer(entry: PrivatePart): LeadInAnswer {
+  const key = entry.key;
+  if (!key || (key.kind === "expression" && !key.expected.trim())) return null;
+  return key.kind;
+}
+/**
+ * A lead-in is a part with sub-parts directly after it and an empty or manual answer. Its text introduces the sub-parts and
+ * only they are answered, so it asks for no final answer, answer settings or worked solution. A part with a typed answer and
+ * sub-parts keeps its box. The rule is isLeadInPart, the same one the community problem page uses.
+ */
+export function isLeadIn(d: EditorDraft, partId: string): boolean {
+  const section = d.content.sections.find((s) => s.parts.some((p) => p.id === partId));
+  return !!section && isLeadInPart(section.parts, section.parts.findIndex((p) => p.id === partId), leadInAnswer(privateFor(d, partId)));
+}
+/** A part with sub-parts that keeps its own answer box because the author typed an answer. */
+export const answersWithSubParts = (d: EditorDraft, partId: string) => groupOf(d, partId).length > 1 && !isLeadIn(d, partId);
+/**
+ * The draft as it is saved and published. The server wants a key for every part, so a lead-in that is not manual yet gets
+ * the explicit manual key here. Only an empty answer is filled, never a typed one. The author never sees it, and it is not
+ * the author picking hand-grading: isHandGraded reads only the parts the author marked. The draft passed in is not changed.
+ * A save passes `written`, and the ids of the parts given the key are added to it, so the editor knows which manual keys
+ * it wrote in this session. An empty expression key loses its angle unit and exclusions here. The server keeps neither
+ * on a manual key, and it refuses an expression key with nothing typed, so they could never be saved.
+ */
+export function withLeadInKeys(d: EditorDraft, written?: Set<string>): EditorDraft {
+  const ids = allParts(d).map((r) => r.part.id).filter((id) => isLeadIn(d, id) && privateFor(d, id).key?.kind !== "manual");
+  if (ids.length === 0) return d;
+  const next = structuredClone(d);
+  for (const id of ids) {
+    allParts(next).find((r) => r.part.id === id)!.part.answerMode = "manual";
+    upsertPrivate(next, { ...privateFor(next, id), key: { kind: "manual" } });
+    written?.add(id);
+  }
+  return next;
+}
+/** How the draft got from one state to the next, as the lead-in reset reads it. */
+export type DraftChange = {
+  /** True when the author edited the draft in the steps. False for a whole draft put in place: a load, a saved copy or a restore. */
+  byAuthor: boolean;
+  /** The parts whose manual key withLeadInKeys wrote in this editing session. */
+  written: ReadonlySet<string>;
+  /** The parts the author marked hand-graded in this browser. */
+  marked?: ReadonlySet<string>;
+};
+/**
+ * The parts that were lead-ins in `before` and lost their sub-parts in `after` through the author's own edit, still with
+ * exactly the manual key this session's save gave them, and not marked hand-graded. Simple puts each back to an empty
+ * answer, so it asks for one again. A manual key that was already there when the draft loaded or was restored is the
+ * author's choice, perhaps made in another browser, so it is never reset.
+ */
+export function formerLeadIns(before: EditorDraft, after: EditorDraft, change: DraftChange): string[] {
+  if (!change.byAuthor) return [];
+  const marked = change.marked ?? new Set<string>();
+  return allParts(after).map((r) => r.part.id).filter((id) => {
+    const key = privateFor(after, id).key;
+    return change.written.has(id) && allParts(before).some((r) => r.part.id === id) && isLeadIn(before, id) && groupOf(after, id).length === 1 && key?.kind === "manual" && Object.keys(key).length === 1 && !marked.has(id);
+  });
+}
+/** One spelling for a label: (a), [a], A and a are the same label. */
+const labelKey = (label: string) => bareLabel(label).toLowerCase();
+/** The letter after the last one a top level part uses, so sub-parts and renamed parts do not count. */
+export function nextTopLetter(d: EditorDraft): string {
+  const parts = allParts(d).map((r) => r.part);
+  const used = new Set(parts.map((p) => labelKey(p.label)));
+  const topParts = parts.filter((p) => !isNested(d, p.id));
+  const top = new Set(topParts.map((p) => labelKey(p.label)));
+  let i = -1;
+  for (let n = 0; n < 60; n++) if (top.has(partLetter(n))) i = n + 1;
+  // No top level part is a plain letter, so count them instead.
+  if (i < 0) i = topParts.length;
+  while (used.has(partLetter(i))) i++;
+  return partLetter(i);
+}
+/** The label the next sub-part of this part gets, or "" when it cannot have one. */
+export function nextSubLabel(d: EditorDraft, parentId: string): string {
+  const ref = allParts(d).find((r) => r.part.id === parentId);
+  if (!ref || !canParent(ref.part.label) || isNested(d, parentId)) return "";
+  const children = groupOf(d, parentId).slice(1);
+  let n = 1 + Math.max(0, ...children.map((id) => subPartOf(allParts(d).find((r) => r.part.id === id)!.part.label)!.n));
+  // A label used anywhere is skipped, such as a(ii) left behind after a renamed a(i) split the group.
+  const used = new Set(allParts(d).map((r) => labelKey(r.part.label)));
+  while (n < 50 && used.has(labelKey(`${ref.part.label}(${roman(n)})`))) n++;
+  return n < 50 ? `${ref.part.label}(${roman(n)})` : "";
+}
+/** Adds a sub-part after the parent's last sub-part. Nothing happens at the 50 part cap. */
+export function addSubPart(d: EditorDraft, parentId: string): string | null {
+  const label = nextSubLabel(d, parentId);
+  if (!label || allParts(d).length >= 50) return null;
+  const section = d.content.sections.find((s) => s.parts.some((p) => p.id === parentId))!;
+  const group = groupOf(d, parentId);
+  const at = section.parts.findIndex((p) => p.id === group.at(-1));
+  const part = newPart(d, 0);
+  part.label = label;
+  section.parts.splice(at + 1, 0, part);
+  return part.id;
+}
+
 export type PartRef = { part: Part; sectionIndex: number; partIndex: number; position: number };
 /** Every part of every section, in reading order. */
 export function allParts(draft: EditorDraft): PartRef[] {
@@ -291,13 +423,15 @@ export function addPart(d: EditorDraft) {
   ensureSimpleShape(d);
   const section = d.content.sections.at(-1)!;
   if (allParts(d).length >= 50) return;
-  section.parts.push(newPart(d, allParts(d).length));
+  const label = nextTopLetter(d);
+  section.parts.push({ ...newPart(d, 0), label });
 }
 /** A further section starts with one part, so Simple always has a part to show in it. */
 export function addSection(d: EditorDraft) {
   ensureSimpleShape(d);
   if (d.content.sections.length >= 30 || allParts(d).length >= 50) return;
-  d.content.sections.push({ id: crypto.randomUUID(), title: "", blocks: [], parts: [newPart(d, allParts(d).length)] });
+  const label = nextTopLetter(d);
+  d.content.sections.push({ id: crypto.randomUUID(), title: "", blocks: [], parts: [{ ...newPart(d, 0), label }] });
 }
 /** Removes a section with its parts and their private answer content. */
 export function removeSection(d: EditorDraft, sectionId: string) {
@@ -316,9 +450,13 @@ export function problemOptionsHaveContent(d: EditorDraft): boolean {
     c.attachments.some((a) => a.purpose.endsWith("pdf"))
   );
 }
+/** A part can go while some other part is left, so a lone parent with its sub-parts stays. */
+export const canRemovePart = (d: EditorDraft, partId: string) => allParts(d).length > groupOf(d, partId).length;
+/** Removes a part with its sub-parts and their private answer content. */
 export function removePart(d: EditorDraft, partId: string) {
-  for (const section of d.content.sections) section.parts = section.parts.filter((p) => p.id !== partId);
-  d.privateParts = d.privateParts.filter((p) => p.partId !== partId);
+  const gone = new Set(groupOf(d, partId));
+  for (const section of d.content.sections) section.parts = section.parts.filter((p) => !gone.has(p.id));
+  d.privateParts = d.privateParts.filter((p) => !gone.has(p.partId));
 }
 /** Update the image sequence without dropping or reordering surrounding statement text and equations. */
 export function replacePartImages(d: EditorDraft, partId: string, images: EditorBlock[]) {
@@ -594,12 +732,37 @@ export function partNeedsAnswerOptions(d: EditorDraft, partId: string): boolean 
     return key.angleUnit !== "radians" || key.exclusions.length > 0 || key.variables.some((v) => v.min !== undefined || v.max !== undefined || v.assumptions.length > 0);
   return false;
 }
-/** Moves a part up or down inside its section. */
-export function movePart(d: EditorDraft, partId: string, delta: -1 | 1) {
-  for (const s of d.content.sections) {
-    const at = s.parts.findIndex((p) => p.id === partId);
-    if (at >= 0) return void (s.parts = moveItem(s.parts, at, delta));
+/** The section's parts in moving units: a top level part with its sub-parts, or one stray part. */
+function unitsOf(d: EditorDraft, parts: readonly Part[]): Part[][] {
+  const units: Part[][] = [];
+  for (let i = 0; i < parts.length; ) {
+    const size = groupOf(d, parts[i].id).length;
+    units.push(parts.slice(i, i + size));
+    i += size;
   }
+  return units;
+}
+/** Where a move goes: a whole group past the neighbouring group, or a sub-part past a sibling. Null when it cannot move. */
+function planMove(d: EditorDraft, partId: string, delta: -1 | 1): { section: EditorDraft["content"]["sections"][number]; parts: Part[] } | null {
+  const section = d.content.sections.find((s) => s.parts.some((p) => p.id === partId));
+  if (!section) return null;
+  const units = unitsOf(d, section.parts);
+  const u = units.findIndex((unit) => unit.some((p) => p.id === partId));
+  const unit = units[u];
+  if (unit[0].id === partId) {
+    if (!units[u + delta]) return null;
+    return { section, parts: moveItem(units, u, delta).flat() };
+  }
+  const at = unit.findIndex((p) => p.id === partId);
+  if (at + delta < 1 || at + delta >= unit.length) return null;
+  units[u] = moveItem(unit, at, delta);
+  return { section, parts: units.flat() };
+}
+export const canMovePart = (d: EditorDraft, partId: string, delta: -1 | 1) => planMove(d, partId, delta) !== null;
+/** Moves a part up or down inside its section. A parent moves with its sub-parts, and a sub-part stays in its group. */
+export function movePart(d: EditorDraft, partId: string, delta: -1 | 1) {
+  const plan = planMove(d, partId, delta);
+  if (plan) plan.section.parts = plan.parts;
 }
 /** Not a publish rule: students must type a unit exactly as the key spells it, so an unusual spelling gets a heads up. */
 export function unitHint(key: Key): string {
@@ -710,6 +873,10 @@ export function issueTarget(field: string | PublishBlocker, draft?: EditorDraft)
   return kind === "question" ? `q:${id}` : kind === "answer" ? `a:${id}` : kind === "units" ? `u:${id}` : kind === "picture" ? `p:${id}` : kind === "solution" ? `s:${id}` : kind === "options" ? `o:${id}` : kind === "solution-options" ? `w:${id}` : kind;
 }
 export type SimpleIssue = { field: string; message: string };
+/** True when the draft has an uploaded solution PDF. It is problem level, not tied to a part. */
+export function hasSolutionPdf(d: Pick<EditorDraft, "content">): boolean {
+  return d.content.attachments.some((a) => a.purpose === "solution-pdf");
+}
 /** `reads` holds what the author has typed for each part's answer, when it differs from the saved key. */
 export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, string>> = {}, fileFirst = false, handGraded: ReadonlySet<string> = new Set()): SimpleIssue[] {
   const issues: SimpleIssue[] = [];
@@ -720,6 +887,8 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
   if (!fileFirst && parts.length > 0 && !hasAuthoredStatement(d.content)) issues.push({ field: `question:${parts[0].part.id}`, message: "Write the question first." });
   // A worked solution is asked for on a problem that has never been published. Older problems publish without one.
   const neverPublished = d.state === "draft";
+  // An uploaded solution PDF is the worked solution for the whole problem, so no part asks for typed working.
+  const solutionPdf = hasSolutionPdf(d);
   for (const { part } of parts) {
     const pictures = part.blocks.filter((b) => b.kind === "image");
     // Simple shows the first picture of a part in its picture box. A later one is described in the part's More options.
@@ -734,9 +903,11 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
     const solutionOptions = fileFirst ? `options:${part.id}` : `solution-options:${part.id}`;
     if (undescribed(entry.hints)) issues.push({ field: solutionOptions, message: "Describe each image in the hints." });
     if (undescribed(entry.solution)) issues.push({ field: solutionOptions, message: "Describe each image in the worked solution, in More options." });
+    // A lead-in asks for nothing more. Its worked solution and hints stay optional, and its key is set when it is saved.
+    if (isLeadIn(d, part.id)) continue;
     // Simple asks for a worked solution. Older problems can still publish without one.
-    if (!fileFirst && neverPublished && !blocksSpans(entry.solution).some((s) => (s.kind === "text" ? s.text.trim() : s.latex.trim())))
-      issues.push({ field: `solution:${part.id}`, message: "Add the worked solution." });
+    if (!fileFirst && neverPublished && !solutionPdf && !blocksSpans(entry.solution).some((s) => (s.kind === "text" ? s.text.trim() : s.latex.trim())))
+      issues.push({ field: `solution:${part.id}`, message: "Add the worked solution, or upload a solution PDF." });
     const typed = part.id in reads ? reads[part.id] : answerText(entry.key);
     const read = readAnswer(typed);
     const keyOk = authoredKeySchema.safeParse(entry.key).success;
@@ -759,7 +930,7 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
   const contextPicture = contextPictureOf(d);
   if (contextPicture && !contextPicture.alt.trim()) issues.push({ field: "picture:main", message: "Describe the image so everyone can follow it." });
   // What More options holds is judged by the server schema itself, never by a copy of its rules.
-  const server = publishableDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(d) }).error?.issues ?? [];
+  const server = publishableDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(withLeadInKeys(d)) }).error?.issues ?? [];
   const serverSays = (code: IssueCode, message: string) => server.some((i) => isCode(i, new Set([code]), message));
   const covered = (pattern: RegExp) => issues.some((i) => pattern.test(i.field));
   const inOptions = (message: string) => issues.push({ field: "options:problem", message });
@@ -779,12 +950,20 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
 // ---------------------------------------------------------------------------------------------------------------
 
 export type Verdict = "correct" | "incorrect" | "needs-review" | "ungraded";
-/** The labels a student sees. tests/simple-model.test.ts checks they still match the student page. */
+/** The student's result for a Studio verdict. Words and tone come from lib/authored-feedback.ts, as on the student page. */
+function studentResult(verdict: Verdict) {
+  // The mapper only reads the status, and the reason for an ungraded one. A Studio part with no key is the manual case.
+  const evaluation = (verdict === "ungraded" ? { status: "ungraded", reason: "manual" } : { status: verdict, reason: "" }) as GradeEvaluation;
+  const shown = describeAuthoredResult(evaluation);
+  if (!shown) throw new Error(`No student label for ${verdict}`);
+  return shown;
+}
+/** The labels a student sees, taken from the same mapper as the student page. */
 export const verdictLabel: Record<Verdict, string> = {
-  correct: "Correct",
-  incorrect: "Incorrect",
-  "needs-review": "Needs review",
-  ungraded: "Ungraded",
+  correct: studentResult("correct").label,
+  incorrect: studentResult("incorrect").label,
+  "needs-review": studentResult("needs-review").label,
+  ungraded: studentResult("ungraded").label,
 };
 export type TestResult =
   | { kind: "none"; message: string }
@@ -884,21 +1063,34 @@ export function testAnswer(input: { key: Key; seed: string; text: string; units:
 
 /** Plain words under the verdict. The labels are the student's. The reasons are for the author. */
 export function verdictExplanation(verdict: Verdict, reason: string): string {
+  const sees = `A student who types this sees ${verdictLabel[verdict]}.`;
   switch (verdict) {
     case "correct":
-      return "A student who types this sees Correct.";
+      return sees;
     case "incorrect":
-      return reason === "outside-tolerance"
-        ? "A student who types this sees Incorrect. It is outside the allowed tolerance."
-        : "A student who types this sees Incorrect. It disagrees with your answer for some test values.";
+      return reason === "outside-tolerance" ? `${sees} It is outside the allowed tolerance.` : `${sees} It disagrees with your answer for some test values.`;
     case "ungraded":
       return "This part is not checked automatically.";
     default:
-      if (reason === "units-mismatch") return "A student who types this sees Needs review. The unit is not the one in your answer.";
-      if (reason === "units-unsupported") return "A student who types this sees Needs review. The checker does not know this unit.";
-      if (reason === "symbolic-unsupported") return "A student who types this sees Needs review. The checker could not read it, or it uses a symbol the problem does not have.";
+      if (reason === "units-mismatch") return `${sees} The unit is not the one in your answer.`;
+      if (reason === "units-unsupported") return `${sees} The checker does not know this unit.`;
+      if (reason === "symbolic-unsupported") return `${sees} The checker could not read it, or it uses a symbol the problem does not have.`;
       if (reason === "time-limit" || reason === "few-valid-sets" || reason === "key-unreadable" || reason === "exclusion")
-        return `A student who types this sees Needs review. ${undecidedMessage(reason)}`;
-      return "A student who types this sees Needs review.";
+        return `${sees} ${resultMessage("inconclusive", undecidedMessage(reason))}`;
+      return sees;
   }
+}
+
+/**
+ * What the Test an answer box prints for a result the checker gave. The label and the sentence under it are the
+ * student page's words. An unreadable answer shows the student's label and message, not the reader's own error.
+ * Null for the author only states with no student result (no key yet, nothing typed).
+ */
+export function describeTestResult(result: TestResult): { label: string; text: string } | null {
+  if (result.kind === "checked") return { label: verdictLabel[result.verdict], text: verdictExplanation(result.verdict, result.reason) };
+  if (result.kind === "unreadable") {
+    const shown = describeAuthoredResult({ status: "ungraded", reason: "invalid-input" });
+    return shown ? { label: shown.label, text: resultMessage(shown.status, shown.message ?? "") } : null;
+  }
+  return null;
 }

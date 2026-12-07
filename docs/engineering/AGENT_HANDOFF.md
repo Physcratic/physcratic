@@ -1,5 +1,9 @@
 # Agent handoff
 
+## APhO 2017 rating correction (6 December 2026)
+
+Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Candidate branch `chatgpt/apho-2017-ratings`. Review exact-head CI before owner-authorized merge. No database, deployment or Integration changes.
+
 ## Learn copy cleanup (4 December 2026)
 
 Owner requests a shorter Learn hub introduction and guide review copy. Display concise credit only on reviewed guides, omit review disclaimers and preserve review records and citations. Browser assertions cover all seven guides and hub. See the PR for exact-head verification status. No data or deployment changes.
@@ -19,6 +23,8 @@ The owner confirms the product is prelaunch and testing uses test accounts. [Cur
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. The hosted record lists the deferred tests and the unresolved separate `/api/dashboard` 503. Temporary synthetic records remain pending exact identification and owner approval for any cleanup.
 
 ## Google sign-in (4 December 2026)
+
+G5.1 in draft PR #357 preserves main's email behavior and the Google flow. [Candidate qualification](GOOGLE_SIGN_IN_G5_1.md) records closed G4 access, the Gmail-only enrollment rule, legacy returning identity handling and the shared-network hold. Production activation remains unapproved.
 
 The independent default-off Better Auth batch uses server-validated Terms, existing signup CAPTCHA, disabled account linking and identity-only scopes. Keep provider activation and protected Google acceptance separately approved. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md) for the draft branch `codex/google-sign-in`, runtime configuration and operator gates. Forums and the account-deletion workstream are separate.
 

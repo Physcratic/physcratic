@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { ArrowLeft, Clock3 } from "lucide-react";
 import { fetchJson } from "@/lib/api-client";
+import { requestFailureMessage } from "@/lib/request-failure";
+import { failureCopy } from "@/lib/request-failure-copy";
 import {
   contestPhase,
   formatContestDuration,
@@ -92,11 +94,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
       await mutate();
       await onJoined();
     } catch (reason) {
-      setJoinError(
-        reason instanceof Error
-          ? reason.message
-          : "Could not join this contest.",
-      );
+      setJoinError(requestFailureMessage(reason, failureCopy.contestJoin));
     } finally {
       setBusy(false);
     }
@@ -118,7 +116,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
         <Alert variant="destructive">
           <AlertTitle>Contest unavailable</AlertTitle>
           <AlertDescription>
-            {error instanceof Error ? error.message : "Please retry."}
+            {requestFailureMessage(error, failureCopy.contestLoad)}
             <Button variant="outline" onClick={() => mutate()}>
               Retry contest
             </Button>

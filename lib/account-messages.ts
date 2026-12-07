@@ -4,11 +4,13 @@ export const EMAIL_NOT_READY_MESSAGE = "Email isn’t set up on this site yet, s
 export type AccountAction = "change-email" | "change-password" | "request-reset" | "reset-password";
 export type AuthErrorLike = { code?: string; status?: number; message?: string } | null | undefined;
 
+/** `error` is undefined when the request threw, which means it never reached the server. */
 export function accountErrorMessage(action: AccountAction, error: AuthErrorLike) {
-  const code = error?.code;
+  if (!error) return "We couldn’t connect. Check your internet connection and try again.";
+  const code = error.code;
   if (code === "EMAIL_NOT_CONFIGURED") return EMAIL_NOT_READY_MESSAGE;
   if (code === "EMAIL_BUDGET") return "That’s a lot of emails for one hour. Try again later.";
-  if (error?.status === 429) return "Too many tries. Wait a minute, then try again.";
+  if (error.status === 429) return "Too many tries. Wait a minute, then try again.";
   if (code === "INVALID_PASSWORD") return action === "change-password"
     ? "That current password didn’t match. Try again or reset it."
     : "That password didn’t match. Try again or reset it.";
@@ -17,11 +19,12 @@ export function accountErrorMessage(action: AccountAction, error: AuthErrorLike)
   if (code === "PASSWORD_TOO_SHORT") return "Use at least 8 characters.";
   if (code === "PASSWORD_TOO_LONG") return "Use 128 characters or fewer.";
   if (code === "INVALID_TOKEN" || code === "TOKEN_EXPIRED") return "That link has expired or was already used. Ask for a new one.";
-  if (code === "UNAUTHORIZED" || error?.status === 401) return "You’ve been signed out. Sign in again, then try that.";
-  if (action === "change-email" && (code === "INVALID_EMAIL" || error?.message === "Email is the same"))
-    return error?.message === "Email is the same" ? "That’s already your email." : "Check the new address and try again.";
-  if (error?.status === 503 || error?.status === undefined) return "Something went wrong on our side. Try again in a minute.";
-  return action === "change-email" ? "That didn’t work. Check the address and try again." : "That didn’t work. Check what you typed and try again.";
+  if (code === "UNAUTHORIZED" || error.status === 401) return "You’ve been signed out. Sign in again, then try that.";
+  if (action === "change-email" && (code === "INVALID_EMAIL" || error.message === "Email is the same"))
+    return error.message === "Email is the same" ? "That’s already your email." : "Check the new address and try again.";
+  if (error.status !== undefined && error.status >= 500) return "Something went wrong on our side. Try again in a minute.";
+  if (action === "request-reset") return "We couldn’t send that link. Check the address and try again.";
+  return action === "change-email" ? "We couldn’t save that. Check the address and try again." : "We couldn’t save that. Check what you typed and try again.";
 }
 
 /** Copy for the page an email-change link lands on. */

@@ -109,8 +109,10 @@ try {
       if(length>180) {
         await page.getByRole('status').filter({hasText:`This expression uses ${length} characters`}).waitFor();
         assert.equal(await page.locator('math-field').getAttribute('aria-invalid'),'true');
+        const limitId=await page.getByRole('status').filter({hasText:`This expression uses ${length} characters`}).getAttribute('id');
+        assert.ok(limitId&&(await page.locator('math-field').getAttribute('aria-describedby')).split(' ').includes(limitId),'the draft error describes the field');checks++;
         const before=posts.length;
-        await page.getByRole('button',{name:'Submit answer',exact:true}).click();
+        await page.getByRole('button',{name:'Check answer',exact:true}).click();
         assert.equal(posts.length,before);
         const books=await page.evaluate(()=>Object.values(sessionStorage).map(JSON.parse));
         assert.ok(books.every(b=>b.pending===null));
@@ -123,10 +125,10 @@ try {
     const invalidAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     assert.deepEqual(invalidAxe.violations.filter(v=>['serious','critical'].includes(v.impact)),[]);checks++;
     await page.getByLabel('Choose part',{exact:true}).selectOption({index:0});
-    await page.getByLabel('Numerical answer',{exact:true}).fill('1.2e3');
+    await page.getByLabel(/Numerical answer$/).fill('1.2e3');
     assert.equal(await page.locator('math-field').count(),0);
     await page.getByLabel('Choose part',{exact:true}).selectOption({index:2});
-    await page.getByLabel('Manual answer',{exact:true}).fill('Reasoning with x^2');
+    await page.getByLabel(/^Your reasoning for /).fill('Reasoning with x^2');
     assert.equal(await page.locator('math-field').count(),0);
     await page.getByLabel('Choose part',{exact:true}).selectOption({index:1});await page.locator('math-field').waitFor();
     assert.equal(await page.locator('math-field').evaluate(el=>el.value),expressionOfLength(210));checks++;
@@ -139,8 +141,8 @@ try {
     await writeMath(page,'');await page.locator('math-field').click();
     if(mobile) await page.keyboard.insertText('x');else await page.keyboard.type('x');
     await page.keyboard.type('^2');await page.keyboard.press('Tab');
-    await page.getByRole('button',{name:'Submit answer',exact:true}).click();
-    await page.getByRole('heading',{name:/Correct, saved attempt/}).waitFor();checks++;
+    await page.getByRole('button',{name:'Check answer',exact:true}).click();
+    await page.getByText('Correct.',{exact:true}).waitFor();checks++;
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     assert.deepEqual(axe.violations.filter(v=>['serious','critical'].includes(v.impact)),[]);checks++;
@@ -153,11 +155,11 @@ try {
     await context.route('**'+mathPath,async route=>{await gate;await route.continue();});
     const page=await open(context);
     await page.getByRole('status').filter({hasText:'Loading math editor…'}).waitFor();
-    assert.equal(await page.getByLabel('Expression answer',{exact:true}).count(),0);checks++;
+    assert.equal(await page.getByLabel(/Expression answer$/).count(),0);checks++;
     release();await page.locator('math-field').waitFor();
     await writeMath(page,'x*x');
-    await page.getByRole('button',{name:'Submit answer',exact:true}).click();
-    await page.getByRole('heading',{name:/Correct, saved attempt/}).waitFor();checks++;
+    await page.getByRole('button',{name:'Check answer',exact:true}).click();
+    await page.getByText('Correct.',{exact:true}).waitFor();checks++;
     await context.close();
   }
   // P0's physical-keystroke stress case must not leave MathLive ahead of recovery.
@@ -175,17 +177,17 @@ try {
   }
   // Failed imports retain the editable accessible fallback and the full draft.
   const context=await browser.newContext();await context.route('**'+mathPath,route=>route.abort());
-  const page=await open(context);const plain=page.getByLabel('Expression answer',{exact:true});
+  const page=await open(context);const plain=page.getByLabel(/Expression answer$/);
   const beforeFallbackSubmit = posts.length;
   await plain.fill('x*x');
-  await page.getByRole('button',{name:'Submit answer',exact:true}).click();
-  await page.getByRole('heading',{name:/Correct, saved attempt/}).waitFor();
+  await page.getByRole('button',{name:'Check answer',exact:true}).click();
+  await page.getByText('Correct.',{exact:true}).waitFor();
   assert.equal(posts.length,beforeFallbackSubmit+1);
   assert.equal(posts.at(-1).answer.expression,'x*x');checks++;
   await page.getByRole('button',{name:'Start another attempt',exact:true}).click();
   await plain.fill(expressionOfLength(210));await plain.blur();await page.reload();
   await page.getByLabel('Choose part',{exact:true}).selectOption({index:1});
-  assert.equal(await page.getByLabel('Expression answer',{exact:true}).inputValue(),expressionOfLength(210));checks++;
+  assert.equal(await page.getByLabel(/Expression answer$/).inputValue(),expressionOfLength(210));checks++;
   await context.unroute('**'+mathPath);
   await page.getByRole('button',{name:'Reload math editor',exact:true}).click();
   await page.getByLabel('Choose part',{exact:true}).selectOption({index:1});

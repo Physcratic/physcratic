@@ -343,7 +343,7 @@ try {
   };
   await inOrder("Question", [page.getByText("Main question (optional)", { exact: true }), page.getByText("What's the question?", { exact: true }), page.getByText("Add an image (optional)", { exact: true }).last(), page.getByRole("button", { name: "Add part b" })]);
   await goStep(page, "Answer");
-  await inOrder("Answer", [page.getByText("Final Answer (Solution)", { exact: true }), page.getByText("Answer preview", { exact: true })]);
+  await inOrder("Answer", [page.getByText("Final answer (solution)", { exact: true }), page.getByText("Answer preview", { exact: true })]);
   await page.getByText("Only you see this", { exact: true }).waitFor();
   await goStep(page, "Worked solution");
   await page.getByText("Worked solution (required)", { exact: true }).waitFor();
@@ -406,10 +406,20 @@ try {
   const solutionBox = part.getByRole("textbox", { name: "Worked solution (required)" });
   await solutionBox.click();
   await solutionBox.pressSequentially("At the top the speed is zero, so all the kinetic energy is potential energy.");
+  // The hints card, in the worked solution step's More options, tells the author that students will see the hints.
+  const hintsOptions = part.locator('[data-simple-field^="w:"] > details');
+  const hintsWereOpen = await hintsOptions.evaluate((d) => d.open);
+  if (!hintsWereOpen) await hintsOptions.locator("> summary").click();
+  const hintsCard = part.getByRole("group", { name: "Hints", exact: true });
+  await hintsCard.waitFor();
+  const hintsHelp = await hintsCard.getAttribute("aria-describedby");
+  assert.equal((await page.locator(`[id="${hintsHelp}"]`).innerText()).trim(), "Students will see these hints.", "the hints card says students will see them");
+  // Left as it was, so the later steps see the same page.
+  if (!hintsWereOpen) await hintsOptions.locator("> summary").click();
   // The answer key and Answer preview.
   await goStep(page, "Answer");
   counts.steps++;
-  const answerBox = await mathField(part.getByText("Final Answer (Solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
+  const answerBox = await mathField(part.getByText("Final answer (solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
   await focusClick(answerBox);
   await page.waitForTimeout(300);
   await page.keyboard.type("m*a");
@@ -422,7 +432,7 @@ try {
   const result = part.locator("[data-test-result]");
   await until(async () => /^Correct\./.test(await result.innerText()), "answer preview: correct");
   await page.keyboard.press("Control+A"); await page.keyboard.type("m+a");
-  await until(async () => /^Incorrect\./.test(await result.innerText()), "answer preview: incorrect");
+  await until(async () => /^Not correct\./.test(await result.innerText()), "answer preview: incorrect");
   log("Answer preview:", JSON.stringify(await result.innerText()));
 
   // Where it's from (I wrote it is the default), an estimated difficulty band, then the rights tick and Publish.
@@ -434,6 +444,8 @@ try {
   await studioBar(page).getByRole("button", { name: "2 things left" }).click();
   await studioBar(page).getByRole("button", { name: "Details: Tick the box to say you wrote this problem." }).waitFor();
   await studioBar(page).getByRole("button", { name: "Details: Add a difficulty rating from 0 to 4,000." }).click();
+  // The bar sets the target and the editor moves focus on the next animation frame, so the click can resolve first. Wait for focus, then assert.
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-simple-field") === "difficulty", null, { timeout: 3000 }).catch(() => {});
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-simple-field")), "difficulty", "the bar moves focus to the rating");
   await page.getByText("Add a difficulty rating from 0 to 4,000.", { exact: true }).waitFor({ timeout: 3000 });
   assert.equal((await pool.query("SELECT state FROM authored_problem WHERE id=$1", [id])).rows[0].state !== "published", true, "nothing was published");
@@ -689,7 +701,7 @@ try {
   assert.ok(panelBox.x >= 0 && panelBox.x + panelBox.width <= 376, "the equation panel fits the screen");
   await m.keyboard.press("Escape");
   await goStep(m, "Answer");
-  const nb = await mathField(mpart.getByText("Final Answer (Solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
+  const nb = await mathField(mpart.getByText("Final answer (solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
   await nb.click();
   await m.waitForTimeout(300);
   await m.keyboard.type("9.8");
@@ -701,10 +713,10 @@ try {
   const mr = mpart.locator("[data-test-result]");
   await until(async () => /^Correct\./.test(await mr.innerText()), "number correct");
   await mpart.getByLabel("Unit for part a").fill("m");
-  await until(async () => /^Needs review\./.test(await mr.innerText()), "unit mismatch");
+  await until(async () => /^Could not be decided\./.test(await mr.innerText()), "unit mismatch");
   await tn.fill("12");
   await mpart.getByLabel("Unit for part a").fill("m/s^2");
-  await until(async () => /^Incorrect\./.test(await mr.innerText()), "number incorrect");
+  await until(async () => /^Not correct\./.test(await mr.innerText()), "number incorrect");
   log("Number answer at 375:", JSON.stringify(await mr.innerText()));
   await saved(m);
   const k2 = await savedKey(draftId(m));
@@ -788,6 +800,64 @@ try {
     log("Two parts, adapted from a source, a band chosen: published and every tour target is on the page.");
   }
 
+  // ------------------------------------------------------------------ 3c. A lead-in with two sub-parts, published through the real editor
+  // Part a is only a lead-in sentence. Studio asks nothing for it, saves it with the explicit manual key, and the server publishes it.
+  {
+    const { context: lctx, page: lp } = await newPage(1440);
+    await lp.goto(origin);
+    await lp.getByRole("button", { name: "New problem", exact: true }).click();
+    await lp.getByRole("heading", { level: 1, name: "Problem Studio" }).waitFor();
+    const region = (partName) => lp.getByRole("region", { name: partName === "Part a" ? /^(Part a|Question and answer)$/ : partName, exact: true });
+    const typeIn = async (partName, name, text) => { const box = region(partName).getByRole("textbox", { name }); await box.click(); await box.pressSequentially(text); };
+    await typeIn("Part a", "What's the question?", "Two springs hang from a ceiling.");
+    await lp.getByRole("button", { name: "Add sub-part a(i)", exact: true }).click();
+    await lp.getByRole("button", { name: "Add sub-part a(ii)", exact: true }).click();
+    await typeIn("Part a(i)", "What's the question?", "Find the stretch.");
+    await typeIn("Part a(ii)", "What's the question?", "Find the energy.");
+    await goStep(lp, "Answer");
+    await region("Part a").getByText("No answer needed here. Each sub-part below has its own answer.", { exact: true }).waitFor();
+    for (const [partName, answer] of [["Part a(i)", "2"], ["Part a(ii)", "3"]]) {
+      const ans = await mathField(region(partName).locator("[data-simple-field^='a:']"));
+      await ans.click();
+      await lp.keyboard.type(answer, { delay: 20 });
+    }
+    await goStep(lp, "Worked solution");
+    await region("Part a").getByText("Worked solution (optional)", { exact: true }).waitFor();
+    await typeIn("Part a(i)", "Worked solution (required)", "Use Hooke's law.");
+    await typeIn("Part a(ii)", "Worked solution (required)", "Use the energy of a spring.");
+    await goStep(lp, "Details");
+    await lp.getByLabel("Difficulty rating", { exact: true }).fill("1200");
+    await lp.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/).check();
+    await lp.waitForURL((url) => url.searchParams.has("draft"));
+    const lid = draftId(lp);
+    await saved(lp);
+    assert.equal(await barStatus(lp), "Ready to publish", "nothing is asked for the lead-in");
+    const keys = async () => Object.fromEntries((await pool.query("SELECT part_id, data FROM authored_draft_private_part WHERE problem_id=$1", [lid])).rows.map((r) => [r.part_id, r.data.key]));
+    const parts = (await savedContent(lid)).sections[0].parts;
+    assert.deepEqual(parts.map((x) => x.label), ["a", "a(i)", "a(ii)"]);
+    assert.equal(parts[0].answerMode, "manual", "the lead-in is saved as a manual part");
+    assert.deepEqual((await keys())[parts[0].id], { kind: "manual" }, "the lead-in is saved with the explicit manual key");
+    await goStep(lp, "Review");
+    await lp.getByRole("button", { name: "Publish", exact: true }).click();
+    await until(async () => (await pool.query("SELECT state FROM authored_problem WHERE id=$1", [lid])).rows[0].state === "published", "the lead-in problem publishes");
+    // The lead-in is not hand-graded in Studio, so without its sub-parts it asks for a final answer again.
+    await goStep(lp, "Question");
+    for (const sub of ["a(ii)", "a(i)"]) await region(`Part ${sub}`).getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
+    await until(async () => (await lp.getByRole("button", { name: /^Remove part a\(/ }).count()) === 0, "the sub-parts are removed");
+    await goStep(lp, "Answer");
+    assert.equal(await lp.getByText("No answer needed here. Each sub-part below has its own answer.").count(), 0, "no lead-in line without sub-parts");
+    // The manual key a save gave it goes back to an empty answer, so the bar asks for the final answer and Publish waits.
+    await until(async () => (await barStatus(lp)) === "1 thing left", "the bar asks for the final answer again");
+    await saved(lp);
+    assert.equal((await keys())[parts[0].id], null, "the saved key is empty again");
+    await studioBar(lp).getByRole("button", { name: "1 thing left" }).click();
+    await studioBar(lp).getByRole("button", { name: "Answer: Add the final answer." }).waitFor();
+    await goStep(lp, "Review");
+    assert.equal(await lp.getByRole("button", { name: /^Publish/ }).last().isDisabled(), true, "Publish waits for the answer");
+    await lctx.close();
+    log("A lead-in with two sub-parts: nothing asked for it, saved with the manual key, published, and asks again without its sub-parts.");
+  }
+
   // ------------------------------------------------------------------ 4. The student side of the Simple problem
   for (const width of [375, 1440]) {
     const s = await browser.newContext({ viewport: { width, height: 900 } });
@@ -802,8 +872,8 @@ try {
     await field.click();
     await student.waitForTimeout(300);
     await student.keyboard.type("m*a");
-    await student.getByRole("button", { name: "Submit answer", exact: true }).click();
-    await student.getByRole("heading", { name: /Correct, saved attempt/ }).waitFor({ timeout: 10000 });
+    await student.getByRole("button", { name: "Check answer", exact: true }).click();
+    await student.getByText("Correct.", { exact: true }).waitFor({ timeout: 10000 });
     log(`Student at ${width}: Correct`);
     await s.close();
   }
@@ -932,7 +1002,7 @@ try {
     await gchooser.setFiles(process.env.GUIDE_PICTURE || { name: "ball.png", mimeType: "image/png", buffer: png });
     await gpart.getByLabel("Describe the image").waitFor({ timeout: 20000 });
     await gpart.getByLabel("Describe the image").fill("A ball thrown upwards from the ground, rising along a curve");
-    const gans = await mathField(gpart.getByText("Final Answer (Solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
+    const gans = await mathField(gpart.getByText("Final answer (solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
     await gans.click();
     await gp.waitForTimeout(400);
     await gp.keyboard.type("v^2/(2g)");

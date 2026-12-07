@@ -4,14 +4,7 @@ import sharp from "sharp";
 import { arenaProblemSchema, arenaProvenance } from "../lib/arena-schema";
 import { arenaCardImageAlts } from "../lib/arena/card-images";
 import { buildCardImage, firstStatementFigure } from "../lib/arena/card-image";
-import { source01 } from "../lib/arena/source-01";
-import { source02 } from "../lib/arena/source-02";
-import { source03 } from "../lib/arena/source-03";
-import { source04 } from "../lib/arena/source-04";
-import { source05 } from "../lib/arena/source-05";
-import { source06 } from "../lib/arena/source-06";
-import { source07 } from "../lib/arena/source-07";
-import { source08 } from "../lib/arena/source-08";
+import { arenaSeeds } from "../lib/arena/sources";
 
 import { olympiadDefinitions } from "../lib/olympiad/keys";
 import { archiveDefinitions, publicArchiveMetadata } from "../lib/archive-grading/catalog";
@@ -22,7 +15,7 @@ for (const definition of [...archiveDefinitions, ...olympiadDefinitions]) {
   writeFileSync(join(gradingFolder, `${definition.problemId}.json`), JSON.stringify(publicArchiveMetadata(definition), null, 2) + "\n");
 }
 
-const seeds = [...source01, ...source02, ...source03, ...source04, ...source05, ...source06, ...source07, ...source08];
+const seeds = arenaSeeds;
 const folder = join(process.cwd(), "public/corpus/arena");
 mkdirSync(folder, { recursive: true });
 

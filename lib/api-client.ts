@@ -10,11 +10,25 @@ export class ApiRequestError extends Error {
     message: string,
     readonly kind: ApiFailure,
     readonly status?: number,
+    /** True when the message is the server's own words rather than this client's fallback. */
+    readonly serverMessage = false,
   ) {
     super(message);
     this.name = "ApiRequestError";
   }
 }
+
+/**
+ * This client's own words, used when the server gave none. A read changes nothing, so it can be tried again.
+ * A write that timed out, lost its connection, got an unreadable reply or a server error may have gone through.
+ */
+export const apiClientMessages = {
+  readOffline: "We couldn't load this. Check your connection and try again.",
+  readSlow: "We couldn't load this. It took too long. Try again.",
+  readFailed: "We couldn't load this. Try again.",
+  writeUnsure: "We're not sure this saved. Reload to check before you try again.",
+  writeRefused: "This didn't save. Try again.",
+} as const;
 
 export function shouldRetryApiRead(error: unknown) {
   if (!(error instanceof ApiRequestError)) return false;
@@ -62,40 +76,38 @@ export async function fetchJson<T>(
     } catch {
       if (response.ok)
         throw new ApiRequestError(
-          isRead
-            ? "The service returned an unreadable response. Please retry."
-            : "The service returned an unreadable response. Changes may have been saved. Check before retrying.",
+          isRead ? apiClientMessages.readFailed : apiClientMessages.writeUnsure,
           "invalid-response",
           response.status,
         );
     }
-    if (!response.ok)
-      throw new ApiRequestError(
+    if (!response.ok) {
+      const serverMessage =
         result &&
-          typeof result === "object" &&
-          "error" in result &&
-          typeof result.error === "string"
+        typeof result === "object" &&
+        "error" in result &&
+        typeof result.error === "string"
           ? result.error
-          : "The service is unavailable. Please retry.",
+          : "";
+      throw new ApiRequestError(
+        serverMessage || (isRead ? apiClientMessages.readFailed : response.status >= 500 ? apiClientMessages.writeUnsure : apiClientMessages.writeRefused),
         "http",
         response.status,
+        Boolean(serverMessage),
       );
+    }
     return result as T;
   } catch (error) {
     if (controller.signal.aborted) {
       if (controller.signal.reason !== timeoutReason) throw controller.signal.reason;
       throw new ApiRequestError(
-        isRead
-          ? "The request took too long. Please retry."
-          : "The request timed out. Changes may have been saved. Check before retrying.",
+        isRead ? apiClientMessages.readSlow : apiClientMessages.writeUnsure,
         "timeout",
       );
     }
     if (error instanceof ApiRequestError) throw error;
     throw new ApiRequestError(
-      isRead
-        ? "Could not connect to the service. Check your connection and retry."
-        : "The connection was interrupted. Changes may have been saved. Check before retrying.",
+      isRead ? apiClientMessages.readOffline : apiClientMessages.writeUnsure,
       "network",
     );
   } finally {

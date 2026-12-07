@@ -10,15 +10,15 @@ import { publicSolutionPolicy } from "../lib/authored-solution-policy";
 Object.assign(globalThis, { React });
 
 const problemId = "11111111-1111-4111-8111-111111111111", revisionId = "22222222-2222-4222-8222-222222222222", partId = "33333333-3333-4333-8333-333333333333";
-const raw = (policy: boolean) => ({
+const raw = (policy: boolean, answerMode = "numeric") => ({
   id: revisionId, problemId, number: 1, schemaVersion: 1, publishedAt: "2026-11-01T00:00:00.000Z",
   ...(policy ? { solutionPolicy: publicSolutionPolicy } : {}),
   content: { title: "Harmonic Trap", topicTags: [], methodTags: [], estimatedDifficulty: "1200", context: [],
-    sections: [{ id: "44444444-4444-4444-8444-444444444444", title: "", blocks: [], parts: [{ id: partId, label: "a", answerMode: "numeric", blocks: [] }] }],
+    sections: [{ id: "44444444-4444-4444-8444-444444444444", title: "", blocks: [], parts: [{ id: partId, label: "a", answerMode, blocks: [] }] }],
     attachments: [], provenance: { kind: "original", source: "", rightsDeclaration: "Synthetic test content" } },
 });
-const workspace = (policy: boolean, enabled = true, viewer: Record<string, string> = { state: "guest" }) => renderToStaticMarkup(createElement(StudentWorkspace, {
-  problemId, viewer: viewer as never, initialRevision: publicStudentRevision(raw(policy), problemId), publicSolutionsEnabled: enabled,
+const workspace = (policy: boolean, enabled = true, viewer: Record<string, string> = { state: "guest" }, answerMode = "numeric") => renderToStaticMarkup(createElement(StudentWorkspace, {
+  problemId, viewer: viewer as never, initialRevision: publicStudentRevision(raw(policy, answerMode), problemId), publicSolutionsEnabled: enabled,
 }));
 const tabs = (html: string) => [...html.matchAll(/role="tab"[^>]*>([^<]*(?:<[^>]*>[^<]*)*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]*>/g, "").replace(/^\d+/, ""));
 const steps = (html: string) => [...(html.match(/<ol aria-label="Steps"[\s\S]*?<\/ol>/)?.[0] ?? "").matchAll(/Step (\d+): <\/span>(\w+)/g)].map((m) => `${m[1]} ${m[2]}`);
@@ -79,7 +79,9 @@ test("public revision, signed in: steps Read Answer Check Solution and the check
   const html = workspace(true, true, signedIn);
   assert.match(html, /<h2[^>]*>Problem statement<\/h2>/);
   assert.deepEqual(steps(html), ["1 Read", "2 Answer", "3 Check", "4 Solution"]);
-  assert.match(html, /<form id="step-check"/);
+  // The check target is the Check heading inside the answer form.
+  assert.match(html, /<form[^>]*>(?:(?!<\/form>)[\s\S])*<h3 id="step-check"/);
+  assert.equal(html.match(/id="step-check"/g)?.length, 1);
   assert.match(html, /<a href="#step-check"/);
 });
 
@@ -98,4 +100,12 @@ test("legacy revision, signed in: steps Read Answer Check, no Solution step and 
   assert.deepEqual(steps(html), ["1 Read", "2 Answer", "3 Check"]);
   assert.doesNotMatch(html, /role="tablist"/);
   assert.doesNotMatch(html, /href="#problem-document"[^>]*>[^<]*<span[^>]*>4/);
+});
+
+test("a manual answer's note names the worked solution only on a revision that publishes one", () => {
+  const note = (html: string) => html.match(/<div[^>]*role="alert"[^>]*>(?:(?!<\/div>)[\s\S])*Your answer is saved to your account[\s\S]*?<\/div>/)?.[0].replace(/<[^>]*>/g, "") ?? "";
+  const published = note(workspace(true, true, signedIn, "manual")), legacy = note(workspace(false, true, signedIn, "manual"));
+  assert.match(published, /not checked automatically\. Up to 4000 characters\. You can compare it with the worked solution\./);
+  assert.match(legacy, /not checked automatically\. Up to 4000 characters\.$/);
+  assert.doesNotMatch(legacy, /solution/i);
 });

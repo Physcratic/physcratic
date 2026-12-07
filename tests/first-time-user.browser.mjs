@@ -165,7 +165,10 @@ try {
     // Lettered parts such as (a) keep their letter as text and get a colour chip.
     const partChips = page.locator(".arena-document h3 > span");
     ok(await partChips.count() > 0, `lettered parts have chips (${tag})`);
-    ok(/^\([a-z]\)$/.test((await partChips.first().innerText()).trim()), `part chip keeps its letter (${tag})`);
+    // The chip shows the bare letter and gives screen readers "Part a" (the parentheses were dropped in #335).
+    const firstChip = partChips.first();
+    ok(/^[a-z]$/.test((await firstChip.locator('[aria-hidden="true"]').innerText()).trim()), `part chip keeps its letter (${tag})`);
+    ok(/^Part [a-z]$/.test((await firstChip.locator(".sr-only").textContent() ?? "").trim()), `part chip has a screen reader name (${tag})`);
     const arenaField = page.locator("#step-answer math-field").first();
     await arenaField.waitFor({ timeout: 20000 });
     ok(await page.evaluate(() => Boolean(customElements.get("math-field"))), `MathLive loads on a problem with an answer box (${tag})`);
@@ -262,10 +265,12 @@ try {
     const archiveTabs = page.getByRole("tablist", { name: "Problem steps" });
     await archiveTabs.waitFor({ timeout: 30000 });
     const tabNames = await archiveTabs.getByRole("tab").allInnerTexts();
-    // The unified workspace (#137) keeps Your solution on the page as step 2, so the tabs are the statement (1) and the worked solution (4).
-    ok(tabNames.length === 2 && /^1\s*Problem statement/.test(tabNames[0].replace(/\n/g, " ")) && /^4\s*Worked solution/.test(tabNames[1].replace(/\n/g, " ")), `archive tabs follow the steps (${tag})`);
+    // With no answer column (SHOW_WRITTEN_SOLUTION is false and this problem has no automatic checks) the tabs carry no
+    // step numbers, so a student never sees 1 then 4.
+    ok(tabNames.length === 2 && tabNames[0].trim() === "Problem statement" && tabNames[1].trim() === "Worked solution", `archive tabs have no step numbers without an answer column (${tag}: ${JSON.stringify(tabNames)})`);
     await tapTarget(archiveTabs.getByRole("tab").first(), `archive tab ${tag}`);
-    ok(await page.getByRole("region", { name: "Your solution", exact: true }).count() === 1, `Your solution stays on the page, named (${tag})`);
+    // The written solution is hidden for now (SHOW_WRITTEN_SOLUTION). This problem has no automatic checks, so it has no answer column.
+    ok(await page.getByRole("region", { name: "Check your answer", exact: true }).count() === 0 && await page.getByRole("region", { name: "Your solution", exact: true }).count() === 0, `no answer column without automatic checks (${tag})`);
     await noSidewaysScroll(page, `archive ${tag}`);
     await shot(page, `03b-archive-${tag}`);
 
@@ -289,36 +294,32 @@ try {
     await shot(page, `05-arena-wrong-${tag}`);
     await input.fill(practice.rightAnswer);
     await check.click();
-    await page.getByText("Correct", { exact: true }).first().waitFor();
+    await page.getByText(/Correct within this part/).first().waitFor();
     await page.reload({ waitUntil: "networkidle" });
     // A part checked correct is not kept as a saved answer (#148), so the box is empty after a reload. Enter it again to check.
     ok(await input.inputValue() === "", `a correct Arena part is not kept as a draft after reload (${tag})`);
     await mathFieldIsThere(page, `after reload (${tag})`);
     await answerArenaRight(page, input, practice);
     await check.click();
-    await page.getByRole("link", { name: "Next problem", exact: true }).waitFor();
+    // Arena continuation is always offered and follows catalogue order, whether or not the check passed (F4).
+    await page.getByRole("navigation", { name: "Arena continuation" }).getByRole("link", { name: "Next in Arena", exact: true }).waitFor();
     const solution = page.getByRole("tab", { name: "Worked solution", exact: true });
     await solution.click();
     await page.getByText("Contains spoilers", { exact: false }).waitFor();
     await tapTarget(solution, `Arena solution tab ${tag}`);
     await noSidewaysScroll(page, `Arena answer ${tag}`);
     const here = new URL(page.url()).pathname;
-    await page.getByRole("link", { name: "Next problem", exact: true }).click();
+    await page.getByRole("navigation", { name: "Arena continuation" }).getByRole("link", { name: "Next in Arena", exact: true }).click();
     await page.waitForURL(url => url.pathname !== here && url.pathname.startsWith("/dashboard/problems/arena-"));
     await page.getByRole("heading", { level: 1 }).waitFor();
     await shot(page, `08-next-arena-${tag}`);
-    // 5. Contests. The contest list and the sign-in session come from database-backed APIs, so only /api/dashboard
-    // (the shape of DashboardData in lib/dashboard-data.ts) and a signed-out /api/auth/get-session are mocked here.
-    // Nothing else is stubbed.
+    // 5. Contests. The page shows the "Published contests" card with a "Coming soon" empty state (#361).
+    // It lists nothing from /api/dashboard, so no contest is mocked and no register or practice link is expected.
     await page.route("**/api/auth/get-session*", (route) => route.fulfill({ json: null }));
-    const day = 86_400_000;
-    const contest = (id, name, offset, ids) => ({ id, name, description: `${name} description.`, startsAt: new Date(Date.now() + offset).toISOString(), durationMinutes: 120, rated: false, registrationOpen: true, problemIds: ids, creators: ["Physcratic"], participants: 12, registered: false });
-    await page.route("**/api/dashboard", (route) => route.fulfill({ json: { user: null, savedAttempts: 0, practiceAttempts: 0, solvedProblems: 0, archiveReviewed: 0, ratings: [], contests: [contest("c-up", "Autumn contest", 3 * day, []), contest("c-past", "Spring contest", -30 * day, [practice.id, fixtures.arena.id])] } }));
     await page.goto(`${origin}/dashboard?view=contests`);
-    await page.getByRole("heading", { name: "Spring contest" }).waitFor();
-    await tapTarget(page.getByRole("link", { name: "Sign in to register" }), `contest sign in ${tag}`);
-    await page.getByText("Practice 2 problems").click();
-    await tapTarget(page.getByRole("link", { name: "Problem 1" }), `contest problem link ${tag}`);
+    const published = page.getByRole("region", { name: "Published contests" });
+    await published.locator('[data-slot="empty-title"]').getByText("Coming soon", { exact: true }).waitFor();
+    ok(await page.getByRole("link", { name: "Sign in to register" }).count() === 0, `no contest registration link while contests are coming soon (${tag})`);
     await noSidewaysScroll(page, `contests ${tag}`);
     await shot(page, `09-contests-${tag}`);
     assert.deepEqual(errors, []);

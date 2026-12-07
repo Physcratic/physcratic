@@ -44,7 +44,8 @@ export default function PrivacyPage() {
             If you register or sign in with Google, we request your Google identity, email address and basic profile.
             Google shares your email, its verification status and a stable account identifier called the Google subject.
             We store that identifier to recognise your account and use your verified Google email as your registered
-            Physcratic email at signup. For work or school accounts, we use the Google Workspace domain to check signup eligibility.
+            Physcratic email at signup. New Google signups require a personal Gmail account. We use Google’s hosted domain field
+            to check eligibility. You can register with email and password if you use a work or school account.
             We discard any name or picture Google provides and use the name or username you choose.
           </p>
           <p>
@@ -76,7 +77,7 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-withdrawal" className="flex flex-col gap-3">
           <h2 id="privacy-withdrawal" className="text-xl font-semibold text-foreground">Hide your profile</h2>
           <p>
-            Choose Deactivate public profile in Settings to hide your profile and public author name from new requests.
+            Choose Deactivate profile in Settings to hide your profile and public author name from new requests.
             Your username, saved details, publication record and edit-limit record remain stored. Settings does not
             offer reactivation.
             People who already saw or copied it may keep a copy.

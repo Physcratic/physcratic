@@ -40,19 +40,29 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
 
   const schema = `auth_google_${randomUUID().replaceAll("-", "")}`;
   const admin = new Pool({ connectionString: url, max: 1 });
-  const pool = new Pool({ connectionString: url, max: 6, options: `-c search_path=${schema}` });
+  const poolOptions = { connectionString: url, max: 6, options: `-c search_path=${schema}`, application_name: schema };
+  const pool = new Pool(poolOptions);
+  const secondPool = new Pool(poolOptions);
   t.after(async () => {
-    await pool.end();
+    await Promise.all([pool.end(), secondPool.end()]);
     await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
     await admin.end();
   });
   await admin.query(`CREATE SCHEMA "${schema}"`);
   const pending: Promise<void>[] = [];
   const flush = async () => { while (pending.length) await pending.shift(); };
-  const makeAuth = (profileSignupEnabled = false) => betterAuth(createAuthOptions({
-    pool, profileSignupEnabled, defer: (fn) => pending.push(fn()),
-    overrides: { secret: "synthetic-google-flow-secret-at-least-32-characters", logger: { disabled: true } },
-  }));
+  const makeAuth = (profileSignupEnabled = false, db = pool, experiment?: { start: number; callback: number }) => {
+    const options = createAuthOptions({
+      pool: db, profileSignupEnabled, defer: (fn) => pending.push(fn()),
+      overrides: { secret: "synthetic-google-flow-secret-at-least-32-characters", logger: { disabled: true } },
+    });
+    if (!experiment) return betterAuth(options);
+    return betterAuth({ ...options, advanced: { ...options.advanced, ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] } },
+      rateLimit: { ...options.rateLimit, customRules: { ...options.rateLimit.customRules,
+        "/sign-in/social": { window: 60, max: experiment.start }, "/callback/google": { window: 60, max: experiment.callback },
+      } },
+    });
+  };
   const auth = makeAuth();
   await pool.query(await readFile(new URL("../migrations/20261031_auth_rate_limit.sql", import.meta.url), "utf8"));
   await (await getMigrations(auth.options)).runMigrations();
@@ -63,7 +73,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
   `);
   const profileMigration = await readFile(new URL("../migrations/0022_b1_profile_signup.up.sql", import.meta.url), "utf8");
   await pool.query(profileMigration.replaceAll("public.", `"${schema}".`));
-  const profileAuth = makeAuth(true);
+  const profileAuth = makeAuth(true, secondPool);
 
   const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   const jwk = { ...publicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS256", use: "sig" };
@@ -80,7 +90,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
   const codes = new Map<string, { claims: Claims; challenge: string }>();
   const usedCaptcha = new Set<string>();
   let revocations = 0;
-  let revocationAvailable = true;
+  let revocationOutcome: "ok" | "rejected" | "timeout" = "ok";
   const restoreFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = restoreFetch; });
   globalThis.fetch = async (input, init) => {
@@ -97,7 +107,15 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
       assert.equal(init?.method, "POST");
       assert.match(new URLSearchParams(String(init?.body)).get("token")!, /^discard-(access|refresh)-token$/);
       revocations++;
-      return new Response(null, { status: revocationAvailable ? 200 : 503 });
+      if (revocationOutcome === "timeout") {
+        const signal = init?.signal;
+        assert.ok(signal);
+        // The mock waits for the production AbortSignal, including its real timeout.
+        return new Promise<Response>((_, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      }
+      return new Response(null, { status: revocationOutcome === "ok" ? 200 : 503 });
     }
     if (target.href === "https://oauth2.googleapis.com/token") {
       const body = input instanceof Request ? await input.text() : String(init?.body);
@@ -123,16 +141,17 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     .find(row => row.startsWith(`__Secure-better-auth.${name}=`) || row.startsWith(`better-auth.${name}=`));
   const status = (response: Response) => new URL(response.headers.get("location")!, origin).searchParams.get("google");
   async function call(path: string, {
-    body, cookie, captcha, ip = freshIp(), instance = auth, source = origin, requestOrigin = origin, host,
+    body, cookie, captcha, ip = freshIp(), instance = auth, source = origin, requestOrigin = origin, host, edgeIp,
   }: {
     body?: object; cookie?: string; captcha?: string; ip?: string; instance?: typeof auth;
-    source?: string; requestOrigin?: string; host?: string;
+    source?: string; requestOrigin?: string; host?: string; edgeIp?: string;
   } = {}) {
     const request = new Request(`${requestOrigin}/api/auth${path}`, {
       method: body ? "POST" : "GET",
       headers: {
         origin: source, "x-forwarded-for": ip, ...(host && { host }), ...(body && { "content-type": "application/json" }),
         ...(cookie && { cookie }), ...(captcha && { "x-captcha-response": captcha }),
+        ...(edgeIp && { "x-vercel-forwarded-for": edgeIp }),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -144,6 +163,9 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
       ...config, body: { provider: "google", disableRedirect: true, ...body },
     });
     assert.equal(response.status, 200, await response.clone().text());
+    return readFlow(response, config);
+  }
+  async function readFlow(response: Response, config: Parameters<typeof call>[1] = {}) {
     const authorization = new URL((await response.json()).url);
     assert.equal(authorization.origin, "https://accounts.google.com");
     assert.deepEqual(authorization.searchParams.get("scope")?.split(" ").sort(), ["email", "openid", "profile"]);
@@ -190,7 +212,8 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     return { ...user, cookie: signedIn };
   }
   const claims = { sub: "1001", email: "new@gmail.com" };
-  const changedGoogleEmail = "changed@gmail.com";
+  const legacyClaims = { ...claims, email: "new@school.example", hd: "school.example" };
+  const changedGoogleEmail = "changed@school.example";
   let accountId: string;
   let googleSession: string;
 
@@ -218,24 +241,39 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     }
   });
 
-  await t.test("Workspace signup uses the existing username claim and verified-publication rule", async () => {
+  await t.test("personal Gmail signup retains profile rules and Workspace and third-party signup are refused", async () => {
     const body = { requestSignUp: true, additionalData: {
       ...signup().additionalData, username: "student_1", profileDisclosureVersion: PROFILE_PUBLICATION_POLICY_VERSION,
     } };
     const flow = await start(body, { captcha: "valid-profile", instance: profileAuth });
-    assert.ok(cookie(await callback(flow, { email: "profile@school.example", hd: "school.example", sub: "1002" }), "session_token"));
+    assert.ok(cookie(await callback(flow, { email: "profile@gmail.com", sub: "1002" }), "session_token"));
     const { rows: [profile] } = await pool.query(`
       SELECT p.handle, p.publication_basis, ${publicProfileEligible("p")} AS eligible, u.name, u.image
       FROM community_profile p JOIN "user" u ON u.id=p.user_id WHERE u.email=$1
-    `, ["profile@school.example"]);
+    `, ["profile@gmail.com"]);
     assert.deepEqual(profile, { handle: "student_1", publication_basis: "signup", eligible: true, name: "student_1", image: null });
     const conflict = await start(body, { captcha: "valid-handle-conflict", instance: profileAuth });
     assert.equal(status(await callback(conflict, { email: "duplicate-handle@gmail.com", sub: "1010" })), "signup-details");
     assert.equal((await pool.query('SELECT 1 FROM "user" WHERE email=$1', ["duplicate-handle@gmail.com"])).rowCount, 0);
+    for (const [index, identity] of [
+      { email: "workspace@school.example", hd: "school.example" },
+      { email: "managed@gmail.com", hd: "school.example" },
+      { email: "thirdparty@example.invalid" },
+    ].entries()) {
+      const attempt = await start(body, { captcha: `valid-ineligible-${index}`, instance: profileAuth });
+      const denied = await callback(attempt, { ...identity, sub: String(1100 + index) });
+      assert.equal(status(denied), "use-email");
+      assert.equal(cookie(denied, "session_token"), undefined);
+      assert.equal((await pool.query('SELECT 1 FROM "user" WHERE email=$1', [identity.email])).rowCount, 0);
+    }
   });
 
   await t.test("denies signup without validated input, CAPTCHA, fresh intent or the original state cookie", async () => {
-    const before = (await pool.query('SELECT count(*)::int AS n FROM "user"')).rows[0].n;
+    const counts = async () => (await pool.query(`SELECT
+      (SELECT count(*)::int FROM "user") AS users,
+      (SELECT count(*)::int FROM "account") AS accounts,
+      (SELECT count(*)::int FROM "session") AS sessions`)).rows[0];
+    const before = await counts();
     for (const body of [
       { requestSignUp: true, additionalData: { name: "No Consent" } },
       { requestSignUp: true, additionalData: { ...signup().additionalData, termsVersion: "old" } },
@@ -250,7 +288,9 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal(status(await callback(missing, { email: "missing@gmail.com", sub: "1003" })), "sign-up-required");
     const expired = await start(signup(), { captcha: "valid-expiring" });
     await pool.query('UPDATE "verification" SET value=jsonb_set(value::jsonb, \'{serverContext,physcraticGoogle,expiresAt}\', \'0\')::text WHERE identifier=$1', [`auth-state:${expired.state}`]);
-    assert.equal(status(await callback(expired, { email: "expired@gmail.com", sub: "1004" })), "expired");
+    const expiredResponse = await callback(expired, { email: "expired@gmail.com", sub: "1004" });
+    assert.equal(status(expiredResponse), "expired");
+    assert.equal(cookie(expiredResponse, "session_token"), undefined);
     const browser = await start(signup(), { captcha: "valid-browser" });
     const wrongBrowser = await call(tokenPath(browser, { email: "browser@gmail.com", sub: "1005" }));
     assert.equal(status(wrongBrowser), "expired");
@@ -259,7 +299,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
       SELECT 'physcratic-google:' || (value::jsonb #>> '{serverContext,physcraticGoogle,id}') FROM "verification" WHERE identifier=$1
     )`, [`auth-state:${noMarker.state}`]);
     assert.equal(status(await callback(noMarker, { email: "no-marker@gmail.com", sub: "1006" })), "expired");
-    assert.equal((await pool.query('SELECT count(*)::int AS n FROM "user"')).rows[0].n, before);
+    assert.deepEqual(await counts(), before);
   });
 
   await t.test("signs in by subject, denies restricted users, and rejects parallel callback replay", async () => {
@@ -275,7 +315,9 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     await pool.query("DELETE FROM community_restriction WHERE user_id=$1", [accountId]);
   });
 
-  await t.test("a returning Google subject keeps its registered email and account when Google reports a new address", async () => {
+  await t.test("a returning Workspace subject keeps its registered email and account after a verified address change", async () => {
+    // Reconstruct a Workspace account enrolled before personal-Gmail-only signup.
+    await pool.query('UPDATE "user" SET email=$1 WHERE id=$2', [legacyClaims.email, accountId]);
     const snapshot = async () => (await pool.query(`
       SELECT to_jsonb(u) AS "user", to_jsonb(a) AS account
       FROM "user" u JOIN "account" a ON a."userId"=u.id
@@ -283,7 +325,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     `, [accountId])).rows;
     const prior = await snapshot();
     assert.equal(prior.length, 1);
-    const returning = await callback(await start(), { ...claims, email: changedGoogleEmail });
+    const returning = await callback(await start(), { ...legacyClaims, email: changedGoogleEmail });
     assert.equal(returning.headers.get("location"), `${origin}/dashboard`);
     const sessionCookie = cookie(returning, "session_token");
     assert.ok(sessionCookie);
@@ -292,7 +334,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal(sessionResponse.status, 200);
     const { user } = await sessionResponse.json();
     assert.equal(user.id, accountId);
-    assert.equal(user.email, claims.email);
+    assert.equal(user.email, legacyClaims.email);
     assert.equal(user.emailVerified, true);
     assert.deepEqual(await snapshot(), prior);
     assert.equal((await pool.query('SELECT 1 FROM "user" WHERE email=$1', [changedGoogleEmail])).rowCount, 0);
@@ -318,10 +360,14 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal(status(collision), "existing-account");
     assert.equal(cookie(collision, "session_token"), undefined);
     assert.equal(status(await callback(await start(), existingClaims)), "existing-account");
-    // Even a returning Google identity cannot use a changed Google email to attach to this credential account.
-    const returningCollision = await callback(await start(), { ...existingClaims, sub: claims.sub });
+    // A verified change within the same Workspace cannot attach to another local account.
+    const workspaceAddress = "taken@school.example";
+    const workspaceAccount = await credentials(workspaceAddress, true);
+    const returningCollision = await callback(await start(), { ...legacyClaims, email: workspaceAddress });
     assert.equal(status(returningCollision), "existing-account");
     assert.equal(cookie(returningCollision, "session_token"), undefined);
+    assert.equal((await pool.query('SELECT email FROM "user" WHERE id=$1', [accountId])).rows[0].email, legacyClaims.email);
+    assert.deepEqual((await pool.query('SELECT id FROM "user" WHERE email=$1', [workspaceAddress])).rows, [{ id: workspaceAccount.id }]);
 
     assert.equal(auth.options.account?.accountLinking?.enabled, false);
     assert.equal((await call("/link-social", { body: { provider: "google" }, cookie: existing.cookie })).status, 404);
@@ -330,9 +376,12 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal((await pool.query('SELECT count(*)::int AS n FROM "user" WHERE lower(email)=$1', ["existing@gmail.com"])).rows[0].n, 1);
 
     await credentials("unverified@gmail.com", false);
-    assert.equal(status(await callback(await start(signup(), { captcha: "valid-unverified" }), {
-      email: "unverified@gmail.com", sub: "1009",
-    })), "existing-account");
+    const unverifiedClaims = { email: "unverified@gmail.com", sub: "1009" };
+    for (const flow of [await start(signup(), { captcha: "valid-unverified" }), await start()]) {
+      const refused = await callback(flow, unverifiedClaims);
+      assert.equal(status(refused), "existing-account");
+      assert.equal(cookie(refused, "session_token"), undefined);
+    }
     assert.equal((await pool.query('SELECT "emailVerified" FROM "user" WHERE email=$1', ["unverified@gmail.com"])).rows[0].emailVerified, false);
 
     const legacy = await credentials("legacy@gmail.com", true);
@@ -380,22 +429,69 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal((await callback(malicious, claims)).headers.get("location"), `${origin}/dashboard`);
     assert.equal(status(await callback(await start(), { ...claims, aud: "another-client" })), "error");
     assert.equal(status(await callback(await start(), { ...claims, email_verified: false })), "unverified");
-    revocationAvailable = false;
-    const refused = await callback(await start(), claims);
-    assert.equal(status(refused), "error");
-    assert.equal(cookie(refused, "session_token"), undefined);
-    revocationAvailable = true;
     const cancelled = await start();
     const cancelledResponse = await call(`/callback/google?state=${cancelled.state}&error=access_denied&error_description=provider-private-value`, { cookie: cancelled.stateCookie });
     assert.equal(status(cancelledResponse), "cancelled");
     assert.doesNotMatch(cancelledResponse.headers.get("location")!, /provider-private-value/);
-    const callbackIp = freshIp();
-    for (let i = 0; i < 10; i++) assert.equal((await call("/callback/google", { ip: callbackIp })).status, 302);
-    // The pre-router limiter still applies. The UI receives a recovery redirect.
-    assert.equal((await pool.query('SELECT count FROM "rateLimit" WHERE key=$1', [`${callbackIp}|/callback/google`])).rows[0].count, 10);
-    const throttled = await call("/callback/google", { ip: callbackIp });
+  });
+
+  await t.test("revocation rejection and timeout deny signup and returning sessions until a fresh flow", async () => {
+    const counts = async () => (await pool.query(`SELECT
+      (SELECT count(*)::int FROM "user") AS users,
+      (SELECT count(*)::int FROM "account") AS accounts,
+      (SELECT count(*)::int FROM "session") AS sessions,
+      (SELECT count(*)::int FROM "account" WHERE "providerId"='google' AND
+        ("idToken" IS NOT NULL OR "accessToken" IS NOT NULL OR "refreshToken" IS NOT NULL)) AS tokens`)).rows[0];
+    for (const [index, outcome] of (["rejected", "timeout"] as const).entries()) {
+      const candidate = { email: `revocation-${outcome}@gmail.com`, sub: String(3000 + index) };
+      const before = await counts();
+      try {
+        revocationOutcome = outcome;
+        const attempts = [
+          await callback(await start(), claims),
+          await callback(await start(signup(), { captcha: `valid-revoke-${outcome}` }), candidate),
+        ];
+        for (const response of attempts) {
+          assert.equal(status(response), "error");
+          assert.equal(cookie(response, "session_token"), undefined);
+        }
+        assert.deepEqual(await counts(), before);
+      } finally {
+        revocationOutcome = "ok";
+      }
+      assert.ok(cookie(await callback(await start(), claims), "session_token"));
+      const fresh = await start(signup(), { captcha: `valid-retry-${outcome}` });
+      assert.ok(cookie(await callback(fresh, candidate), "session_token"));
+      assert.deepEqual(await counts(), { users: before.users + 1, accounts: before.accounts + 1, sessions: before.sessions + 2, tokens: 0 });
+    }
+  });
+
+  await t.test("shared IP initiation and callback budgets are independent and recover after their window", async () => {
+    const ip = freshIp();
+    const otherIp = freshIp();
+    const first = await start({}, { ip });
+    await start({}, { ip, instance: profileAuth });
+    await start({}, { ip });
+    const initiation = { provider: "google", disableRedirect: true };
+    assert.equal((await call("/sign-in/social", { ip, body: initiation, instance: profileAuth })).status, 429);
+    const other = await start({}, { ip: otherIp });
+
+    for (let index = 0; index < 10; index++) {
+      assert.equal((await call("/callback/google", { ip, instance: index % 2 ? profileAuth : auth })).status, 302);
+    }
+    const budget = async (path: string) => (await pool.query('SELECT count FROM "rateLimit" WHERE key=$1', [`${ip}|${path}`])).rows[0].count;
+    assert.equal(await budget("/sign-in/social"), 3);
+    assert.equal(await budget("/callback/google"), 10);
+    const throttled = await call(tokenPath(first, claims), { ip, cookie: first.stateCookie });
     assert.ok(throttled.headers.get("x-retry-after"));
     assert.equal(status(throttled), "rate-limited");
+    assert.equal(cookie(throttled, "session_token"), undefined);
+    assert.ok(cookie(await call(tokenPath(other, claims), { ip: otherIp, cookie: other.stateCookie }), "session_token"));
+
+    // Age the disposable counters instead of pausing the suite for a real minute.
+    await pool.query('UPDATE "rateLimit" SET "lastRequest"=0 WHERE key=ANY($1)', [[`${ip}|/sign-in/social`, `${ip}|/callback/google`]]);
+    const retry = await start({}, { ip });
+    assert.ok(cookie(await call(tokenPath(retry, claims), { ip, cookie: retry.stateCookie }), "session_token"));
   });
 
   await t.test("Google-only user can prove deletion after emailed password setup and fresh sign-in", async () => {
@@ -431,11 +527,11 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal(wrongInbox.status, 200);
     await flush();
     assert.ok(authEmailOutbox().every(mail => mail.to !== changedGoogleEmail));
-    const registeredInbox = await call("/request-password-reset", { body: { email: claims.email, redirectTo: "/reset-password" } });
+    const registeredInbox = await call("/request-password-reset", { body: { email: legacyClaims.email, redirectTo: "/reset-password" } });
     assert.equal(registeredInbox.status, 200);
     assert.deepEqual(await registeredInbox.json(), await wrongInbox.json());
     await flush();
-    const message = authEmailOutbox().findLast(mail => mail.to === claims.email)!;
+    const message = authEmailOutbox().findLast(mail => mail.to === legacyClaims.email)!;
     assert.match(message.subject, /set/i);
     const link = message.text.split(/\s+/).find(word => word.startsWith(`${origin}/api/auth/reset-password/`))!;
     assert.ok(link);
@@ -444,7 +540,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.ok(resetToken);
     assert.equal((await call("/reset-password", { body: { token: resetToken, newPassword: password } })).status, 200);
     assert.equal((await attempt(googleSession)).status, 401);
-    const signin = await call("/sign-in/email", { body: { email: claims.email, password } });
+    const signin = await call("/sign-in/email", { body: { email: legacyClaims.email, password } });
     assert.equal(signin.status, 200);
     assert.equal((await signin.json()).user.id, accountId);
     const newSession = cookie(signin, "session_token");
@@ -453,6 +549,74 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     assert.equal(opened, 0);
     assert.equal((await attempt(newSession)).status, 409);
     assert.equal(opened, 1);
+  });
+
+  await t.test("concurrent shared-egress cohorts quantify launch limits across two database pools", async (test) => {
+    async function measure<T>(count: number, request: (index: number) => Promise<T>) {
+      const timings: number[] = [];
+      let peakLockWaiters = 0;
+      let sample: Promise<void> | undefined;
+      const timer = setInterval(() => {
+        sample ??= admin.query("SELECT count(*)::int AS n FROM pg_stat_activity WHERE application_name=$1 AND wait_event_type='Lock'", [schema])
+          .then(({ rows }) => { peakLockWaiters = Math.max(peakLockWaiters, rows[0].n); })
+          .finally(() => { sample = undefined; });
+      }, 8);
+      try {
+        const results = await Promise.all(Array.from({ length: count }, async (_, index) => {
+          const start = performance.now();
+          try { return await request(index); } finally { timings.push(performance.now() - start); }
+        }));
+        timings.sort((a, b) => a - b);
+        return { results, p50: Math.round(timings[Math.ceil(count * .5) - 1]), p95: Math.round(timings[Math.ceil(count * .95) - 1]), peakLockWaiters };
+      } finally { clearInterval(timer); await sample; }
+    }
+
+    for (const [index, scenario] of [
+      { count: 30, limits: { start: 3, callback: 10 }, experimental: false },
+      { count: 100, limits: { start: 40, callback: 60 }, experimental: true },
+      { count: 100, limits: { start: 120, callback: 150 }, experimental: true },
+    ].entries()) {
+      const limit = scenario.experimental ? scenario.limits : undefined;
+      const instances = [makeAuth(false, pool, limit), makeAuth(false, secondPool, limit)];
+      const ip = `198.51.100.${index + 1}`;
+      const initiated = await measure(scenario.count, async student => {
+        const config = { ip, edgeIp: ip, instance: instances[student % 2] };
+        const response = await call("/sign-in/social", { ...config, captcha: `valid-cohort-${index}-${student}`,
+          body: { ...signup(), provider: "google", disableRedirect: true } });
+        if (response.status === 429) return null;
+        assert.equal(response.status, 200);
+        return readFlow(response, config);
+      });
+      const flows = initiated.results.filter(flow => flow !== null);
+      assert.equal(flows.length, Math.min(scenario.count, scenario.limits.start));
+      const returned = await measure(flows.length, async student => {
+        const flow = flows[student];
+        const identity = { sub: `cohort-${index}-${student}`, email: `cohort-${index}-${student}@gmail.com` };
+        return call(tokenPath(flow, identity), { ...flow.config, cookie: flow.stateCookie, instance: instances[(student + 1) % 2] });
+      });
+      assert.equal(returned.results.filter(response => cookie(response, "session_token")).length, flows.length);
+      const { rows } = await pool.query('SELECT key,count FROM "rateLimit" WHERE key=ANY($1)', [[`${ip}|/sign-in/social`, `${ip}|/callback/google`]]);
+      assert.equal(rows.length, 2);
+      assert.ok(rows.every(row => row.count === flows.length));
+      test.diagnostic(JSON.stringify({ cohort: scenario.count, policy: scenario.limits, started: flows.length,
+        throttled: scenario.count - flows.length, sessions: returned.results.length,
+        startP50Ms: initiated.p50, startP95Ms: initiated.p95, callbackP50Ms: returned.p50, callbackP95Ms: returned.p95,
+        sampledPeakStartLockWaiters: initiated.peakLockWaiters, sampledPeakCallbackLockWaiters: returned.peakLockWaiters }));
+    }
+  });
+
+  await t.test("a dedicated edge header keeps forged generic chains out of its buckets and bounds missing metadata", async () => {
+    const instance = makeAuth(false, pool, { start: 3, callback: 10 });
+    const body = { provider: "google", disableRedirect: true };
+    for (let request = 0; request < 4; request++) {
+      const result = await call("/sign-in/social", { body, instance, ip: `203.0.113.${request + 1}`, edgeIp: "198.51.100.20" });
+      assert.equal(result.status, request < 3 ? 200 : 429);
+    }
+    assert.equal((await call("/sign-in/social", { body, instance, edgeIp: "198.51.100.21" })).status, 200);
+    for (const [request, edgeIp] of [undefined, "malformed", "203.0.113.1, 198.51.100.20", undefined].entries()) {
+      const result = await call("/sign-in/social", { body, instance, ip: `203.0.113.${request + 10}`, edgeIp });
+      assert.equal(result.status, request < 3 ? 200 : 429);
+    }
   });
 
   await t.test("disabled and missing credentials leave email sign-in available", async () => {
@@ -464,6 +628,7 @@ test("Google OAuth uses the production auth options against disposable PostgreSQ
     delete process.env.GOOGLE_CLIENT_SECRET;
     const missing = makeAuth();
     assert.equal(missing.options.socialProviders, undefined);
-    assert.equal((await call("/sign-in/email", { body: { email: claims.email, password }, instance: missing })).status, 200);
+    assert.equal((await call("/sign-in/social", { body: { provider: "google" }, instance: missing })).status, 404);
+    assert.equal((await call("/sign-in/email", { body: { email: legacyClaims.email, password }, instance: missing })).status, 200);
   });
 });

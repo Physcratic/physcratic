@@ -11,7 +11,20 @@ test("account errors say what to do next", () => {
   assert.equal(accountErrorMessage("reset-password", { code: "INVALID_TOKEN", status: 400 }), "That link has expired or was already used. Ask for a new one.");
   assert.equal(accountErrorMessage("change-email", { status: 400, message: "Email is the same" }), "That’s already your email.");
   assert.equal(accountErrorMessage("change-password", { status: 503 }), "Something went wrong on our side. Try again in a minute.");
-  assert.equal(accountErrorMessage("change-password", undefined), "Something went wrong on our side. Try again in a minute.");
+});
+
+test("offline, a server error and an unknown code each get their own message", () => {
+  for (const action of ["change-email", "change-password", "request-reset", "reset-password"] as const) {
+    const offline = accountErrorMessage(action, undefined);
+    assert.equal(offline, "We couldn’t connect. Check your internet connection and try again.");
+    assert.doesNotMatch(offline, /our side/, "a request that never reached us is not blamed on the server");
+    assert.equal(accountErrorMessage(action, { status: 503 }), "Something went wrong on our side. Try again in a minute.");
+    assert.equal(accountErrorMessage(action, { status: 500 }), "Something went wrong on our side. Try again in a minute.");
+  }
+  assert.equal(accountErrorMessage("change-password", { code: "SOMETHING_NEW", status: 400 }), "We couldn’t save that. Check what you typed and try again.");
+  assert.equal(accountErrorMessage("reset-password", { code: "SOMETHING_NEW", status: 400 }), "We couldn’t save that. Check what you typed and try again.");
+  assert.equal(accountErrorMessage("change-email", { code: "SOMETHING_NEW", status: 400 }), "We couldn’t save that. Check the address and try again.");
+  assert.equal(accountErrorMessage("request-reset", { code: "SOMETHING_NEW", status: 400 }), "We couldn’t send that link. Check the address and try again.");
 });
 
 test("every account message follows the copy rules", () => {
@@ -19,6 +32,8 @@ test("every account message follows the copy rules", () => {
   for (const action of ["change-email", "change-password", "request-reset", "reset-password"] as const)
     for (const code of codes) for (const status of [400, 401, 429, 503])
       assert.doesNotMatch(accountErrorMessage(action, { code, status }), /[–—;]/);
+  for (const action of ["change-email", "change-password", "request-reset", "reset-password"] as const)
+    assert.doesNotMatch(accountErrorMessage(action, undefined), /[–—;]/);
   for (const [step, error] of [["approved", undefined], ["done", undefined], [undefined, "TOKEN_EXPIRED"], [undefined, undefined]] as const) {
     const outcome = emailChangeOutcome(step, error);
     assert.doesNotMatch(`${outcome.title} ${outcome.body}`, /[–—;]/);

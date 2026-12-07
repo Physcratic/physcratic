@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { authEmailReady } from "./auth-email-transport";
+import { authEmailOutbox, authEmailReady } from "./auth-email-transport";
 import { verificationRecipient } from "./protected-account-email";
 import { sendChangeEmailApproval, sendChangeEmailVerify, sendPasswordResetEmail, sendVerificationEmail } from "./verification-email";
 
@@ -92,6 +92,19 @@ test("all five account email paths guard delivery and ordinary Production still 
   for (const mail of cases) await assert.rejects(mail.send(mail.to), unavailable);
   set("GOOGLE_ACCEPTANCE_EMAIL_ALLOWLIST", preview.GOOGLE_ACCEPTANCE_EMAIL_ALLOWLIST);
   for (const mail of cases) await assert.rejects(mail.send(mail.to, callback(verifyLink, "https://outside.example.invalid")), unavailable);
+  for (const key of ["VERCEL_PROJECT_ID", "VERCEL_GIT_COMMIT_REF"] as const) {
+    set(key, "misbound");
+    await assert.rejects(cases[0].send(allowed), unavailable);
+    set(key, preview[key]);
+  }
+  const outboxSize = authEmailOutbox().length;
+  for (const transport of ["memory", "unexpected-transport"]) {
+    set("AUTH_EMAIL_TRANSPORT", transport);
+    assert.equal(authEmailReady(), false);
+    await assert.rejects(cases[0].send(allowed), /transport is misconfigured/);
+  }
+  set("AUTH_EMAIL_TRANSPORT", undefined);
+  assert.equal(authEmailOutbox().length, outboxSize);
   assert.equal(messages.length, 0);
 
   for (const mail of cases) await mail.send(mail.to);

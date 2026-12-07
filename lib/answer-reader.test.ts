@@ -223,3 +223,7 @@ test("log: a key keeps reading it as ln, a student's bare log is refused, base 1
   // Other bases are not base 10.
   assert.throws(() => answer(String.raw`\log_{100}(x)`));
 });
+
+test("a LaTeX command the reader cannot check names it plainly", () => {
+  assert.throws(() => readNumber(String.raw`\oint 2`), (error: unknown) => error instanceof AnswerReadError && error.message === String.raw`We can't check \oint. Use ordinary arithmetic, fractions, roots and functions.`);
+});

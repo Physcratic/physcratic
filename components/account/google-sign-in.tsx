@@ -28,7 +28,7 @@ export function googleFeedback(code: string | string[] | undefined) {
     case "existing-account": return "This email already has a Physcratic account. Sign in with your email and password.";
     case "restricted": return "This account is restricted. Contact support to request a review.";
     case "unverified": return "Google hasn’t verified this email address. Choose another Google account or continue by email.";
-    case "use-email": return "Use Gmail or Google Workspace to sign up with Google. You can also create an account by email.";
+    case "use-email": return "Use a personal Gmail account to sign up with Google, or create an account with email and password.";
     case "rate-limited": return "Too many attempts. Wait a minute and try again.";
     case "unavailable": return "Google sign-in is unavailable. You can continue by email.";
     case "error": return "Google sign-in couldn’t be completed. Try again or continue by email.";

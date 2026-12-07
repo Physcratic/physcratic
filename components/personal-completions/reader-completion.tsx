@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import {
   CompletionRequestError, completionChangedEvent, completionStatusKey, completionsPath, readCompletionStatus, saveCompletion,
 } from "@/lib/personal-completions-client";
+import { COMPLETION_REFUSED_MESSAGES, completionRefusal, type CompletionRefusal } from "@/lib/completion-messages";
 import type { ProblemKey } from "@/lib/unified-arena";
 import { Button } from "@/components/ui/button";
 
@@ -28,8 +29,9 @@ export function ReaderCompletion({ account, problemKey }: { account: string; pro
   const { trigger, isMutating } = useSWRMutation(key, saveCompletion);
   const { mutate } = useSWRConfig();
   const [writeFailed, setWriteFailed] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
-  if (unavailable || error || !data) return null;
+  const [refused, setRefused] = useState<CompletionRefusal | null>(null);
+  if (refused) return <p role="alert" className="text-sm text-destructive">{COMPLETION_REFUSED_MESSAGES[refused]}</p>;
+  if (error || !data) return null;
 
   async function update(completed: boolean) {
     const requestKey = JSON.stringify([account, problemKey]);
@@ -45,11 +47,9 @@ export function ReaderCompletion({ account, problemKey }: { account: string; pro
         candidate[1] === account && (candidate[2] === "history" ||
           (candidate[2] === "status" && candidate[3] === problemKey && candidate[4] !== view)), undefined);
     } catch (error) {
-      if (error instanceof CompletionRequestError && [401, 403, 404, 409].includes(error.status)) {
-        setUnavailable(true);
-      } else {
-        setWriteFailed(true);
-      }
+      const refusal = error instanceof CompletionRequestError ? completionRefusal(error.status) : null;
+      if (refusal) setRefused(refusal);
+      else setWriteFailed(true);
     } finally {
       pendingWrites.delete(requestKey);
     }

@@ -9,6 +9,11 @@ import { numberVariants, variantsOf } from "../tests/answer-rewrites";
 // Every check result for every problem, part, reference form, rewritten form and changed form (status and message),
 // hashed per problem. The fixture was taken before the public part metadata gained symbol conditions, so this test
 // proves that change did not alter a single result. Regenerate only on purpose: UPDATE_SNAPSHOT=1.
+// A new Arena batch regenerates it from a clean worktree with
+//   UPDATE_SNAPSHOT=1 pnpm exec tsx --conditions=react-server --test lib/archive-grading-snapshot.test.ts
+// then runs the same command without UPDATE_SNAPSHOT=1 to confirm it passes. The fixture diff must only add an entry
+// for each new problem. Every existing entry, its cases and its digest, stays byte for byte as it was. A changed or
+// removed line means an existing check result changed, so stop and find out why before committing.
 const fixture = new URL("../tests/fixtures/archive-check-snapshot.json", import.meta.url);
 const hash = (text: string) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
 

@@ -259,7 +259,7 @@ function lex(input: string): Tok[] {
         i = end;
       } else if (name === "infty") throw new AnswerReadError("Infinity can't be used in this answer.", "syntax");
       else if (GREEK_SET.has(name!) || FUNCTIONS[name!]) push({ k: "word", s: name!, cmd: true });
-      else throw new AnswerReadError(`The LaTeX command \\${name} is not supported. Use ordinary arithmetic, fractions, roots and functions.`, "syntax");
+      else throw new AnswerReadError(`We can't check \\${name}. Use ordinary arithmetic, fractions, roots and functions.`, "syntax");
       continue;
     }
     if (ch === "_") {

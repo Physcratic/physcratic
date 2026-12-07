@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { studentGradeSchema } from "../lib/authored-attempt-contracts";
 import test from "node:test";
+import { describePartResult } from "../lib/solve-feedback";
+import type { Verdict } from "../components/authoring/simple-model";
 import { ratingBands } from "../lib/rating-bands"
 import { publishableDraftSchema, authoredDraftSchema, authoredDocumentSchema, publicAuthoredContent } from "../lib/problem-authoring";
 import type { EditorDraft } from "../lib/problem-authoring-editor";
@@ -44,6 +47,7 @@ import {
   setPictureAlt,
   setSolution as setSolutionSpans,
   simpleIssues,
+  hasSolutionPdf,
   allParts,
   answerText,
   applyAnswer,
@@ -57,6 +61,14 @@ import {
   knownUnit,
   movePart,
   partLetter,
+  subPartOf,
+  nextTopLetter,
+  addSubPart,
+  canMovePart,
+  groupOf,
+  removePart,
+  nextSubLabel,
+  canRemovePart,
   partNeedsOptions,
   privateFor,
   readAnswer,
@@ -64,6 +76,7 @@ import {
   setRights,
   setUnits,
   spansToText,
+  describeTestResult,
   testAnswer,
   textToSpans,
   unitHint,
@@ -491,9 +504,56 @@ test("the unit list is the one the student checker knows", async () => {
   assert.ok(knownUnit("1") && knownUnit(""));
 });
 
-test("the verdict labels are the ones the student page shows", () => {
-  const source = readFileSync(new URL("../components/authored/student-workspace.tsx", import.meta.url), "utf8");
-  for (const label of Object.values(verdictLabel)) assert.ok(source.includes(`label: "${label}"`), label);
+test("Studio's Test an answer uses the student page's words for every result it can get", () => {
+  // The stored statuses are the same four. Their words come from lib/authored-feedback.ts, as on the student page.
+  const stored = studentGradeSchema.options.map((option) => option.shape.status.value);
+  assert.deepEqual(Object.keys(verdictLabel).sort(), [...stored].sort());
+  assert.deepEqual(verdictLabel, { correct: "Correct", incorrect: "Not correct", "needs-review": "Could not be decided", ungraded: "Check this one yourself" });
+  const checked = (verdict: Verdict, reason: string) => describeTestResult({ kind: "checked", verdict, reason });
+  const sentence = (label: string, rest = "") => ({ label, text: `A student who types this sees ${label}.${rest}` });
+  assert.deepEqual(checked("correct", "within-tolerance"), sentence("Correct"));
+  assert.deepEqual(checked("correct", "symbolic-equivalent"), sentence("Correct"));
+  assert.deepEqual(checked("incorrect", "outside-tolerance"), sentence("Not correct", " It is outside the allowed tolerance."));
+  assert.deepEqual(checked("incorrect", "symbolic-counterexample"), sentence("Not correct", " It disagrees with your answer for some test values."));
+  assert.deepEqual(checked("needs-review", "units-mismatch"), sentence("Could not be decided", " The unit is not the one in your answer."));
+  assert.deepEqual(checked("needs-review", "units-unsupported"), sentence("Could not be decided", " The checker does not know this unit."));
+  assert.deepEqual(checked("needs-review", "symbolic-unsupported"), sentence("Could not be decided", " The checker could not read it, or it uses a symbol the problem does not have."));
+  assert.deepEqual(checked("needs-review", "time-limit"), sentence("Could not be decided", " The check took too long, so nothing was marked. Try a shorter form of the answer."));
+  assert.deepEqual(checked("needs-review", "few-valid-sets"), sentence("Could not be decided", " We couldn't check this one automatically. Compare your answer with the worked solution."));
+  assert.deepEqual(checked("needs-review", "key-unreadable"), sentence("Could not be decided", " This part cannot be checked automatically. Compare your answer with the worked solution."));
+  assert.deepEqual(checked("needs-review", "other"), sentence("Could not be decided"));
+  assert.deepEqual(checked("ungraded", "manual"), { label: "Check this one yourself", text: "This part is not checked automatically." });
+  // An answer the reader refuses gets the student's label and message, not the reader's own error.
+  assert.deepEqual(describeTestResult({ kind: "unreadable", message: "Enter a number." }), { label: "Could not read this answer", text: "Check the symbols, brackets and units, then try again." });
+  // The author only states keep their own text and have no student result.
+  assert.equal(describeTestResult({ kind: "none", message: "Type an answer to see what the checker says." }), null);
+  // Every result the Studio produces is the mapper's own label for the same status.
+  for (const [verdict, status] of [["correct", "correct"], ["incorrect", "incorrect"], ["needs-review", "inconclusive"], ["ungraded", "self-review"]] as const)
+    assert.equal(verdictLabel[verdict], describePartResult(status).label);
+});
+
+test("every result the Studio gives for a real answer reads as the student's words", () => {
+  const d = easyDraft("9.8", "m");
+  const key = privateFor(d, allParts(d)[0].part.id).key;
+  const words = (text: string, units: string) => describeTestResult(testAnswer({ key, seed: "x", text, units }));
+  assert.equal(words("9.8", "m")?.label, "Correct");
+  assert.equal(words("1", "m")?.label, "Not correct");
+  assert.equal(words("9.8", "s")?.label, "Could not be decided");
+  assert.equal(words("abc", "m")?.label, "Could not read this answer");
+});
+
+test("Studio's Test an answer does not go back to its own result strings", () => {
+  const model = readFileSync(new URL("../components/authoring/simple-model.ts", import.meta.url), "utf8");
+  const editor = readFileSync(new URL("../components/authoring/simple-editor.tsx", import.meta.url), "utf8");
+  // The words come from the shared mapper and message helpers.
+  assert.ok(model.includes('from "@/lib/authored-feedback"') && model.includes("describeAuthoredResult"));
+  assert.ok(model.includes('from "@/lib/solve-feedback"') && model.includes("resultMessage"));
+  assert.ok(editor.includes("describeTestResult(result)"), "the preview prints the mapped result");
+  assert.ok(editor.includes("<strong>{shown.label}.</strong> {shown.text}"), "the preview prints the mapped label and sentence as they are");
+  // None of the old Studio words, and no label written by hand, appears in either file.
+  for (const source of [model, editor])
+    for (const old of ["sees Incorrect", "sees Needs review", "sees Correct", "sees Ungraded", '"Needs review"', '"Incorrect"', '"Ungraded"'])
+      assert.ok(!source.includes(old), `Studio source has its own string ${old}`);
 });
 
 test("Studio's Final Answer refuses a bare log, so a new key is explicit, and accepts ln and log10", () => {
@@ -511,10 +571,35 @@ test("the worked solution is required in Simple, and only in Simple", () => {
   const id = allParts(d)[0].part.id;
   assert.deepEqual(simpleIssues(d), []);
   setSolutionSpans(d, id, words("   "));
-  assert.deepEqual(simpleIssues(d).map((i) => [i.field, i.message]), [[`solution:${id}`, "Add the worked solution."]]);
+  assert.deepEqual(simpleIssues(d).map((i) => [i.field, i.message]), [[`solution:${id}`, "Add the worked solution, or upload a solution PDF."]]);
   // The saved draft is still valid: Advanced and older problems publish without a solution.
   const payload = { problemId: d.problemId, version: d.version, ...draftPayload(d) };
   assert.ok(authoredDraftSchema.safeParse(payload).success);
+});
+
+test("an uploaded solution PDF counts as the worked solution on every part, and removing it asks again", () => {
+  const d = easyDraft("9.8", "m/s^2");
+  addPart(d);
+  const ids = allParts(d).map(({ part }) => part.id);
+  for (const id of ids) setSolutionSpans(d, id, words(""));
+  const asked = () => simpleIssues(d).filter((i) => i.message === "Add the worked solution, or upload a solution PDF.").map((i) => i.field);
+  assert.deepEqual(asked(), ids.map((id) => `solution:${id}`));
+  assert.equal(hasSolutionPdf(d), false);
+  // A statement PDF is not a worked solution.
+  d.content.attachments.push({ id: crypto.randomUUID(), purpose: "statement-pdf" });
+  assert.deepEqual(asked(), ids.map((id) => `solution:${id}`));
+  const pdfId = crypto.randomUUID();
+  d.content.attachments.push({ id: pdfId, purpose: "solution-pdf" });
+  assert.equal(hasSolutionPdf(d), true);
+  assert.deepEqual(asked(), []);
+  // Typed working can be combined with the PDF and is left as it is.
+  setSolutionSpans(d, ids[0], words("Use energy."));
+  assert.deepEqual(asked(), []);
+  // The saved draft with only the PDF is valid, so Publish goes through.
+  assert.ok(authoredDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(d) }).success);
+  d.content.attachments = d.content.attachments.filter((a) => a.purpose !== "solution-pdf");
+  assert.deepEqual(asked(), [`solution:${ids[1]}`]);
+  assert.equal(JSON.stringify(privateFor(d, ids[0]).solution).includes("Use energy."), true);
 });
 
 test("Where's it from: I wrote it, or Adapted from with a source and its own rights tick", () => {
@@ -829,6 +914,141 @@ test("a part moves up and down inside its section", () => {
   assert.deepEqual(ids(), [a, c, b], "the first part stays first");
   movePart(d, b, 1);
   assert.deepEqual(ids(), [a, c, b], "the last part stays last");
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Sub-parts: a(i), a(ii) directly after a, grouped by label only
+// ---------------------------------------------------------------------------------------------------------------
+
+const labels = (d: EditorDraft) => allParts(d).map((r) => r.part.label);
+const idOf = (d: EditorDraft, label: string) => allParts(d).find((r) => r.part.label === label)!.part.id;
+
+test("subPartOf reads a parent letter and a roman numeral directly after it", () => {
+  assert.deepEqual(subPartOf("a(i)"), { parent: "a", n: 1 });
+  assert.deepEqual(subPartOf("b(iv)"), { parent: "b", n: 4 });
+  assert.deepEqual(subPartOf("a2(xix)"), { parent: "a2", n: 19 });
+  for (const label of ["a", "a (i)", "a(iiii)", "a(I)", "(i)", "a(i) more", "a(vx)", ""]) assert.equal(subPartOf(label), null, label);
+});
+
+test("a sub-part goes after the parent's last sub-part, and Add part skips the sub-parts", () => {
+  const d = blank();
+  addPart(d);
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["a", "a(i)", "a(ii)", "b"]);
+  addSubPart(d, idOf(d, "b"));
+  addSubPart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["a", "a(i)", "a(ii)", "a(iii)", "b", "b(i)"]);
+  assert.equal(nextTopLetter(d), "c");
+  addPart(d);
+  assert.deepEqual(labels(d).slice(-1), ["c"]);
+  assert.equal(addSubPart(d, idOf(d, "a(i)")), null, "a sub-part has no sub-parts");
+  assert.ok(allParts(d).every((r) => d.privateParts.some((p) => p.partId === r.part.id)), "each new part has its private entry");
+  assert.ok(draftPayload(d), "the stored shape is unchanged");
+});
+
+test("a parent moves with its sub-parts, and a sub-part stays in its group", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  addPart(d);
+  addSubPart(d, idOf(d, "b"));
+  movePart(d, idOf(d, "b"), -1);
+  assert.deepEqual(labels(d), ["b", "b(i)", "a", "a(i)", "a(ii)"]);
+  assert.equal(canMovePart(d, idOf(d, "b"), -1), false);
+  assert.equal(canMovePart(d, idOf(d, "a"), 1), false);
+  movePart(d, idOf(d, "a(ii)"), -1);
+  assert.deepEqual(labels(d), ["b", "b(i)", "a", "a(ii)", "a(i)"]);
+  assert.equal(canMovePart(d, idOf(d, "a(ii)"), -1), false, "a sub-part cannot pass its parent");
+  assert.equal(canMovePart(d, idOf(d, "a(i)"), 1), false);
+  assert.equal(canMovePart(d, idOf(d, "b(i)"), 1), false, "a sub-part cannot leave its group");
+  movePart(d, idOf(d, "a"), -1);
+  assert.deepEqual(labels(d), ["a", "a(ii)", "a(i)", "b", "b(i)"]);
+});
+
+test("removing a parent removes its sub-parts and their answers, and nothing else", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  addPart(d);
+  const b = idOf(d, "b");
+  assert.equal(groupOf(d, idOf(d, "a")).length, 3);
+  removePart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["b"]);
+  assert.deepEqual(d.privateParts.map((p) => p.partId), [b]);
+  addSubPart(d, b);
+  removePart(d, idOf(d, "b(i)"));
+  assert.deepEqual(labels(d), ["b"], "a sub-part goes alone");
+});
+
+test("no sub-part is added at the 50 part cap", () => {
+  const d = blank();
+  for (let i = 0; i < 48; i++) addPart(d);
+  assert.ok(addSubPart(d, idOf(d, "a")));
+  assert.equal(allParts(d).length, 50);
+  assert.equal(addSubPart(d, idOf(d, "a")), null);
+  assert.equal(allParts(d).length, 50);
+});
+
+test("an edited label leaves its group", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  addPart(d);
+  allParts(d)[1].part.label = "Bonus";
+  assert.deepEqual(groupOf(d, idOf(d, "a")).length, 1, "the group stops at the renamed part");
+  movePart(d, idOf(d, "a"), 1);
+  assert.deepEqual(labels(d), ["Bonus", "a", "a(ii)", "b"], "a moves alone past Bonus");
+  assert.equal(groupOf(d, idOf(d, "a")).length, 2, "a(ii) is directly after a again, so it is back in the group");
+  assert.equal(nextTopLetter(d), "c");
+  removePart(d, idOf(d, "Bonus"));
+  assert.deepEqual(labels(d), ["a", "a(ii)", "b"]);
+});
+
+test("nextSubLabel skips a label used anywhere, after a renamed sub-part split the group", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  allParts(d)[1].part.label = "Bonus";
+  assert.equal(nextSubLabel(d, idOf(d, "a")), "a(i)", "a(i) is free again");
+  addSubPart(d, idOf(d, "a"));
+  assert.equal(nextSubLabel(d, idOf(d, "a")), "a(iii)", "a(ii) is still used further down, so it is skipped");
+  addSubPart(d, idOf(d, "a"));
+  assert.deepEqual(labels(d), ["a", "a(i)", "a(iii)", "Bonus", "a(ii)"]);
+  assert.equal(new Set(labels(d)).size, labels(d).length, "no label twice");
+});
+
+test("nextTopLetter counts bracketed and capital letters as used", () => {
+  const withLabels = (...names: string[]) => {
+    const d = blank();
+    for (let i = 1; i < names.length; i++) addPart(d);
+    allParts(d).forEach((r, i) => (r.part.label = names[i]));
+    return d;
+  };
+  assert.equal(nextTopLetter(withLabels("(a)", "(b)")), "c");
+  assert.equal(nextTopLetter(withLabels("A", "B")), "c");
+  assert.equal(nextTopLetter(withLabels("[a]", "B", "Bonus")), "c", "a mixed set");
+  assert.equal(nextTopLetter(withLabels("(A)", "c")), "d", "the letter after the last one in use");
+  assert.equal(nextTopLetter(withLabels("Bonus", "Extra")), "c", "no plain letter, so it counts the parts");
+  assert.equal(nextTopLetter(withLabels("Bonus", "(C)")), "d", "the letter after the last one in use");
+  assert.equal(nextTopLetter(withLabels("Bonus", "Extra", "(c)")), "d", "a used label in another spelling is skipped");
+  for (const names of [["(a)", "(b)"], ["A", "B"], ["[a]", "B", "Bonus"], ["Bonus", "Extra", "(C)"], ["x", "(A)", "Y"]]) {
+    const d = withLabels(...names);
+    const next = nextTopLetter(d);
+    assert.ok(!names.some((n) => n.replace(/[()[\]]/g, "").toLowerCase() === next), `${names.join(", ")} gives ${next}, which is not in use`);
+  }
+});
+
+test("a lone parent with sub-parts cannot be removed, and its sub-parts can", () => {
+  const d = blank();
+  addSubPart(d, idOf(d, "a"));
+  addSubPart(d, idOf(d, "a"));
+  assert.equal(canRemovePart(d, idOf(d, "a")), false, "it would leave no part");
+  assert.equal(canRemovePart(d, idOf(d, "a(i)")), true);
+  assert.equal(canRemovePart(d, idOf(d, "a(ii)")), true);
+  addPart(d);
+  assert.equal(canRemovePart(d, idOf(d, "a")), true, "with b left it can go");
+  assert.equal(canRemovePart(d, idOf(d, "b")), true);
 });
 
 test("edits made through More options keep the key, hints and solution in privateParts and out of the public content", () => {

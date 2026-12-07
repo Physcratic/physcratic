@@ -109,7 +109,7 @@ try {
   for (const width of [520, 600, 1280]) assert.equal((await at("/sign-up", width)).fields[0].hintLines, 1, `username hint on one line at ${width}`);
   const narrow = await at("/sign-up", 390);
   assert.equal(narrow.fields[0].hintLines, 2);
-  for (const [width, theme] of [[375, "dark"], [1440, "light"]]) {
+  for (const [width, theme] of [[375, "dark"], [375, "light"], [1440, "dark"], [1440, "light"]]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     try {
       const page = await context.newPage();
@@ -118,8 +118,10 @@ try {
         body: "window.grecaptcha = { ready: done => done(), execute: () => Promise.resolve('synthetic-captcha') }",
       }));
       let initiation;
+      let allowFreshFlow = false;
       await page.route("**/api/auth/sign-in/social", async route => {
         initiation = { body: route.request().postDataJSON(), captcha: route.request().headers()["x-captcha-response"] };
+        if (allowFreshFlow) return route.fulfill({ json: { url: `${origin}/synthetic-google-start` } });
         await route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ message: "Too many requests" }) });
       });
       for (const [path, label] of [["/sign-in", "Sign in with Google"], ["/sign-up", "Sign up with Google"], ["/sign-up-plain", "Sign up with Google"]]) {
@@ -165,9 +167,21 @@ try {
       await page.goto(`${origin}/sign-up?theme=${theme}&provider=google&google=existing-account`);
       await page.getByRole("alert").getByText("Sign in with your email and password.", { exact: false }).waitFor();
       assert.match(await page.getByRole("link", { name: "Sign in instead" }).getAttribute("href"), /^\/sign-in\?/);
+      for (const [status, message] of [
+        ["error", "Try again or continue by email."], ["expired", "has expired or was already used"],
+        ["restricted", "This account is restricted."], ["rate-limited", "Wait a minute and try again."],
+        ["use-email", "Use a personal Gmail account"],
+      ]) {
+        await page.goto(`${origin}/sign-in?theme=${theme}&provider=google&google=${status}`);
+        await page.getByRole("alert").getByText(message, { exact: false }).waitFor();
+        assert.ok(await page.locator('button[form="account-form"]').isEnabled());
+      }
+      allowFreshFlow = true;
+      await page.getByRole("button", { name: "Sign in with Google", exact: true }).click();
+      await page.waitForURL(`${origin}/synthetic-google-start`);
     } finally { await context.close(); }
   }
-  console.log("PASS Google authentication controls at 375px dark and 1440px light: feature gate, labels, keyboard, Terms, CAPTCHA and recovery.");
+  console.log("PASS Google authentication controls at 375px and 1440px in both themes: feature gate, labels, keyboard, Terms, CAPTCHA and recovery.");
   console.log(rows.join("\n"));
   console.log("PASS auth spacing: label 8, input to hint 4, field to field 24, Terms row 24 above and below, checkbox on the first line, 44px label, 16px inputs, hint on one line from 520px.");
 } finally {

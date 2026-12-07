@@ -153,10 +153,15 @@ try {
   // Real local answer checking, with no persistence or remote service access.
   {
     const c = await context(), p = await c.newPage();
-    await p.goto(origin + '/dashboard/problems/incline', { waitUntil: 'networkidle' });
-    await p.getByRole('textbox', { name: /Final answer/ }).fill('4.9');
+    // The retired /dashboard/problems/incline route now redirects to Arena, so check a live Arena problem.
+    await p.goto(origin + '/dashboard/problems/arena-mind-the-gap', { waitUntil: 'networkidle' });
+    const field = p.getByRole('textbox', { name: /Fitted lens radius/ });
+    await field.fill('1');
     await p.getByRole('button', { name: 'Check answer', exact: true }).click();
-    await p.locator('[aria-live="polite"]').getByText(/correct/i).first().waitFor();
+    await p.getByText(/Not correct/).first().waitFor();
+    await field.fill('0.90');
+    await p.getByRole('button', { name: 'Check answer', exact: true }).click();
+    await p.getByText(/Correct within this part/).first().waitFor();
     checks++;
     await c.close();
   }
@@ -165,10 +170,14 @@ try {
   {
     const c = await context(), p = await c.newPage(), before = new Set();
     p.on('response', r => { if (r.url().includes('/_next/') && r.url().endsWith('.js')) before.add(r.url()); });
+    // The archive problem page hides the written solution and its calculator for now (SHOW_WRITTEN_SOLUTION).
     await p.goto(origin + '/dashboard/problems/ipho-2025-t1', { waitUntil: 'networkidle' });
-    // The unified workspace (#137) shows Your solution on the page. It is no longer a tab.
-    await p.getByRole('region', { name: 'Your solution', exact: true }).waitFor();
-    await p.getByRole('link', { name: 'Sign in to submit', exact: true }).waitFor();
+    await p.getByRole('tablist', { name: 'Problem steps', exact: true }).waitFor();
+    assert.equal(await p.getByRole('region', { name: 'Check your answer', exact: true }).count() + await p.getByRole('region', { name: 'Your solution', exact: true }).count(), 0, 'no answer column without automatic checks');
+    assert.equal(await p.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the archive page');
+    // The same calculator stays on the Guided reader of the same problem for a guest.
+    await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
+    await p.getByText('Equation calculator', { exact: true }).first().waitFor();
     await p.waitForLoadState('networkidle');
     const initial = new Set(before), extra = [];
     let release, block = new Promise(resolve => { release = resolve; });
@@ -202,16 +211,16 @@ try {
     await p.getByText('Equation calculator', { exact: true }).first().click();
     await p.waitForLoadState('networkidle');
     assert.equal(before.size, fetched, 'Reopening reuses the engine');
-    checks += 9;
+    checks += 11;
     await c.close();
   }
   // Failed optional preloads must not poison the next calculation attempt.
   {
     const c = await context(), p = await c.newPage(), loaded = new Set();
     p.on('response', r => { if (r.url().includes('/_next/') && r.url().endsWith('.js')) loaded.add(r.url()); });
-    await p.goto(origin + '/dashboard/problems/ipho-2025-t1', { waitUntil: 'networkidle' });
-    // The unified workspace (#137) shows Your solution on the page. It is no longer a tab.
-    await p.getByRole('region', { name: 'Your solution', exact: true }).waitFor();
+    // The Guided reader keeps the calculator while the archive problem page hides it (SHOW_WRITTEN_SOLUTION).
+    await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
+    await p.getByText('Equation calculator', { exact: true }).first().waitFor();
     await p.waitForLoadState('networkidle');
     const initial = new Set(loaded);
     let fail = true;
@@ -219,7 +228,10 @@ try {
     await p.getByText('Equation calculator', { exact: true }).first().click();
     await p.getByLabel('Equation', { exact: true }).first().fill('2+2');
     await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-    await p.getByText('Could not load the calculator. Please retry.', { exact: true }).waitFor();
+    await p.getByText("Calculator didn't load", { exact: true }).waitFor();
+    await p.getByText('Press Calculate to try again.', { exact: true }).waitFor();
+    // A load failure never blames the expression.
+    assert.equal(await p.getByText('Check the expression', { exact: true }).count(), 0);
     fail = false;
     await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
     await p.getByText('result = 4', { exact: true }).waitFor();

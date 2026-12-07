@@ -38,6 +38,6 @@ try{
  // Same here: the count drops at once, so the saved answer is what shows the unfavourite worked.
  const unfavouriteSaved=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/community/problem-stats'&&r.request().method()==='PUT');
  await page.keyboard.press('Enter');await authored.getByText('0 favourites',{exact:true}).waitFor();assert.equal((await unfavouriteSaved).status(),200);
- await pool.query("UPDATE authored_problem SET state='draft' WHERE id=$1",[p.id]);await page.reload();await authored.getByText('Problem is no longer public or statistics are unavailable.',{exact:true}).waitFor();assert.equal(await authored.getByRole('button',{name:'Favourite',exact:true}).count(),0);
+ await pool.query("UPDATE authored_problem SET state='draft' WHERE id=$1",[p.id]);await page.reload();await authored.getByText("Statistics aren't available for this problem right now.",{exact:true}).waitFor();assert.equal(await authored.getByRole('button',{name:'Favourite',exact:true}).count(),0);
  assert.deepEqual(errors,[]);console.log(JSON.stringify({result:'passed',views:2,artifacts:temp}));
 }finally{await browser?.close();if(server)await new Promise(r=>server.close(r));await pool.end();await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);await admin.end();}
