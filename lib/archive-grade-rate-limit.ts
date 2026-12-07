@@ -32,3 +32,18 @@ export function createArchiveGradeLimiter(policy: ArchiveGradeLimitPolicy = arch
     },
   };
 }
+
+export const sharedBucketWarning = "Archive checker: a request had no trusted client address, so it used the shared rate limit bucket. Check the platform forwarded header and the auth secret.";
+/**
+ * Warns that requests fall into the shared bucket, at most once per `intervalMs` per server instance. The message is
+ * fixed text: no address, header or secret ever goes in it.
+ */
+export function createSharedBucketWarner(now: () => number = Date.now, warn: (message: string) => void = (message) => console.warn(message), intervalMs = 60000) {
+  let last = -Infinity;
+  return () => {
+    const time = now();
+    if (time - last < intervalMs) return;
+    last = time;
+    warn(sharedBucketWarning);
+  };
+}

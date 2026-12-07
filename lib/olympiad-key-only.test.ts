@@ -60,10 +60,13 @@ test("key files refuse a duplicate id, a notation line on a native problem and a
   const parts = (keyOnlyFixture[keyOnlyFixtureId] as { parts: never[] }).parts;
   assert.throws(() => buildOlympiadDefinitions([keyOnlyFixture, keyOnlyFixture]), /Key defined twice/);
   assert.throws(() => buildOlympiadDefinitions([{ "eupho-2018-t1": { referenceNotation: "Use ell.", parts } }]), /notation line/);
-  for (const bad of ["Use m; g", "Use m — g", "Use m · g", " ", "x".repeat(201)])
+  for (const bad of ["Use m; g", "Use m \u2014 g", "Use m \u2013 g", "Use m \u00b7 g", "Use m \u2022 g", "Use m \u2219 g", "Use m \u22c5 g", "Use m\ng", " ", "x".repeat(201),
+    "Use m \u2010 g", "Use m \u2011 g", "Use m \u2012 g", "Use m \u2015 g", "Use m \u2212 g", "Use m\rg"])
     assert.throws(() => buildOlympiadDefinitions([{ [keyOnlyFixtureId]: { referenceNotation: bad, parts } }]), /notation line/, JSON.stringify(bad));
   assert.throws(() => buildOlympiadDefinitions([{ [keyOnlyFixtureId]: [] }]), /no parts/);
   assert.throws(() => olympiadAnswerFiles(buildOlympiadDefinitions([{ "ipho-1900-t1": parts }]), index.problems.map(p => p.id)), /Unknown archive identity/);
+  // A plain hyphen and a comma are fine.
+  assert.equal(buildOlympiadDefinitions([{ [keyOnlyFixtureId]: { referenceNotation: "Use m-dot for the mass flow, and g for gravity.", parts } }])[0].referenceNotation, "Use m-dot for the mass flow, and g for gravity.");
   // A plain array without a notation line keeps the original definition shape.
   assert.equal(Object.hasOwn(buildOlympiadDefinitions([{ [keyOnlyFixtureId]: parts }])[0], "referenceNotation"), false);
 });

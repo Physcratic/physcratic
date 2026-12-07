@@ -17,26 +17,19 @@ const { default: AxeBuilder } = tools('@axe-core/playwright');
 axeSettle.settleAxeBuilder(AxeBuilder);
 const { build } = createRequire(require.resolve('tsx'))('esbuild');
 import { nativeOlympiadContent } from '../lib/olympiad/native-content.ts';
+import { fixedSample, selectKeyedProblems } from './native-olympiad-selection.mjs';
 const index = JSON.parse(await readFile('lib/corpus/import-index.json','utf8'));
-// Which keyed problems to open. NATIVE_BROWSER_SAMPLE=all opens every one. Otherwise a fixed sample that covers every
-// answer kind and all three olympiads, the first key only problem, and every problem whose key or record changed
-// against NATIVE_BROWSER_BASE. A key or definition change always changes its generated grading file, which CI
-// rebuilds and diffs, so the changed files name the changed problems. If the diff cannot be read, every problem runs.
-const fixedSample = ['eupho-2018-t1','eupho-2018-t2','eupho-2022-t3','ipho-2012-t2','ipho-2010-t2','apho-2012-t1','apho-2012-t3','apho-2014-t2'];
-function changedIds() {
+// NATIVE_BROWSER_SAMPLE=all opens every keyed problem. With NATIVE_BROWSER_BASE the rules in native-olympiad-selection.mjs
+// apply to the files changed against it, and an unreadable diff opens every problem. Without a base, the fixed sample runs.
+function changedFiles() {
   const base = process.env.NATIVE_BROWSER_BASE;
-  if (!base) return null;
-  try {
-    const files = execFileSync('git',['diff','--name-only',base,'HEAD','--','public/corpus/grading','public/corpus/problems','public/corpus/english-problems'],{encoding:'utf8'}).split('\n').filter(Boolean);
-    // A shared key module changed. Its effect on each problem shows in the grading files, so only those are named.
-    return new Set(files.map(f => /\/((?:ipho|apho|eupho)-\d{4}-t\d+)\.json$/.exec(f)?.[1]).filter(Boolean));
-  } catch (e) { console.log('Could not diff against '+base+', running every keyed problem. '+e.message); return null; }
+  if (!base) return [];
+  try { return execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).split('\n').filter(Boolean); }
+  catch (e) { console.log('Could not diff against '+base+'. '+e.message); return null; }
 }
-const changed = process.env.NATIVE_BROWSER_SAMPLE === 'all' ? null : changedIds();
-const selected = changed === null && (process.env.NATIVE_BROWSER_SAMPLE === 'all' || process.env.NATIVE_BROWSER_BASE) ? olympiadDefinitions
-  : olympiadDefinitions.filter(d => fixedSample.includes(d.problemId) || changed?.has(d.problemId) || d === olympiadDefinitions.find(k => !Object.hasOwn(nativeOlympiadContent,k.problemId)));
+const { selected, reason } = selectKeyedProblems({ files: changedFiles(), definitions: olympiadDefinitions, nativeIds: new Set(Object.keys(nativeOlympiadContent)), all: process.env.NATIVE_BROWSER_SAMPLE === 'all' });
 assert.ok(fixedSample.every(id => olympiadDefinitions.some(d => d.problemId === id)), 'every sampled problem is keyed');
-console.log('Opening '+selected.length+' of '+olympiadDefinitions.length+' keyed problems'+(changed ? ', changed: '+([...changed].join(' ')||'none') : '')+'.');
+console.log('Opening '+selected.length+' of '+olympiadDefinitions.length+' keyed problems, '+reason+'.');
 const records = new Map(await Promise.all(selected.map(async d => [d.problemId,importedProblemSchema.parse(JSON.parse(await readFile('public'+index.problems.find(p=>p.id===d.problemId).path,'utf8')))])));
 const temp = await mkdtemp(join(tmpdir(),'physcratic-native-'));
 let browser,server,origin,checks=0,statelessPosts=0,persistentPosts=0;

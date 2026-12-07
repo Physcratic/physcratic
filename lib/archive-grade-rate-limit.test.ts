@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { createArchiveGradeLimiter, sharedArchiveClient } from "./archive-grade-rate-limit";
+import test, { mock } from "node:test";
+import { createArchiveGradeLimiter, createSharedBucketWarner, sharedArchiveClient, sharedBucketWarning } from "./archive-grade-rate-limit";
 import { archiveRequestMessages, handleArchiveGrade } from "./archive-grading-request";
 import { archiveVersion, getArchiveDefinition } from "./archive-grading/catalog";
 import { POST } from "../app/api/archive-grade/route";
@@ -67,4 +67,36 @@ test("the route keys each client by the trusted platform address", async () => {
     if (savedSite === undefined) delete process.env.NEXT_PUBLIC_SITE_URL; else process.env.NEXT_PUBLIC_SITE_URL = savedSite;
     for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
   }
+});
+
+test("the shared bucket warning is fixed text, at most once a minute", () => {
+  let now = 0;
+  const messages: string[] = [];
+  const warn = createSharedBucketWarner(() => now, (m) => messages.push(m));
+  warn(); warn(); now = 59_999; warn();
+  assert.deepEqual(messages, [sharedBucketWarning]);
+  now = 60_000; warn();
+  assert.equal(messages.length, 2);
+  assert.doesNotMatch(sharedBucketWarning, /\d+\.\d+\.\d+\.\d+|:[0-9a-f]{1,4}:|x-vercel|secret-value/i);
+});
+test("the route warns once when production requests fall into the shared bucket, and never with a trusted address", async () => {
+  const saved = { VERCEL: process.env.VERCEL, BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET, NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL, NODE_ENV: process.env.NODE_ENV };
+  const set = (env: Record<string, string | undefined>) => { for (const [k, v] of Object.entries(env)) if (v === undefined) delete process.env[k]; else process.env[k] = v; };
+  const warn = mock.method(console, "warn", () => {});
+  try {
+    set({ NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: origins[0], VERCEL: "1", BETTER_AUTH_SECRET: "unit-test-only-secret" });
+    const from = (ip: string) => { const r = post(); r.headers.set("x-vercel-forwarded-for", ip); return r; };
+    assert.equal((await POST(from("192.0.2.10"))).status, 200);
+    assert.equal(warn.mock.callCount(), 0, "a trusted address does not warn");
+    // A malformed forwarded header, then no auth secret, then not on Vercel: all fall into the shared bucket.
+    assert.equal((await POST(from("not-an-ip"))).status, 200);
+    set({ BETTER_AUTH_SECRET: undefined });
+    assert.equal((await POST(from("192.0.2.11"))).status, 200);
+    set({ VERCEL: undefined, BETTER_AUTH_SECRET: "unit-test-only-secret" });
+    assert.equal((await POST(from("192.0.2.12"))).status, 200);
+    assert.equal(warn.mock.callCount(), 1, "once per minute per instance");
+    const text = String(warn.mock.calls[0].arguments[0]);
+    assert.equal(text, sharedBucketWarning);
+    for (const leak of ["not-an-ip", "192.0.2", "unit-test-only-secret", "x-vercel-forwarded-for"]) assert.ok(!text.includes(leak), leak);
+  } finally { warn.mock.restore(); set(saved); }
 });

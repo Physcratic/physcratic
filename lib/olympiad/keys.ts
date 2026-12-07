@@ -57,7 +57,7 @@ const parts: Record<string, ArchiveKeyPart[]> = {
 };
 
 /** The copy rules a notation line must follow, so a key file cannot put a banned glyph on the page. */
-const notationGlyphs = /[\u2014\u2013;\u00b7\u2022\u2219\u22c5\n]/;
+const notationGlyphs = /[\u2010-\u2015\u2212;\u00b7\u2022\u2219\u22c5\n\r]/;
 /**
  * Turns key files into grading definitions. A problem with a native transcription keeps its original definition
  * exactly, so its version hash never moves. A key only problem (still on its original PDF or an unreviewed import)
