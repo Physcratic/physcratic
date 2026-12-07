@@ -87,7 +87,7 @@ Take $$r=0.20\ \mathrm m$$, $$\mu=0.25$$, $$\alpha=8.0\ \mathrm{rad/s^2}$$ and $
 
 ## (c)
 
-Bob wants the coin to stay put until the turntable reaches an angular speed $$\omega_0$$. Find the largest angular acceleration he can use, in terms of $$\mu$$, $$g$$, $$r$$ and $$\omega_0$$.`,
+Bob wants the coin to stay put until the turntable reaches an angular speed $$\omega_0$$. Assume $$\omega_0$$ is low enough that the coin could stay put at that speed on a turntable turning steadily. Find the largest angular acceleration he can use, in terms of $$\mu$$, $$g$$, $$r$$ and $$\omega_0$$.`,
     solution: String.raw`## (a)
 
 Until it slips, the coin moves on a circle of radius $$r$$ with the turntable. After a time $$t$$ the angular speed is $$\omega=\alpha t$$. The coin’s acceleration has two parts at right angles:
@@ -124,11 +124,11 @@ $$r^2\alpha^2+r^2\omega_0^4=\mu^2g^2.$$
 
 $$\boxed{\alpha_{\max}=\sqrt{\frac{\mu^2g^2}{r^2}-\omega_0^4}.}$$
 
-A smaller $$\alpha$$ leaves friction to spare at $$\omega_0$$. This needs $$\omega_0^2<\mu g/r$$, which is the condition for the coin to stay at $$\omega_0$$ even on a turntable at steady speed.`,
+A smaller $$\alpha$$ leaves friction to spare at $$\omega_0$$. The square root is real because the statement assumes the coin could stay put at $$\omega_0$$ on a turntable turning steadily, which means $$r\omega_0^2<\mu g$$.`,
     hints: {
       a: [
-        String.raw`The coin speeds up along its circle and also needs a pull toward the axis. Friction has to do both jobs at once.`,
-        String.raw`Write the two parts of the acceleration, $$r\alpha$$ along the circle and $$r\omega^2$$ toward the axis, with $$\omega=\alpha t$$. They are at right angles.`,
+        String.raw`The coin speeds up along its circle and also needs a pull towards the axis. Friction has to do both jobs at once.`,
+        String.raw`Write the two parts of the acceleration, $$r\alpha$$ along the circle and $$r\omega^2$$ towards the axis, with $$\omega=\alpha t$$. They are at right angles.`,
         String.raw`The coin slips when $$\sqrt{(r\alpha)^2+(r\alpha^2t^2)^2}=\mu g$$. Square it and solve for $$t^4$$.`,
       ],
       b: [
@@ -174,7 +174,7 @@ A thin glass lens has a focal length of $$10\ \mathrm{cm}$$ in air. The glass ha
 
 ## (c)
 
-Bob stands $$3.0\ \mathrm m$$ in front of a large flat mirror on a wall and walks straight toward it at $$0.60\ \mathrm{m/s}$$. At what speed does his image approach him?
+Bob stands $$3.0\ \mathrm m$$ in front of a large flat mirror on a wall and walks straight towards it at $$0.60\ \mathrm{m/s}$$. At what speed does his image approach him?
 
 (1) $$1.2\ \mathrm{m/s}$$
 
@@ -192,7 +192,9 @@ A swimming pool is $$2.0\ \mathrm m$$ deep and full of still water of refractive
 
 (2) $$2.0\ \mathrm m$$, because light that leaves the water straight up is not bent
 
-(3) $$1.5\ \mathrm m$$`,
+(3) $$1.5\ \mathrm m$$
+
+(4) About $$1.0\ \mathrm m$$, half the real depth`,
     solution: String.raw`## (a)
 
 Every point of the flame sends light to the whole lens. The rays that pass through the lower half of the lens still meet at the same image point as before, so every point of the image is still formed. Only half as much light reaches each image point.
@@ -233,7 +235,7 @@ $$d'=\frac{d\tan\theta}{\tan\phi}\approx\frac{d\theta}{n\theta}=\frac dn=\frac{2
 
 $$\boxed{3}$$
 
-Option (1) multiplies by $$n$$ where it should divide, and so makes the pool look deeper. Option (2) is right that the one ray going straight up is not bent, but a single ray does not show depth. The eye judges depth from a narrow bundle of rays, and the rays at small angles are bent away from the vertical.`,
+Option (1) multiplies by $$n$$ where it should divide, and so makes the pool look deeper. Option (2) is right that the one ray going straight up is not bent, but a single ray does not show depth. The eye judges depth from a narrow bundle of rays, and the rays at small angles are bent away from the vertical. Option (4) halves the depth, which would need a refractive index of $$2$$, well above the $$4/3$$ of water.`,
     hints: {
       a: [
         String.raw`Think about which parts of the lens the light from a single point of the flame passes through.`,
@@ -251,7 +253,7 @@ Option (1) multiplies by $$n$$ where it should divide, and so makes the pool loo
         String.raw`That distance is $$2x$$. Take its rate of change, knowing that $$x$$ falls at $$0.60\ \mathrm{m/s}$$.`,
       ],
       d: [
-        String.raw`Light from the coin bends as it leaves the water. Does it bend toward the vertical or away from it?`,
+        String.raw`Light from the coin bends as it leaves the water. Does it bend towards the vertical or away from it?`,
         String.raw`Follow a ray at a small angle to the vertical, use Snell’s law at the surface and trace the ray in air back down until it meets the vertical line through the coin.`,
         String.raw`For small angles the apparent depth is the real depth divided by the refractive index of the water.`,
       ],
@@ -279,7 +281,7 @@ Use $$\frac1u+\frac1v=\frac1f$$ with real distances positive. The first pass thr
 
 $$\frac1{v_1}=\frac1{20}-\frac1{30}=\frac1{60},\qquad v_1=60\ \mathrm{cm}.$$
 
-This image would form $$60\ \mathrm{cm}$$ behind the lens, but the mirror is in the way at $$50\ \mathrm{cm}$$. The light converging toward a point $$10\ \mathrm{cm}$$ behind the mirror is reflected and meets instead at the mirror image of that point, $$10\ \mathrm{cm}$$ in front of the mirror. That is $$40\ \mathrm{cm}$$ from the lens, on the mirror side.
+This image would form $$60\ \mathrm{cm}$$ behind the lens, but the mirror is in the way at $$50\ \mathrm{cm}$$. The light converging towards a point $$10\ \mathrm{cm}$$ behind the mirror is reflected and meets instead at the mirror image of that point, $$10\ \mathrm{cm}$$ in front of the mirror. That is $$40\ \mathrm{cm}$$ from the lens, on the mirror side.
 
 The light then spreads out from this point and reaches the lens again. For the second pass it is a real object at $$u_3=40\ \mathrm{cm}$$:
 
@@ -312,7 +314,7 @@ With $$u=30\ \mathrm{cm}$$ and $$f=20\ \mathrm{cm}$$ this is $$60\ \mathrm{cm}$$
       a: [
         String.raw`Take it one step at a time: the lens, then the mirror, then the lens again. Each image is the object for the next step.`,
         String.raw`The first image is at $$60\ \mathrm{cm}$$, which is behind the mirror. The mirror reflects the converging light to the mirror image of that point.`,
-        String.raw`The point after the mirror is $$40\ \mathrm{cm}$$ from the lens. Use it as a real object for the second pass through the lens.`,
+        String.raw`The mirror sends the light to a point $$10\ \mathrm{cm}$$ in front of the mirror. Find how far that point is from the lens and use it as a real object for the second pass.`,
       ],
       b: [
         String.raw`The total magnification is the product of the magnifications of the three steps.`,

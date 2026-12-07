@@ -158,7 +158,7 @@ test("copy: rules from lib/copy-rules.ts, no separator glyphs, curly apostrophes
       assert.doesNotMatch(text, /[·•‧∙⋅]/, `${seed.id}: separator glyph`);
       assert.doesNotMatch(outsideMaths, /\|/, `${seed.id}: bar as a separator`);
       assert.doesNotMatch(outsideMaths, /'/, `${seed.id}: straight apostrophe`);
-      assert.doesNotMatch(outsideMaths, /\b(color|center|centered|meter|meters|liter|behavior|fiber|gray|analyze)\b/i, `${seed.id}: American spelling`);
+      assert.doesNotMatch(outsideMaths, /\b(color|center|centered|meter|meters|liter|behavior|fiber|gray|analyze|toward)\b/i, `${seed.id}: American spelling`);
     }
     assert.ok(seed.summary.length >= 20, seed.id);
     // The only people named are Bob and Jeff, and both are he.
@@ -299,17 +299,35 @@ test("check A: Light and Heavy Strings Joined, shooting along the string for its
 
 test("check A: Lens, Mirror and Pool, each option worked out by tracing rays or stepping in time", () => {
   const key = (letter: string) => keyValue("lens-mirror-and-pool", `${letter}.option`);
-  // (a) Rays from the tip of the flame through the whole lens and through its lower half meet at one point.
+  // (a) Trace the tip (+0.02) and the base (-0.02) of the flame. The card blocks every ray that meets the top half of
+  // the lens, so only rays through the lower half reach the screen. The option follows from what the trace shows.
   {
-    const f = 0.1, u = 0.3, tip = 0.02, v = 1 / (1 / f - 1 / u), aperture = 0.025;
-    const hit = (lensHeight: number) => { const slope = (lensHeight - tip) / u; const after = slope - lensHeight / f; return lensHeight + after * v; };
-    const whole = Array.from({ length: 201 }, (_, i) => -aperture + (2 * aperture * i) / 200).map(hit);
-    const lower = Array.from({ length: 101 }, (_, i) => -aperture + (aperture * i) / 100).map(hit);
-    const spread = (list: number[]) => Math.max(...list) - Math.min(...list);
-    assert.ok(spread(whole) < 1e-12 && spread(lower) < 1e-12 && Math.abs(lower[0] - whole[0]) < 1e-12, "the image point does not move or blur");
-    // Every image point is still formed, by half the light.
-    const shown = spread(lower) < 1e-12 && lower.length / whole.length < 0.6 ? 2 : 0;
-    assert.equal(shown, key("a"));
+    const f = 0.1, u = 0.3, v = 1 / (1 / f - 1 / u), aperture = 0.025, rays = 201;
+    const heights = Array.from({ length: rays }, (_, i) => -aperture + (2 * aperture * i) / (rays - 1));
+    /** Where a ray from an object point at height y, through the lens at height h, meets the screen. */
+    const hit = (y: number, h: number) => h + ((h - y) / u - h / f) * v;
+    /** The arrival points on the screen of the rays from one object point that get past a blocker. */
+    const trace = (y: number, blocked: (y: number, h: number) => boolean) => heights.filter((h) => !blocked(y, h)).map((h) => hit(y, h));
+    const spread = (list: number[]) => (list.length ? Math.max(...list) - Math.min(...list) : 0);
+    /** The option number the trace points to, numbered as in the statement. */
+    const classify = (blocked: (y: number, h: number) => boolean) => {
+      const tip = trace(0.02, blocked), base = trace(-0.02, blocked);
+      const tipShown = tip.length > 0, baseShown = base.length > 0;
+      // The image is upside down, so a missing point is in the top half of the image when its image lies above the axis.
+      const missingTop = (y: number) => hit(y, 0) > 0;
+      if (!tipShown || !baseShown) return missingTop(!tipShown ? 0.02 : -0.02) ? 1 : 3;
+      const sharp = spread(tip) < 1e-12 && spread(base) < 1e-12;
+      if (!sharp) return 4;
+      const kept = (tip.length + base.length) / (2 * rays);
+      const dimmer = kept > 0.4 && kept < 0.6;
+      return dimmer ? 2 : 0;
+    };
+    assert.equal(classify((_, h) => h > 0), key("a"), "the card over the top half of the lens");
+    // Controls, so the classifier is known to reach the other options. No card leaves the image unchanged. A card at the
+    // flame that hides its tip removes the bottom of the upside down image, and one that hides its base removes the top.
+    assert.equal(classify(() => false), 0);
+    assert.equal(classify((y) => y > 0), 3);
+    assert.equal(classify((y) => y < 0), 1);
   }
   // (b) A thin biconvex lens traced with Snell's law at both curved faces, in air and in water.
   {
@@ -330,7 +348,7 @@ test("check A: Lens, Mirror and Pool, each option worked out by tracing rays or 
     const shown = ratio > 1 ? 4 : ratio < 0 ? 3 : Math.abs(ratio - 1) < 1e-3 ? 1 : 2;
     assert.equal(shown, key("b"));
   }
-  // (c) Step Bob toward the mirror and keep his image as far behind it as he is in front.
+  // (c) Step Bob towards the mirror and keep his image as far behind it as he is in front.
   {
     let bob = -3, t = 0;
     const gap = () => Math.abs(-bob - bob);
@@ -345,7 +363,7 @@ test("check A: Lens, Mirror and Pool, each option worked out by tracing rays or 
     const n = 4 / 3, depth = 2, theta = 1e-4;
     const across = depth * Math.tan(theta), phi = Math.asin(n * Math.sin(theta));
     const seen = across / Math.tan(phi);
-    const listed = [2.7, 2.0, 1.5];
+    const listed = [2.7, 2.0, 1.5, 1.0];
     assert.equal(listed.indexOf(listed.reduce((best, value) => (Math.abs(value - seen) < Math.abs(best - seen) ? value : best))) + 1, key("d"));
   }
 });
