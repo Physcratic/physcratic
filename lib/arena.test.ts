@@ -6,18 +6,11 @@ import katex from "katex";
 import { arenaProblemSchema, filterArena, type ArenaCatalogEntry } from "./arena-schema";
 import catalog from "./arena/index.json";
 import { getEstimatedProblemElo } from "./problem-archive";
-import { source01 } from "./arena/source-01";
-import { source02 } from "./arena/source-02";
-import { source03 } from "./arena/source-03";
-import { source04 } from "./arena/source-04";
-import { source05 } from "./arena/source-05";
-import { source06 } from "./arena/source-06";
-import { source07 } from "./arena/source-07";
-import { source08 } from "./arena/source-08";
+import { arenaSeeds } from "./arena/sources";
 
 
 const entries = catalog.problems as ArenaCatalogEntry[];
-const seedCount = [source01, source02, source03, source04, source05, source06, source07, source08].reduce((sum, source) => sum + source.length, 0);
+const seedCount = arenaSeeds.length;
 /** How many Arena problems have a rating from min up to, but not including, max. */
 const rated = (min: number, max: number) => entries.filter((entry) => getEstimatedProblemElo(entry.id) >= min && getEstimatedProblemElo(entry.id) < max).length;
 const problems = entries.map((entry) => arenaProblemSchema.parse(JSON.parse(readFileSync(join(process.cwd(), "public", entry.path), "utf8"))));
