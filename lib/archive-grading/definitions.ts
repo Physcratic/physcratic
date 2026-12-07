@@ -15,7 +15,13 @@ export type ArchiveKeyPart = Omit<PublicPart, "symbols" | "symbolConditions"> & 
   | { kind: "special"; canonical: string; alternatives: string[]; wrong: string[]; policy: "positive-infinity" }
   | { kind: "self-review"; reason: string }
 );
-export type ArchiveDefinition = { problemId: string; keyVersion: number; content: string; parts: ArchiveKeyPart[] };
+/** `referenceNotation` is set only for a key only problem, one without a native transcription. Absent, it is not part of the version hash. */
+export type ArchiveDefinition = { problemId: string; keyVersion: number; content: string; parts: ArchiveKeyPart[]; referenceNotation?: string };
+/**
+ * One problem's entry in an olympiad key file. The plain parts array is the original form. The object form adds
+ * `referenceNotation`, one short line naming the symbols the boxes use, shown above the boxes of a key only problem.
+ */
+export type OlympiadKeyEntry = ArchiveKeyPart[] | { referenceNotation?: string; parts: ArchiveKeyPart[] };
 
 export function numeric(id: string, label: string, target: number, unit: string, options: { absTol?: number; relTol?: number; canonical?: string; alternatives?: string[]; help?: string; sourcePart?: string } = {}): ArchiveKeyPart {
   return { id, sourcePart: options.sourcePart ?? (id.split(".").slice(0, -1).join(".") || "Answer"), label, kind: "numeric", unit, symbols: [], target,
