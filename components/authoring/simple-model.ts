@@ -302,25 +302,42 @@ export const answersWithSubParts = (d: EditorDraft, partId: string) => groupOf(d
  * The draft as it is saved and published. The server wants a key for every part, so a lead-in that is not manual yet gets
  * the explicit manual key here. Only an empty answer is filled, never a typed one. The author never sees it, and it is not
  * the author picking hand-grading: isHandGraded reads only the parts the author marked. The draft passed in is not changed.
+ * A save passes `written`, and the ids of the parts given the key are added to it, so the editor knows which manual keys
+ * it wrote in this session. An empty expression key loses its angle unit and exclusions here. The server keeps neither
+ * on a manual key, and it refuses an expression key with nothing typed, so they could never be saved.
  */
-export function withLeadInKeys(d: EditorDraft): EditorDraft {
+export function withLeadInKeys(d: EditorDraft, written?: Set<string>): EditorDraft {
   const ids = allParts(d).map((r) => r.part.id).filter((id) => isLeadIn(d, id) && privateFor(d, id).key?.kind !== "manual");
   if (ids.length === 0) return d;
   const next = structuredClone(d);
   for (const id of ids) {
     allParts(next).find((r) => r.part.id === id)!.part.answerMode = "manual";
     upsertPrivate(next, { ...privateFor(next, id), key: { kind: "manual" } });
+    written?.add(id);
   }
   return next;
 }
+/** How the draft got from one state to the next, as the lead-in reset reads it. */
+export type DraftChange = {
+  /** True when the author edited the draft in the steps. False for a whole draft put in place: a load, a saved copy or a restore. */
+  byAuthor: boolean;
+  /** The parts whose manual key withLeadInKeys wrote in this editing session. */
+  written: ReadonlySet<string>;
+  /** The parts the author marked hand-graded in this browser. */
+  marked?: ReadonlySet<string>;
+};
 /**
- * The parts that were lead-ins in `before` and lost their sub-parts in `after`, still with exactly the manual key a save
- * gave them and not marked hand-graded by the author. Simple puts each back to an empty answer, so it asks for one again.
+ * The parts that were lead-ins in `before` and lost their sub-parts in `after` through the author's own edit, still with
+ * exactly the manual key this session's save gave them, and not marked hand-graded. Simple puts each back to an empty
+ * answer, so it asks for one again. A manual key that was already there when the draft loaded or was restored is the
+ * author's choice, perhaps made in another browser, so it is never reset.
  */
-export function formerLeadIns(before: EditorDraft, after: EditorDraft, marked: ReadonlySet<string> = new Set()): string[] {
+export function formerLeadIns(before: EditorDraft, after: EditorDraft, change: DraftChange): string[] {
+  if (!change.byAuthor) return [];
+  const marked = change.marked ?? new Set<string>();
   return allParts(after).map((r) => r.part.id).filter((id) => {
     const key = privateFor(after, id).key;
-    return allParts(before).some((r) => r.part.id === id) && isLeadIn(before, id) && groupOf(after, id).length === 1 && key?.kind === "manual" && Object.keys(key).length === 1 && !marked.has(id);
+    return change.written.has(id) && allParts(before).some((r) => r.part.id === id) && isLeadIn(before, id) && groupOf(after, id).length === 1 && key?.kind === "manual" && Object.keys(key).length === 1 && !marked.has(id);
   });
 }
 /** One spelling for a label: (a), [a], A and a are the same label. */

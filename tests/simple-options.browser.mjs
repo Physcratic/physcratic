@@ -758,6 +758,8 @@ try {
   }
 
   const until = async (check, label) => { for (let i = 0; i < 100; i++) { if (await check()) return; await new Promise((r) => setTimeout(r, 100)); } throw Error(`Timed out: ${label}`); };
+  // Lets React render and run its effects a few times, so a reset that should not happen would have happened by now.
+  const settle = async (page) => { for (let i = 0; i < 5; i++) await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null)))); await page.waitForTimeout(300); };
   // 17. A typed answer keeps its box when sub-parts are added, with a line saying how to make the part an introduction.
   // Clearing the answer makes it a lead-in. One rule with the student page: a part with sub-parts is a lead-in only when its answer is empty or manual.
   for (const width of [375, 1440]) {
@@ -785,10 +787,12 @@ try {
     await context.close();
   }
 
-  // 18. After a save gives the lead-in its manual key, removing its sub-parts makes the bar ask for the final answer again.
+  // 18. After a save in this session gives the lead-in its manual key, removing its sub-parts makes the bar ask for the final answer again.
   {
-    const { context, page } = await open("draft", { width: 1440, extra: "&leadin=1&leadkey=manual", step: "Answer" });
+    const { context, page } = await open("draft", { width: 1440, extra: "&leadin=1", step: "Answer" });
     assert.equal(await barStatus(page), "Ready to publish");
+    await page.evaluate(() => window.__save());
+    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "manual");
     await goStep(page, "Question");
     const step = page.locator("[data-studio-step]:not([hidden])");
     for (const sub of ["a(ii)", "a(i)"]) await step.getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
@@ -796,6 +800,37 @@ try {
     await until(async () => (await barStatus(page)) !== "Ready to publish", "the bar asks for the final answer");
     await publish(page);
     await page.getByRole("alert").filter({ hasText: "Add the final answer." }).waitFor();
+    checks++;
+    await context.close();
+  }
+
+  // 18b. A manual key the draft loaded with is the author's, perhaps marked hand-graded on another device. Removing the sub-parts keeps it.
+  {
+    const { context, page } = await open("draft", { width: 1440, extra: "&leadin=1&leadkey=manual", step: "Question" });
+    const step = page.locator("[data-studio-step]:not([hidden])");
+    for (const sub of ["a(ii)", "a(i)"]) await step.getByRole("button", { name: `Remove part ${sub}`, exact: true }).click();
+    await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1);
+    await settle(page);
+    assert.deepEqual(await page.evaluate(() => window.__draft.privateParts[0].key), { kind: "manual" }, "the loaded manual key stays");
+    checks++;
+    await context.close();
+  }
+
+  // 18c. A restore that puts back a draft without a(i) and a(ii) keeps the manual key, even one this session's save wrote.
+  {
+    const { context, page } = await open("draft", { width: 1440, extra: "&leadin=1", step: "Question" });
+    await page.evaluate(() => window.__save());
+    await page.waitForFunction(() => window.__draft.privateParts[0].key?.kind === "manual");
+    await page.evaluate(() => {
+      const next = structuredClone(window.__draft);
+      const keep = next.content.sections[0].parts[0].id;
+      next.content.sections[0].parts = next.content.sections[0].parts.slice(0, 1);
+      next.privateParts = next.privateParts.filter((p) => p.partId === keep);
+      window.__replace(next);
+    });
+    await page.waitForFunction(() => window.__draft.content.sections[0].parts.length === 1);
+    await settle(page);
+    assert.deepEqual(await page.evaluate(() => window.__draft.privateParts[0].key), { kind: "manual" }, "the restored manual key stays");
     checks++;
     await context.close();
   }

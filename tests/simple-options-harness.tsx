@@ -112,6 +112,8 @@ function start(): EditorDraft {
   }
   return d;
 }
+// The parts whose manual key a save in this page's session wrote, as the real editor keeps them.
+const written = new Set<string>();
 function Harness() {
   const [draft, setDraft] = useState(start);
   // The real editor lists each statement image as an attachment after every edit, so this does too.
@@ -123,6 +125,10 @@ function Harness() {
     // What a save sends and the server schema accepts, as the editor would read it back.
     w.__saved = () => { const saved = authoredDraftSchema.parse({ problemId: draft.problemId, version: draft.version, ...draftPayload(draft) }); return JSON.parse(JSON.stringify({ content: saved.content, privateParts: saved.privateParts })); };
     w.__noopEdit = () => edit(() => {});
+    // A save: the saved copy, with a lead-in's manual key, replaces the draft whole, as the real editor's does.
+    (w as unknown as { __save: () => void }).__save = () => setDraft((d) => withLeadInKeys(d, written));
+    // A whole draft put in place, as a restore or a loaded server copy does. It is not an edit the author made.
+    (w as unknown as { __replace: (next: EditorDraft) => void }).__replace = (next) => setDraft(next);
     // Whether the server would publish the draft as the real editor saves it, with a lead-in's key filled in.
     (w as unknown as { __savedPublishes: () => boolean }).__savedPublishes = () => publishableDraftSchema.safeParse({ problemId: draft.problemId, version: draft.version, ...draftPayload(withLeadInKeys(draft)) }).success;
   }, [draft, edit]);
@@ -133,7 +139,7 @@ function Harness() {
     <ConfirmProvider><AuthorMediaProvider problemId={draft.problemId} disabled={false} pending={() => {}}>
       <main className="mx-auto max-w-3xl p-4">
         <h1 className="sr-only">Simple editor test</h1>
-        <SimpleEditor draft={draft} userId="browser-author" edit={edit} locked={false} provisional={params.get("provisional") === "1"} otherIssues={otherIssues} onPublish={() => ((window as unknown as { __published: number }).__published = ((window as unknown as { __published?: number }).__published ?? 0) + 1)} publishing={false} onUnpublish={() => ((window as unknown as { __unpublished: number }).__unpublished = ((window as unknown as { __unpublished?: number }).__unpublished ?? 0) + 1)} />
+        <SimpleEditor draft={draft} userId="browser-author" edit={edit} locked={false} provisional={params.get("provisional") === "1"} otherIssues={otherIssues} onPublish={() => ((window as unknown as { __published: number }).__published = ((window as unknown as { __published?: number }).__published ?? 0) + 1)} publishing={false} autoLeadIns={written} onUnpublish={() => ((window as unknown as { __unpublished: number }).__unpublished = ((window as unknown as { __unpublished?: number }).__unpublished ?? 0) + 1)} />
       </main>
     </AuthorMediaProvider></ConfirmProvider>
   );

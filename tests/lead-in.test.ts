@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
-import { publishableDraftSchema } from "../lib/problem-authoring";
+import { authoredDraftSchema, authoredKeySchema, publishableDraftSchema } from "../lib/problem-authoring";
 import { draftPayload, newProblem, type EditorDraft } from "../lib/problem-authoring-editor";
 import { isLeadInPart, isPublishedLeadIn, leadsSubParts, publishedLeadIns } from "../lib/part-groups";
 import { answerPart, answerableParts } from "../lib/authored-answer-form";
@@ -298,28 +298,102 @@ test("an invalid typed key on a parent with sub-parts is a blocker the author ca
   assert.equal(blockerJump(blocker!, d).field, `answer:${a}`, "and opens the part's answer");
 });
 
-test("a lead-in that loses its sub-parts after a save goes back to an empty answer and asks for it", () => {
-  const before = withLeadInKeys(leadInDraft());
+test("a lead-in that loses its sub-parts after a save in this session goes back to an empty answer and asks for it", () => {
+  const written = new Set<string>();
+  const before = withLeadInKeys(leadInDraft(), written);
   const a = idOf(before, "a");
+  assert.deepEqual([...written], [a], "the save records the part it gave the manual key");
+  const edit = { byAuthor: true, written };
   const after = structuredClone(before);
   removePart(after, idOf(after, "a(i)"));
-  assert.deepEqual(formerLeadIns(before, after), [], "one sub-part left, still a lead-in");
+  assert.deepEqual(formerLeadIns(before, after, edit), [], "one sub-part left, still a lead-in");
   const last = structuredClone(after);
   removePart(last, idOf(last, "a(ii)"));
-  assert.deepEqual(formerLeadIns(after, last), [a]);
+  assert.deepEqual(formerLeadIns(after, last, edit), [a]);
   assert.equal(stepSummary(last).blockers.length, 0, "with the manual key the bar would say Ready to publish");
-  for (const id of formerLeadIns(after, last)) setDefaultAnswer(last, id);
+  for (const id of formerLeadIns(after, last, edit)) setDefaultAnswer(last, id);
   assert.equal(privateFor(last, a).key, null);
   assert.deepEqual(asked(last, a), ["Add the worked solution, or upload a solution PDF.", "Add the final answer."]);
   assert.deepEqual(stepSummary(last).blockers.map((b) => [b.code, b.partId]), [["part-needs-key", a]], "the bar asks for the final answer");
   // A sub-part renamed out of the group counts too.
   const renamed = structuredClone(after);
   allParts(renamed).find((r) => r.part.label === "a(ii)")!.part.label = "Part two";
-  assert.deepEqual(formerLeadIns(after, renamed), [a]);
+  assert.deepEqual(formerLeadIns(after, renamed, edit), [a]);
   // A part the author marked hand-graded keeps its manual key.
-  assert.deepEqual(formerLeadIns(after, last, new Set([a])), []);
+  assert.deepEqual(formerLeadIns(after, last, { ...edit, marked: new Set([a]) }), []);
   // A part that was never a lead-in is left alone.
-  assert.deepEqual(formerLeadIns(last, last), []);
+  assert.deepEqual(formerLeadIns(last, last, edit), []);
+});
+
+/** A lead-in whose manual key a save in this session wrote, and the same draft with both sub-parts gone. */
+function savedThenEmptied() {
+  const written = new Set<string>();
+  const before = withLeadInKeys(leadInDraft(), written);
+  const after = structuredClone(before);
+  for (const label of ["a(ii)", "a(i)"]) removePart(after, idOf(after, label));
+  return { written, before, after, a: idOf(before, "a") };
+}
+
+test("a reload with a manual key and no sub-part keeps the key", () => {
+  const { written, before, after, a } = savedThenEmptied();
+  // The reloaded copy is put in place whole, and the new page has written nothing yet.
+  assert.deepEqual(formerLeadIns(before, after, { byAuthor: false, written }), [], "the reload itself is not the author's edit");
+  assert.deepEqual(formerLeadIns(before, after, { byAuthor: false, written: new Set() }), []);
+  // Editing the reloaded draft afterwards leaves the key alone too: it was never a lead-in in this session.
+  const edited = structuredClone(after);
+  setQuestion(edited, a, words("Two springs hang from a steel ceiling."));
+  assert.deepEqual(formerLeadIns(after, edited, { byAuthor: true, written: new Set() }), []);
+  assert.deepEqual(privateFor(edited, a).key, { kind: "manual" });
+});
+
+test("a restore that drops a(i) keeps the manual key", () => {
+  const written = new Set<string>();
+  const saved = withLeadInKeys(leadInDraft(), written);
+  const a = idOf(saved, "a");
+  const once = structuredClone(saved);
+  removePart(once, idOf(once, "a(ii)"));
+  // The restored copy has no a(i) either. It replaces the draft whole, even though this session wrote the key.
+  const restored = structuredClone(once);
+  removePart(restored, idOf(restored, "a(i)"));
+  assert.deepEqual(formerLeadIns(once, restored, { byAuthor: false, written }), []);
+  assert.deepEqual(privateFor(restored, a).key, { kind: "manual" });
+});
+
+test("a part marked hand-graded on another device keeps its manual key when the author removes its sub-part", () => {
+  // The draft loads with a manual key on a and a sub-part. This browser has no mark for it and this session wrote nothing.
+  const loaded = withLeadInKeys(leadInDraft());
+  const a = idOf(loaded, "a");
+  const after = structuredClone(loaded);
+  for (const label of ["a(ii)", "a(i)"]) removePart(after, idOf(after, label));
+  assert.deepEqual(formerLeadIns(loaded, after, { byAuthor: true, written: new Set(), marked: new Set() }), []);
+  assert.deepEqual(privateFor(after, a).key, { kind: "manual" });
+  // The same edit after this session's own save does reset it.
+  const { written, before, after: emptied } = savedThenEmptied();
+  assert.deepEqual(formerLeadIns(before, emptied, { byAuthor: true, written }).length, 1);
+});
+
+test("saving a lead-in with an empty expression key drops its settings, which the server could never store", () => {
+  const d = leadInDraft();
+  const a = idOf(d, "a");
+  const blank = { kind: "expression" as const, expected: "", variables: [], angleUnit: "degrees" as const, exclusions: ["x = 0"] };
+  d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, key: blank } : p));
+  assert.equal(isLeadIn(d, a), true, "an expression with nothing typed is an empty answer");
+  // Without the lead-in key the draft cannot be saved at all: the server wants something typed in an expression key.
+  assert.equal(authoredDraftSchema.safeParse({ problemId: d.problemId, version: 1, ...draftPayload(d) }).success, false);
+  // A manual key holds nothing but its kind, so the angle unit and exclusions have nowhere to go.
+  assert.equal(authoredKeySchema.safeParse({ kind: "manual", angleUnit: "degrees", exclusions: ["x = 0"] }).success, false);
+  const saved = withLeadInKeys(d);
+  assert.deepEqual(privateFor(saved, a).key, { kind: "manual" });
+  assert.equal(accepts(saved), true);
+  assert.deepEqual(privateFor(d, a).key, blank, "the draft on screen keeps them until the saved copy replaces it");
+  // A typed key with its own tolerance is never touched.
+  const typed = leadInDraft();
+  const t = idOf(typed, "a");
+  applyAnswer(typed, t, readAnswer("2"), "2");
+  const key = { ...(privateFor(typed, t).key as Extract<NonNullable<ReturnType<typeof privateFor>["key"]>, { kind: "numeric" }>), absTol: 0.5, relTol: 0.02 };
+  typed.privateParts = typed.privateParts.map((p) => (p.partId === t ? { ...p, key } : p));
+  assert.equal(withLeadInKeys(typed), typed);
+  assert.deepEqual(privateFor(typed, t).key, key);
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -362,4 +436,18 @@ test("a non lead-in part with a solution PDF uploaded is not asked for typed wor
   assert.equal(isLeadIn(d, idOf(d, "a")), false);
   assert.deepEqual(asked(d, idOf(d, "a")), ["Add the final answer."]);
   assert.ok(!simpleIssues(d).some((i) => i.message === SOLUTION_ASK), "no part asks for typed working");
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Current behavior, kept on purpose while the owner decides whether the student page rule needs a gate
+// ---------------------------------------------------------------------------------------------------------------
+
+test("current behavior pending the owner's gate decision: a published [a manual, a(i) numeric] shows no answer box and no Answer button for a", () => {
+  // If the owner adds a gate, change the expectations here: a published manual parent with sub-parts is a lead-in today.
+  const parts = [{ id: "a", label: "a", answerMode: "manual" as const }, { id: "a(i)", label: "a(i)", answerMode: "numeric" as const }];
+  // The statement shows the Answer part button only where isPublishedLeadIn is false.
+  assert.equal(isPublishedLeadIn(parts, 0), true, "no Answer button for a");
+  assert.equal(isPublishedLeadIn(parts, 1), false, "a(i) keeps its Answer button");
+  // The answer form holds a box for each answerable part.
+  assert.deepEqual(answerableParts([{ parts }]).map((p) => p.id), ["a(i)"], "no answer box for a");
 });

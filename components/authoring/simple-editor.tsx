@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, BookOpen, Check, ChevronDown, CircleAlert, Eye, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MathAnswerField } from "@/components/physics/math-answer-field";
@@ -117,10 +117,17 @@ export type SimpleProps = {
   onUnpublish?: () => void;
   /** Opens the editor's Student preview. The Review step offers it. */
   onPreview?: () => void;
+  /** The parts whose manual key a save in this editing session wrote through withLeadInKeys. */
+  autoLeadIns?: ReadonlySet<string>;
 };
+const noAutoLeadIns: ReadonlySet<string> = new Set();
 
 export function SimpleEditor(props: SimpleProps) {
-  const { draft, userId, edit, locked, provisional, otherIssues, onPublish, publishing, onUnpublish, onPreview } = props;
+  const { draft, userId, edit: putEdit, locked, provisional, otherIssues, onPublish, publishing, onUnpublish, onPreview, autoLeadIns = noAutoLeadIns } = props;
+  // Every edit Simple makes is the author's. A draft the editor puts in place, such as a load, a saved copy or a restore,
+  // does not come through here, so the lead-in reset below can tell the two apart.
+  const byAuthor = useRef(false);
+  const edit = useCallback((fn: (d: EditorDraft) => void) => { byAuthor.current = true; putEdit(fn); }, [putEdit]);
   const confirm = useConfirm();
   const workflowKey = `physcratic.studio.files.v1:${userId}:${draft.problemId}`;
   /** What the author typed for each answer, which can be ahead of the saved key when it cannot be read yet. */
@@ -158,18 +165,23 @@ export function SimpleEditor(props: SimpleProps) {
   // A draft can have no part yet. Simple starts it with part a.
   const noParts = parts.length === 0;
   useEffect(() => {
-    if (noParts && !locked) edit((d) => ensureSimpleShape(d));
-  }, [noParts, locked, edit]);
+    if (noParts && !locked) putEdit((d) => ensureSimpleShape(d));
+  }, [noParts, locked, putEdit]);
   // A lead-in that loses its sub-parts keeps the manual key a save gave it. In the steps it goes back to an empty answer,
-  // so the bar and Publish both ask for the final answer. In PDF mode a saved manual key is the author's pick, so it stays.
+  // so the bar and Publish both ask for the final answer. Only when the author removed the sub-parts in this session and
+  // this session's save wrote the key. A manual key that came with the draft is the author's, so it stays. In PDF mode a
+  // saved manual key is the author's pick, so it stays too.
   const before = useRef(draft);
   useEffect(() => {
     const prev = before.current;
+    if (prev === draft) return;
     before.current = draft;
-    if (fileFirst || locked || prev === draft) return;
-    const ids = formerLeadIns(prev, draft, handGraded);
-    if (ids.length) edit((d) => { for (const id of ids) setDefaultAnswer(d, id); });
-  }, [draft, fileFirst, locked, handGraded, edit]);
+    const authored = byAuthor.current;
+    byAuthor.current = false;
+    if (fileFirst || locked) return;
+    const ids = formerLeadIns(prev, draft, { byAuthor: authored, written: autoLeadIns, marked: handGraded });
+    if (ids.length) putEdit((d) => { for (const id of ids) setDefaultAnswer(d, id); });
+  }, [draft, fileFirst, locked, handGraded, autoLeadIns, putEdit]);
 
   function answerChanged(partId: string, text: string) {
     setTyped((t) => ({ ...t, [partId]: text }));

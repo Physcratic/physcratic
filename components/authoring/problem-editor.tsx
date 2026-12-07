@@ -67,6 +67,8 @@ export function ProblemEditor({
    * When that save is done the page swaps to an ordinary session for the saved draft. The page itself is not remounted,
    * so the cursor, an open equation and anything typed in the meantime stay where they are.
    */
+  // The parts whose manual key a save in this editing session wrote, so Simple only ever resets a key it wrote itself.
+  const [autoLeadIns] = useState(() => new Set<string>());
   const make = (start: EditorDraft, creating: boolean): DraftEditorSession => {
     let storage: Storage | undefined;
     try {
@@ -82,7 +84,7 @@ export function ProblemEditor({
         if (creating) {
           // Only the first save creates. A later save from this session would race the saved draft that replaces it.
           if (created) throw new ReadableRequestError("Your first draft was saved.");
-          const saved = editorDraftSchema.parse(await draftRequest(editorBase, "POST", draftPayload(withLeadInKeys(draft))));
+          const saved = editorDraftSchema.parse(await draftRequest(editorBase, "POST", draftPayload(withLeadInKeys(draft, autoLeadIns))));
           created = true;
           try {
             storage?.removeItem(`physcratic:author:${userId}:${start.problemId}`);
@@ -106,7 +108,7 @@ export function ProblemEditor({
           await draftRequest(`${editorBase}/${draft.problemId}`, "PUT", {
             version: draft.version,
             // A lead-in's key is set here, as the server wants a key for every part.
-            ...draftPayload(withLeadInKeys(draft)),
+            ...draftPayload(withLeadInKeys(draft, autoLeadIns)),
           }),
         );
       },
@@ -607,6 +609,7 @@ export function ProblemEditor({
               publishing={busy}
               onUnpublish={unpublish}
               onPreview={() => setTab("preview")}
+              autoLeadIns={autoLeadIns}
               onPublish={() => {
                 if (phase === "saving" || phase === "conflict") return;
                 void session.publish("publish", publishRequest);
