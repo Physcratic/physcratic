@@ -25,7 +25,7 @@ const proposedRatings: Record<string, number> = {
   "arena-cork-in-a-warm-bottle": 550,
   "arena-pulses-on-a-stretched-cord": 650,
   "arena-insulating-a-shed-wall": 700,
-  "arena-driving-toward-a-wall": 875,
+  "arena-driving-towards-a-cliff": 875,
   "arena-pumping-up-a-tyre": 1150,
 };
 const optionProblem = "arena-pulses-on-a-stretched-cord";
@@ -127,7 +127,7 @@ test("copy: no banned characters, words or separators, British spelling, curly a
       assert.deepEqual(findBannedWords(prose), [], `${seed.id}: ${prose.slice(0, 80)}`);
       assert.doesNotMatch(prose, /[·•‧∙]/, `${seed.id}: separator glyph`);
       assert.doesNotMatch(prose, /'/, `${seed.id}: straight apostrophe`);
-      assert.doesNotMatch(prose, /\b(color|center|meter|meters|liter|liters|behavior|favor|analyze|aluminum|tire|tires|gray)\b/i, `${seed.id}: American spelling`);
+      assert.doesNotMatch(prose, /\b(color|center|meter|meters|liter|liters|behavior|favor|analyze|aluminum|tire|tires|gray|toward)\b/i, `${seed.id}: American spelling`);
       assert.doesNotMatch(text, /[—–]/, `${seed.id}: dash`);
     }
     // Names: only Bob and Jeff, with he and him.
@@ -156,6 +156,9 @@ test("options: the right option is never the longest, and only its number passes
     assert.ok(Number.isInteger(right) && right >= 1 && right <= options.length);
     const longest = Math.max(...options.map((match) => match[2].length));
     assert.ok(options[right - 1][2].length < longest, `part ${index}: the right option is not the longest`);
+    // The right option is never the only one with a reason clause, nor the only one without.
+    const reasoned = options.map((match) => /\bbecause\b/.test(match[2]));
+    assert.ok(reasoned.some((has, i) => i !== right - 1 && has === reasoned[right - 1]), `part ${index}: the right option does not stand out by its reason clause`);
     for (let number = 1; number <= options.length; number++)
       assert.equal(checkArchivePart(key, String(number), optionProblem).status, number === right ? "correct" : "incorrect", `part ${index} option ${number}`);
     for (const near of [right + 0.5, right - 0.001, 0, options.length + 1]) assert.equal(checkArchivePart(key, String(near), optionProblem).status, "incorrect", `part ${index}: ${near}`);
@@ -165,6 +168,13 @@ test("options: the right option is never the longest, and only its number passes
   });
   // The right answers are not all in one place.
   assert.equal(new Set(definition.parts.map((item) => (item.kind === "numeric" ? item.target : 0))).size, definition.parts.length);
+});
+
+test("cork (c): the rounded answer in the worked solution passes, and the usual slips do not", () => {
+  const key = part("cork-in-a-warm-bottle", "c.fraction");
+  for (const answer of ["0.17", "0.167"]) assert.equal(checkArchivePart(key, answer, "arena-cork-in-a-warm-bottle").status, "correct", answer);
+  // 0.12 is what a sudden adiabatic expansion with no warming back would give, and 0.2 divides by p_0.
+  for (const answer of ["0.12", "0.2"]) assert.equal(checkArchivePart(key, answer, "arena-cork-in-a-warm-bottle").status, "incorrect", answer);
 });
 
 // Check A.
@@ -306,7 +316,7 @@ test("check A: Insulating a Shed Wall, relaxing the temperature through the wall
   close(100 * thickness, keyValue("insulating-a-shed-wall", "c.thickness"), 1e-5, "c");
 });
 
-test("check A: Driving Toward a Wall, following each crest out to the cliff and back to the car", () => {
+test("check A: Driving Towards a Cliff, following each crest out to the cliff and back to the car", () => {
   /** Times at which the car meets the echo of successive horn crests. The cliff is at x = D and the car starts at 0. */
   const echo = (f: number, c: number, u: number, w: number) => {
     const D = 2000, arrivals: number[] = [];
@@ -318,10 +328,10 @@ test("check A: Driving Toward a Wall, following each crest out to the cliff and 
     }
     return 1 / (arrivals[2] - arrivals[1]);
   };
-  close(echo(523, 331, 17, 0), keyValue("driving-toward-a-wall", "a.frequency", { f: 523, c: 331, u: 17 }), 1e-7, "a");
-  close(echo(400, 340, 20, 0) - 400, keyValue("driving-toward-a-wall", "b.beat"), 1e-6, "b");
-  close(echo(523, 331, 17, 9), keyValue("driving-toward-a-wall", "c.frequency", { f: 523, c: 331, u: 17, w: 9 }), 1e-7, "c");
-  close(echo(300, 345, 31, 25), keyValue("driving-toward-a-wall", "c.frequency", { f: 300, c: 345, u: 31, w: 25 }), 1e-7, "c, strong wind");
+  close(echo(523, 331, 17, 0), keyValue("driving-towards-a-cliff", "a.frequency", { f: 523, c: 331, u: 17 }), 1e-7, "a");
+  close(echo(400, 340, 20, 0) - 400, keyValue("driving-towards-a-cliff", "b.beat"), 1e-6, "b");
+  close(echo(523, 331, 17, 9), keyValue("driving-towards-a-cliff", "c.frequency", { f: 523, c: 331, u: 17, w: 9 }), 1e-7, "c");
+  close(echo(300, 345, 31, 25), keyValue("driving-towards-a-cliff", "c.frequency", { f: 300, c: 345, u: 31, w: 25 }), 1e-7, "c, strong wind");
 });
 
 test("check A: Pumping Up a Tyre, moving the piston in small steps with the two valves", () => {
@@ -359,14 +369,14 @@ const secondRoute: Record<string, Record<string, { right: string[]; wrong: strin
   "cork-in-a-warm-bottle": {
     "a.temperature": { right: [S`T_1+\frac{FT_1}{p_0A}`, S`\frac{T_1(p_0A+F)}{p_0A}`, S`T_1\frac{p_0+F/A}{p_0}`], wrong: [S`T_1\frac{F}{p_0A}`, S`T_1\left(1-\frac{F}{p_0A}\right)`, S`T_1\left(1+\frac{FA}{p_0}\right)`] },
     "b.temperature": { right: ["348", "350", S`3.48\times10^2`, "290*1.2"], wrong: ["290", "58", "75", "464"] },
-    "c.fraction": { right: ["0.167", "1/6", S`\frac{0.2}{1.2}`, S`1-\frac{1}{1.2}`], wrong: ["0.2", "0.833", "0.8", "0.12"] },
+    "c.fraction": { right: ["0.17", "0.167", "1/6", S`\frac{0.2}{1.2}`, S`1-\frac{1}{1.2}`], wrong: ["0.2", "0.833", "0.8", "0.12"] },
   },
   "insulating-a-shed-wall": {
     "a.flux": { right: [S`\frac{k_1k_2(T_i-T_o)}{k_2d_1+k_1d_2}`, S`\frac{T_i-T_o}{d_2/k_2+d_1/k_1}`], wrong: [S`\frac{T_i-T_o}{d_1k_1+d_2k_2}`, S`(T_i-T_o)\left(\frac{k_1}{d_1}+\frac{k_2}{d_2}\right)`, S`\frac{(k_1+k_2)(T_i-T_o)}{d_1+d_2}`, S`\frac{T_o-T_i}{\frac{d_1}{k_1}+\frac{d_2}{k_2}}`] },
     "b.temperature": { right: ["-2", "-2.0", "-7+5"], wrong: ["2", "13", "-7", "0"] },
     "c.thickness": { right: ["6.75", "6.8", "6.7", "2.25*3"], wrong: ["7.5", "30", "0.0675", "2.25"] },
   },
-  "driving-toward-a-wall": {
+  "driving-towards-a-cliff": {
     "a.frequency": { right: [S`f\frac{c}{c-u}\cdot\frac{c+u}{c}`, S`f\frac{1+u/c}{1-u/c}`], wrong: [S`f\frac{c-u}{c+u}`, S`f\frac{c}{c-u}`, S`f\frac{c+2u}{c}`] },
     "b.beat": { right: ["50", "50.0", "450-400"], wrong: ["47", "450", "25", "100"] },
     "c.frequency": { right: [S`f\frac{c-w}{c-u-w}\cdot\frac{c+u+w}{c+w}`, S`f\frac{c^2-w^2+u(c-w)}{c^2-w^2-u(c+w)}`], wrong: [S`f\frac{c+u}{c-u}`, S`f\frac{c+u+w}{c-u-w}`, S`f\frac{(c+w)(c-w+u)}{(c+w-u)(c-w)}`] },

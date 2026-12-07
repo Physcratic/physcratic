@@ -11,7 +11,7 @@ Files: `lib/arena/source-11.ts` (exports `source11`), `lib/archive-grading/sourc
 | `arena-cork-in-a-warm-bottle` | Cork in a Warm Bottle | Thermodynamics | 550 | Force balance on the cork plus a constant-volume gas law, then a ratio of pressures. One idea per part. |
 | `arena-pulses-on-a-stretched-cord` | Pulses on a Stretched Cord | Waves | 650 | Option problem. Four standard ideas (speed against tension, v = fλ, fixed-end inversion, energy when pulses cancel). Only part (d) needs real thought. |
 | `arena-insulating-a-shed-wall` | Insulating a Shed Wall | Thermodynamics | 700 | Series thermal resistances. Part (b) needs the right side for the foam and gives a negative answer. Part (c) is an inverse question. |
-| `arena-driving-toward-a-wall` | Driving Toward a Wall | Waves | 875 | Double Doppler shift, the exact beat (the small-speed shortcut fails by 6 percent), then the same with wind, where the frame has to be handled with care. |
+| `arena-driving-towards-a-cliff` | Driving Towards a Cliff | Waves | 875 | Double Doppler shift, the exact beat (the small-speed shortcut fails by 6 percent), then the same with wind, where the frame has to be handled with care. |
 | `arena-pumping-up-a-tyre` | Pumping Up a Tyre | Thermodynamics | 1150 | Valve logic with a dead volume, a recursion per stroke, a limit and an integer inverse count. Several steps and a model the student builds alone. |
 
 Three of five are at 800 or below.
@@ -20,10 +20,10 @@ Three of five are at 800 or below.
 
 | Problem | Part ids | Kind |
 | --- | --- | --- |
-| `arena-cork-in-a-warm-bottle` | `a.temperature`, `b.temperature`, `c.fraction` | expression, numeric (K), numeric (1) |
+| `arena-cork-in-a-warm-bottle` | `a.temperature`, `b.temperature`, `c.fraction` | expression, numeric (K), numeric (1, relTol 0.025 so 0.17 passes) |
 | `arena-pulses-on-a-stretched-cord` | `a.option`, `b.option`, `c.option`, `d.option` | numeric, unit "", absTol 0, relTol 0. Answers 2, 4, 1, 3 |
 | `arena-insulating-a-shed-wall` | `a.flux`, `b.temperature`, `c.thickness` | expression, numeric (°C, target -2), numeric (cm) |
-| `arena-driving-toward-a-wall` | `a.frequency`, `b.beat`, `c.frequency` | expression, numeric (Hz), expression |
+| `arena-driving-towards-a-cliff` | `a.frequency`, `b.beat`, `c.frequency` | expression, numeric (Hz), expression |
 | `arena-pumping-up-a-tyre` | `a.pressure`, `b.pressure`, `c.strokes` | expression, expression, numeric (1, exact integer 36) |
 
 ## Taxonomy

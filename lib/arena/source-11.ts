@@ -20,7 +20,7 @@ Take $$T_1=290\ \mathrm K$$, $$p_0=1.0\times10^5\ \mathrm{Pa}$$, $$A=2.0\ \mathr
 
 ## (c)
 
-The cork flies out and the pressure in the bottle drops to $$p_0$$ so quickly that the air has no time to change temperature, so it is still at the temperature of part (b). What fraction of the air molecules that were in the bottle just before the cork moved has left it? Give a number.`,
+The cork flies out. Later the air left in the bottle is at pressure $$p_0$$ and back at the temperature of part (b). What fraction of the air molecules that were in the bottle just before the cork moved has left it? Give a number.`,
     solution: String.raw`## (a)
 
 Look at the forces on the cork along the neck. The air inside pushes out with $$pA$$, the outside air pushes in with $$p_0A$$, and friction holds the cork back with up to $$F$$. The cork starts to move when
@@ -43,7 +43,7 @@ That is about $$75\ ^\circ\mathrm C$$, which hot water from the stove can reach.
 
 ## (c)
 
-Just before the cork moves, the pressure is $$1.20\,p_0$$. Just after, it is $$p_0$$, at the same temperature and in the same volume. The number of molecules is proportional to $$pV/T$$, so the fraction still inside is
+Just before the cork moves, the pressure is $$1.20\,p_0$$ and the temperature is that of part (b). Later the air left inside is at $$p_0$$, back at that same temperature and in the same volume. The air may cool for a moment as it rushes out, but only the final state matters here. The number of molecules is proportional to $$pV/T$$, so the fraction still inside is
 
 $$\frac{p_0}{1.20\,p_0}=\frac56.$$
 
@@ -64,8 +64,8 @@ A common slip is to answer $$0.20$$. That is the drop in pressure measured as a 
         String.raw`The ratio $$F/(p_0A)$$ is a pure number. Multiply $$T_1$$ by one plus that ratio.`,
       ],
       c: [
-        String.raw`The number of molecules in the bottle is proportional to $$pV/T$$. Which of the three changes when the cork flies out?`,
-        String.raw`Only the pressure changes, from $$1.20\,p_0$$ to $$p_0$$. So the fraction of molecules still inside is the ratio of those two pressures.`,
+        String.raw`The number of molecules in the bottle is proportional to $$pV/T$$. Compare the state just before the cork moves with the later state, when the air is back at the temperature of part (b).`,
+        String.raw`The volume is the same and the air is back at the same temperature, so only the pressure differs, $$1.20\,p_0$$ before and $$p_0$$ later. So the fraction of molecules still inside is the ratio of those two pressures.`,
         String.raw`Subtract the fraction that stays from 1. Divide by the pressure before the cork moved, not by $$p_0$$.`,
       ],
     },
@@ -90,23 +90,23 @@ Jeff pulls harder, so that the tension in the cord is twice what it was. The spe
 
 The tension is back to its first value. Jeff moves his hand up and down steadily and sends a long train of waves down the cord. Then he moves his hand twice as many times per second. The wavelength on the cord
 
-1. doubles, because the hand moves the cord more often.
+1. doubles, because Jeff’s hand now moves the cord up and down more often.
 2. stays the same, because the waves travel at the same speed.
 3. stays the same, because the speed and the frequency both double.
-4. halves.
+4. halves, because the speed stays the same while the frequency doubles.
 
 ## (c)
 
-Jeff sends a single upward pulse toward the post. The pulse that comes back from the post
+Jeff sends a single upward pulse towards the post. The pulse that comes back from the post
 
-1. is upside down.
-2. is upright, the same way up as the pulse that went out.
+1. is upside down, because the post pulls the cord down as the pulse arrives.
+2. is upright, because a pulse bounces back the same way up as it went out.
 3. does not exist, because the post absorbs the pulse.
-4. is upright and twice as tall, because the two pulses add at the post.
+4. is upright and twice as tall, because the incoming and outgoing pulses add at the post.
 
 ## (d)
 
-Two pulses of the same shape and size travel toward each other along the cord. One is an upward bump and the other is a downward dip, and the dip is the bump turned upside down. At one instant they overlap exactly and the cord is perfectly straight. At that instant the energy the two pulses carried
+Two pulses of the same shape and size travel towards each other along the cord. One is an upward bump and the other is a downward dip, and the dip is the bump turned upside down. At one instant they overlap exactly and the cord is perfectly straight. At that instant the energy the two pulses carried
 
 1. is zero, because the two pulses have cancelled out.
 2. is all stored in the stretching of the cord.
@@ -238,9 +238,9 @@ The face temperatures drop out of this part. Giving all of the $$2.5\ \mathrm{m^
     },
   },
   {
-    id: "arena-driving-toward-a-wall", title: "Driving Toward a Wall", topic: "Waves", tags: ["Doppler effect", "Acoustics", "Sound propagation"], importedOn, original: true,
+    id: "arena-driving-towards-a-cliff", title: "Driving Towards a Cliff", topic: "Waves", tags: ["Doppler effect", "Acoustics", "Sound propagation"], importedOn, original: true,
     summary: "A driver sounds the horn while heading for a cliff face and hears beats with the echo, first in still air and then in wind.",
-    statement: String.raw`Jeff drives at a constant speed $$u$$ straight toward a large flat cliff face, along a road at right angles to it. He holds down his horn, which sounds at frequency $$f$$ in the frame of the car. The speed of sound in still air is $$c$$, and $$u<c$$. Jeff hears the horn directly and also its echo from the cliff. Treat the cliff as a perfect fixed reflector.
+    statement: String.raw`Jeff drives at a constant speed $$u$$ straight towards a large flat cliff face, along a road at right angles to it. He holds down his horn, which sounds at frequency $$f$$ in the frame of the car. The speed of sound in still air is $$c$$, and $$u<c$$. Jeff hears the horn directly and also its echo from the cliff. Treat the cliff as a perfect fixed reflector.
 
 ## (a)
 
@@ -252,14 +252,14 @@ Take $$u=20\ \mathrm{m\,s^{-1}}$$, $$f=400\ \mathrm{Hz}$$ and $$c=340\ \mathrm{m
 
 ## (c)
 
-On another day a steady wind blows at speed $$w$$ from the cliff toward the car, along the road, with $$u+w<c$$. The speed of sound relative to the air is still $$c$$. Find the frequency of the echo that Jeff hears now, in terms of $$f$$, $$c$$, $$u$$ and $$w$$.`,
+On another day a steady wind blows at speed $$w$$ from the cliff towards the car, along the road, with $$u+w<c$$. The speed of sound relative to the air is still $$c$$. Find the frequency of the echo that Jeff hears now, in terms of $$f$$, $$c$$, $$u$$ and $$w$$.`,
     solution: String.raw`## (a)
 
 Treat it as two steps. First the cliff is a still listener and the car is a moving source. The car follows its own sound, so the crests heading for the cliff are only $$(c-u)/f$$ apart, and the cliff receives
 
 $$f_1=\frac{fc}{c-u}.$$
 
-Then the cliff sends this frequency back as a still source, and Jeff is a listener moving toward it at $$u$$. He meets crests at the rate $$(c+u)$$ divided by the spacing $$c/f_1$$:
+Then the cliff sends this frequency back as a still source, and Jeff is a listener moving towards it at $$u$$. He meets crests at the rate $$(c+u)$$ divided by the spacing $$c/f_1$$:
 
 $$\boxed{f_2=f\,\frac{c+u}{c-u}.}$$
 
@@ -277,7 +277,7 @@ The common shortcut $$2fu/c$$ gives $$47\ \mathrm{Hz}$$. It only holds when $$u$
 
 ## (c)
 
-Work in the frame of the ground. Toward the cliff the sound moves against the wind, at $$c-w$$. Back toward the car it moves with the wind, at $$c+w$$.
+Work in the frame of the ground. Towards the cliff the sound moves against the wind, at $$c-w$$. Back towards the car it moves with the wind, at $$c+w$$.
 
 The car sends crests every $$1/f$$ and moves $$u/f$$ between them, so the crests going out are $$(c-w-u)/f$$ apart. They reach the still cliff at speed $$c-w$$, so
 
@@ -292,7 +292,7 @@ With $$w=0$$ this goes back to part (a). For the numbers of part (b) and a wind 
       a: [
         String.raw`Split the echo into two Doppler shifts: one with the cliff as a listener, then one with the cliff as a source.`,
         String.raw`On the way out the car chases its own sound, so the crests are $$(c-u)/f$$ apart. On the way back Jeff runs into the crests at $$c+u$$.`,
-        String.raw`The cliff hears $$fc/(c-u)$$. Multiply that by $$(c+u)/c$$ for a listener moving toward a still source.`,
+        String.raw`The cliff hears $$fc/(c-u)$$. Multiply that by $$(c+u)/c$$ for a listener moving towards a still source.`,
       ],
       b: [
         String.raw`Which frequency does Jeff hear straight from the horn? He and the horn move together.`,
@@ -338,7 +338,7 @@ $$p^*=p_0\,\frac{v+v_c}{v_c}.$$
 
 The outlet valve opens only if the pump pressure gets above the tyre pressure. Once the tyre reaches $$p^*$$, the pump can never get above it, so nothing more goes in.
 
-To see that the tyre creeps up toward $$p^*$$, follow one stroke with the tyre at $$p_k$$ below $$p^*$$. The outlet valve opens part way in, and at the end of the stroke the gap and the tyre share one pressure $$p_{k+1}$$. Counting the air,
+To see that the tyre creeps up towards $$p^*$$, follow one stroke with the tyre at $$p_k$$ below $$p^*$$. The outlet valve opens part way in, and at the end of the stroke the gap and the tyre share one pressure $$p_{k+1}$$. Counting the air,
 
 $$p_{k+1}(V+v_c)=p_0(v+v_c)+p_kV.$$
 
