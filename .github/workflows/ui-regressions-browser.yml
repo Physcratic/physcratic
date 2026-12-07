@@ -38,6 +38,8 @@ jobs:
           "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
       - name: Card picture control, steps and PDF mode, with axe
         run: node --import tsx tests/card-picture.browser.mjs
+      - name: Answer box delete with an Android keyboard, composition and Backspace, with mutations
+        run: node --import tsx tests/android-delete.browser.mjs
       - name: Production build with synthetic configuration
         run: pnpm build
       - name: Start the production server
