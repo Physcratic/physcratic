@@ -87,7 +87,10 @@ test("Arena search, tags and estimated difficulty filters compose independently 
   assert.equal(filterArena(entries, { query: "quantum tunnelling" })[0]?.id, "arena-the-quantum-escape-room");
   assert.equal(filterArena(entries, { topic: "Optics" }).length, entries.filter((entry) => entry.topic === "Optics").length);
   assert.ok(filterArena(entries, { topic: "Optics" }).length >= 4);
-  assert.deepEqual(filterArena(entries, { difficulty: "1200-1599" }).map((problem) => problem.id), [
+  // The older problems in this band are fixed. A new original rated 1,200 to 1,300 joins it.
+  const band = filterArena(entries, { difficulty: "1200-1599" });
+  assert.equal(band.length, rated(1200, 1600));
+  assert.deepEqual(band.filter((problem) => !problem.original).map((problem) => problem.id), [
     "arena-mind-the-gap",
     "arena-the-bubble-treaty",
     "arena-the-three-way-wave-split",
