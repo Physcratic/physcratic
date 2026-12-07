@@ -120,7 +120,7 @@ export const catalogProblems: CatalogProblem[] = (
     const englishReference = (
       englishTitleReferences as Record<
         string,
-        { title: string; url: string; untitled?: boolean; editorial?: boolean }
+        { title: string; url: string; untitled?: boolean; editorialTitle?: string }
       >
     )[id];
     const originalTitle =
@@ -132,7 +132,7 @@ export const catalogProblems: CatalogProblem[] = (
       source.sourceHost === "physcratic.com" ||
       source.sourceHost === "raw.githubusercontent.com";
     const displayTitle =
-      originalTitle ?? sourceTitle ?? `${competition} ${year} ${code}`;
+      englishReference?.editorialTitle ?? originalTitle ?? sourceTitle ?? `${competition} ${year} ${code}`;
     return catalogProblemSchema.parse({
       ...source,
       competition,
@@ -140,7 +140,7 @@ export const catalogProblems: CatalogProblem[] = (
       code,
       title: displayTitle,
       titleLanguage: /[А-Яа-яЁё]/.test(displayTitle) ? "ru" : "en",
-      titleOrigin: englishReference?.editorial
+      titleOrigin: englishReference?.editorialTitle
         ? "editorial"
         : englishReference?.untitled
           ? "problem-identifier"
@@ -150,7 +150,9 @@ export const catalogProblems: CatalogProblem[] = (
               ? "source-title"
               : "problem-identifier",
       titleSourceUrl: englishReference?.url ?? source.statementUrl,
-      searchAliases: [title],
+      searchAliases: englishReference?.editorialTitle
+        ? [...new Set([title, englishReference.title])]
+        : [title],
       primaryTopic,
       tags,
       topics: [

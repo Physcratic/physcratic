@@ -1,5 +1,6 @@
 import { iphoA1OwnerRatings } from "./owner-ratings";
 import { getEstimatedProblemElo } from "./problem-archive";
+import { findProblemPage } from "./seo/problem-pages";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -117,7 +118,7 @@ test("untitled papers retain question labels instead of invented descriptive tit
   const untitled = catalogProblems.filter(
     (problem) => problem.titleOrigin === "problem-identifier",
   );
-  assert.equal(untitled.length, 7);
+  assert.equal(untitled.length, 3);
   const colourLabels = new Map([["ipho-2007-t1", "Blue"], ["ipho-2007-t3", "Pink"]]);
   for (const problem of untitled) {
     const colour = colourLabels.get(problem.id);
@@ -348,10 +349,31 @@ test("catalog export and original pilot endpoint remain separate downloadable JS
   );
 });
 
-test("2014 T1 uses the owner's title while retaining the printed source label", () => {
-  const [problem] = filterCatalog({ query: "Three Problems", competition: "IPhO 2014" });
-  assert.equal(problem?.id, "ipho-2014-t1");
-  assert.equal(problem.title, "Three Problems");
-  assert.equal(problem.titleOrigin, "editorial");
-  assert.equal(problem.sourceTitle, "Problem 1");
+test("the five A1 editorial titles replace only the display titles", () => {
+  const titles = {
+    "apho-2015-t1": "Fractional Quantum Hall Effect (FQHE)",
+    "apho-2015-t3": "Fabry-Perot (F-P) Etalon",
+    "apho-2014-t2": "Electron Biprism",
+    "apho-2014-t3": "Gravitational Lensing",
+    "ipho-2014-t1": "Three Problems",
+  };
+  assert.deepEqual(
+    catalogProblems.filter((problem) => problem.titleOrigin === "editorial").map(({ id }) => id).sort(),
+    Object.keys(titles).sort(),
+  );
+  for (const [id, title] of Object.entries(titles)) {
+    const problem = catalogProblems.find((entry) => entry.id === id)!;
+    assert.equal(problem.title, title);
+    assert.ok(filterCatalog({ query: title }).some((entry) => entry.id === id), id);
+    const page = findProblemPage(id)!;
+    assert.equal(page.title, title);
+    assert.equal(page.path, `/dashboard/problems/${id}`);
+    assert.equal(page.source?.officialUrl, problem.statementUrl);
+  }
+  const both = filterCatalog({ query: "Three Problems", competition: "IPhO" });
+  assert.deepEqual(both.map(({ id, title }) => ({ id, title })), [
+    { id: "ipho-2026-t1", title: "Three problems" },
+    { id: "ipho-2014-t1", title: "Three Problems" },
+  ]);
+  assert.equal(both[1].sourceTitle, "Problem 1");
 });

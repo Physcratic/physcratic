@@ -147,7 +147,8 @@
   "apho-2015-t1": {
     "title": "Question 1",
     "url": "https://cdn.phoxiv.org/olympiads/apho/2015/T1.pdf",
-    "untitled": true
+    "untitled": true,
+    "editorialTitle": "Fractional Quantum Hall Effect (FQHE)"
   },
   "apho-2015-t2": {
     "title": "How are aurora ignited by the solar wind?",
@@ -156,7 +157,8 @@
   "apho-2015-t3": {
     "title": "Question 3",
     "url": "https://cdn.phoxiv.org/olympiads/apho/2015/T3.pdf",
-    "untitled": true
+    "untitled": true,
+    "editorialTitle": "Fabry-Perot (F-P) Etalon"
   },
   "apho-2006-t2": {
     "title": "Oscillator damped by sliding friction",
@@ -165,12 +167,14 @@
   "apho-2014-t2": {
     "title": "Question 2",
     "url": "https://cdn.phoxiv.org/olympiads/apho/2014/T2.pdf",
-    "untitled": true
+    "untitled": true,
+    "editorialTitle": "Electron Biprism"
   },
   "apho-2014-t3": {
     "title": "Question 3",
     "url": "https://cdn.phoxiv.org/olympiads/apho/2014/T3.pdf",
-    "untitled": true
+    "untitled": true,
+    "editorialTitle": "Gravitational Lensing"
   },
   "apho-2013-t1": {
     "title": "Conductors in Conducting Liquid",
@@ -279,9 +283,9 @@
     "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T3_EN.pdf"
   },
   "ipho-2014-t1": {
-    "title": "Three Problems",
+    "title": "Problem 1",
     "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T1_EN.pdf",
-    "editorial": true
+    "editorialTitle": "Three Problems"
   },
   "ipho-2014-t2": {
     "title": "Van der Waals equation of state",

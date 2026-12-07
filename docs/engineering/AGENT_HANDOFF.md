@@ -2,7 +2,7 @@
 
 ## A1 IPhO archive expansion (7 December 2026)
 
-Branch `claude/ipho-archive-a1` prepares 16 PDF statement and solution pairs, exact owner ratings, existing host flags, topic tags and archive metadata from main `885f724754d3b225c5a32a584eb14ed6d9636844`. See the draft PR for the exact head and verification. The 2012 T1 reader includes the original Japanese-delegation blank answer sheet from the Kyrgyz national olympiad archive. The 2007 T3 PDF covers every worked task. The separately referenced marking spreadsheet remains unavailable. Independent architect review is next. No hosted work or release is authorised.
+Branch `claude/ipho-archive-a1` prepares 16 PDF statement and solution pairs, 56 exact owner ratings, five titles, existing host flags, topic tags and archive metadata. A1 includes the merged main baseline `04a52f90450409fe42803a48ab0cf59aea538072` from PR #419. See the draft PR for the exact head and verification. The 2012 T1 reader includes the original Japanese-delegation blank answer sheet from the Kyrgyz national olympiad archive. The 2007 T3 PDF covers every worked task. The separately referenced marking spreadsheet remains unavailable. Independent architect review is next. No hosted work or release is authorised.
 
 ## APhO 2017 rating correction (6 December 2026)
 

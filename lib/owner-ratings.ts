@@ -132,5 +132,49 @@ export const iphoA1OwnerRatings: Readonly<Record<string, number>> = {
   "ipho-2017-t1": 2100,
 }
 
+/** Owner updates to existing archive estimates for A1, 7 December 2026. */
+export const archiveA1RatingUpdates: Readonly<Record<string, number>> = {
+  "eupho-2017-t1": 1850,
+  "eupho-2017-t2": 1675,
+  "eupho-2017-t3": 2200,
+  "ipho-2017-t2": 2000,
+  "ipho-2017-t3": 2300,
+  "apho-2016-t1": 2150,
+  "apho-2016-t3": 1800,
+  "ipho-2016-t1": 1600,
+  "ipho-2016-t2": 2275,
+  "apho-2015-t1": 2200,
+  "apho-2015-t2": 1950,
+  "apho-2015-t3": 2150,
+  "ipho-2015-t1": 1850,
+  "ipho-2015-t2": 2050,
+  "ipho-2015-t3": 1950,
+  "apho-2014-t2": 1800,
+  "apho-2014-t3": 1775,
+  "ipho-2014-t3": 1800,
+  "apho-2013-t1": 1800,
+  "apho-2013-t3": 2100,
+  "ipho-2013-t1": 1900,
+  "ipho-2013-t2": 2100,
+  "ipho-2013-t3": 2000,
+  "apho-2012-t1": 1700,
+  "apho-2012-t3": 1875,
+  "ipho-2012-t2": 1800,
+  "apho-2011-t2": 2200,
+  "ipho-2011-t1": 1800,
+  "ipho-2010-t1": 1675,
+  "ipho-2010-t2": 1750,
+  "apho-2009-t1": 1650,
+  "ipho-2009-t1": 1600,
+  "ipho-2009-t2": 1800,
+  "ipho-2008-t1": 1700,
+  "ipho-2008-t2": 1700,
+  "ipho-2007-t2": 1750,
+  "apho-2006-t2": 1700,
+  "ipho-2005-t1": 1550,
+  "ipho-2005-t2": 1475,
+  "ipho-2004-t3": 1750,
+}
+
 /** Every owner-set rating, in chronological order. */
-export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings }
+export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates }

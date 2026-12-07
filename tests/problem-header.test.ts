@@ -55,14 +55,15 @@ test("the breadcrumb is for guests and crawlers, not for a signed-in person", ()
 // Originals added after the beginner set F1 of 14 November 2026 are new pages, so they sit outside the fixed digest.
 const laterOriginals = new Set((arena.problems as ArenaCatalogEntry[]).filter((entry) => entry.original && entry.importedOn !== "2026-11-14").map((entry) => entry.id));
 
-test("the original problem pages retain byte-identical structured data", () => {
-  const laterPages = new Set([...laterOriginals, ...Object.keys(iphoA1OwnerRatings)]);
-  assert.equal(allProblemPages().length, 145 + laterPages.size);
-  const pages = allProblemPages().filter((page) => !laterPages.has(page.id));
+test("historical pages outside the approved title changes retain byte-identical structured data", () => {
+  const editorialIds = catalogProblems.filter((problem) => problem.titleOrigin === "editorial").map((problem) => problem.id);
+  const excluded = new Set([...laterOriginals, ...Object.keys(iphoA1OwnerRatings), ...editorialIds]);
+  assert.equal(allProblemPages().length, 141 + excluded.size);
+  const pages = allProblemPages().filter((page) => !excluded.has(page.id));
   const hash = createHash("sha256");
   for (const page of pages) hash.update(`${page.id}\n${jsonLdScript(problemPageGraph(page))}\n`);
-  assert.equal(pages.length, 145);
-  assert.equal(hash.digest("hex"), "80fdbdd99dc4c8e9bb53a66f9a25bd57ce9224aaea09eaff4a79912780c8bebf");
+  assert.equal(pages.length, 141);
+  assert.equal(hash.digest("hex"), "2c08e9ada3f724caf124b75caabc808b004dad9b576cffac2a2a29b15659756e");
   const graph = problemPageGraph(findProblemPage("arena-mind-the-gap")!) as { "@type": string }[];
   assert.equal(graph[0]["@type"], "BreadcrumbList");
 });
