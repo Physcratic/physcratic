@@ -127,7 +127,7 @@ test("copy: no banned characters, words or separators, British spelling, curly a
       assert.deepEqual(findBannedWords(prose), [], `${seed.id}: ${prose.slice(0, 80)}`);
       assert.doesNotMatch(prose, /[·•‧∙]/, `${seed.id}: separator glyph`);
       assert.doesNotMatch(prose, /'/, `${seed.id}: straight apostrophe`);
-      assert.doesNotMatch(prose, /\b(color|center|meter|meters|liter|behavior|favor|analyze|aluminum)\b/i, `${seed.id}: American spelling`);
+      assert.doesNotMatch(prose, /\b(color|center|meter|meters|liter|behavior|favor|analyze|aluminum|toward)\b/i, `${seed.id}: American spelling`);
       assert.doesNotMatch(text, /[—–]/, `${seed.id}: dash`);
     }
     // Names: only Bob, with he and him.
@@ -155,6 +155,10 @@ test("options: the right option is never the longest, and only its number passes
     assert.ok(Number.isInteger(right) && right >= 1 && right <= options.length);
     const longest = Math.max(...options.map((match) => match[2].length));
     assert.ok(options[right - 1][2].length < longest, `part ${index}: the right option is not the longest`);
+    // The wording must not give the answer away: the right option is never the only one with, or the only one
+    // without, a "because" clause.
+    const reasoned = options.map((match) => /\bbecause\b/.test(match[2]));
+    assert.ok(reasoned.filter((value, i) => i !== right - 1 && value === reasoned[right - 1]).length > 0, `part ${index}: because clauses`);
     for (let number = 1; number <= options.length; number++)
       assert.equal(checkArchivePart(key, String(number), optionProblem).status, number === right ? "correct" : "incorrect", `part ${index} option ${number}`);
     for (const near of [right + 0.5, right - 0.001, 0, 5]) assert.equal(checkArchivePart(key, String(near), optionProblem).status, "incorrect", `part ${index}: ${near}`);
@@ -211,7 +215,7 @@ test("check A: A Magnet and a Ring, a dipole falling through a ring of wire and 
     }
     return -fz;
   };
-  // (a) Falling toward the ring from above.
+  // (a) Falling towards the ring from above.
   const above = current(0.8, -1, 1);
   const level = Math.abs(current(0, -1, 1));
   let peak = 0;

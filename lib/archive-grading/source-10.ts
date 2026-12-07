@@ -11,9 +11,9 @@ export const keys10: Record<string, ArchiveKeyPart[]> = {
     n("c.resistance", "Lead resistance for 64 percent of the power", 23 / 4, "Ω", { canonical: "5.75" }),
   ],
   "arena-a-magnet-and-a-ring": [
-    option("a.option", "Option number for the current while the magnet falls toward the ring", 3),
+    option("a.option", "Option number for the current while the magnet falls towards the ring", 3),
     option("b.option", "Option number for the acceleration below the ring", 2),
-    option("c.option", "Option number for when the hand exerts a force", 4),
+    option("c.option", "Option number for when the hand exerts a horizontal force", 4),
     option("d.option", "Option number for the force with the thicker ring", 1),
   ],
   "arena-sliding-rod-and-capacitor": [
@@ -29,6 +29,6 @@ export const keys10: Record<string, ArchiveKeyPart[]> = {
   "arena-photon-hits-a-free-electron": [
     e("a.wavelength", "Wavelength of the photon after it bounces back", S`\lambda+\frac{2h}{mc}`, S`\lambda h m c`, "Write lambda for λ. λ, h, m and c are positive.", { positive: [S`\lambda`, "h", "m", "c"] }),
     n("b.energy", "Kinetic energy of the electron for 50 pm light", (6.63e-34 * 3e8 * (1 / 50e-12 - 1 / (50e-12 + 2 * 6.63e-34 / (9.11e-31 * 3e8)))) / 1.6e-19 / 1000, "keV", { canonical: "2.20" }),
-    n("c.wavelength", "Incident wavelength for a one third share", 4 * 6.63e-34 / (9.11e-31 * 3e8) * 1e12, "pm", { canonical: "9.70" }),
+    n("c.wavelength", "Incident wavelength for a one third share of the incoming energy", 4 * 6.63e-34 / (9.11e-31 * 3e8) * 1e12, "pm", { canonical: "9.70" }),
   ],
 };

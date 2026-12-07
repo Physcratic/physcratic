@@ -7,7 +7,7 @@ const importedOn = "2026-12-08";
 export const source10: ArenaSeed[] = [
   {
     id: "arena-heater-on-a-long-lead", title: "Heater on a Long Lead", topic: "Electromagnetism", tags: ["Electrical power", "Ohm’s law", "Series circuits"], importedOn, original: true,
-    summary: "A heater runs through a long extension lead. Find how much power the lead steals and how long a lead is too long.",
+    summary: "A heater runs through a long extension lead. Find the power it still gets and the lead resistance that cuts it to 64 percent.",
     statement: String.raw`Bob has an electric heater that gives $$2.3\ \mathrm{kW}$$ when it is connected straight to a $$230\ \mathrm V$$ supply. He plugs it into the same supply through a long extension lead. The two wires of the lead together have resistance $$r$$. Treat the supply as a steady voltage $$V_0$$ with no internal resistance, and treat the heater as a fixed resistance $$R$$. Ignore any change of resistance with temperature.
 
 ## (a)
@@ -83,7 +83,7 @@ A thin copper ring is fixed in a horizontal plane. A bar magnet is held vertical
 
 ## (a)
 
-While the magnet is above the ring and falling toward it, the current induced in the ring is
+While the magnet is above the ring and falling towards it, the current induced in the ring is
 
 1. clockwise.
 2. zero, because the magnet has not reached the ring yet.
@@ -95,13 +95,13 @@ While the magnet is above the ring and falling toward it, the current induced in
 The magnet has passed through the ring and is below it, moving away. Its acceleration is
 
 1. equal to $$g$$, because the current stops once the magnet is through the ring.
-2. less than $$g$$.
+2. less than $$g$$, because the current in the ring now pulls the magnet back up.
 3. greater than $$g$$, because the ring pushes the magnet away as it did on the way in.
 4. greater than $$g$$, because the current in the ring has reversed, so the force on the magnet has reversed too.
 
 ## (c)
 
-Now leave the magnet and ring aside. A square loop of wire lies flat on a horizontal table. Over a strip of the table, wider than the loop, there is a uniform vertical magnetic field, and there is no field anywhere else. A hand pulls the loop at a constant speed straight across the strip, at right angles to its edges, from the field-free table into the strip, across it and out the other side. There is no friction. The hand has to exert a force on the loop
+Now leave the magnet and ring aside. A square loop of wire lies flat on a horizontal table. Over a strip of the table, wider than the loop, there is a uniform vertical magnetic field, and there is no field anywhere else. A hand pulls the loop at a constant speed straight across the strip, at right angles to its edges, from the field-free table into the strip, across it and out the other side. There is no friction. The hand has to exert a horizontal force on the loop
 
 1. at no time, because the speed does not change.
 2. only while the loop is entirely inside the strip, where the flux through it is largest.
@@ -112,7 +112,7 @@ Now leave the magnet and ring aside. A square loop of wire lies flat on a horizo
 
 Back to the falling magnet. The ring is replaced by a copper ring of the same diameter made from wire with twice the cross-sectional area. Compare the two rings at the same moment of the fall, with the magnet at the same point above the ring and moving at the same speed. With the thicker ring, the upward magnetic force on the magnet is
 
-1. twice as big.
+1. twice as big, because the current in the ring doubles.
 2. the same, because the emf induced around the ring is the same.
 3. four times as big, because the heating in the ring goes as the current squared.
 4. half as big, because a ring with less resistance has a smaller emf.`,
@@ -134,7 +134,7 @@ $$\boxed{2}$$
 
 ## (c)
 
-While the loop is wholly outside the strip, or wholly inside it, the flux through it does not change, so there is no emf and no current. The hand needs no force then. While the loop is going in, the flux grows, and the current in the leading edge, which is in the field, gives a force against the motion. While the loop comes out, the flux shrinks, the current reverses, and now it is the trailing edge that is in the field. The force is again against the motion. So the hand pulls forward both while the loop goes in and while it comes out.
+While the loop is wholly outside the strip, or wholly inside it, the flux through it does not change, so there is no emf and no current. The hand needs no horizontal force then. While the loop is going in, the flux grows, and the current in the leading edge, which is in the field, gives a force against the motion. While the loop comes out, the flux shrinks, the current reverses, and now it is the trailing edge that is in the field. The force is again against the motion. So the hand pulls forward both while the loop goes in and while it comes out.
 
 Option 1 forgets the magnetic drag, which the hand has to balance to keep the speed constant. Option 2 confuses a large flux with a changing flux. Option 3 makes the same sign mistake as option 4 of part (b).
 
@@ -323,7 +323,7 @@ Take $$\lambda=50\ \mathrm{pm}$$. Find the kinetic energy of the electron afterw
 
 ## (c)
 
-For what incident wavelength $$\lambda$$ does the electron take one third of the photon’s energy? Give $$\lambda$$ in picometres.`,
+For what incident wavelength $$\lambda$$ does the electron take one third of the incoming photon’s energy? Give $$\lambda$$ in picometres.`,
     solution: String.raw`## (a)
 
 Let $$E=hc/\lambda$$ and $$E'=hc/\lambda'$$ be the photon energies before and after, and $$p$$ the electron’s momentum afterwards. Take forward as positive. The photon’s momentum goes from $$E/c$$ to $$-E'/c$$, so momentum conservation gives
@@ -356,7 +356,7 @@ $$\boxed{K\approx2.2\ \mathrm{keV}.}$$
 
 ## (c)
 
-The electron’s share of the photon’s energy is
+The electron’s share of the incoming photon’s energy $$E$$ is
 
 $$\frac{E-E'}{E}=1-\frac{\lambda}{\lambda'}=\frac{2h/(mc)}{\lambda+2h/(mc)}.$$
 
@@ -377,8 +377,8 @@ $$\boxed{\lambda=\frac{4h}{mc}\approx9.7\ \mathrm{pm}.}$$`,
         String.raw`Work out $$hc(1/\lambda-1/\lambda')$$ in joules and divide by $$1.60\times10^{-19}$$ and then by 1000.`,
       ],
       c: [
-        String.raw`Write the electron’s share of the energy as a ratio of the wavelengths before and after.`,
-        String.raw`The share is $$1-\lambda/\lambda'$$, and $$\lambda'-\lambda=2h/(mc)$$ from part (a).`,
+        String.raw`Write the electron’s share of the incoming photon’s energy as a ratio of the wavelengths before and after.`,
+        String.raw`The share of the incoming energy is $$1-\lambda/\lambda'$$, and $$\lambda'-\lambda=2h/(mc)$$ from part (a).`,
         String.raw`Set $$(2h/mc)/(\lambda+2h/mc)=1/3$$ and solve for $$\lambda$$. Then put in $$h/(mc)$$ in picometres.`,
       ],
     },
