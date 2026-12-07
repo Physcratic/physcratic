@@ -22,6 +22,8 @@ export const archiveMetadataSchema = z.strictObject({
     })).max(20),
     help: z.string(),
   })).min(1).max(64),
+  /** One short line naming the symbols the boxes use, for a key only problem. Absent on every other problem. */
+  referenceNotation: z.string().min(1).max(200).optional(),
 });
 export const archiveGradeRequestSchema = z.strictObject({
   problemId,

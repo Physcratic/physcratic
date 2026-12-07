@@ -44,5 +44,5 @@ export function publicArchiveMetadata(definition: ArchiveDefinition): ArchiveMet
     symbolConditions: part.symbols
       .filter((symbol) => symbol.assumptions.length > 0 || symbol.min !== undefined || symbol.max !== undefined)
       .map((symbol) => ({ symbol: symbol.latex, assumptions: symbol.assumptions, ...(symbol.min !== undefined ? { min: symbol.min } : {}), ...(symbol.max !== undefined ? { max: symbol.max } : {}) })),
-  })) });
+  })), ...(definition.referenceNotation !== undefined ? { referenceNotation: definition.referenceNotation } : {}) });
 }

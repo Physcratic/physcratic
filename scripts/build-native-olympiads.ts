@@ -12,7 +12,7 @@ import "../lib/olympiad/native-batch-4";
 import "../lib/olympiad/native-batch-5";
 import { batchFiveParts } from "../lib/olympiad/keys-batch-5";
 import { olympiadDefinitions } from "../lib/olympiad/keys";
-import { publicArchiveMetadata } from "../lib/archive-grading/catalog";
+import { olympiadAnswerFiles } from "../lib/olympiad/answer-fields";
 
 const load = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const save = (file: string, value: unknown) => { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(value, null, 2) + "\n"); };
@@ -46,11 +46,15 @@ for (const [id, content] of Object.entries(nativeOlympiadContent)) {
   const at = collection.problems.findIndex((p: { id: string }) => p.id === id);
   if (at < 0) throw Error("Missing collection member: " + id);
   collection.problems[at] = record;
-  const metadata = publicArchiveMetadata(olympiadDefinitions.find(d => d.problemId === id)!);
-  const gradingPath = "/corpus/grading/" + id + ".json";
+  if (!olympiadDefinitions.some(d => d.problemId === id)) throw Error("Native transcription without a key: " + id);
+}
+// Grading metadata for every keyed problem. A key only problem keeps its record, PDF or import, untouched.
+const answerFiles = olympiadAnswerFiles(olympiadDefinitions, index.problems.map((p: { id: string }) => p.id));
+for (const { path: gradingPath, metadata } of answerFiles.grading) {
   save("public" + gradingPath, metadata);
   changedAssets.add(gradingPath);
 }
+save("lib/olympiad/answer-field-ids.json", answerFiles.ids);
 save("lib/corpus/import-index.json", index);
 save("public/corpus/collection.json", collection);
 changedAssets.add("/corpus/collection.json");
@@ -69,11 +73,11 @@ save("docs/engineering/native-archive-inventory.json", {
   native: index.problems.filter((p: { statementFormat: string; solutionFormat: string }) => p.statementFormat === "html" && p.solutionFormat === "html").length,
   problems: index.problems.map((p: { id: string; path: string; statementFormat: string; solutionFormat: string }) => ({
     id: p.id, path: p.path, statementFormat: p.statementFormat, solutionFormat: p.solutionFormat,
-    answerFields: Object.hasOwn(nativeOlympiadContent, p.id),
+    answerFields: answerFiles.ids.includes(p.id),
     next: Object.hasOwn(nativeOlympiadContent, p.id) ? "source-review" : p.statementFormat === "html" ? "answer-field-review" : "statement-and-solution-transcription",
   })),
 });
-console.log("Built " + Object.keys(nativeOlympiadContent).length + " native olympiad records and their public answer metadata. Originals retained.");
+console.log("Built " + Object.keys(nativeOlympiadContent).length + " native olympiad records and public answer metadata for " + answerFiles.ids.length + " keyed problems. Originals retained.");
 
 
 save("docs/engineering/native-archive-batch-4-sources.json", ledger.filter(item => /^(eupho-2017-|eupho-202[12]-|eupho-2023-t1$)/.test(item.id)));

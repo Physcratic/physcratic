@@ -50,6 +50,11 @@ export function ArchiveAnswerPanel(props: PanelProps) {
   return <ArchiveAnswerWorkspace key={`${boundary.current.epoch}:${data.problemId}:${data.version}`} {...props} data={data} account={account} saveAccount={saveAccount} resolving={session.isPending} refreshMetadata={() => { void mutate(); }} />;
 }
 
+/** One plain line naming the symbols the boxes use. Only key only problems have one. Without it nothing shows. */
+export function NotationLine({ text }: { text?: string }) {
+  return text ? <p className="text-sm leading-relaxed text-muted-foreground">{text}</p> : null;
+}
+
 function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, resetToken, saveProgress, data, account, saveAccount, resolving, refreshMetadata }: PanelProps & { data: ArchiveMetadata; account: string; saveAccount?: string; resolving: boolean; refreshMetadata: () => void }) {
   const [journal, setJournal] = useState(() => new PracticeCheckJournal(account, problemId, data.version, practiceSessionStorage()));
   const [answers, setAnswers] = useState<Record<string, string>>(() => journal.book.answers);
@@ -234,6 +239,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     <header className="flex flex-col gap-2">
       <StepHeading step={2} id="step-answer-title">Answer</StepHeading>
       {!saveAccount && <p className="text-sm leading-relaxed text-muted-foreground">Checks are not saved and do not change your rating.</p>}
+      <NotationLine text={data.referenceNotation} />
       <PartProgressBar parts={barParts} />
     </header>
     {data?.problemId === problemId && <AnswerCheckForm

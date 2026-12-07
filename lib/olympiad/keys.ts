@@ -1,5 +1,5 @@
 import "server-only";
-import { expression, numeric, review, type ArchiveDefinition, type ArchiveKeyPart } from "../archive-grading/definitions";
+import { expression, numeric, review, type ArchiveDefinition, type ArchiveKeyPart, type OlympiadKeyEntry } from "../archive-grading/definitions";
 import { nativeOlympiadContent } from "./native-content";
 import "./native-2012";
 import "./native-2019";
@@ -11,6 +11,13 @@ import { batchTwoParts } from "./keys-batch-2";
 import { batchThreeParts } from "./keys-batch-3";
 import { batchFourParts } from "./keys-batch-4";
 import { batchFiveParts } from "./keys-batch-5";
+// Key only batches. Each later key writer edits only their own file. Never add an id here or in the catalogue.
+import { iphoKeys2004to2013 } from "./keys-ipho-2004-2013";
+import { iphoKeys2014to2019 } from "./keys-ipho-2014-2019";
+import { iphoKeys2021to2025 } from "./keys-ipho-2021-2025";
+import { iphoKeys2026 } from "./keys-ipho-2026";
+import { aphoKeys2006to2017 } from "./keys-apho-2006-2017";
+import { aphoKeys2018to2025 } from "./keys-apho-2018-2025";
 
 const label = (part: ArchiveKeyPart, sourcePart: string): ArchiveKeyPart => ({ ...part, sourcePart });
 const expr = (id: string, sourcePart: string, title: string, key: string, symbols: string, help: string, positive: string[] = []): ArchiveKeyPart =>
@@ -49,9 +56,36 @@ const parts: Record<string, ArchiveKeyPart[]> = {
   ],
 };
 
-/** Deliberately separate from the account-persistence catalogue: these checks are stateless and unrated. */
-export const olympiadDefinitions: ArchiveDefinition[] = Object.entries({ ...parts, ...batchTwoParts, ...batchThreeParts, ...batchFourParts, ...batchFiveParts }).map(([problemId, parts]) => ({
-  problemId, keyVersion: 1, content: JSON.stringify(nativeOlympiadContent[problemId]),
-  parts: parts.map(part => ({ ...part, sourceReference: problemId + " original official solution, part " + part.sourcePart })),
-}));
+/** The copy rules a notation line must follow, so a key file cannot put a banned glyph on the page. */
+const notationGlyphs = /[\u2014\u2013;\u00b7\u2022\u2219\u22c5\n]/;
+/**
+ * Turns key files into grading definitions. A problem with a native transcription keeps its original definition
+ * exactly, so its version hash never moves. A key only problem (still on its original PDF or an unreviewed import)
+ * binds its version to its id and its key, and may carry one notation line. An id in two files is an error.
+ */
+export function buildOlympiadDefinitions(batches: Record<string, OlympiadKeyEntry>[], native: Record<string, unknown> = nativeOlympiadContent): ArchiveDefinition[] {
+  const seen = new Set<string>();
+  const definitions: ArchiveDefinition[] = [];
+  for (const batch of batches) for (const [problemId, entry] of Object.entries(batch)) {
+    if (seen.has(problemId)) throw Error("Key defined twice: " + problemId);
+    seen.add(problemId);
+    const parts = Array.isArray(entry) ? entry : entry.parts;
+    const referenceNotation = Array.isArray(entry) ? undefined : entry.referenceNotation;
+    if (!parts.length) throw Error("Key has no parts: " + problemId);
+    const isNative = Object.hasOwn(native, problemId);
+    if (referenceNotation !== undefined && (isNative || !referenceNotation.trim() || referenceNotation.length > 200 || notationGlyphs.test(referenceNotation)))
+      throw Error("A notation line is one short plain line, for a key only problem: " + problemId);
+    definitions.push({
+      problemId, keyVersion: 1, content: isNative ? JSON.stringify(native[problemId]) : JSON.stringify({ keyOnly: problemId }),
+      parts: parts.map(part => ({ ...part, sourceReference: problemId + " original official solution, part " + part.sourcePart })),
+      ...(referenceNotation !== undefined ? { referenceNotation } : {}),
+    });
+  }
+  return definitions;
+}
 
+/** Deliberately separate from the account-persistence catalogue: these checks are stateless and unrated. */
+export const olympiadDefinitions: ArchiveDefinition[] = buildOlympiadDefinitions([
+  { ...parts, ...batchTwoParts, ...batchThreeParts, ...batchFourParts, ...batchFiveParts },
+  iphoKeys2004to2013, iphoKeys2014to2019, iphoKeys2021to2025, iphoKeys2026, aphoKeys2006to2017, aphoKeys2018to2025,
+]);

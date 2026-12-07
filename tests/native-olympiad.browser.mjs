@@ -16,8 +16,28 @@ const { chromium } = tools('playwright');
 const { default: AxeBuilder } = tools('@axe-core/playwright');
 axeSettle.settleAxeBuilder(AxeBuilder);
 const { build } = createRequire(require.resolve('tsx'))('esbuild');
+import { nativeOlympiadContent } from '../lib/olympiad/native-content.ts';
 const index = JSON.parse(await readFile('lib/corpus/import-index.json','utf8'));
-const records = new Map(await Promise.all(olympiadDefinitions.map(async d => [d.problemId,importedProblemSchema.parse(JSON.parse(await readFile('public'+index.problems.find(p=>p.id===d.problemId).path,'utf8')))])));
+// Which keyed problems to open. NATIVE_BROWSER_SAMPLE=all opens every one. Otherwise a fixed sample that covers every
+// answer kind and all three olympiads, the first key only problem, and every problem whose key or record changed
+// against NATIVE_BROWSER_BASE. A key or definition change always changes its generated grading file, which CI
+// rebuilds and diffs, so the changed files name the changed problems. If the diff cannot be read, every problem runs.
+const fixedSample = ['eupho-2018-t1','eupho-2018-t2','eupho-2022-t3','ipho-2012-t2','ipho-2010-t2','apho-2012-t1','apho-2012-t3','apho-2014-t2'];
+function changedIds() {
+  const base = process.env.NATIVE_BROWSER_BASE;
+  if (!base) return null;
+  try {
+    const files = execFileSync('git',['diff','--name-only',base,'HEAD','--','public/corpus/grading','public/corpus/problems','public/corpus/english-problems'],{encoding:'utf8'}).split('\n').filter(Boolean);
+    // A shared key module changed. Its effect on each problem shows in the grading files, so only those are named.
+    return new Set(files.map(f => /\/((?:ipho|apho|eupho)-\d{4}-t\d+)\.json$/.exec(f)?.[1]).filter(Boolean));
+  } catch (e) { console.log('Could not diff against '+base+', running every keyed problem. '+e.message); return null; }
+}
+const changed = process.env.NATIVE_BROWSER_SAMPLE === 'all' ? null : changedIds();
+const selected = changed === null && (process.env.NATIVE_BROWSER_SAMPLE === 'all' || process.env.NATIVE_BROWSER_BASE) ? olympiadDefinitions
+  : olympiadDefinitions.filter(d => fixedSample.includes(d.problemId) || changed?.has(d.problemId) || d === olympiadDefinitions.find(k => !Object.hasOwn(nativeOlympiadContent,k.problemId)));
+assert.ok(fixedSample.every(id => olympiadDefinitions.some(d => d.problemId === id)), 'every sampled problem is keyed');
+console.log('Opening '+selected.length+' of '+olympiadDefinitions.length+' keyed problems'+(changed ? ', changed: '+([...changed].join(' ')||'none') : '')+'.');
+const records = new Map(await Promise.all(selected.map(async d => [d.problemId,importedProblemSchema.parse(JSON.parse(await readFile('public'+index.problems.find(p=>p.id===d.problemId).path,'utf8')))])));
 const temp = await mkdtemp(join(tmpdir(),'physcratic-native-'));
 let browser,server,origin,checks=0,statelessPosts=0,persistentPosts=0;
 const errors=[];
@@ -55,7 +75,7 @@ try {
   await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   await mkdir('work',{recursive:true});
-  for(const definition of olympiadDefinitions)for(const width of [375,1440])for(const theme of ['light','dark']){
+  for(const definition of selected)for(const width of [375,1440])for(const theme of ['light','dark']){
     const context=await browser.newContext({viewport:{width,height:1000}});
     await context.addInitScript(theme=>document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.toggle('dark',theme==='dark')),theme);
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -95,6 +115,6 @@ try {
     await context.close();
   }
   assert.equal(persistentPosts,0,'signed-in native checks must not reach a persistence/provider endpoint');checks++;
-  assert.equal(statelessPosts,olympiadDefinitions.length*4);assert.deepEqual(errors,[]);
-  console.log('PASS '+checks+' '+(process.env.NATIVE_BROWSER_SESSION === 'guest' ? 'guest' : 'verified')+' native reader, stateless grading, keyboard/axe and account-isolation checks in '+olympiadDefinitions.length*4+' width/theme/problem combinations.');
+  assert.equal(statelessPosts,selected.length*4);assert.deepEqual(errors,[]);
+  console.log('PASS '+checks+' '+(process.env.NATIVE_BROWSER_SESSION === 'guest' ? 'guest' : 'verified')+' native reader, stateless grading, keyboard/axe and account-isolation checks in '+selected.length*4+' width/theme/problem combinations, '+selected.length+' of '+olympiadDefinitions.length+' keyed problems.');
 }finally{await browser?.close();if(server)await new Promise(r=>server.close(r));await rm(temp,{recursive:true,force:true});}
