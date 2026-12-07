@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import { authClient } from "@/lib/auth-client";
 import { PracticeCheckJournal, practiceSessionStorage } from "@/lib/practice-check-client";
@@ -50,7 +50,15 @@ export function ArchiveAnswerPanel(props: PanelProps) {
   return <ArchiveAnswerWorkspace key={`${boundary.current.epoch}:${data.problemId}:${data.version}`} {...props} data={data} account={account} saveAccount={saveAccount} resolving={session.isPending} refreshMetadata={() => { void mutate(); }} />;
 }
 
+/** One plain line naming the symbols the boxes use. Only key only problems have one. Without it nothing shows. The boxes point at its id. */
+export function NotationLine({ text, id }: { text?: string; id?: string }) {
+  return text ? <p id={id} className="text-sm leading-relaxed text-muted-foreground">{text}</p> : null;
+}
+
 function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, resetToken, saveProgress, data, account, saveAccount, resolving, refreshMetadata }: PanelProps & { data: ArchiveMetadata; account: string; saveAccount?: string; resolving: boolean; refreshMetadata: () => void }) {
+  /** Unique per panel, so two panels on one page never share a notation id. */
+  const notationId = `${useId()}-notation`;
+  const describeNotation = data.referenceNotation ? () => ({ describedBy: notationId }) : undefined;
   const [journal, setJournal] = useState(() => new PracticeCheckJournal(account, problemId, data.version, practiceSessionStorage()));
   const [answers, setAnswers] = useState<Record<string, string>>(() => journal.book.answers);
   const currentAnswers = useRef(answers);
@@ -234,10 +242,11 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     <header className="flex flex-col gap-2">
       <StepHeading step={2} id="step-answer-title">Answer</StepHeading>
       {!saveAccount && <p className="text-sm leading-relaxed text-muted-foreground">Checks are not saved and do not change your rating.</p>}
+      <NotationLine text={data.referenceNotation} id={notationId} />
       <PartProgressBar parts={barParts} />
     </header>
     {data?.problemId === problemId && <AnswerCheckForm
-      parts={data.parts} answers={answers} onAnswerChange={set}
+      parts={data.parts} answers={answers} onAnswerChange={set} fieldOptions={describeNotation}
       check={() => {
         // A pending save is sent again first. Typed answers are checked on the next press once it is saved.
         if (journal.book.pending && saveAccount && !conflict && journal.account === account) { void retrierRef.current?.trigger("check"); return; }
