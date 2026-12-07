@@ -40,16 +40,29 @@ test("a missing or invalid addition date makes the daily count unavailable", () 
 });
 
 // The beginner Arena set F1 was added on 14 November 2026, after the difficulty review. Its ratings are the owner's,
-// set on 15 November 2026, so each has an owner rating and no ledger entry.
-const beginnerSet = new Set(arena.problems.filter((problem) => problem.importedOn === "2026-11-14").map((problem) => problem.id));
+// set on 15 November 2026, so each has an owner rating and no ledger entry. These 15 ratings are fixed.
+const f1Ratings: Readonly<Record<string, number>> = {
+  "arena-cat-on-a-plank": 500, "arena-a-lamp-under-a-raft": 600, "arena-two-sleds-one-rope": 600, "arena-ice-in-the-flask": 650,
+  "arena-the-loading-voltmeter": 700, "arena-round-the-funnel": 700, "arena-two-isotopes-one-sample": 700,
+  "arena-the-magnetic-slab": 800, "arena-the-unknown-pipe": 800, "arena-the-rectangular-cycle": 800,
+  "arena-two-colours-one-cathode": 850, "arena-rough-ramp-smooth-ramp": 850, "arena-walking-past-two-speakers": 900,
+  "arena-two-charges-head-on": 950, "arena-hosing-the-wall": 1000,
+}
+const beginnerSet = new Set(Object.keys(f1Ratings));
+// Every original Physcratic problem, F1 and every later batch, comes from the original flag. Originals were all
+// written after the difficulty review, so none has a ledger entry, and each may be rated from 500 to 1300.
+const originalSet = new Set(arena.problems.filter((problem) => "original" in problem && problem.original).map((problem) => problem.id));
+const originalMin = 500
+const originalMax = 1300
 
 test("every Arena, archive and guided problem has an explicit editorial difficulty estimate", () => {
   const entries = [...arena.problems, ...catalogProblems, ...corpusProblems];
   assert.equal(new Set(entries.map((problem) => problem.id)).size, arena.problems.length + catalogProblems.length)
   const estimates = entries.map((problem) => {
     const elo = getEstimatedProblemElo(problem.id);
-    // The beginner Arena set of 14 November 2026 starts at 500. Everything else is 800 or more.
-    assert.ok(Number.isInteger(elo) && elo >= (beginnerSet.has(problem.id) ? 500 : 800) && elo <= maxRating, problem.id);
+    // An original Arena problem is rated 500 to 1300. Every imported or older problem is 800 or more.
+    if (originalSet.has(problem.id)) assert.ok(Number.isInteger(elo) && elo >= originalMin && elo <= originalMax, problem.id);
+    else assert.ok(Number.isInteger(elo) && elo >= 800 && elo <= maxRating, problem.id);
     assert.equal(elo % 50, 0, problem.id);
     assert.ok(matchesEstimatedDifficulty(problem.id, ratingBand(elo).id));
     assert.ok(matchesEstimatedDifficulty(problem.id, "all"));
@@ -82,17 +95,22 @@ test("difficulty review covers exactly the imported and original identities", ()
   const originalIds = new Set(arena.problems.map((problem) => problem.id))
   assert.equal(importedIds.size, catalogProblems.filter((p) => p.year < 2026).length)
   assert.equal(originalIds.size, arena.count)
-  assert.equal(beginnerSet.size, arena.problems.filter((problem) => "original" in problem && problem.original).length)
-  assert.ok(beginnerSet.size >= 15)
+  assert.equal(beginnerSet.size, 15)
+  assert.ok(originalSet.size >= beginnerSet.size)
   for (const id of beginnerSet) {
-    assert.ok(id in ownerRatings && !difficultyReview.problems.some((problem) => problem.id === id), id)
+    assert.ok(originalSet.has(id), id)
+    assert.ok(id in ownerRatings, id)
     assert.ok(getEstimatedProblemElo(id) >= 500 && getEstimatedProblemElo(id) <= 1000, id)
+  }
+  for (const id of originalSet) {
+    assert.ok(!difficultyReview.problems.some((problem) => problem.id === id), id)
+    assert.ok(getEstimatedProblemElo(id) >= originalMin && getEstimatedProblemElo(id) <= originalMax, id)
   }
   assert.ok([...originalIds].every((id) => !importedIds.has(id)))
   // Nine problems were imported on 14 November 2026, after the review. They have an owner-set rating and no ledger entry.
   const addedAfterReview = [...importedIds].filter((id) => !difficultyReview.problems.some((problem) => problem.id === id))
   for (const id of addedAfterReview) assert.ok(id in ownerRatings, id)
-  const expectedIds = [...importedIds, ...originalIds].filter((id) => !addedAfterReview.includes(id) && !beginnerSet.has(id)).sort()
+  const expectedIds = [...importedIds, ...originalIds].filter((id) => !addedAfterReview.includes(id) && !originalSet.has(id)).sort()
   assert.deepEqual(difficultyReview.problems.map((problem) => problem.id).sort(), expectedIds)
   for (const problem of difficultyReview.problems) {
     assert.equal(getEstimatedProblemElo(problem.id), ownerRatings[problem.id] ?? problem.proposed, problem.id)
@@ -153,15 +171,11 @@ test("source-reviewed anchors and relative difficulty reflect independent constr
 test("the owner's ratings for the 15 beginner Arena problems, set on 15 November 2026, replace the author's targets", () => {
   assert.equal(beginnerOwnerRatingSource, "owner-set, 15 November 2026")
   assert.equal(beginnerSource, beginnerOwnerRatingSource)
-  assert.deepEqual(beginnerOwnerRatings, {
-    "arena-cat-on-a-plank": 500, "arena-a-lamp-under-a-raft": 600, "arena-two-sleds-one-rope": 600, "arena-ice-in-the-flask": 650,
-    "arena-the-loading-voltmeter": 700, "arena-round-the-funnel": 700, "arena-two-isotopes-one-sample": 700,
-    "arena-the-magnetic-slab": 800, "arena-the-unknown-pipe": 800, "arena-the-rectangular-cycle": 800,
-    "arena-two-colours-one-cathode": 850, "arena-rough-ramp-smooth-ramp": 850, "arena-walking-past-two-speakers": 900,
-    "arena-two-charges-head-on": 950, "arena-hosing-the-wall": 1000,
-  })
-  // Exactly the 15 originals, each rated once by the owner and no longer by a calibrated target.
-  assert.deepEqual(Object.keys(beginnerOwnerRatings).sort(), [...beginnerSet].sort())
+  assert.deepEqual(beginnerOwnerRatings, f1Ratings)
+  // Exactly the 15 F1 originals, each in the catalogue with the original flag and the F1 date, rated once by the
+  // owner and no longer by a calibrated target.
+  const f1Dated = arena.problems.filter((problem) => problem.importedOn === "2026-11-14" && "original" in problem && problem.original)
+  assert.deepEqual(Object.keys(beginnerOwnerRatings).sort(), f1Dated.map((problem) => problem.id).sort())
   for (const [id, rating] of Object.entries(beginnerOwnerRatings)) assert.equal(getEstimatedProblemElo(id), rating, id)
   // The 14 November ratings keep their own source.
   assert.equal(ownerRatingSource, "owner-set, 14 November 2026")
