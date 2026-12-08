@@ -15,14 +15,8 @@ export function syntheticFavouriteCount(key: string): number | undefined {
   return demoFavouritesSchema.safeParse(registry[key]).data;
 }
 
-// Only individually designated, verified reviewer sessions can receive the display offset.
-// Missing or malformed configuration fails closed. Never use a request-supplied identity.
-export function reviewerFavouriteCountsEnabled(user: { id: string; emailVerified?: boolean } | null | undefined, env: Record<string, string | undefined> = process.env): boolean {
-  if (env.VERCEL_ENV !== "production" || !user?.id || user.emailVerified !== true) return false;
-  try {
-    const ids: unknown = JSON.parse(env.REVIEWER_DEMO_FAVOURITE_IDS ?? "[]");
-    return Array.isArray(ids) && ids.every(id => typeof id === "string" && id.length > 0 && id.trim() === id) && ids.includes(user.id);
-  } catch {
-    return false;
-  }
+// A dedicated, default-off deployment-wide MVP demo mode. Its combined counters
+// must be accompanied by the visible disclosure in ProblemStatsBatch.
+export function productionDemoFavouriteCountsEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === "production" && env.PRODUCTION_DEMO_FAVOURITES_ENABLED === "true";
 }

@@ -15,11 +15,11 @@ const req=createRequire(import.meta.url),tools=createRequire(join(process.env.AU
 const {chromium}=tools('playwright'),{default:AxeBuilder}=tools('@axe-core/playwright'),{build}=createRequire(req.resolve('tsx'))('esbuild');
 axeSettle.settleAxeBuilder(AxeBuilder);
 const url=new URL(process.env.AUTHORING_TEST_DATABASE_URL);assert.equal(url.hostname,'127.0.0.1');assert.equal(url.pathname,'/physcratic_authoring_test');
-const schema='stats_ui_'+randomUUID().replaceAll('-',''),admin=new Pool({connectionString:url.href}),pool=new Pool({connectionString:url.href,options:`-c search_path=${schema},public`});const temp=await mkdtemp(join(tmpdir(),'stats-ui-'));let browser,server,origin;const errors=[];let reads=0,delay=0,fail=false,failReads=false,demoEnabled=true;
+const schema='stats_ui_'+randomUUID().replaceAll('-',''),admin=new Pool({connectionString:url.href}),pool=new Pool({connectionString:url.href,options:`-c search_path=${schema},public`});const temp=await mkdtemp(join(tmpdir(),'stats-ui-'));let browser,server,origin;const errors=[];let reads=0,delay=0,fail=false,failReads=false,demoEnabled=true,combinedDemoEnabled=false;
 try{
  await admin.query(`CREATE SCHEMA ${schema}`);await installAchievementFixtures(pool);await pool.query('BEGIN;'+await readFile('migrations/0012_community_problem_stats.up.sql','utf8')+'COMMIT;');const f=achievementFixtures(pool);await f.user('owner');await f.user('student');await f.user('other');const p=await f.problem('owner',['numeric','numeric']);await f.submit(p,'student',0);await f.submit(p,'student',1);
  const keys=['authored:'+p.id,'arena:arena-mind-the-gap'];
- const api=createProblemStatsApi({pool,user:async r=>{const id=r.headers.get('x-test-user');return id?{id,emailVerified:true}:null;},origin:r=>r.headers.get('origin')===origin},()=>demoEnabled);
+ const api=createProblemStatsApi({pool,user:async r=>{const id=r.headers.get('x-test-user');return id?{id,emailVerified:true}:null;},origin:r=>r.headers.get('origin')===origin},()=>demoEnabled,()=>combinedDemoEnabled);
  await build({entryPoints:['tests/problem-stats-harness.tsx'],outfile:join(temp,'bundle.js'),bundle:true,platform:'browser',jsx:'automatic',alias:{'@':process.cwd()},define:{'process.env.NODE_ENV':'"development"','process.env':'{}'},logLevel:'silent'});execFileSync('node_modules/.bin/tailwindcss',['-i','app/globals.css','-o',join(temp,'style.css')],{stdio:'pipe'});
  server=createServer(async(req,res)=>{try{const u=new URL(req.url,origin),id=req.headers.cookie?.match(/test_user=(owner|student|other)/)?.[1];if(u.pathname==='/api/auth/get-session'){const now=new Date().toISOString();res.setHeader('content-type','application/json');res.end(JSON.stringify(id?{user:{id,name:'PRIVATE_NAME',email:'PRIVATE_EMAIL@example.invalid',emailVerified:true,createdAt:now,updatedAt:now},session:{id:'synthetic',token:'synthetic',userId:id,createdAt:now,updatedAt:now,expiresAt:new Date(Date.now()+86400000).toISOString()}}:null));return;}
  if(u.pathname==='/api/community/problem-stats'){if(req.method==='GET')reads++;const chunks=[];for await(const c of req)chunks.push(c);const h=new Headers(Object.entries(req.headers).filter(([,v])=>typeof v==='string'));if(id)h.set('x-test-user',id);const r=(fail||(failReads&&req.method==='GET'))?Response.json({error:'PRIVATE_ERROR'},{status:503}):await api(new Request(u,{method:req.method,headers:h,body:req.method==='GET'?undefined:Buffer.concat(chunks)}));if(delay)await new Promise(resolve=>setTimeout(resolve,delay));res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());return;}
@@ -58,5 +58,19 @@ try{
  const unfavouriteSaved=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/community/problem-stats'&&r.request().method()==='PUT');
  await page.keyboard.press('Enter');await authored.getByText('0 favourites',{exact:true}).waitFor();assert.equal((await unfavouriteSaved).status(),200);
  await pool.query("UPDATE authored_problem SET state='draft' WHERE id=$1",[p.id]);await page.reload();await authored.getByText("Statistics aren't available for this problem right now.",{exact:true}).waitFor();assert.equal(await authored.getByRole('button',{name:'Favourite',exact:true}).count(),0);
+ // Deployment-wide demonstration counts work for guests and signed-in users with one visible disclosure.
+ demoEnabled=false;combinedDemoEnabled=true;await context.clearCookies();await page.reload();
+ const seed=syntheticFavouriteCount(keys[1]);
+ const notice=page.getByText('Demo preview. Favourite counts include simulated activity.',{exact:true});
+ await notice.waitFor();assert.equal(await notice.count(),1);
+ await arena.getByText(`${seed} favourites`,{exact:true}).waitFor();
+ assert.equal(await demoCount.count(),0);assert.equal(await detailDemoCount.count(),0);
+ await page.getByRole('region',{name:'Detail statistics'}).getByText(`${seed} favourites`,{exact:true}).waitFor();
+ await context.addCookies([{name:'test_user',value:'student',url:origin}]);await page.reload();await notice.waitFor();
+ const demoSave=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/community/problem-stats'&&r.request().method()==='PUT');
+ await arena.getByRole('button',{name:'Favourite',exact:true}).click();assert.equal((await demoSave).status(),200);
+ await page.reload();await notice.waitFor();await arena.getByText(`${seed+1} favourites`,{exact:true}).waitFor();
+ assert.equal((await pool.query('SELECT favourites::int AS n FROM community_problem_total WHERE problem_key=$1',[keys[1]])).rows[0].n,1);
+ combinedDemoEnabled=false;await page.reload();await arena.getByText('1 favourite',{exact:true}).waitFor();assert.equal(await notice.count(),0);
  assert.deepEqual(errors,[]);console.log(JSON.stringify({result:'passed',views:2,artifacts:temp}));
 }finally{await browser?.close();if(server)await new Promise(r=>server.close(r));await pool.end();await admin.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);await admin.end();}
