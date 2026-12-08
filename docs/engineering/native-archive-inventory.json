@@ -1,6 +1,6 @@
 {
   "baseline": "bcc132eb44b01d67402910015972b594b08810c2",
-  "total": 128,
+  "total": 141,
   "native": 35,
   "problems": [
     {
@@ -1022,6 +1022,110 @@
     {
       "id": "ipho-2017-t1",
       "path": "/corpus/english-problems/ipho-2017-t1.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2006-t1",
+      "path": "/corpus/english-problems/apho-2006-t1.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2006-t3",
+      "path": "/corpus/english-problems/apho-2006-t3.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2009-t2",
+      "path": "/corpus/english-problems/apho-2009-t2.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2009-t3",
+      "path": "/corpus/english-problems/apho-2009-t3.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2011-t1",
+      "path": "/corpus/english-problems/apho-2011-t1.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2011-t3",
+      "path": "/corpus/english-problems/apho-2011-t3.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2012-t2",
+      "path": "/corpus/english-problems/apho-2012-t2.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2013-t2",
+      "path": "/corpus/english-problems/apho-2013-t2.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2014-t1",
+      "path": "/corpus/english-problems/apho-2014-t1.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2016-t2",
+      "path": "/corpus/english-problems/apho-2016-t2.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2026-t1",
+      "path": "/corpus/english-problems/apho-2026-t1.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2026-t2",
+      "path": "/corpus/english-problems/apho-2026-t2.json",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "answerFields": false,
+      "next": "statement-and-solution-transcription"
+    },
+    {
+      "id": "apho-2026-t3",
+      "path": "/corpus/english-problems/apho-2026-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
       "answerFields": false,

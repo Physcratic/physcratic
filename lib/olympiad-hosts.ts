@@ -35,6 +35,8 @@ const hosts: Readonly<Record<Competition, Readonly<Partial<Record<number, Olympi
     2025: country("France", "fr"),
   },
   APhO: {
+    // The official English statement headers identify Busan, Korea.
+    2026: country("South Korea", "kr"),
     2006: country("Kazakhstan", "kz"),
     2009: country("Thailand", "th"),
     2011: country("Israel", "il"),

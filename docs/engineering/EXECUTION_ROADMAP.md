@@ -1,3 +1,6 @@
+## A2 APhO archive expansion (8 December 2026)
+
+Import 13 owner-approved APhO problems through the archive PDF reader. The resulting archive has 141 problems (63 IPhO, 51 APhO and 27 EuPhO). Independent architect review follows the draft PR. The 2026 delegation copies retain their watermarks, and their organizer publication and redistribution authorization require confirmation before release. A3 follows accepted A2 integration.
 
 ## Synthetic favourite counts (8 December 2026)
 
