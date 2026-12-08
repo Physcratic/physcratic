@@ -21,7 +21,10 @@ const page = (problem: typeof unchecked) => renderToStaticMarkup(createElement(I
 // Every visible trace of the written solution form and its archive wrapper.
 // The tab labels in order, with any step number they carry.
 const tabs = (html: string) => [...html.matchAll(/role="tab"[^>]*>(.*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
-const FORM = [/Equation calculator/, /Save full working or attachments/, /Write your solution below/, /Checking your account/, /aria-label="Your solution"/];
+const FORM = [/Save full working or attachments/, /Write your solution below/, /Checking your account/, /aria-label="Your solution"/];
+// The Arena's answer column has the calculator, so a checked archive problem has it too (tests/archive-arena-parity.test.ts).
+// A problem without checks has no column, so no calculator.
+const CALCULATOR = /Equation calculator/;
 
 test("the fixtures cover one problem with automatic checks and one without", () => {
   assert.equal(hasOlympiadAnswerFields(unchecked.id), false);
@@ -37,7 +40,8 @@ test("a problem with automatic checks keeps only its answer check, named Check y
   const html = page(checked);
   assert.match(html, /Problem statement/, "the reader rendered");
   assert.equal((html.match(/aria-label="Check your answer"/g) ?? []).length, 1);
-  assert.match(html, /Check final answers using the displayed symbols and units\./);
+  // The Arena column has no intro line above the panel, so the archive repeats none. The panel says checks are not saved.
+  assert.doesNotMatch(html, /Check final answers using the displayed symbols and units\./);
   for (const pattern of FORM) assert.doesNotMatch(html, pattern);
 });
 
@@ -47,7 +51,7 @@ test("a problem without automatic checks has no answer column and no replacement
   assert.doesNotMatch(html, /data-answer-workspace/);
   assert.doesNotMatch(html, /aria-label="Check your answer"/);
   assert.doesNotMatch(html, /xl:grid-cols-\[minmax\(0,1fr\)_23rem\]/, "the document takes the full width");
-  for (const pattern of FORM) assert.doesNotMatch(html, pattern);
+  for (const pattern of [...FORM, CALCULATOR]) assert.doesNotMatch(html, pattern);
 });
 
 test("mutation: turning the constant on brings the form back unchanged", () => {

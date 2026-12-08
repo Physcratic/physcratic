@@ -85,6 +85,8 @@ export type AnswerCheckFormProps = {
   notices?: ReactNode;
   /** Shown after the Check button in its row. */
   footer?: ReactNode;
+  /** Shown after the boxes and before the Check step, such as the calculator, so Check stays the last action. */
+  tools?: ReactNode;
   onSeeHint?: () => void;
   nextHref?: string;
   /** Settings for one part's box, given its id. */
@@ -104,7 +106,7 @@ export type AnswerCheckFormProps = {
  * and the error. It holds no answers or results of its own. Whoever renders it decides how a check is sent and kept.
  * An expression is typed in one maths field with a palette under it. A number is a plain box.
  */
-export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
+export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, checkDisabled = false, reasoningBoxes = false, notices, footer, tools, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
   const fieldPrefix = useId();
   const summary = results ? (saved ? summariseSavedCheck(results) : summariseCheck(results)) : null;
   const gradable = parts.filter((part) => part.kind !== "self-review");
@@ -132,7 +134,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
   return <form onSubmit={(event) => { event.preventDefault(); void check(answers); }} className="flex min-w-0 flex-col gap-6" onKeyDown={(event) => {
     if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
   }}>
-    <FieldGroup>
+    <FieldGroup className="gap-4">
       {parts.map((part, position) => {
         const id = fieldId(part.id);
         const options = optionsFor.get(part.id);
@@ -141,8 +143,9 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
         const describedBy = options?.describedBy ? ` ${options.describedBy}` : "";
         const feedback = results?.find((item) => item.partId === part.id) ?? (isCorrect(part.id) ? { partId: part.id, status: "correct" as const, message: correctMessages[part.id] ?? "" } : undefined);
         const invalid = feedback?.status === "invalid" || feedback?.status === "incorrect" || Boolean(options?.invalid);
-        const card = answerCardClass(part.id === nextPartId);
-        if (part.kind === "self-review") return <div key={part.id} className={card}><Alert><AlertTitle className="flex flex-wrap items-center gap-2"><PartChip>{bareLabel(part.sourcePart)}</PartChip>{part.label}</AlertTitle><AlertDescription>{options?.note ?? <>Check this one yourself. {part.help} Compare your reasoning with the worked solution. It is not graded.</>}</AlertDescription></Alert>{reasoningBoxes && <Field className="mt-4"><FieldLabel htmlFor={id}>Your reasoning for {bareLabel(part.sourcePart)}</FieldLabel><textarea id={id} className="min-h-28 w-full rounded-md border border-input bg-background p-3 text-base" value={answers[part.id] ?? ""} maxLength={limit} onChange={event => onAnswerChange(part.id, event.target.value)} disabled={off} /></Field>}</div>;
+        // 8 between a label and its box, so the label sits closer to its own box than to the card above.
+        const card = `${answerCardClass(part.id === nextPartId)} [&>[data-slot=field]]:gap-2`;
+        if (part.kind === "self-review") return <div key={part.id} className={`${card} flex flex-col gap-4`}><Alert className="rounded-none border-0 bg-transparent p-0"><AlertTitle className="flex flex-wrap items-center gap-2"><PartChip>{bareLabel(part.sourcePart)}</PartChip>{part.label}</AlertTitle><AlertDescription>{options?.note ?? <>Check this one yourself. {part.help} Compare your reasoning with the worked solution. It is not graded.</>}</AlertDescription></Alert>{reasoningBoxes && <Field><FieldLabel htmlFor={id}>Your reasoning for {bareLabel(part.sourcePart)}</FieldLabel><textarea id={id} className="min-h-28 w-full rounded-md border border-input bg-background p-3 text-base" value={answers[part.id] ?? ""} maxLength={limit} onChange={event => onAnswerChange(part.id, event.target.value)} disabled={off} /></Field>}</div>;
         const conditions = conditionPhrases(part.symbolConditions);
         return <div key={part.id} data-tour={position === 0 ? "answer-box" : undefined} className={card}><Field data-invalid={invalid} data-disabled={off} className={invalidFieldText}>
           <FieldLabel id={`${id}-label`} htmlFor={id} className="flex-wrap items-center"><PartChip>{bareLabel(part.sourcePart)}</PartChip><span className="text-base font-medium">{part.label}{part.unit && <span className="font-normal text-muted-foreground"> ({part.unit})</span>}</span></FieldLabel>
@@ -163,13 +166,14 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
       })}
     </FieldGroup>
     {inputError && <p role="alert" className="flex items-start gap-2 text-sm text-danger-ink"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{inputError}</p>}
-    {notes.length > 0 && <details className="min-w-0 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Notes for each part</summary><ul className="flex flex-col gap-2 pt-3 text-sm leading-relaxed text-muted-foreground">{notes.map((part) => <li key={part.id} id={part.kind === "numeric" ? `${fieldId(part.id)}-help` : undefined}><strong className="font-medium text-foreground">{bareLabel(part.sourcePart)} {part.label}.</strong> {part.help}</li>)}</ul></details>}
+    {notes.length > 0 && <details className="min-w-0 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Notes for each part</summary><ul className="flex flex-col gap-2 pt-4 text-sm leading-relaxed text-muted-foreground">{notes.map((part) => <li key={part.id} id={part.kind === "numeric" ? `${fieldId(part.id)}-help` : undefined}><strong className="font-medium text-foreground">{bareLabel(part.sourcePart)} {part.label}.</strong> {part.help}</li>)}</ul></details>}
+    {tools}
     <div className="flex min-w-0 flex-col gap-4">
       <StepHeading step={3} as="h3" id="step-check" tabIndex={focusableCheckHeading ? -1 : undefined} className={focusableCheckHeading ? "scroll-mt-24 focus:outline-none" : undefined}>Check</StepHeading>
       <p className="text-sm text-muted-foreground">{checkIntro(workedSolution)}</p>
       {notices}
       {error && <Alert variant="destructive"><AlertTitle>{checkErrorTitle}</AlertTitle><AlertDescription>{error} {checkErrorKept} {errorAction}</AlertDescription></Alert>}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" data-tour="check-button" className="min-h-11 px-6" disabled={busy || checkDisabled}>{busy && <Loader2 className="animate-spin" data-icon="inline-start" />}{busy ? "Checking…" : typeof locked === "string" ? locked : "Check answer"}</Button>
         {footer}
       </div>

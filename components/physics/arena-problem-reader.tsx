@@ -7,14 +7,13 @@ import { RotateCcw } from "lucide-react";
 import { arenaProblemSchema, type ArenaCatalogEntry } from "@/lib/arena-schema";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Card, CardContent } from "@/components/ui/card";
 import { DocumentCard, ProblemDocumentTabs, ProblemFrame } from "./problem-frame";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProblemHeading } from "./problem-heading";
 import { getEstimatedProblemElo } from "@/lib/problem-archive";
 import { ArenaDocument } from "./arena-document";
 import { SolutionCard, SolutionLoading, SolutionRetry } from "./solution-frame";
-import { AnswerWorkspace } from "./answer-workspace";
+import { AnswerWorkspace, DocumentNav } from "./answer-workspace";
 import { ArchiveAnswerPanel } from "./archive-answer-panel";
 import { ArenaHints } from "./arena-hints";
 import arenaIndex from "@/lib/arena/index.json";
@@ -62,7 +61,7 @@ function ArenaReader({ problem,statement,statsEnabled=false,commentsEnabled=fals
       document={<ProblemDocumentTabs id="arena-document" key={problem.id} value={view} onValueChange={setView}
         statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={<><StepNumber>4</StepNumber>Worked solution</>} solutionTour="solution-tab"
         statement={statementCard} solution={solutionCard} />}
-      answer={<AnswerWorkspace><Card className="min-w-0 shadow-none"><CardContent className="pt-6"><ArchiveAnswerPanel key={problem.id} problemId={problem.id} onSeeHint={data?.hints ? () => document.getElementById("arena-hints")?.focus() : undefined} /></CardContent></Card>{data?.hints && <ArenaHints hints={data.hints} />}<nav aria-label="Problem documents" className="flex flex-wrap gap-3"><Button asChild variant="outline" className="min-h-11"><a href="#arena-document" onClick={() => setView("statement")}>Back to statement</a></Button><Button asChild variant="outline" className="min-h-11"><a href="#arena-document" onClick={() => setView("solution")}>View worked solution</a></Button></nav></AnswerWorkspace>} />}
+      answer={<AnswerWorkspace><ArchiveAnswerPanel key={problem.id} problemId={problem.id} onSeeHint={data?.hints ? () => document.getElementById("arena-hints")?.focus() : undefined} />{data?.hints && <ArenaHints hints={data.hints} />}<DocumentNav href="#arena-document" onShow={setView} /></AnswerWorkspace>} />}
     {nextProblem && <nav aria-label="Arena continuation" className="flex flex-col items-start gap-2 border-t pt-4"><Button asChild variant="outline" className="min-h-11"><Link href={`/dashboard/problems/${nextProblem.id}`}>Next in Arena</Link></Button><p className="text-sm text-muted-foreground">Follows Arena catalogue order.</p></nav>}
     {commentsEnabled&&<Discussions moderationEnabled={moderationEnabled} problemKey={`arena:${problem.id}`}/>}
   </section>;

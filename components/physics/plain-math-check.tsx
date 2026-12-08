@@ -47,7 +47,11 @@ export function CalculatorFeedback({ feedback }: { feedback: CalculatorFeedbackS
   </>;
 }
 
-export function PlainMathCheck() {
+/**
+ * `neutral` is for a page whose one accent colour belongs to another main action, such as Check answer beside it.
+ * Calculate and its icon then stay neutral.
+ */
+export function PlainMathCheck({ neutral = false }: { neutral?: boolean } = {}) {
   const id = useId();
   const [expression, setExpression] = useState("");
   const [bindings, setBindings] = useState("");
@@ -76,7 +80,7 @@ export function PlainMathCheck() {
     }}>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
+          <span className={neutral ? "flex size-10 shrink-0 items-center justify-center rounded-md border bg-background text-foreground" : "flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground"}>
             <Calculator className="size-5" aria-hidden="true" />
           </span>
           <span className="flex min-w-0 flex-col gap-1">
@@ -87,11 +91,16 @@ export function PlainMathCheck() {
         <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open/calculator:rotate-180" aria-hidden="true" />
       </summary>
       <Separator />
-      <div className="flex min-w-0 flex-col gap-5 p-4">
+      <div className="flex min-w-0 flex-col gap-4 p-4">
         <FieldGroup className="gap-4">
           <Field>
             <FieldLabel htmlFor={`${id}-expression`}>Equation</FieldLabel>
-            <Input id={`${id}-expression`} value={expression} onChange={(event) => { setExpression(event.target.value); clearFeedback(); }} maxLength={350} placeholder="a = g*sin(theta)" autoCapitalize="off" autoComplete="off" spellCheck={false} />
+            <Input id={`${id}-expression`} value={expression} onChange={(event) => { setExpression(event.target.value); clearFeedback(); }} maxLength={350} placeholder="a = g*sin(theta)" onKeyDown={(event) => {
+              // Enter calculates. It never submits a form the calculator sits in, such as the answer check.
+              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              if (expression.trim() && !calculating) void calculate();
+            }} enterKeyHint="go" autoCapitalize="off" autoComplete="off" spellCheck={false} />
           </Field>
           <Field>
             <FieldLabel htmlFor={`${id}-values`}>Variable values</FieldLabel>
@@ -99,8 +108,8 @@ export function PlainMathCheck() {
             <FieldDescription id={`${id}-values-help`}>Optional, one value per line. Leave blank to preview the notation.</FieldDescription>
           </Field>
         </FieldGroup>
-        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-          <Button type="button" disabled={!expression.trim() || calculating} onClick={calculate}>
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+          <Button type="button" variant={neutral ? "outline" : "default"} className="min-h-11" disabled={!expression.trim() || calculating} onClick={calculate}>
             <Calculator data-icon="inline-start" />{calculating ? "Calculating…" : "Calculate"}
           </Button>
           <p className="text-sm leading-relaxed text-muted-foreground">Angles in <strong className="font-medium text-foreground">radians</strong>. Keep units separate.</p>
@@ -109,7 +118,7 @@ export function PlainMathCheck() {
           <CalculatorFeedback feedback={feedback} />
         </div>
         <Separator />
-        <div className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
+        <div className="flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
           <p><strong className="font-medium text-foreground">Calculator only.</strong> Results do not check your physics or units and are not graded.</p>
           <details>
             <summary className="flex min-h-11 cursor-pointer items-center rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Supported notation</summary>

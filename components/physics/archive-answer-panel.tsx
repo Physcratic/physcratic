@@ -17,6 +17,7 @@ import { StepHeading } from "./solve-ui";
 import { PartProgressBar } from "./part-progress";
 import { AnswerCheckForm, partIsCorrect } from "./answer-check-form";
 import { markSolved } from "./solved-problems";
+import { PlainMathCheck } from "./plain-math-check";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function loadMetadata(url: string) {
@@ -257,7 +258,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       errorAction={<Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={refreshMetadata}>Refresh answer fields</Button>}
       notices={<>
         {conflict && <Alert><AlertTitle>Choose your draft</AlertTitle><AlertDescription>Another recovery entry exists for this account. Choose the answer fields to keep. Pending saves stay unchanged. Until you choose, copy new edits before leaving or reloading.
-          <div className="flex flex-wrap gap-3"><Button type="button" variant="outline" className="min-h-11" onClick={() => { journal.edit(currentAnswers.current); setConflict(false); redraw(n => n + 1); }}>Keep current draft</Button><Button type="button" variant="outline" className="min-h-11" onClick={() => { currentAnswers.current = journal.book.answers; setAnswers(journal.book.answers); setConflict(false); setResult(null); }}>Restore account draft</Button></div>
+          <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" className="min-h-11" onClick={() => { journal.edit(currentAnswers.current); setConflict(false); redraw(n => n + 1); }}>Keep current draft</Button><Button type="button" variant="outline" className="min-h-11" onClick={() => { currentAnswers.current = journal.book.answers; setAnswers(journal.book.answers); setConflict(false); setResult(null); }}>Restore account draft</Button></div>
         </AlertDescription></Alert>}
         {journal.warning && <p role="status" className="text-sm text-destructive">{journal.warning}</p>}
         {journal.book.pending && <Alert><AlertTitle>Pending save</AlertTitle><AlertDescription>Editing or clearing fields does not change the check that is waiting to be saved.</AlertDescription></Alert>}
@@ -268,6 +269,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
         {saveAccount && (journal.book.pending || journal.warning || error || conflict) && <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { void checkAnswers(true); }}>Check without saving</Button>}
         <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { currentAnswers.current = {}; correctAnswers.current = {}; correctMessages.current = {}; setAnswers({}); if (!conflict) journal.edit({}); redraw(n => n + 1); setResult(null); setError(""); }}><RotateCcw data-icon="inline-start" />Clear answers</Button>
       </>}
+      tools={<PlainMathCheck neutral />}
       onSeeHint={onSeeHint} nextHref={nextHref} />}
   </section>;
 }

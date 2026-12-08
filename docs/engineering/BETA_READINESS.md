@@ -1,3 +1,12 @@
+## Archive answer column matches the Arena (8 December 2026)
+
+Owner request: the archive answer boxes under IPhO, APhO and EuPhO problems should be the same experience as the Arena, with a card per part and a calculator.
+
+- **Finding:** on main both readers already drew the same `ArchiveAnswerPanel` and `AnswerCheckForm`, so a card per part was already there. The archive wrapped it in a 20px bordered box with a second "not saved" line, had no step strip and no links back to the documents. Neither reader had a calculator. The only one in the app is the Equation calculator (`PlainMathCheck`), which left the archive with the written solution form.
+- **Change:** the panel now shows the Equation calculator after the part cards and before Check, in both readers, with a neutral Calculate button so Check answer stays the one accent button. Enter in the calculator calculates and never submits the answer form. The archive column drops its outer box and duplicate line, and gets the Arena's step strip and the shared `DocumentNav` links. The Arena drops its outer card too, so part cards are not nested in another rounded box. Gaps in the form are 8 inside a card and 16 between cards.
+- **Kept:** the PDF stays the main content, no saved checks, progress or hints on the archive, the notation line above the boxes with its aria-describedby wiring, part ids, field ids, the /api/archive-grade request, self-review behaviour and the grader.
+- **Tests:** new `tests/archive-arena-parity.test.ts`. `tests/archive-written-solution.test.ts` now expects the duplicate line gone and the calculator only beside automatic checks.
+
 ## Arena comment key pattern migration 0031 (7 December 2026)
 
 A read only Production check found `community_comment_key_check` still allows only the first 18 Arena keys, so comments on the 15 newer Arena problems were refused. New `migrations/0031_arena_comment_key_pattern` up and down files widen it to the 0021 favourite pattern. Up checks existing rows under the lock before replacing the constraint. Down refuses while a comment uses a newer key. `lib/db/schema.ts` now declares the pattern for comments. Tests: `lib/community-comment-arena-keys.test.ts`, static checks plus an up, down, up run on disposable PostgreSQL that runs only with `AUTHORING_TEST_DATABASE_URL`. 0030 is held by the open account deletion PR. No pinned manifest lists migrations after 0018 or 0026, so none changed. Not applied to any database. The owner applies it separately.

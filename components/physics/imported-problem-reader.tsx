@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { ProblemHeading } from "./problem-heading";
 import { getEstimatedProblemElo } from "@/lib/problem-archive";
 import { getProblemTags } from "@/lib/problem-tags";
-import { AnswerWorkspace } from "./answer-workspace";
+import { AnswerWorkspace, DocumentNav } from "./answer-workspace";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import {
   Card,
@@ -48,7 +48,7 @@ import { ImportedSourceContent } from "./imported-source-content";
 import { ArchiveAnswerPanel } from "./archive-answer-panel";
 import { hasOlympiadAnswerFields } from "@/lib/olympiad/catalog";
 import { SolutionSubmissionForm } from "./solution-submission-form";
-import { StepHeading, StepNumber, solveTokens } from "./solve-ui";
+import { SolveSteps, StepHeading, StepNumber, solveTokens } from "./solve-ui";
 import { SHOW_WRITTEN_SOLUTION } from "@/lib/written-solution-visibility";
 
 const PdfPageViewer = dynamic(() => import("./pdf-page-viewer"), {
@@ -226,7 +226,7 @@ export function ImportedProblemReader({
   const readiness = data ? assessSolutionSource(data) : undefined;
   const missingSolution = readiness?.status === "missing-derivation";
   const checkedFields = hasOlympiadAnswerFields(problem.id);
-  const answerColumn = archiveAnswer({ problemId: problem.id, checkedFields });
+  const answerColumn = archiveAnswer({ problemId: problem.id, checkedFields, onShow: setTab });
   const readingDocument = (kind: "statement" | "solution") => {
     if (!readingData) return null;
     const document = readingData[kind];
@@ -362,10 +362,12 @@ export function ImportedProblemReader({
           </AlertDescription>
         </Alert>
       )}
+      {readingData && answerColumn && <SolveSteps hrefs={{ 1: "#archive-document", 2: "#step-answer", 3: "#step-check", 4: "#archive-document" }} onNavigate={step => { if (step === 1) setTab("statement"); if (step === 4) setTab("solution"); }} />}
       {readingData && (
         <ProblemFrame
           document={
             <ProblemDocumentTabs
+              id="archive-document"
               value={tab}
               onValueChange={setTab}
               listLabel="Problem steps"
@@ -449,14 +451,17 @@ export { SHOW_WRITTEN_SOLUTION };
  * The archive answer column, or null for none. With the written solution hidden, a problem with automatic checks keeps only its answer
  * check, and a problem without them has no answer column, because its worked solution has its own tab.
  */
-export function archiveAnswer({ problemId, checkedFields, showWrittenSolution = SHOW_WRITTEN_SOLUTION }: { problemId: string; checkedFields: boolean; showWrittenSolution?: boolean }) {
+export function archiveAnswer({ problemId, checkedFields, showWrittenSolution = SHOW_WRITTEN_SOLUTION, onShow }: { problemId: string; checkedFields: boolean; showWrittenSolution?: boolean; onShow?: (view: "statement" | "solution") => void }) {
   if (!showWrittenSolution) {
     if (!checkedFields) return null;
+    // The same answer column as the Arena: the shared panel with a card per part, the calculator, Check, then the document links.
+    // Saved checks, progress and hints are not offered for archive problems, so the panel never saves here.
     return (
       <AnswerWorkspace>
-        <section aria-label="Check your answer" className="min-w-0 rounded-xl border bg-card p-5">
-          <p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} />
+        <section aria-label="Check your answer" className="min-w-0">
+          <ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} />
         </section>
+        {onShow && <DocumentNav href="#archive-document" onShow={onShow} />}
       </AnswerWorkspace>
     );
   }
