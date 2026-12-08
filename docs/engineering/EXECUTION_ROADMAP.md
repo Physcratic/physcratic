@@ -1,8 +1,3 @@
-## Deployment-wide demo counter (9 December 2026)
-
-Deployment-wide MVP demonstration: `PRODUCTION_DEMO_FAVOURITES_ENABLED=true` is a separate default-off server flag for Production builds. When explicitly enabled, all visitors, including signed-out reviewers, see the existing counter plus its fixed seed, with a single visible disclosure before each statistics batch. No individual account allowlist or per-card label. Genuine API totals, database records, favourite writes, history and erasure remain unchanged. Preview/local labelled demo behaviour remains unchanged. Disable the flag and redeploy under separate owner approval before ending the demonstration.
-
-Draft branch `chatgpt/reviewer-favourite-display` from `e39271c`. Exact-head CI and a signed-out/signed-in hosted acceptance check are required before activation. No hosted changes authorized by this entry.
 
 ## Synthetic favourite counts (8 December 2026)
 
