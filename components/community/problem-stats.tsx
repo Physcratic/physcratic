@@ -5,7 +5,7 @@ import {Heart} from 'lucide-react';
 import {authClient} from '@/lib/auth-client';
 import {Button} from '@/components/ui/button';
 import {statsPageSchema,type ProblemStat} from '@/lib/community/problem-stats-contracts';
-import {applyFavouriteOverride,demoFavouriteLabel,favouriteErrorMessage,favouriteNoun} from '@/lib/favourite-toggle';
+import {applyFavouriteOverride,applyReviewerFavouriteOffset,demoFavouriteLabel,favouriteErrorMessage,favouriteNoun} from '@/lib/favourite-toggle';
 type Value={stats:Map<string,ProblemStat>;overrides:Map<string,boolean>;loading:boolean;error:string;actionError:{key:string;message:string}|null;busy:Set<string>;verified:boolean;signedIn:boolean;save:(key:string,value:boolean)=>void};
 const Context=createContext<Value|null>(null);
 class SaveError extends Error{constructor(public status:number){super(favouriteErrorMessage(status));}}
@@ -36,7 +36,8 @@ export type ProblemFavourite={stat:ProblemStat|undefined;demoFavourites?:number;
 /** Favourite state and the toggle for one problem. Null outside a ProblemStatsBatch, which is only mounted when statistics are enabled. */
 export function useProblemFavourite(problemKey:string):ProblemFavourite|null{
  const value=useContext(Context);if(!value)return null;
- const base=value.stats.get(problemKey),stat=base&&applyFavouriteOverride(base,value.overrides.get(problemKey));
+ const base=value.stats.get(problemKey),real=base&&applyFavouriteOverride(base,value.overrides.get(problemKey));
+ const stat=real&&!value.error&&value.verified?applyReviewerFavouriteOffset(real):real;
  return {stat,demoFavourites:value.error?undefined:base?.demoFavourites,loading:value.loading,busy:value.busy.has(problemKey),signedIn:value.signedIn,verified:value.verified,loadError:value.error,
   actionError:value.actionError?.key===problemKey?value.actionError.message:'',toggle:()=>{if(stat)value.save(problemKey,!stat.favourite);}};
 }

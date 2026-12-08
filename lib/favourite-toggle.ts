@@ -23,3 +23,9 @@ export function demoFavouriteLabel(count: number): string {
 export function favouriteNoun(count: number): string {
   return count === 1 ? "favourite" : "favourites";
 }
+
+/** Presentation only. The API's real count and the optimistic desired-state calculation stay independent. */
+export function applyReviewerFavouriteOffset<T extends FavouriteStat & { reviewerFavouriteOffset?: number }>(stat: T): T {
+  if (stat.reviewerFavouriteOffset === undefined) return stat;
+  return { ...stat, favourites: Math.min(Number.MAX_SAFE_INTEGER, stat.favourites + stat.reviewerFavouriteOffset) };
+}

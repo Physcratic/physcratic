@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Reviewer demo counter (9 December 2026)
+
+Reviewer-only MVP display: allow a Production build to add the existing fixed seed to the visible counter for verified reviewer accounts explicitly listed by immutable account ID in the server-only `REVIEWER_DEMO_FAVOURITE_IDS` JSON array. Reviewers must be informed that these are simulated demonstration values before access is granted. Absent or malformed configuration and all non-reviewer sessions show real counts only. Keep raw API totals, favourite writes, personal history and erasure genuine. Preview/local labelled demo behaviour remains unchanged. Roll back by removing the allowlist and redeploying under separate owner approval.
+
+Draft branch `chatgpt/reviewer-favourite-display` from `e39271c`. Exact-head CI and a reviewer/non-reviewer hosted acceptance check are required before activation. No hosted changes authorized by this entry.
+
 ## Synthetic favourite counts (8 December 2026)
 
 `codex/synthetic-favourite-seeds` starts from `803d7a3`. Seeds cover all 33 Arena and 11 community IDs returned by the public catalogue at capture. The statistics GET adds `demoFavourites` to eligible rows. The account history and write paths use the existing genuine records and totals. Review the draft PR and test results before any activation. To roll back in an approved demo or Preview, unset `SYNTHETIC_FAVOURITE_COUNTS_ENABLED` and reload against the updated environment. Deployment-scoped variables take effect on that target's next authorized rollout.
