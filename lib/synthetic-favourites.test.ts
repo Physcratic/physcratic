@@ -4,9 +4,9 @@ import type { Pool } from "pg";
 import { createProblemStatsApi } from "./community/problem-stats-api";
 import { demoFavouritesSchema, problemStatSchema } from "./community/problem-stats-contracts";
 import registry from "./community/synthetic-favourite-seeds.json";
-import { syntheticFavouriteCount, syntheticFavouriteCountsEnabled, productionDemoFavouriteCountsEnabled } from "./community/synthetic-favourites";
+import { syntheticFavouriteCount, syntheticFavouriteCountsEnabled, productionReviewerFavouritesEnabled } from "./community/synthetic-favourites";
 import { problemKeySchema } from "./unified-arena";
-import { applyFavouriteOverride, applyDemoFavouriteOffset } from "./favourite-toggle";
+import { applyFavouriteOverride, applyReviewerFavourites } from "./favourite-toggle";
 
 test("demo counts require explicit opt-in and an eligible environment", () => {
   const on = { SYNTHETIC_FAVOURITE_COUNTS_ENABLED: "true" };
@@ -85,24 +85,24 @@ test("statistics expose an authored seed only with a published row and a success
 
 test("combined demo display requires an explicit production-only opt-in", () => {
   const env = { VERCEL_ENV: "production", PRODUCTION_DEMO_FAVOURITES_ENABLED: "true" };
-  assert.equal(productionDemoFavouriteCountsEnabled(env), true);
+  assert.equal(productionReviewerFavouritesEnabled(env), true);
   for (const flag of [undefined, "", "false", "1", "TRUE"]) {
-    assert.equal(productionDemoFavouriteCountsEnabled({ ...env, PRODUCTION_DEMO_FAVOURITES_ENABLED: flag }), false);
+    assert.equal(productionReviewerFavouritesEnabled({ ...env, PRODUCTION_DEMO_FAVOURITES_ENABLED: flag }), false);
   }
   for (const target of [undefined, "preview", "development", "integration"]) {
-    assert.equal(productionDemoFavouriteCountsEnabled({ ...env, VERCEL_ENV: target }), false);
+    assert.equal(productionReviewerFavouritesEnabled({ ...env, VERCEL_ENV: target }), false);
   }
 });
 
 test("combined demo counter adds the offset after the real favourite toggle and never changes the input", () => {
-  const real = { favourites: 2, favourite: false, demoFavouriteOffset: 38 };
-  assert.equal(applyDemoFavouriteOffset(real).favourites, 40);
-  assert.equal(applyDemoFavouriteOffset(applyFavouriteOverride(real, true)).favourites, 41);
+  const real = { favourites: 2, favourite: false, reviewerFavourites: 38 };
+  assert.equal(applyReviewerFavourites(real).favourites, 40);
+  assert.equal(applyReviewerFavourites(applyFavouriteOverride(real, true)).favourites, 41);
   assert.equal(real.favourites, 2);
   const saved = { ...real, favourites: 3, favourite: true };
-  assert.equal(applyDemoFavouriteOffset(applyFavouriteOverride(saved, false)).favourites, 40);
-  assert.equal(applyDemoFavouriteOffset({ favourites: 2, favourite: false }).favourites, 2);
-  assert.equal(applyDemoFavouriteOffset({ ...real, favourites: Number.MAX_SAFE_INTEGER }).favourites, Number.MAX_SAFE_INTEGER);
+  assert.equal(applyReviewerFavourites(applyFavouriteOverride(saved, false)).favourites, 40);
+  assert.equal(applyReviewerFavourites({ favourites: 2, favourite: false }).favourites, 2);
+  assert.equal(applyReviewerFavourites({ ...real, favourites: Number.MAX_SAFE_INTEGER }).favourites, Number.MAX_SAFE_INTEGER);
 });
 
 test("combined demo GET includes a separate offset for guests and accounts while retaining real counts", async () => {
@@ -122,23 +122,23 @@ test("combined demo GET includes a separate offset for guests and accounts while
     pool: { connect: async () => client } as unknown as Pool,
     user: async () => user,
     origin: () => true,
-  }, () => false, () => productionDemoFavouriteCountsEnabled({ VERCEL_ENV: "production", PRODUCTION_DEMO_FAVOURITES_ENABLED: config }));
+  }, () => false, () => productionReviewerFavouritesEnabled({ VERCEL_ENV: "production", PRODUCTION_DEMO_FAVOURITES_ENABLED: config }));
   const req = (account = user?.id) => new Request("https://test/api/community/problem-stats?" + new URLSearchParams({ keys: JSON.stringify([key]) }), { headers: account ? { "X-Community-Account": account } : {} });
   const real = { key, favourites: 2, favourite: false, solves: null };
   const response = await api(req());
   assert.equal(response.headers.get("Cache-Control"), "private, no-store, max-age=0");
-  assert.deepEqual(await response.json(), { problems: [{ ...real, demoFavouriteOffset: 38 }] });
-  assert.deepEqual(await (await api(req())).json(), { problems: [{ ...real, demoFavouriteOffset: 38 }] });
+  assert.deepEqual(await response.json(), { problems: [{ ...real, reviewerFavourites: 38 }] });
+  assert.deepEqual(await (await api(req())).json(), { problems: [{ ...real, reviewerFavourites: 38 }] });
   assert.equal((await api(req("other"))).status, 409);
   config = undefined;
   assert.deepEqual(await (await api(req())).json(), { problems: [real] });
   config = "true";
   user = { id: "other", emailVerified: true };
-  assert.deepEqual(await (await api(req())).json(), { problems: [{ ...real, demoFavouriteOffset: 38 }] });
+  assert.deepEqual(await (await api(req())).json(), { problems: [{ ...real, reviewerFavourites: 38 }] });
   user = { id: "reviewer", emailVerified: false };
-  assert.deepEqual(await (await api(req())).json(), { problems: [{ ...real, demoFavouriteOffset: 38 }] });
+  assert.deepEqual(await (await api(req())).json(), { problems: [{ ...real, reviewerFavourites: 38 }] });
   user = null;
-  assert.deepEqual(await (await api(req())).json(), { problems: [{ ...real, demoFavouriteOffset: 38 }] });
+  assert.deepEqual(await (await api(req())).json(), { problems: [{ ...real, reviewerFavourites: 38 }] });
   assert.equal((await api(req("reviewer"))).status, 409);
   config = "false";
   assert.deepEqual(await (await api(req())).json(), { problems: [real] });
