@@ -14,3 +14,9 @@ export function syntheticFavouriteCount(key: string): number | undefined {
   if (!Object.hasOwn(registry, key)) return undefined;
   return demoFavouritesSchema.safeParse(registry[key]).data;
 }
+
+// A dedicated, default-off deployment-wide MVP demo mode. Its combined counters
+// must be accompanied by the visible disclosure in ProblemStatsBatch.
+export function productionReviewerFavouritesEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === "production" && env.PRODUCTION_DEMO_FAVOURITES_ENABLED === "true";
+}

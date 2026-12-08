@@ -1,3 +1,4 @@
+
 ## Synthetic favourite counts (8 December 2026)
 
 Review the versioned display-only registry and explicit Preview gate in the draft on `codex/synthetic-favourite-seeds`. See the [product decision](PRODUCT_DECISIONS.md) and [verification checkpoint](BETA_READINESS.md#synthetic-favourite-counts-8-december-2026). The branch is for review. Preview activation requires separate approval.

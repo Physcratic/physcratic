@@ -5,7 +5,7 @@ import {z} from 'zod';
 import {profileReply} from './profile-api';
 import {readRequestBytes,RequestBodyTimeoutError} from '../submission-request';
 import {statsKeysSchema,favouriteWriteSchema,statsPageSchema} from './problem-stats-contracts';
-import {syntheticFavouriteCount,syntheticFavouriteCountsEnabled} from './synthetic-favourites';
+import {syntheticFavouriteCount,syntheticFavouriteCountsEnabled,productionReviewerFavouritesEnabled} from './synthetic-favourites';
 type Deps={pool:Pool;user:(r:Request)=>Promise<{id:string;emailVerified?:boolean}|null|undefined>;origin:(r:Request)=>boolean};
 class StatsError extends Error{constructor(public status:number,message:string){super(message);}}
 const statsReply=(body:unknown,status=200)=>{const response=profileReply(body,status);response.headers.set('Vary','Cookie, X-Community-Account');return response;};
@@ -38,7 +38,7 @@ export async function readProblemStats(pool:Pick<Pool,'query'>,keys:string[],use
  const {rows}=await pool.query(query);
  return statsPageSchema.parse({problems:rows.map(r=>({key:r.key,favourites:Number(r.favourites),favourite:r.favourite,solves:r.solves===null?null:Number(r.solves)}))});
 }
-export function createProblemStatsApi(deps:Deps,demoEnabled=syntheticFavouriteCountsEnabled){return async(request:Request)=>{
+export function createProblemStatsApi(deps:Deps,demoEnabled=syntheticFavouriteCountsEnabled,reviewerFavouritesEnabled=productionReviewerFavouritesEnabled){return async(request:Request)=>{
  let client:PoolClient|undefined,transaction=false;
  try{
   if(!['GET','PUT'].includes(request.method))throw new StatsError(405,'Method not allowed.');
@@ -52,12 +52,14 @@ export function createProblemStatsApi(deps:Deps,demoEnabled=syntheticFavouriteCo
    const keys=statsKeysSchema.parse(JSON.parse(url.searchParams.get('keys')!));
    client=await deps.pool.connect();await client.query("BEGIN READ ONLY; SET LOCAL statement_timeout='4s'");transaction=true;
    const result=await readProblemStats(client,keys,user?.id??null);await client.query('COMMIT');transaction=false;
-   if(!demoEnabled())return statsReply(result);
-   // Attach demo numbers only to the rows that passed the public statistics query.
-   return statsReply({problems:result.problems.map(stat=>{
-    const demoFavourites=syntheticFavouriteCount(stat.key);
-    return demoFavourites===undefined?stat:{...stat,demoFavourites};
-   })});
+   const reviewerDisplay=reviewerFavouritesEnabled();
+   if(!reviewerDisplay&&!demoEnabled())return statsReply(result);
+   // Attach demo numbers only to rows that passed the existing publication query.
+   return statsReply(statsPageSchema.parse({problems:result.problems.map(stat=>{
+    const seed=syntheticFavouriteCount(stat.key);
+    if(seed===undefined)return stat;
+    return reviewerDisplay?{...stat,reviewerFavourites:seed}:{...stat,demoFavourites:seed};
+   })}));
   }
   if(!user)throw new StatsError(401,'Sign in to save favourites.');
   if(!user.emailVerified||!deps.origin(request))throw new StatsError(403,'Request not permitted.');

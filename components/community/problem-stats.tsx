@@ -5,7 +5,7 @@ import {Heart} from 'lucide-react';
 import {authClient} from '@/lib/auth-client';
 import {Button} from '@/components/ui/button';
 import {statsPageSchema,type ProblemStat} from '@/lib/community/problem-stats-contracts';
-import {applyFavouriteOverride,demoFavouriteLabel,favouriteErrorMessage,favouriteNoun} from '@/lib/favourite-toggle';
+import {applyFavouriteOverride,applyReviewerFavourites,demoFavouriteLabel,favouriteErrorMessage,favouriteNoun} from '@/lib/favourite-toggle';
 type Value={stats:Map<string,ProblemStat>;overrides:Map<string,boolean>;loading:boolean;error:string;actionError:{key:string;message:string}|null;busy:Set<string>;verified:boolean;signedIn:boolean;save:(key:string,value:boolean)=>void};
 const Context=createContext<Value|null>(null);
 class SaveError extends Error{constructor(public status:number){super(favouriteErrorMessage(status));}}
@@ -30,13 +30,15 @@ function StatsSession({keys,children,signedIn,verified,pending,accountId}:{keys:
  try{const r=await fetch('/api/community/problem-stats',{method:'PUT',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(accountId?{'X-Community-Account':accountId}:{})},body:JSON.stringify({key,favourite}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(15000)])});if(r.status===409&&!c.signal.aborted)setResult(undefined);if(!r.ok)throw new SaveError(r.status);if(!c.signal.aborted)setRefresh(n=>n+1);}
  catch(e){if(!c.signal.aborted){without(key);setActionError({key,message:e instanceof SaveError?e.message:favouriteErrorMessage(undefined)});}}finally{actions.current.delete(key);if(!c.signal.aborted)setBusy(new Set(actions.current.keys()));}}
  const stats=result?.stats??new Map<string,ProblemStat>();
- return <Context.Provider value={{stats,overrides,loading:(!result||result.version!==refresh)&&!error,error,actionError,busy,signedIn,verified,save}}>{children}</Context.Provider>;
+ const reviewerDisplay=!error&&[...stats.values()].some(stat=>stat.reviewerFavourites!==undefined);
+ return <Context.Provider value={{stats,overrides,loading:(!result||result.version!==refresh)&&!error,error,actionError,busy,signedIn,verified,save}}>{reviewerDisplay&&<p className="text-sm text-muted-foreground">Demo preview. Favourite counts include simulated activity.</p>}{children}</Context.Provider>;
 }
 export type ProblemFavourite={stat:ProblemStat|undefined;demoFavourites?:number;loading:boolean;busy:boolean;signedIn:boolean;verified:boolean;loadError:string;actionError:string;toggle:()=>void};
 /** Favourite state and the toggle for one problem. Null outside a ProblemStatsBatch, which is only mounted when statistics are enabled. */
 export function useProblemFavourite(problemKey:string):ProblemFavourite|null{
  const value=useContext(Context);if(!value)return null;
- const base=value.stats.get(problemKey),stat=base&&applyFavouriteOverride(base,value.overrides.get(problemKey));
+ const base=value.stats.get(problemKey),real=base&&applyFavouriteOverride(base,value.overrides.get(problemKey));
+ const stat=real&&!value.error?applyReviewerFavourites(real):real;
  return {stat,demoFavourites:value.error?undefined:base?.demoFavourites,loading:value.loading,busy:value.busy.has(problemKey),signedIn:value.signedIn,verified:value.verified,loadError:value.error,
   actionError:value.actionError?.key===problemKey?value.actionError.message:'',toggle:()=>{if(stat)value.save(problemKey,!stat.favourite);}};
 }

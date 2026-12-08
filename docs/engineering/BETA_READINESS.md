@@ -1,3 +1,5 @@
+
+
 ## Synthetic favourite counts (8 December 2026)
 
 The fixed registry contains 44 canonical keys from the [public Arena collection](https://physcratic.com/api/arena/collection?source=arena) and [public community collection](https://physcratic.com/api/arena/collection?source=authored). Its Arena entries match main at `803d7a3`. Each stored integer was sampled once from 6 to 45 inclusive. The runtime reads only that snapshot. Publication changes continue to be governed by the statistics query.
