@@ -26,7 +26,8 @@ test("demo counts require explicit opt-in and an eligible environment", () => {
 test("the frozen registry contains only canonical keys and stored integers in range", () => {
   const keys = Object.keys(registry);
   assert.equal(keys.filter(key => key.startsWith("arena:")).length, 33);
-  assert.equal(keys.filter(key => key.startsWith("authored:")).length, 11);
+  assert.equal(keys.filter(key => key.startsWith("authored:")).length, 12);
+  assert.equal(syntheticFavouriteCount("authored:6e0c4168-0fb8-41b2-9697-eb71cc456c3e"), 38);
   for (const [key, count] of Object.entries(registry)) {
     assert.equal(problemKeySchema.parse(key), key.toLowerCase());
     assert.equal(demoFavouritesSchema.parse(count), count);
