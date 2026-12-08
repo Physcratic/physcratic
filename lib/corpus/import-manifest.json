@@ -7755,6 +7755,21 @@
       "sha256": "f1c7025bc0be52104f320ec1cb566c78021c2b80e6d0fbdf55fb2e806a139712"
     },
     {
+      "path": "/corpus/grading/apho-2006-t2.json",
+      "bytes": 8531,
+      "sha256": "99b20ee159ab040590f4ab50b945d0cda1d1c91b86404776ca257b5001ba5c05"
+    },
+    {
+      "path": "/corpus/grading/apho-2009-t1.json",
+      "bytes": 5744,
+      "sha256": "6c394b692e0d9ead41394315734ba052aae30234d4e3f6a1e87262d6043f79e1"
+    },
+    {
+      "path": "/corpus/grading/apho-2011-t2.json",
+      "bytes": 7814,
+      "sha256": "81f7ee3eb788db53d80f2d319218230bc20db1870387130c6d17249b60b54b35"
+    },
+    {
       "path": "/corpus/grading/apho-2012-t1.json",
       "bytes": 7511,
       "sha256": "98157018dc3e91c5c8094ce3e85dd34dd189f28d1d71f2f17a50b3eb02717728"
@@ -7765,9 +7780,64 @@
       "sha256": "01d10f484e8c51a1995cb984a8bb316b0fb66b81ef4659e83ddd02dfad665b2b"
     },
     {
+      "path": "/corpus/grading/apho-2013-t1.json",
+      "bytes": 7612,
+      "sha256": "feac9b1b36ac402de357b674a550a931c3732f97d0ead12acada2983ddb13233"
+    },
+    {
+      "path": "/corpus/grading/apho-2013-t3.json",
+      "bytes": 6641,
+      "sha256": "4b69ac3c5b6c56aa8a16db2d14ab9c7248d08e7365b2fc9769acf8e72d12c543"
+    },
+    {
       "path": "/corpus/grading/apho-2014-t2.json",
       "bytes": 5805,
       "sha256": "fb7e7e017af8b6eab690645ccf8e0b96a8704e5f10ae4fc0625d31e607f6d5d4"
+    },
+    {
+      "path": "/corpus/grading/apho-2014-t3.json",
+      "bytes": 4236,
+      "sha256": "aee00ba9fec3af8b42c0e46457bca6e38aa0493b04169221371e5b2f72a4fa12"
+    },
+    {
+      "path": "/corpus/grading/apho-2015-t1.json",
+      "bytes": 5957,
+      "sha256": "48f6f5d819e95c7cfb455c9be14363f2a73caa4d473bc86f56a405ebb386f7f8"
+    },
+    {
+      "path": "/corpus/grading/apho-2015-t2.json",
+      "bytes": 8034,
+      "sha256": "7c58fcc39e763e676cad55977b36e02502707807606e7693c9f679955143d45e"
+    },
+    {
+      "path": "/corpus/grading/apho-2015-t3.json",
+      "bytes": 11198,
+      "sha256": "b9938bf7964b34407e0db28a28ea1fc91a8b03acea019ada201e1a262ffe80a1"
+    },
+    {
+      "path": "/corpus/grading/apho-2016-t1.json",
+      "bytes": 4894,
+      "sha256": "ba7501ff93df6f396f45b3f7333b0bcc8173ab9446f165e75ae39f0d00ce30e3"
+    },
+    {
+      "path": "/corpus/grading/apho-2016-t3.json",
+      "bytes": 9478,
+      "sha256": "075d30dacfd5060e91fc461cb281f7db3b5356da3cbe49c644d1d5141cc8b656"
+    },
+    {
+      "path": "/corpus/grading/apho-2017-t1.json",
+      "bytes": 13931,
+      "sha256": "6f759b28a77365438a7a90668541a42327b743a2dac16a73a529c4ac3b9d97ea"
+    },
+    {
+      "path": "/corpus/grading/apho-2017-t2.json",
+      "bytes": 13439,
+      "sha256": "478af636107bc5d03ada20652c831d3af65d567196263d627204e62bd96b016e"
+    },
+    {
+      "path": "/corpus/grading/apho-2017-t3.json",
+      "bytes": 11706,
+      "sha256": "7d47a8f38c1be1f75e741bd680160ada6736966839d19598e22f8e526e62a7b3"
     },
     {
       "path": "/corpus/grading/arena-a-grin-and-a-wiggle.json",

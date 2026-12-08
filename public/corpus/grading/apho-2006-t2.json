@@ -1,0 +1,367 @@
+{
+  "problemId": "apho-2006-t2",
+  "version": "38843056d60cd656544cf4ba1d19b87e09ad5006983c72a38b73626977856629",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Phase trajectory between two walls",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the trajectory in the (x, p) plane with arrows for the direction of motion. This drawing is self-review."
+    },
+    {
+      "id": "a2.a.x",
+      "sourcePart": "A2.a",
+      "label": "Semi-axis along x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E for the total energy and k for the spring constant."
+    },
+    {
+      "id": "a2.a.p",
+      "sourcePart": "A2.a",
+      "label": "Semi-axis along p",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E for the total energy and m for the mass."
+    },
+    {
+      "id": "a2.b",
+      "sourcePart": "A2.b",
+      "label": "Phase trajectory of the oscillator",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the ellipse with arrows for the direction of motion. This drawing is self-review."
+    },
+    {
+      "id": "a3.k",
+      "sourcePart": "A3",
+      "label": "Number of trajectory types K",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of qualitatively different phase trajectory types. Equilibrium points do not count."
+    },
+    {
+      "id": "a3.portrait",
+      "sourcePart": "A3",
+      "label": "Pendulum phase portrait and conditions",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw one trajectory of each type and give the energy condition for each. This is self-review."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Equation of motion",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the equation for motion to the right and to the left and compare with the official pair. This is self-review."
+    },
+    {
+      "id": "b2.minus",
+      "sourcePart": "B2",
+      "label": "Equilibrium point x_minus",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "F_{fr}",
+        "m",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "F_{fr}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the centre of the ellipse for motion with positive velocity. Use F_fr, m and omega_0."
+    },
+    {
+      "id": "b2.plus",
+      "sourcePart": "B2",
+      "label": "Equilibrium point x_plus",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "F_{fr}",
+        "m",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "F_{fr}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the centre of the ellipse for motion with negative velocity. Use F_fr, m and omega_0."
+    },
+    {
+      "id": "b2.graph",
+      "sourcePart": "B2",
+      "label": "Phase trajectory with friction",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the joined half ellipses with the equilibrium points and arrows. This drawing is self-review."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "Width of the stagnation region",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "F_{fr}",
+        "m",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "F_{fr}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter x_plus minus x_minus. Use F_fr, m and omega_0."
+    },
+    {
+      "id": "b4.da",
+      "sourcePart": "B4",
+      "label": "Amplitude decrease per oscillation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "F_{fr}",
+        "m",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "F_{fr}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the decrease of the maximal positive deviation during one oscillation."
+    },
+    {
+      "id": "b4.period",
+      "sourcePart": "B4",
+      "label": "Time between positive maxima",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_0."
+    },
+    {
+      "id": "b4.a",
+      "sourcePart": "B4",
+      "label": "Maximal deviation A(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A_0",
+        "F_{fr}",
+        "t",
+        "m",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "F_{fr}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use t for the time t_n of the maximum and A_0 for the initial deviation."
+    },
+    {
+      "id": "b5.n",
+      "sourcePart": "B5",
+      "label": "Number of oscillations N",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A_0",
+        "m",
+        "\\omega_0",
+        "F_{fr}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "F_{fr}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "The official result is A_0 over twice the stagnation width. Use A_0, m, omega_0 and F_fr."
+    },
+    {
+      "id": "b5.graph",
+      "sourcePart": "B5",
+      "label": "Graph of x(t)",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw x(t) with the linear decrease of amplitude and the stop inside the stagnation region. This drawing is self-review."
+    }
+  ],
+  "referenceNotation": "F_fr is the friction force mu m g, omega_0 is sqrt(k/m), E is the total energy and A_0 the initial deviation."
+}

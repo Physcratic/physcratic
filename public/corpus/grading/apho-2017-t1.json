@@ -1,0 +1,663 @@
+{
+  "problemId": "apho-2017-t1",
+  "version": "17d6333ebd18b143a4c4bb42967e7c584f80047240c634cfbfb137834854862d",
+  "parts": [
+    {
+      "id": "a1.plot",
+      "sourcePart": "A.1",
+      "label": "Streamlines",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Plot the circular streamlines. This drawing is self-review."
+    },
+    {
+      "id": "a1.v",
+      "sourcePart": "A.1",
+      "label": "Velocity v(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the speed at distance r from the filament."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Free surface z(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "z_0",
+        "\\kappa",
+        "g",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use z_0 for the height far from the vortex."
+    },
+    {
+      "id": "b1.v",
+      "sourcePart": "B.1",
+      "label": "Initial vortex speed",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "r_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use kappa and r_0."
+    },
+    {
+      "id": "b1.path",
+      "sourcePart": "B.1",
+      "label": "Trajectories of the two vortices",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw both vortices rotating about the point halfway between them. This drawing is self-review."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Trajectories of A, B and C",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the trajectories for the rotating lattice. This drawing is self-review."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Vortex speed v(r) in the lattice",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "r",
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use kappa, r and the lattice spacing u."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Distance AB(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "d_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "d_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use d_0 for AB(0)."
+    },
+    {
+      "id": "b5",
+      "sourcePart": "B.5",
+      "label": "Smoothed free surface z(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "z_0",
+        "\\kappa",
+        "r",
+        "g",
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use z_0 for the height at the centre."
+    },
+    {
+      "id": "c1.direction",
+      "sourcePart": "C.1",
+      "label": "Direction of the momentum",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the direction of P, perpendicular to the loop plane. This is self-review."
+    },
+    {
+      "id": "c1.p",
+      "sourcePart": "C.1",
+      "label": "Momentum magnitude",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "\\rho",
+        "b",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use kappa, rho, b and d."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "C.2",
+      "label": "Loop energy U",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "\\rho",
+        "d",
+        "b",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use ln for the natural logarithm."
+    },
+    {
+      "id": "c3.direction",
+      "sourcePart": "C.3",
+      "label": "Direction of the momentum change",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the direction of the momentum change, parallel to the y axis. This is self-review."
+    },
+    {
+      "id": "c3.p",
+      "sourcePart": "C.3",
+      "label": "Momentum change magnitude",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "\\rho",
+        "b",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use kappa, rho, b and d."
+    },
+    {
+      "id": "d1.path",
+      "sourcePart": "D.1",
+      "label": "Trajectory of the charged vortex",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the straight trajectory perpendicular to E. This drawing is self-review."
+    },
+    {
+      "id": "d1.v",
+      "sourcePart": "D.1",
+      "label": "Velocity of the charged vortex",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "\\lambda",
+        "\\kappa",
+        "\\rho"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [],
+          "min": -2,
+          "max": -0.5
+        },
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E, lambda, kappa and rho. The speed with |lambda| is also accepted."
+    },
+    {
+      "id": "d2.path",
+      "sourcePart": "D.2",
+      "label": "Trajectory of the loop centre",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the straight trajectory of C. This drawing is self-review."
+    },
+    {
+      "id": "d2.r",
+      "sourcePart": "D.2",
+      "label": "Loop radius R(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_0",
+        "E",
+        "\\lambda",
+        "t",
+        "\\rho",
+        "\\kappa"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [],
+          "min": -2,
+          "max": -0.5
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R_0, E, |lambda|, t, rho and kappa."
+    },
+    {
+      "id": "d3",
+      "sourcePart": "D.3",
+      "label": "Loop velocity v(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "R_0",
+        "a",
+        "E",
+        "\\lambda",
+        "t",
+        "\\rho"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 10
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [],
+          "min": -2,
+          "max": -0.5
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use ln for the natural logarithm. The official form with ln(R(t)/a) is also accepted."
+    },
+    {
+      "id": "d4",
+      "sourcePart": "D.4",
+      "label": "Loop velocity after t*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_s"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_s",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_s for v*."
+    },
+    {
+      "id": "e1.path",
+      "sourcePart": "E.1",
+      "label": "Trajectory near a wall",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the straight trajectory parallel to the wall. This drawing is self-review."
+    },
+    {
+      "id": "e1.v",
+      "sourcePart": "E.1",
+      "label": "Vortex speed near a wall",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use kappa and h_0."
+    },
+    {
+      "id": "e2",
+      "sourcePart": "E.2",
+      "label": "Initial speed in the corner",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use kappa and h_0."
+    },
+    {
+      "id": "e3",
+      "sourcePart": "E.3",
+      "label": "Trajectory in the corner",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the trajectory and the initial direction. This drawing is self-review."
+    },
+    {
+      "id": "e4",
+      "sourcePart": "E.4",
+      "label": "Speed after a long time",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use kappa and h_0."
+    }
+  ],
+  "referenceNotation": "Use kappa for the circulation quantum, rho for the density, a for the filament radius and ln for the natural logarithm."
+}

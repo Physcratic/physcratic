@@ -1,0 +1,382 @@
+{
+  "problemId": "apho-2011-t2",
+  "version": "d4f829dade1c494d2b85f40b379260a535a5e822085aac5b2941fa6083f0b2cd",
+  "parts": [
+    {
+      "id": "a1.period",
+      "sourcePart": "a1",
+      "label": "Oscillation period T_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m and k."
+    },
+    {
+      "id": "a1.amplitude",
+      "sourcePart": "a1",
+      "label": "Oscillation amplitude A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u",
+        "v_0",
+        "m",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use u for the driving velocity and v_0 for the initial box velocity."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "a2",
+      "label": "Graph of the elongation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the sinusoidal elongation around its positive mean. This graph is self-review."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Graph of the box velocity",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the stick and slip phases with the line v=u. This graph is self-review."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Mean elongation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_k",
+        "m",
+        "g",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_k, m, g and k."
+    },
+    {
+      "id": "d",
+      "sourcePart": "d",
+      "label": "Stick slip period T",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "k",
+        "\\mu_s",
+        "\\mu_k",
+        "g",
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_s",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 0.8
+        },
+        {
+          "symbol": "\\mu_k",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.4
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, k, mu_s, mu_k, g and u."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Critical driving velocity u_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_s",
+        "\\mu_k",
+        "g",
+        "m",
+        "k",
+        "\\eta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_s",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 0.8
+        },
+        {
+          "symbol": "\\mu_k",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.4
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta for the fractional amplitude loss per period."
+    },
+    {
+      "id": "f",
+      "sourcePart": "f",
+      "label": "Torsion coefficient kappa",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "r",
+        "\\Delta",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write Delta r for the thickness. The official result is for Delta r much smaller than r."
+    },
+    {
+      "id": "g.expression",
+      "sourcePart": "g",
+      "label": "Angular velocity Omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_s",
+        "\\mu_k",
+        "M",
+        "g",
+        "h",
+        "f",
+        "G",
+        "r",
+        "\\Delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_s",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 0.8
+        },
+        {
+          "symbol": "\\mu_k",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.4
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M for the door mass, f for the pulse frequency and write Delta r for the thickness."
+    },
+    {
+      "id": "g.value",
+      "sourcePart": "g",
+      "label": "Angular velocity Omega",
+      "kind": "numeric",
+      "unit": "1/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter Omega in inverse seconds, from the official expression and the given values."
+    }
+  ],
+  "referenceNotation": "Write Delta r for the ring thickness. mu_s and mu_k are the friction coefficients, f the pulse frequency and eta the loss per period."
+}

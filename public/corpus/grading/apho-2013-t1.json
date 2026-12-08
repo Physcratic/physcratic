@@ -1,0 +1,379 @@
+{
+  "problemId": "apho-2013-t1",
+  "version": "69457bf15edb98473bcf6c026ab4f6a5e99bf47e062f27aba4b86adbef1dce8f",
+  "parts": [
+    {
+      "id": "1",
+      "sourcePart": "1",
+      "label": "Field magnitude E(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\lambda",
+        "\\epsilon_0",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the radial field of the line charge."
+    },
+    {
+      "id": "2",
+      "sourcePart": "2",
+      "label": "Function f(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\lambda",
+        "\\epsilon_0",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter f(r) without the constant K."
+    },
+    {
+      "id": "3",
+      "sourcePart": "3",
+      "label": "Potential of the two lines V(x,y)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\lambda",
+        "\\epsilon_0",
+        "b",
+        "x",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": -3,
+          "max": 3
+        },
+        {
+          "symbol": "y",
+          "assumptions": [],
+          "min": 0.5,
+          "max": 2
+        }
+      ],
+      "help": "Use b, x and y with V=0 at the origin."
+    },
+    {
+      "id": "3.sketch",
+      "sourcePart": "3",
+      "label": "Equipotential surfaces",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the circular equipotentials around each line. This drawing is self-review."
+    },
+    {
+      "id": "4.outside",
+      "sourcePart": "4",
+      "label": "Potential outside the cylinders",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_0",
+        "a",
+        "x",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": -1,
+          "max": 1
+        },
+        {
+          "symbol": "y",
+          "assumptions": [],
+          "min": 0.5,
+          "max": 2
+        }
+      ],
+      "help": "Use V_0, a, x and y with V=0 at the origin."
+    },
+    {
+      "id": "4.right",
+      "sourcePart": "4",
+      "label": "Potential inside the cylinder at x=5a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_0."
+    },
+    {
+      "id": "4.left",
+      "sourcePart": "4",
+      "label": "Potential inside the cylinder at x=-5a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_0."
+    },
+    {
+      "id": "5",
+      "sourcePart": "5",
+      "label": "Capacitance C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "l",
+        "\\epsilon_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use l and epsilon_0."
+    },
+    {
+      "id": "6",
+      "sourcePart": "6",
+      "label": "Total current I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_0",
+        "\\sigma",
+        "l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_0, sigma and l."
+    },
+    {
+      "id": "7.r",
+      "sourcePart": "7",
+      "label": "Resistance R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma",
+        "l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma and l."
+    },
+    {
+      "id": "7.rc",
+      "sourcePart": "7",
+      "label": "Product RC",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use epsilon_0 and sigma."
+    },
+    {
+      "id": "8",
+      "sourcePart": "8",
+      "label": "Magnetic field B_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "V_0",
+        "\\sigma",
+        "a",
+        "x",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": -1,
+          "max": 1
+        },
+        {
+          "symbol": "y",
+          "assumptions": [],
+          "min": 0.2,
+          "max": 2
+        }
+      ],
+      "help": "Enter the z component between the cylinders. Use mu_0, V_0, sigma, a, x and y."
+    }
+  ],
+  "referenceNotation": "Use epsilon_0 for the vacuum permittivity, l for the cylinder length and V_0 for the applied voltage."
+}

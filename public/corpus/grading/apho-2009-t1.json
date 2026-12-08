@@ -1,0 +1,290 @@
+{
+  "problemId": "apho-2009-t1",
+  "version": "cf698ec8305b4258f723fa49ebde4fa3d1b65a1f41778c23f5dfaa9766fad3e6",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Rotation angle psi of m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "\\phi",
+        "r",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use phi for the angle turned by M and theta for the angular position of m."
+    },
+    {
+      "id": "1.2",
+      "sourcePart": "1.2",
+      "label": "Angular acceleration of m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "\\alpha",
+        "r",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha for d^2phi/dt^2 and beta for d^2theta/dt^2."
+    },
+    {
+      "id": "1.3",
+      "sourcePart": "1.3",
+      "label": "Angular acceleration of the centre of m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "g",
+        "\\theta",
+        "I",
+        "R",
+        "\\alpha",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        }
+      ],
+      "help": "Use alpha for d^2phi/dt^2 and I for I_CM. Enter d^2theta/dt^2."
+    },
+    {
+      "id": "1.4",
+      "sourcePart": "1.4",
+      "label": "Small oscillation period",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "r",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R, r and g."
+    },
+    {
+      "id": "1.5",
+      "sourcePart": "1.5",
+      "label": "Equilibrium angle theta",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter theta in radians."
+    },
+    {
+      "id": "1.6",
+      "sourcePart": "1.6",
+      "label": "Equilibrium angle with constant alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "\\alpha",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 9,
+          "max": 10
+        }
+      ],
+      "help": "Use R, alpha and g."
+    },
+    {
+      "id": "1.7",
+      "sourcePart": "1.7",
+      "label": "Period with M free",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "r",
+        "g",
+        "M",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R, r, g, M and m."
+    },
+    {
+      "id": "1.8",
+      "sourcePart": "1.8",
+      "label": "Lowest Omega to reach the top",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "R",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        }
+      ],
+      "help": "Use g, R and r."
+    }
+  ],
+  "referenceNotation": "Use alpha for the angular acceleration of M, beta for that of theta and I for the moment of inertia I_CM of m."
+}

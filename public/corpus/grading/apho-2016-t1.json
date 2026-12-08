@@ -1,0 +1,222 @@
+{
+  "problemId": "apho-2016-t1",
+  "version": "ad1509b53ed5382a71e5f46f234eeddd35b0a2fc0923115596ae8f16ec689f6c",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Potential energy E_p for N=2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "g",
+        "l",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0,
+          "max": 1
+        }
+      ],
+      "help": "Use M, g, l and alpha, with zero potential energy at y=0."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A2",
+      "label": "Equilibrium angle alpha_E for N=2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the angle in radians, as an exact form or a decimal."
+    },
+    {
+      "id": "a3.ek",
+      "sourcePart": "A3",
+      "label": "Kinetic energy for N=2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "l",
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use u for d(Delta alpha)/dt."
+    },
+    {
+      "id": "a3.f",
+      "sourcePart": "A3",
+      "label": "Oscillation frequency f_E for N=2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g and l."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Equilibrium angle for arbitrary N",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 10
+        }
+      ],
+      "help": "Use N, with N larger than 1. Enter radians."
+    },
+    {
+      "id": "b2.g1",
+      "sourcePart": "B2",
+      "label": "Exponent gamma_1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gamma_1 in Delta E_p proportional to N^gamma_1."
+    },
+    {
+      "id": "b2.g2",
+      "sourcePart": "B2",
+      "label": "Exponent gamma_2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gamma_2 in E_k proportional to N^gamma_2."
+    },
+    {
+      "id": "b2.g3",
+      "sourcePart": "B2",
+      "label": "Exponent gamma_3",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gamma_3 in f_E proportional to N^gamma_3."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C1",
+      "label": "Vertex for the minimum force",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Name the vertex and compare with the official choice C(N-1, N-1). This is self-review."
+    },
+    {
+      "id": "c2.f",
+      "sourcePart": "C2",
+      "label": "Minimum force magnitude",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "M",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 10
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N, M and g."
+    },
+    {
+      "id": "c2.theta",
+      "sourcePart": "C2",
+      "label": "Direction angle theta_F",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians, using the angle theta_F defined in Figure 4."
+    }
+  ],
+  "referenceNotation": "Use M for the plate mass, l for the side, alpha for the lattice angle, N for the lattice size and u for d(Delta alpha)/dt."
+}
