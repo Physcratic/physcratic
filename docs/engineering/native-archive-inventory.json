@@ -200,7 +200,7 @@
       "path": "/corpus/english-problems/ipho-2008-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -232,7 +232,7 @@
       "path": "/corpus/english-problems/ipho-2005-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -280,7 +280,7 @@
       "path": "/corpus/english-problems/ipho-2013-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -288,7 +288,7 @@
       "path": "/corpus/english-problems/ipho-2013-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -296,7 +296,7 @@
       "path": "/corpus/english-problems/ipho-2013-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -312,7 +312,7 @@
       "path": "/corpus/english-problems/ipho-2011-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -320,7 +320,7 @@
       "path": "/corpus/english-problems/ipho-2010-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -336,7 +336,7 @@
       "path": "/corpus/english-problems/ipho-2008-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -344,7 +344,7 @@
       "path": "/corpus/english-problems/ipho-2007-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -352,7 +352,7 @@
       "path": "/corpus/english-problems/ipho-2009-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -360,7 +360,7 @@
       "path": "/corpus/english-problems/ipho-2005-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -368,7 +368,7 @@
       "path": "/corpus/english-problems/ipho-2009-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -376,7 +376,7 @@
       "path": "/corpus/english-problems/ipho-2004-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {

@@ -1,0 +1,319 @@
+{
+  "problemId": "ipho-2013-t3",
+  "version": "bda177069b0dd9e833365d14b84656e3d2bfd01d1d970a96a91ec9a8c5342371",
+  "parts": [
+    {
+      "id": "3.1",
+      "sourcePart": "3.1",
+      "label": "Pressure p(x,z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "g",
+        "H",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "z",
+          "assumptions": [],
+          "min": 0,
+          "max": 1.5
+        }
+      ],
+      "help": "Use rho for rho_ice, g, H for H(x) and z."
+    },
+    {
+      "id": "3.2a",
+      "sourcePart": "3.2a",
+      "label": "Constant k",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho for rho_ice and g. Mind the sign."
+    },
+    {
+      "id": "3.2b",
+      "sourcePart": "3.2b",
+      "label": "Height profile H(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "S_b",
+        "L",
+        "\\rho",
+        "g",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "S_b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": 0,
+          "max": 1.5
+        }
+      ],
+      "help": "Use S_b, L, rho for rho_ice, g and x, for 0<=x<L."
+    },
+    {
+      "id": "3.2c",
+      "sourcePart": "3.2c",
+      "label": "Exponent gamma",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as a number. 5/4 is accepted."
+    },
+    {
+      "id": "3.3",
+      "sourcePart": "3.3",
+      "label": "Horizontal velocity v_x(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "x",
+        "H_m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, x and H_m."
+    },
+    {
+      "id": "3.4",
+      "sourcePart": "3.4",
+      "label": "Vertical velocity v_z(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "z",
+        "H_m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, z and H_m."
+    },
+    {
+      "id": "3.5",
+      "sourcePart": "3.5",
+      "label": "Flow trajectory z(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H_m",
+        "x_i",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_i",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use H_m, x_i and x."
+    },
+    {
+      "id": "3.6",
+      "sourcePart": "3.6",
+      "label": "Age tau(z) at the ice divide",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H_m",
+        "c",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H_m",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        }
+      ],
+      "help": "Use H_m, c and z. Use ln for the natural logarithm."
+    },
+    {
+      "id": "3.7a.ia",
+      "sourcePart": "3.7a",
+      "label": "Ice age accumulation rate c_ia",
+      "kind": "numeric",
+      "unit": "m/year",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per year."
+    },
+    {
+      "id": "3.7a.ig",
+      "sourcePart": "3.7a",
+      "label": "Interglacial accumulation rate c_ig",
+      "kind": "numeric",
+      "unit": "m/year",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per year."
+    },
+    {
+      "id": "3.7b",
+      "sourcePart": "3.7b",
+      "label": "Temperature change",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the rise in kelvin or degrees Celsius. The tolerance allows for reading the graphs."
+    },
+    {
+      "id": "3.8",
+      "sourcePart": "3.8",
+      "label": "Global sea level rise",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "3.9",
+      "sourcePart": "3.9",
+      "label": "Sea level difference h_CPH minus h_OPP",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    }
+  ]
+}

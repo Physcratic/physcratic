@@ -1,0 +1,405 @@
+{
+  "problemId": "ipho-2005-t2",
+  "version": "e53ecadf44d6c283d9970556b9cde224680ba00e62965a64ee909243270edff8",
+  "parts": [
+    {
+      "id": "1.emf",
+      "sourcePart": "1",
+      "label": "Induced emf",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "a",
+        "B_0",
+        "\\omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Use N, a, B_0, omega and t, with the flux through the coil at its maximum at t=0."
+    },
+    {
+      "id": "1.power",
+      "sourcePart": "1",
+      "label": "Mean power P",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "a",
+        "B_0",
+        "\\omega",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N, a, B_0, omega and R."
+    },
+    {
+      "id": "2",
+      "sourcePart": "2",
+      "label": "Coil resistance R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "N",
+        "a",
+        "\\omega",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.05,
+          "max": 0.5
+        }
+      ],
+      "help": "Use mu_0, N, a, omega and theta."
+    },
+    {
+      "id": "3",
+      "sourcePart": "3",
+      "label": "Electromotive force between rims 1 and 4",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "\\mu_0",
+        "b",
+        "\\omega",
+        "I",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N, mu_0, b, omega, I and a."
+    },
+    {
+      "id": "4",
+      "sourcePart": "4",
+      "label": "Resistance R at zero galvanometer reading",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "\\mu_0",
+        "b",
+        "\\omega",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N, mu_0, b, omega and a."
+    },
+    {
+      "id": "5",
+      "sourcePart": "5",
+      "label": "Force F on C2 from C1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "a",
+        "I",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, a, I and h."
+    },
+    {
+      "id": "6",
+      "sourcePart": "6",
+      "label": "Current I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "g",
+        "h",
+        "x",
+        "\\mu_0",
+        "a",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, g, h, x, mu_0, a and d."
+    },
+    {
+      "id": "7",
+      "sourcePart": "7",
+      "label": "Maximum displacement dz_max",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "l",
+        "h",
+        "m",
+        "x",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M, l, h, m, x and d."
+    }
+  ]
+}
