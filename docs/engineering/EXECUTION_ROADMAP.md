@@ -1,3 +1,7 @@
+## Synthetic favourite counts (8 December 2026)
+
+Review the versioned display-only registry and explicit Preview gate in the draft on `codex/synthetic-favourite-seeds`. See the [product decision](PRODUCT_DECISIONS.md) and [verification checkpoint](BETA_READINESS.md#synthetic-favourite-counts-8-december-2026). The branch is for review. Preview activation requires separate approval.
+
 ## A1 IPhO archive expansion (7 December 2026)
 
 Import the 16 owner-approved IPhO problems through the PDF reader. The archive reaches 128 problems, including 63 IPhO. Apply the 56 exact owner ratings across the 16 imports and 40 existing entries. Apply the five owner titles, including Three Problems for 2014 T1. Independent architect review follows the draft PR. Preserve the Integration writer fence and manual deployment policy.

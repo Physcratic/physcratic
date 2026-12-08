@@ -15,6 +15,10 @@ export function favouriteErrorMessage(status: number | undefined): string {
   return "The change could not be confirmed. Reload before retrying.";
 }
 
+export function demoFavouriteLabel(count: number): string {
+  return `Demo count: ${count} synthetic favourites`;
+}
+
 /** "1 favourite", "2 favourites". */
 export function favouriteNoun(count: number): string {
   return count === 1 ? "favourite" : "favourites";

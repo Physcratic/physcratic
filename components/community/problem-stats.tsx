@@ -5,7 +5,7 @@ import {Heart} from 'lucide-react';
 import {authClient} from '@/lib/auth-client';
 import {Button} from '@/components/ui/button';
 import {statsPageSchema,type ProblemStat} from '@/lib/community/problem-stats-contracts';
-import {applyFavouriteOverride,favouriteErrorMessage,favouriteNoun} from '@/lib/favourite-toggle';
+import {applyFavouriteOverride,demoFavouriteLabel,favouriteErrorMessage,favouriteNoun} from '@/lib/favourite-toggle';
 type Value={stats:Map<string,ProblemStat>;overrides:Map<string,boolean>;loading:boolean;error:string;actionError:{key:string;message:string}|null;busy:Set<string>;verified:boolean;signedIn:boolean;save:(key:string,value:boolean)=>void};
 const Context=createContext<Value|null>(null);
 class SaveError extends Error{constructor(public status:number){super(favouriteErrorMessage(status));}}
@@ -32,12 +32,12 @@ function StatsSession({keys,children,signedIn,verified,pending,accountId}:{keys:
  const stats=result?.stats??new Map<string,ProblemStat>();
  return <Context.Provider value={{stats,overrides,loading:(!result||result.version!==refresh)&&!error,error,actionError,busy,signedIn,verified,save}}>{children}</Context.Provider>;
 }
-export type ProblemFavourite={stat:ProblemStat|undefined;loading:boolean;busy:boolean;signedIn:boolean;verified:boolean;loadError:string;actionError:string;toggle:()=>void};
+export type ProblemFavourite={stat:ProblemStat|undefined;demoFavourites?:number;loading:boolean;busy:boolean;signedIn:boolean;verified:boolean;loadError:string;actionError:string;toggle:()=>void};
 /** Favourite state and the toggle for one problem. Null outside a ProblemStatsBatch, which is only mounted when statistics are enabled. */
 export function useProblemFavourite(problemKey:string):ProblemFavourite|null{
  const value=useContext(Context);if(!value)return null;
  const base=value.stats.get(problemKey),stat=base&&applyFavouriteOverride(base,value.overrides.get(problemKey));
- return {stat,loading:value.loading,busy:value.busy.has(problemKey),signedIn:value.signedIn,verified:value.verified,loadError:value.error,
+ return {stat,demoFavourites:value.error?undefined:base?.demoFavourites,loading:value.loading,busy:value.busy.has(problemKey),signedIn:value.signedIn,verified:value.verified,loadError:value.error,
   actionError:value.actionError?.key===problemKey?value.actionError.message:'',toggle:()=>{if(stat)value.save(problemKey,!stat.favourite);}};
 }
 export function ProblemStatsControl({problemKey}:{problemKey:string}){
@@ -47,6 +47,7 @@ export function ProblemStatsControl({problemKey}:{problemKey:string}){
    {f.signedIn?<Button className="min-h-11" size="sm" variant="outline" aria-pressed={s.favourite} disabled={!f.verified||f.busy||f.loading} onClick={f.toggle}><Heart aria-hidden="true" className={s.favourite?'fill-current':''}/>{s.favourite?'Favourited':'Favourite'}</Button>:<Link className="inline-flex min-h-11 items-center underline" href="/sign-in">Sign in to favourite</Link>}
    {f.signedIn&&!f.verified&&<span>Verify your email to save favourites.</span>}
   </div>:<p role="status">{f.loading?'Loading statistics…':f.loadError?'Statistics unavailable.':'Problem is no longer public or statistics are unavailable.'}</p>}
+  {f.demoFavourites!==undefined&&<p>{demoFavouriteLabel(f.demoFavourites)}</p>}
   {s&&f.loading&&<p role="status">Refreshing statistics…</p>}
   {error&&<p role="alert">{error}</p>}
  </div>;
