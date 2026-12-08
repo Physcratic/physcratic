@@ -30,7 +30,9 @@ test("every problem/solution pair in the catalogue has native content and unique
     assert.doesNotMatch(JSON.stringify(problem) + JSON.stringify(entries.find((item) => item.id === problem.id)), /\.pdf/i, problem.id);
   }
   for (const problem of problems) {
-    assert.ok(problem.statement.includes("$$"), problem.id);
+    // An original problem made only of numbered conceptual options can have a statement with no mathematics, so the
+    // statement check applies to imported problems. Every solution, original or imported, still has mathematics.
+    if (!problem.original) assert.ok(problem.statement.includes("$$"), problem.id);
     assert.ok(problem.solution.includes("$$"), problem.id);
     assert.doesNotMatch(problem.statement + problem.solution, /<iframe|<embed|\.pdf[)#]|data:application\/pdf|\.webp/i);
     const entry = entries.find((item) => item.id === problem.id)!;

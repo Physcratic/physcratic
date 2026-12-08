@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { apho2017OwnerRatings, beginnerOwnerRatings, beginnerOwnerRatingSource, ownerRatings, ownerRatingSource } from "./owner-ratings";
+import { apho2017OwnerRatings, beginnerOwnerRatings, beginnerOwnerRatingSource, f2OwnerRatings, f2OwnerRatingSource, ownerRatings, ownerRatingSource } from "./owner-ratings";
 import { readFileSync } from "node:fs";
 import { beginnerOwnerRatingSource as beginnerSource, getArchiveStats, getEstimatedProblemElo, matchesEstimatedDifficulty } from "./problem-archive";
 import arena from "./arena/index.json";
@@ -63,7 +63,8 @@ test("every Arena, archive and guided problem has an explicit editorial difficul
     // An original Arena problem is rated 500 to 1300. Every imported or older problem is 800 or more.
     if (originalSet.has(problem.id)) assert.ok(Number.isInteger(elo) && elo >= originalMin && elo <= originalMax, problem.id);
     else assert.ok(Number.isInteger(elo) && elo >= 800 && elo <= maxRating, problem.id);
-    assert.equal(elo % 50, 0, problem.id);
+    // Originals may use steps of 25 (owner decision, 7 December 2026). Every other problem keeps steps of 50.
+    assert.equal(elo % (originalSet.has(problem.id) ? 25 : 50), 0, problem.id);
     assert.ok(matchesEstimatedDifficulty(problem.id, ratingBand(elo).id));
     assert.ok(matchesEstimatedDifficulty(problem.id, "all"));
     assert.equal(matchesEstimatedDifficulty(problem.id, "unrated"), false);
@@ -193,8 +194,8 @@ test("owner-set ratings are exactly the owner's file, with their source, and cha
     "arena-the-cosmic-kitchen": 2200, "arena-the-five-fold-collision": 1650, "arena-the-gas-with-elbows": 2100,
     "arena-the-quantum-escape-room": 1950, "arena-the-string-that-answered-back": 1750, "arena-the-three-way-wave-split": 1550,
   }
-  assert.deepEqual(ownerRatings, { ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings })
-  for (const [id, rating] of Object.entries({ ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings })) assert.equal(getEstimatedProblemElo(id), rating, id)
+  assert.deepEqual(ownerRatings, { ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...f2OwnerRatings })
+  for (const [id, rating] of Object.entries({ ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...f2OwnerRatings })) assert.equal(getEstimatedProblemElo(id), rating, id)
   assert.equal(Object.keys(arenaRatings).filter((id) => !arena.problems.some((problem) => problem.id === id)).length, 0)
   const reviewed = new Map(difficultyReview.problems.map((problem) => [problem.id, problem.proposed]))
   for (const problem of [...arena.problems, ...catalogProblems].filter((entry) => !(entry.id in ownerRatings))) {
@@ -216,4 +217,30 @@ test("the owner's APhO 2017 ratings override only those three archive estimates"
   assert.equal(ratingBand(getEstimatedProblemElo("apho-2017-t1")).id, "mastery")
   assert.equal(ratingBand(getEstimatedProblemElo("apho-2017-t2")).id, "advanced")
   assert.equal(ratingBand(getEstimatedProblemElo("apho-2017-t3")).id, "mastery")
+})
+
+// The 20 originals of set F2, batches 09 to 12, imported on 8 December 2026. The owner set these ratings, so each is
+// fixed here, in the original range and in steps of 25.
+const f2Ratings: Readonly<Record<string, number>> = {
+  "arena-crate-on-a-braking-truck": 600, "arena-jeff-on-a-swing": 600, "arena-buoy-in-still-water": 725,
+  "arena-water-jet-on-a-cart": 925, "arena-box-pulled-towards-a-pulley": 1100,
+  "arena-heater-on-a-long-lead": 550, "arena-electron-and-photon-wavelengths": 650, "arena-a-magnet-and-a-ring": 700,
+  "arena-photon-hits-a-free-electron": 900, "arena-sliding-rod-and-capacitor": 1050,
+  "arena-cork-in-a-warm-bottle": 550, "arena-pulses-on-a-stretched-cord": 650, "arena-insulating-a-shed-wall": 700,
+  "arena-driving-towards-a-cliff": 875, "arena-pumping-up-a-tyre": 1150,
+  "arena-parcel-from-a-rising-drone": 550, "arena-lens-mirror-and-pool": 700, "arena-light-through-a-lens-twice": 800,
+  "arena-coin-on-a-speeding-turntable": 975, "arena-light-and-heavy-strings-joined": 1250,
+}
+
+test("the owner's ratings for the 20 originals of set F2 are exact and cover exactly that set", () => {
+  assert.equal(f2OwnerRatingSource, "owner-set, 7 December 2026")
+  assert.deepEqual(f2OwnerRatings, f2Ratings)
+  const f2Dated = arena.problems.filter((problem) => problem.importedOn === "2026-12-08" && "original" in problem && problem.original)
+  assert.deepEqual(Object.keys(f2OwnerRatings).sort(), f2Dated.map((problem) => problem.id).sort())
+  for (const [id, rating] of Object.entries(f2OwnerRatings)) {
+    assert.ok(originalSet.has(id), id)
+    assert.equal(getEstimatedProblemElo(id), rating, id)
+    assert.ok(rating >= originalMin && rating <= originalMax && rating % 25 === 0, id)
+  }
+  assert.ok(Object.keys(f2OwnerRatings).every((id) => !readFileSync("lib/problem-archive.ts", "utf8").includes(`"${id}"`)))
 })

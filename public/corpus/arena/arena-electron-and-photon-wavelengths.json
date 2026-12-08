@@ -1,0 +1,31 @@
+{
+  "id": "arena-electron-and-photon-wavelengths",
+  "title": "Electron and Photon Wavelengths",
+  "topic": "Modern physics",
+  "tags": [
+    "de Broglie waves",
+    "Electromagnetic waves"
+  ],
+  "summary": "Compare the energy of a photon with that of an electron that has the same wavelength, then turn the question round.",
+  "statement": "An electron starts from rest and is accelerated through a potential difference $$V$$. Its speed stays far below the speed of light, so treat it without relativity. A photon has the same wavelength as the electron’s de Broglie wavelength. Use $$h=6.63\\times10^{-34}\\ \\mathrm{J\\,s}$$ for the Planck constant, $$m=9.11\\times10^{-31}\\ \\mathrm{kg}$$ for the electron’s mass, $$e=1.60\\times10^{-19}\\ \\mathrm C$$ for its charge and $$c=3.00\\times10^8\\ \\mathrm{m/s}$$.\n\n## (a)\n\nTake $$V=150\\ \\mathrm V$$. Find the electron’s de Broglie wavelength, in nanometres.\n\n## (b)\n\nLet $$K$$ be the electron’s kinetic energy. Find the ratio of the photon’s energy to $$K$$, in terms of $$m$$, $$c$$ and $$K$$.\n\n## (c)\n\nFor what accelerating potential difference $$V$$ is the photon’s energy 50 times the electron’s kinetic energy? Give $$V$$ in volts.",
+  "solution": "## (a)\n\nThe electron gains kinetic energy $$K=eV$$, and without relativity its momentum is $$p=\\sqrt{2mK}$$. The de Broglie wavelength is\n\n$$\\lambda=\\frac hp=\\frac h{\\sqrt{2meV}}=\\frac{6.63\\times10^{-34}}{\\sqrt{2(9.11\\times10^{-31})(1.60\\times10^{-19})(150)}}\\ \\mathrm m=1.00\\times10^{-10}\\ \\mathrm m.$$\n\n$$\\boxed{\\lambda\\approx0.10\\ \\mathrm{nm}.}$$\n\n## (b)\n\nThe photon has energy $$E=hc/\\lambda=pc$$, with the same $$p$$ as the electron because the wavelengths match. So\n\n$$\\frac EK=\\frac{c\\sqrt{2mK}}{K}.$$\n\nThe electron’s rest energy $$mc^2$$ is far larger than $$K$$ when relativity can be ignored, so the photon always carries much more energy than the electron. As a single square root,\n\n$$\\boxed{\\frac EK=\\sqrt{\\frac{2mc^2}{K}}.}$$\n\n## (c)\n\nSet the ratio of part (b) equal to 50:\n\n$$\\frac{2mc^2}{K}=2500,\\qquad K=\\frac{2mc^2}{2500}.$$\n\nWith the given values $$mc^2=8.20\\times10^{-14}\\ \\mathrm J$$, which is $$5.12\\times10^5\\ \\mathrm{eV}$$. So $$K=410\\ \\mathrm{eV}$$ and $$V=K/e$$.\n\nThis $$K$$ is under a thousandth of $$mc^2$$, so leaving out relativity is fine. The potential difference is\n\n$$\\boxed{V\\approx410\\ \\mathrm V.}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "The electron’s kinetic energy is $$eV$$. Turn that into a momentum, then into a wavelength.",
+      "Without relativity $$K=p^2/(2m)$$, so $$p=\\sqrt{2meV}$$. The de Broglie wavelength is $$h/p$$.",
+      "Work out $$h/\\sqrt{2meV}$$ with the given constants in SI units and convert metres to nanometres."
+    ],
+    "b": [
+      "Equal wavelengths mean equal momenta. How is a photon’s energy related to its momentum?",
+      "The photon has $$E=pc$$. The electron has $$K=p^2/(2m)$$, so $$p=\\sqrt{2mK}$$.",
+      "Divide $$c\\sqrt{2mK}$$ by $$K$$ and tidy it into a single square root."
+    ],
+    "c": [
+      "Use the ratio from part (b) and run it backwards to find the kinetic energy.",
+      "Square the ratio: $$2mc^2/K=50^2$$. This gives $$K$$ in terms of the rest energy $$mc^2$$.",
+      "Find $$mc^2$$ with the given constants, divide $$2mc^2$$ by 2500 and then divide by $$e$$ to get volts."
+    ]
+  }
+}

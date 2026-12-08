@@ -1,0 +1,66 @@
+{
+  "problemId": "arena-photon-hits-a-free-electron",
+  "version": "dd630048bde64aae73edc89f919761fde8dfaa8520e7dde4001c4ebb992d593f",
+  "parts": [
+    {
+      "id": "a.wavelength",
+      "sourcePart": "a",
+      "label": "Wavelength of the photon after it bounces back",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\lambda",
+        "h",
+        "m",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write lambda for λ. λ, h, m and c are positive."
+    },
+    {
+      "id": "b.energy",
+      "sourcePart": "b",
+      "label": "Kinetic energy of the electron for 50 pm light",
+      "kind": "numeric",
+      "unit": "keV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "c.wavelength",
+      "sourcePart": "c",
+      "label": "Incident wavelength for a one third share of the incoming energy",
+      "kind": "numeric",
+      "unit": "pm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

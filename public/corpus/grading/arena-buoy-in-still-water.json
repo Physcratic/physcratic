@@ -1,0 +1,66 @@
+{
+  "problemId": "arena-buoy-in-still-water",
+  "version": "0f8744cb6154e4e5aa59e3b237dc927ae6cdab966a1e6cb1b20912f6a3948024",
+  "parts": [
+    {
+      "id": "a.period",
+      "sourcePart": "a",
+      "label": "Period of the bobbing",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "\\rho",
+        "A",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write pi for π and rho for ρ. m, ρ, A and g are positive."
+    },
+    {
+      "id": "b.period",
+      "sourcePart": "b",
+      "label": "Period for the given values",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "c.distance",
+      "sourcePart": "c",
+      "label": "Largest push for simple harmonic motion",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

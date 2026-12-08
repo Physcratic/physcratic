@@ -1,0 +1,31 @@
+{
+  "id": "arena-parcel-from-a-rising-drone",
+  "title": "Parcel from a Rising Drone",
+  "topic": "Mechanics",
+  "tags": [
+    "Kinematics",
+    "Projectile motion"
+  ],
+  "summary": "A drone that is climbing lets go of a parcel. Find how long the parcel takes to land and how fast it lands.",
+  "statement": "Jeff flies a drone straight up at a steady speed $$u$$. When the drone is a height $$h$$ above flat ground, he makes it let go of a small parcel. Ignore air resistance on the parcel and take $$g$$ as the acceleration due to gravity.\n\n## (a)\n\nFind the time from the release until the parcel hits the ground, in terms of $$u$$, $$h$$ and $$g$$.\n\n## (b)\n\nTake $$u=5.5\\ \\mathrm{m/s}$$, $$h=15\\ \\mathrm m$$ and $$g=9.8\\ \\mathrm{m/s^2}$$. Find the time in seconds.\n\n## (c)\n\nWith the same values, find the speed of the parcel just before it hits the ground, in metres per second.",
+  "solution": "## (a)\n\nAt the moment of release the parcel moves with the drone, so it starts upward at speed $$u$$. From then on only gravity acts. Take up as positive and the ground as zero height:\n\n$$y(t)=h+ut-\\tfrac12gt^2.$$\n\nThe parcel lands when $$y=0$$:\n\n$$\\tfrac12gt^2-ut-h=0,\\qquad t=\\frac{u\\pm\\sqrt{u^2+2gh}}{g}.$$\n\nThe minus sign gives a negative time, so it is the plus sign.\n\n$$\\boxed{t=\\frac{u+\\sqrt{u^2+2gh}}{g}.}$$\n\n## (b)\n\n$$u^2+2gh=(5.5)^2+2(9.8)(15)=30.25+294=324.25\\ \\mathrm{m^2/s^2},\\qquad \\sqrt{324.25}=18.0\\ \\mathrm{m/s}.$$\n\n$$t=\\frac{5.5+18.0}{9.8}\\ \\mathrm s=2.40\\ \\mathrm s.$$\n\n$$\\boxed{t=2.4\\ \\mathrm s.}$$\n\nThis is longer than $$\\sqrt{2h/g}=1.75\\ \\mathrm s$$ for a parcel dropped from a drone at rest, because the parcel first rises and then falls.\n\n## (c)\n\nUse energy from the release to the ground. The parcel starts with speed $$u$$ and falls a net height $$h$$:\n\n$$\\tfrac12v^2=\\tfrac12u^2+gh,\\qquad v=\\sqrt{u^2+2gh}=\\sqrt{324.25}\\ \\mathrm{m/s}.$$\n\n$$\\boxed{v=18\\ \\mathrm{m/s}.}$$\n\nThe direction of the starting velocity does not matter for the speed. A parcel thrown down at $$5.5\\ \\mathrm{m/s}$$ would land just as fast.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "Just after the release the parcel still has the drone’s velocity. Which way is it moving, and how fast?",
+      "Take up as positive and write the height as $$y(t)=h+ut-\\tfrac12gt^2$$. The parcel lands when $$y=0$$.",
+      "Solve the quadratic $$\\tfrac12gt^2-ut-h=0$$ and keep the root with $$t>0$$."
+    ],
+    "b": [
+      "Put the numbers into your result from part (a). The units of $$u^2$$ and $$2gh$$ are both $$\\mathrm{m^2/s^2}$$.",
+      "Work out $$\\sqrt{u^2+2gh}$$ first. With these numbers it comes out very close to a whole number of metres per second.",
+      "Add $$u$$ to the square root and divide by $$g=9.8\\ \\mathrm{m/s^2}$$. Check that the result is longer than the time for a drop from rest."
+    ],
+    "c": [
+      "Energy is the quickest route. Only gravity does work on the parcel after the release.",
+      "Per unit mass the parcel starts with kinetic energy $$\\tfrac12u^2$$, and its height drops by $$h$$ overall.",
+      "Set $$\\tfrac12v^2=\\tfrac12u^2+gh$$. You already found $$\\sqrt{u^2+2gh}$$ in part (b)."
+    ]
+  }
+}
