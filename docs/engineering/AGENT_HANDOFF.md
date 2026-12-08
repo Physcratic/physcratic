@@ -1,5 +1,9 @@
 # Agent handoff
 
+## A1 IPhO archive expansion (7 December 2026)
+
+Branch `claude/ipho-archive-a1` prepares 16 PDF statement and solution pairs, 56 exact owner ratings, five titles, existing host flags, topic tags and archive metadata. A1 includes the merged main baseline `04a52f90450409fe42803a48ab0cf59aea538072` from PR #419. See the draft PR for the exact head and verification. The 2012 T1 reader includes the original Japanese-delegation blank answer sheet from the Kyrgyz national olympiad archive. The 2007 T3 PDF covers every worked task. The separately referenced marking spreadsheet remains unavailable. Independent architect review is next. No hosted work or release is authorised.
+
 ## APhO 2017 rating correction (6 December 2026)
 
 Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Candidate branch `chatgpt/apho-2017-ratings`. Review exact-head CI before owner-authorized merge. No database, deployment or Integration changes.

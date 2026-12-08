@@ -153,10 +153,10 @@ function PdfReader({
       {"appendix" in document && document.appendix && (
         <details className="rounded-lg border border-border px-4 py-3">
           <summary className="cursor-pointer text-sm font-medium">
-            Shared constants and data sheet
+            {document.appendix.label ?? "Shared constants and data sheet"}
           </summary>
           <div className="pt-4">
-            <PdfReader document={document.appendix} label="Data sheet" />
+            <PdfReader document={document.appendix} label={document.appendix.label ?? "Data sheet"} />
           </div>
         </details>
       )}
@@ -271,7 +271,7 @@ export function ImportedProblemReader({
           rel="noopener noreferrer"
           className="inline-flex min-h-11 w-fit items-center text-sm text-accent-foreground underline underline-offset-4"
         >
-          Original title source{" "}
+          {problem.titleOrigin === "editorial" ? "Original statement" : "Original title source"}{" "}
           <span className="sr-only">(opens in a new tab)</span>
         </a>
       </ProblemHeading>
