@@ -3,6 +3,7 @@
 ## Synthetic favourite counts (8 December 2026)
 
 `codex/synthetic-favourite-seeds` starts from `803d7a3`. Seeds cover all 33 Arena and 11 community IDs returned by the public catalogue at capture. The statistics GET adds `demoFavourites` to eligible rows. The account history and write paths use the existing genuine records and totals. Review the draft PR and test results before any activation. To roll back in an approved demo or Preview, unset `SYNTHETIC_FAVOURITE_COUNTS_ENABLED` and reload against the updated environment. Deployment-scoped variables take effect on that target's next authorized rollout.
+The public catalogue follow-up on `codex/seed-new-community-problem` adds one community ID to the snapshot. The 44 prior values match #431 exactly. The demo opt-in and rollback are the same.
 
 ## A1 IPhO archive expansion (7 December 2026)
 
