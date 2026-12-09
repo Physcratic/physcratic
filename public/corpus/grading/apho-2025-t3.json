@@ -1,0 +1,762 @@
+{
+  "problemId": "apho-2025-t3",
+  "version": "ab9ec7466971c011464cf7eb7089cf81370cd1a2390e1016e97cd453aa0417cf",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Absorbed power P_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "R_E",
+        "F_s"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "F_s",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, R_E and F_s."
+    },
+    {
+      "id": "a.2.formula",
+      "sourcePart": "A.2",
+      "label": "Temperature T_g0 without atmosphere",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "F_s",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "F_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, F_s and sigma."
+    },
+    {
+      "id": "a.2.value",
+      "sourcePart": "A.2",
+      "label": "Value of T_g0",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "a.3.formula",
+      "sourcePart": "A.3",
+      "label": "Temperature T_g with atmosphere",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "t_{sw}",
+        "t_{lw}",
+        "T_{g0}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "t_{sw}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t_{lw}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_{g0}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use t_sw, t_lw and T_g0."
+    },
+    {
+      "id": "a.3.value",
+      "sourcePart": "A.3",
+      "label": "Value of T_g",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Angular frequency omega_d",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "m_A",
+        "m_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, m_A and m_B."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Photon energy",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar and omega_d."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Frequency shift f-f_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v",
+        "c",
+        "f_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v, c and f_0."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Normalization constant C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "k_B",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, k_B and T."
+    },
+    {
+      "id": "b.5",
+      "sourcePart": "B.5",
+      "label": "Shape of p(f)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "c",
+        "k_B",
+        "T",
+        "f",
+        "f_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 1.5
+        },
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 1.5
+        }
+      ],
+      "help": "Give the exponential factor without the constant in front. Use m, c, k_B, T, f and f_0."
+    },
+    {
+      "id": "b.6",
+      "sourcePart": "B.6",
+      "label": "Half width f*-f_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "f_0",
+        "k_B",
+        "T",
+        "m",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use f_0, k_B, T, m and c."
+    },
+    {
+      "id": "b.6.sketch",
+      "sourcePart": "B.6",
+      "label": "Sketch of p(f)",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the profile against f-f_0. This is self-review."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Pressure gradient dp/dz",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho and g."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Pressure gradient for an ideal gas",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_{air}",
+        "p",
+        "g",
+        "R",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_{air}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "mu_air is the molar mass of air. Use mu_air, p, g, R and T."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Isothermal pressure p(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "\\mu_{air}",
+        "g",
+        "z",
+        "R",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_{air}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_0, mu_air, g, z, R and T."
+    },
+    {
+      "id": "c.4",
+      "sourcePart": "C.4",
+      "label": "Adiabatic lapse rate dT/dz",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_{air}",
+        "g",
+        "c_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_{air}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_air, g and c_p."
+    },
+    {
+      "id": "c.5",
+      "sourcePart": "C.4 (second)",
+      "label": "Angular frequency of small oscillations",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_{air}",
+        "g",
+        "c_p",
+        "\\Gamma",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_{air}",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "c_p",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_air, g, c_p, Gamma and T."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Clausius Clapeyron dp_s/dT",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_w",
+        "L",
+        "p_s",
+        "R",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_w",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "mu_w is the molar mass of water. Use mu_w, L, p_s, R and T."
+    },
+    {
+      "id": "d.2",
+      "sourcePart": "D.2",
+      "label": "Saturation pressure p_s(T)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_{so}",
+        "\\mu_w",
+        "L",
+        "R",
+        "T",
+        "T_o"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_{so}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_w",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_o",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_so, mu_w, L, R, T and T_o."
+    },
+    {
+      "id": "d.3",
+      "sourcePart": "D.3",
+      "label": "Condensation temperature",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "E.1",
+      "label": "Deviation angle delta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "n",
+        "\\varphi"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.3,
+          "max": 1.2
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.2,
+          "max": 1.33
+        },
+        {
+          "symbol": "\\varphi",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.6,
+          "max": 0.9
+        }
+      ],
+      "help": "Use alpha, n and varphi."
+    },
+    {
+      "id": "e.2",
+      "sourcePart": "E.2",
+      "label": "Table and graph of delta",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Tabulate and plot delta against alpha for varphi=60 degrees. This is self-review."
+    },
+    {
+      "id": "e.3",
+      "sourcePart": "E.3",
+      "label": "Halo angle",
+      "kind": "numeric",
+      "unit": "°",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    }
+  ]
+}
