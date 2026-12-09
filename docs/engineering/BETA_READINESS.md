@@ -1,3 +1,16 @@
+
+
+## Synthetic favourite counts (8 December 2026)
+
+The fixed registry contains 44 canonical keys from the [public Arena collection](https://physcratic.com/api/arena/collection?source=arena) and [public community collection](https://physcratic.com/api/arena/collection?source=authored). Its Arena entries match main at `803d7a3`. Each stored integer was sampled once from 6 to 45 inclusive. The runtime reads only that snapshot. Publication changes continue to be governed by the statistics query.
+
+The draft PR records the tests for refresh, favourite and unfavourite, rollback, account isolation, database failure and the real total trigger. The server requires both `COMMUNITY_PROBLEM_STATS_ENABLED=true` and `SYNTHETIC_FAVOURITE_COUNTS_ENABLED=true` in Vercel Preview or local development. The UI labels the separate value as synthetic. No migration or permission changes are required.
+The follow-up catalogue check returned 33 Arena and 12 community problems. It found one new canonical authored ID and no removed IDs. The follow-up assigns a fixed seed of 38 and verifies the 44 original values against #431.
+
+## A1 IPhO archive expansion (7 December 2026)
+
+Added 16 IPhO PDF pairs to the archive on the A1 draft branch. Applied 56 owner ratings and five owner titles with dated provenance and preserved the historical calibration. All 32 supplied PDFs retain their original bytes. The [Kyrgyz national olympiad archive](https://github.com/IPhO-KG/ipho-kg.github.io/tree/5e149e41abc4040cdc140566cef68ff858402356/assets/practice) has byte-identical copies of 28. The four 2004 files use the operator-provided originals. The 2012 T1 blank answer sheet uses the [published Japanese-delegation sheet](https://www.jpho.jp/international/media-download/232/ecbaf932db6afa84/PDF/) with the original measurement and sketch diagrams. The 2007 T3 solution provides the calculation for every part and refers to a separate spreadsheet for marking. The A1 draft PR records asset verification, reader coverage and exact-head CI. Independent architect review is pending.
+
 ## Arena comment key pattern migration 0031 (7 December 2026)
 
 A read only Production check found `community_comment_key_check` still allows only the first 18 Arena keys, so comments on the 15 newer Arena problems were refused. New `migrations/0031_arena_comment_key_pattern` up and down files widen it to the 0021 favourite pattern. Up checks existing rows under the lock before replacing the constraint. Down refuses while a comment uses a newer key. `lib/db/schema.ts` now declares the pattern for comments. Tests: `lib/community-comment-arena-keys.test.ts`, static checks plus an up, down, up run on disposable PostgreSQL that runs only with `AUTHORING_TEST_DATABASE_URL`. 0030 is held by the open account deletion PR. No pinned manifest lists migrations after 0018 or 0026, so none changed. Not applied to any database. The owner applies it separately.
