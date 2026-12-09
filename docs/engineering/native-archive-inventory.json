@@ -536,7 +536,7 @@
       "path": "/corpus/english-problems/apho-2018-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
