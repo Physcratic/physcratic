@@ -4,7 +4,13 @@ import { AnswerCheckForm, type AnswerPart } from "../components/physics/answer-c
 import type { ArchivePartResult } from "../lib/archive-grading-contracts";
 
 const part = (id: string, kind: AnswerPart["kind"]): AnswerPart => ({ id, sourcePart: id, label: `Part ${id}`, kind, unit: "", symbols: ["x"], symbolConditions: [], help: "" });
-const parts = [part("a", "numeric"), part("b", "numeric"), part("c", "special")];
+// ?units=long gives the two number boxes long units, one with spaces and one without, for the narrow screen check.
+const longUnits = new URLSearchParams(location.search).get("units") === "long";
+const parts = [
+  { ...part("a", "numeric"), unit: longUnits ? "kilogram metres squared per second per kelvin per mole" : "" },
+  { ...part("b", "numeric"), unit: longUnits ? "kilogrammetressquaredpersecondperkelvinpermole" : "" },
+  part("c", "special"),
+];
 type Probe = { checks: Record<string, string>[]; next: ArchivePartResult[]; setBusy: (busy: boolean) => void };
 const probe: Probe = { checks: [], next: [], setBusy: () => {} };
 (window as unknown as { __probe: Probe }).__probe = probe;

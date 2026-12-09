@@ -80,7 +80,7 @@ export function PlainMathCheck({ neutral = false }: { neutral?: boolean } = {}) 
     }}>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-center gap-3">
-          <span className={neutral ? "flex size-10 shrink-0 items-center justify-center rounded-md border bg-background text-foreground" : "flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground"}>
+          <span className={neutral ? "flex size-10 shrink-0 items-center justify-center rounded-none border bg-background text-foreground" : "flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground"}>
             <Calculator className="size-5" aria-hidden="true" />
           </span>
           <span className="flex min-w-0 flex-col gap-1">

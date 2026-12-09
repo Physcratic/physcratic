@@ -14,6 +14,8 @@ on:
       - 'tests/author-media-fixtures.ts'
       - 'components/authored/**'
       - 'components/physics/math-answer-field.tsx'
+      - 'components/physics/answer-check-form.tsx'
+      - 'components/physics/solve-ui.tsx'
       - 'tests/authored-student.browser.mjs'
       - 'tests/authored-expression.browser.mjs'
       - 'tests/authored-student-harness.tsx'

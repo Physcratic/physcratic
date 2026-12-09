@@ -51,6 +51,10 @@ test("the one accent button is Check answer, and the calculator stays neutral", 
   assert.deepEqual(accent, ["Check answer"]);
   const calculate = buttons.find((m) => m[2].includes("Calculate"));
   assert.ok(calculate && /\bmin-h-11\b/.test(calculate[1]) && !/\bbg-primary\b/.test(calculate[1]));
+  // Only the calculator's own markup: the Math Pad's problem symbol keys in an expression box use the accent on purpose.
+  const calculator = html.slice(at(html, /<details class="group\/calculator/), at(html, />Check answer</));
+  assert.match(calculator, /Equation calculator/);
+  assert.doesNotMatch(calculator, /bg-accent text-accent-foreground/, "the calculator icon tile stays neutral");
 });
 
 test("the archive column carries the Arena's document links and no outer card", () => {

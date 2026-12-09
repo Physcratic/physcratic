@@ -33,7 +33,8 @@ async function loadMetadata(url: string) {
  * no hint or no next problem shows neither. Saved checks use the same trusted grader as guest checks.
  * A problem counts as solved in this browser when every part with an answer box is correct.
  */
-type PanelProps = { problemId: string; onCorrect?: () => void; onSeeHint?: () => void; nextHref?: string; resetToken?: number; saveProgress?: boolean };
+/** `calculator` false leaves the Equation calculator out, for a page that already shows one, such as the written solution form. */
+type PanelProps = { problemId: string; onCorrect?: () => void; onSeeHint?: () => void; nextHref?: string; resetToken?: number; saveProgress?: boolean; calculator?: boolean };
 export function ArchiveAnswerPanel(props: PanelProps) {
   const { data, error, mutate } = useSWRImmutable(`/corpus/grading/${encodeURIComponent(props.problemId)}.json`, loadMetadata);
   const session = authClient.useSession();
@@ -56,7 +57,7 @@ export function NotationLine({ text, id }: { text?: string; id?: string }) {
   return text ? <p id={id} className="text-sm leading-relaxed text-muted-foreground">{text}</p> : null;
 }
 
-function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, resetToken, saveProgress, data, account, saveAccount, resolving, refreshMetadata }: PanelProps & { data: ArchiveMetadata; account: string; saveAccount?: string; resolving: boolean; refreshMetadata: () => void }) {
+function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, resetToken, saveProgress, calculator = true, data, account, saveAccount, resolving, refreshMetadata }: PanelProps & { data: ArchiveMetadata; account: string; saveAccount?: string; resolving: boolean; refreshMetadata: () => void }) {
   /** Unique per panel, so two panels on one page never share a notation id. */
   const notationId = `${useId()}-notation`;
   const describeNotation = data.referenceNotation ? () => ({ describedBy: notationId }) : undefined;
@@ -269,7 +270,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
         {saveAccount && (journal.book.pending || journal.warning || error || conflict) && <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { void checkAnswers(true); }}>Check without saving</Button>}
         <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { currentAnswers.current = {}; correctAnswers.current = {}; correctMessages.current = {}; setAnswers({}); if (!conflict) journal.edit({}); redraw(n => n + 1); setResult(null); setError(""); }}><RotateCcw data-icon="inline-start" />Clear answers</Button>
       </>}
-      tools={<PlainMathCheck neutral />}
+      tools={calculator ? <PlainMathCheck neutral /> : undefined}
       onSeeHint={onSeeHint} nextHref={nextHref} />}
   </section>;
 }

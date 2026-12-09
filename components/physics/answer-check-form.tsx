@@ -148,13 +148,14 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
         if (part.kind === "self-review") return <div key={part.id} className={`${card} flex flex-col gap-4`}><Alert className="rounded-none border-0 bg-transparent p-0"><AlertTitle className="flex flex-wrap items-center gap-2"><PartChip>{bareLabel(part.sourcePart)}</PartChip>{part.label}</AlertTitle><AlertDescription>{options?.note ?? <>Check this one yourself. {part.help} Compare your reasoning with the worked solution. It is not graded.</>}</AlertDescription></Alert>{reasoningBoxes && <Field><FieldLabel htmlFor={id}>Your reasoning for {bareLabel(part.sourcePart)}</FieldLabel><textarea id={id} className="min-h-28 w-full rounded-md border border-input bg-background p-3 text-base" value={answers[part.id] ?? ""} maxLength={limit} onChange={event => onAnswerChange(part.id, event.target.value)} disabled={off} /></Field>}</div>;
         const conditions = conditionPhrases(part.symbolConditions);
         return <div key={part.id} data-tour={position === 0 ? "answer-box" : undefined} className={card}><Field data-invalid={invalid} data-disabled={off} className={invalidFieldText}>
-          <FieldLabel id={`${id}-label`} htmlFor={id} className="flex-wrap items-center"><PartChip>{bareLabel(part.sourcePart)}</PartChip><span className="text-base font-medium">{part.label}{part.unit && <span className="font-normal text-muted-foreground"> ({part.unit})</span>}</span></FieldLabel>
+          <FieldLabel id={`${id}-label`} htmlFor={id} className="flex-wrap items-center"><PartChip>{bareLabel(part.sourcePart)}</PartChip><span className="min-w-0 text-base font-medium [overflow-wrap:anywhere]">{part.label}{part.unit && <span className="font-normal text-muted-foreground"> ({part.unit})</span>}</span></FieldLabel>
           <ConditionsLine phrases={conditions} />
           {part.kind === "numeric"
             ? <>
               <div className="flex min-w-0 items-center gap-2">
                 <Input id={id} className="h-11 min-w-0 flex-1" inputMode="decimal" value={answers[part.id] ?? ""} maxLength={limit} autoComplete="off" spellCheck={false} disabled={off} placeholder="Number" aria-invalid={invalid} aria-describedby={`${id}-help ${id}-result${describedBy}`} onChange={(event) => onAnswerChange(part.id, event.target.value)} />
-                {part.unit && <span aria-hidden="true" className="shrink-0 text-sm text-muted-foreground">{part.unit}</span>}
+                {/* A long unit wraps beside the box instead of pushing the page sideways. The box keeps at least 60% of the row. */}
+                {part.unit && <span aria-hidden="true" className="min-w-0 max-w-[40%] break-words text-sm text-muted-foreground">{part.unit}</span>}
               </div>
               {helpUnderBox(part) && <FieldDescription id={`${id}-help`}>{part.help}</FieldDescription>}
             </>
