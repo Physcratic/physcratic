@@ -2,7 +2,7 @@
 
 ## A2 APhO archive expansion (8 December 2026)
 
-Catalogue candidate on `codex/apho-a2-archive` adds 13 APhO PDF pairs with exact owner ratings and two editorial titles. Review the exact-head CI and the publication limitation in the [verification checkpoint](BETA_READINESS.md#a2-apho-archive-expansion-8-december-2026). A3 is a separate batch after A2 acceptance. Keep the G3 Integration writer fence in place. Deployment requires separate Production approval.
+Catalogue candidate on `codex/apho-a2-archive` adds 13 APhO PDF pairs with exact owner ratings and two editorial titles. PR #434 records exact-head verification. Organizer publication and redistribution authorization for the 2026 delegation copies remain an outstanding publication blocker for the public repository. See the [verification checkpoint](BETA_READINESS.md#a2-apho-archive-expansion-8-december-2026). A3 is a separate batch after A2 acceptance. Keep the G3 Integration writer fence in place. Deployment requires separate Production approval.
 
 ## Synthetic favourite counts (8 December 2026)
 
