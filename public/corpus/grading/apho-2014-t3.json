@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2014-t3",
-  "version": "35c3fc8e743617fa7cc40a7a44f70d31450c8375d0c0bc50c2e418db048d6f5b",
+  "version": "5f748d6d0406f9e4fb6d1b7932b516f2be69ee3fcb992349fb98988ecc9554a6",
   "parts": [
     {
       "id": "a",
@@ -181,6 +181,5 @@
       "symbolConditions": [],
       "help": "Enter radians to two significant figures."
     }
-  ],
-  "referenceNotation": "Use r_E for the Einstein radius, theta_E for the angular Einstein radius, D_L and D_S for the lens and source distances."
+  ]
 }

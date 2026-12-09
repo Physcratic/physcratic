@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2015-t3",
-  "version": "020078117e0ff43fa39ec647ef880f1189860a69411df3a1f8e29648190b70b6",
+  "version": "bfd98c25cf559ffc2a9bbd4af7b81366437829f742c3f550f54974d24a52dcfe",
   "parts": [
     {
       "id": "a.i.1",
@@ -512,6 +512,5 @@
       "symbolConditions": [],
       "help": "Enter hertz."
     }
-  ],
-  "referenceNotation": "Write Delta E_1 and Delta E_2 for the splitting gaps. nu_0 is the D1 frequency, D_1 to D_4 the sub fringe diameters and f the focal length."
+  ]
 }

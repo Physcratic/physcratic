@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2006-t2",
-  "version": "38843056d60cd656544cf4ba1d19b87e09ad5006983c72a38b73626977856629",
+  "version": "ae02ddcf894a2316a1bb6d55654a6fceb7cd1d99948a487824043990df69dd4e",
   "parts": [
     {
       "id": "a1",
@@ -362,6 +362,5 @@
       "symbolConditions": [],
       "help": "Draw x(t) with the linear decrease of amplitude and the stop inside the stagnation region. This drawing is self-review."
     }
-  ],
-  "referenceNotation": "F_fr is the friction force mu m g, omega_0 is sqrt(k/m), E is the total energy and A_0 the initial deviation."
+  ]
 }

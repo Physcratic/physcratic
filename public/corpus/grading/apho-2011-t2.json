@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2011-t2",
-  "version": "d4f829dade1c494d2b85f40b379260a535a5e822085aac5b2941fa6083f0b2cd",
+  "version": "e932529bf848d7494bcdeeb0c5bec0beea5bc19d3dd54d8e43c06a5e9b423bf1",
   "parts": [
     {
       "id": "a1.period",
@@ -377,6 +377,5 @@
       "symbolConditions": [],
       "help": "Enter Omega in inverse seconds, from the official expression and the given values."
     }
-  ],
-  "referenceNotation": "Write Delta r for the ring thickness. mu_s and mu_k are the friction coefficients, f the pulse frequency and eta the loss per period."
+  ]
 }

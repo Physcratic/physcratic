@@ -15,7 +15,6 @@ const exact = (id: string, source: string, title: string, target: number, help: 
 
 export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
   "apho-2006-t2": {
-    referenceNotation: "F_fr is the friction force mu m g, omega_0 is sqrt(k/m), E is the total energy and A_0 the initial deviation.",
     parts: [
       manual("a1", "A1", "Phase trajectory between two walls", "Draw the trajectory in the (x, p) plane with arrows for the direction of motion. This drawing is self-review."),
       expr("a2.a.x", "A2.a", "Semi-axis along x", t`\sqrt{2E/k}`, "E k", "Use E for the total energy and k for the spring constant.", { positive: ["E", "k"] }),
@@ -36,11 +35,10 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2009-t1": {
-    referenceNotation: "Use alpha for the angular acceleration of M, beta for that of theta and I for the moment of inertia I_CM of m.",
     parts: [
       expr("1.1", "1.1", "Rotation angle psi of m", t`R\phi/r-(R-r)\theta/r`, t`R \phi r \theta`, "Use phi for the angle turned by M and theta for the angular position of m.", { positive: ["R", "r"] }),
       expr("1.2", "1.2", "Angular acceleration of m", t`R\alpha/r-(R-r)\beta/r`, t`R \alpha r \beta`, "Use alpha for d^2phi/dt^2 and beta for d^2theta/dt^2.", { positive: ["R", "r"] }),
-      expr("1.3", "1.3", "Angular acceleration of the centre of m", t`(-m g\sin(\theta)+I R\alpha/r^2)/((m+I/r^2)(R-r))`, t`m g \theta I R \alpha r`, "Use alpha for d^2phi/dt^2 and I for I_CM. Enter d^2theta/dt^2.", { positive: ["m", "g", "I", "R", "r"], ranges: { R: [2, 3], r: [0.5, 1] } }),
+      expr("1.3", "1.3", "Angular acceleration of the centre of m", t`(-m g\sin(\theta)+I R\alpha/r^2)/((m+I/r^2)(R-r))`, t`m g \theta I R \alpha r`, "Use alpha for d^2phi/dt^2, I for the moment of inertia I_CM of m. Enter d^2theta/dt^2.", { positive: ["m", "g", "I", "R", "r"], ranges: { R: [2, 3], r: [0.5, 1] } }),
       expr("1.4", "1.4", "Small oscillation period", t`2\pi\sqrt{3(R-r)/(2g)}`, "R r g", "Use R, r and g.", { positive: ["R", "r", "g"], ranges: { R: [2, 3], r: [0.5, 1] } }),
       num("1.5", "1.5", "Equilibrium angle theta", 0, "rad", { absTol: 1e-6, relTol: 0, help: "Enter theta in radians." }),
       expr("1.6", "1.6", "Equilibrium angle with constant alpha", t`\arcsin(R\alpha/(2g))`, t`R \alpha g`, "Use R, alpha and g.", { positive: ["R", t`\alpha`, "g"], ranges: { R: [1, 2], [t`\alpha`]: [1, 2], g: [9, 10] } }),
@@ -49,7 +47,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2011-t2": {
-    referenceNotation: "Write Delta r for the ring thickness. mu_s and mu_k are the friction coefficients, f the pulse frequency and eta the loss per period.",
     parts: [
       expr("a1.period", "a1", "Oscillation period T_0", t`2\pi\sqrt{m/k}`, "m k", "Use m and k.", { positive: ["m", "k"] }),
       expr("a1.amplitude", "a1", "Oscillation amplitude A", t`(u-v_0)\sqrt{m/k}`, "u v_0 m k", "Use u for the driving velocity and v_0 for the initial box velocity.", { positive: ["u", "v_0", "m", "k"], ranges: { u: [2, 3], v_0: [0.5, 1] } }),
@@ -64,7 +61,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2013-t1": {
-    referenceNotation: "Use epsilon_0 for the vacuum permittivity, l for the cylinder length and V_0 for the applied voltage.",
     parts: [
       expr("1", "1", "Field magnitude E(r)", t`\lambda/(2\pi\epsilon_0 r)`, t`\lambda \epsilon_0 r`, "Enter the radial field of the line charge.", { positive: [t`\lambda`, t`\epsilon_0`, "r"] }),
       expr("2", "2", "Function f(r)", t`-\lambda\ln(r)/(2\pi\epsilon_0)`, t`\lambda \epsilon_0 r`, "Enter f(r) without the constant K.", { positive: [t`\lambda`, t`\epsilon_0`, "r"] }),
@@ -81,7 +77,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2013-t3": {
-    referenceNotation: "Use gamma for the gyromagnetic ratio, B_0 for the bias field, b for the rotating field amplitude and omega for the frame frequency.",
     parts: [
       manual("a1", "A1", "Constant moment and angle", "Prove that the magnitude of mu and its angle with a constant B stay fixed. This proof is self-review."),
       expr("a2", "A2", "Larmor frequency omega_0", t`\gamma B_0`, t`\gamma B_0`, "Use gamma and B_0.", { positive: [t`\gamma`, "B_0"] }),
@@ -102,7 +97,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2014-t3": {
-    referenceNotation: "Use r_E for the Einstein radius, theta_E for the angular Einstein radius, D_L and D_S for the lens and source distances.",
     parts: [
       manual("a", "a", "Lensing diagram", "Draw the ideal layout with the light path, alpha, r_E, theta_E, D_L and D_S. This drawing is self-review."),
       manual("b", "b", "Image in the ideal case", "Sketch the image seen from earth. This drawing is self-review."),
@@ -116,7 +110,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2015-t1": {
-    referenceNotation: "Use e for the elementary charge, nu for the filling factor, lambda for the Poisson parameter and tau for the time interval.",
     parts: [
       manual("a.i", "a.i", "Equation of motion", "Write m* dv/dt with the electric and magnetic forces and compare with the official vector equation. This is self-review."),
       expr("a.ii", "a.ii", "Stationary speed v_s", "E/B", "E B", "Enter the magnitude, using E and B.", { positive: ["E", "B"] }),
@@ -133,7 +126,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2015-t2": {
-    referenceNotation: "Use e for the proton charge, m for the electron mass, v for the speed, D for dB/ds, rho_0 and P_0 for the sea level density and pressure.",
     parts: [
       expr("a.i.radius", "a.i", "Gyroradius r_c", "m v/(e B)", "m v e B", "Enter the radius of the circular orbit. Use m, v, e and B.", { positive: ["m", "v", "e", "B"] }),
       manual("a.i.path", "a.i", "Electron trajectory", "Give x(t), y(t) and z(t) and compare with the official circle. This is self-review."),
@@ -155,7 +147,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2015-t3": {
-    referenceNotation: "Write Delta E_1 and Delta E_2 for the splitting gaps. nu_0 is the D1 frequency, D_1 to D_4 the sub fringe diameters and f the focal length.",
     parts: [
       exact("a.i.1", "a.i", "Order m_1", 33921, "Enter the interference order of the first fringe from the centre."),
       exact("a.i.2", "a.i", "Order m_2", 33920, "Enter the interference order of the second fringe."),
@@ -183,7 +174,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2016-t1": {
-    referenceNotation: "Use M for the plate mass, l for the side, alpha for the lattice angle, N for the lattice size and u for d(Delta alpha)/dt.",
     parts: [
       expr("a1", "A1", "Potential energy E_p for N=2", t`-\frac{2}{3}M g l(4\sqrt{3}\cos(\alpha)+3\sin(\alpha))`, t`M g l \alpha`, "Use M, g, l and alpha, with zero potential energy at y=0.", { positive: ["M", "g", "l"], ranges: { [t`\alpha`]: [0, 1] } }),
       expr("a2", "A2", "Equilibrium angle alpha_E for N=2", t`\arctan(\sqrt{3}/4)`, "", "Enter the angle in radians, as an exact form or a decimal."),
@@ -199,7 +189,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2016-t3": {
-    referenceNotation: "Use m_e for the electron mass, mu_B for the Bohr magneton, hbar, p_1 and p_2 for the momenta and Delta for the pairing energy.",
     parts: [
       expr("a1", "A1", "Angular momentum magnitude", t`m\omega r^2`, t`m \omega r`, "Enter the magnitude. The official direction is along +z for rotation as in Figure 1.", { positive: ["m", t`\omega`, "r"] }),
       expr("a2", "A2", "Magnetic moment in terms of L", t`-e L/(2m)`, "e L m", "Enter M as a multiple of L, with the sign giving its direction relative to L.", { positive: ["e", "L", "m"] }),
@@ -219,7 +208,6 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2017-t1": {
-    referenceNotation: "Use kappa for the circulation quantum, rho for the density, a for the filament radius and ln for the natural logarithm.",
     parts: [
       manual("a1.plot", "A.1", "Streamlines", "Plot the circular streamlines. This drawing is self-review."),
       expr("a1.v", "A.1", "Velocity v(r)", t`\kappa/r`, t`\kappa r`, "Enter the speed at distance r from the filament.", { positive: [t`\kappa`, "r"] }),
@@ -240,7 +228,7 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
       manual("d2.path", "D.2", "Trajectory of the loop centre", "Draw the straight trajectory of C. This drawing is self-review."),
       expr("d2.r", "D.2", "Loop radius R(t)", t`\sqrt{R_0^2+E R_0|\lambda|t/(\pi\rho\kappa)}`, t`R_0 E \lambda t \rho \kappa`, "Use R_0, E, |lambda|, t, rho and kappa.", { positive: ["R_0", "E", "t", t`\rho`, t`\kappa`], ranges: { [t`\lambda`]: [-2, -0.5] } }),
       expr("d3", "D.3", "Loop velocity v(t)", t`\kappa\ln(R_0/a)/(2\sqrt{R_0^2+E R_0|\lambda|t/(\pi\rho\kappa)})`, t`\kappa R_0 a E \lambda t \rho`, "Use ln for the natural logarithm. The official form with ln(R(t)/a) is also accepted.", { positive: [t`\kappa`, "R_0", "a", "E", "t", t`\rho`], ranges: { [t`\lambda`]: [-2, -0.5], R_0: [5, 10], a: [0.1, 0.5] }, alternatives: [t`\kappa\ln(\sqrt{R_0^2+E R_0|\lambda|t/(\pi\rho\kappa)}/a)/(2\sqrt{R_0^2+E R_0|\lambda|t/(\pi\rho\kappa)})`] }),
-      expr("d4", "D.4", "Loop velocity after t*", "v_s", "v_s", "Use v_s for v*.", { positive: ["v_s"] }),
+      expr("d4", "D.4", "Loop velocity after t*", "v_s", "v_s", "Use v_s for the velocity v* at the time t*.", { positive: ["v_s"] }),
       manual("e1.path", "E.1", "Trajectory near a wall", "Draw the straight trajectory parallel to the wall. This drawing is self-review."),
       expr("e1.v", "E.1", "Vortex speed near a wall", t`\kappa/(2h_0)`, t`\kappa h_0`, "Use kappa and h_0.", { positive: [t`\kappa`, "h_0"] }),
       expr("e2", "E.2", "Initial speed in the corner", t`\kappa/(2\sqrt{2}h_0)`, t`\kappa h_0`, "Use kappa and h_0.", { positive: [t`\kappa`, "h_0"] }),
@@ -249,36 +237,34 @@ export const aphoKeys2006to2017: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "apho-2017-t2": {
-    referenceNotation: "Use ln for the natural logarithm and Lambda for R/b_1. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
     parts: [
       exact("a1", "A.1", "Coefficient k", 2, "Enter k in alpha = k b_1/b."),
       expr("a2", "A.2", "Momentum transfer Delta p_x", t`-2G^2M^2m/(b^2v^3)`, "G M m b v", "Use G, M, m, b and v.", { positive: ["G", "M", "m", "b", "v"] }),
-      expr("a3", "A.3", "Dynamical friction force F_DF", t`-4\pi G^2M^2\rho\ln(R v^2/(G M))/v^2`, t`G M \rho R v`, "Use M, v, R, G and rho. The official result writes ln Lambda with Lambda = R v^2/(G M).", { positive: ["G", "M", t`\rho`, "R", "v"], ranges: { G: [1, 2], M: [1, 2], v: [1, 2], R: [50, 100] } }),
+      expr("a3", "A.3", "Dynamical friction force F_DF", t`-4\pi G^2M^2\rho\ln(R v^2/(G M))/v^2`, t`G M \rho R v`, "Use M, v, R, G and rho. The official result writes ln Lambda with Lambda = R v^2/(G M). An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { positive: ["G", "M", t`\rho`, "R", "v"], ranges: { G: [1, 2], M: [1, 2], v: [1, 2], R: [50, 100] } }),
       num("a4", "A.4", "Value of ln Lambda", 7.5, "", { absTol: 0.1, relTol: 0, help: "Enter ln Lambda for the given values." }),
       expr("b1.v", "B.1", "Orbital velocity v_bin", t`\sqrt{GM/(4a)}`, "G M a", "Use G, M and a.", { positive: ["G", "M", "a"] }),
       expr("b1.e", "B.1", "Total energy E", t`-GM^2/(4a)`, "G M a", "Use G, M and a.", { positive: ["G", "M", "a"] }),
       expr("b2", "B.2", "Impact parameter b", t`r_m\sqrt{1+2GM_2/(\sigma^2r_m)}`, t`r_m G M_2 \sigma`, "Use r_m, G, M_2 and sigma.", { positive: ["r_m", "G", "M_2", t`\sigma`] }),
-      expr("b3", "B.3", "Time between collisions", t`m\sigma/(4\pi G M\rho a)`, t`m \sigma G M \rho a`, "Use m, sigma, G, M, rho and a.", { positive: ["m", t`\sigma`, "G", "M", t`\rho`, "a"] }),
-      expr("b4.de", "B.4", "Energy loss rate dE/dt", t`-\pi G^2M^2\rho/(2\sigma)`, t`G M \rho \sigma`, "Use G, M, rho and sigma.", { positive: ["G", "M", t`\rho`, t`\sigma`] }),
-      expr("b4.da", "B.4", "Radius rate da/dt", t`-2\pi G\rho a^2/\sigma`, t`G \rho a \sigma`, "Use G, rho, a and sigma.", { positive: ["G", t`\rho`, "a", t`\sigma`] }),
-      expr("b5.t", "B.5", "Halving time T_SS", t`\sigma/(2\pi G\rho a_1)`, t`\sigma G \rho a_1`, "Use sigma, G, rho and a_1.", { positive: [t`\sigma`, "G", t`\rho`, "a_1"] }),
-      num("b5.value", "B.5", "Halving time T_SS", 7.3e-4, "Gy", { relTol: 0.03, help: "Enter giga years." }),
+      expr("b3", "B.3", "Time between collisions", t`m\sigma/(4\pi G M\rho a)`, t`m \sigma G M \rho a`, "Use m, sigma, G, M, rho and a. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { positive: ["m", t`\sigma`, "G", "M", t`\rho`, "a"] }),
+      expr("b4.de", "B.4", "Energy loss rate dE/dt", t`-\pi G^2M^2\rho/(2\sigma)`, t`G M \rho \sigma`, "Use G, M, rho and sigma. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { positive: ["G", "M", t`\rho`, t`\sigma`] }),
+      expr("b4.da", "B.4", "Radius rate da/dt", t`-2\pi G\rho a^2/\sigma`, t`G \rho a \sigma`, "Use G, rho, a and sigma. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { positive: ["G", t`\rho`, "a", t`\sigma`] }),
+      expr("b5.t", "B.5", "Halving time T_SS", t`\sigma/(2\pi G\rho a_1)`, t`\sigma G \rho a_1`, "Use sigma, G, rho and a_1. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { positive: [t`\sigma`, "G", t`\rho`, "a_1"] }),
+      num("b5.value", "B.5", "Halving time T_SS", 7.3e-4, "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { relTol: 0.03, help: "Enter giga years." }),
       expr("c1", "C.1", "Radius rate da/dt", t`-\frac{256}{5}G^3M^3/(c^5a^3)`, "G M c a", "Use G, M, c and a.", { positive: ["G", "M", "c", "a"] }),
       expr("c2", "C.2", "Merging time T_GW", t`\frac{5}{1024}a_2^4c^5/(G^3M^3)`, "a_2 c G M", "Use a_2, c, G and M.", { positive: ["a_2", "c", "G", "M"] }),
       num("c3", "C.3", "Initial radius a_H", 0.098, "pc", { relTol: 0.03, help: "Enter parsecs." }),
       expr("d1", "D.1", "Circular velocity v", t`\sigma`, t`\sigma`, "Use sigma.", { positive: [t`\sigma`] }),
-      expr("d2", "D.2", "Radius rate da/dt", t`-G M\ln(\Lambda)/(a\sigma)`, t`G M \Lambda a \sigma`, "Use G, M, a, sigma and ln Lambda.", { positive: ["G", "M", "a", t`\sigma`], ranges: { [t`\Lambda`]: [100, 1000] } }),
-      expr("d3.a", "D.3", "Critical radius a_1", t`GM/\sigma^2`, t`G M \sigma`, "Use G, M and sigma. The official alternative GM/(4 sigma^2) is also accepted.", { positive: ["G", "M", t`\sigma`], alternatives: [t`GM/(4\sigma^2)`] }),
-      num("d3.value", "D.3", "Critical radius a_1", 10.8, "pc", { relTol: 0.03, help: "Enter parsecs. The official main variant gives 10.8 pc. Its alternative variant gives 2.7 pc." }),
+      expr("d2", "D.2", "Radius rate da/dt", t`-G M\ln(\Lambda)/(a\sigma)`, t`G M \Lambda a \sigma`, "Use G, M, a, sigma and ln Lambda. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { positive: ["G", "M", "a", t`\sigma`], ranges: { [t`\Lambda`]: [100, 1000] } }),
+      expr("d3.a", "D.3", "Critical radius a_1", t`GM/\sigma^2`, t`G M \sigma`, "Use G, M and sigma. The official alternative GM/(4 sigma^2) is also accepted. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { positive: ["G", "M", t`\sigma`], alternatives: [t`GM/(4\sigma^2)`] }),
+      num("d3.value", "D.3", "Critical radius a_1", 10.8, "pc An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { relTol: 0.03, help: "Enter parsecs. The official main variant gives 10.8 pc. Its alternative variant gives 2.7 pc." }),
       num("d4", "D.4", "Time T_1", 0.121, "Gy", { relTol: 0.03, help: "Enter giga years." }),
-      num("d5", "D.5", "Radius a_2", 0.018, "pc", { relTol: 0.05, help: "Enter parsecs. The official alternative variant from D.3 gives 0.010 pc." }),
-      num("d6.t2", "D.6", "Slingshot time T_2", 0.063, "Gy", { relTol: 0.05, help: "Enter giga years. The official alternative variant gives 0.0068 Gy." }),
-      num("d6.t3", "D.6", "Gravitational wave time T_3", 0.016, "Gy", { relTol: 0.05, help: "Enter giga years. The official alternative variant gives 0.0017 Gy." }),
-      num("d7", "D.7", "Total evolution time T_ev", 0.20, "Gy", { relTol: 0.05, help: "Enter giga years. The official alternative variant gives 0.13 Gy." }),
+      num("d5", "D.5", "Radius a_2", 0.018, "pc An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { relTol: 0.05, help: "Enter parsecs. The official alternative variant from D.3 gives 0.010 pc." }),
+      num("d6.t2", "D.6", "Slingshot time T_2", 0.063, "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { relTol: 0.05, help: "Enter giga years. The official alternative variant gives 0.0068 Gy." }),
+      num("d6.t3", "D.6", "Gravitational wave time T_3", 0.016, "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { relTol: 0.05, help: "Enter giga years. The official alternative variant gives 0.0017 Gy." }),
+      num("d7", "D.7", "Total evolution time T_ev", 0.20, "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.", { relTol: 0.05, help: "Enter giga years. The official alternative variant gives 0.13 Gy." }),
     ],
   },
   "apho-2017-t3": {
-    referenceNotation: "Use b for dB/dt, J_x and J_y for the inertia moments, D, R and rho for the shell, B_0 for the field at the equator and T for the orbital period.",
     parts: [
       expr("a1.x", "A.1", "Projection omega_x", t`L\cos(\theta)/J_x`, t`L \theta J_x`, "Use L, theta and J_x.", { positive: ["L", "J_x"], ranges: { [t`\theta`]: [0.1, 1.4] } }),
       expr("a1.y", "A.1", "Projection omega_y", t`L\sin(\theta)/J_y`, t`L \theta J_y`, "Use L, theta and J_y.", { positive: ["L", "J_y"], ranges: { [t`\theta`]: [0.1, 1.4] } }),

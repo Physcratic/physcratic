@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2015-t1",
-  "version": "f87d9c86a0f5b651e26788350e6fbcf8470f5883fd76c332296ecf2e10f237ae",
+  "version": "5b3d4ce58f54c9d6114398aff6deba3e6a8a1dbbb50a7e2f54c35b86dc4c0457",
   "parts": [
     {
       "id": "a.i",
@@ -267,6 +267,5 @@
       ],
       "help": "Use nu and e."
     }
-  ],
-  "referenceNotation": "Use e for the elementary charge, nu for the filling factor, lambda for the Poisson parameter and tau for the time interval."
+  ]
 }

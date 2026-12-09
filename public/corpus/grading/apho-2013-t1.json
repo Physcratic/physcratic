@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2013-t1",
-  "version": "69457bf15edb98473bcf6c026ab4f6a5e99bf47e062f27aba4b86adbef1dce8f",
+  "version": "ea0a9e9be4b14db039ad506e13bf02b4c5979e537a463d8785f417cf2e7bc164",
   "parts": [
     {
       "id": "1",
@@ -374,6 +374,5 @@
       ],
       "help": "Enter the z component between the cylinders. Use mu_0, V_0, sigma, a, x and y."
     }
-  ],
-  "referenceNotation": "Use epsilon_0 for the vacuum permittivity, l for the cylinder length and V_0 for the applied voltage."
+  ]
 }

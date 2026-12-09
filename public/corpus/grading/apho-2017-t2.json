@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2017-t2",
-  "version": "9bc506b7b1dfdbd088e023c10e1f3ef3e3d717f6cbb9f378350415d4aca1f502",
+  "version": "e24c61105da2133b63af582805b6f4996307412f6dd08581601c0855308c95a7",
   "parts": [
     {
       "id": "a1",
@@ -112,7 +112,7 @@
           "max": 2
         }
       ],
-      "help": "Use M, v, R, G and rho. The official result writes ln Lambda with Lambda = R v^2/(G M)."
+      "help": "Use M, v, R, G and rho. The official result writes ln Lambda with Lambda = R v^2/(G M). An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
     },
     {
       "id": "a4",
@@ -282,7 +282,7 @@
           ]
         }
       ],
-      "help": "Use m, sigma, G, M, rho and a."
+      "help": "Use m, sigma, G, M, rho and a. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
     },
     {
       "id": "b4.de",
@@ -322,7 +322,7 @@
           ]
         }
       ],
-      "help": "Use G, M, rho and sigma."
+      "help": "Use G, M, rho and sigma. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
     },
     {
       "id": "b4.da",
@@ -362,7 +362,7 @@
           ]
         }
       ],
-      "help": "Use G, rho, a and sigma."
+      "help": "Use G, rho, a and sigma. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
     },
     {
       "id": "b5.t",
@@ -402,14 +402,14 @@
           ]
         }
       ],
-      "help": "Use sigma, G, rho and a_1."
+      "help": "Use sigma, G, rho and a_1. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
     },
     {
       "id": "b5.value",
       "sourcePart": "B.5",
       "label": "Halving time T_SS",
       "kind": "numeric",
-      "unit": "Gy",
+      "unit": "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter giga years."
@@ -568,7 +568,7 @@
           ]
         }
       ],
-      "help": "Use G, M, a, sigma and ln Lambda."
+      "help": "Use G, M, a, sigma and ln Lambda. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
     },
     {
       "id": "d3.a",
@@ -601,14 +601,14 @@
           ]
         }
       ],
-      "help": "Use G, M and sigma. The official alternative GM/(4 sigma^2) is also accepted."
+      "help": "Use G, M and sigma. The official alternative GM/(4 sigma^2) is also accepted. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
     },
     {
       "id": "d3.value",
       "sourcePart": "D.3",
       "label": "Critical radius a_1",
       "kind": "numeric",
-      "unit": "pc",
+      "unit": "pc An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter parsecs. The official main variant gives 10.8 pc. Its alternative variant gives 2.7 pc."
@@ -628,7 +628,7 @@
       "sourcePart": "D.5",
       "label": "Radius a_2",
       "kind": "numeric",
-      "unit": "pc",
+      "unit": "pc An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter parsecs. The official alternative variant from D.3 gives 0.010 pc."
@@ -638,7 +638,7 @@
       "sourcePart": "D.6",
       "label": "Slingshot time T_2",
       "kind": "numeric",
-      "unit": "Gy",
+      "unit": "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter giga years. The official alternative variant gives 0.0068 Gy."
@@ -648,7 +648,7 @@
       "sourcePart": "D.6",
       "label": "Gravitational wave time T_3",
       "kind": "numeric",
-      "unit": "Gy",
+      "unit": "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter giga years. The official alternative variant gives 0.0017 Gy."
@@ -658,11 +658,10 @@
       "sourcePart": "D.7",
       "label": "Total evolution time T_ev",
       "kind": "numeric",
-      "unit": "Gy",
+      "unit": "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter giga years. The official alternative variant gives 0.13 Gy."
     }
-  ],
-  "referenceNotation": "Use ln for the natural logarithm and Lambda for R/b_1. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2017-t1",
-  "version": "17d6333ebd18b143a4c4bb42967e7c584f80047240c634cfbfb137834854862d",
+  "version": "dfdeaa79ce63bd53419cebeb16ec66e59328535da267f48ba07eaf7daa28ddf7",
   "parts": [
     {
       "id": "a1.plot",
@@ -558,7 +558,7 @@
           ]
         }
       ],
-      "help": "Use v_s for v*."
+      "help": "Use v_s for the velocity v* at the time t*."
     },
     {
       "id": "e1.path",
@@ -658,6 +658,5 @@
       ],
       "help": "Use kappa and h_0."
     }
-  ],
-  "referenceNotation": "Use kappa for the circulation quantum, rho for the density, a for the filament radius and ln for the natural logarithm."
+  ]
 }

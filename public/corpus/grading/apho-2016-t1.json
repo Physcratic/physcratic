@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2016-t1",
-  "version": "ad1509b53ed5382a71e5f46f234eeddd35b0a2fc0923115596ae8f16ec689f6c",
+  "version": "05f8fb38944b13c3f6fe3034e5b141675e997da8789dfa13db66b3f707ca3577",
   "parts": [
     {
       "id": "a1",
@@ -217,6 +217,5 @@
       "symbolConditions": [],
       "help": "Enter radians, using the angle theta_F defined in Figure 4."
     }
-  ],
-  "referenceNotation": "Use M for the plate mass, l for the side, alpha for the lattice angle, N for the lattice size and u for d(Delta alpha)/dt."
+  ]
 }

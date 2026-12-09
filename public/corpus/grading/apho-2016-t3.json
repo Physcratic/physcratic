@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2016-t3",
-  "version": "24092dd88e09ff07be4af079b4e3f234a5f6a95187872210bf66354705c5226f",
+  "version": "8ddfd8d2bebecfea8dc1cebdbee3fdedef2eb22e4f5e3b2bc10bdb1deda84ad9",
   "parts": [
     {
       "id": "a1",
@@ -466,6 +466,5 @@
       ],
       "help": "Use Delta, mu_B and B_z."
     }
-  ],
-  "referenceNotation": "Use m_e for the electron mass, mu_B for the Bohr magneton, hbar, p_1 and p_2 for the momenta and Delta for the pairing energy."
+  ]
 }

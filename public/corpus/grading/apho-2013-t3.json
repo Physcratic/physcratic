@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2013-t3",
-  "version": "46b030e7cc3003bb3b21d9220606a896ed8b468fbc6e640eeddac8bb862dee82",
+  "version": "9a1d2b0e453f345bd7719880786879a0e52079550ea0d2a6f6cdfbdf5af641e5",
   "parts": [
     {
       "id": "a1",
@@ -272,6 +272,5 @@
       "symbolConditions": [],
       "help": "Show that the spread in precession angle is much greater than 1. This proof is self-review."
     }
-  ],
-  "referenceNotation": "Use gamma for the gyromagnetic ratio, B_0 for the bias field, b for the rotating field amplitude and omega for the frame frequency."
+  ]
 }

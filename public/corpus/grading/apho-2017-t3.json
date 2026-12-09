@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2017-t3",
-  "version": "443036f424ec0e0eb42d9c47dfcc386b53f3afd40998798dc948e32777c907cb",
+  "version": "903a1c8c963daff864b50924538c34519ad53febab752f72d282edf309ba6861",
   "parts": [
     {
       "id": "a1.x",
@@ -572,6 +572,5 @@
       "symbolConditions": [],
       "help": "Enter the ratio of the orbital period to the rotation period in the steady state."
     }
-  ],
-  "referenceNotation": "Use b for dB/dt, J_x and J_y for the inertia moments, D, R and rho for the shell, B_0 for the field at the equator and T for the orbital period."
+  ]
 }

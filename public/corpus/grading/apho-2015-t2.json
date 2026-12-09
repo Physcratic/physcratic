@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2015-t2",
-  "version": "16e20482e42884c9dc9fd60d5ec4ff37af4e0741234b1c17639a63b33f8dfc38",
+  "version": "c4a397d7f5a7ff00e89561024ce9fee96159e750e6632a070cc69941a273c832",
   "parts": [
     {
       "id": "a.i.radius",
@@ -351,6 +351,5 @@
       "symbolConditions": [],
       "help": "Enter kilometres per second."
     }
-  ],
-  "referenceNotation": "Use e for the proton charge, m for the electron mass, v for the speed, D for dB/ds, rho_0 and P_0 for the sea level density and pressure."
+  ]
 }

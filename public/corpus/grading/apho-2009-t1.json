@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2009-t1",
-  "version": "cf698ec8305b4258f723fa49ebde4fa3d1b65a1f41778c23f5dfaa9766fad3e6",
+  "version": "6bfc90d912a8d95137c7f15af5db5cb871a7fe795998166c4ac3b4664ba3bf9d",
   "parts": [
     {
       "id": "1.1",
@@ -109,7 +109,7 @@
           "max": 1
         }
       ],
-      "help": "Use alpha for d^2phi/dt^2 and I for I_CM. Enter d^2theta/dt^2."
+      "help": "Use alpha for d^2phi/dt^2, I for the moment of inertia I_CM of m. Enter d^2theta/dt^2."
     },
     {
       "id": "1.4",
@@ -285,6 +285,5 @@
       ],
       "help": "Use g, R and r."
     }
-  ],
-  "referenceNotation": "Use alpha for the angular acceleration of M, beta for that of theta and I for the moment of inertia I_CM of m."
+  ]
 }
