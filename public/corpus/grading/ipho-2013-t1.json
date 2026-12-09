@@ -1,0 +1,176 @@
+{
+  "problemId": "ipho-2013-t1",
+  "version": "9a433d94e296ba71538a110087913c2b60cf9e9316ad2549268e3514c896043d",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Average speed of Maribo",
+      "kind": "numeric",
+      "unit": "km/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres per second. The tolerance allows for reading the angles."
+    },
+    {
+      "id": "1.2a",
+      "sourcePart": "1.2a",
+      "label": "Time to lose 10 percent of the speed",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds. The official answers are 0.88 s and 0.87 s."
+    },
+    {
+      "id": "1.2b",
+      "sourcePart": "1.2b",
+      "label": "Ratio E_kin/E_melt",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless ratio."
+    },
+    {
+      "id": "1.3a.alpha",
+      "sourcePart": "1.3a",
+      "label": "Power alpha of t",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as a number. 1/2 is accepted."
+    },
+    {
+      "id": "1.3a.beta",
+      "sourcePart": "1.3a",
+      "label": "Power beta of the density",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as a number."
+    },
+    {
+      "id": "1.3a.gamma",
+      "sourcePart": "1.3a",
+      "label": "Power gamma of the specific heat",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as a number."
+    },
+    {
+      "id": "1.3a.delta",
+      "sourcePart": "1.3a",
+      "label": "Power delta of the thermal conductivity",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as a number."
+    },
+    {
+      "id": "1.3b.thickness",
+      "sourcePart": "1.3b",
+      "label": "Thickness x after 5 s",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres."
+    },
+    {
+      "id": "1.3b.ratio",
+      "sourcePart": "1.3b",
+      "label": "Ratio x/R_M",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless ratio."
+    },
+    {
+      "id": "1.4a",
+      "sourcePart": "1.4a",
+      "label": "Decay scheme of Rb-87",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the beta decay of Rb-87 to Sr-87 with all products. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "1.4b",
+      "sourcePart": "1.4b",
+      "label": "Isochron line",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show that the present ratios lie on a straight line with slope exp(lambda t)-1. This proof is self-review."
+    },
+    {
+      "id": "1.4c",
+      "sourcePart": "1.4c",
+      "label": "Age of the meteorite",
+      "kind": "numeric",
+      "unit": "year",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter years."
+    },
+    {
+      "id": "1.5",
+      "sourcePart": "1.5",
+      "label": "Orbital period of comet Encke",
+      "kind": "numeric",
+      "unit": "year",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter years. The official answer is also given as 1.04e8 s."
+    },
+    {
+      "id": "1.6a",
+      "sourcePart": "1.6a",
+      "label": "Change in the axis orientation",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians."
+    },
+    {
+      "id": "1.6b",
+      "sourcePart": "1.6b",
+      "label": "Change in the rotation period, radial impact",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed change in seconds."
+    },
+    {
+      "id": "1.6c",
+      "sourcePart": "1.6c",
+      "label": "Change in the rotation period, tangential impact",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed change in seconds. As in the official solution, the asteroid moves along the direction of rotation of the Earth."
+    },
+    {
+      "id": "1.7",
+      "sourcePart": "1.7",
+      "label": "Maximum impact speed",
+      "kind": "numeric",
+      "unit": "km/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres per second."
+    }
+  ]
+}

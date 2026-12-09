@@ -1,0 +1,1129 @@
+{
+  "problemId": "apho-2023-t1",
+  "version": "9acb2908f1fa69bdfa5dd03a6fff1e99fe7929258429ca74029324fb35370daa",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "General barometric formula",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the integral expression for p_h. This is self-review."
+    },
+    {
+      "id": "a.2.formula",
+      "sourcePart": "A.2",
+      "label": "Standard barometric formula",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "h",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_0, h and h_0."
+    },
+    {
+      "id": "a.2.h0",
+      "sourcePart": "A.2",
+      "label": "Scale height h_0",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Improved barometric formula",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "h",
+        "z_h",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.05,
+          "max": 0.2
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "z_h is h/R_E. Use p_0, h, z_h and h_0."
+    },
+    {
+      "id": "a.4.formula",
+      "sourcePart": "A.4",
+      "label": "Ratio p_imp/p_sta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "h_0",
+        "R_E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, h_0 and R_E."
+    },
+    {
+      "id": "a.4.value",
+      "sourcePart": "A.4",
+      "label": "Ratio at h=400 km",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "a.5.rho",
+      "sourcePart": "A.5",
+      "label": "Air density rho_h",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "h",
+        "z_h",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.05,
+          "max": 0.2
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_0, h, z_h and h_0."
+    },
+    {
+      "id": "a.5.n",
+      "sourcePart": "A.5",
+      "label": "Molecule concentration n_h",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N_A",
+        "\\rho_0",
+        "\\mu",
+        "h",
+        "z_h",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.05,
+          "max": 0.2
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N_A, rho_0, mu, h, z_h and h_0."
+    },
+    {
+      "id": "b.1.v",
+      "sourcePart": "B.1",
+      "label": "Orbital speed v_h",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g_0",
+        "R_E",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g_0, R_E and z_h."
+    },
+    {
+      "id": "b.1.tau",
+      "sourcePart": "B.1",
+      "label": "Orbital period tau_h",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_E",
+        "g_0",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R_E, g_0 and z_h."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Total energy E_S",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M_S",
+        "g_0",
+        "R_E",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M_S, g_0, R_E and z_h."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Energy balance",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the energy balance relating dh and dt. This is self-review."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Descent speed u_h",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "F_{drag}",
+        "M_S",
+        "R_E",
+        "g_0",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "F_{drag}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use F_drag, M_S, R_E, g_0 and z_h."
+    },
+    {
+      "id": "b.5.h",
+      "sourcePart": "B.5",
+      "label": "Descent per revolution H_h",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_E",
+        "M_S",
+        "g_0",
+        "F_{drag}",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "F_{drag}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R_E, M_S, g_0, F_drag and z_h."
+    },
+    {
+      "id": "b.5.t",
+      "sourcePart": "B.5",
+      "label": "Total fall time T_h",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the integral for T_h. This is self-review."
+    },
+    {
+      "id": "c.1.f",
+      "sourcePart": "C.1",
+      "label": "Air drag force F_air",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_h",
+        "v_h",
+        "S"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_h, v_h and S."
+    },
+    {
+      "id": "c.1.u",
+      "sourcePart": "C.1",
+      "label": "Descent speed u_air",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "S",
+        "g_0",
+        "R_E",
+        "M_S",
+        "z_h",
+        "h",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.05,
+          "max": 0.2
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_0, S, g_0, R_E, M_S, z_h, h and h_0."
+    },
+    {
+      "id": "c.1.h",
+      "sourcePart": "C.1",
+      "label": "Descent per revolution H_air",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "S",
+        "R_E",
+        "M_S",
+        "\\rho_0",
+        "z_h",
+        "h",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.05,
+          "max": 0.2
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use S, R_E, M_S, rho_0, z_h, h and h_0."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Fall time T_air",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M_S",
+        "h_0",
+        "\\rho_0",
+        "S",
+        "g_0",
+        "R_E",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 10
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 3
+        }
+      ],
+      "help": "Use M_S, h_0, rho_0, S, g_0, R_E and h."
+    },
+    {
+      "id": "d.1.f",
+      "sourcePart": "D.1",
+      "label": "Ion drag force F_ion",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_{ion}",
+        "S",
+        "v_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_{ion}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_ion, S and v_h."
+    },
+    {
+      "id": "d.1.rho",
+      "sourcePart": "D.1",
+      "label": "Ion density rho_ion",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_{ion}",
+        "n_{ion}",
+        "N_A"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_{ion}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_{ion}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N_A",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_ion, n_ion and N_A."
+    },
+    {
+      "id": "d.2.u",
+      "sourcePart": "D.2",
+      "label": "Descent speed u_ion",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_{ion}",
+        "S",
+        "g_0",
+        "R_E",
+        "M_S",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_{ion}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_ion, S, g_0, R_E, M_S and z_h."
+    },
+    {
+      "id": "d.2.h",
+      "sourcePart": "D.2",
+      "label": "Descent per revolution H_ion",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_{ion}",
+        "S",
+        "R_E",
+        "M_S",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_{ion}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_ion, S, R_E, M_S and z_h."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "E.1",
+      "label": "Induced current I_ind",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "S",
+        "n_{ion}",
+        "g_0",
+        "R_E",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_{ion}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, S, n_ion, g_0, R_E and z_h."
+    },
+    {
+      "id": "e.2",
+      "sourcePart": "E.2",
+      "label": "Braking force F_ind",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "B",
+        "S",
+        "n_{ion}",
+        "g_0",
+        "R_E",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_{ion}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, B, S, n_ion, g_0, R_E and z_h. Take the average of sin phi as 1, as the official solution does."
+    },
+    {
+      "id": "e.3.u",
+      "sourcePart": "E.3",
+      "label": "Descent speed u_ind",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_{ion}",
+        "e",
+        "B",
+        "S",
+        "R_E",
+        "M_S",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n_{ion}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n_ion, e, B, S, R_E, M_S and z_h."
+    },
+    {
+      "id": "e.3.h",
+      "sourcePart": "E.3",
+      "label": "Descent per revolution H_ind",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "B",
+        "S",
+        "R_E",
+        "M_S",
+        "g_0",
+        "z_h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the expression as the official solution prints it. Use e, B, S, R_E, M_S, g_0 and z_h."
+    },
+    {
+      "id": "f.1",
+      "sourcePart": "F.1",
+      "label": "Table 1",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Fill Table 1 and compare with the official table. The official values use n_ion=10^13 per cubic metre. This is self-review."
+    },
+    {
+      "id": "f.2",
+      "sourcePart": "F.2",
+      "label": "Table 2",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Fill Table 2 and compare with the official table. This is self-review."
+    },
+    {
+      "id": "f.3",
+      "sourcePart": "F.3",
+      "label": "Ranking of the processes",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Rank the three processes above 380 km. This is self-review."
+    }
+  ]
+}

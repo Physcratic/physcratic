@@ -1,0 +1,576 @@
+{
+  "problemId": "apho-2017-t3",
+  "version": "903a1c8c963daff864b50924538c34519ad53febab752f72d282edf309ba6861",
+  "parts": [
+    {
+      "id": "a1.x",
+      "sourcePart": "A.1",
+      "label": "Projection omega_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L",
+        "\\theta",
+        "J_x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "J_x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L, theta and J_x."
+    },
+    {
+      "id": "a1.y",
+      "sourcePart": "A.1",
+      "label": "Projection omega_y",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L",
+        "\\theta",
+        "J_y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "J_y",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L, theta and J_y."
+    },
+    {
+      "id": "a2.x",
+      "sourcePart": "A.2",
+      "label": "Energy E_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L",
+        "\\theta",
+        "J_x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "J_x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L, theta and J_x. The official form is J_x omega_x^2/2."
+    },
+    {
+      "id": "a2.y",
+      "sourcePart": "A.2",
+      "label": "Energy E_y",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L",
+        "\\theta",
+        "J_y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "J_y",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L, theta and J_y. The official form is J_y omega_y^2/2."
+    },
+    {
+      "id": "a2.e",
+      "sourcePart": "A.2",
+      "label": "Total energy E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L",
+        "J_x",
+        "J_y",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "J_x",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "J_y",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Use L, J_x, J_y and theta."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A.3",
+      "label": "Maximum angle psi",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use theta_0."
+    },
+    {
+      "id": "a4.omega",
+      "sourcePart": "A.4",
+      "label": "Frame angular velocity Omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L",
+        "J_y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "J_y",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L and J_y. Omega does not depend on time."
+    },
+    {
+      "id": "a4.gamma",
+      "sourcePart": "A.4",
+      "label": "Angle gamma_s",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the angle between omega_s and the symmetry axis in radians."
+    },
+    {
+      "id": "a4.ws",
+      "sourcePart": "A.4",
+      "label": "Relative angular velocity omega_s",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "J_x",
+        "J_y",
+        "L",
+        "\\theta_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "J_x",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "J_y",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_0",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Use J_x, J_y, L and theta_0. omega_s does not depend on time."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B.1",
+      "label": "Final angle theta_2",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Final angular velocity omega_2",
+      "kind": "numeric",
+      "unit": "rad/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians per second."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C.1",
+      "label": "Magnetic moment component mu_y",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "D",
+        "R",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use b for the magnitude of dB/dt, along the axes of Fig. 4. The official x and z components are zero."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "C.2",
+      "label": "Torque component M_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "D",
+        "R",
+        "B",
+        "b",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 3
+        }
+      ],
+      "help": "Use b for the magnitude of dB/dt. The official x and y components are zero."
+    },
+    {
+      "id": "c3.x",
+      "sourcePart": "C.3",
+      "label": "Field component B_X(u)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "B_0",
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use B_0 and u. B_Z is zero."
+    },
+    {
+      "id": "c3.y",
+      "sourcePart": "C.3",
+      "label": "Field component B_Y(u)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "B_0",
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use B_0 and u. B_Z is zero."
+    },
+    {
+      "id": "c4",
+      "sourcePart": "C.4",
+      "label": "Torque component M_Z(u)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "D",
+        "B_0",
+        "R",
+        "T",
+        "u",
+        "\\omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho, D, B_0, R, T, u and omega. M_X and M_Y are zero."
+    },
+    {
+      "id": "c5",
+      "sourcePart": "C.5",
+      "label": "Angular velocity omega(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T",
+        "\\omega_2",
+        "D",
+        "B_0",
+        "R",
+        "J_y",
+        "\\rho",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "J_y",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1
+        }
+      ],
+      "help": "Use T, omega_2, D, B_0, R, J_y, rho and t."
+    },
+    {
+      "id": "c6",
+      "sourcePart": "C.6",
+      "label": "Ratio T/T_s",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio of the orbital period to the rotation period in the steady state."
+    }
+  ]
+}

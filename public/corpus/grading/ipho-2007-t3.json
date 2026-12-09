@@ -1,0 +1,186 @@
+{
+  "problemId": "ipho-2007-t3",
+  "version": "834681389808ef5dfc92ea53f58d17df517400c6697f565f91827a118ef0dee7",
+  "parts": [
+    {
+      "id": "1.1.period",
+      "sourcePart": "1.1",
+      "label": "Orbital period",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds, to two significant digits."
+    },
+    {
+      "id": "1.1.omega",
+      "sourcePart": "1.1",
+      "label": "Angular frequency",
+      "kind": "numeric",
+      "unit": "rad/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians per second."
+    },
+    {
+      "id": "1.2.temperature",
+      "sourcePart": "1.2",
+      "label": "Temperature ratio T_1/T_2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "1.2.radius",
+      "sourcePart": "1.2",
+      "label": "Radius ratio R_1/R_2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "2.1.v1",
+      "sourcePart": "2.1",
+      "label": "Orbital speed v_1",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "2.1.v2",
+      "sourcePart": "2.1",
+      "label": "Orbital speed v_2",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "2.2",
+      "sourcePart": "2.2",
+      "label": "Mass ratio m_1/m_2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "2.3.r1",
+      "sourcePart": "2.3",
+      "label": "Distance r_1",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "2.3.r2",
+      "sourcePart": "2.3",
+      "label": "Distance r_2",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "2.4",
+      "sourcePart": "2.4",
+      "label": "Distance r between the stars",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "3.1.m1",
+      "sourcePart": "3.1",
+      "label": "Mass m_1",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms. The official value has one significant digit."
+    },
+    {
+      "id": "3.1.m2",
+      "sourcePart": "3.1",
+      "label": "Mass m_2",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms. The official value has one significant digit."
+    },
+    {
+      "id": "4.1",
+      "sourcePart": "4.1",
+      "label": "Exponent alpha",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter alpha to one significant digit."
+    },
+    {
+      "id": "4.2.l1",
+      "sourcePart": "4.2",
+      "label": "Luminosity L_1",
+      "kind": "numeric",
+      "unit": "W",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts. The official value has one significant digit."
+    },
+    {
+      "id": "4.2.l2",
+      "sourcePart": "4.2",
+      "label": "Luminosity L_2",
+      "kind": "numeric",
+      "unit": "W",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts. The official value has one significant digit."
+    },
+    {
+      "id": "4.3",
+      "sourcePart": "4.3",
+      "label": "Distance d of the system",
+      "kind": "numeric",
+      "unit": "light years",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter light years. The official estimate is 1e18 m, about 100 ly."
+    },
+    {
+      "id": "4.4",
+      "sourcePart": "4.4",
+      "label": "Maximum angular distance",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians. This is an order of magnitude estimate."
+    },
+    {
+      "id": "4.5",
+      "sourcePart": "4.5",
+      "label": "Smallest telescope aperture D",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres. This is an order of magnitude estimate."
+    }
+  ]
+}

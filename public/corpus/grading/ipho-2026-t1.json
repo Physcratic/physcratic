@@ -1,0 +1,108 @@
+{
+  "problemId": "ipho-2026-t1",
+  "version": "5c6e59cfb30495c223e0d793df01fd3a6c839e9d6f2a55ac4b54c3e913bd7279",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "T1-A1",
+      "label": "Block side length a",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres. Use the given level difference of 1.41 m and block density 3 rho_0."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "T1-B1",
+      "label": "Maximum separation r_max",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the separation in terms of the Bohr radius a_0."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "T1-B2",
+      "label": "Angle between u_infinity and the initial e+ direction",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees with the official sign convention. The angle is measured from the initial e+ velocity along +x and is negative when the asymptote turns downward."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "T1-C1",
+      "label": "Minimum angular frequency omega_min",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "c",
+        "U",
+        "\\theta",
+        "\\hbar"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "U",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.5
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m for the oxygen atom mass, U for Delta U and theta in radians. This is the official result for theta up to 90 degrees."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "T1-C2",
+      "label": "hbar omega_min minus Delta U",
+      "kind": "numeric",
+      "unit": "eV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter electronvolts for theta equal to pi/6."
+    }
+  ]
+}

@@ -1,0 +1,600 @@
+{
+  "problemId": "apho-2022-t3",
+  "version": "f1a346e7b055dd4e500d388b4e06f3b3a22f7a5c7d2a1fb2273afe9741545fc0",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Acceleration of y",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_0",
+        "y",
+        "q",
+        "E_0",
+        "m",
+        "\\omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "y",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the second time derivative of y. Use omega_0, y, q, E_0, m, omega and t."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Amplitude y_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "E_0",
+        "m",
+        "\\omega",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q, E_0, m, omega and omega_0."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Dipole moment p(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "E_0",
+        "m",
+        "\\omega_0",
+        "\\omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q, E_0, m, omega_0, omega and t."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Natural frequency omega_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "\\epsilon_0",
+        "m",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q, epsilon_0, m and r."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Power s up to a constant",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "\\omega",
+        "\\epsilon_0",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Leave out the dimensionless constant. Use p_0, omega, epsilon_0 and c."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Radiated power s",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "E_0",
+        "\\omega",
+        "m",
+        "\\epsilon_0",
+        "c",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q, E_0, omega, m, epsilon_0, c and omega_0."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "dI/dx",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_0",
+        "s"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "s",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n_0 and s."
+    },
+    {
+      "id": "c.2.i",
+      "sourcePart": "C.2",
+      "label": "Intensity I(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0",
+        "x",
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use I_0, x and L."
+    },
+    {
+      "id": "c.2.l",
+      "sourcePart": "C.2",
+      "label": "Length L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "m",
+        "c",
+        "n_0",
+        "q",
+        "\\omega_0",
+        "\\omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use epsilon_0, m, c, n_0, q, omega_0 and omega."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Length L",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Apparent height H'",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "h",
+        "H",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 50,
+          "max": 60
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 4
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 5
+        }
+      ],
+      "help": "Use R, h, H and d. The official small angle forms are also accepted."
+    },
+    {
+      "id": "d.1.kanchenjunga",
+      "sourcePart": "D.1",
+      "label": "Apparent height of Kanchenjunga",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "d.1.everest",
+      "sourcePart": "D.1",
+      "label": "Apparent height of Everest",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "E.1",
+      "label": "Everest intensity relative to Kanchenjunga",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "e.1.visible",
+      "sourcePart": "E.1",
+      "label": "Is Everest visible",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say whether Everest is visible and why. This is self-review."
+    },
+    {
+      "id": "f.1.formula",
+      "sourcePart": "F.1",
+      "label": "Length L_p",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r",
+        "\\rho",
+        "\\rho_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r, rho and rho_p."
+    },
+    {
+      "id": "f.1.value",
+      "sourcePart": "F.1",
+      "label": "Length L_p",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres."
+    },
+    {
+      "id": "g.1.kanchenjunga",
+      "sourcePart": "G.1",
+      "label": "Kanchenjunga intensity relative to the reference",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "g.1.everest",
+      "sourcePart": "G.1",
+      "label": "Everest intensity relative to the reference",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "g.1.visible",
+      "sourcePart": "G.1",
+      "label": "Which peaks are visible",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say which peaks are visible with pollution. This is self-review."
+    }
+  ]
+}

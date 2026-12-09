@@ -1,0 +1,281 @@
+{
+  "problemId": "ipho-2011-t2",
+  "version": "6d2cdb7f4f0e83858017c33effcdbf46cd0611f3cc6e7e91fb5b6f9002df3926",
+  "parts": [
+    {
+      "id": "2.1",
+      "sourcePart": "2.1",
+      "label": "Ratio rho_i T_i/(rho_a T_a)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "R_0",
+        "P_a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma for the surface tension, R_0 and P_a."
+    },
+    {
+      "id": "2.2",
+      "sourcePart": "2.2",
+      "label": "Numerical value of the ratio minus 1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio minus 1. The official value is 0.0001, to one significant digit."
+    },
+    {
+      "id": "2.3",
+      "sourcePart": "2.3",
+      "label": "Minimum T_i for floating",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "2.4",
+      "sourcePart": "2.4",
+      "label": "Minimum updraught speed u",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_0",
+        "\\rho_s",
+        "t",
+        "g",
+        "\\eta",
+        "\\rho_a",
+        "\\gamma",
+        "P_a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R_0, rho_s, t, g and eta. The official answer also keeps the small surface tension term with rho_a, gamma and P_a, and the leading term alone is accepted."
+    },
+    {
+      "id": "2.5",
+      "sourcePart": "2.5",
+      "label": "Numerical u",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "2.6",
+      "sourcePart": "2.6",
+      "label": "Constant K in (R_1/R_0)^4 - R_1/R_0 = K",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "\\epsilon_0",
+        "R_0",
+        "P_a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "The official equation is (R_1/R_0)^4 - (R_1/R_0) - K = 0. Enter K using q, epsilon_0, R_0 and P_a."
+    },
+    {
+      "id": "2.7",
+      "sourcePart": "2.7",
+      "label": "Radius increase Delta R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "\\epsilon_0",
+        "R_0",
+        "P_a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q, epsilon_0, R_0 and P_a."
+    },
+    {
+      "id": "2.8.q",
+      "sourcePart": "2.8",
+      "label": "Charge q for floating",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_0",
+        "\\rho_s",
+        "t",
+        "\\epsilon_0",
+        "P_a",
+        "\\rho_a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the magnitude of q. Use R_0, rho_s, t, epsilon_0, P_a and rho_a."
+    },
+    {
+      "id": "2.8.value",
+      "sourcePart": "2.8",
+      "label": "Numerical q",
+      "kind": "numeric",
+      "unit": "nC",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanocoulombs."
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "problemId": "apho-2013-t3",
+  "version": "9a1d2b0e453f345bd7719880786879a0e52079550ea0d2a6f6cdfbdf5af641e5",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Constant moment and angle",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Prove that the magnitude of mu and its angle with a constant B stay fixed. This proof is self-review."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A2",
+      "label": "Larmor frequency omega_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "B_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma and B_0."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Equation in the rotating frame",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show the equation with the effective field. This derivation is self-review."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B2",
+      "label": "Precession frequency Delta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "B_0",
+        "\\omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma, B_0 and omega."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "Larmor frequency with a rotating field",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show the given result for Omega. This derivation is self-review."
+    },
+    {
+      "id": "b4.field",
+      "sourcePart": "B4",
+      "label": "Effective field for the opposite rotation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give B_eff in terms of i', j' and k' and compare with the official vector. This vector answer is self-review."
+    },
+    {
+      "id": "b4.average",
+      "sourcePart": "B4",
+      "label": "Time average of B_eff along k'",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "B_0",
+        "\\omega",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the k' component of the time average. Its i' and j' components are zero."
+    },
+    {
+      "id": "c1.show",
+      "sourcePart": "C1",
+      "label": "Rotating wave approximation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show that B_eff is approximately b i'. This derivation is self-review."
+    },
+    {
+      "id": "c1.omega",
+      "sourcePart": "C1",
+      "label": "Precession frequency Omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma and b."
+    },
+    {
+      "id": "c2.angle",
+      "sourcePart": "C2",
+      "label": "Angle alpha between mu and B_eff",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees, at resonance omega=omega_0."
+    },
+    {
+      "id": "c2.proof",
+      "sourcePart": "C2",
+      "label": "Magnetization M(t)",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Prove M(t)=N mu cos(Omega t). This proof is self-review."
+    },
+    {
+      "id": "c3.up",
+      "sourcePart": "C3",
+      "label": "Spin up fraction P_up",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega and t."
+    },
+    {
+      "id": "c3.down",
+      "sourcePart": "C3",
+      "label": "Spin down fraction P_down",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega and t."
+    },
+    {
+      "id": "c3.plot",
+      "sourcePart": "C3",
+      "label": "Rabi oscillation plot",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Plot P_up and P_down against t on one graph. This graph is self-review."
+    },
+    {
+      "id": "d1",
+      "sourcePart": "D1",
+      "label": "Condition to resolve mu_x",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show the condition |mu_x| Delta x C t over hbar much greater than 1. This proof is self-review."
+    },
+    {
+      "id": "d2",
+      "sourcePart": "D2",
+      "label": "Randomized z component",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show that the spread in precession angle is much greater than 1. This proof is self-review."
+    }
+  ]
+}

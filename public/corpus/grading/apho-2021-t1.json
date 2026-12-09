@@ -1,0 +1,490 @@
+{
+  "problemId": "apho-2021-t1",
+  "version": "d35fe081fd2b760022e7498543ddab226c03028ae555e857a0306b4c0e14b9e7",
+  "parts": [
+    {
+      "id": "a.1.alpha",
+      "sourcePart": "A.1",
+      "label": "Coefficient alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0 and c."
+    },
+    {
+      "id": "a.1.beta",
+      "sourcePart": "A.1",
+      "label": "Coefficient beta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0."
+    },
+    {
+      "id": "a.1.gamma",
+      "sourcePart": "A.1",
+      "label": "Coefficient gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Delta",
+        "P_s",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter gamma. The official solution also accepts 1+Delta P_s/B for the density based bulk modulus."
+    },
+    {
+      "id": "a.2.c",
+      "sourcePart": "A.2",
+      "label": "Wave speed c",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "a.2.p",
+      "sourcePart": "A.2",
+      "label": "Excess pressure",
+      "kind": "numeric",
+      "unit": "MPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megapascals."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Excess pressure at the valve inlet",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "v_{in}",
+        "R",
+        "r",
+        "C_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_{in}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_0, v_in, R, r and C_c."
+    },
+    {
+      "id": "c.1.p",
+      "sourcePart": "C.1",
+      "label": "Pressure P_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_a."
+    },
+    {
+      "id": "c.1.v",
+      "sourcePart": "C.1",
+      "label": "Velocity v_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g and h."
+    },
+    {
+      "id": "c.2.p.half",
+      "sourcePart": "C.2",
+      "label": "Pressure just before t=tau/2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "\\rho_0",
+        "c",
+        "v_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, rho_0, c and v_0."
+    },
+    {
+      "id": "c.2.v.half",
+      "sourcePart": "C.2",
+      "label": "Velocity just before t=tau/2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the flow velocity."
+    },
+    {
+      "id": "c.2.p.full",
+      "sourcePart": "C.2",
+      "label": "Pressure just before t=tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "\\rho_0",
+        "g",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, rho_0, g and h."
+    },
+    {
+      "id": "c.2.v.full",
+      "sourcePart": "C.2",
+      "label": "Velocity just before t=tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "g",
+        "h",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0, g, h and c. Positive is toward the valve."
+    },
+    {
+      "id": "d.1.p",
+      "sourcePart": "D.1",
+      "label": "Delta P_n/(rho_0 c)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_n",
+        "v_{n-1}",
+        "\\Delta",
+        "P_{n-1}",
+        "\\rho_0",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_{n-1}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_{n-1}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_n, v_{n-1}, Delta P_{n-1}, rho_0 and c."
+    },
+    {
+      "id": "d.1.v",
+      "sourcePart": "D.1",
+      "label": "Velocity v_n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "k_n",
+        "v_{n-1}",
+        "\\Delta",
+        "P_{n-1}",
+        "\\rho_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.8,
+          "max": 1
+        },
+        {
+          "symbol": "k_n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_{n-1}",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_{n-1}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 4,
+          "max": 5
+        }
+      ],
+      "help": "Use c, k_n, v_{n-1}, Delta P_{n-1} and rho_0, with k_n=(R/r_n)^4/C_n^2-1."
+    },
+    {
+      "id": "d.2.p1",
+      "sourcePart": "D.2",
+      "label": "Excess pressure Delta P_1",
+      "kind": "numeric",
+      "unit": "MPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megapascals read from your graph."
+    },
+    {
+      "id": "d.2.p2",
+      "sourcePart": "D.2",
+      "label": "Excess pressure Delta P_2",
+      "kind": "numeric",
+      "unit": "MPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megapascals read from your graph."
+    },
+    {
+      "id": "d.2.p3",
+      "sourcePart": "D.2",
+      "label": "Excess pressure Delta P_3",
+      "kind": "numeric",
+      "unit": "MPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megapascals read from your graph."
+    },
+    {
+      "id": "d.2.p4",
+      "sourcePart": "D.2",
+      "label": "Excess pressure Delta P_4",
+      "kind": "numeric",
+      "unit": "MPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megapascals read from your graph."
+    },
+    {
+      "id": "d.2.graph",
+      "sourcePart": "D.2",
+      "label": "Graphical construction",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Plot the lines and parabolas and label the points for n=1 to 4, with rho_0 c v_n. Compare with the official graph. This is self-review."
+    }
+  ]
+}
