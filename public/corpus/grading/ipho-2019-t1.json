@@ -1,0 +1,294 @@
+{
+  "problemId": "ipho-2019-t1",
+  "version": "5c2dfae197ddca4f555b636af4da94a5b15ecab81f7e836bbf8f5982cb0c04be",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Stretched length Delta y",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "F",
+        "l",
+        "k",
+        "L_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "F",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the stretched branch, for F above kL_0. Use F, l for Delta l, k and L_0."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Work Delta W",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "L_0",
+        "l",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "y",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, L_0, l for Delta l and y for Delta y."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A.3",
+      "label": "Hanging length H",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L_0",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L_0 and alpha."
+    },
+    {
+      "id": "b1.formula",
+      "sourcePart": "B.1",
+      "label": "Collapse time t_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L_0",
+        "g",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.01,
+          "max": 0.5
+        }
+      ],
+      "help": "Use L_0, g and alpha."
+    },
+    {
+      "id": "b1.value",
+      "sourcePart": "B.1",
+      "label": "Numerical collapse time t_c",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "b2.a",
+      "sourcePart": "B.2",
+      "label": "Constant A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g and alpha."
+    },
+    {
+      "id": "b2.b",
+      "sourcePart": "B.2",
+      "label": "Constant B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "g",
+        "L_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, g and L_0."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Minimum speed v_min",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "A",
+        "L_0",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.01,
+          "max": 0.5
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, A, L_0 and B."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C.1",
+      "label": "Heat Q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "g",
+        "L_0",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M, g, L_0 and alpha."
+    }
+  ]
+}
