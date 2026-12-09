@@ -75,6 +75,10 @@
         "path": "/dashboard/problems/ipho-2017-t2"
       },
       {
+        "name": "archive problem page with answer checks",
+        "path": "/dashboard/problems/ipho-2012-t2"
+      },
+      {
         "name": "arena problem page",
         "path": "/dashboard/problems/arena-mind-the-gap"
       },
