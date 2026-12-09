@@ -1,3 +1,18 @@
+## Arena set F2, 20 original problems (9 December 2026)
+
+PR #429 adds 20 original Arena problems from four author batches (`lib/arena/source-09.ts` to `source-12.ts`, keys in `lib/archive-grading/source-09.ts` to `source-12.ts`), all imported on 8 December 2026. Four are sets of short questions with numbered options. None has a figure. The owner set the ratings on 7 December 2026, in `f2OwnerRatings` in `lib/owner-ratings.ts`. Originals are rated 500 to 1300 in steps of 25. Every other problem keeps steps of 50 and imported problems keep the 800 floor.
+
+- Mechanics: Crate on a Braking Truck 600, Jeff on a Swing 600 (options), Buoy in Still Water 725, Water Jet on a Cart 925, Box Pulled Towards a Pulley 1100, Parcel from a Rising Drone 550, Coin on a Speeding Turntable 975.
+- Electromagnetism: Heater on a Long Lead 550, A Magnet and a Ring 700 (options), Sliding Rod and Capacitor 1050.
+- Modern physics: Electron and Photon Wavelengths 650, Photon Hits a Free Electron 900.
+- Thermodynamics: Cork in a Warm Bottle 550, Insulating a Shed Wall 700, Pumping Up a Tyre 1150.
+- Waves: Pulses on a Stretched Cord 650 (options), Driving Towards a Cliff 875, Light and Heavy Strings Joined 1250.
+- Optics: Lens, Mirror and Pool 700 (options), Light Through a Lens Twice 800.
+
+Test changes. `lib/problem-archive.test.ts` allows steps of 25 for originals only and pins the 20 ratings against the ids of the four source files. `lib/arena.test.ts` lets a statement skip mathematics only when the problem is an original and every key part is a numbered option, which today is only Pulses on a Stretched Cord, and every solution still needs mathematics. `lib/archive-grading.test.ts` gains the 20 coverage entries. Two browser tests now page past the larger catalogue, because the list is sorted by rating and 19 of the new problems sit below the 1200 rated authored fixtures: `tests/unified-arena.browser.mjs` finds the authored cards through its fixture search, and `tests/arena-personalization.browser.mjs` pages forward until the completed problem shows. The archive check snapshot only gained 80 lines.
+
+Deploy gate. Do not deploy this before migration 0031 from #418 is applied in Production. Until then comments on the 20 new problem ids are rejected.
+
 ## Error copy, hints, lead-in parts, solution PDFs, Android delete, CI suites and archive keys (9 December 2026)
 
 Twelve merged PRs, recorded together. #418 already has its own entry above, "Arena comment key pattern migration 0031".

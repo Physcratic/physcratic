@@ -4,6 +4,10 @@ import { apho2017OwnerRatings, archiveA1RatingUpdates, beginnerOwnerRatings, beg
 import { readFileSync } from "node:fs";
 import { beginnerOwnerRatingSource as beginnerSource, getArchiveStats, getEstimatedProblemElo, matchesEstimatedDifficulty } from "./problem-archive";
 import arena from "./arena/index.json";
+import { source09 } from "./arena/source-09";
+import { source10 } from "./arena/source-10";
+import { source11 } from "./arena/source-11";
+import { source12 } from "./arena/source-12";
 import { catalogProblems } from "./corpus-catalog";
 import { corpusProblems } from "./corpus-pilot";
 import { problems, topics, viewTitles } from "./physics";
@@ -315,8 +319,15 @@ const f2Ratings: Readonly<Record<string, number>> = {
 test("the owner's ratings for the 20 originals of set F2 are exact and cover exactly that set", () => {
   assert.equal(f2OwnerRatingSource, "owner-set, 7 December 2026")
   assert.deepEqual(f2OwnerRatings, f2Ratings)
-  const f2Dated = arena.problems.filter((problem) => problem.importedOn === "2026-12-08" && "original" in problem && problem.original)
-  assert.deepEqual(Object.keys(f2OwnerRatings).sort(), f2Dated.map((problem) => problem.id).sort())
+  // The F2 set is exactly the seeds of source files 09 to 12, each an original in the catalogue dated 8 December 2026.
+  const f2Ids = [source09, source10, source11, source12].flat().map((seed) => seed.id)
+  assert.equal(f2Ids.length, 20)
+  for (const id of f2Ids) {
+    const entry = arena.problems.find((problem) => problem.id === id)
+    assert.ok(entry && "original" in entry && entry.original, id)
+    assert.equal(entry.importedOn, "2026-12-08", id)
+  }
+  assert.deepEqual(Object.keys(f2OwnerRatings).sort(), [...f2Ids].sort())
   for (const [id, rating] of Object.entries(f2OwnerRatings)) {
     assert.ok(originalSet.has(id), id)
     assert.equal(getEstimatedProblemElo(id), rating, id)
