@@ -1,0 +1,332 @@
+{
+  "problemId": "ipho-2004-t1",
+  "version": "a8918a5586cbebca4af6dbe12c56661edb38656611bb57e433ba26f4a9e13c1d",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "Force F_p between the plates",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "\\epsilon_0",
+        "V",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the signed force as in the official solution, negative for attraction. Use R, epsilon_0, V and d."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Coefficient chi",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "r",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use epsilon_0, r and d, with the sign of the official solution."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Threshold voltage V_th",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "g",
+        "d",
+        "\\chi"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\chi",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, g, d and chi. Treat chi as its magnitude here, as the official answer does."
+    },
+    {
+      "id": "d.alpha",
+      "sourcePart": "d",
+      "label": "Coefficient alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta",
+        "\\chi",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "\\chi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta, chi and m, with 0<eta<1."
+    },
+    {
+      "id": "d.beta",
+      "sourcePart": "d",
+      "label": "Coefficient beta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta",
+        "g",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta, g and d."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Coefficient gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta",
+        "\\chi",
+        "m",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "\\chi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta, chi, m and d, with 0<eta<1."
+    },
+    {
+      "id": "f.voltage",
+      "sourcePart": "f",
+      "label": "Critical voltage V_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta",
+        "m",
+        "g",
+        "d",
+        "\\chi"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\chi",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta, m, g, d and chi."
+    },
+    {
+      "id": "f.current",
+      "sourcePart": "f",
+      "label": "Critical current I_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta",
+        "g",
+        "m",
+        "\\chi"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\chi",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta, g, m and chi."
+    },
+    {
+      "id": "f.sketch",
+      "sourcePart": "f",
+      "label": "Sketch of the I-V characteristics",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch I against V/V_th for rising and falling voltage from 0 to 3, with the hysteresis between V_c and V_th. This sketch is self-review."
+    }
+  ]
+}
