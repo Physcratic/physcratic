@@ -147,7 +147,8 @@
   "apho-2015-t1": {
     "title": "Question 1",
     "url": "https://cdn.phoxiv.org/olympiads/apho/2015/T1.pdf",
-    "untitled": true
+    "untitled": true,
+    "editorialTitle": "Fractional Quantum Hall Effect (FQHE)"
   },
   "apho-2015-t2": {
     "title": "How are aurora ignited by the solar wind?",
@@ -156,7 +157,8 @@
   "apho-2015-t3": {
     "title": "Question 3",
     "url": "https://cdn.phoxiv.org/olympiads/apho/2015/T3.pdf",
-    "untitled": true
+    "untitled": true,
+    "editorialTitle": "Fabry-Perot (F-P) Etalon"
   },
   "apho-2006-t2": {
     "title": "Oscillator damped by sliding friction",
@@ -165,12 +167,14 @@
   "apho-2014-t2": {
     "title": "Question 2",
     "url": "https://cdn.phoxiv.org/olympiads/apho/2014/T2.pdf",
-    "untitled": true
+    "untitled": true,
+    "editorialTitle": "Electron Biprism"
   },
   "apho-2014-t3": {
     "title": "Question 3",
     "url": "https://cdn.phoxiv.org/olympiads/apho/2014/T3.pdf",
-    "untitled": true
+    "untitled": true,
+    "editorialTitle": "Gravitational Lensing"
   },
   "apho-2013-t1": {
     "title": "Conductors in Conducting Liquid",
@@ -227,5 +231,72 @@
   "ipho-2021-t3": {
     "title": "Particles and Waves",
     "url": "https://olimpicos.net/files/ipho/IPhO_2021_Q3.pdf"
+  },
+  "ipho-2004-t1": {
+    "title": "“Ping-Pong” Resistor",
+    "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-statement/document.pdf"
+  },
+  "ipho-2004-t2": {
+    "title": "Rising Balloon",
+    "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-statement/document.pdf"
+  },
+  "ipho-2005-t3": {
+    "title": "Neutrons in a Gravitational Field",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_T3_EN.pdf"
+  },
+  "ipho-2007-t1": {
+    "title": "Blue",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T1_EN.pdf",
+    "untitled": true
+  },
+  "ipho-2007-t3": {
+    "title": "Pink",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T3_EN.pdf",
+    "untitled": true
+  },
+  "ipho-2008-t3": {
+    "title": "Change of Air Temperature with Altitude, Atmospheric Stability and Air Pollution",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_T3_EN.pdf"
+  },
+  "ipho-2009-t3": {
+    "title": "Why Are Stars So Large?",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_T3_EN.pdf"
+  },
+  "ipho-2010-t3": {
+    "title": "Simple model of an atomic nucleus",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_T3_EN.pdf"
+  },
+  "ipho-2011-t2": {
+    "title": "An Electrified Soap Bubble",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T2_EN.pdf"
+  },
+  "ipho-2011-t3": {
+    "title": "To Commemorate the Centenary of Rutherford’s Atomic Nucleus: the Scattering of an Ion by a Neutral Atom",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T3_EN.pdf"
+  },
+  "ipho-2012-t1": {
+    "title": "Focus on sketches",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T1_EN.pdf"
+  },
+  "ipho-2012-t3": {
+    "title": "Protostar formation",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T3_EN.pdf"
+  },
+  "ipho-2014-t1": {
+    "title": "Problem 1",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T1_EN.pdf",
+    "editorialTitle": "Three Problems"
+  },
+  "ipho-2014-t2": {
+    "title": "Van der Waals equation of state",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T2_EN.pdf"
+  },
+  "ipho-2016-t3": {
+    "title": "Large Hadron Collider",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_T3_EN.pdf"
+  },
+  "ipho-2017-t1": {
+    "title": "Dark Matter",
+    "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_T1_EN.pdf"
   }
 }
