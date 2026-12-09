@@ -1,0 +1,593 @@
+{
+  "problemId": "ipho-2023-t1",
+  "version": "9e5962aa9ec9e63c91660e1b62aaf9b326621367af314a1562d425a72b785b5c",
+  "parts": [
+    {
+      "id": "a.1.v0",
+      "sourcePart": "A.1",
+      "label": "Initial velocity v_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use I_0 and M."
+    },
+    {
+      "id": "a.1.tau",
+      "sourcePart": "A.1",
+      "label": "Relaxation time tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M and gamma."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Velocity v(t) and range of t_i",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write v(t) as a sum over collisions and give the range of t_i. Compare with the official answer. This is self-review."
+    },
+    {
+      "id": "b.1.mean",
+      "sourcePart": "B.1",
+      "label": "Mean displacement",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the mean of Delta x(t)."
+    },
+    {
+      "id": "b.1.msd",
+      "sourcePart": "B.1",
+      "label": "Mean square displacement",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C",
+        "\\delta",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C, delta and t."
+    },
+    {
+      "id": "b.2.alpha",
+      "sourcePart": "B.2",
+      "label": "Exponent alpha",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter alpha."
+    },
+    {
+      "id": "b.2.beta",
+      "sourcePart": "B.2",
+      "label": "Exponent beta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter beta."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Flux N_+(x_0)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "n_x",
+        "v",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n for n(x_0), n_x for dn/dx at x_0, v and delta."
+    },
+    {
+      "id": "c.2.flux",
+      "sourcePart": "C.2",
+      "label": "Diffusion flux J_D(x_0)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_x",
+        "C",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n_x for dn/dx at x_0, C and delta."
+    },
+    {
+      "id": "c.2.d",
+      "sourcePart": "C.2",
+      "label": "Diffusion coefficient D",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C and delta."
+    },
+    {
+      "id": "c.2.msd",
+      "sourcePart": "C.2",
+      "label": "Mean square displacement",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "D",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use D and t."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Gradient dn/dx",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "k",
+        "T",
+        "Q",
+        "E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n, k, T, Q and E."
+    },
+    {
+      "id": "c.4.mean",
+      "sourcePart": "C.4",
+      "label": "Mean velocity",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "E",
+        "\\gamma",
+        "t",
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, E, gamma, t and tau. Write exponentials with exp."
+    },
+    {
+      "id": "c.4.u",
+      "sourcePart": "C.4",
+      "label": "Terminal velocity u",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "E",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, E and gamma."
+    },
+    {
+      "id": "c.5",
+      "sourcePart": "C.5",
+      "label": "Diffusion coefficient D",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "T",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, T and gamma."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Estimate of N_A",
+      "kind": "numeric",
+      "unit": "1/mol",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter per mole."
+    },
+    {
+      "id": "d.2.msd",
+      "sourcePart": "D.2",
+      "label": "Mean square displacement",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u",
+        "D",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use u, D and t."
+    },
+    {
+      "id": "d.2.tstar",
+      "sourcePart": "D.2",
+      "label": "Crossover time t*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "D",
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use D and u."
+    },
+    {
+      "id": "d.2.graph",
+      "sourcePart": "D.2",
+      "label": "Power laws and log log graph",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the small and large t power laws and sketch the graph with t*. This is self-review."
+    },
+    {
+      "id": "d.3.small",
+      "sourcePart": "D.3",
+      "label": "Small t law",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "D",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use D and t."
+    },
+    {
+      "id": "d.3.mid",
+      "sourcePart": "D.3",
+      "label": "Intermediate t law",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u_0",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "u_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use u_0 and t."
+    },
+    {
+      "id": "d.3.large",
+      "sourcePart": "D.3",
+      "label": "Large t law",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u_0",
+        "\\delta_0",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "u_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use u_0, delta_0 and t."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "E.1",
+      "label": "Critical NaCl concentration c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "B",
+        "\\epsilon",
+        "k",
+        "T",
+        "N_A",
+        "A",
+        "q"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use B, epsilon, k, T, N_A, A and q. Here e is Euler's number."
+    }
+  ]
+}
