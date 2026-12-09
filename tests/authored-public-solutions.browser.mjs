@@ -198,7 +198,7 @@ try{
    if(enabled)process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';else delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;
    const noteContext=await browser.newContext();await noteContext.addCookies([{name:'test_user',value:'student',url:origin}]);const notePage=await noteContext.newPage();notePage.on('pageerror',e=>errors.push(e.message));
    await notePage.goto(origin+'/?problem='+manual.id);await notePage.getByRole('tab',{name:'Worked solution',exact:true}).waitFor();
-   await notePage.getByRole('heading',{name:'Check',exact:true}).waitFor();
+   await notePage.getByRole('heading',{name:'Step 3: Check',exact:true}).waitFor();
    const note=notePage.getByText(/^Your answer is saved to your account but not checked automatically\./);await note.waitFor();
    assert.equal(await notePage.getByText(/^Only final answers are checked\./).count(),0);
    assert.equal(await notePage.getByText('Community-authored problem. Text and diagrams as published.',{exact:true}).count(),0);
