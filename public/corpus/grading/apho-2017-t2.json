@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2017-t2",
-  "version": "e24c61105da2133b63af582805b6f4996307412f6dd08581601c0855308c95a7",
+  "version": "3c13b473c6663471977bc057d0a9d1730bc7501dfa59e6ccb9bf7b713d292586",
   "parts": [
     {
       "id": "a1",
@@ -409,7 +409,7 @@
       "sourcePart": "B.5",
       "label": "Halving time T_SS",
       "kind": "numeric",
-      "unit": "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
+      "unit": "Gy",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter giga years."
@@ -608,7 +608,7 @@
       "sourcePart": "D.3",
       "label": "Critical radius a_1",
       "kind": "numeric",
-      "unit": "pc An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
+      "unit": "pc",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter parsecs. The official main variant gives 10.8 pc. Its alternative variant gives 2.7 pc."
@@ -628,7 +628,7 @@
       "sourcePart": "D.5",
       "label": "Radius a_2",
       "kind": "numeric",
-      "unit": "pc An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
+      "unit": "pc",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter parsecs. The official alternative variant from D.3 gives 0.010 pc."
@@ -638,7 +638,7 @@
       "sourcePart": "D.6",
       "label": "Slingshot time T_2",
       "kind": "numeric",
-      "unit": "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
+      "unit": "Gy",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter giga years. The official alternative variant gives 0.0068 Gy."
@@ -648,7 +648,7 @@
       "sourcePart": "D.6",
       "label": "Gravitational wave time T_3",
       "kind": "numeric",
-      "unit": "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
+      "unit": "Gy",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter giga years. The official alternative variant gives 0.0017 Gy."
@@ -658,7 +658,7 @@
       "sourcePart": "D.7",
       "label": "Total evolution time T_ev",
       "kind": "numeric",
-      "unit": "Gy An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working.",
+      "unit": "Gy",
       "symbols": [],
       "symbolConditions": [],
       "help": "Enter giga years. The official alternative variant gives 0.13 Gy."
