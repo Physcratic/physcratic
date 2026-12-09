@@ -1,0 +1,528 @@
+{
+  "problemId": "ipho-2019-t3",
+  "version": "51f97adb5a30589d8d22245853f8c2c0ccf6b6e865e24b4c7a49988d5bc6bde7",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Largest wavelength lambda_max",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Volume amplitude V_1(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "k",
+        "V_0",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, k, V_0 and x."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A.3",
+      "label": "Pressure amplitude p_1(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "\\omega",
+        "k",
+        "\\rho_0",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, omega, k, rho_0 and x."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A.4",
+      "label": "Speed of sound c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "p_0",
+        "\\rho_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma, p_0 and rho_0."
+    },
+    {
+      "id": "a5",
+      "sourcePart": "A.5",
+      "label": "Temperature amplitude T_1(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "k",
+        "\\gamma",
+        "T_0",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [],
+          "min": 1.2,
+          "max": 1.7
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, k, gamma, T_0 and x."
+    },
+    {
+      "id": "a6",
+      "sourcePart": "A.6",
+      "label": "Direction of heat flow at A, B and C",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say where heat flows into and out of the gas and compare with the worked solution."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B.1",
+      "label": "Stack temperature amplitude T_st",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "\\tau",
+        "\\ell"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, tau and ell."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Critical temperature difference tau_cr",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "\\ell",
+        "\\gamma",
+        "T_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [],
+          "min": 1.2,
+          "max": 1.7
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, ell, gamma and T_0."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Heat flow dQ/dt",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_0",
+        "P",
+        "\\gamma",
+        "p_0",
+        "W"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [],
+          "min": 1.2,
+          "max": 1.7
+        },
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_0, P for dp/dt, gamma, p_0 and W for dV/dt."
+    },
+    {
+      "id": "b4.va",
+      "sourcePart": "B.4",
+      "label": "Volume coefficient V_a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_a",
+        "\\gamma",
+        "\\beta",
+        "\\omega",
+        "a",
+        "\\ell",
+        "\\tau",
+        "\\tau_{cr}",
+        "V_0",
+        "p_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [],
+          "min": 1.2,
+          "max": 1.7
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_a, gamma, beta, omega, a, ell, tau, tau_cr, V_0 and p_0."
+    },
+    {
+      "id": "b4.vb",
+      "sourcePart": "B.4",
+      "label": "Volume coefficient V_b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_b",
+        "V_0",
+        "\\gamma",
+        "p_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [],
+          "min": 1.2,
+          "max": 1.7
+        },
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_b, V_0, gamma and p_0."
+    },
+    {
+      "id": "b5",
+      "sourcePart": "B.5",
+      "label": "Total work W_tot",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega",
+        "\\gamma",
+        "\\beta",
+        "\\tau",
+        "\\tau_{cr}",
+        "k",
+        "a",
+        "S"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [],
+          "min": 1.2,
+          "max": 1.7
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega, gamma, beta, tau, tau_cr, k, a and S."
+    },
+    {
+      "id": "b6",
+      "sourcePart": "B.6",
+      "label": "Transported heat Q_tot",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega",
+        "\\beta",
+        "\\tau",
+        "\\tau_{cr}",
+        "a",
+        "S",
+        "\\ell"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega, beta, tau, tau_cr, a, S and ell."
+    },
+    {
+      "id": "b7",
+      "sourcePart": "B.7",
+      "label": "Efficiency eta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\tau_{cr}",
+        "\\tau",
+        "\\eta_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\tau_{cr}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use tau_cr, tau and eta_c for the Carnot efficiency."
+    }
+  ]
+}

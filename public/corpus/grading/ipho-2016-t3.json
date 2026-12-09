@@ -1,0 +1,367 @@
+{
+  "problemId": "ipho-2016-t3",
+  "version": "29bf4a0c0688a4e43e2cebf0df980034e918ca39fd252021c5016170e71f86f4",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Final proton velocity v",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "m_p",
+        "V",
+        "e"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, m_p, V and e for the elementary charge."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A2",
+      "label": "Relative deviation Delta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number, for example 3.63e-11."
+    },
+    {
+      "id": "a3.formula",
+      "sourcePart": "A3",
+      "label": "Magnetic flux density B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "e",
+        "c",
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E, e for the elementary charge, c and L."
+    },
+    {
+      "id": "a3.value",
+      "sourcePart": "A3",
+      "label": "Numerical flux density B",
+      "kind": "numeric",
+      "unit": "T",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter tesla."
+    },
+    {
+      "id": "a4.a",
+      "sourcePart": "A4",
+      "label": "Exponent of a",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "P_rad is proportional to a to this power."
+    },
+    {
+      "id": "a4.q",
+      "sourcePart": "A4",
+      "label": "Exponent of q",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "P_rad is proportional to q to this power."
+    },
+    {
+      "id": "a4.c",
+      "sourcePart": "A4",
+      "label": "Exponent of c",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "P_rad is proportional to c to this power."
+    },
+    {
+      "id": "a4.epsilon",
+      "sourcePart": "A4",
+      "label": "Exponent of epsilon_0",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "P_rad is proportional to epsilon_0 to this power."
+    },
+    {
+      "id": "a5",
+      "sourcePart": "A5",
+      "label": "Total radiated power P_tot",
+      "kind": "numeric",
+      "unit": "kW",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilowatts."
+    },
+    {
+      "id": "a6.formula",
+      "sourcePart": "A6",
+      "label": "Time T in the accelerating field",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "d",
+        "V",
+        "e",
+        "m_p",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use d, V, e for the elementary charge, m_p and c."
+    },
+    {
+      "id": "a6.value",
+      "sourcePart": "A6",
+      "label": "Numerical time T",
+      "kind": "numeric",
+      "unit": "ns",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanoseconds."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Rest mass m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p",
+        "l",
+        "c",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "c",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "t",
+          "assumptions": [],
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "help": "Use p, l, c and t."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B2",
+      "label": "Minimal detector length l",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "Particle mass m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "r",
+        "B",
+        "t",
+        "R",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [],
+          "min": 2,
+          "max": 4
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "R",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "c",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use e for the elementary charge, r, B, t, R and c. Write the arc as arcsin(R/(2r))."
+    },
+    {
+      "id": "b4.a",
+      "sourcePart": "B4",
+      "label": "Mass of particle A",
+      "kind": "numeric",
+      "unit": "MeV/c^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV/c^2."
+    },
+    {
+      "id": "b4.b",
+      "sourcePart": "B4",
+      "label": "Mass of particle B",
+      "kind": "numeric",
+      "unit": "MeV/c^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV/c^2."
+    },
+    {
+      "id": "b4.c",
+      "sourcePart": "B4",
+      "label": "Mass of particle C",
+      "kind": "numeric",
+      "unit": "MeV/c^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV/c^2."
+    },
+    {
+      "id": "b4.d",
+      "sourcePart": "B4",
+      "label": "Mass of particle D",
+      "kind": "numeric",
+      "unit": "MeV/c^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV/c^2."
+    },
+    {
+      "id": "b4.identify",
+      "sourcePart": "B4",
+      "label": "Identification of the four particles",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Name each particle and compare with the worked solution."
+    }
+  ]
+}

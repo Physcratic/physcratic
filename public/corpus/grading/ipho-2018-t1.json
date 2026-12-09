@@ -1,0 +1,277 @@
+{
+  "problemId": "ipho-2018-t1",
+  "version": "6afb4a97ec093a87460183e581835c8b2dc948bc5e6de3b30ec1c8fa9007b6b2",
+  "parts": [
+    {
+      "id": "a1.n",
+      "sourcePart": "A.1",
+      "label": "Exponent n",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a whole number."
+    },
+    {
+      "id": "a1.alpha",
+      "sourcePart": "A.1",
+      "label": "Constant alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_1",
+        "M_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M_1 and M_2."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Kinetic term A(mu, Omega, L)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "L",
+        "\\Omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu, L and Omega."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A.3",
+      "label": "Constant beta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b1.k",
+      "sourcePart": "B.1",
+      "label": "Constant k",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega."
+    },
+    {
+      "id": "b1.a1",
+      "sourcePart": "B.1",
+      "label": "Constant a_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b1.a2",
+      "sourcePart": "B.1",
+      "label": "Constant a_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b1.a3",
+      "sourcePart": "B.1",
+      "label": "Constant a_3",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b1.b1",
+      "sourcePart": "B.1",
+      "label": "Constant b_1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b1.b2",
+      "sourcePart": "B.1",
+      "label": "Constant b_2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b1.b3",
+      "sourcePart": "B.1",
+      "label": "Constant b_3",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b1.c12",
+      "sourcePart": "B.1",
+      "label": "Constant c_12 = c_21",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number. All other c_ij are 0."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Constant xi",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Chirp mass M_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu and M."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Exponent p",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "b5.mc",
+      "sourcePart": "B.5",
+      "label": "Chirp mass M_c",
+      "kind": "numeric",
+      "unit": "solar masses",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter solar masses. This is an estimate read from the figure."
+    },
+    {
+      "id": "b5.m",
+      "sourcePart": "B.5",
+      "label": "Total mass M",
+      "kind": "numeric",
+      "unit": "solar masses",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter solar masses. This is an estimate read from the figure."
+    },
+    {
+      "id": "b6.l",
+      "sourcePart": "B.6",
+      "label": "Separation L at collision",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres. This is an order of magnitude estimate."
+    },
+    {
+      "id": "b6.ratio",
+      "sourcePart": "B.6",
+      "label": "Ratio R_sun/R_max",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio. This is an order of magnitude estimate."
+    },
+    {
+      "id": "b6.v",
+      "sourcePart": "B.6",
+      "label": "Ratio v_col/c",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio. This is an order of magnitude estimate."
+    }
+  ]
+}

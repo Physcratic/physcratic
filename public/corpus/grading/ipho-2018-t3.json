@@ -1,0 +1,269 @@
+{
+  "problemId": "ipho-2018-t3",
+  "version": "eaf59d083093a32a69607a6929d8f538e38e5ece11fa22ca2a678f53cddd5a3c",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Flow rate Q_i",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P",
+        "r_0",
+        "i",
+        "N",
+        "\\ell_0",
+        "\\eta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "i",
+          "assumptions": [],
+          "min": 0,
+          "max": 3
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P for Delta P, r_0, i, N, ell_0 and eta."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Flow rate Q_0",
+      "kind": "numeric",
+      "unit": "mL/h",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millilitres per hour."
+    },
+    {
+      "id": "a3.amp",
+      "sourcePart": "A.3",
+      "label": "Amplitude P_out",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_{in}",
+        "\\omega",
+        "L",
+        "C",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_{in}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_in, omega, L, C and R."
+    },
+    {
+      "id": "a3.condition",
+      "sourcePart": "A.3",
+      "label": "Condition for P_out < P_in at low frequency",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the inequality in terms of eta, ell, E, h, r and rho and compare with the worked solution."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A.4",
+      "label": "Maximum wall thickness h",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B.1",
+      "label": "Volume fraction v",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "\\kappa"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1
+        },
+        {
+          "symbol": "\\kappa",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use mu and kappa."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Temperature at the tumour centre",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "R_T",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter kelvin in SI units. Use q for the heating power per unit volume, R_T and k."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Minimum heating power",
+      "kind": "numeric",
+      "unit": "kW/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kW per cubic metre."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Relative flow change in the thinnest vessels",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "K_N",
+        "v",
+        "P_{cap}",
+        "p_c",
+        "d",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K_N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "P_{cap}",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "p_c",
+          "assumptions": [],
+          "min": 5,
+          "max": 10
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N, K_N, v, P_cap, p_c, d for delta r_c and r for r_N-1."
+    }
+  ]
+}

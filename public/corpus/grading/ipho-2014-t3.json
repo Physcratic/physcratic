@@ -1,0 +1,380 @@
+{
+  "problemId": "ipho-2014-t3",
+  "version": "440eff0ba58386234b1722299ece64a9c1afc5c8895e31cb1b6a12ee711042d3",
+  "parts": [
+    {
+      "id": "a1.n0",
+      "sourcePart": "A1",
+      "label": "Constant n_0",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the value of n_0."
+    },
+    {
+      "id": "a1.a",
+      "sourcePart": "A1",
+      "label": "Constant a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Z_{ext}",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Z_{ext}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Z_ext and r."
+    },
+    {
+      "id": "a1.b",
+      "sourcePart": "A1",
+      "label": "Constant b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Z_{ext}",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Z_{ext}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Z_ext and r."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A2",
+      "label": "Equilibrium electron density with both ionizers",
+      "kind": "numeric",
+      "unit": "cm^-3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number density in cm^-3, for example 20e10."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A3",
+      "label": "Current I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "\\beta",
+        "U",
+        "S",
+        "r",
+        "L",
+        "Z_{ext}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "U",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z_{ext}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e for the elementary charge, beta, U, S, r, L and Z_ext."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A4",
+      "label": "Resistivity at low voltage",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "\\beta",
+        "r",
+        "Z_{ext}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z_{ext}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, beta, r and Z_ext."
+    },
+    {
+      "id": "b1.a1",
+      "sourcePart": "B1",
+      "label": "Constant A_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha."
+    },
+    {
+      "id": "b1.a2",
+      "sourcePart": "B1",
+      "label": "Constant A_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "Z_{ext}",
+        "S",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z_{ext}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, Z_ext, S and alpha."
+    },
+    {
+      "id": "b2.b1",
+      "sourcePart": "B2",
+      "label": "Constant B_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C_1"
+      ],
+      "symbolConditions": [],
+      "help": "Use C_1."
+    },
+    {
+      "id": "b2.b2",
+      "sourcePart": "B2",
+      "label": "Constant B_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "Ion current I_i(L) at the anode",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the value of I_i at x = L."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B4",
+      "label": "Ratio I_e(0)/I_i(0) at the cathode",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the ratio of the electron current to the ion current at x = 0."
+    },
+    {
+      "id": "b5",
+      "sourcePart": "B5",
+      "label": "Total current I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "Z_{ext}",
+        "S",
+        "\\alpha",
+        "L",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z_{ext}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.01,
+          "max": 0.1
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, Z_ext, S, alpha, L and gamma. Write the exponential as exp(-alpha L)."
+    },
+    {
+      "id": "b6",
+      "sourcePart": "B6",
+      "label": "Critical length L_cr",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha and gamma."
+    }
+  ]
+}
