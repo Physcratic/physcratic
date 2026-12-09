@@ -8,7 +8,7 @@
       "path": "/corpus/english-problems/ipho-2026-t1.json",
       "statementFormat": "html",
       "solutionFormat": "html",
-      "answerFields": false,
+      "answerFields": true,
       "next": "answer-field-review"
     },
     {
@@ -16,7 +16,7 @@
       "path": "/corpus/english-problems/ipho-2026-t2.json",
       "statementFormat": "html",
       "solutionFormat": "html",
-      "answerFields": false,
+      "answerFields": true,
       "next": "answer-field-review"
     },
     {
@@ -24,7 +24,7 @@
       "path": "/corpus/english-problems/ipho-2026-t3.json",
       "statementFormat": "html",
       "solutionFormat": "html",
-      "answerFields": false,
+      "answerFields": true,
       "next": "answer-field-review"
     },
     {
