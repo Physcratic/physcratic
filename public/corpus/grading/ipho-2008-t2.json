@@ -1,0 +1,292 @@
+{
+  "problemId": "ipho-2008-t2",
+  "version": "8cb67a43c7d9129c0261f98279c4194817249fdc2c17fa6c9c161ced1086c729",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Wave front at t_1",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Describe and draw the cone envelope of the spherical wavelets and its two straight lines in a plane through the trajectory. This drawing is self-review."
+    },
+    {
+      "id": "1.2",
+      "sourcePart": "1.2",
+      "label": "Angle phi between front and trajectory",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\beta",
+        "n"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.9,
+          "max": 0.99
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.2,
+          "max": 1.5
+        }
+      ],
+      "help": "Use beta and n, with beta*n>1. Enter radians."
+    },
+    {
+      "id": "2.sketch",
+      "sourcePart": "2",
+      "label": "Why a ring forms",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Explain with a sketch why every Cherenkov ray at angle theta is focused onto one circle in the focal plane. This is self-review."
+    },
+    {
+      "id": "2.centre",
+      "sourcePart": "2",
+      "label": "Distance FO from the focus to the ring centre",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "f",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.01,
+          "max": 0.1
+        }
+      ],
+      "help": "Use f and alpha, to first order in alpha."
+    },
+    {
+      "id": "2.radius",
+      "sourcePart": "2",
+      "label": "Ring radius r",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "f",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.01,
+          "max": 0.1
+        }
+      ],
+      "help": "Use f and theta, to first order in theta."
+    },
+    {
+      "id": "3.1.p",
+      "sourcePart": "3.1",
+      "label": "P_min for protons",
+      "kind": "numeric",
+      "unit": "atm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter atmospheres."
+    },
+    {
+      "id": "3.1.k",
+      "sourcePart": "3.1",
+      "label": "P_min for kaons",
+      "kind": "numeric",
+      "unit": "atm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter atmospheres."
+    },
+    {
+      "id": "3.1.pi",
+      "sourcePart": "3.1",
+      "label": "P_min for pions",
+      "kind": "numeric",
+      "unit": "atm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter atmospheres."
+    },
+    {
+      "id": "3.2.pressure",
+      "sourcePart": "3.2",
+      "label": "Pressure P_1/2",
+      "kind": "numeric",
+      "unit": "atm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter atmospheres. The official value is given to one significant figure."
+    },
+    {
+      "id": "3.2.kaon",
+      "sourcePart": "3.2",
+      "label": "Kaon angle theta_K",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "3.2.pion",
+      "sourcePart": "3.2",
+      "label": "Pion angle theta_pi",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "3.2.protons",
+      "sourcePart": "3.2",
+      "label": "Proton ring at this pressure",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say whether the proton ring can be observed at P_1/2 and why. This is self-review."
+    },
+    {
+      "id": "4.1.kaon",
+      "sourcePart": "4.1",
+      "label": "dtheta_K/dp",
+      "kind": "numeric",
+      "unit": "degrees per GeV/c",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees per GeV/c."
+    },
+    {
+      "id": "4.1.pion",
+      "sourcePart": "4.1",
+      "label": "dtheta_pi/dp",
+      "kind": "numeric",
+      "unit": "degrees per GeV/c",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees per GeV/c. The official value is given to one significant figure."
+    },
+    {
+      "id": "4.2",
+      "sourcePart": "4.2",
+      "label": "Maximal Delta p",
+      "kind": "numeric",
+      "unit": "GeV/c",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter GeV/c. The official value is given to one significant figure."
+    },
+    {
+      "id": "5.1",
+      "sourcePart": "5.1",
+      "label": "T_min as a multiple of Mc^2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number k in T_min = k*M*c^2 for water with n=1.33."
+    },
+    {
+      "id": "5.2.alpha",
+      "sourcePart": "5.2",
+      "label": "T_min for alpha particles",
+      "kind": "numeric",
+      "unit": "GeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter GeV."
+    },
+    {
+      "id": "5.2.electron",
+      "sourcePart": "5.2",
+      "label": "T_min for electrons",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV."
+    },
+    {
+      "id": "5.2.which",
+      "sourcePart": "5.2",
+      "label": "Which particles Cherenkov saw",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say which particles produced the light Cherenkov observed and why. This is self-review."
+    },
+    {
+      "id": "6.1",
+      "sourcePart": "6.1",
+      "label": "Angular difference delta theta",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "6.2.1.dispersion",
+      "sourcePart": "6.2.1",
+      "label": "Broadening due to dispersion",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the half width at half height in degrees."
+    },
+    {
+      "id": "6.2.1.momentum",
+      "sourcePart": "6.2.1",
+      "label": "Broadening due to the momentum spread",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the half width at half height in degrees. The official value is given to one significant figure."
+    },
+    {
+      "id": "6.2.2",
+      "sourcePart": "6.2.2",
+      "label": "Colour from inner to outer edge",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Describe how the ring colour changes from the inner edge to the outer edge. Compare with the official solution. This is self-review."
+    }
+  ]
+}

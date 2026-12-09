@@ -1,0 +1,609 @@
+{
+  "problemId": "apho-2019-t1",
+  "version": "14120e358158bb7f31d8b9c2b1426632affa2a5a5494371e85a1dff4f710ab4a",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Wave speed in the cable",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c_0",
+        "\\varepsilon_r",
+        "\\mu_r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c_0, varepsilon_r and mu_r."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Electric field E(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Delta",
+        "q",
+        "\\Delta",
+        "x",
+        "\\varepsilon_r",
+        "\\varepsilon_0",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Delta q, Delta x, varepsilon_r, varepsilon_0 and r."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Capacitance per unit length C_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\varepsilon_r",
+        "\\varepsilon_0",
+        "a",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "help": "Use varepsilon_r, varepsilon_0, a and b."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Inductance per unit length L_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_r",
+        "\\mu_0",
+        "a",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "help": "Use mu_r, mu_0, a and b."
+    },
+    {
+      "id": "a.5.i",
+      "sourcePart": "A.5",
+      "label": "Impedance of a semi-infinite cable",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show that Z_0=sqrt(L_x/C_x). This proof is self-review."
+    },
+    {
+      "id": "a.5.ii",
+      "sourcePart": "A.5",
+      "label": "Radius ratio b/a",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless ratio."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Characteristic impedance of the wire over a plane",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "d",
+        "a",
+        "\\mu_r",
+        "\\mu_0",
+        "\\varepsilon_r",
+        "\\varepsilon_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\mu_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use d, a, mu_r, mu_0, varepsilon_r and varepsilon_0."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Reflectance Gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Z_1",
+        "Z_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Z_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Z_1 and Z_0."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Condition for a pi phase change",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "State the condition on Z_1 and Z_0 and compare with the official solution. This is self-review."
+    },
+    {
+      "id": "d.1.i",
+      "sourcePart": "D.1",
+      "label": "Potential of the dot phi_n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_g",
+        "n",
+        "e",
+        "C_g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_g, n, e and C_g, with e the positive elementary charge."
+    },
+    {
+      "id": "d.1.ii",
+      "sourcePart": "D.1",
+      "label": "Addition energy Delta E_n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "C_g",
+        "n",
+        "V_g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, C_g, n and V_g."
+    },
+    {
+      "id": "d.2",
+      "sourcePart": "D.2",
+      "label": "Maximum addition energy E_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "C_g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e and C_g."
+    },
+    {
+      "id": "d.3",
+      "sourcePart": "D.3",
+      "label": "Temperature condition",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "State the condition on k_B T and compare with the official solution. This is self-review."
+    },
+    {
+      "id": "d.4.i",
+      "sourcePart": "D.4",
+      "label": "Tunnelling time",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_t",
+        "C_t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R_t and C_t."
+    },
+    {
+      "id": "d.4.ii",
+      "sourcePart": "D.4",
+      "label": "Lower bound on R_t",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "C_g",
+        "e",
+        "C_t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the bound that R_t must exceed. Use h, C_g, e and C_t."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "E.1",
+      "label": "Change in reflectance",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless change."
+    },
+    {
+      "id": "e.2.formula",
+      "sourcePart": "E.2",
+      "label": "Inductance L_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_{rf}",
+        "C_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_{rf}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_rf and C_0."
+    },
+    {
+      "id": "e.2.l0",
+      "sourcePart": "E.2",
+      "label": "Inductance L_0",
+      "kind": "numeric",
+      "unit": "μH",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter microhenries."
+    },
+    {
+      "id": "e.2.gamma",
+      "sourcePart": "E.2",
+      "label": "Change in reflectance",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless change."
+    },
+    {
+      "id": "f.1.omega",
+      "sourcePart": "F.1",
+      "label": "Angular frequency omega_rf",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L_0",
+        "C_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L_0 and C_0."
+    },
+    {
+      "id": "f.1.zc",
+      "sourcePart": "F.1",
+      "label": "Impedance Z_C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C_q",
+        "Z_0",
+        "C_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C_q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C_q, Z_0 and C_0."
+    },
+    {
+      "id": "f.2",
+      "sourcePart": "F.2",
+      "label": "Circuit with an added element",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw where the extra element goes and give its value. Compare with the official series capacitance. This is self-review."
+    }
+  ]
+}

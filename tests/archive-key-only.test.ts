@@ -10,8 +10,9 @@ import type { ImportedProblem } from "../lib/imported-corpus-schema";
 import pdfRecord from "../public/corpus/english-problems/apho-2018-t1.json";
 
 globalThis.React = React;
-// A PDF only problem. Its boxes turn on once a key file has its id, which the build writes into answer-field-ids.json.
-const id = "apho-2018-t1";
+// A PDF only document under a catalogue id with no key yet. Its boxes turn on once a key file has its id, which the build
+// writes into answer-field-ids.json. Only the id decides that, so a key file can key any one problem without breaking this.
+const id = catalogProblems.find(p => !hasOlympiadAnswerFields(p.id))!.id;
 const keyedIds = [id];
 
 test("a keyed PDF only problem shows the answer check, and the same problem without a key shows none", () => {
@@ -20,7 +21,7 @@ test("a keyed PDF only problem shows the answer check, and the same problem with
   assert.equal((keyed.match(/aria-label="Check your answer"/g) ?? []).length, 1);
   assert.match(keyed, /Loading answer fields/);
   assert.equal(archiveAnswer({ problemId: id, checkedFields: hasOlympiadAnswerFields(id) }), null);
-  const problem = catalogProblems.find(p => p.id === id)!;
+  const problem = { ...catalogProblems.find(p => p.id === "apho-2018-t1")!, id };
   const page = renderToStaticMarkup(createElement(ImportedProblemReader, { asPage: true, problem, initialData: pdfRecord as ImportedProblem }));
   assert.doesNotMatch(page, /aria-label="Check your answer"/);
   assert.match(page, /Answers to this problem are not checked automatically\./);

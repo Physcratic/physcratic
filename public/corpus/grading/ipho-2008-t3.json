@@ -1,0 +1,580 @@
+{
+  "problemId": "ipho-2008-t3",
+  "version": "cc31c1a6c4b418e5dc7b08cb24868807eef6f7dd3a471ee9930562c39ba1d896",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Pressure p(z) at uniform temperature",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "\\mu",
+        "g",
+        "z",
+        "R",
+        "T_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write p_0 for p(0). Use mu for the molar mass of air, g, z, R and T_0."
+    },
+    {
+      "id": "1.2.1",
+      "sourcePart": "1.2.1",
+      "label": "Pressure p(z) with a linear lapse rate",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "\\Lambda",
+        "z",
+        "T_0",
+        "\\mu",
+        "g",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Lambda",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write p_0 for p(0) and T_0 for T(0). Use Lambda, z, mu, g and R."
+    },
+    {
+      "id": "1.2.2",
+      "sourcePart": "1.2.2",
+      "label": "Threshold of Lambda for free convection",
+      "kind": "numeric",
+      "unit": "K/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Free convection occurs when Lambda is above this value. Enter kelvin per metre."
+    },
+    {
+      "id": "2.1",
+      "sourcePart": "2.1",
+      "label": "Expression of G",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "\\mu",
+        "g",
+        "R",
+        "T_p",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.2,
+          "max": 1.6
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write T_p for the parcel temperature and T for the surrounding air temperature. Use gamma, mu, g and R."
+    },
+    {
+      "id": "2.2.1",
+      "sourcePart": "2.2.1",
+      "label": "Dry adiabatic lapse rate Gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "\\mu",
+        "g",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.2,
+          "max": 1.6
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma, mu, g and R."
+    },
+    {
+      "id": "2.2.2",
+      "sourcePart": "2.2.2",
+      "label": "Numerical Gamma",
+      "kind": "numeric",
+      "unit": "K/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin per metre. The official value is 0.00978 K/m, about 1e-2 K/m."
+    },
+    {
+      "id": "2.2.3",
+      "sourcePart": "2.2.3",
+      "label": "Atmospheric temperature T(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_0",
+        "\\Gamma",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write T_0 for T(0). Use Gamma and z."
+    },
+    {
+      "id": "2.3",
+      "sourcePart": "2.3",
+      "label": "Parcel temperature T_parcel(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_s",
+        "T_0",
+        "\\Lambda",
+        "z",
+        "\\Gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "\\Lambda",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write T_s for T_parcel(0) and T_0 for T(0). Use Lambda, z and Gamma."
+    },
+    {
+      "id": "2.4",
+      "sourcePart": "2.4",
+      "label": "Approximate parcel temperature",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_s",
+        "\\Gamma",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write T_s for T_parcel(0). Use Gamma and z."
+    },
+    {
+      "id": "3.1",
+      "sourcePart": "3.1",
+      "label": "Conditions for stability",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the conditions on Lambda, compared with Gamma, for a stable, unstable and neutral atmosphere. This is self-review."
+    },
+    {
+      "id": "3.2",
+      "sourcePart": "3.2",
+      "label": "Maximal altitude h",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_0",
+        "T_s",
+        "\\Gamma",
+        "\\Lambda"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "T_s",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 1.5
+        },
+        {
+          "symbol": "\\Lambda",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.2,
+          "max": 0.6
+        }
+      ],
+      "help": "Write T_0 for T(0) and T_s for T_parcel(0). Use Gamma and Lambda, with Lambda<Gamma."
+    },
+    {
+      "id": "4.1.low",
+      "sourcePart": "4.1",
+      "label": "Parcel temperature at 96 m",
+      "kind": "numeric",
+      "unit": "degrees Celsius",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees Celsius."
+    },
+    {
+      "id": "4.1.high",
+      "sourcePart": "4.1",
+      "label": "Parcel temperature at 119 m",
+      "kind": "numeric",
+      "unit": "degrees Celsius",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees Celsius."
+    },
+    {
+      "id": "4.2.height",
+      "sourcePart": "4.2",
+      "label": "Mixing height H",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "4.2.temperature",
+      "sourcePart": "4.2",
+      "label": "Parcel temperature at H",
+      "kind": "numeric",
+      "unit": "degrees Celsius",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees Celsius."
+    },
+    {
+      "id": "5.1",
+      "sourcePart": "5.1",
+      "label": "Rate dC/dt",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "L",
+        "W",
+        "H",
+        "u",
+        "C"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "W",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter dC/dt. Use M for the CO emission rate, L, W, H, u and C."
+    },
+    {
+      "id": "5.2",
+      "sourcePart": "5.2",
+      "label": "Concentration C(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "L",
+        "H",
+        "u",
+        "t",
+        "W"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "W",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M, L, H, u, t and W, with C(0)=0."
+    },
+    {
+      "id": "5.3",
+      "sourcePart": "5.3",
+      "label": "Concentration at 8:00 am",
+      "kind": "numeric",
+      "unit": "mg/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter milligrams per cubic metre."
+    }
+  ]
+}

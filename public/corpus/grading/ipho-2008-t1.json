@@ -1,0 +1,176 @@
+{
+  "problemId": "ipho-2008-t1",
+  "version": "b7364299e08d2bcd724eaa0d4a3594842a9e1220198d3ff98fafb7f3b27e7d6e",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Distance TG",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "1.2.a1",
+      "sourcePart": "1.2",
+      "label": "Angle alpha_1",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "1.2.a2",
+      "sourcePart": "1.2",
+      "label": "Angle alpha_2",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "1.3.beta",
+      "sourcePart": "1.3",
+      "label": "Angle beta",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "1.3.m1",
+      "sourcePart": "1.3",
+      "label": "Water mass m_1",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms."
+    },
+    {
+      "id": "2.1.zero",
+      "sourcePart": "2.1",
+      "label": "Torque at alpha = 0",
+      "kind": "numeric",
+      "unit": "N m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed torque in newton metres with the bucket empty. A torque is positive when it tends to increase alpha."
+    },
+    {
+      "id": "2.1.a1",
+      "sourcePart": "2.1",
+      "label": "Torque at alpha_1",
+      "kind": "numeric",
+      "unit": "N m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed torque in newton metres. A torque is positive when it tends to increase alpha."
+    },
+    {
+      "id": "2.1.a2",
+      "sourcePart": "2.1",
+      "label": "Torque at alpha_2",
+      "kind": "numeric",
+      "unit": "N m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed torque in newton metres."
+    },
+    {
+      "id": "2.1.graph",
+      "sourcePart": "2.1",
+      "label": "Graph of mu(alpha)",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch mu(alpha) over one cycle with the values at 0, alpha_1, beta, alpha_2 and alpha_0 marked. This graph is self-review."
+    },
+    {
+      "id": "2.2",
+      "sourcePart": "2.2",
+      "label": "Geometric meaning of W_total and W_pounding",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Identify each work as an area on the mu(alpha) graph. This explanation is self-review."
+    },
+    {
+      "id": "2.3.alpha0",
+      "sourcePart": "2.3",
+      "label": "Maximum angle alpha_0",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "2.3.work",
+      "sourcePart": "2.3",
+      "label": "Work W_pounding",
+      "kind": "numeric",
+      "unit": "J",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter joules."
+    },
+    {
+      "id": "3.1.1",
+      "sourcePart": "3.1.1",
+      "label": "Torque near beta and type of equilibrium",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch mu(alpha) near beta and name the kind of equilibrium. This is self-review."
+    },
+    {
+      "id": "3.1.2",
+      "sourcePart": "3.1.2",
+      "label": "Coefficient of Delta alpha in mu",
+      "kind": "numeric",
+      "unit": "N m/rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write mu as a constant times Delta alpha in radians and enter that signed constant. A torque is positive when it tends to increase alpha."
+    },
+    {
+      "id": "3.1.3",
+      "sourcePart": "3.1.3",
+      "label": "Period tau",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "3.2",
+      "sourcePart": "3.2",
+      "label": "Minimal flow rate Phi_1",
+      "kind": "numeric",
+      "unit": "kg/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms per second."
+    },
+    {
+      "id": "3.3",
+      "sourcePart": "3.3",
+      "label": "Minimal flow rate Phi_2",
+      "kind": "numeric",
+      "unit": "kg/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms per second. The official estimate is given to one significant figure."
+    }
+  ]
+}

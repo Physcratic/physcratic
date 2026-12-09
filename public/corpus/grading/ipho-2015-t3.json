@@ -1,0 +1,211 @@
+{
+  "problemId": "ipho-2015-t3",
+  "version": "1bc7e0e16d436f7d8f70dfd5db367e60b4c0f53c166095f8c0c06a95b520d688",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Fission energy Delta E",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A2",
+      "label": "Number density N of U-235",
+      "kind": "numeric",
+      "unit": "m^-3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter per cubic metre. The official range is 1.650 to 1.750 times 10^26."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A3",
+      "label": "Heat production rate Q",
+      "kind": "numeric",
+      "unit": "W/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts per cubic metre. The official range is 4.800 to 5.000 times 10^8."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A4",
+      "label": "Temperature difference T_c minus T_s",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "a",
+        "\\lambda"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Include the factor k = 1/4. Use Q, a and lambda."
+    },
+    {
+      "id": "a5",
+      "sourcePart": "A5",
+      "label": "Upper limit a_u on the pin radius",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Collision in the CM frame",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the collision in the CM frame with velocities v_b minus v_m, v_a minus v_m, minus v_m and the angle theta. Compare with the official figure."
+    },
+    {
+      "id": "b2.v",
+      "sourcePart": "B2",
+      "label": "Neutron speed v in the CM frame",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "v_b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A and v_b."
+    },
+    {
+      "id": "b2.big-v",
+      "sourcePart": "B2",
+      "label": "Moderator atom speed V in the CM frame",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "v_b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A and v_b."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "G(alpha, theta)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        }
+      ],
+      "help": "Use alpha and theta."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B4",
+      "label": "Maximum fractional energy loss f_l",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a fraction. The official range is 0.170 to 0.190."
+    },
+    {
+      "id": "c1.r",
+      "sourcePart": "C1",
+      "label": "Reactor radius R",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "c1.h",
+      "sourcePart": "C1",
+      "label": "Reactor height H",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "c2.fn",
+      "sourcePart": "C2",
+      "label": "Number of fuel channels F_n",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a whole number. The official range is 380 to 394."
+    },
+    {
+      "id": "c2.m",
+      "sourcePart": "C2",
+      "label": "Mass M of UO2",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms. The official range is 9.000 to 10.00 times 10^4."
+    }
+  ]
+}

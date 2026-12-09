@@ -1,0 +1,185 @@
+{
+  "problemId": "apho-2014-t3",
+  "version": "5f748d6d0406f9e4fb6d1b7932b516f2be69ee3fcb992349fb98988ecc9554a6",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "Lensing diagram",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the ideal layout with the light path, alpha, r_E, theta_E, D_L and D_S. This drawing is self-review."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Image in the ideal case",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the image seen from earth. This drawing is self-review."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Image in the non ideal case",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the image and the source lens system that explains it. This drawing is self-review."
+    },
+    {
+      "id": "d.escape",
+      "sourcePart": "d",
+      "label": "Escape speed v_e",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M and r."
+    },
+    {
+      "id": "d.radius",
+      "sourcePart": "d",
+      "label": "Schwarzschild radius r_S",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M and c."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Schwarzschild radius from alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "r_E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_E",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha and r_E."
+    },
+    {
+      "id": "f",
+      "sourcePart": "f",
+      "label": "Conditions on alpha and theta_E",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Choose one condition for alpha and one for theta_E and compare with the official choice. This choice is self-review."
+    },
+    {
+      "id": "g",
+      "sourcePart": "g",
+      "label": "Schwarzschild radius from observables",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta_E",
+        "D_S",
+        "D_L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_S",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "D_L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use theta_E, D_S and D_L, with D_S larger than D_L."
+    },
+    {
+      "id": "h",
+      "sourcePart": "h",
+      "label": "Angular Einstein radius theta_E",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians to two significant figures."
+    }
+  ]
+}

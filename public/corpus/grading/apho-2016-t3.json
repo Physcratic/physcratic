@@ -1,0 +1,470 @@
+{
+  "problemId": "apho-2016-t3",
+  "version": "8ddfd8d2bebecfea8dc1cebdbee3fdedef2eb22e4f5e3b2bc10bdb1deda84ad9",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Angular momentum magnitude",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "\\omega",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the magnitude. The official direction is along +z for rotation as in Figure 1."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A2",
+      "label": "Magnetic moment in terms of L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "L",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter M as a multiple of L, with the sign giving its direction relative to L."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A3",
+      "label": "Potential energy U",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "\\omega",
+        "r",
+        "B_z",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0,
+          "max": 3
+        }
+      ],
+      "help": "Use e, omega, r, B_z and theta, with U=0 at theta=pi/2."
+    },
+    {
+      "id": "a4.up",
+      "sourcePart": "A4",
+      "label": "Classical U_up",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_B",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_B and B for spin parallel to the field."
+    },
+    {
+      "id": "a4.down",
+      "sourcePart": "A4",
+      "label": "Classical U_down",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_B",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_B and B for spin anti parallel to the field."
+    },
+    {
+      "id": "a5.up",
+      "sourcePart": "A5",
+      "label": "Quantum U_up at 1 T",
+      "kind": "numeric",
+      "unit": "eV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter electronvolts."
+    },
+    {
+      "id": "a5.down",
+      "sourcePart": "A5",
+      "label": "Quantum U_down at 1 T",
+      "kind": "numeric",
+      "unit": "eV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter electronvolts."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Cooper pair energy E_S",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_1",
+        "p_2",
+        "m_e",
+        "\\Delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_1, p_2, m_e and Delta."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B2",
+      "label": "Normal state energy E_N",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_1",
+        "p_2",
+        "m_e",
+        "\\mu_B",
+        "B_x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_1, p_2, m_e, mu_B and B_x."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "Critical field B_P",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Delta",
+        "\\mu_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Delta and mu_B. This is the simple estimate the official solution keys."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C1",
+      "label": "Parameter lambda",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "B_z",
+        "\\hbar"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, B_z and hbar."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "C2",
+      "label": "Critical field B_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_e",
+        "\\alpha",
+        "e",
+        "\\hbar"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m_e, alpha, e and hbar."
+    },
+    {
+      "id": "d1",
+      "sourcePart": "D1",
+      "label": "Ising Cooper pair energy E_I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_1",
+        "p_2",
+        "m_e",
+        "\\Delta",
+        "\\mu_B",
+        "B_z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use B_z for the internal field magnitude."
+    },
+    {
+      "id": "d2",
+      "sourcePart": "D2",
+      "label": "Normal state energy E_par",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_1",
+        "p_2",
+        "m_e",
+        "\\mu_B",
+        "B_x",
+        "B_z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use B_x for the in plane field and B_z for the internal field."
+    },
+    {
+      "id": "d3",
+      "sourcePart": "D3",
+      "label": "Critical field B_I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Delta",
+        "\\mu_B",
+        "B_z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Delta, mu_B and B_z."
+    }
+  ]
+}
