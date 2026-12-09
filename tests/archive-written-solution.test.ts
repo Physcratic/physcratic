@@ -14,9 +14,11 @@ import imported from "../public/corpus/english-problems/ipho-2026-t1.json";
 // Some components use the classic JSX transform, which needs React in scope under the test runner.
 globalThis.React = React;
 
-const unchecked = catalogProblems.find((p) => p.id === "ipho-2026-t1")!;
-// The same document under a checked id. Only the id decides whether the archive has automatic checks.
-const checked = { ...unchecked, id: "eupho-2018-t1" };
+const document = catalogProblems.find((p) => p.id === "ipho-2026-t1")!;
+// The same document under a catalogue id that has no key yet, and under a checked id. Only the id decides whether the
+// archive has automatic checks, so the parallel key files can key any one problem without breaking these fixtures.
+const unchecked = { ...document, id: catalogProblems.find((p) => !hasOlympiadAnswerFields(p.id))!.id };
+const checked = { ...document, id: "eupho-2018-t1" };
 const page = (problem: typeof unchecked) => renderToStaticMarkup(createElement(ImportedProblemReader, { asPage: true, problem, initialData: imported as ImportedProblem }));
 // Every visible trace of the written solution form and its archive wrapper.
 // The tab labels in order, with any step number they carry.

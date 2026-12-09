@@ -8587,6 +8587,21 @@
       "sha256": "b55c5e4e29ef7a26b5077061bfa2dca903fa538de43282bfaf638a1cde5bca34"
     },
     {
+      "path": "/corpus/grading/ipho-2026-t1.json",
+      "bytes": 2627,
+      "sha256": "39961809826f6567b4bf71da7e8d11734c800e42a286fff88b58a4c2ef2dd8a5"
+    },
+    {
+      "path": "/corpus/grading/ipho-2026-t2.json",
+      "bytes": 6260,
+      "sha256": "8f10ce0403b515eed0d8497fa83acf38af4ad90d8044baf1d0508e864670e983"
+    },
+    {
+      "path": "/corpus/grading/ipho-2026-t3.json",
+      "bytes": 7234,
+      "sha256": "ae97f4941aace4316584132a279f013ee6d3d71eac5ba42f6944ae407269364e"
+    },
+    {
       "path": "/corpus/grading/power.json",
       "bytes": 364,
       "sha256": "8766184a73f927d987732dd48526676236234e6f19d264109c1c422cbd408f1d"
