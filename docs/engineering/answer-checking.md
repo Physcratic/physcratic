@@ -14,7 +14,7 @@ Phase 0 audit and Phase 1 change, 5 November 2026. The first part of this page, 
 | Plain typing | `*`, `/`, `^`, `**`, `sqrt(x)`, `sin(x)`, `theta`, `r_0`, `theta_0`, `|x|`, `abs(x)` |
 | Unicode | `θ`, `π`, `ħ`, `×`, `·`, `−`, `√`, `²`, `³`, `⁻¹`, `θ₀`, `r₀` |
 | Numbers | `4.9`, `.5`, `5.`, `3e8`, `3E8`, `3e+8`, `3×10^8`, `3\times10^{8}`, `3*10^8`, `\frac{49}{10}`, `\sqrt{13}` |
-| Functions | `sin cos tan cot sec csc sinh cosh tanh exp ln log abs sqrt arcsin arccos arctan` (`log` is the natural logarithm) |
+| Functions | `sin cos tan cot sec csc sinh cosh tanh exp ln log abs sqrt arcsin arccos arctan`, and the inverse hyperbolic `asinh arsinh arcsinh acosh arcosh arccosh atanh artanh arctanh` (`log` is the natural logarithm) |
 | Constants | `pi` and `e`, unless the problem declares them as symbols |
 | Writing things next to each other | Multiplies: `kz`, `2x`, `\cos(zk)r_0`, `sin kz`, `m_pm_n`, `k_BT`. After a plain `/` it is refused, see the rules below |
 
@@ -30,7 +30,7 @@ Rules that decide what an expression means:
   | `\frac{a}{bc}`, `\frac{a}{b}c` | MathLive's `\frac` is never ambiguous |
   | `a/\sqrt{b}c`, `tan(x)/y`, `a/b+c` | A divisor with its own brackets or a command, or nothing written next to it |
 - `^` binds tighter than a minus sign and goes right to left: `-x^2` is -(x²), `2^3^2` is 2^9.
-- A function without brackets takes the things written next to it: `sin kz` is sin(kz) and `sin x cos x` is two functions. `sin^2(x)` is (sin x)². `sin^-1` is refused, write `arcsin`.
+- A function without brackets takes the things written next to it: `sin kz` is sin(kz) and `sin x cos x` is two functions. `sin^2(x)` is (sin x)². `sin^-1` is refused, write `arcsin`. `\sinh^{-1}`, `\cosh^{-1}` and `\tanh^{-1}` are the inverse hyperbolic functions. Outside its domain (acosh below 1, atanh at magnitude 1 or more) an inverse hyperbolic function is undefined.
 - An undeclared symbol is named and the nearest declared one is suggested: "θ_o isn't used here. Did you mean θ₀?" A bare letter the problem only uses with a subscript gets the same suggestion ("r isn't used here. Did you mean r₀?").
 - If a key declares no symbols, or leaves some out, the symbols in the key's own expression are used.
 - Refused with a plain message: an equals sign, a comma, a semicolon, other characters, unknown LaTeX commands, `\infty` (except in the one Arena part that asks for it), more than 16 levels of brackets, more than 400 tokens or 300 nodes, a root index outside 2 to 8, a number that is too large, too small to be anything but zero, or that has more than 15 digits written out or cannot be held exactly in binary64. A result that is not finite, or `0^0`, is undefined. A product, quotient or power that underflows to zero is undefined.
