@@ -20,7 +20,7 @@ test("symbol chips are typeset as maths and keep their name and their 44px targe
   const out = pad(symbolItems(["m_A", "m_B", "L"]));
   assert.equal(count(out, 'class="katex"'), 3, "three chips, three typeset symbols");
   assert.match(out, /<annotation encoding="application\/x-tex">m_\{A\}<\/annotation>/);
-  for (const name of ["m_A symbol", "m_B symbol", "L symbol"]) assert.match(out, new RegExp(`aria-label="${name}"`));
+  for (const name of ["mA, m subscript A", "mB, m subscript B", "L symbol"]) assert.match(out, new RegExp(`aria-label="${name}"`));
   assert.equal(count(out, "min-h-11 min-w-11"), 3, "every chip keeps the 44px minimum");
   // The typeset symbol is hidden from screen readers, so the button's own name is what is read, once.
   assert.match(out, /<span aria-hidden="true"><span><span class="katex">/);

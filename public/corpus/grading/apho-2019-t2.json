@@ -1,0 +1,523 @@
+{
+  "problemId": "apho-2019-t2",
+  "version": "a0d86a1c0b8eb574ae0c97cf6b1daf4e1533c3c0b7efe7d60771ff65754ffdbc",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Number density n'(s) in the AGN frame",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "n"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma and n."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Particle flux F_p(s)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "n",
+        "A",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma, n, A and v."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Particle continuity relation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the relation between fluxes at s_1 and s_2 and the injection term. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Energy flux relation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the relation between energy fluxes at s_1 and s_2 and the injection term. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "dP_j/ds",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the value of the derivative."
+    },
+    {
+      "id": "a.6.m1",
+      "sourcePart": "A.6",
+      "label": "Mass flux into the jet",
+      "kind": "numeric",
+      "unit": "Mt/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution accepts one or two significant figures."
+    },
+    {
+      "id": "a.6.m2",
+      "sourcePart": "A.6",
+      "label": "Mass flux out of the jet",
+      "kind": "numeric",
+      "unit": "Mt/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution accepts one or two significant figures."
+    },
+    {
+      "id": "a.7",
+      "sourcePart": "A.7",
+      "label": "Total momentum flux",
+      "kind": "numeric",
+      "unit": "kg m/s^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the numerical value."
+    },
+    {
+      "id": "a.8",
+      "sourcePart": "A.8",
+      "label": "Force from external pressure",
+      "kind": "numeric",
+      "unit": "N",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons."
+    },
+    {
+      "id": "a.9",
+      "sourcePart": "A.9",
+      "label": "Percentage difference",
+      "kind": "numeric",
+      "unit": "%",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the percentage given by the official solution."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Energy per volume",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the integral over the energy distribution and compare with the official solution. This is self-review."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Rate of change of momentum",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the integral expression for the momentum transfer to the wall. This is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Pressure P",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "V"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E for the total internal energy and V for the volume."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Pressure P after adiabatic expansion",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "V_0",
+        "V"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, V_0 and V."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Gyration frequency Omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "B",
+        "\\phi",
+        "\\gamma",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\phi",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, B, phi, gamma and m."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Observed pulse duration",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_e",
+        "\\gamma",
+        "e",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m_e, gamma, e and B."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Characteristic frequency",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "e",
+        "B",
+        "m_e"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma, e, B and m_e."
+    },
+    {
+      "id": "c.4",
+      "sourcePart": "C.4",
+      "label": "Cooling time tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\varepsilon_0",
+        "m",
+        "c",
+        "e",
+        "B",
+        "\\phi",
+        "E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\phi",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        },
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use varepsilon_0, m, c, e, B, phi and E."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Magnetic field B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "B_0",
+        "V",
+        "V_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use B_0, V and V_0."
+    },
+    {
+      "id": "d.2",
+      "sourcePart": "D.2",
+      "label": "Energy distribution f(epsilon)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V",
+        "V_0",
+        "\\kappa_0",
+        "\\epsilon",
+        "p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\kappa_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V, V_0, kappa_0, epsilon and p."
+    },
+    {
+      "id": "d.3",
+      "sourcePart": "D.3",
+      "label": "Effect of synchrotron cooling",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say whether the distribution becomes steeper, shallower or unchanged, with the energy argument. This is self-review."
+    },
+    {
+      "id": "d.4",
+      "sourcePart": "D.4",
+      "label": "Likely cause for each knot",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Compare your table with the official solution. This is self-review."
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "problemId": "apho-2024-t1",
+  "version": "0046901a209ede949401719da329f1aad5b461cd87620a9288ef69c12a191faa",
+  "parts": [
+    {
+      "id": "a.1.x",
+      "sourcePart": "A.1",
+      "label": "Horizontal position x(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "\\theta",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0, theta and t."
+    },
+    {
+      "id": "a.1.y",
+      "sourcePart": "A.1",
+      "label": "Vertical position y(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "v_0",
+        "\\theta",
+        "t",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, v_0, theta, t and g."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Trajectory y(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "x",
+        "\\theta",
+        "g",
+        "v_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, x, theta, g and v_0."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Envelope of the trajectories",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "v_0",
+        "g",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, v_0, g and x."
+    },
+    {
+      "id": "a.3.sketch",
+      "sourcePart": "A.3",
+      "label": "Sketch of the envelope",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the trajectories and their envelope. This is self-review."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Horizontal range R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta",
+        "g",
+        "v_0",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use theta, g, v_0 and h. Take the positive root."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "Optimal angle",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show the condition for the angle of maximum range. This is self-review."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Wetted area per unit angle dA_W/dtheta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "R_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R and R_p for dR/dtheta."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Water density on the ground",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show the scaling of rho with R, R_p, r and theta. This is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Angle dependence of rho",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the scaling with theta below 45 degrees. This is self-review."
+    }
+  ]
+}

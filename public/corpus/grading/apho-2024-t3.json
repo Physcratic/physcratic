@@ -1,0 +1,269 @@
+{
+  "problemId": "apho-2024-t3",
+  "version": "8aed51f1fd0856ebeef7002e2440414bf10f26c918a732e93ee1cb589bd659c1",
+  "parts": [
+    {
+      "id": "a.1.hour",
+      "sourcePart": "A.1",
+      "label": "Lunar motion per hour",
+      "kind": "numeric",
+      "unit": "°/h",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees per hour."
+    },
+    {
+      "id": "a.1.minute",
+      "sourcePart": "A.1",
+      "label": "Lunar motion per minute",
+      "kind": "numeric",
+      "unit": "arcmin/min",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter arcminutes per minute."
+    },
+    {
+      "id": "a.1.second",
+      "sourcePart": "A.1",
+      "label": "Lunar motion per second",
+      "kind": "numeric",
+      "unit": "arcmin/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter arcminutes per second."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Time to move one lunar diameter",
+      "kind": "numeric",
+      "unit": "min",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter minutes."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Choice for the fringes",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Pick the option and explain it. This is self-review."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Choice for the components",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Pick the option and explain it. This is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Separation of components A and B",
+      "kind": "numeric",
+      "unit": "arcsec",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter arcseconds. A reasoned estimate near this value is fine."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Redshift of 3C 273",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter z. Similar values from reasonable wavelength estimates are fine."
+    },
+    {
+      "id": "c.2.formula",
+      "sourcePart": "C.2",
+      "label": "Mass needed for the redshift",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "r",
+        "G",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, r, G and z."
+    },
+    {
+      "id": "c.2.values",
+      "sourcePart": "C.2",
+      "label": "Mass estimates",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Estimate the mass at the edge of the Milky Way and at the edge of the Solar System. This is self-review."
+    },
+    {
+      "id": "c.3.formula",
+      "sourcePart": "C.3",
+      "label": "Distance from the redshift",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "z",
+        "c",
+        "H"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use z, c and H."
+    },
+    {
+      "id": "c.3.value",
+      "sourcePart": "C.3",
+      "label": "Distance to 3C 273",
+      "kind": "numeric",
+      "unit": "Mpc",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megaparsecs for H=75 km/s/Mpc."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Coefficient of nu^(-0.3) in L_nu",
+      "kind": "numeric",
+      "unit": "W/Hz",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the coefficient in L_nu = C nu^(-0.3)."
+    },
+    {
+      "id": "d.2",
+      "sourcePart": "D.2",
+      "label": "Total radio luminosity",
+      "kind": "numeric",
+      "unit": "W",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts."
+    },
+    {
+      "id": "d.3",
+      "sourcePart": "D.3",
+      "label": "Ratio to the solar luminosity",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "e.1.energy",
+      "sourcePart": "E.1",
+      "label": "Electron mass energy",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter megaelectronvolts."
+    },
+    {
+      "id": "e.1.wavelength",
+      "sourcePart": "E.1",
+      "label": "Wavelength of that energy",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the value the official solution prints, in nanometres."
+    },
+    {
+      "id": "e.2",
+      "sourcePart": "E.2",
+      "label": "Power from one solar mass per year",
+      "kind": "numeric",
+      "unit": "W",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts."
+    },
+    {
+      "id": "f.1",
+      "sourcePart": "F.1",
+      "label": "Ratio U_e/U_b at the minimum",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "f.2.energy",
+      "sourcePart": "F.2",
+      "label": "Magnetic energy U_b",
+      "kind": "numeric",
+      "unit": "J",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter joules."
+    },
+    {
+      "id": "f.2.field",
+      "sourcePart": "F.2",
+      "label": "Magnetic field B",
+      "kind": "numeric",
+      "unit": "T",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter tesla."
+    }
+  ]
+}
