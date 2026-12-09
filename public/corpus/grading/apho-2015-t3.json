@@ -1,0 +1,516 @@
+{
+  "problemId": "apho-2015-t3",
+  "version": "bfd98c25cf559ffc2a9bbd4af7b81366437829f742c3f550f54974d24a52dcfe",
+  "parts": [
+    {
+      "id": "a.i.1",
+      "sourcePart": "a.i",
+      "label": "Order m_1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the interference order of the first fringe from the centre."
+    },
+    {
+      "id": "a.i.2",
+      "sourcePart": "a.i",
+      "label": "Order m_2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the interference order of the second fringe."
+    },
+    {
+      "id": "a.i.3",
+      "sourcePart": "a.i",
+      "label": "Order m_3",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the interference order of the third fringe."
+    },
+    {
+      "id": "a.ii.1",
+      "sourcePart": "a.ii",
+      "label": "Incidence angle theta_1",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "a.ii.2",
+      "sourcePart": "a.ii",
+      "label": "Incidence angle theta_2",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "a.ii.3",
+      "sourcePart": "a.ii",
+      "label": "Incidence angle theta_3",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "a.iii.1",
+      "sourcePart": "a.iii",
+      "label": "Fringe diameter D_1",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres."
+    },
+    {
+      "id": "a.iii.2",
+      "sourcePart": "a.iii",
+      "label": "Fringe diameter D_2",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres."
+    },
+    {
+      "id": "a.iii.3",
+      "sourcePart": "a.iii",
+      "label": "Fringe diameter D_3",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres."
+    },
+    {
+      "id": "b.i",
+      "sourcePart": "b.i",
+      "label": "Line width epsilon",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians."
+    },
+    {
+      "id": "b.ii",
+      "sourcePart": "b.ii",
+      "label": "Resolution lambda over Delta lambda",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the resolution as a plain number."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Refractive index of air",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter n_air to at least five decimal places."
+    },
+    {
+      "id": "d.a",
+      "sourcePart": "d",
+      "label": "Frequency of line a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\nu_0",
+        "\\Delta",
+        "E_1",
+        "E_2",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\nu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use nu_0, h and write Delta E_1 and Delta E_2."
+    },
+    {
+      "id": "d.b",
+      "sourcePart": "d",
+      "label": "Frequency of line b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\nu_0",
+        "\\Delta",
+        "E_1",
+        "E_2",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\nu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use nu_0, h and write Delta E_1 and Delta E_2."
+    },
+    {
+      "id": "d.c",
+      "sourcePart": "d",
+      "label": "Frequency of line c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\nu_0",
+        "\\Delta",
+        "E_1",
+        "E_2",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\nu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use nu_0, h and write Delta E_1 and Delta E_2."
+    },
+    {
+      "id": "d.d",
+      "sourcePart": "d",
+      "label": "Frequency of line d",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\nu_0",
+        "\\Delta",
+        "E_1",
+        "E_2",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\nu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use nu_0, h and write Delta E_1 and Delta E_2."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "e",
+      "label": "Splitting gap Delta E_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "c",
+        "D_1",
+        "D_2",
+        "D_3",
+        "D_4",
+        "\\lambda",
+        "f"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "D_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "D_3",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 6
+        },
+        {
+          "symbol": "D_4",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 7,
+          "max": 8
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, c, lambda, f and the sub fringe diameters. The official equivalent with D_4 and D_3 is also accepted."
+    },
+    {
+      "id": "e.2",
+      "sourcePart": "e",
+      "label": "Splitting gap Delta E_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "c",
+        "D_1",
+        "D_2",
+        "D_3",
+        "D_4",
+        "\\lambda",
+        "f"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "D_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "D_3",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 6
+        },
+        {
+          "symbol": "D_4",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 7,
+          "max": 8
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, c, lambda, f and the sub fringe diameters. The official equivalent with D_3 and D_1 is also accepted."
+    },
+    {
+      "id": "f.1",
+      "sourcePart": "f",
+      "label": "Lande factor g_k1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "The official solution gives 0.68 from D_1 and D_2, or 0.72 from D_3 and D_4. Both are accepted."
+    },
+    {
+      "id": "f.2",
+      "sourcePart": "f",
+      "label": "Lande factor g_k2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "The official solution gives 1.99 from D_2 and D_4, or 1.95 from D_1 and D_3. Both are accepted."
+    },
+    {
+      "id": "g",
+      "sourcePart": "g",
+      "label": "Magnetic field B on the sun",
+      "kind": "numeric",
+      "unit": "T",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter tesla, using g_k1 + g_k2 = 2.67 from part f as in the official solution."
+    },
+    {
+      "id": "h.i",
+      "sourcePart": "h.i",
+      "label": "Number of transmitted lines",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of lines in the transmitted spectrum."
+    },
+    {
+      "id": "h.ii",
+      "sourcePart": "h.ii",
+      "label": "Frequency width of each line",
+      "kind": "numeric",
+      "unit": "Hz",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter hertz."
+    }
+  ]
+}
