@@ -8,7 +8,7 @@
       "path": "/corpus/english-problems/ipho-2026-t1.json",
       "statementFormat": "html",
       "solutionFormat": "html",
-      "answerFields": false,
+      "answerFields": true,
       "next": "answer-field-review"
     },
     {
@@ -16,7 +16,7 @@
       "path": "/corpus/english-problems/ipho-2026-t2.json",
       "statementFormat": "html",
       "solutionFormat": "html",
-      "answerFields": false,
+      "answerFields": true,
       "next": "answer-field-review"
     },
     {
@@ -24,7 +24,7 @@
       "path": "/corpus/english-problems/ipho-2026-t3.json",
       "statementFormat": "html",
       "solutionFormat": "html",
-      "answerFields": false,
+      "answerFields": true,
       "next": "answer-field-review"
     },
     {
@@ -384,7 +384,7 @@
       "path": "/corpus/english-problems/apho-2025-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -392,7 +392,7 @@
       "path": "/corpus/english-problems/apho-2025-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -400,7 +400,7 @@
       "path": "/corpus/english-problems/apho-2025-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -408,7 +408,7 @@
       "path": "/corpus/english-problems/apho-2024-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -416,7 +416,7 @@
       "path": "/corpus/english-problems/apho-2024-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -424,7 +424,7 @@
       "path": "/corpus/english-problems/apho-2024-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -432,7 +432,7 @@
       "path": "/corpus/english-problems/apho-2023-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -440,7 +440,7 @@
       "path": "/corpus/english-problems/apho-2023-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -448,7 +448,7 @@
       "path": "/corpus/english-problems/apho-2023-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -464,7 +464,7 @@
       "path": "/corpus/english-problems/apho-2022-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -472,7 +472,7 @@
       "path": "/corpus/english-problems/apho-2022-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -480,7 +480,7 @@
       "path": "/corpus/english-problems/apho-2022-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -488,7 +488,7 @@
       "path": "/corpus/english-problems/apho-2021-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -496,7 +496,7 @@
       "path": "/corpus/english-problems/apho-2021-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -504,7 +504,7 @@
       "path": "/corpus/english-problems/apho-2021-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -512,7 +512,7 @@
       "path": "/corpus/english-problems/apho-2019-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -520,7 +520,7 @@
       "path": "/corpus/english-problems/apho-2019-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -528,7 +528,7 @@
       "path": "/corpus/english-problems/apho-2019-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -544,7 +544,7 @@
       "path": "/corpus/english-problems/apho-2018-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -552,7 +552,7 @@
       "path": "/corpus/english-problems/apho-2018-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {

@@ -1,0 +1,305 @@
+{
+  "problemId": "ipho-2026-t2",
+  "version": "3c7f1cc64e3d6772d5ff914ca403bb76846bd5a0a0e43da9f0b5ebd0e466f847",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "T2-A1",
+      "label": "Limit x_N for at most N reflections",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "N"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 6
+        }
+      ],
+      "help": "Use R and N."
+    },
+    {
+      "id": "b1.alpha",
+      "sourcePart": "T2-B1",
+      "label": "Coefficient alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter alpha in terms of R."
+    },
+    {
+      "id": "b1.beta",
+      "sourcePart": "T2-B1",
+      "label": "Coefficient beta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter beta in terms of R, with its sign."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "T2-B2",
+      "label": "Power ratio P/P_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta_m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta_m",
+          "assumptions": [],
+          "min": 0.2,
+          "max": 1.4
+        }
+      ],
+      "help": "Use theta_m for theta_max."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "T2-B3",
+      "label": "Container radius a for P equal to 5 P_0",
+      "kind": "numeric",
+      "unit": "cm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter centimetres for R equal to 1.0 m."
+    },
+    {
+      "id": "c1.m",
+      "sourcePart": "T2-C1",
+      "label": "Slope m_A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.7
+        }
+      ],
+      "help": "Use theta in radians."
+    },
+    {
+      "id": "c1.b",
+      "sourcePart": "T2-C1",
+      "label": "Intercept b_A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.7
+        }
+      ],
+      "help": "Use R and theta in radians."
+    },
+    {
+      "id": "c2.m",
+      "sourcePart": "T2-C2",
+      "label": "Slope m_B to first order",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.7
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": 0.001,
+          "max": 0.05
+        }
+      ],
+      "help": "Use delta for Delta theta. Keep terms to first order in delta."
+    },
+    {
+      "id": "c2.b",
+      "sourcePart": "T2-C2",
+      "label": "Intercept b_B to first order",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "\\theta",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.7
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": 0.001,
+          "max": 0.05
+        }
+      ],
+      "help": "Use delta for Delta theta. Keep terms to first order in delta."
+    },
+    {
+      "id": "c3.x",
+      "sourcePart": "T2-C3",
+      "label": "Intersection X_C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.7
+        }
+      ],
+      "help": "Use R and theta in radians."
+    },
+    {
+      "id": "c3.y",
+      "sourcePart": "T2-C3",
+      "label": "Intersection Y_C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.7
+        }
+      ],
+      "help": "Use R and theta in radians."
+    },
+    {
+      "id": "c4.v",
+      "sourcePart": "T2-C4",
+      "label": "Coefficient v",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter v in terms of R."
+    },
+    {
+      "id": "c4.u",
+      "sourcePart": "T2-C4",
+      "label": "Offset u",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter u in terms of R."
+    },
+    {
+      "id": "c4.pq",
+      "sourcePart": "T2-C4",
+      "label": "Exponent p/q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the rational number p/q."
+    }
+  ]
+}

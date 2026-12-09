@@ -1,0 +1,438 @@
+{
+  "problemId": "apho-2022-t2",
+  "version": "8d5db2fbd057e104cde7aef0803c161f309fa3510b2ee94e54ce637c3f663346",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Equations of motion",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the radial and tangential equations. This is self-review."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "cos theta_0 for the off axis equilibrium",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_c",
+        "\\omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        }
+      ],
+      "help": "omega_c is sqrt(g/R). Use omega_c and omega. theta_0=0 is also an equilibrium for all omega."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Sketch of theta_0",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch theta_0 against omega/omega_c with both branches. This is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Sketch of the normal reaction",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch N against omega/omega_c. This is self-review."
+    },
+    {
+      "id": "b.4.p",
+      "sourcePart": "B.4",
+      "label": "Coefficient P",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "g",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, g and R."
+    },
+    {
+      "id": "b.4.q",
+      "sourcePart": "B.4",
+      "label": "Coefficient Q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "g",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, g and R."
+    },
+    {
+      "id": "b.4.s",
+      "sourcePart": "B.4",
+      "label": "Coefficient S",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega",
+        "m",
+        "g",
+        "R",
+        "\\omega_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega, m, g, R and omega_c."
+    },
+    {
+      "id": "b.5.a",
+      "sourcePart": "B.5",
+      "label": "Coefficient a(omega)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "g",
+        "R",
+        "\\omega",
+        "\\omega_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, g, R, omega and omega_c."
+    },
+    {
+      "id": "b.5.b",
+      "sourcePart": "B.5",
+      "label": "Coefficient b(omega)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "g",
+        "R",
+        "\\omega",
+        "\\omega_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, g, R, omega and omega_c."
+    },
+    {
+      "id": "b.6",
+      "sourcePart": "B.6",
+      "label": "Potential plots",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch V(theta) for omega/omega_c=0.9 and 5. This is self-review."
+    },
+    {
+      "id": "b.7.analogues",
+      "sourcePart": "B.7",
+      "label": "Analogues of M, T_c and T/T_c",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Name the bead analogues. This is self-review."
+    },
+    {
+      "id": "b.7.beta",
+      "sourcePart": "B.7",
+      "label": "Equivalent exponent beta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter beta."
+    },
+    {
+      "id": "b.8.below",
+      "sourcePart": "B.8",
+      "label": "Omega_0 for omega below omega_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_c",
+        "\\omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        }
+      ],
+      "help": "Use omega_c and omega."
+    },
+    {
+      "id": "b.8.above",
+      "sourcePart": "B.8",
+      "label": "Omega_0 for omega above omega_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega",
+        "\\omega_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "\\omega_c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        }
+      ],
+      "help": "Use omega and omega_c."
+    },
+    {
+      "id": "b.9",
+      "sourcePart": "B.9",
+      "label": "Sketch of Omega_0",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch Omega_0 against omega. This is self-review."
+    },
+    {
+      "id": "c.1.x",
+      "sourcePart": "C.1",
+      "label": "Argument x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta_0",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "alpha is defined by k=tan alpha. Use theta_0 and alpha."
+    },
+    {
+      "id": "c.1.y",
+      "sourcePart": "C.1",
+      "label": "Argument y",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use theta_0."
+    },
+    {
+      "id": "c.2.a",
+      "sourcePart": "C.2",
+      "label": "Equilibrium angle for omega/omega_c=0.50",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians."
+    },
+    {
+      "id": "c.2.b",
+      "sourcePart": "C.2",
+      "label": "Equilibrium angle for omega/omega_c=0.70",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians."
+    }
+  ]
+}

@@ -1,0 +1,1044 @@
+{
+  "problemId": "apho-2018-t3",
+  "version": "5acdb9074738c43ad60da3046d5109242e1618fad2035c8c65ca1dc80187850e",
+  "parts": [
+    {
+      "id": "a1.1",
+      "sourcePart": "A1.1",
+      "label": "Temperature T(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_1",
+        "T_2",
+        "\\rho",
+        "L",
+        "I",
+        "k",
+        "S",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use T_1, T_2, rho, L, I, k, S and x."
+    },
+    {
+      "id": "a1.2.x",
+      "sourcePart": "A1.2",
+      "label": "Heat current q(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "S",
+        "L",
+        "T_1",
+        "T_2",
+        "\\rho",
+        "I",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, S, L, T_1, T_2, rho, I and x."
+    },
+    {
+      "id": "a1.2.0",
+      "sourcePart": "A1.2",
+      "label": "Heat current q(0)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "S",
+        "L",
+        "T_1",
+        "T_2",
+        "\\rho",
+        "I"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, S, L, T_1, T_2, rho and I."
+    },
+    {
+      "id": "a1.2.l",
+      "sourcePart": "A1.2",
+      "label": "Heat current q(L)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "S",
+        "L",
+        "T_1",
+        "T_2",
+        "\\rho",
+        "I"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, S, L, T_1, T_2, rho and I."
+    },
+    {
+      "id": "a2.1",
+      "sourcePart": "A2.1",
+      "label": "Heat current from the source",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\pi_1",
+        "I"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\pi_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use pi_1 for the Peltier coefficient at T_1 and I."
+    },
+    {
+      "id": "a2.2",
+      "sourcePart": "A2.2",
+      "label": "Heat current to the sink",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\pi_2",
+        "I"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\pi_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use pi_2 for the Peltier coefficient at T_2 and I."
+    },
+    {
+      "id": "a2.3",
+      "sourcePart": "A2.3",
+      "label": "Net electrical power",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "T_1",
+        "T_2",
+        "I"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, T_1, T_2 and I."
+    },
+    {
+      "id": "a2.4",
+      "sourcePart": "A2.4",
+      "label": "Peltier coefficient",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha and T."
+    },
+    {
+      "id": "a3.1.q1",
+      "sourcePart": "A3.1",
+      "label": "Heat current q_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "K",
+        "T_1",
+        "T_2",
+        "\\alpha",
+        "I",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use K, T_1, T_2, alpha, I and R."
+    },
+    {
+      "id": "a3.1.q2",
+      "sourcePart": "A3.1",
+      "label": "Heat current q_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "K",
+        "T_1",
+        "T_2",
+        "\\alpha",
+        "I",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use K, T_1, T_2, alpha, I and R."
+    },
+    {
+      "id": "a3.2",
+      "sourcePart": "A3.2",
+      "label": "Efficiency eta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "T_1",
+        "T_2",
+        "K",
+        "R",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, T_1, T_2, K, R and alpha."
+    },
+    {
+      "id": "a3.3",
+      "sourcePart": "A3.3",
+      "label": "Efficiency in terms of Z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta_c",
+        "m",
+        "Z",
+        "T_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta_c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta_c, m, Z and T_1."
+    },
+    {
+      "id": "a4.1",
+      "sourcePart": "A4.1",
+      "label": "Efficiency at maximum power",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_1",
+        "T_2",
+        "Z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use T_1, T_2 and Z."
+    },
+    {
+      "id": "a4.2",
+      "sourcePart": "A4.2",
+      "label": "Optimal resistance ratio M",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Z",
+        "T_1",
+        "T_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Z, T_1 and T_2."
+    },
+    {
+      "id": "a4.3",
+      "sourcePart": "A4.3",
+      "label": "Maximum efficiency",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_1",
+        "T_2",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use T_1, T_2 and M. Keep M as a symbol."
+    },
+    {
+      "id": "a5.1",
+      "sourcePart": "A5.1",
+      "label": "Area ratio S_A/S_B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_A",
+        "\\rho_B",
+        "k_A",
+        "k_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_A, rho_B, k_A and k_B."
+    },
+    {
+      "id": "a5.2",
+      "sourcePart": "A5.2",
+      "label": "Maximum figure of merit Z_m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\rho_A",
+        "\\rho_B",
+        "k_A",
+        "k_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, rho_A, rho_B, k_A and k_B."
+    },
+    {
+      "id": "a6.1",
+      "sourcePart": "A6.1",
+      "label": "Optimum efficiency",
+      "kind": "numeric",
+      "unit": "%",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a percentage."
+    },
+    {
+      "id": "a6.1.carnot",
+      "sourcePart": "A6.1",
+      "label": "Ideal Carnot efficiency",
+      "kind": "numeric",
+      "unit": "%",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a percentage."
+    },
+    {
+      "id": "a6.2",
+      "sourcePart": "A6.2",
+      "label": "Maximum efficiency",
+      "kind": "numeric",
+      "unit": "%",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a percentage."
+    },
+    {
+      "id": "b1.1",
+      "sourcePart": "B1.1",
+      "label": "Cooling power q_C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "T_1",
+        "I",
+        "K",
+        "T_2",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, T_1, I, K, T_2 and R."
+    },
+    {
+      "id": "b1.2",
+      "sourcePart": "B1.2",
+      "label": "Maximum temperature difference",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Z",
+        "T_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Z, and T_1 for T_1min."
+    },
+    {
+      "id": "b2.1",
+      "sourcePart": "B2.1",
+      "label": "Minimum source temperature",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "b2.2",
+      "sourcePart": "B2.2",
+      "label": "Working current",
+      "kind": "numeric",
+      "unit": "A",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter amperes."
+    },
+    {
+      "id": "b3.1",
+      "sourcePart": "B3.1",
+      "label": "Coefficient of performance",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "T_1",
+        "T_2",
+        "I",
+        "K",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, T_1, T_2, I, K and R."
+    },
+    {
+      "id": "b3.2",
+      "sourcePart": "B3.2",
+      "label": "Current for maximum COP",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "T_1",
+        "T_2",
+        "R",
+        "Z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, T_1, T_2, R and Z. Expand T_M=(T_1+T_2)/2."
+    },
+    {
+      "id": "b3.3",
+      "sourcePart": "B3.3",
+      "label": "Maximum COP",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_1",
+        "T_2",
+        "Z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        },
+        {
+          "symbol": "T_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "Z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use T_1, T_2 and Z. Expand T_M=(T_1+T_2)/2."
+    }
+  ]
+}
