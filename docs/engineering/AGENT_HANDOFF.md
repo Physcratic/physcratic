@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Community reader copy cleanup (9 December 2026)
+
+Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
+
 ## Synthetic favourite counts (8 December 2026)
 
 `codex/synthetic-favourite-seeds` starts from `803d7a3`. Seeds cover all 33 Arena and 11 community IDs returned by the public catalogue at capture. The statistics GET adds `demoFavourites` to eligible rows. The account history and write paths use the existing genuine records and totals. Review the draft PR and test results before any activation. To roll back in an approved demo or Preview, unset `SYNTHETIC_FAVOURITE_COUNTS_ENABLED` and reload against the updated environment. Deployment-scoped variables take effect on that target's next authorized rollout.

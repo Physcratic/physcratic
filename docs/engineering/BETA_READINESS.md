@@ -1,3 +1,7 @@
+## Community reader copy cleanup (9 December 2026)
+
+Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
+
 ## Error copy, hints, lead-in parts, solution PDFs, Android delete, CI suites and archive keys (9 December 2026)
 
 Twelve merged PRs, recorded together. #418 already has its own entry above, "Arena comment key pattern migration 0031".

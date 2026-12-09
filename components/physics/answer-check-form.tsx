@@ -77,6 +77,8 @@ export type AnswerCheckFormProps = {
   inputError?: string;
   /** The page has a worked solution the student can open. Arena and the archive leave it out and always have one. */
   workedSolution?: boolean;
+  /** Hide the general Check introduction for readers that do not need it. */
+  showCheckIntro?: boolean;
   /** Check is disabled for a reason the form does not know about. Busy always disables it. */
   checkDisabled?: boolean;
   /** Self-review parts get a box for the student's reasoning. */
@@ -104,7 +106,7 @@ export type AnswerCheckFormProps = {
  * and the error. It holds no answers or results of its own. Whoever renders it decides how a check is sent and kept.
  * An expression is typed in one maths field with a palette under it. A number is a plain box.
  */
-export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
+export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, showCheckIntro = true, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
   const fieldPrefix = useId();
   const summary = results ? (saved ? summariseSavedCheck(results) : summariseCheck(results)) : null;
   const gradable = parts.filter((part) => part.kind !== "self-review");
@@ -166,7 +168,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
     {notes.length > 0 && <details className="min-w-0 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Notes for each part</summary><ul className="flex flex-col gap-2 pt-3 text-sm leading-relaxed text-muted-foreground">{notes.map((part) => <li key={part.id} id={part.kind === "numeric" ? `${fieldId(part.id)}-help` : undefined}><strong className="font-medium text-foreground">{bareLabel(part.sourcePart)} {part.label}.</strong> {part.help}</li>)}</ul></details>}
     <div className="flex min-w-0 flex-col gap-4">
       <StepHeading step={3} as="h3" id="step-check" tabIndex={focusableCheckHeading ? -1 : undefined} className={focusableCheckHeading ? "scroll-mt-24 focus:outline-none" : undefined}>Check</StepHeading>
-      <p className="text-sm text-muted-foreground">{checkIntro(workedSolution)}</p>
+      {showCheckIntro && <p className="text-sm text-muted-foreground">{checkIntro(workedSolution)}</p>}
       {notices}
       {error && <Alert variant="destructive"><AlertTitle>{checkErrorTitle}</AlertTitle><AlertDescription>{error} {checkErrorKept} {errorAction}</AlertDescription></Alert>}
       <div className="flex flex-wrap gap-3">
