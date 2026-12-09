@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2025-t1",
-  "version": "01f5dda13347b6550009d0c1c97c1ab9ef9943a8d191a6fe2838d3c849165c8f",
+  "version": "ff3c1651fa21eedb46acd2cbe53667c41f215949524fd49b69928f285a2351b7",
   "parts": [
     {
       "id": "a.1",
@@ -913,6 +913,5 @@
       ],
       "help": "Use G, M, r, R_b and a_0."
     }
-  ],
-  "referenceNotation": "The boxes use m_e and m_p for the electron and proton masses, C_m and r_m for the density model, phi_0 for the potential scale and a_0 for the MOND scale."
+  ]
 }

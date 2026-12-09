@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2023-t3",
-  "version": "a1a1c672bd4f0592a22484ed15dbf9318258d408d90cf4c0710fe2006d4985b5",
+  "version": "cf64f45e72ee9e70d70f39df24b49e6ced25b2ee35c7b218597feb19c1b15acd",
   "parts": [
     {
       "id": "a.1",
@@ -244,6 +244,5 @@
       ],
       "help": "Use z_a, x_a and ell. Write exponentials with exp."
     }
-  ],
-  "referenceNotation": "The boxes use ell for the capillary length and gamma for the surface tension."
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2021-t3",
-  "version": "a1fb5ac4c5f595a271246d11e4b4d258865f6bdb50f38e92f60edcbcc338aa2b",
+  "version": "12573533be31084063b83dacab6e7293dd21cf66af2948e08a439c4afb723d03",
   "parts": [
     {
       "id": "a.1",
@@ -586,6 +586,5 @@
       "symbolConditions": [],
       "help": "Enter the official estimate."
     }
-  ],
-  "referenceNotation": "The boxes use m_e for the electron mass, k_B for Boltzmann's constant, lambda_las for the laser wavelength and hbar for h/(2 pi)."
+  ]
 }

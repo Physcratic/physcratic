@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2022-t1",
-  "version": "518d30eaec7a710cbb77982ed5eb1bc509e8d3b58c45ef8bf7310503e442534b",
+  "version": "51613c707645f4f3e9d788c077e154feab50208ca13c16b998051fca7f0bb365",
   "parts": [
     {
       "id": "a.1",
@@ -288,6 +288,5 @@
       "symbolConditions": [],
       "help": "Enter millijoules."
     }
-  ],
-  "referenceNotation": "The boxes use J for the magnetisation, m for the dipole moment of one ball, delta for the ball diameter and mu_0 for the vacuum permeability."
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2024-t3",
-  "version": "7a4b7414b4537b8d29d3e5101eb09989f7444e7c5fd71010eb78ba1f02ea9c48",
+  "version": "68db486485da5ad3ab469fac2f711a6faca74f4492c8028b1056ca0c6ce78c73",
   "parts": [
     {
       "id": "a.1",
@@ -590,6 +590,5 @@
       ],
       "help": "Use G, rho_c and gamma."
     }
-  ],
-  "referenceNotation": "The boxes use M for M_1 + M_2, beta for the mass flow rate, rho_c and p_c for the central density and pressure."
+  ]
 }

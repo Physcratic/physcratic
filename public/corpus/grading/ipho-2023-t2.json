@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2023-t2",
-  "version": "bc3ca7dfacb511e1e93d80ce360039811d40f6d113d5b917d8b8f30645974956",
+  "version": "5bdf529fdd74ffc5b1bd6a7803648ec63c715da9c8eb605dd8fbebc20b4c0397",
   "parts": [
     {
       "id": "a.1",
@@ -211,6 +211,5 @@
       "symbolConditions": [],
       "help": "Enter 1 for (a), 2 for (b), 3 for (c) or 4 for (d)."
     }
-  ],
-  "referenceNotation": "The boxes use M_WD for the white dwarf mass, Delta phi for the potential difference and ln for the natural logarithm."
+  ]
 }

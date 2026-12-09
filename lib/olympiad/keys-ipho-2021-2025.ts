@@ -24,7 +24,6 @@ const exact = (id: string, source: string, title: string, target: number, help: 
 const K2022 = t`\left(1+\frac{1}{\alpha+\beta}+\frac{\alpha}{(\alpha+\beta)^2}+\frac{\alpha^2}{(\alpha+\beta)^3}+\frac{\alpha^3}{(\alpha+\beta)^4}+\frac{\alpha^4}{(\alpha+\beta)^4}\right)`;
 export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
   "ipho-2021-t1": {
-    referenceNotation: "The boxes use rho_oil for the oil density, k_l for the length coefficient and delta_{theta_0} for the angular spread.",
     parts: [
       expr("a.1", "A.1", "Force component F_x on the right plate", t`\frac{\rho_0 g h^2 w}{2}\left(\frac{\rho_0}{\rho_{oil}}-1\right)`, t`\rho_0 \rho_{oil} g h w`, "Enter the signed x component. Use rho_0, rho_oil, g, h and plate width w.", { positive: [t`\rho_0`, t`\rho_{oil}`, "g", "h", "w"] }),
       expr("a.2", "A.2", "Constant k", "3k_l", "k_l", "Enter k in terms of k_l."),
@@ -38,7 +37,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2021-t2": {
-    referenceNotation: "The boxes use e for the elementary charge, beta from B.1, E for the electron kinetic energy and q_eff for the effective charge.",
     parts: [
       expr("a.1", "A.1", "Axial potential Phi(z)", t`\frac{q}{4\pi\varepsilon_0\sqrt{R^2+z^2}}`, t`q \varepsilon_0 R z`, "Use q, epsilon_0, R and z.", { positive: [t`\varepsilon_0`, "R"] }),
       expr("a.2", "A.2", "Axial potential for small z", t`\frac{q}{4\pi\varepsilon_0 R}\left(1-\frac{z^2}{2R^2}\right)`, t`q \varepsilon_0 R z`, "Enter the expansion to the lowest nonzero power of z.", { positive: [t`\varepsilon_0`, "R"] }),
@@ -59,7 +57,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2021-t3": {
-    referenceNotation: "The boxes use m_e for the electron mass, k_B for Boltzmann's constant, lambda_las for the laser wavelength and hbar for h/(2 pi).",
     parts: [
       expr("a.1", "A.1", "Minimum energy E_min", t`\frac{h^2}{8mL^2}`, "h m L", "Use h, m and L.", { positive: ["h", "m", "L"] }),
       expr("a.2", "A.2", "Energy E_n", t`\frac{h^2n^2}{8mL^2}`, "h n m L", "Use h, n, m and L.", { positive: ["h", "n", "m", "L"] }),
@@ -87,7 +84,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2022-t1": {
-    referenceNotation: "The boxes use J for the magnetisation, m for the dipole moment of one ball, delta for the ball diameter and mu_0 for the vacuum permeability.",
     parts: [
       num("a.1", "A.1", "Force between the two disc magnets", 0.21, "mN", "Enter millinewtons.", { absTol: 0.005 }),
       num("a.2", "A.2", "Equivalent ring current I", 2.4, "kA", "Enter kiloamperes.", { absTol: 0.05 }),
@@ -110,7 +106,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2022-t2": {
-    referenceNotation: "The boxes use A for the mirror area, f for the focal length, T_g for the star temperature, I_0 for the solar intensity and alpha, beta for the sheet fractions.",
     parts: [
       num("a.1", "A.1", "Image diameter", 26, "µm", "Enter micrometres.", { absTol: 1 }),
       num("a.2", "A.2", "Diffraction maximum diameter", 45, "µm", "Enter micrometres, using the 1.22 factor.", { absTol: 2 }),
@@ -135,7 +130,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     num("d.1", "D.1", "Ratio r_min/r_0", 0.271, "", "Enter r_min divided by r_0."),
   ],
   "ipho-2023-t1": {
-    referenceNotation: "The boxes use n for n(x_0), n_x for dn/dx at x_0, gamma for the friction coefficient and k for Boltzmann's constant.",
     parts: [
       expr("a.1.v0", "A.1", "Initial velocity v_0", "I_0/M", "I_0 M", "Use I_0 and M.", { positive: ["M"] }),
       expr("a.1.tau", "A.1", "Relaxation time tau", t`M/\gamma`, t`M \gamma`, "Use M and gamma.", { positive: ["M", t`\gamma`] }),
@@ -163,7 +157,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2023-t2": {
-    referenceNotation: "The boxes use M_WD for the white dwarf mass, Delta phi for the potential difference and ln for the natural logarithm.",
     parts: [
       exact("a.1", "A.1", "Mass number A", 50, "Enter the integer A."),
       exact("a.2", "A.2", "Atomic number Z*", 79, "Enter the integer Z*."),
@@ -179,7 +172,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2023-t3": {
-    referenceNotation: "The boxes use ell for the capillary length and gamma for the surface tension.",
     parts: [
       num("a.1", "A.1", "Jump velocity v", 0.23, "m/s", "Enter metres per second, two significant digits.", { absTol: 0.005 }),
       expr("b.1", "B.1", "Pressure P(z)", t`P_0-\rho gz`, t`P_0 \rho g z`, "Use P_0, rho, g and z.", { positive: [t`\rho`, "g"] }),
@@ -194,7 +186,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2024-t1": {
-    referenceNotation: "The boxes use R_S and T_S for the Sun, d for the Sun to Earth distance, r_A and r_E for the reflectivities and epsilon for the atmosphere emissivity.",
     parts: [
       expr("a.1.formula", "A-1", "Solar constant S_0", t`\sigma T_S^4\left(\frac{R_S}{d}\right)^2`, t`\sigma T_S R_S d`, "Use sigma, T_S, R_S and d.", { positive: [t`\sigma`, "T_S", "R_S", "d"] }),
       num("a.1", "A-1", "Solar constant S_0", 1.35e3, "W/m^2", "Enter watts per square metre."),
@@ -226,7 +217,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2024-t2": {
-    referenceNotation: "The boxes use lambda for the ring charge density, Q and m for the particle, epsilon_0 for the vacuum permittivity and k_L, omega_L for the laser.",
     parts: [
       expr("a.1.ex", "A-1", "Field component E_x", t`-\frac{\lambda x}{4\varepsilon_0R^2}`, t`\lambda x \varepsilon_0 R`, "Enter E_x near the centre to first order. Use lambda, x, epsilon_0 and R.", { positive: [t`\varepsilon_0`, "R"] }),
       expr("a.1.ez", "A-1", "Field component E_z", t`\frac{\lambda z}{2\varepsilon_0R^2}`, t`\lambda z \varepsilon_0 R`, "Enter E_z near the centre to first order. Use lambda, z, epsilon_0 and R.", { positive: [t`\varepsilon_0`, "R"] }),
@@ -252,7 +242,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2024-t3": {
-    referenceNotation: "The boxes use M for M_1 + M_2, beta for the mass flow rate, rho_c and p_c for the central density and pressure.",
     parts: [
       expr("a.1", "A-1", "Potential phi(x,y)", t`-\frac{GM_1}{\sqrt{\left(x+\frac{M_2}{M_1+M_2}a\right)^2+y^2}}-\frac{GM_2}{\sqrt{\left(x-\frac{M_1}{M_1+M_2}a\right)^2+y^2}}-\frac{1}{2}\frac{G(M_1+M_2)}{a^3}(x^2+y^2)`, "G M_1 M_2 a x y", "Use G, M_1, M_2, a, x and y.", { positive: ["G", "M_1", "M_2", "a"] }),
       manual("a.2", "A-2", "Plot of phi(x,0)", "Sketch phi(x,0) with its asymptotes and three maxima. Compare with the official plot. This is self-review."),
@@ -280,7 +269,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2025-t1": {
-    referenceNotation: "The boxes use m_e and m_p for the electron and proton masses, C_m and r_m for the density model, phi_0 for the potential scale and a_0 for the MOND scale.",
     parts: [
       expr("a.1", "A.1", "Orbital velocity v", t`\sqrt{\frac{e^2}{4\pi\varepsilon_0m_er}}`, t`e \varepsilon_0 m_e r`, "Use e, epsilon_0, m_e and r.", { positive: ["e", t`\varepsilon_0`, "m_e", "r"] }),
       expr("a.2.r1", "A.2", "Bohr radius r_1", t`\frac{\hbar}{\alpha m_ec}`, t`\hbar \alpha m_e c`, "Use hbar, alpha, m_e and c.", { positive: [t`\hbar`, t`\alpha`, "m_e", "c"] }),
@@ -325,7 +313,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2025-t2": {
-    referenceNotation: "The boxes use S_b, S_t and S_c for the bulb, tube and cistern sections, A for the pressure amplitude and m_add for the added mass.",
     parts: [
       expr("a.1.p", "A.1", "Pressure P_w at the top", t`P_0-\rho gh`, t`P_0 \rho g h`, "Use P_0, rho, g and h.", { positive: [t`\rho`, "g"] }),
       expr("a.1.f", "A.1", "Force F along u_z", t`(m+\rho Sh)g`, t`m \rho S h g`, "Enter the z component. Use m, rho, S, h and g.", { positive: [t`\rho`, "S", "g"] }),
@@ -359,7 +346,6 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
     ],
   },
   "ipho-2025-t3": {
-    referenceNotation: "The boxes use rho_l for the liquid density, c_l and c_0 for the concentrations, q_a for the growth rate, g_0 for gravity and N_b, f_b for the bubble sources.",
     parts: [
       expr("a.1", "A.1", "Bubble pressure P_b", t`P_0+\frac{2\sigma}{a}`, t`P_0 \sigma a`, "Use P_0, sigma and a.", { positive: ["P_0", t`\sigma`, "a"] }),
       expr("a.2", "A.2", "Critical radius a_c", t`\frac{2\sigma}{P_0(c_l/c_0-1)}`, t`\sigma P_0 c_l c_0`, "Use sigma, P_0, c_l and c_0.", { positive: [t`\sigma`, "P_0", "c_0"], ranges: { c_l: [6, 9], c_0: [1, 2] } }),

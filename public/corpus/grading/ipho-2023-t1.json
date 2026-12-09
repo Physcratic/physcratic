@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2023-t1",
-  "version": "960a492b5780911189c847239c07f5ad1f6858ffd2bf4b96ebb683ecc84b9814",
+  "version": "9e5962aa9ec9e63c91660e1b62aaf9b326621367af314a1562d425a72b785b5c",
   "parts": [
     {
       "id": "a.1.v0",
@@ -589,6 +589,5 @@
       ],
       "help": "Use B, epsilon, k, T, N_A, A and q. Here e is Euler's number."
     }
-  ],
-  "referenceNotation": "The boxes use n for n(x_0), n_x for dn/dx at x_0, gamma for the friction coefficient and k for Boltzmann's constant."
+  ]
 }

@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2025-t3",
-  "version": "d93b341e4d0c80286163b608d2799f7a19174f891b0877f5028fd444b852edfb",
+  "version": "c6c22d629602cb1aa30d215037b0417b02bf6ec18a83807e1b48d8e8fa085bfe",
   "parts": [
     {
       "id": "a.1",
@@ -606,6 +606,5 @@
       "symbolConditions": [],
       "help": "Enter metres."
     }
-  ],
-  "referenceNotation": "The boxes use rho_l for the liquid density, c_l and c_0 for the concentrations, q_a for the growth rate, g_0 for gravity and N_b, f_b for the bubble sources."
+  ]
 }

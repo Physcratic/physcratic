@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2024-t1",
-  "version": "5bcd34666f3060af408084d2776756dc1754df74bdbf756bc302bfc7a3acfda2",
+  "version": "87bc3ca8d86856616f8e6aab93d238297417dd0bfa546c600bef5b22cc851c8d",
   "parts": [
     {
       "id": "a.1.formula",
@@ -554,6 +554,5 @@
       "symbolConditions": [],
       "help": "Enter kelvin."
     }
-  ],
-  "referenceNotation": "The boxes use R_S and T_S for the Sun, d for the Sun to Earth distance, r_A and r_E for the reflectivities and epsilon for the atmosphere emissivity."
+  ]
 }

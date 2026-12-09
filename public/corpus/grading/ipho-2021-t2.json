@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2021-t2",
-  "version": "7ef97f45c7302727c8c18d40d4e63049f1e33db6a5e2e169f8ac6b8c86410dcd",
+  "version": "09255f346db833ba3e6505a95b6068601bbd786a1657d4e65f1a33d1c290c717",
   "parts": [
     {
       "id": "a.1",
@@ -507,6 +507,5 @@
       ],
       "help": "Use C and V_0."
     }
-  ],
-  "referenceNotation": "The boxes use e for the elementary charge, beta from B.1, E for the electron kinetic energy and q_eff for the effective charge."
+  ]
 }

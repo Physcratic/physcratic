@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2025-t2",
-  "version": "11d67eace7f9ee242b8c243a20be0f61861ab31472de3cef93e420ed84d250f0",
+  "version": "0b7281abe435ba7a460316685f4f506839127ab3b16115ece97dd2ade6b58a37",
   "parts": [
     {
       "id": "a.1.p",
@@ -652,6 +652,5 @@
       "symbolConditions": [],
       "help": "Enter the ratio."
     }
-  ],
-  "referenceNotation": "The boxes use S_b, S_t and S_c for the bulb, tube and cistern sections, A for the pressure amplitude and m_add for the added mass."
+  ]
 }

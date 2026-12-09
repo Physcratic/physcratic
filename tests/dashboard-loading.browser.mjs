@@ -174,10 +174,13 @@ try {
     const c = await context(), p = await c.newPage(), before = new Set();
     p.on('response', r => { if (r.url().includes('/_next/') && r.url().endsWith('.js')) before.add(r.url()); });
     // The archive problem page hides the written solution and its calculator for now (SHOW_WRITTEN_SOLUTION).
-    await p.goto(origin + '/dashboard/problems/' + uncheckedArchiveId, { waitUntil: 'networkidle' });
-    await p.getByRole('tablist', { name: 'Problem steps', exact: true }).waitFor();
-    assert.equal(await p.getByRole('region', { name: 'Check your answer', exact: true }).count() + await p.getByRole('region', { name: 'Your solution', exact: true }).count(), 0, 'no answer column without automatic checks');
-    assert.equal(await p.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the archive page');
+    if (!uncheckedArchiveId) console.log('Skipped the archive check without answer checks: every catalogue problem has a key.');
+    else {
+      await p.goto(origin + '/dashboard/problems/' + uncheckedArchiveId, { waitUntil: 'networkidle' });
+      await p.getByRole('tablist', { name: 'Problem steps', exact: true }).waitFor();
+      assert.equal(await p.getByRole('region', { name: 'Check your answer', exact: true }).count() + await p.getByRole('region', { name: 'Your solution', exact: true }).count(), 0, 'no answer column without automatic checks');
+      assert.equal(await p.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the archive page');
+    }
     // The same calculator stays on the Guided reader of the same problem for a guest.
     await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
     await p.getByText('Equation calculator', { exact: true }).first().waitFor();

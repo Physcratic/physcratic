@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2021-t1",
-  "version": "04c07caa4aa2fc50346095d5c0e6338167e200d68ceeaea038bd842ab2313613",
+  "version": "3d24775952572f0858312da8a7493b92cf1ac20824b9ad967016a56e2037ab70",
   "parts": [
     {
       "id": "a.1",
@@ -295,6 +295,5 @@
       ],
       "help": "Type delta_{theta_0} for the angular spread delta theta_0."
     }
-  ],
-  "referenceNotation": "The boxes use rho_oil for the oil density, k_l for the length coefficient and delta_{theta_0} for the angular spread."
+  ]
 }

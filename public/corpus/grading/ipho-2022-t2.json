@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2022-t2",
-  "version": "09fdd7688ee7f0a6dd5f20fcb4231ff9cec9a4e10336925d896af70fc5dfba6f",
+  "version": "cacc2cf78dac5302a5fea543e9366940d9bf26948b89a19afafa5330dade46bd",
   "parts": [
     {
       "id": "a.1",
@@ -255,6 +255,5 @@
       "symbolConditions": [],
       "help": "Enter kelvin, using your alpha and beta from C.2."
     }
-  ],
-  "referenceNotation": "The boxes use A for the mirror area, f for the focal length, T_g for the star temperature, I_0 for the solar intensity and alpha, beta for the sheet fractions."
+  ]
 }

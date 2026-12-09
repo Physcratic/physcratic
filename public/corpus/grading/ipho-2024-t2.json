@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2024-t2",
-  "version": "966caa4ed21b3d2d3219d57840558686989364b17e9b415f1a64dda96a590d18",
+  "version": "50763c89c3f4ec40da05965f4a92aefe20807606ce1f41ac76037ca30c002d7c",
   "parts": [
     {
       "id": "a.1.ex",
@@ -621,6 +621,5 @@
       "symbolConditions": [],
       "help": "Enter kelvin."
     }
-  ],
-  "referenceNotation": "The boxes use lambda for the ring charge density, Q and m for the particle, epsilon_0 for the vacuum permittivity and k_L, omega_L for the laser."
+  ]
 }
