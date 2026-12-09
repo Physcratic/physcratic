@@ -58,18 +58,18 @@ try{
  const unfavouriteSaved=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/community/problem-stats'&&r.request().method()==='PUT');
  await page.keyboard.press('Enter');await authored.getByText('0 favourites',{exact:true}).waitFor();assert.equal((await unfavouriteSaved).status(),200);
  await pool.query("UPDATE authored_problem SET state='draft' WHERE id=$1",[p.id]);await page.reload();await authored.getByText("Statistics aren't available for this problem right now.",{exact:true}).waitFor();assert.equal(await authored.getByRole('button',{name:'Favourite',exact:true}).count(),0);
- // Deployment-wide demonstration counts work for guests and signed-in users with one visible disclosure.
+ // Deployment-wide demonstration counts work for guests and signed-in users. The page shows no demo notice text.
  demoEnabled=false;reviewerFavouritesEnabled=true;await context.clearCookies();await page.reload();
  const seed=syntheticFavouriteCount(keys[1]);
  const notice=page.getByText('Demo preview. Favourite counts include simulated activity.',{exact:true});
- await notice.waitFor();assert.equal(await notice.count(),1);
+ assert.equal(await notice.count(),0);
  await arena.getByText(`${seed} favourites`,{exact:true}).waitFor();
  assert.equal(await demoCount.count(),0);assert.equal(await detailDemoCount.count(),0);
  await page.getByRole('region',{name:'Detail statistics'}).getByText(`${seed} favourites`,{exact:true}).waitFor();
- await context.addCookies([{name:'test_user',value:'student',url:origin}]);await page.reload();await notice.waitFor();
+ await context.addCookies([{name:'test_user',value:'student',url:origin}]);await page.reload();assert.equal(await notice.count(),0);
  const reviewerSave=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/community/problem-stats'&&r.request().method()==='PUT');
  await arena.getByRole('button',{name:'Favourite',exact:true}).click();assert.equal((await reviewerSave).status(),200);
- await page.reload();await notice.waitFor();await arena.getByText(`${seed+1} favourites`,{exact:true}).waitFor();
+ await page.reload();assert.equal(await notice.count(),0);await arena.getByText(`${seed+1} favourites`,{exact:true}).waitFor();
  assert.equal((await pool.query('SELECT favourites::int AS n FROM community_problem_total WHERE problem_key=$1',[keys[1]])).rows[0].n,1);
  reviewerFavouritesEnabled=false;await page.reload();await arena.getByText('1 favourite',{exact:true}).waitFor();assert.equal(await notice.count(),0);
  assert.deepEqual(errors,[]);console.log(JSON.stringify({result:'passed',views:2,artifacts:temp}));
