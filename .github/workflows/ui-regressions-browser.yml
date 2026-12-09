@@ -40,6 +40,8 @@ jobs:
         run: node --import tsx tests/card-picture.browser.mjs
       - name: Answer box delete with an Android keyboard, composition and Backspace, with mutations
         run: node --import tsx tests/android-delete.browser.mjs
+      - name: Sign-in verified notice and failed verification links, with axe
+        run: node --import tsx tests/verified-notice.browser.mjs
       - name: Production build with synthetic configuration
         run: pnpm build
       - name: Start the production server
