@@ -12,6 +12,8 @@ const require = process.env.AUTHORING_BROWSER_TOOLS
   : createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/first-time-user.json", import.meta.url), "utf8"));
+// The archive example without automatic checks is the first catalogue id with no key, so a key file can key any one problem without breaking this.
+const uncheckedArchiveId = JSON.parse(readFileSync(new URL("../lib/corpus/catalog-sources.json", import.meta.url), "utf8")).problems.map(p => p.id).find(id => !JSON.parse(readFileSync(new URL("../lib/olympiad/answer-field-ids.json", import.meta.url), "utf8")).includes(id));
 const origin = process.env.BROWSER_TEST_ORIGIN || "http://127.0.0.1:3000";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
 const shotDir = process.env.SHOT_DIR;
@@ -261,7 +263,7 @@ try {
     }
 
     // 3b. Olympiad archive reader: steps are labelled and the solution tab stays closed until asked for.
-    await page.goto(`${origin}/dashboard/problems/${fixtures.archive.id}`);
+    await page.goto(`${origin}/dashboard/problems/${uncheckedArchiveId}`);
     const archiveTabs = page.getByRole("tablist", { name: "Problem steps" });
     await archiveTabs.waitFor({ timeout: 30000 });
     const tabNames = await archiveTabs.getByRole("tab").allInnerTexts();
