@@ -1,0 +1,496 @@
+{
+  "problemId": "ipho-2017-t1",
+  "version": "57233d0b2358057fc686491c595b6d549858962d025f9ff0ee6808efaad06b34",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Total gravitational potential energy U",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M and R."
+    },
+    {
+      "id": "a3.kinetic",
+      "sourcePart": "A.3",
+      "label": "Mean kinetic energy of a galaxy",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v_{rms}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_{rms}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m and v_rms."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A.4",
+      "label": "Constant gamma in the virial theorem",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gamma as a number."
+    },
+    {
+      "id": "a5",
+      "sourcePart": "A.5",
+      "label": "Dark matter mass M_dm",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "v_{rms}",
+        "G",
+        "N",
+        "m_g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_{rms}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R, v_rms, G, N and m_g."
+    },
+    {
+      "id": "b1.inside",
+      "sourcePart": "B.1",
+      "label": "Star speed v(r) for r < R_g",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "n",
+        "m_s",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, n, m_s and r."
+    },
+    {
+      "id": "b1.outside",
+      "sourcePart": "B.1",
+      "label": "Star speed v(r) for r > R_g",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "n",
+        "m_s",
+        "R_g",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, n, m_s, R_g and r."
+    },
+    {
+      "id": "b1.sketch",
+      "sourcePart": "B.1",
+      "label": "Sketch of v(r)",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch v(r) and compare with the official figure."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Mass m_R inside R_g",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "R_g",
+        "G"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0, R_g and G."
+    },
+    {
+      "id": "b3.inside",
+      "sourcePart": "B.3",
+      "label": "Dark matter density for r < R_g",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "G",
+        "R_g",
+        "n",
+        "m_s"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_s",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0, G, R_g, n and m_s."
+    },
+    {
+      "id": "b3.outside",
+      "sourcePart": "B.3",
+      "label": "Dark matter density for r >= R_g",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "G",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0, G and r."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C.1",
+      "label": "Pressure gradient dP/dr",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "m_p",
+        "G",
+        "M",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n for n(r), m_p, G, M for m'(r) and r."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "C.2",
+      "label": "Enclosed mass m'(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "T",
+        "G",
+        "m_p",
+        "r",
+        "n",
+        "u",
+        "w"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, T for T(r), G, m_p, r, n for n(r), u for dn/dr and w for dT/dr."
+    },
+    {
+      "id": "c3",
+      "sourcePart": "C.3",
+      "label": "Dark matter density rho_dm(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "T_0",
+        "G",
+        "m_p",
+        "r",
+        "\\beta",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, T_0, G, m_p, r, beta and alpha."
+    }
+  ]
+}

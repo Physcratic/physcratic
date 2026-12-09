@@ -1,0 +1,344 @@
+{
+  "problemId": "ipho-2017-t2",
+  "version": "80d7ff90acadb259854b5ac3d1783390727134742879e5ae593137f14d789e80",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Equilibrium temperature T_e",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_w",
+        "c_{vw}",
+        "T_w",
+        "m_m",
+        "c_{vm}",
+        "T_m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_w",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c_{vw}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_w",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c_{vm}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m_w, c_vw, T_w, m_m, c_vm and T_m, with c_vw and c_vm the specific heats."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Equilibrium pressure p_e",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "v_e",
+        "m_w",
+        "c_{vw}",
+        "T_w",
+        "m_m",
+        "c_{vm}",
+        "T_m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_w",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c_{vw}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_w",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c_{vm}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R, v_e, m_w, c_vw, T_w, m_m, c_vm and T_m."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A.3",
+      "label": "Gas velocity u_rel",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "p",
+        "V",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use kappa, p, V and m."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B.1",
+      "label": "P-wave velocity in the crust",
+      "kind": "numeric",
+      "unit": "km/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter km/s. The official reading of the arrival time is 4.5 to 5.5 s."
+    },
+    {
+      "id": "b2.direct",
+      "sourcePart": "B.2",
+      "label": "Travel time of the direct wave",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "b2.reflected",
+      "sourcePart": "B.2",
+      "label": "Travel time of the reflected wave",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "P-wave velocity in the mantle",
+      "kind": "numeric",
+      "unit": "km/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter km/s."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Distance to the hypocenter",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the distance in terms of p, v_0 and a and compare with the worked solution."
+    },
+    {
+      "id": "b5",
+      "sourcePart": "B.5",
+      "label": "Travel time T as an integral over z",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write T as an integral over z and compare with the worked solution."
+    },
+    {
+      "id": "b6",
+      "sourcePart": "B.6",
+      "label": "Travel time from three layers",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds. The official value uses u_i = 1/v_i rounded to four decimals."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C.1",
+      "label": "Potential energy E_p",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "\\rho",
+        "\\lambda",
+        "L",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, rho, lambda, L and g."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "C.2",
+      "label": "Tsunami speed",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g and d."
+    },
+    {
+      "id": "c3",
+      "sourcePart": "C.3",
+      "label": "Amplitude A(d)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A_0",
+        "d_0",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A_0, d_0 and d."
+    }
+  ]
+}
