@@ -456,7 +456,7 @@
       "path": "/corpus/english-problems/apho-2011-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -536,7 +536,7 @@
       "path": "/corpus/english-problems/apho-2018-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -560,7 +560,7 @@
       "path": "/corpus/english-problems/apho-2017-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -568,7 +568,7 @@
       "path": "/corpus/english-problems/apho-2017-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -576,7 +576,7 @@
       "path": "/corpus/english-problems/apho-2017-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -584,7 +584,7 @@
       "path": "/corpus/english-problems/apho-2016-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -592,7 +592,7 @@
       "path": "/corpus/english-problems/apho-2009-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -600,7 +600,7 @@
       "path": "/corpus/english-problems/apho-2016-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -608,7 +608,7 @@
       "path": "/corpus/english-problems/apho-2015-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -616,7 +616,7 @@
       "path": "/corpus/english-problems/apho-2015-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -624,7 +624,7 @@
       "path": "/corpus/english-problems/apho-2015-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -632,7 +632,7 @@
       "path": "/corpus/english-problems/apho-2006-t2.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -648,7 +648,7 @@
       "path": "/corpus/english-problems/apho-2014-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -656,7 +656,7 @@
       "path": "/corpus/english-problems/apho-2013-t1.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {
@@ -664,7 +664,7 @@
       "path": "/corpus/english-problems/apho-2013-t3.json",
       "statementFormat": "pdf",
       "solutionFormat": "pdf",
-      "answerFields": false,
+      "answerFields": true,
       "next": "statement-and-solution-transcription"
     },
     {

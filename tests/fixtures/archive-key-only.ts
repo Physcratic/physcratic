@@ -1,7 +1,10 @@
 import { expression, numeric, review, type OlympiadKeyEntry } from "../../lib/archive-grading/definitions";
+import index from "../../lib/corpus/import-index.json";
+import answerFieldIds from "../../lib/olympiad/answer-field-ids.json";
 
 // A made up key for tests only. It is not the official answer to this problem and never goes in lib/olympiad.
-export const keyOnlyFixtureId = "apho-2018-t1";
+// Its id is the first PDF only catalogue problem with no real key, so a key file can key any one problem without breaking it.
+export const keyOnlyFixtureId = index.problems.find(p => p.statementFormat === "pdf" && p.solutionFormat === "pdf" && !answerFieldIds.includes(p.id))!.id;
 export const keyOnlyFixture: Record<string, OlympiadKeyEntry> = {
   [keyOnlyFixtureId]: {
     referenceNotation: "The boxes use m for the mass, g for gravity and k for the drag constant.",
