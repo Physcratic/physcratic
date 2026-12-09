@@ -1,0 +1,485 @@
+{
+  "problemId": "apho-2021-t3",
+  "version": "d45779e59e8965f386faecb6062caf9dfbd553d7d204a882bff083a6670e8af8",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Initial field above the film",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the vector field of the monopole and its image. This is self-review."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Initial field magnitude below the film",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the magnitude of B for z below -d."
+    },
+    {
+      "id": "a.3.top",
+      "sourcePart": "A.3",
+      "label": "Initial flux through z=0",
+      "kind": "numeric",
+      "unit": "Wb",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter webers."
+    },
+    {
+      "id": "a.3.bottom",
+      "sourcePart": "A.3",
+      "label": "Initial flux through z=-d",
+      "kind": "numeric",
+      "unit": "Wb",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter webers."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Induced current density",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the vector current density in the film. This is self-review."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "Coefficient v_0 in the field equation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "\\sigma",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter v_0 in dB_z/dt=v_0 dB_z/dz. Use mu_0, sigma and d."
+    },
+    {
+      "id": "a.6",
+      "sourcePart": "A.6",
+      "label": "General solution",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the general form of B_z near z=0. This is self-review."
+    },
+    {
+      "id": "a.7",
+      "sourcePart": "A.7",
+      "label": "Image monopole speed v_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "\\sigma",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, sigma and d."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Image monopole positions",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "List the positions of the q_m and -q_m images. This is self-review."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Magnetic potential Phi_+(x,z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "q_m",
+        "v",
+        "x",
+        "z",
+        "h",
+        "v_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": -3,
+          "max": -1
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, q_m, v, v_0, h, x and z. Enter the closed form."
+    },
+    {
+      "id": "b.3.z",
+      "sourcePart": "B.3",
+      "label": "Force component F_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "m",
+        "h",
+        "v_0",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, m, h, v and v_0."
+    },
+    {
+      "id": "b.3.x",
+      "sourcePart": "B.3",
+      "label": "Force component F_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "m",
+        "h",
+        "v_0",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, m, h, v and v_0. The dipole moves along +x."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Image speed v_0",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "b.5.small",
+      "sourcePart": "B.5",
+      "label": "v_0(v) for small v",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0 from B.4."
+    },
+    {
+      "id": "b.5.large",
+      "sourcePart": "B.5",
+      "label": "v_0(v) for large v",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "d",
+        "h",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0, d, h and v."
+    },
+    {
+      "id": "b.6",
+      "sourcePart": "B.6",
+      "label": "Critical velocity v_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "h",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0, h and d."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Equilibrium height h_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "m",
+        "M_0",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, m, M_0 and g."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Oscillation angular frequency",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "h_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g and h_0."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Equilibrium height",
+      "kind": "numeric",
+      "unit": "μm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres."
+    },
+    {
+      "id": "c.4",
+      "sourcePart": "C.4",
+      "label": "Angular frequency Omega",
+      "kind": "numeric",
+      "unit": "kHz",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the value the official solution gives, in thousands of inverse seconds."
+    }
+  ]
+}

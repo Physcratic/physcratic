@@ -131,3 +131,50 @@ test("log: a saved key that says log still means ln, and a student has to write 
   assert.deepEqual(checkSampled({ seed: "s", answer: String.raw`\log_{10}(x)`, references: ["log10(x)"], symbols: [{ name: "x", min: 1, max: 5 }] }), { status: "correct" });
   assert.equal(checkSampled({ seed: "s", answer: "log10(x)", references: ["ln(x)"], symbols: [{ name: "x", min: 2, max: 5 }] }).status, "incorrect");
 });
+
+test("inverse hyperbolic functions match their log forms and wrong forms fail", () => {
+  const x = real("x");
+  for (const [answer, reference] of [
+    ["asinh(x)", "ln(x+sqrt(x^2+1))"],
+    [String.raw`\sinh^{-1}(x)`, "ln(x+sqrt(x^2+1))"],
+    [String.raw`\operatorname{arsinh}(x)`, "ln(x+sqrt(x^2+1))"],
+    ["arcsinh(x)", "asinh(x)"],
+    ["ln(x+sqrt(x^2+1))", "arsinh(x)"],
+    ["sinh(asinh(x))", "x"],
+    ["cosh(x)^2-sinh(x)^2", "1"],
+    ["tanh(x)", "sinh(x)/cosh(x)"],
+  ]) assert.deepEqual(run(answer, reference, x), { status: "correct" }, `${answer} vs ${reference}`);
+
+  const big = [{ name: "x", min: 1, max: 6 }];
+  for (const answer of ["acosh(x)", "arcosh(x)", "arccosh(x)", String.raw`\cosh^{-1}(x)`])
+    assert.deepEqual(run(answer, "ln(x+sqrt(x^2-1))", big), { status: "correct" }, answer);
+  const inside = [{ name: "x", min: -0.95, max: 0.95 }];
+  for (const answer of ["atanh(x)", "artanh(x)", "arctanh(x)", String.raw`\tanh^{-1}(x)`])
+    assert.deepEqual(run(answer, "ln((1+x)/(1-x))/2", inside), { status: "correct" }, answer);
+
+  for (const [answer, reference, symbols] of [
+    ["asinh(x)", "ln(x+sqrt(x^2-1))", big],
+    ["asinh(x)", "asin(x)", inside],
+    ["acosh(x)", "ln(x+sqrt(x^2+1))", big],
+    ["atanh(x)", "ln((1+x)/(1-x))", inside],
+    ["atanh(x)", "atan(x)", inside],
+    ["sinh(x)", "asinh(x)", x],
+  ] as const) assert.deepEqual(run(answer, reference, symbols), { status: "incorrect" }, `${answer} vs ${reference}`);
+});
+
+test("inverse hyperbolic domains: a key outside its domain is skipped, an answer outside it is wrong", () => {
+  // acosh(x) only exists for x >= 1. With x drawn from 0.5 to 5 the key skips the sets below 1.
+  assert.deepEqual(run("arcosh(x)", "acosh(x)", [{ name: "x", assumptions: ["positive"] }]), { status: "correct" });
+  // The answer uses acosh where the key is fine for every x, so the sets below 1 are mismatches.
+  assert.deepEqual(run("acosh(x+1)", "ln(x+1+sqrt((x+1)^2-1))", [{ name: "x", min: -0.9, max: 4 }]), { status: "correct" });
+  assert.deepEqual(run("acosh(x)", "ln(x+1+sqrt((x+1)^2-1))", [{ name: "x", min: -0.9, max: 4 }]), { status: "incorrect" });
+  assert.deepEqual(run("atanh(x/2)", "atanh(x/10)", [{ name: "x", min: 2.5, max: 5 }]), { status: "incorrect" });
+});
+
+test("asin, acos, atan and products with h are checked as before", () => {
+  const xh = real("x", "h");
+  for (const [answer, reference] of [["asin(x/5) h", "h*arcsin(x/5)"], ["acos(x/5)", "arccos(x/5)"], ["atan(x)", "arctan(x)"], ["x h", "h*x"], ["hx", "x*h"]])
+    assert.deepEqual(run(answer, reference, xh), { status: "correct" }, `${answer} vs ${reference}`);
+  assert.deepEqual(run("asin(x/5)", "h*asin(x/5)", xh), { status: "incorrect" });
+  assert.deepEqual(run("atan(x) h", "atan(x)", xh), { status: "incorrect" });
+});
