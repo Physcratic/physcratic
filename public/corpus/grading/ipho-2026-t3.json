@@ -1,0 +1,366 @@
+{
+  "problemId": "ipho-2026-t3",
+  "version": "2969110ebb20766ad80f7036a7a00006abc604e2ca9ab9568bd5fc3195b14952",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "T3-A1",
+      "label": "Field magnitude H",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "I",
+        "A",
+        "V"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N, I, A and V."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "T3-A2",
+      "label": "Work dW_emf",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V",
+        "H",
+        "d_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write the differential as dB."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "T3-A3",
+      "label": "Work on the material dW",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "V",
+        "H",
+        "d_M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write the differential as dM."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "T3-B1",
+      "label": "Heat Q in the isothermal process",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "n",
+        "K",
+        "T",
+        "H_f",
+        "H_i"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_i",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Q is positive when heat flows into the torus."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "T3-B2",
+      "label": "Temperature change Delta T",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_i",
+        "\\lambda",
+        "\\mu_0",
+        "K",
+        "H_f",
+        "H_i"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_i",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_i",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter T_f minus T_i."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "T3-C1",
+      "label": "Labels on the H versus T diagram",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Mark T_h and T_c on the T axis and label the processes where Q_h and Q_c are transferred. Compare your diagram with the official figure. This is self-review."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "T3-C2",
+      "label": "Magnetization M_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M_2",
+        "M_3",
+        "M_4"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "M_3",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "M_4",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use M_2, M_3 and M_4."
+    },
+    {
+      "id": "c3",
+      "sourcePart": "T3-C3",
+      "label": "Final helium temperature",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin after one cycle. The tolerance is 0.0001 K so that a no-change answer is not accepted."
+    },
+    {
+      "id": "c4",
+      "sourcePart": "T3-C4",
+      "label": "Operating time t",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C_c",
+        "T_h",
+        "P",
+        "T_0",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 10
+        },
+        {
+          "symbol": "P",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1.5
+        }
+      ],
+      "help": "Use C_c, T_h, P, T_0 and T, with T below T_0."
+    },
+    {
+      "id": "c5",
+      "sourcePart": "T3-C5",
+      "label": "Overall COP",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_h",
+        "T_0",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 10
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1.5
+        }
+      ],
+      "help": "Use T_h, T_0 and T, with T below T_0."
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "problemId": "apho-2019-t3",
+  "version": "8ada3ee2936fbdb0cc64843826a66b68d164754571908cbe61622f6a869f39d3",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "External force and free body diagram",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw both diagrams and give the vector force. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "External torque",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the torque vector about the centre of mass. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Contact velocity has no z component",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "This proof is self-review."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Total angular velocity",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give omega in the xyz or 123 frame. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "Total energy",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the energy in terms of the Euler angle rates and v_A. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "a.6",
+      "sourcePart": "A.6",
+      "label": "Rate of change of L_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "R",
+        "\\theta",
+        "F_y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 3
+        },
+        {
+          "symbol": "F_y",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, R, theta and F_y."
+    },
+    {
+      "id": "a.7",
+      "sourcePart": "A.7",
+      "label": "Rate of change of total energy",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_k",
+        "N",
+        "v_A"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_A",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_k, N and v_A for the speed of the contact point. Name the forces in your reasoning."
+    },
+    {
+      "id": "a.7.forces",
+      "sourcePart": "A.7",
+      "label": "Forces and torque components",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say which force does the work and which components change each energy term. This is self-review."
+    },
+    {
+      "id": "a.8",
+      "sourcePart": "A.8",
+      "label": "Energy sketches",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch E_T, U_G, K_T and K_R over phases I to V. These graphs are self-review."
+    },
+    {
+      "id": "a.9",
+      "sourcePart": "A.9",
+      "label": "Proportionality constant k",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use I_1."
+    },
+    {
+      "id": "a.10",
+      "sourcePart": "A.10",
+      "label": "Jellett's integral",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the conserved component and the argument. This is self-review."
+    }
+  ]
+}

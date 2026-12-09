@@ -1,0 +1,571 @@
+{
+  "problemId": "apho-2025-t2",
+  "version": "67758dd6949cdec9e9a633f4b651da893c2cc625c6adec52cf0bdc04de5966d6",
+  "parts": [
+    {
+      "id": "a.1.l",
+      "sourcePart": "A.1",
+      "label": "Angular momentum L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "R",
+        "\\omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M, R and omega. The magnitude is enough."
+    },
+    {
+      "id": "a.1.mu",
+      "sourcePart": "A.1",
+      "label": "Magnetic moment mu",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "R",
+        "\\omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, R and omega. The magnitude is enough."
+    },
+    {
+      "id": "a.1.gamma",
+      "sourcePart": "A.1",
+      "label": "Ratio gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q and M."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Precession frequency omega_L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma and B. Include the sign."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Coupling J_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "\\gamma",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, gamma and d."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Effective field on spin i",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "J",
+        "\\gamma",
+        "S_{i-1}",
+        "S_{i+1}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "J",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S_{i-1}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S_{i+1}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use J, gamma, S_{i-1} and S_{i+1} for the neighbour spin vectors."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Equation of motion for S_i",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write dS_i/dt as a cross product with the neighbours. This is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Dispersion omega(k)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "J",
+        "S",
+        "k",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "J",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use J, S, k and a."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Effective mass m_eff",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "J",
+        "S",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "J",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, J, S and a."
+    },
+    {
+      "id": "b.5.eout",
+      "sourcePart": "B.5",
+      "label": "Outgoing neutron energy",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta_{in}",
+        "\\theta_{out}",
+        "E_{in}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta_{in}",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "\\theta_{out}",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "E_{in}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use theta_{in}, theta_{out} and E_{in}."
+    },
+    {
+      "id": "b.5.meff",
+      "sourcePart": "B.5",
+      "label": "Effective mass from the scattering",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta_{in}",
+        "\\theta_{out}",
+        "m_n"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta_{in}",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.8,
+          "max": 1.4
+        },
+        {
+          "symbol": "\\theta_{out}",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.7
+        },
+        {
+          "symbol": "m_n",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use theta_{in}, theta_{out} and m_n."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Ratio p_up/p_down",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "k_B",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "h is the field term, so a spin up has energy -h. Use h, k_B and T."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Average polarization s_m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "k_B",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, k_B and T."
+    },
+    {
+      "id": "c.2.sketch",
+      "sourcePart": "C.2",
+      "label": "Sketches of s_m against h",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the three temperature regimes. This is self-review."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Ground state energy",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "J_t",
+        "N"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "J_t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write J_t for J tilde. Use J_t and N. N-1 in place of N is fine."
+    },
+    {
+      "id": "c.4",
+      "sourcePart": "C.4",
+      "label": "Effective coupling J_eff",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "J_t",
+        "s_m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "J_t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "s_m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write J_t for J tilde and s_m for the average polarization s bar. Use J_t and s_m."
+    },
+    {
+      "id": "c.5",
+      "sourcePart": "C.5",
+      "label": "Critical temperature T_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "J_t",
+        "k_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "J_t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use J_t and k_B."
+    },
+    {
+      "id": "c.6",
+      "sourcePart": "C.6",
+      "label": "Polarization just below T_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_c",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2.5
+        }
+      ],
+      "help": "Use T_c and T. The negative root is also accepted."
+    },
+    {
+      "id": "c.6.sketch",
+      "sourcePart": "C.6",
+      "label": "Sketch of s_m against T",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch both branches through T_c. This is self-review."
+    },
+    {
+      "id": "c.7",
+      "sourcePart": "C.7",
+      "label": "Paramagnet or ferromagnet",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Pick the behaviour above and below T_c. This is self-review."
+    }
+  ]
+}
