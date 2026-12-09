@@ -15,6 +15,29 @@ const num = (id: string, source: string, title: string, target: number, unit: st
 const manual = (id: string, source: string, title: string, help: string) => label(review(id, title, help), source);
 
 export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
+  "apho-2018-t1": [
+    manual("1.1", "1.1", "Power absorbed by the dipole", "Write P_abs in terms of p and E. This is self-review."),
+    expr("1.2", "1.2", "Dipole potential energy U_dip", t`-p_0*E_0/2`, t`p_0 E_0`, "Use p_0 and E_0."),
+    expr("2.1", "2.1", "Time averaged U_dip", t`-\alpha*\cos(\varphi)*I/(2*\varepsilon_0*c)`, t`\alpha \varphi I \varepsilon_0 c`, "Use alpha, phi, I, epsilon_0 and c. Write cos(phi) with brackets.", { aliases: { [t`\varphi`]: [t`\phi`] } }),
+    expr("3.1.power", "3.1", "Mean absorbed power", t`-\sin(\varphi)*\alpha*\omega*I/(\varepsilon_0*c)`, t`\varphi \alpha \omega I \varepsilon_0 c`, "Use phi, alpha, omega, I, epsilon_0 and c.", { aliases: { [t`\varphi`]: [t`\phi`] } }),
+    expr("3.1.rate", "3.1", "Scattering rate", t`-\alpha*\sin(\varphi)*I/(\hbar*\varepsilon_0*c)`, t`\alpha \varphi I \hbar \varepsilon_0 c`, "Use alpha, phi, I, hbar, epsilon_0 and c.", { aliases: { [t`\varphi`]: [t`\phi`] } }),
+    expr("4.1.sin", "4.1", "sin phi", t`\omega*\gamma_{\omega}/\sqrt{(\omega_0^2-\omega^2)^2+\gamma_{\omega}^2*\omega^2}`, t`\omega \gamma_{\omega} \omega_0`, "Use omega, gamma_omega and omega_0."),
+    expr("4.1.alpha", "4.1", "Polarizability alpha(omega)", t`-e^2/(m_e*\sqrt{(\omega_0^2-\omega^2)^2+\gamma_{\omega}^2*\omega^2})`, t`e m_e \omega_0 \omega \gamma_{\omega}`, "Use e, m_e, omega_0, omega and gamma_omega."),
+    expr("5.1", "5.1", "Damping rate gamma_omega", t`e^2*\omega^2/(6*\pi*\varepsilon_0*m_e*c^3)`, t`e \omega \varepsilon_0 m_e c`, "Use e, omega, epsilon_0, m_e and c."),
+    expr("6.1", "6.1", "Ratio U_dip/(hbar Gamma_sc)", t`-(\omega_0^2-\omega^2)/(2*\omega^3/\omega_0^2*\gamma)`, t`\omega_0 \omega \gamma`, "Use omega_0, omega and gamma."),
+    expr("7.1", "7.1", "Trap depth U_depth", t`6*c^2*((\omega_0^2-\omega^2)*\gamma/\omega_0^2)/((\omega_0^2-\omega^2)^2+\gamma^2*\omega^6/\omega_0^4)*P/D_0^2`, t`c \omega_0 \omega \gamma P D_0`, "Use c, omega_0, omega, gamma, P and D_0.", { ranges: { [t`\omega_0`]: [3, 5], [t`\omega`]: [0.5, 2] } }),
+    num("7.2.gamma", "7.2", "Damping rate gamma", 6.4e7, "s⁻¹", "Enter per second.", 0.02),
+    num("7.2.temp", "7.2", "Product f T_0", 4.13, "μK", "Enter microkelvin.", 0.01),
+    expr("8.1.rho", "8.1", "Radial frequency Omega_rho", t`\sqrt{4*k_B*f*T_0/(m*D_0^2)}`, t`k_B f T_0 m D_0`, "Use k_B, f, T_0, m and D_0."),
+    expr("8.1.z", "8.1", "Axial frequency Omega_z", t`\sqrt{2*k_B*f*T_0/(m*z_R^2)}`, t`k_B f T_0 m z_R`, "Use k_B, f, T_0, m and z_R."),
+    expr("9.1", "9.1", "Cloud size z_0", t`\sqrt{\hbar/(m*\Omega_z)}`, t`\hbar m \Omega_z`, "Use hbar, m and Omega_z."),
+    expr("9.2", "9.2", "Minimum energy without the constant", t`\hbar*\Omega_z`, t`\hbar \Omega_z`, "Use hbar and Omega_z. Leave out the constant.", { alternatives: [t`\hbar*\Omega_z/2`] }),
+    expr("9.3", "9.3", "Velocity v_z", t`\sqrt{\hbar*\Omega_z/m}`, t`\hbar \Omega_z m`, "Use hbar, Omega_z and m."),
+    expr("10.1", "10.1", "Aspect ratio z_0/rho_0", t`\sqrt{\Omega_{\rho}/(2*\Omega_z)}`, t`\Omega_{\rho} \Omega_z`, "Use Omega_rho and Omega_z.", { alternatives: [t`\sqrt{\Omega_{\rho}/\Omega_z}`] }),
+    expr("10.2", "10.2", "Velocity ratio v_rho/v_z", t`\sqrt{2*\Omega_{\rho}/\Omega_z}`, t`\Omega_{\rho} \Omega_z`, "Use Omega_rho and Omega_z.", { alternatives: [t`\sqrt{\Omega_{\rho}/\Omega_z}`] }),
+    expr("10.3", "10.3", "Aspect ratio z_L/rho_L after time t", t`\sqrt{\Omega_z/(2*\Omega_{\rho})}`, t`\Omega_z \Omega_{\rho}`, "Use Omega_z and Omega_rho.", { alternatives: [t`\sqrt{\Omega_z/\Omega_{\rho}}`] }),
+    num("10.4", "10.4", "Thermal cloud ratio rho_L/z_L", 1, "", "Enter the ratio."),
+  ],
   "apho-2018-t2": [
     num("1.1", "1.1", "Height of the upper end above the surface", 1.45e5, "km", "Enter kilometres."),
     expr("1.2", "1.2", "Radius of maximum stress", "R_G", "R_G", "Enter the distance from the Earth's centre."),

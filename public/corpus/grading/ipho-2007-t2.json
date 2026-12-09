@@ -1,0 +1,747 @@
+{
+  "problemId": "ipho-2007-t2",
+  "version": "61cc0beb6882d131d8ef23638615e213e41912c791505bf9037378087e61d066",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Electrical force F_E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "\\epsilon_0",
+        "A"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, epsilon_0 and A."
+    },
+    {
+      "id": "1.2",
+      "sourcePart": "1.2",
+      "label": "Displacement x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "\\epsilon_0",
+        "A",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, epsilon_0, A and k."
+    },
+    {
+      "id": "1.3",
+      "sourcePart": "1.3",
+      "label": "Potential difference V",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "d",
+        "\\epsilon_0",
+        "A",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, d, epsilon_0, A and k."
+    },
+    {
+      "id": "1.4",
+      "sourcePart": "1.4",
+      "label": "Capacitance ratio C/C_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "\\epsilon_0",
+        "A",
+        "k",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, epsilon_0, A, k and d."
+    },
+    {
+      "id": "1.5",
+      "sourcePart": "1.5",
+      "label": "Total stored energy U",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "d",
+        "\\epsilon_0",
+        "A",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, d, epsilon_0, A and k. Include the spring energy."
+    },
+    {
+      "id": "2.1.q1",
+      "sourcePart": "2.1",
+      "label": "Charge Q_1 on the capacitor with gap d-x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "A",
+        "V",
+        "d",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use epsilon_0, A, V, d and x."
+    },
+    {
+      "id": "2.1.q2",
+      "sourcePart": "2.1",
+      "label": "Charge Q_2 on the capacitor with gap d+x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "A",
+        "V",
+        "d",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use epsilon_0, A, V, d and x."
+    },
+    {
+      "id": "2.2",
+      "sourcePart": "2.2",
+      "label": "Net electrical force F_E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "A",
+        "V",
+        "d",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use epsilon_0, A, V, d and x. Positive along x."
+    },
+    {
+      "id": "2.3",
+      "sourcePart": "2.3",
+      "label": "Simplified force F_E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "A",
+        "V",
+        "d",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Keep the term linear in x."
+    },
+    {
+      "id": "2.4",
+      "sourcePart": "2.4",
+      "label": "Effective spring constant k_eff",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "\\epsilon_0",
+        "A",
+        "V",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, epsilon_0, A, V and d."
+    },
+    {
+      "id": "2.5",
+      "sourcePart": "2.5",
+      "label": "Acceleration a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "k",
+        "\\epsilon_0",
+        "A",
+        "V",
+        "d",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use M for the mass, with k, epsilon_0, A, V, d and x."
+    },
+    {
+      "id": "3.1",
+      "sourcePart": "3.1",
+      "label": "Voltage V_S",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V",
+        "\\epsilon_0",
+        "A",
+        "x",
+        "d",
+        "C_S"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "C_S",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V, epsilon_0, A, x, d and C_S."
+    },
+    {
+      "id": "3.2",
+      "sourcePart": "3.2",
+      "label": "Simplified voltage V_S",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V",
+        "\\epsilon_0",
+        "A",
+        "x",
+        "d",
+        "C_S"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "C_S",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Keep the term linear in x."
+    },
+    {
+      "id": "4.1",
+      "sourcePart": "4.1",
+      "label": "Ratio of electrical to spring force",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless ratio. The official answer accepts 7.6 or 7.5 times 10^-9."
+    },
+    {
+      "id": "4.2",
+      "sourcePart": "4.2",
+      "label": "Maximum displacement x_max",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "a",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M for the mass, a and k."
+    },
+    {
+      "id": "4.3",
+      "sourcePart": "4.3",
+      "label": "Capacitance C_S",
+      "kind": "numeric",
+      "unit": "F",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter farads."
+    },
+    {
+      "id": "4.4.formula",
+      "sourcePart": "4.4",
+      "label": "Time t_1 in terms of the head distance",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\ell",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use ell for the distance between the head and the steering wheel, and g."
+    },
+    {
+      "id": "4.4.value",
+      "sourcePart": "4.4",
+      "label": "Estimated time t_1",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds. The official estimate is 0.3 to 0.5 s."
+    },
+    {
+      "id": "4.5",
+      "sourcePart": "4.5",
+      "label": "Time t_2 before activation",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "4.5.compare",
+      "sourcePart": "4.5",
+      "label": "Is the air bag activated in time",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Compare t_1 and t_2 and say whether the air bag opens in time. This comparison is self-review."
+    }
+  ]
+}

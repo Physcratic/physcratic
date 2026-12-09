@@ -1,0 +1,304 @@
+{
+  "problemId": "ipho-2012-t3",
+  "version": "b45e18258a3bc573501e33e8a513dcbf2bd605e9cd5ad5b95a658c7e3181ec7b",
+  "parts": [
+    {
+      "id": "i",
+      "sourcePart": "i",
+      "label": "Pressure ratio n",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter n."
+    },
+    {
+      "id": "ii",
+      "sourcePart": "ii",
+      "label": "Time t_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_0",
+        "G",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r_0, G and m."
+    },
+    {
+      "id": "iii",
+      "sourcePart": "iii",
+      "label": "Collapse time t_(r to 0)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_0",
+        "G",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r_0, G and m."
+    },
+    {
+      "id": "iv",
+      "sourcePart": "iv",
+      "label": "Heat Q radiated",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "R",
+        "T_0",
+        "\\mu",
+        "r_0",
+        "r_3"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_3",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, R, T_0, mu, r_0 and r_3."
+    },
+    {
+      "id": "v",
+      "sourcePart": "v",
+      "label": "Temperature T(r) for r < r_3",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_0",
+        "r_3",
+        "r",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_3",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.4,
+          "max": 1.67
+        }
+      ],
+      "help": "Use T_0, r_3, r and gamma."
+    },
+    {
+      "id": "vi.r4",
+      "sourcePart": "vi",
+      "label": "Final radius r_4",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_3",
+        "R",
+        "T_0",
+        "\\mu",
+        "m",
+        "G",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_3",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.4,
+          "max": 1.67
+        }
+      ],
+      "help": "Use r_3, R, T_0, mu, m, G and gamma."
+    },
+    {
+      "id": "vi.t4",
+      "sourcePart": "vi",
+      "label": "Final temperature T_4",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_0",
+        "R",
+        "r_3",
+        "\\mu",
+        "m",
+        "G",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_3",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.4,
+          "max": 1.67
+        }
+      ],
+      "help": "Use T_0, R, r_3, mu, m, G and gamma."
+    }
+  ]
+}
