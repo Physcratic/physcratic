@@ -1,3 +1,16 @@
+## Community reader copy cleanup (9 December 2026)
+
+Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
+
+CI at `7fb71cd` passed 17 of 18 checks. The public library workflow reached its 25-minute job cap after the full 69-problem verified sweep passed and while the guest sweep was running. Preserve the full test selection and raise only this workflow's job limit to 75 minutes to accommodate archive growth and the subsequent build and browser tests. Reconcile against main `6bb8afd`; fresh exact-head CI remains required.
+
+## Sign-in says when an email is verified (9 December 2026)
+
+- **Problem.** The verification link already returned to `/sign-in?verified=1&returnTo=...`, but the page showed a plain box, "Ready to sign in. If your email verification succeeded, sign in below to continue." It had no icon or colour and did not say the email was verified, so some new students thought sign up was broken. Any `error` value showed the same "invalid or has expired" text.
+- **Fix.** With `verified=1` and no error, sign-in shows a green box with a check icon and role="status": "Email verified. You can now sign in with your credentials." It uses the existing `success` tokens (tint fill, `success` border, `success-ink` icon, foreground text), 16px padding, 24px above the first field, the form's edges and no radius (card radius 12 minus padding 24). When Better Auth adds `error=TOKEN_EXPIRED`, `INVALID_TOKEN` or `USER_NOT_FOUND`, the page names the cause in an alert with an icon and a button: request a new verification email (opens the existing resend form) or create an account. The form, callback URL, auth settings, tokens and rate limits are unchanged.
+- **Tests.** `lib/auth-form-errors.test.ts` (error code mapping, exact text, copy rules), `tests/auth-form.test.ts` (notice only with the parameter, icon, role=status, each error variant), new `tests/verified-notice.browser.mjs`, run in `ui-regressions-browser.yml` (375 and 1440, light and dark, axe, sideways scroll, 44px targets, 16px inputs, contrast in all six colour themes, the form still submits). Two sweep routes added to `tests/fixtures/first-time-user.json` and two harness routes to `tests/auth-spacing-harness.tsx`.
+- **Not checked.** A real verification email through Resend, and real phones.
+
 ## Math Pad symbol names contain what each button shows (9 December 2026)
 
 - **Problem.** A problem symbol chip such as I_E is typeset by KaTeX and shows IE, but its accessible name was "I_E symbol". axe's `label-content-name-mismatch` (WCAG 2.5.3) failed on every letter or mixed subscript, for example I_E, M_E, r_o, rho_i, omega_E1, g_E, R_E and omega_ss. It was found on the archive problem ipho-2009-t1 with the K1 keys, through `tests/pdf-accessibility.browser.mjs`.

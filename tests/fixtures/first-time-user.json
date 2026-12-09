@@ -95,6 +95,14 @@
         "path": "/sign-in"
       },
       {
+        "name": "sign in after a verification link",
+        "path": "/sign-in?verified=1&returnTo=%2Fdashboard"
+      },
+      {
+        "name": "sign in after an expired verification link",
+        "path": "/sign-in?verified=1&returnTo=%2Fdashboard&error=TOKEN_EXPIRED"
+      },
+      {
         "name": "sign up",
         "path": "/sign-up"
       },

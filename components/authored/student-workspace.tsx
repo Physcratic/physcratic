@@ -227,7 +227,7 @@ export function StudentWorkspace({
       {ready && <SolveSteps show={show} hrefs={{ 1: "#problem-document", 2: "#answer-workspace", 3: "#step-check", 4: "#problem-document" }} onNavigate={(step) => { if (step === 1) setReadingTab("statement"); if (step === 4) setReadingTab("solution"); }} />}
       <ProblemFrame
         document={<ProblemDocumentTabs id="problem-document" value={readingTab} onValueChange={setReadingTab} listLabel="Problem steps" statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={solutionTab ? <><StepNumber>{show.length}</StepNumber>Worked solution</> : undefined}
-          statement={ready ? <DocumentCard title="Problem statement" description="Community-authored problem. Text and diagrams as published.">{statement}</DocumentCard> : statement}
+          statement={ready ? <DocumentCard title="Problem statement" description={null}>{statement}</DocumentCard> : statement}
           solution={solutionTab && revision ? (publicSolutionsEnabled ? <PublicSolutionPanel key={revision.id} problemId={problemId} revisionId={revision.id} onStale={invalidate} initialSolution={initialSolution} /> : <PublicSolutionUnavailable />) : undefined} />}
         answer={answer}
       />
@@ -757,6 +757,7 @@ function PrivateWorkspace({
                     tryAgainDisabled={state.busy || Boolean(pending) || !ready}
                     focusableCheckHeading
                     workedSolution={workedSolution}
+                    showCheckIntro={false}
                     fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next), manualNote(checkPart.help, workedSolution))}
                     notices={receipt && verdict && (
                       <div ref={resultRef} tabIndex={-1} role="status" className="focus:outline-none">

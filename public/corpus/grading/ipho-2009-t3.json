@@ -1,0 +1,410 @@
+{
+  "problemId": "ipho-2009-t3",
+  "version": "6dca19505619632ea21cc74580984dc7948d3c7f0af0dd1cd447ed8fc910eca1",
+  "parts": [
+    {
+      "id": "1a",
+      "sourcePart": "1a",
+      "label": "Classical central temperature T_c",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "2a",
+      "sourcePart": "2a",
+      "label": "Central temperature T_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "m_p",
+        "k",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M, m_p, k and R."
+    },
+    {
+      "id": "2b",
+      "sourcePart": "2b",
+      "label": "Ratio M/R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "T_c",
+        "G",
+        "m_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, T_c, G and m_p."
+    },
+    {
+      "id": "2c",
+      "sourcePart": "2c",
+      "label": "Ratio M/R for the classical T_c",
+      "kind": "numeric",
+      "unit": "kg/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms per metre."
+    },
+    {
+      "id": "2d",
+      "sourcePart": "2d",
+      "label": "Ratio M/R for the Sun",
+      "kind": "numeric",
+      "unit": "kg/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms per metre."
+    },
+    {
+      "id": "3a",
+      "sourcePart": "3a",
+      "label": "Quantum estimate of T_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "\\epsilon_0",
+        "m_p",
+        "k",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write q for the proton charge. Use m_p, epsilon_0, k and h."
+    },
+    {
+      "id": "3b",
+      "sourcePart": "3b",
+      "label": "Numerical T_c",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "3c",
+      "sourcePart": "3c",
+      "label": "Ratio M/R for this T_c",
+      "kind": "numeric",
+      "unit": "kg/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms per metre."
+    },
+    {
+      "id": "4a",
+      "sourcePart": "4a",
+      "label": "Ratio M/R in constants",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "\\epsilon_0",
+        "G",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write q for the proton charge. Use epsilon_0, G and h."
+    },
+    {
+      "id": "5a",
+      "sourcePart": "5a",
+      "label": "Electron number density n_e",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "R",
+        "m_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M, R and m_p."
+    },
+    {
+      "id": "5b",
+      "sourcePart": "5b",
+      "label": "Electron separation d_e",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "R",
+        "m_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M, R and m_p."
+    },
+    {
+      "id": "5c",
+      "sourcePart": "5c",
+      "label": "Smallest radius R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "h",
+        "q",
+        "m_e",
+        "m_p",
+        "G"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the lower bound on R. Write q for the proton charge. Use epsilon_0, h, m_e, m_p and G."
+    },
+    {
+      "id": "5d.metres",
+      "sourcePart": "5d",
+      "label": "Smallest radius in metres",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "5d.solar",
+      "sourcePart": "5d",
+      "label": "Smallest radius in solar radii",
+      "kind": "numeric",
+      "unit": "solar radii",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the radius in units of the solar radius."
+    },
+    {
+      "id": "5e.kg",
+      "sourcePart": "5e",
+      "label": "Smallest mass in kilograms",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms."
+    },
+    {
+      "id": "5e.solar",
+      "sourcePart": "5e",
+      "label": "Smallest mass in solar masses",
+      "kind": "numeric",
+      "unit": "solar masses",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the mass in units of the solar mass."
+    },
+    {
+      "id": "6a.v",
+      "sourcePart": "6a",
+      "label": "Speed v_rms(He)",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "6a.t",
+      "sourcePart": "6a",
+      "label": "Temperature T(He)",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    }
+  ]
+}

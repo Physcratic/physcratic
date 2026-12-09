@@ -1,0 +1,220 @@
+{
+  "problemId": "ipho-2011-t3",
+  "version": "ff902a1acedf112e39ede6248f46472a42796e4ece3cfbea19885ab478499de3",
+  "parts": [
+    {
+      "id": "3.1",
+      "sourcePart": "3.1",
+      "label": "Dipole field E_p on the axis",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p",
+        "\\epsilon_0",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p, epsilon_0 and r."
+    },
+    {
+      "id": "3.2",
+      "sourcePart": "3.2",
+      "label": "Radial component of the force f on the ion",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "Q",
+        "\\epsilon_0",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the component along the outward unit vector from the atom, so a negative value means attraction. Use alpha, Q, epsilon_0 and r."
+    },
+    {
+      "id": "3.3",
+      "sourcePart": "3.3",
+      "label": "Potential energy U",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "Q",
+        "\\epsilon_0",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, Q, epsilon_0 and r."
+    },
+    {
+      "id": "3.4",
+      "sourcePart": "3.4",
+      "label": "Closest approach r_min",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "b",
+        "\\alpha",
+        "Q",
+        "\\epsilon_0",
+        "m",
+        "v_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use b, alpha, Q, epsilon_0, m and v_0."
+    },
+    {
+      "id": "3.5",
+      "sourcePart": "3.5",
+      "label": "Charge exchange cross section A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "Q",
+        "\\epsilon_0",
+        "m",
+        "v_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, Q, epsilon_0, m and v_0."
+    }
+  ]
+}
