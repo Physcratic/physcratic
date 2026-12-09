@@ -1,3 +1,9 @@
+## Community reader copy cleanup (9 December 2026)
+
+Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
+
+CI at `7fb71cd` passed 17 of 18 checks. The public library workflow reached its 25-minute job cap after the full 69-problem verified sweep passed and while the guest sweep was running. Preserve the full test selection and raise only this workflow's job limit to 75 minutes to accommodate archive growth and the subsequent build and browser tests. Reconcile against main `6bb8afd`; fresh exact-head CI remains required.
+
 ## Sign-in says when an email is verified (9 December 2026)
 
 - **Problem.** The verification link already returned to `/sign-in?verified=1&returnTo=...`, but the page showed a plain box, "Ready to sign in. If your email verification succeeded, sign in below to continue." It had no icon or colour and did not say the email was verified, so some new students thought sign up was broken. Any `error` value showed the same "invalid or has expired" text.
