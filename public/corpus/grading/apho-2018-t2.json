@@ -1,0 +1,359 @@
+{
+  "problemId": "apho-2018-t2",
+  "version": "1fad007789b72e4dc322eb3a10e3a33e63d3297f55af48df4e2fdc335959852e",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Height of the upper end above the surface",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres."
+    },
+    {
+      "id": "1.2",
+      "sourcePart": "1.2",
+      "label": "Radius of maximum stress",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_G"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_G",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the distance from the Earth's centre."
+    },
+    {
+      "id": "1.3.formula",
+      "sourcePart": "1.3",
+      "label": "Maximum stress",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "g",
+        "R",
+        "R_G"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_G",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho, g, R and R_G."
+    },
+    {
+      "id": "1.3.ratio",
+      "sourcePart": "1.3",
+      "label": "Maximum stress over steel tensile strength",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless ratio."
+    },
+    {
+      "id": "2.1.p",
+      "sourcePart": "2.1",
+      "label": "Coefficient P",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_0."
+    },
+    {
+      "id": "2.1.q",
+      "sourcePart": "2.1",
+      "label": "Coefficient Q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_0",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_0 and a."
+    },
+    {
+      "id": "2.2",
+      "sourcePart": "2.2",
+      "label": "Spring constant k",
+      "kind": "numeric",
+      "unit": "N/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons per metre."
+    },
+    {
+      "id": "2.3",
+      "sourcePart": "2.3",
+      "label": "Young's modulus of the nanotube",
+      "kind": "numeric",
+      "unit": "GPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gigapascals."
+    },
+    {
+      "id": "2.4",
+      "sourcePart": "2.4",
+      "label": "Maximum extension x_max",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometres."
+    },
+    {
+      "id": "2.5",
+      "sourcePart": "2.5",
+      "label": "Tensile strength",
+      "kind": "numeric",
+      "unit": "GPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gigapascals."
+    },
+    {
+      "id": "2.6",
+      "sourcePart": "2.6",
+      "label": "Nanotube density",
+      "kind": "numeric",
+      "unit": "kg/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms per cubic metre."
+    },
+    {
+      "id": "3.1",
+      "sourcePart": "3.1",
+      "label": "Cross section A(h)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A_S",
+        "\\rho",
+        "g",
+        "R",
+        "\\sigma",
+        "R_G",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_G",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 3
+        }
+      ],
+      "help": "Use A_S, rho, g, R, sigma, R_G and h."
+    },
+    {
+      "id": "3.2",
+      "sourcePart": "3.2",
+      "label": "Distance of the upper end from the centre",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres."
+    },
+    {
+      "id": "3.3",
+      "sourcePart": "3.3",
+      "label": "Taper ratio A_G/A_S",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless ratio."
+    },
+    {
+      "id": "3.4",
+      "sourcePart": "3.4",
+      "label": "Counterweight mass m_C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "A_S",
+        "L_C",
+        "R",
+        "R_G",
+        "h_C"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L_C",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 5
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "R_G",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "h_C",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 3
+        }
+      ],
+      "help": "Use L_C=sigma/(rho*g), with rho, A_S, R, R_G and h_C."
+    },
+    {
+      "id": "4.1",
+      "sourcePart": "4.1",
+      "label": "Critical release radius r_C",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres from the Earth's centre."
+    },
+    {
+      "id": "4.2.min",
+      "sourcePart": "4.2",
+      "label": "Minimum distance from the Sun",
+      "kind": "numeric",
+      "unit": "AU",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter astronomical units."
+    },
+    {
+      "id": "4.2.max",
+      "sourcePart": "4.2",
+      "label": "Maximum distance from the Sun",
+      "kind": "numeric",
+      "unit": "AU",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter astronomical units."
+    }
+  ]
+}

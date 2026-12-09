@@ -1,0 +1,154 @@
+{
+  "problemId": "apho-2024-t2",
+  "version": "21cdbcb6c59c2de89bacb622613adf8a331f0381e672b13a398cd4005c254006",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Which colour is faster",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say which colour travels faster and why. This is self-review."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Index difference",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the difference of the two refractive indices."
+    },
+    {
+      "id": "b.1.min",
+      "sourcePart": "B.1",
+      "label": "Smallest angle theta",
+      "kind": "numeric",
+      "unit": "°",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "b.1.max",
+      "sourcePart": "B.1",
+      "label": "Largest angle theta",
+      "kind": "numeric",
+      "unit": "°",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Total reflection in air and in water",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Decide for both media whether the light can be totally reflected back. This is self-review."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Acceptance angle theta_a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_1",
+        "n_2",
+        "n_3"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.5,
+          "max": 2
+        },
+        {
+          "symbol": "n_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 1.2
+        },
+        {
+          "symbol": "n_3",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        }
+      ],
+      "help": "Use n_1, n_2 and n_3."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "New acceptance angle theta_a'",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_1",
+        "n_2",
+        "n_3"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.5,
+          "max": 2
+        },
+        {
+          "symbol": "n_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 1.2
+        },
+        {
+          "symbol": "n_3",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        }
+      ],
+      "help": "Use n_1, n_2 and n_3."
+    },
+    {
+      "id": "c.3.straight",
+      "sourcePart": "C.3",
+      "label": "Acceptance angle, straight fibre",
+      "kind": "numeric",
+      "unit": "°",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    },
+    {
+      "id": "c.3.bent",
+      "sourcePart": "C.3",
+      "label": "Acceptance angle, bent fibre",
+      "kind": "numeric",
+      "unit": "°",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter degrees."
+    }
+  ]
+}
