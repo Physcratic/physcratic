@@ -3,6 +3,7 @@ import test from 'node:test';
 import {randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {Pool} from 'pg';
+import {syntheticFavouriteCount} from './community/synthetic-favourites';
 import {createProblemStatsApi} from './community/problem-stats-api';
 import {createProblemStatsRoute,communityProblemStatsEnabled} from './community/problem-stats-route';
 import {achievementFixtures,achievementMigrations,achievementRequest as rawRequest,achievementParsed as parsed} from '../tests/community-achievement-fixtures';
@@ -22,7 +23,7 @@ test('0012 favourites, exact solve eligibility, isolation and concurrency on dis
  const f=achievementFixtures(pool),owner=await f.user(undefined,false),student=await f.user(undefined,false),other=await f.user(undefined,false),unverified=await f.user('unverified',false);await pool.query('UPDATE "user" SET "emailVerified"=false WHERE id=$1',[unverified]);
  const p=await f.problem(owner,['numeric','numeric']),key='authored:'+p.id;
  await pool.query(`GRANT USAGE ON SCHEMA ${schema} TO ${role};GRANT SELECT ON "user",authored_problem,authored_revision,authored_revision_part,authored_attempt,community_problem_total TO ${role};GRANT UPDATE ON authored_problem TO ${role};GRANT SELECT,INSERT,DELETE ON community_favourite TO ${role};GRANT SELECT,INSERT,UPDATE ON community_favourite_limit TO ${role}`);
- runtime=new Pool({connectionString:url,options:`-c search_path=${schema},public -c role=${role}`});const api=createProblemStatsApi({...f.deps,pool:runtime});
+ runtime=new Pool({connectionString:url,options:`-c search_path=${schema},public -c role=${role}`});let demoEnabled=false;const api=createProblemStatsApi({...f.deps,pool:runtime},()=>demoEnabled);
  const write=(who:string|undefined,k=key,favourite=true,extra={})=>api(req(who,{key:k,favourite,...extra},'PUT','/api'));
  const read=async(who?:string,keys=[key,staticKey])=>parsed(await api(req(who,undefined,'GET','/api?'+new URLSearchParams({keys:JSON.stringify(keys)}))));
  const shadow=await runtime.connect();
@@ -31,6 +32,29 @@ test('0012 favourites, exact solve eligibility, isolation and concurrency on dis
  assert.equal(Number((await pool.query(`SELECT favourites FROM ${schema}.community_problem_total WHERE problem_key=$1`,[staticKey])).rows[0].favourites),1);
  await shadow.query('DELETE FROM community_favourite WHERE user_id=$1 AND problem_key=$2',[owner,staticKey]);
  await shadow.query('DROP TABLE pg_temp.community_problem_total');shadow.release();
+ demoEnabled=true;
+ const demoKey=staticKey;
+ const demoFavourites=syntheticFavouriteCount(demoKey);
+ const demoRead=async(who?:string)=>(await read(who,[demoKey])).problems[0];
+ assert.deepEqual(await demoRead(),{key:demoKey,favourites:0,favourite:false,solves:null,demoFavourites});
+ assert.equal((await read(undefined,[key])).problems[0].demoFavourites,undefined,'newly published problem stays unseeded');
+ const viewer=await f.user(undefined,false);
+ assert.deepEqual(await parsed(await write(viewer,demoKey)),{key:demoKey,favourite:true});
+ assert.deepEqual(await demoRead(viewer),{key:demoKey,favourites:1,favourite:true,solves:null,demoFavourites});
+ assert.deepEqual(await demoRead(other),{key:demoKey,favourites:1,favourite:false,solves:null,demoFavourites});
+ assert.deepEqual(await parsed(await write(viewer,demoKey,false)),{key:demoKey,favourite:false});
+ assert.deepEqual(await demoRead(viewer),{key:demoKey,favourites:0,favourite:false,solves:null,demoFavourites});
+ await parsed(await write(viewer,demoKey));
+ demoEnabled=false;
+ assert.deepEqual(await demoRead(viewer),{key:demoKey,favourites:1,favourite:true,solves:null});
+ demoEnabled=true;
+ await pool.query('DELETE FROM "user" WHERE id=$1',[viewer]);
+ assert.deepEqual(await demoRead(),{key:demoKey,favourites:0,favourite:false,solves:null,demoFavourites});
+ const reconciled=await pool.query(`SELECT t.favourites::int AS total,
+   (SELECT count(*)::int FROM community_favourite f WHERE f.problem_key=t.problem_key) AS genuine
+   FROM community_problem_total t WHERE t.problem_key=$1`,[demoKey]);
+ assert.deepEqual(reconciled.rows,[{total:0,genuine:0}]);
+ demoEnabled=false;
  assert.equal((await write(undefined)).status,401);assert.equal((await write(unverified)).status,403);assert.equal((await write(student,key,true,{userId:owner})).status,400);
  const wrongOrigin=req(student,{key,favourite:true},'PUT');wrongOrigin.headers.set('origin','https://evil.test');assert.equal((await api(wrongOrigin)).status,403);
  for(const k of ['authored:not-a-uuid','arena:fake',owner])assert.equal((await write(student,k)).status,400);

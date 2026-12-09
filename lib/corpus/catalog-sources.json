@@ -2061,6 +2061,171 @@
     {
       "url": "https://olimpicos.net/files/ipho/IPhO_2021_S3.pdf",
       "status": "document-header-checked"
+    },
+    {
+      "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-statement/document.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-solution/document.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-statement/document.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-solution/document.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_T3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_S3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T1_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_S1_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_S3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_T3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_S3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_T3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_S3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_T3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_S3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T2_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_S2_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_S3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T1_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_S1_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_A1_JA.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_S3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T1_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_S1_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T2_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_S2_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_T3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_S3_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_T1_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_S1_EN.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-07"
     }
   ],
   "problems": [
@@ -3295,6 +3460,182 @@
       "language": "en",
       "sourceKind": "official-pdf",
       "discoveryUrl": "https://eupho.ee/archive/"
+    },
+    {
+      "id": "ipho-2004-t1",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "“Ping-Pong” Resistor",
+      "statementUrl": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-statement/document.pdf",
+      "solutionUrl": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-solution/document.pdf",
+      "sourceHost": "physcratic.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-statement/document.pdf"
+    },
+    {
+      "id": "ipho-2004-t2",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Rising Balloon",
+      "statementUrl": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-statement/document.pdf",
+      "solutionUrl": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-solution/document.pdf",
+      "sourceHost": "physcratic.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-statement/document.pdf"
+    },
+    {
+      "id": "ipho-2005-t3",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Neutrons in a Gravitational Field",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_T3_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_S3_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2005/"
+    },
+    {
+      "id": "ipho-2007-t1",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Blue",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T1_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_S1_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2007/"
+    },
+    {
+      "id": "ipho-2007-t3",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Pink",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T3_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_S3_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2007/"
+    },
+    {
+      "id": "ipho-2008-t3",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Change of Air Temperature with Altitude, Atmospheric Stability and Air Pollution",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_T3_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_S3_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2008/"
+    },
+    {
+      "id": "ipho-2009-t3",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Why Are Stars So Large?",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_T3_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_S3_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2009/"
+    },
+    {
+      "id": "ipho-2010-t3",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Simple model of an atomic nucleus",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_T3_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_S3_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2010/"
+    },
+    {
+      "id": "ipho-2011-t2",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "An Electrified Soap Bubble",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T2_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_S2_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2011/"
+    },
+    {
+      "id": "ipho-2011-t3",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "To Commemorate the Centenary of Rutherford’s Atomic Nucleus: the Scattering of an Ion by a Neutral Atom",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T3_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_S3_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2011/"
+    },
+    {
+      "id": "ipho-2012-t1",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Focus on sketches",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T1_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_S1_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2012/"
+    },
+    {
+      "id": "ipho-2012-t3",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Protostar formation",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T3_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_S3_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2012/"
+    },
+    {
+      "id": "ipho-2014-t1",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Problem 1",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T1_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_S1_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2014/"
+    },
+    {
+      "id": "ipho-2014-t2",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Van der Waals equation of state",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T2_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_S2_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2014/"
+    },
+    {
+      "id": "ipho-2016-t3",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Large Hadron Collider",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_T3_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_S3_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2016/"
+    },
+    {
+      "id": "ipho-2017-t1",
+      "checkedOn": "2026-12-07",
+      "sourceTitle": "Dark Matter",
+      "statementUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_T1_EN.pdf",
+      "solutionUrl": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_S1_EN.pdf",
+      "sourceHost": "raw.githubusercontent.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://ipho-kg.github.io/practice/ipho-2017/"
     }
   ]
 }
