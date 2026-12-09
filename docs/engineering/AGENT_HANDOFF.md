@@ -1,5 +1,14 @@
 # Agent handoff
 
+## Synthetic favourite counts (8 December 2026)
+
+`codex/synthetic-favourite-seeds` starts from `803d7a3`. Seeds cover all 33 Arena and 11 community IDs returned by the public catalogue at capture. The statistics GET adds `demoFavourites` to eligible rows. The account history and write paths use the existing genuine records and totals. Review the draft PR and test results before any activation. To roll back in an approved demo or Preview, unset `SYNTHETIC_FAVOURITE_COUNTS_ENABLED` and reload against the updated environment. Deployment-scoped variables take effect on that target's next authorized rollout.
+The public catalogue follow-up on `codex/seed-new-community-problem` adds one community ID to the snapshot. The 44 prior values match #431 exactly. The demo opt-in and rollback are the same.
+
+## A1 IPhO archive expansion (7 December 2026)
+
+Branch `claude/ipho-archive-a1` prepares 16 PDF statement and solution pairs, 56 exact owner ratings, five titles, existing host flags, topic tags and archive metadata. A1 includes the merged main baseline `04a52f90450409fe42803a48ab0cf59aea538072` from PR #419. See the draft PR for the exact head and verification. The 2012 T1 reader includes the original Japanese-delegation blank answer sheet from the Kyrgyz national olympiad archive. The 2007 T3 PDF covers every worked task. The separately referenced marking spreadsheet remains unavailable. Independent architect review is next. No hosted work or release is authorised.
+
 ## APhO 2017 rating correction (6 December 2026)
 
 Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Candidate branch `chatgpt/apho-2017-ratings`. Review exact-head CI before owner-authorized merge. No database, deployment or Integration changes.
