@@ -42,6 +42,9 @@ test("the notation line sits above the boxes, then the calculator, then Check la
   const check = at(html, />Check answer</);
   assert.ok(line < firstCard && firstCard < calculator && calculator < check);
   assert.equal((html.match(/Equation calculator/g) ?? []).length, 1);
+  // Community pages pass showCheckIntro={false}. The Arena and archive panel keeps the intro under the Check step.
+  assert.equal((html.match(/Only final answers are checked\./g) ?? []).length, 1);
+  assert.ok(at(html, /Only final answers are checked\./) > calculator);
 });
 
 test("the one accent button is Check answer, and the calculator stays neutral", () => {
