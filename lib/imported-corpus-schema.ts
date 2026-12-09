@@ -86,7 +86,9 @@ export const importedPdfSchema = z.object({
   initialPage: z.number().int().positive().default(1),
 });
 const documentSchema = z.union([
-  importedPdfSchema.extend({ appendix: importedPdfSchema.optional() }),
+  importedPdfSchema.extend({
+    appendix: importedPdfSchema.extend({ label: z.string().min(1).optional() }).optional(),
+  }),
   z.object({
     format: z.literal("html"),
     referencePdf: localAsset.refine((value) => value.endsWith(".pdf")).optional(),

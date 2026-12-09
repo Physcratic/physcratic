@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "importedOn": "2026-11-14",
-  "count": 112,
+  "importedOn": "2026-12-07",
+  "count": 128,
   "problems": [
     {
       "id": "ipho-2026-t1",
@@ -2074,6 +2074,313 @@
         {
           "url": "https://eupho.ee/wp-content/uploads/2020/07/EuPhO17_theory_solution_marking.pdf",
           "kind": "solution"
+        }
+      ]
+    },
+    {
+      "id": "ipho-2004-t1",
+      "path": "/corpus/english-problems/ipho-2004-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-statement/document.pdf",
+          "note": "Original English IPhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-solution/document.pdf",
+          "note": "Original English IPhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2004-t2",
+      "path": "/corpus/english-problems/ipho-2004-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-statement/document.pdf",
+          "note": "Original English IPhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-solution/document.pdf",
+          "note": "Original English IPhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2005-t3",
+      "path": "/corpus/english-problems/ipho-2005-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2007-t1",
+      "path": "/corpus/english-problems/ipho-2007-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_S1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2007-t3",
+      "path": "/corpus/english-problems/ipho-2007-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2008-t3",
+      "path": "/corpus/english-problems/ipho-2008-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2009-t3",
+      "path": "/corpus/english-problems/ipho-2009-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2010-t3",
+      "path": "/corpus/english-problems/ipho-2010-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2011-t2",
+      "path": "/corpus/english-problems/ipho-2011-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T2_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_S2_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2011-t3",
+      "path": "/corpus/english-problems/ipho-2011-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2012-t1",
+      "path": "/corpus/english-problems/ipho-2012-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive. The blank answer sheet is the original Japanese delegation copy from the same public archive.",
+          "urls": [
+            "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_A1_JA.pdf"
+          ]
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_S1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2012-t3",
+      "path": "/corpus/english-problems/ipho-2012-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2014-t1",
+      "path": "/corpus/english-problems/ipho-2014-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_S1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2014-t2",
+      "path": "/corpus/english-problems/ipho-2014-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T2_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_S2_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2016-t3",
+      "path": "/corpus/english-problems/ipho-2016-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2017-t1",
+      "path": "/corpus/english-problems/ipho-2017-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_T1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive. Searchable statement excerpt was recovered from the outlined first page and checked against the PDF."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_S1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
         }
       ]
     }

@@ -17,7 +17,7 @@ import { arenaCardImage } from '@/lib/arena/card-image';
 export function likeProps(f:ProblemFavourite|null){
  if(!f)return {};
  const s=f.stat;
- return {likeCount:s?.favourites,liked:s?.favourite??false,onToggleLike:s?f.toggle:undefined,
+ return {likeCount:s?.favourites,demoFavourites:f.demoFavourites,liked:s?.favourite??false,onToggleLike:s?f.toggle:undefined,
   likeAccess:!f.signedIn?'signed-out' as const:!f.verified?'unverified' as const:'ready' as const,
   likeBusy:f.busy||f.loading,
   likeStatus:!s?(f.loading?'Loading statistics…':f.loadError?'Statistics unavailable.':"Statistics aren't available for this problem right now."):f.loading?'Refreshing statistics…':undefined,
