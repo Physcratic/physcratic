@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { ratingBand } from "@/lib/rating-bands";
 import { badgeVariants } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { favouriteNoun } from "@/lib/favourite-toggle";
+import { demoFavouriteLabel, favouriteNoun } from "@/lib/favourite-toggle";
 import { isActiveTag, nextTagFilter, useTagFilter } from "./tag-filter";
 
 /** The olympiads a card can name. They are neutral on the card: the host flag tells them apart. */
@@ -63,6 +63,7 @@ export type ProblemCardProps = {
    * without statistics (corpus, olympiad, archive) pass nothing. The wording stays "Favourite", as in the existing control.
    */
   likeCount?: number;
+  demoFavourites?: number;
   liked?: boolean;
   /** With a count but no handler the button is shown disabled. With neither, only the status words show. */
   onToggleLike?: () => void;
@@ -100,6 +101,7 @@ export function ProblemCard({
   completed,
   attribution,
   likeCount,
+  demoFavourites,
   liked,
   onToggleLike,
   likeAccess,
@@ -203,6 +205,7 @@ export function ProblemCard({
           </Button>
         )}
       </div>}
+      {demoFavourites !== undefined && <p>{demoFavouriteLabel(demoFavourites)}</p>}
       {access === "unverified" && <p>Verify your email to save favourites.</p>}
       {/* While statistics first load there is no toggle yet, so the words sit in a row as tall as the toggle and nothing moves
           when it arrives. A refresh after a change is announced but takes no room, so toggling never shifts the footer. */}

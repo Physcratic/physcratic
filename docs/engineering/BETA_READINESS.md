@@ -1,4 +1,4 @@
-## Error copy, hints, lead-in parts, solution PDFs, Android delete, CI suites and archive keys (7 December 2026)
+## Error copy, hints, lead-in parts, solution PDFs, Android delete, CI suites and archive keys (9 December 2026)
 
 Twelve merged PRs, recorded together. #418 already has its own entry above, "Arena comment key pattern migration 0031".
 
@@ -14,6 +14,17 @@ Twelve merged PRs, recorded together. #418 already has its own entry above, "Are
 - **#417 Rasterised APhO 2017 T2 solution PDF.** `english-apho-2017-t2-solution/document.pdf` came from dvips and Ghostscript with Type 3 bitmap fonts and no Unicode map, so words did not draw in the PDF viewer. With owner approval it is replaced by a rasterised copy, 6 pages, A4, 170 dpi grayscale. Text selection and search on this file are lost, which was accepted. `lib/corpus/import-manifest.json` has new bytes and sha256 for this asset only, and `docs/engineering/problem-difficulty-review.json` has `solutionSha256` for this problem only. `public/corpus/collection.json` is untouched. Not opened in the real app viewer. Merged 7 December.
 - **#419 Archive answer checks for key only problems, shared key files and a grade rate limit.** A problem on its original PDF gets answer boxes once a key file has its id. The build generates `lib/olympiad/answer-field-ids.json`, which replaces the hand kept list in `lib/olympiad/catalog.ts`. Six empty per batch key files are pre-created so later key writers never touch `keys.ts` or the catalogue. `POST /api/archive-grade` has an in-process per client rate limit (`lib/archive-grade-rate-limit.ts`). The native browser test now samples keyed problems, through `public-library-browser.yml`. The 32 existing keyed problems keep byte identical public grading JSON and version hashes. No live problem shows the new notation line yet. No migration, schema, environment variable or flag change. Merged 7 December.
 - **#420 Arena wave 0, one source list and tests that read the catalogue.** A new Arena batch now adds one line to `lib/arena/sources.ts` and one to `lib/archive-grading/sources.ts`. Pinned tests read counts from the catalogue and originals from the `original` flag, not from fixed counts or the 14 November 2026 date. The 15 F1 originals keep their exact ids, ratings, keys and date. `pnpm run build:arena` before and after gives byte identical `lib/arena/index.json`, `public/corpus/arena` and `public/corpus/grading`, and no problem text, key or version hash changes. No schema, migration, package.json or lockfile change. Four DB tests fail on a PostgreSQL 16 scratch database on main too, because they need PostgreSQL 18. Merged 7 December.
+
+## Synthetic favourite counts (8 December 2026)
+
+The fixed registry contains 44 canonical keys from the [public Arena collection](https://physcratic.com/api/arena/collection?source=arena) and [public community collection](https://physcratic.com/api/arena/collection?source=authored). Its Arena entries match main at `803d7a3`. Each stored integer was sampled once from 6 to 45 inclusive. The runtime reads only that snapshot. Publication changes continue to be governed by the statistics query.
+
+The draft PR records the tests for refresh, favourite and unfavourite, rollback, account isolation, database failure and the real total trigger. The server requires both `COMMUNITY_PROBLEM_STATS_ENABLED=true` and `SYNTHETIC_FAVOURITE_COUNTS_ENABLED=true` in Vercel Preview or local development. The UI labels the separate value as synthetic. No migration or permission changes are required.
+The follow-up catalogue check returned 33 Arena and 12 community problems. It found one new canonical authored ID and no removed IDs. The follow-up assigns a fixed seed of 38 and verifies the 44 original values against #431.
+
+## A1 IPhO archive expansion (7 December 2026)
+
+Added 16 IPhO PDF pairs to the archive on the A1 draft branch. Applied 56 owner ratings and five owner titles with dated provenance and preserved the historical calibration. All 32 supplied PDFs retain their original bytes. The [Kyrgyz national olympiad archive](https://github.com/IPhO-KG/ipho-kg.github.io/tree/5e149e41abc4040cdc140566cef68ff858402356/assets/practice) has byte-identical copies of 28. The four 2004 files use the operator-provided originals. The 2012 T1 blank answer sheet uses the [published Japanese-delegation sheet](https://www.jpho.jp/international/media-download/232/ecbaf932db6afa84/PDF/) with the original measurement and sketch diagrams. The 2007 T3 solution provides the calculation for every part and refers to a separate spreadsheet for marking. The A1 draft PR records asset verification, reader coverage and exact-head CI. Independent architect review is pending.
 
 ## Arena comment key pattern migration 0031 (7 December 2026)
 
@@ -2063,3 +2074,12 @@ Owner decision: for now the archive does not show the "Your solution" written so
 - **Tests:** `tests/archive-written-solution.test.ts` renders the reader for a checked and an unchecked problem and fails if the form, the calculator, the full working block or the old region appears, and checks the constant. `tests/problem-room.browser.mjs` adds a checked archive kind with the rail, tab and axe checks and asserts the unchecked kind has no answer column. Flipping the constant to true fails three unit tests and the room browser test.
 - **Pre-existing, not from this change:** on unchanged main, `tests/dashboard-loading.browser.mjs` stops at the retired `/dashboard/problems/incline` page and `tests/first-time-user.browser.mjs` stops at "part chip keeps its letter". Neither suite runs in CI.
 
+
+## 2026-12-07 - Inverse hyperbolic functions in the answer reader
+
+A verifier found that `asinh(x)` was read as asin times the symbol h, so a correct Arena answer was marked wrong.
+
+- **Change:** `lib/answer-reader.ts` reads `asinh arsinh arcsinh`, `acosh arcosh arccosh` and `atanh artanh arctanh` as functions, in plain typing, as LaTeX commands and inside `\operatorname{}`. `\sinh^{-1}`, `\cosh^{-1}` and `\tanh^{-1}` (and `sinh^-1`) are their inverses. `\sin^{-1}` and the other circular ones are still refused with the same message. They evaluate with `Math.asinh`, `Math.acosh` and `Math.atanh`, with no angle conversion. Outside the domain the value is not finite, so the sampled check skips that set for a key and marks it a mismatch for an answer. `lib/sampled-check.ts` needed no change.
+- **Reading change:** a word that spells one of the new names is now one function even when its letters are declared symbols. `asinh(x)` with a symbol h was asin(hx) and is now asinh(x). `arsinh(x)` with symbols a and r was a·r·sinh(x) and is now arsinh(x). A space (`asin h`, `a r sinh`) reads as before.
+- **Student text:** no list of accepted functions is shown to students. The math field already writes `\operatorname{arsinh}` and the other names. `docs/engineering/answer-checking.md` lists the new names.
+- **Tests:** `lib/answer-reader.test.ts` (every spelling, domains, and asin, acos, atan, `\sin^{-1}` and products with h as before) and `lib/sampled-check.test.ts` (equal to the log forms, wrong forms fail, domain handling, regression for asin, acos, atan and h).
