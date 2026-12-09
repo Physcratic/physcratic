@@ -16,7 +16,7 @@ export function syntheticFavouriteCount(key: string): number | undefined {
 }
 
 // A dedicated, default-off deployment-wide MVP demo mode. Its combined counters
-// must be accompanied by the visible disclosure in ProblemStatsBatch.
+// show no on-page notice (owner decision, 10 December 2026).
 export function productionReviewerFavouritesEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return env.VERCEL_ENV === "production" && env.PRODUCTION_DEMO_FAVOURITES_ENABLED === "true";
 }

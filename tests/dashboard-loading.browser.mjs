@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { mkdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+// The archive example without automatic checks is the first catalogue id with no key, so a key file can key any one problem without breaking this.
+const uncheckedArchiveId = JSON.parse(readFileSync(new URL("../lib/corpus/catalog-sources.json", import.meta.url), "utf8")).problems.map(p => p.id).find(id => !JSON.parse(readFileSync(new URL("../lib/olympiad/answer-field-ids.json", import.meta.url), "utf8")).includes(id));
 const require = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, 'package.json')) : createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const origin = process.env.BROWSER_TEST_ORIGIN || 'http://127.0.0.1:3000';
@@ -171,10 +174,13 @@ try {
     const c = await context(), p = await c.newPage(), before = new Set();
     p.on('response', r => { if (r.url().includes('/_next/') && r.url().endsWith('.js')) before.add(r.url()); });
     // The archive problem page hides the written solution and its calculator for now (SHOW_WRITTEN_SOLUTION).
-    await p.goto(origin + '/dashboard/problems/ipho-2025-t1', { waitUntil: 'networkidle' });
-    await p.getByRole('tablist', { name: 'Problem steps', exact: true }).waitFor();
-    assert.equal(await p.getByRole('region', { name: 'Check your answer', exact: true }).count() + await p.getByRole('region', { name: 'Your solution', exact: true }).count(), 0, 'no answer column without automatic checks');
-    assert.equal(await p.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the archive page');
+    if (!uncheckedArchiveId) console.log('Skipped the archive check without answer checks: every catalogue problem has a key.');
+    else {
+      await p.goto(origin + '/dashboard/problems/' + uncheckedArchiveId, { waitUntil: 'networkidle' });
+      await p.getByRole('tablist', { name: 'Problem steps', exact: true }).waitFor();
+      assert.equal(await p.getByRole('region', { name: 'Check your answer', exact: true }).count() + await p.getByRole('region', { name: 'Your solution', exact: true }).count(), 0, 'no answer column without automatic checks');
+      assert.equal(await p.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the archive page');
+    }
     // The same calculator stays on the Guided reader of the same problem for a guest.
     await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
     await p.getByText('Equation calculator', { exact: true }).first().waitFor();

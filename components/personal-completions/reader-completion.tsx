@@ -62,7 +62,6 @@ export function ReaderCompletion({ account, problemKey }: { account: string; pro
       {data.completed && <Check aria-hidden="true" />}
       {data.completed ? "Marked complete" : "Mark complete"}
     </Button>
-    <p className="text-sm text-muted-foreground">Your personal mark. It does not check your answers.</p>
     {writeFailed && <p role="alert" className="text-sm text-destructive">Could not save completion.</p>}
   </div>;
 }
