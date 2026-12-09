@@ -10,5 +10,5 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const query = await searchParams;
   const returnTo = safeReturnTo(query.returnTo);
   if ((await auth.api.getSession({ headers: await headers() }))?.user) redirect(returnTo);
-  return <AuthForm mode="sign-in" returnTo={returnTo} verified={query.verified === "1"} verificationError={Boolean(query.error)} />;
+  return <AuthForm mode="sign-in" returnTo={returnTo} verified={query.verified === "1"} verificationError={typeof query.error === "string" ? query.error : null} />;
 }

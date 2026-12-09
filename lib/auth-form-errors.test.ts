@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  SIGN_IN_MESSAGES, SIGN_UP_MESSAGES, VERIFICATION_MESSAGES, signInCause, signUpCause, verificationCause,
+  EMAIL_VERIFIED_MESSAGE, SIGN_IN_MESSAGES, SIGN_UP_MESSAGES, VERIFICATION_LINK_MESSAGES, VERIFICATION_MESSAGES, signInCause, signUpCause, verificationCause, verificationLinkCause,
 } from "./auth-form-errors";
 
 const COPY = /[–—;·•]/;
@@ -86,10 +86,44 @@ test("verification email: a network failure is not blamed on the email service",
 });
 
 test("every auth form message follows the copy rules", () => {
-  const all = [...Object.values(SIGN_IN_MESSAGES).map(m => m.text), ...Object.values(SIGN_UP_MESSAGES).map(m => m.text), ...Object.values(VERIFICATION_MESSAGES)];
+  const all = [...Object.values(SIGN_IN_MESSAGES).map(m => m.text), ...Object.values(SIGN_UP_MESSAGES).map(m => m.text), ...Object.values(VERIFICATION_MESSAGES),
+    EMAIL_VERIFIED_MESSAGE, ...Object.values(VERIFICATION_LINK_MESSAGES).map(m => m.text)];
   for (const text of all) {
     assert.doesNotMatch(text, COPY, text);
     assert.match(text, /^[A-Z]/, `sentence case: ${text}`);
     assert.match(text, /\.$/, `ends as a sentence: ${text}`);
+  }
+});
+
+test("verification link: the success text is exact", () => {
+  assert.equal(EMAIL_VERIFIED_MESSAGE, "Email verified. You can now sign in with your credentials.");
+});
+
+test("verification link: each Better Auth error code gets its own cause", () => {
+  assert.equal(verificationLinkCause(undefined), null);
+  assert.equal(verificationLinkCause(""), null);
+  assert.equal(verificationLinkCause(["TOKEN_EXPIRED"]), null);
+  assert.equal(verificationLinkCause("TOKEN_EXPIRED"), "expired");
+  assert.equal(verificationLinkCause("token_expired"), "expired");
+  assert.equal(verificationLinkCause("INVALID_TOKEN"), "invalid");
+  assert.equal(verificationLinkCause("invalid_token"), "invalid");
+  assert.equal(verificationLinkCause("USER_NOT_FOUND"), "no-account");
+  assert.equal(verificationLinkCause("something_else"), "invalid");
+});
+
+test("verification link: each failure says what happened and what to do next", () => {
+  assert.match(VERIFICATION_LINK_MESSAGES.expired.text, /1 hour/);
+  assert.match(VERIFICATION_LINK_MESSAGES.expired.text, /Request a new verification email/);
+  assert.match(VERIFICATION_LINK_MESSAGES.invalid.text, /request a new verification email/);
+  assert.match(VERIFICATION_LINK_MESSAGES["no-account"].text, /Create an account again/);
+  assert.equal(VERIFICATION_LINK_MESSAGES.expired.fix, "resend");
+  assert.equal(VERIFICATION_LINK_MESSAGES.invalid.fix, "resend");
+  assert.equal(VERIFICATION_LINK_MESSAGES["no-account"].fix, "sign-up");
+  const texts = Object.values(VERIFICATION_LINK_MESSAGES).map(m => m.text);
+  assert.equal(new Set(texts).size, texts.length);
+  for (const text of texts) assert.doesNotMatch(text, /invalid or has expired/);
+  for (const { title } of Object.values(VERIFICATION_LINK_MESSAGES)) {
+    assert.doesNotMatch(title, COPY, title);
+    assert.match(title, /^[A-Z][a-z ]+$/, `sentence case title: ${title}`);
   }
 });

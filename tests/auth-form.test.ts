@@ -91,3 +91,50 @@ test("the Terms checkbox, its label and its description stay associated, and the
     assert.match(html, /<p[^>]*id="account-terms-description"[^>]*>/);
   }
 });
+
+const signIn = (props: { verified?: boolean; verificationError?: string | null }) => renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router },
+  createElement(AuthForm, { mode: "sign-in", returnTo: "/dashboard", ...props })));
+const notice = (html: string) => /<div role="status" data-verified-notice[^>]*>.*?<\/div>/.exec(html)?.[0];
+
+test("sign in shows the green verified notice only with verified=1", () => {
+  assert.equal(notice(signIn({})), undefined);
+  assert.equal(notice(signIn({ verified: false })), undefined);
+  const box = notice(signIn({ verified: true }));
+  assert.ok(box, "the notice");
+  assert.equal(visible(box!), "Email verified. You can now sign in with your credentials.");
+  assert.match(box!, /class="[^"]*\bborder-success\b[^"]*\bbg-success-tint\b/);
+  const icon = /<svg[^>]*>/.exec(box!)?.[0] ?? "";
+  assert.match(icon, /aria-hidden="true"/);
+  assert.match(icon, /class="[^"]*lucide-circle-check[^"]*text-success-ink/);
+  // The notice sits above the form fields and the form is unchanged.
+  const html = signIn({ verified: true });
+  assert.ok(html.indexOf("data-verified-notice") < html.indexOf('id="account-email"'));
+  assert.match(html, /<form[^>]*id="account-form"[^>]*method="post"/);
+  assert.equal(html.includes("Ready to sign in"), false);
+  // Sign up never shows it.
+  assert.equal(notice(renderToStaticMarkup(createElement(AppRouterContext.Provider, { value: router }, createElement(AuthForm, { mode: "sign-up", returnTo: "/dashboard", verified: true })))), undefined);
+});
+
+test("a failed verification link shows its own message, an icon and a next step, never the success notice", () => {
+  for (const [code, title, text, action] of [
+    ["TOKEN_EXPIRED", "Verification link expired", "more than 1 hour old", "Request a new verification email"],
+    ["INVALID_TOKEN", "Verification link not valid", "opened the whole link", "Request a new verification email"],
+    ["invalid_token", "Verification link not valid", "opened the whole link", "Request a new verification email"],
+    ["USER_NOT_FOUND", "No account for this link", "Create an account again", "Create an account"],
+  ] as const) {
+    const html = signIn({ verified: true, verificationError: code });
+    assert.equal(notice(html), undefined, `${code}: no success notice`);
+    const start = html.indexOf("data-verification-link-error");
+    assert.ok(start > 0, `${code}: the error alert`);
+    const alert = html.slice(html.lastIndexOf("<div", start), html.indexOf('id="account-email"'));
+    assert.match(alert, /^<div[^>]*role="alert"/);
+    const icon = /<svg[^>]*>/.exec(alert)?.[0] ?? "";
+    assert.match(icon, /aria-hidden="true"/);
+    assert.match(icon, /lucide-circle-alert/);
+    assert.ok(visible(alert).includes(title), `${code}: ${title}`);
+    assert.ok(visible(alert).includes(text), `${code}: ${text}`);
+    assert.ok(html.includes(`>${action}<`), `${code}: ${action}`);
+    assert.equal(html.includes("invalid or has expired"), false);
+  }
+  assert.equal(/data-verification-link-error/.test(signIn({ verificationError: null })), false);
+});
