@@ -1,0 +1,836 @@
+{
+  "problemId": "ipho-2013-t2",
+  "version": "2c8d3afb42216cec59f121c2c48c8c8d6752f5d871ea30ab1140f332aef8c2aa",
+  "parts": [
+    {
+      "id": "2.1.volume",
+      "sourcePart": "2.1",
+      "label": "Volume V of the nanoparticle",
+      "kind": "numeric",
+      "unit": "m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter cubic metres."
+    },
+    {
+      "id": "2.1.mass",
+      "sourcePart": "2.1",
+      "label": "Mass M of the nanoparticle",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms."
+    },
+    {
+      "id": "2.1.ions",
+      "sourcePart": "2.1",
+      "label": "Number N of silver ions",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of ions."
+    },
+    {
+      "id": "2.1.density",
+      "sourcePart": "2.1",
+      "label": "Charge density rho of the ions",
+      "kind": "numeric",
+      "unit": "C/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter coulombs per cubic metre."
+    },
+    {
+      "id": "2.1.n",
+      "sourcePart": "2.1",
+      "label": "Electron concentration n",
+      "kind": "numeric",
+      "unit": "1/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter inverse cubic metres."
+    },
+    {
+      "id": "2.1.charge",
+      "sourcePart": "2.1",
+      "label": "Total charge Q of the free electrons",
+      "kind": "numeric",
+      "unit": "C",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the magnitude eN in coulombs, as in the official solution."
+    },
+    {
+      "id": "2.1.emass",
+      "sourcePart": "2.1",
+      "label": "Total mass m_0 of the free electrons",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms."
+    },
+    {
+      "id": "2.2",
+      "sourcePart": "2.2",
+      "label": "Pre-factor A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number A."
+    },
+    {
+      "id": "2.3.force",
+      "sourcePart": "2.3",
+      "label": "Restoring force F along x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "R",
+        "e",
+        "n",
+        "x_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the x component. Use epsilon_0, R, e, n and x_p."
+    },
+    {
+      "id": "2.3.work",
+      "sourcePart": "2.3",
+      "label": "Work W_el",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "R",
+        "e",
+        "n",
+        "x_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use epsilon_0, R, e, n and x_p."
+    },
+    {
+      "id": "2.4.displacement",
+      "sourcePart": "2.4",
+      "label": "Displacement x_p",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "E_0",
+        "e",
+        "n"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use epsilon_0, E_0, e and n."
+    },
+    {
+      "id": "2.4.charge",
+      "sourcePart": "2.4",
+      "label": "Displaced charge -Delta Q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "n",
+        "e",
+        "x_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter -Delta Q, the electron charge through the yz plane. Use R, n, e and x_p."
+    },
+    {
+      "id": "2.5a.formula",
+      "sourcePart": "2.5a",
+      "label": "Equivalent capacitance C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_0",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use epsilon_0 and R."
+    },
+    {
+      "id": "2.5a.value",
+      "sourcePart": "2.5a",
+      "label": "Value of C",
+      "kind": "numeric",
+      "unit": "F",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter farads."
+    },
+    {
+      "id": "2.5b",
+      "sourcePart": "2.5b",
+      "label": "Equivalent voltage V_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "E_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R and E_0."
+    },
+    {
+      "id": "2.6a.energy",
+      "sourcePart": "2.6a",
+      "label": "Kinetic energy W_kin",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_e",
+        "v",
+        "R",
+        "n"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m_e, v, R and n."
+    },
+    {
+      "id": "2.6a.current",
+      "sourcePart": "2.6a",
+      "label": "Current I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "n",
+        "v",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, n, v and R."
+    },
+    {
+      "id": "2.6b.formula",
+      "sourcePart": "2.6b",
+      "label": "Equivalent inductance L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_e",
+        "R",
+        "n",
+        "e"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m_e, R, n and e."
+    },
+    {
+      "id": "2.6b.value",
+      "sourcePart": "2.6b",
+      "label": "Value of L",
+      "kind": "numeric",
+      "unit": "H",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter henries."
+    },
+    {
+      "id": "2.7a",
+      "sourcePart": "2.7a",
+      "label": "Plasmon frequency omega_p",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "e",
+        "\\epsilon_0",
+        "m_e"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n, e, epsilon_0 and m_e."
+    },
+    {
+      "id": "2.7b.omega",
+      "sourcePart": "2.7b",
+      "label": "Value of omega_p",
+      "kind": "numeric",
+      "unit": "10^15 rad/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter omega_p in units of 10^15 rad/s."
+    },
+    {
+      "id": "2.7b.wavelength",
+      "sourcePart": "2.7b",
+      "label": "Wavelength lambda_p",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometres."
+    },
+    {
+      "id": "2.8a.power",
+      "sourcePart": "2.8a",
+      "label": "Joule heating power P_heat",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_e",
+        "s",
+        "R",
+        "n",
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use s for the time-averaged velocity squared, with m_e, R, n and tau."
+    },
+    {
+      "id": "2.8a.current",
+      "sourcePart": "2.8a",
+      "label": "Time-averaged current squared",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "n",
+        "R",
+        "s"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "s",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use s for the time-averaged velocity squared, with e, n and R."
+    },
+    {
+      "id": "2.8b.formula",
+      "sourcePart": "2.8b",
+      "label": "Equivalent resistance R_heat",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_e",
+        "n",
+        "e",
+        "R",
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m_e, n, e, R and tau."
+    },
+    {
+      "id": "2.8b.value",
+      "sourcePart": "2.8b",
+      "label": "Value of R_heat",
+      "kind": "numeric",
+      "unit": "ohm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter ohms."
+    },
+    {
+      "id": "2.9.formula",
+      "sourcePart": "2.9",
+      "label": "Scattering resistance R_scat",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_p",
+        "R",
+        "\\epsilon_0",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_p, R, epsilon_0 and c."
+    },
+    {
+      "id": "2.9.value",
+      "sourcePart": "2.9",
+      "label": "Value of R_scat",
+      "kind": "numeric",
+      "unit": "ohm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter ohms."
+    },
+    {
+      "id": "2.10a.heat",
+      "sourcePart": "2.10a",
+      "label": "Power P_heat",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H",
+        "K",
+        "R",
+        "E_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write H for R_heat and K for R_scat. Use R and E_0 as well."
+    },
+    {
+      "id": "2.10a.scat",
+      "sourcePart": "2.10a",
+      "label": "Power P_scat",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H",
+        "K",
+        "R",
+        "E_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write H for R_heat and K for R_scat. Use R and E_0 as well."
+    },
+    {
+      "id": "2.10b.field",
+      "sourcePart": "2.10b",
+      "label": "Field amplitude E_0",
+      "kind": "numeric",
+      "unit": "kV/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilovolts per metre."
+    },
+    {
+      "id": "2.10b.heat",
+      "sourcePart": "2.10b",
+      "label": "Value of P_heat",
+      "kind": "numeric",
+      "unit": "nW",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanowatts."
+    },
+    {
+      "id": "2.10b.scat",
+      "sourcePart": "2.10b",
+      "label": "Value of P_scat",
+      "kind": "numeric",
+      "unit": "nW",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanowatts."
+    },
+    {
+      "id": "2.11a",
+      "sourcePart": "2.11a",
+      "label": "Steam mass per second",
+      "kind": "numeric",
+      "unit": "kg/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms per second."
+    },
+    {
+      "id": "2.11b",
+      "sourcePart": "2.11b",
+      "label": "Thermodynamic efficiency",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a fraction, not a percentage."
+    }
+  ]
+}

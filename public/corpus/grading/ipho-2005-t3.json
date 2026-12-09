@@ -1,0 +1,331 @@
+{
+  "problemId": "ipho-2005-t3",
+  "version": "cd0f87195eafacce77f5979312e33647fc95cbd41c222e6ab4fd603ebbf24722",
+  "parts": [
+    {
+      "id": "1.max",
+      "sourcePart": "1",
+      "label": "Upper limit of v_z(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "H",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "z",
+          "assumptions": [],
+          "min": 0,
+          "max": 1.5
+        }
+      ],
+      "help": "Use g, H and z, with z<H."
+    },
+    {
+      "id": "1.min",
+      "sourcePart": "1",
+      "label": "Lower limit of v_z(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "H",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "z",
+          "assumptions": [],
+          "min": 0,
+          "max": 1.5
+        }
+      ],
+      "help": "Use g, H and z, with z<H."
+    },
+    {
+      "id": "2.formula",
+      "sourcePart": "2",
+      "label": "Minimum cavity length L_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_x",
+        "H",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_x, H and g."
+    },
+    {
+      "id": "2.value",
+      "sourcePart": "2",
+      "label": "Numerical L_c",
+      "kind": "numeric",
+      "unit": "cm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter centimetres."
+    },
+    {
+      "id": "3",
+      "sourcePart": "3",
+      "label": "Classical rate N_c(H)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "g",
+        "H"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho, g and H."
+    },
+    {
+      "id": "4.height",
+      "sourcePart": "4",
+      "label": "Turning heights H_n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "M",
+        "g",
+        "n"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Planck's constant h, M, g and n."
+    },
+    {
+      "id": "4.energy",
+      "sourcePart": "4",
+      "label": "Energy levels E_n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "g",
+        "h",
+        "n"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M, g, Planck's constant h and n."
+    },
+    {
+      "id": "4.h1",
+      "sourcePart": "4",
+      "label": "Numerical H_1",
+      "kind": "numeric",
+      "unit": "micrometres",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres."
+    },
+    {
+      "id": "4.e1",
+      "sourcePart": "4",
+      "label": "Numerical E_1",
+      "kind": "numeric",
+      "unit": "eV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter electronvolts. The official value is 1.69 peV."
+    },
+    {
+      "id": "5.time.formula",
+      "sourcePart": "5",
+      "label": "Minimum time of flight t_q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "E_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar and E_1."
+    },
+    {
+      "id": "5.length.formula",
+      "sourcePart": "5",
+      "label": "Minimum cavity length L_q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_x",
+        "\\hbar",
+        "E_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_x, hbar and E_1."
+    },
+    {
+      "id": "5.time.value",
+      "sourcePart": "5",
+      "label": "Estimated t_q",
+      "kind": "numeric",
+      "unit": "ms",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter milliseconds. This is an order of magnitude estimate."
+    },
+    {
+      "id": "5.length.value",
+      "sourcePart": "5",
+      "label": "Estimated L_q",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres. This is an order of magnitude estimate."
+    }
+  ]
+}

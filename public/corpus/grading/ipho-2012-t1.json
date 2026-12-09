@@ -1,0 +1,244 @@
+{
+  "problemId": "ipho-2012-t1",
+  "version": "1fb8b9dbca51d082661d6f0f5fe4819106f19e604aee33bdc8a906e46867e4e7",
+  "parts": [
+    {
+      "id": "a.i.z0",
+      "sourcePart": "A.i",
+      "label": "Constant z_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0 and g."
+    },
+    {
+      "id": "a.i.k",
+      "sourcePart": "A.i",
+      "label": "Constant k",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "v_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g and v_0."
+    },
+    {
+      "id": "a.ii",
+      "sourcePart": "A.ii",
+      "label": "Sketch of the optimal trajectory",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the optimal trajectory. The official answer has the trajectory touching the roof on its way to the top. This is self-review."
+    },
+    {
+      "id": "a.iii",
+      "sourcePart": "A.iii",
+      "label": "Minimal launching speed v_min",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g and R."
+    },
+    {
+      "id": "b.i",
+      "sourcePart": "B.i",
+      "label": "Air speed v_P with respect to the ground",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second. The official value comes from widths measured on the figure, a of 10 mm and b of 13 mm."
+    },
+    {
+      "id": "b.ii",
+      "sourcePart": "B.ii",
+      "label": "Point Q and its explanation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Mark point Q where the streamlines are closest and the air speed in the wing frame is largest, and justify it with continuity, Bernoulli and the adiabatic law. This is self-review."
+    },
+    {
+      "id": "b.iii.formula",
+      "sourcePart": "B.iii",
+      "label": "Formula for v_crit",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "c_p",
+        "D",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1.5
+        },
+        {
+          "symbol": "c_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        }
+      ],
+      "help": "Write D for the temperature drop Delta T to the dew point, a for the far streamline spacing and c for the spacing at Q. Use c_p."
+    },
+    {
+      "id": "b.iii.value",
+      "sourcePart": "B.iii",
+      "label": "Numerical v_crit",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second. This is an estimate from figure measurements."
+    },
+    {
+      "id": "c.i",
+      "sourcePart": "C.i",
+      "label": "Sketch of the field lines",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch five field lines. Inside the tube the field is homogeneous and the lines close outside the tube like a solenoid. This is self-review."
+    },
+    {
+      "id": "c.ii",
+      "sourcePart": "C.ii",
+      "label": "Tension force T",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Phi",
+        "\\mu_0",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Phi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Phi, mu_0 and r."
+    },
+    {
+      "id": "c.iii",
+      "sourcePart": "C.iii",
+      "label": "Attractive force F between the tubes",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Phi",
+        "\\mu_0",
+        "l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Phi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the magnitude of the attraction. Use Phi, mu_0 and l."
+    }
+  ]
+}
