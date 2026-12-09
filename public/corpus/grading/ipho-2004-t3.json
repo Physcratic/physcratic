@@ -1,0 +1,327 @@
+{
+  "problemId": "ipho-2004-t3",
+  "version": "e385b50bc9a8ef6fb4c1dddb48616392e89d06668df7e492af25498370d44b98",
+  "parts": [
+    {
+      "id": "a.amplitude",
+      "sourcePart": "a",
+      "label": "Amplitude A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "F_0",
+        "m",
+        "\\omega_0",
+        "\\omega",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "F_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use F_0, m, omega, omega_0 and b."
+    },
+    {
+      "id": "a.phase",
+      "sourcePart": "a",
+      "label": "tan phi",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "b",
+        "\\omega",
+        "m",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter tan phi in terms of b, omega, m and omega_0."
+    },
+    {
+      "id": "a.resonance",
+      "sourcePart": "a",
+      "label": "Amplitude at omega = omega_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "F_0",
+        "b",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "F_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use F_0, b and omega_0."
+    },
+    {
+      "id": "a.phi",
+      "sourcePart": "a",
+      "label": "Phase at resonance",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians. pi/2 is accepted."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Magnitude of the dc output",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_{i0}",
+        "V_{R0}",
+        "\\phi_i"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_{i0}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_{R0}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\phi_i",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Enter the output when omega equals omega_i. Use V_i0, V_R0 and phi_i."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "dc output at omega_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c_1",
+        "c_2",
+        "V_{R0}",
+        "b",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_{R0}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c_1, c_2, V_R0, b and omega_0."
+    },
+    {
+      "id": "d",
+      "sourcePart": "d",
+      "label": "Mass change",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms. Use the approximations given in the statement."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "New resonance frequency",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_0",
+        "c_3",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "c_3",
+          "assumptions": [],
+          "min": -1,
+          "max": 1
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        }
+      ],
+      "help": "Use omega_0, m and c_3."
+    },
+    {
+      "id": "f.formula",
+      "sourcePart": "f",
+      "label": "Distance d_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k_e",
+        "q",
+        "Q",
+        "m",
+        "\\omega_0",
+        "\\Delta\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k_e, q, Q, m, omega_0 and Delta omega_0."
+    },
+    {
+      "id": "f.value",
+      "sourcePart": "f",
+      "label": "Distance d_0 for the given data",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometres."
+    }
+  ]
+}
