@@ -1,0 +1,657 @@
+{
+  "problemId": "ipho-2025-t2",
+  "version": "11d67eace7f9ee242b8c243a20be0f61861ab31472de3cef93e420ed84d250f0",
+  "parts": [
+    {
+      "id": "a.1.p",
+      "sourcePart": "A.1",
+      "label": "Pressure P_w at the top",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "\\rho",
+        "g",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, rho, g and h."
+    },
+    {
+      "id": "a.1.f",
+      "sourcePart": "A.1",
+      "label": "Force F along u_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "\\rho",
+        "S",
+        "h",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the z component. Use m, rho, S, h and g."
+    },
+    {
+      "id": "a.2.b1",
+      "sourcePart": "A.2",
+      "label": "Behaviour in experiment 1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 for behaviour A or 2 for behaviour B."
+    },
+    {
+      "id": "a.2.f1",
+      "sourcePart": "A.2",
+      "label": "F_max in experiment 1",
+      "kind": "numeric",
+      "unit": "N",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons."
+    },
+    {
+      "id": "a.2.b2",
+      "sourcePart": "A.2",
+      "label": "Behaviour in experiment 2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 for behaviour A or 2 for behaviour B."
+    },
+    {
+      "id": "a.2.f2",
+      "sourcePart": "A.2",
+      "label": "F_max in experiment 2",
+      "kind": "numeric",
+      "unit": "N",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons."
+    },
+    {
+      "id": "a.2.b3",
+      "sourcePart": "A.2",
+      "label": "Behaviour in experiment 3",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 for behaviour A or 2 for behaviour B."
+    },
+    {
+      "id": "a.2.h3",
+      "sourcePart": "A.2",
+      "label": "h* in experiment 3",
+      "kind": "numeric",
+      "unit": "cm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter centimetres."
+    },
+    {
+      "id": "a.2.f3",
+      "sourcePart": "A.2",
+      "label": "F_max in experiment 3",
+      "kind": "numeric",
+      "unit": "N",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Relative error epsilon",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_{sat}",
+        "P_0",
+        "m",
+        "g",
+        "S"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_{sat}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_sat, P_0, m, g and S."
+    },
+    {
+      "id": "a.3.value",
+      "sourcePart": "A.3",
+      "label": "Relative error epsilon",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless value."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Volume responsible for m_add",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Colour the mercury above the bath surface and compare with the official figure. This is self-review."
+    },
+    {
+      "id": "b.2.s1",
+      "sourcePart": "B.2",
+      "label": "Slope for h_t from -H_b to 0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "S_b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S_b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho and S_b."
+    },
+    {
+      "id": "b.2.s2",
+      "sourcePart": "B.2",
+      "label": "Slope of the second segment",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "S_t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S_t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho and S_t."
+    },
+    {
+      "id": "b.2.s3",
+      "sourcePart": "B.2",
+      "label": "Slope of the third segment",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "S_b",
+        "S_t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S_b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S_t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho, S_b and S_t."
+    },
+    {
+      "id": "b.2.c1",
+      "sourcePart": "B.2",
+      "label": "Angular point between segments 2 and 3",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "\\rho",
+        "g",
+        "H_b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, rho, g and H_b."
+    },
+    {
+      "id": "b.2.c2",
+      "sourcePart": "B.2",
+      "label": "Angular point between segments 3 and 4",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "\\rho",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, rho and g."
+    },
+    {
+      "id": "b.2.graph",
+      "sourcePart": "B.2",
+      "label": "Sketch of m_add",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the four segments of m_add against h_t. Compare with the official graph. This is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Amplitude Delta m_add",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "S_b",
+        "A",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "S_b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use S_b, A and g."
+    },
+    {
+      "id": "b.3.value",
+      "sourcePart": "B.3",
+      "label": "Amplitude Delta m_add",
+      "kind": "numeric",
+      "unit": "kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Threshold xi*",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter xi*."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Tension T along u_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "S_c",
+        "S_b",
+        "S_t",
+        "\\rho",
+        "g",
+        "X"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "S_c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        },
+        {
+          "symbol": "S_b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        },
+        {
+          "symbol": "S_t",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.4
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "X",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use S_b, S_c, S_t, rho, g and X. The form with S_t neglected is also accepted."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Regimes and sketches",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the inequality on xi and lambda for each regime and sketch x(t)/X. Compare with the official table. This is self-review."
+    },
+    {
+      "id": "c.4.f",
+      "sourcePart": "C.4",
+      "label": "Optimal friction F_s*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "S_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A and S_c."
+    },
+    {
+      "id": "c.4.x",
+      "sourcePart": "C.4",
+      "label": "Optimal stroke X*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "\\rho",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, rho and g."
+    },
+    {
+      "id": "c.4.w",
+      "sourcePart": "C.4",
+      "label": "Maximum energy W*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "S_c",
+        "\\rho",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, S_c, rho and g."
+    },
+    {
+      "id": "c.4.value",
+      "sourcePart": "C.4",
+      "label": "Maximum energy W*",
+      "kind": "numeric",
+      "unit": "mJ",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millijoules."
+    },
+    {
+      "id": "c.5.w",
+      "sourcePart": "C.5",
+      "label": "Work of the pressure forces W_pr*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "S_c",
+        "A",
+        "\\rho",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "S_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use S_c, A, rho and g."
+    },
+    {
+      "id": "c.5.ratio",
+      "sourcePart": "C.5",
+      "label": "Ratio W*/W_pr*",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    }
+  ],
+  "referenceNotation": "The boxes use S_b, S_t and S_c for the bulb, tube and cistern sections, A for the pressure amplitude and m_add for the added mass."
+}

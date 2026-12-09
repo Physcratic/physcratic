@@ -1,0 +1,260 @@
+{
+  "problemId": "ipho-2022-t2",
+  "version": "09fdd7688ee7f0a6dd5f20fcb4231ff9cec9a4e10336925d896af70fc5dfba6f",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Image diameter",
+      "kind": "numeric",
+      "unit": "µm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Diffraction maximum diameter",
+      "kind": "numeric",
+      "unit": "µm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres, using the 1.22 factor."
+    },
+    {
+      "id": "a.3.formula",
+      "sourcePart": "A.3",
+      "label": "Equilibrium CCD temperature, no diffraction",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "f",
+        "T_g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, f and T_g. Ignore diffraction, as in the official formula."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Equilibrium CCD temperature, no diffraction",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin for the estimate that ignores diffraction."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Order of magnitude of the source temperature",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Total count uncertainty",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma_r",
+        "i_d",
+        "p",
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "i_d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma_r, i_d, p and tau."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Minimum photon rate p",
+      "kind": "numeric",
+      "unit": "1/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter photons per second."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Source intensity on the mirror",
+      "kind": "numeric",
+      "unit": "W/m^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts per square metre."
+    },
+    {
+      "id": "c.1.t1",
+      "sourcePart": "C.1",
+      "label": "Temperature of sheet 1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0",
+        "\\sigma",
+        "\\alpha",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use I_0, sigma, alpha and beta, with the official constant k written out."
+    },
+    {
+      "id": "c.1.t5",
+      "sourcePart": "C.1",
+      "label": "Temperature of sheet 5",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0",
+        "\\sigma",
+        "\\alpha",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use I_0, sigma, alpha and beta, with the official constant k written out."
+    },
+    {
+      "id": "c.2.alpha",
+      "sourcePart": "C.2",
+      "label": "Estimate of alpha",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the official estimate."
+    },
+    {
+      "id": "c.2.beta",
+      "sourcePart": "C.2",
+      "label": "Estimate of beta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the official estimate."
+    },
+    {
+      "id": "c.3.t1",
+      "sourcePart": "C.3",
+      "label": "Temperature of sheet 1",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin, using your alpha and beta from C.2."
+    },
+    {
+      "id": "c.3.t5",
+      "sourcePart": "C.3",
+      "label": "Temperature of sheet 5",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin, using your alpha and beta from C.2."
+    }
+  ],
+  "referenceNotation": "The boxes use A for the mirror area, f for the focal length, T_g for the star temperature, I_0 for the solar intensity and alpha, beta for the sheet fractions."
+}

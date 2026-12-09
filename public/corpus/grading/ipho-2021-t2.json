@@ -1,0 +1,512 @@
+{
+  "problemId": "ipho-2021-t2",
+  "version": "7ef97f45c7302727c8c18d40d4e63049f1e33db6a5e2e169f8ac6b8c86410dcd",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Axial potential Phi(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "\\varepsilon_0",
+        "R",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q, epsilon_0, R and z."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Axial potential for small z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "\\varepsilon_0",
+        "R",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the expansion to the lowest nonzero power of z."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Force on the electron at A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "e",
+        "\\varepsilon_0",
+        "R",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the signed z component of the force. Use e for the elementary charge."
+    },
+    {
+      "id": "a.3.sign",
+      "sourcePart": "A.3",
+      "label": "Sign of q for oscillations",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 if q must be positive or -1 if q must be negative."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Angular frequency omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "e",
+        "m",
+        "\\varepsilon_0",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q, e, m, epsilon_0 and R."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Constant beta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\varepsilon_0",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use epsilon_0 and R."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Force on the electron at B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q",
+        "e",
+        "\\varepsilon_0",
+        "R",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the signed radial component of the force."
+    },
+    {
+      "id": "b.2.sign",
+      "sourcePart": "B.2",
+      "label": "Sign of q for oscillations",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 if q must be positive or -1 if q must be negative."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Focal length f",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "e",
+        "q",
+        "d",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E for the electron kinetic energy and beta from B.1. q is negative for a focusing lens."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Image distance c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "e",
+        "q",
+        "d",
+        "\\beta",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E, e, q, d, beta and the source distance b."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Sum 1/b+1/c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "e",
+        "q",
+        "d",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter 1/b+1/c. Compare it with 1/f from C.1 yourself."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Ring capacitance C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\varepsilon_0",
+        "R",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 10
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.05,
+          "max": 0.5
+        }
+      ],
+      "help": "Use epsilon_0, R and the half width a."
+    },
+    {
+      "id": "d.2",
+      "sourcePart": "D.2",
+      "label": "Charge q_0 at the maximum",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C",
+        "V_0",
+        "d",
+        "v",
+        "R_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C, V_0, d, v and R_0. Write exponentials with exp."
+    },
+    {
+      "id": "d.2.graph",
+      "sourcePart": "D.2",
+      "label": "Charge q(t) and its plot",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write q(t) on all three time intervals and sketch it. Compare with the official piecewise result. This is self-review."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "E.1",
+      "label": "Focal length f",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "e",
+        "C",
+        "V_0",
+        "d",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E, e, C, V_0, d and beta from B.1."
+    },
+    {
+      "id": "e.2",
+      "sourcePart": "E.2",
+      "label": "Effective charge q_eff",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C",
+        "V_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C and V_0."
+    }
+  ],
+  "referenceNotation": "The boxes use e for the elementary charge, beta from B.1, E for the electron kinetic energy and q_eff for the effective charge."
+}

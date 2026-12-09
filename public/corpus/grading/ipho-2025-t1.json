@@ -1,0 +1,918 @@
+{
+  "problemId": "ipho-2025-t1",
+  "version": "01f5dda13347b6550009d0c1c97c1ab9ef9943a8d191a6fe2838d3c849165c8f",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Orbital velocity v",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "\\varepsilon_0",
+        "m_e",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, epsilon_0, m_e and r."
+    },
+    {
+      "id": "a.2.r1",
+      "sourcePart": "A.2",
+      "label": "Bohr radius r_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\alpha",
+        "m_e",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, alpha, m_e and c."
+    },
+    {
+      "id": "a.2.value",
+      "sourcePart": "A.2",
+      "label": "Bohr radius r_1",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres, with the given alpha."
+    },
+    {
+      "id": "a.2.v1",
+      "sourcePart": "A.2",
+      "label": "Velocity v_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha and c."
+    },
+    {
+      "id": "a.3.en",
+      "sourcePart": "A.3",
+      "label": "Energy E_n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "\\varepsilon_0",
+        "n",
+        "r_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, epsilon_0, n and r_1."
+    },
+    {
+      "id": "a.3.e1",
+      "sourcePart": "A.3",
+      "label": "Ground state energy E_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "m_e",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, m_e and c."
+    },
+    {
+      "id": "a.3.value",
+      "sourcePart": "A.3",
+      "label": "Ground state energy E_1",
+      "kind": "numeric",
+      "unit": "eV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter electronvolts."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Field magnitude B_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "e",
+        "\\alpha",
+        "c",
+        "r_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, e, alpha, c and r_1."
+    },
+    {
+      "id": "a.5.ef",
+      "sourcePart": "A.5",
+      "label": "Fine structure splitting",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "E_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha and E_1."
+    },
+    {
+      "id": "a.5.lambda",
+      "sourcePart": "A.5",
+      "label": "Hyperfine wavelength",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "c",
+        "m_p",
+        "\\alpha",
+        "m_e",
+        "E_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, c, m_p, alpha, m_e and E_1, with h = 2 pi hbar."
+    },
+    {
+      "id": "a.5.value",
+      "sourcePart": "A.5",
+      "label": "Hyperfine wavelength",
+      "kind": "numeric",
+      "unit": "cm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter centimetres, two digits."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Circular velocity v_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r",
+        "\\varphi_r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varphi_r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r and type varphi_r for d varphi/dr."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Bulge mass M_b",
+      "kind": "numeric",
+      "unit": "solar masses",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter solar masses."
+    },
+    {
+      "id": "b.3.k1",
+      "sourcePart": "B.3",
+      "label": "Constant k_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C_m",
+        "G"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C_m and G."
+    },
+    {
+      "id": "b.3.k2",
+      "sourcePart": "B.3",
+      "label": "Constant k_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C_m",
+        "G",
+        "r_m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C_m, G and r_m."
+    },
+    {
+      "id": "b.3.small",
+      "sourcePart": "B.3",
+      "label": "v_c,m for r much smaller than r_m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C_m",
+        "G",
+        "r_m",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C_m, G, r_m and r."
+    },
+    {
+      "id": "b.3.large",
+      "sourcePart": "B.3",
+      "label": "v_c,m for r much larger than r_m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C_m",
+        "G"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C_m and G."
+    },
+    {
+      "id": "b.3.mass",
+      "sourcePart": "B.3",
+      "label": "Mass M_m(r) for r much larger than r_m",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "C_m",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "C_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use C_m and r."
+    },
+    {
+      "id": "b.3.cm",
+      "sourcePart": "B.3",
+      "label": "Value of C_m",
+      "kind": "numeric",
+      "unit": "10^19 kg/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter C_m in units of 10^19 kilograms per metre."
+    },
+    {
+      "id": "b.3.total",
+      "sourcePart": "B.3",
+      "label": "Mass in the picture, power of ten",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the power of ten nearest to the mass in solar masses."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Angular frequency omega_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\varphi_0",
+        "z_0",
+        "r",
+        "r_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varphi_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        },
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "help": "Use varphi_0, z_0, r and r_0."
+    },
+    {
+      "id": "c.2.regime",
+      "sourcePart": "C.2",
+      "label": "Regime",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 for r much larger than r_m or 2 for r much smaller than r_m."
+    },
+    {
+      "id": "c.2.vc",
+      "sourcePart": "C.2",
+      "label": "Circular velocity v_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\varphi_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varphi_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use varphi_0."
+    },
+    {
+      "id": "c.3.vr",
+      "sourcePart": "C.3",
+      "label": "Relative radial velocity",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_s",
+        "R_s",
+        "R",
+        "\\ell"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Type v_s and R_s for the Sun's speed and orbit radius. Use R and ell."
+    },
+    {
+      "id": "c.3.r",
+      "sourcePart": "C.3",
+      "label": "Distance R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_s",
+        "v_r",
+        "v_s",
+        "\\ell"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [],
+          "min": 0.2,
+          "max": 1.4
+        }
+      ],
+      "help": "Type v_s and R_s for the Sun's speed and orbit radius, and v_r for the relative radial velocity."
+    },
+    {
+      "id": "c.4.v1",
+      "sourcePart": "C.4",
+      "label": "Radial velocity of source 1",
+      "kind": "numeric",
+      "unit": "km/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres per second."
+    },
+    {
+      "id": "c.4.v2",
+      "sourcePart": "C.4",
+      "label": "Radial velocity of source 2",
+      "kind": "numeric",
+      "unit": "km/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres per second."
+    },
+    {
+      "id": "c.4.v3",
+      "sourcePart": "C.4",
+      "label": "Radial velocity of source 3",
+      "kind": "numeric",
+      "unit": "km/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres per second."
+    },
+    {
+      "id": "c.4.r1",
+      "sourcePart": "C.4",
+      "label": "Distance of source 1",
+      "kind": "numeric",
+      "unit": "R_sun",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a multiple of the Sun's orbit radius."
+    },
+    {
+      "id": "c.4.r2",
+      "sourcePart": "C.4",
+      "label": "Distance of source 2",
+      "kind": "numeric",
+      "unit": "R_sun",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a multiple of the Sun's orbit radius."
+    },
+    {
+      "id": "c.4.r3",
+      "sourcePart": "C.4",
+      "label": "Distance of source 3",
+      "kind": "numeric",
+      "unit": "R_sun",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a multiple of the Sun's orbit radius."
+    },
+    {
+      "id": "c.5",
+      "sourcePart": "C.5",
+      "label": "Positions and deduction",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Mark the three sources on the top view and say what repeated measurements give. Compare with the official answer. This is self-review."
+    },
+    {
+      "id": "d.1.gamma",
+      "sourcePart": "D.1",
+      "label": "Exponent gamma",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gamma."
+    },
+    {
+      "id": "d.1.eta",
+      "sourcePart": "D.1",
+      "label": "Coefficient eta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "G"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R and G."
+    },
+    {
+      "id": "d.1.tf",
+      "sourcePart": "D.1",
+      "label": "Tully Fisher exponent",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent."
+    },
+    {
+      "id": "d.2",
+      "sourcePart": "D.2",
+      "label": "Acceleration a_m, power of ten",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the power of ten nearest to a_m in m/s^2."
+    },
+    {
+      "id": "d.3.gamma",
+      "sourcePart": "D.3",
+      "label": "MOND exponent",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent."
+    },
+    {
+      "id": "d.3.a0",
+      "sourcePart": "D.3",
+      "label": "Value of a_0, power of ten",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the power of ten nearest to a_0 in m/s^2."
+    },
+    {
+      "id": "d.4.out",
+      "sourcePart": "D.4",
+      "label": "v_c(r) for r > R_b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "r",
+        "a_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M, r and a_0."
+    },
+    {
+      "id": "d.4.in",
+      "sourcePart": "D.4",
+      "label": "v_c(r) for r at most R_b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "r",
+        "R_b",
+        "a_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M, r, R_b and a_0."
+    }
+  ],
+  "referenceNotation": "The boxes use m_e and m_p for the electron and proton masses, C_m and r_m for the density model, phi_0 for the potential scale and a_0 for the MOND scale."
+}

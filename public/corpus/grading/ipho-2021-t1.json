@@ -1,0 +1,300 @@
+{
+  "problemId": "ipho-2021-t1",
+  "version": "04c07caa4aa2fc50346095d5c0e6338167e200d68ceeaea038bd842ab2313613",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Force component F_x on the right plate",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "\\rho_{oil}",
+        "g",
+        "h",
+        "w"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_{oil}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "w",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the signed x component. Use rho_0, rho_oil, g, h and plate width w."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Constant k",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k_l"
+      ],
+      "symbolConditions": [],
+      "help": "Enter k in terms of k_l."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Far crust thickness D",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "\\rho_0",
+        "\\rho_1",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, rho_0, rho_1 and h."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Net horizontal force F",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "L",
+        "h",
+        "\\rho_0",
+        "\\rho_1",
+        "k"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the leading order in k."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "Characteristic time tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "\\rho_1",
+        "D",
+        "\\kappa"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Take the dimensionless constant as one. Use c, rho_1, D and kappa."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Detection coordinate x_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "z_0",
+        "\\theta_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "z_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Enter x_1 in terms of z_0 and theta_0."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Energy density epsilon(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "z_0",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use E, z_0 and x."
+    },
+    {
+      "id": "b.2.plot",
+      "sourcePart": "B.2",
+      "label": "Plot of epsilon(x)",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch epsilon(x) and compare with the official figure. The sketch is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Distance x_max",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "z_0",
+        "\\theta_0",
+        "\\delta_{\\theta_0}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "z_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "\\delta_{\\theta_0}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Type delta_{theta_0} for the angular spread delta theta_0."
+    }
+  ],
+  "referenceNotation": "The boxes use rho_oil for the oil density, k_l for the length coefficient and delta_{theta_0} for the angular spread."
+}

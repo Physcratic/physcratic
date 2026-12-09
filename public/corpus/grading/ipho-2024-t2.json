@@ -1,0 +1,626 @@
+{
+  "problemId": "ipho-2024-t2",
+  "version": "966caa4ed21b3d2d3219d57840558686989364b17e9b415f1a64dda96a590d18",
+  "parts": [
+    {
+      "id": "a.1.ex",
+      "sourcePart": "A-1",
+      "label": "Field component E_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\lambda",
+        "x",
+        "\\varepsilon_0",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter E_x near the centre to first order. Use lambda, x, epsilon_0 and R."
+    },
+    {
+      "id": "a.1.ez",
+      "sourcePart": "A-1",
+      "label": "Field component E_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\lambda",
+        "z",
+        "\\varepsilon_0",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter E_z near the centre to first order. Use lambda, z, epsilon_0 and R."
+    },
+    {
+      "id": "a.1.b",
+      "sourcePart": "A-1",
+      "label": "Angular frequency in the stable directions",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "\\lambda",
+        "\\varepsilon_0",
+        "R",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, lambda, epsilon_0, R and m."
+    },
+    {
+      "id": "a.2.k",
+      "sourcePart": "A-2",
+      "label": "Constant k",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "\\lambda_0",
+        "\\varepsilon_0",
+        "R",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, lambda_0, epsilon_0, R and m."
+    },
+    {
+      "id": "a.2.a",
+      "sourcePart": "A-2",
+      "label": "Constant a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "u",
+        "\\varepsilon_0",
+        "R",
+        "m",
+        "\\Omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, u, epsilon_0, R, m and Omega."
+    },
+    {
+      "id": "a.3.a",
+      "sourcePart": "A-3",
+      "label": "Equation for q: second derivative of q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p",
+        "a",
+        "\\Omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the right side of the equation for the second derivative of q. Use p, a, Omega and t."
+    },
+    {
+      "id": "a.3.b",
+      "sourcePart": "A-3",
+      "label": "Solution q(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p",
+        "a",
+        "\\Omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p, a, Omega and t."
+    },
+    {
+      "id": "a.4.a",
+      "sourcePart": "A-4",
+      "label": "Effective equation: second derivative of p",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "a",
+        "\\Omega",
+        "p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the right side of the effective equation. Use k, a, Omega and p."
+    },
+    {
+      "id": "a.4.b",
+      "sourcePart": "A-4",
+      "label": "Threshold Omega for stability",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the value Omega must exceed."
+    },
+    {
+      "id": "a.5.k",
+      "sourcePart": "A-5",
+      "label": "Value of k",
+      "kind": "numeric",
+      "unit": "rad/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians per second."
+    },
+    {
+      "id": "a.5.omega",
+      "sourcePart": "A-5",
+      "label": "Smallest Omega",
+      "kind": "numeric",
+      "unit": "rad/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians per second."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B-1",
+      "label": "Line width Gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use tau."
+    },
+    {
+      "id": "b.2.splus",
+      "sourcePart": "B-2",
+      "label": "Collision rate s_+",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "s_L",
+        "\\alpha",
+        "\\omega_L",
+        "v",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "s_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use s_L, alpha, omega_L, v and c."
+    },
+    {
+      "id": "b.2.sminus",
+      "sourcePart": "B-2",
+      "label": "Collision rate s_-",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "s_L",
+        "\\alpha",
+        "\\omega_L",
+        "v",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "s_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use s_L, alpha, omega_L, v and c."
+    },
+    {
+      "id": "b.2.pi",
+      "sourcePart": "B-2",
+      "label": "Momentum absorption rates",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the rates of momentum absorption from each beam and compare with the official answer. This is self-review."
+    },
+    {
+      "id": "b.2.force",
+      "sourcePart": "B-2",
+      "label": "Effective force F",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\hbar",
+        "k_L",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, hbar, k_L and v."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B-3",
+      "label": "Average absorbed power",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "k_L",
+        "m",
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, k_L, m and tau."
+    },
+    {
+      "id": "b.4.power",
+      "sourcePart": "B-4",
+      "label": "Output power",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\hbar",
+        "k_L",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, hbar, k_L and v, with v^2 the mean square speed."
+    },
+    {
+      "id": "b.4.v2",
+      "sourcePart": "B-4",
+      "label": "Mean square speed",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\Gamma",
+        "\\alpha",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, Gamma, alpha and m."
+    },
+    {
+      "id": "b.4.t",
+      "sourcePart": "B-4",
+      "label": "Temperature T",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\Gamma",
+        "\\alpha",
+        "k_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, Gamma, alpha and k_B."
+    },
+    {
+      "id": "b.5",
+      "sourcePart": "B-5",
+      "label": "Temperature T",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    }
+  ],
+  "referenceNotation": "The boxes use lambda for the ring charge density, Q and m for the particle, epsilon_0 for the vacuum permittivity and k_L, omega_L for the laser."
+}

@@ -1,0 +1,216 @@
+{
+  "problemId": "ipho-2023-t2",
+  "version": "bc3ca7dfacb511e1e93d80ce360039811d40f6d113d5b917d8b8f30645974956",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Mass number A",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the integer A."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Atomic number Z*",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the integer Z*."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Constant C_fission",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter two significant digits."
+    },
+    {
+      "id": "b.1.a",
+      "sourcePart": "B.1",
+      "label": "Constant a_grav",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV."
+    },
+    {
+      "id": "b.1.ac",
+      "sourcePart": "B.1",
+      "label": "Threshold A_c",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the threshold mass number."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Ratio of clock intervals",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Delta",
+        "\\phi",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\phi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter Delta tau_II divided by Delta tau_I. Type Delta phi for the potential difference."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Time delay Delta t",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_{WD}",
+        "c",
+        "x_N",
+        "x_E",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_{WD}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M_WD, c, x_N for |x_N|, x_E and d. Use ln."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Delay difference",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_{WD}",
+        "c",
+        "\\varepsilon"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_{WD}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.01,
+          "max": 0.3
+        }
+      ],
+      "help": "Use G, M_WD, c and the inclination epsilon. Use ln."
+    },
+    {
+      "id": "c.4",
+      "sourcePart": "C.4",
+      "label": "Ratio M_WD/M_sun",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter one significant digit."
+    },
+    {
+      "id": "c.5",
+      "sourcePart": "C.5",
+      "label": "Exponent p",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter p."
+    },
+    {
+      "id": "c.6",
+      "sourcePart": "C.6",
+      "label": "Profile",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 for (a), 2 for (b), 3 for (c) or 4 for (d)."
+    }
+  ],
+  "referenceNotation": "The boxes use M_WD for the white dwarf mass, Delta phi for the potential difference and ln for the natural logarithm."
+}
