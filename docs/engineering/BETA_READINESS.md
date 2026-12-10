@@ -1,3 +1,7 @@
+## Terms page presentation (10 December 2026)
+
+Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
+
 ## Demo preview notice removed (10 December 2026)
 
 The line "Demo preview. Favourite counts include simulated activity." no longer shows above problem statistics. Owner decision: the Production demo counter flag stays on and the seeded counts stay, with no on-page notice. The flag, the seeded counts, the API and favourite writes are unchanged. `tests/problem-stats.browser.mjs` now asserts the notice is absent in demo mode, and the comment in `lib/community/synthetic-favourites.ts` and the demo counter entry in PRODUCT_DECISIONS.md record the decision.
