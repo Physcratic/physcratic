@@ -5,7 +5,7 @@ import type { PublicSolution } from "@/lib/authored-public-solution-contracts";
 import { DocumentCard, ProblemDocumentTabs, ProblemFrame } from "@/components/physics/problem-frame";
 import { Card, CardContent } from "@/components/ui/card";
 import { publicSolutionPolicy } from "@/lib/authored-solution-policy";
-import { StatementPdfs } from "./statement-pdfs";
+import { PublicStatement } from "./public-statement";
 import { useSWRConfig } from "swr";
 import { ReaderCompletion } from "@/components/personal-completions/reader-completion";
 import {ProblemStatsPanel} from '@/components/community/problem-stats';
@@ -31,7 +31,6 @@ import {
 import { bareLabel } from "@/lib/part-colors";
 import { FeedbackBox, PartChip, SolveSteps, StepNumber } from "@/components/physics/solve-ui";
 import { AnswerCheckForm, type AnswerFieldOptions } from "@/components/physics/answer-check-form";
-import { isPublishedLeadIn } from "@/lib/part-groups";
 import { Input } from "@/components/ui/input";
 import { FieldDescription, FieldLabel } from "@/components/ui/field";
 import { answerLimits, answerPart, answerableParts, bufferText, manualNote, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
@@ -53,7 +52,6 @@ import {
   type AnswerBuffer,
 } from "@/lib/authored-student";
 import type { AuthoredAttempt } from "@/lib/authored-attempt-contracts";
-import { StatementBlocks } from "./public-content";
 /** The saved receipt holds a part's result, so the form keeps no correct answers. A Solved note for one part of many would mislead. */
 const noAnswers: Readonly<Record<string, string>> = Object.freeze({});
 /** A saved attempt the checker could not judge for an access reason has no archive label, so it keeps this box. */
@@ -307,75 +305,6 @@ export function StudentWorkspace({
         )}
         {commentsEnabled && availability === "ready" && <Discussions moderationEnabled={moderationEnabled} problemKey={`authored:${problemId}`}/>}
     </ProblemRoom>
-  );
-}
-function PublicStatement({
-  revision,
-  problemId,
-  onAnswer,
-}: {
-  revision: PublicRevision | null;
-  problemId: string;
-  onAnswer?: (partId: string) => void;
-}) {
-  if (!revision) return null;
-  const doc = revision.content;
-  const multipart = doc.sections.reduce((n, section) => n + section.parts.length, 0) > 1;
-  return (
-    <article
-      aria-label="Published problem statement"
-      className="min-w-0 space-y-8"
-    >
-      <StatementPdfs problemId={problemId} revisionId={revision.id} ids={doc.attachments.filter(a => a.purpose === "statement-pdf").map(a => a.id)} />
-      <StatementBlocks
-        blocks={doc.context}
-        problemId={problemId}
-        revisionId={revision.id}
-      />
-      {doc.sections.map((section, si) => (
-        <section key={section.id} className="min-w-0 space-y-5 border-t pt-7">
-          {(section.title || doc.sections.length > 1) && <h2 className="text-xl font-semibold">
-            {section.title || `Section ${si + 1}`}
-          </h2>}
-          <StatementBlocks
-            blocks={section.blocks}
-            problemId={problemId}
-            revisionId={revision.id}
-          />
-          <div className="space-y-6">
-            {section.parts.map((part, pi) => {
-              const PartHeading = section.title || doc.sections.length > 1 ? "h3" : "h2";
-              return (
-              <section
-                id={`part-${part.id}`}
-                key={part.id}
-                className={`min-w-0 scroll-mt-6 space-y-4 rounded-r-lg py-1 pl-4 sm:pl-5`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <PartHeading className={multipart ? "text-base font-semibold" : "sr-only"}>
-                    {multipart ? <PartChip>Part {bareLabel(part.label) || pi + 1}</PartChip> : "Question"}
-                  </PartHeading>
-                  {onAnswer && !isPublishedLeadIn(section.parts, pi) && (
-                    <button
-                      type="button"
-                      className="min-h-11 text-sm font-medium underline underline-offset-4"
-                      onClick={() => onAnswer(part.id)}
-                    >
-                      {multipart ? `Answer part ${bareLabel(part.label) || pi + 1}` : "Answer question"}
-                    </button>
-                  )}
-                </div>
-                <StatementBlocks
-                  blocks={part.blocks}
-                  problemId={problemId}
-                  revisionId={revision.id}
-                />
-              </section>
-            ); })}
-          </div>
-        </section>
-      ))}
-    </article>
   );
 }
 function PrivateWorkspace({
