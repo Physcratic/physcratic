@@ -5,7 +5,7 @@ import {z} from 'zod';
 import {profileReply} from './profile-api';
 import {readRequestBytes,RequestBodyTimeoutError} from '../submission-request';
 import {statsKeysSchema,favouriteWriteSchema,statsPageSchema} from './problem-stats-contracts';
-import {syntheticFavouriteCount,syntheticFavouriteCountsEnabled,productionReviewerFavouritesEnabled} from './synthetic-favourites';
+import {syntheticFavouriteCount,syntheticFavouriteCountsEnabled,productionReviewerFavouritesEnabled,reviewerFavouriteCountForPublishedProblem} from './synthetic-favourites';
 type Deps={pool:Pool;user:(r:Request)=>Promise<{id:string;emailVerified?:boolean}|null|undefined>;origin:(r:Request)=>boolean};
 class StatsError extends Error{constructor(public status:number,message:string){super(message);}}
 const statsReply=(body:unknown,status=200)=>{const response=profileReply(body,status);response.headers.set('Vary','Cookie, X-Community-Account');return response;};
@@ -56,7 +56,7 @@ export function createProblemStatsApi(deps:Deps,demoEnabled=syntheticFavouriteCo
    if(!reviewerDisplay&&!demoEnabled())return statsReply(result);
    // Attach demo numbers only to rows that passed the existing publication query.
    return statsReply(statsPageSchema.parse({problems:result.problems.map(stat=>{
-    const seed=syntheticFavouriteCount(stat.key);
+    const seed=reviewerDisplay?reviewerFavouriteCountForPublishedProblem(stat.key):syntheticFavouriteCount(stat.key);
     if(seed===undefined)return stat;
     return reviewerDisplay?{...stat,reviewerFavourites:seed}:{...stat,demoFavourites:seed};
    })}));
