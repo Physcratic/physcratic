@@ -1,0 +1,590 @@
+{
+  "problemId": "ipho-2021-t3",
+  "version": "12573533be31084063b83dacab6e7293dd21cf66af2948e08a439c4afb723d03",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Minimum energy E_min",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "m",
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, m and L."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Energy E_n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "n",
+        "m",
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, n, m and L."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Wavelength lambda_21",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "c",
+        "L",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, c, L and h."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Largest absorbed wavelength",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_e",
+        "c",
+        "l",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m_e, c, l and h."
+    },
+    {
+      "id": "b.1.value",
+      "sourcePart": "B.1",
+      "label": "Largest absorbed wavelength",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometres."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Shift lambda_Cy3 minus lambda_Cy5",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed difference in nanometres. A negative value means a shift to the blue."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Spontaneous emission rate K",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "d",
+        "\\varepsilon_0",
+        "h",
+        "\\lambda"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use d, epsilon_0, h and lambda."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Fluorescence lifetime tau_Cy5",
+      "kind": "numeric",
+      "unit": "ns",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanoseconds."
+    },
+    {
+      "id": "c.1.p",
+      "sourcePart": "C.1",
+      "label": "Typical momentum p",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "k_B",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, k_B and T."
+    },
+    {
+      "id": "c.1.lambda",
+      "sourcePart": "C.1",
+      "label": "De Broglie wavelength",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "m",
+        "k_B",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, m, k_B and T."
+    },
+    {
+      "id": "c.2.l",
+      "sourcePart": "C.2",
+      "label": "Typical distance",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use the particle density n."
+    },
+    {
+      "id": "c.2.t",
+      "sourcePart": "C.2",
+      "label": "Critical temperature T_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "n",
+        "m",
+        "k_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, n, m and k_B."
+    },
+    {
+      "id": "c.3.n",
+      "sourcePart": "C.3",
+      "label": "Critical density n_c",
+      "kind": "numeric",
+      "unit": "10^18 per m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the density in units of 10^18 particles per cubic metre."
+    },
+    {
+      "id": "c.3.ratio",
+      "sourcePart": "C.3",
+      "label": "Ratio n_0/n_c",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter how many times denser the ordinary gas is."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Potential energy V(x,y)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "E_0",
+        "k",
+        "x",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, E_0, the wavenumber k and coordinates x and y, with the x axis along k_1."
+    },
+    {
+      "id": "d.2",
+      "sourcePart": "D.2",
+      "label": "Sixfold symmetry argument",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the argument and compare it with the official one. This is self-review."
+    },
+    {
+      "id": "d.3.x",
+      "sourcePart": "D.3",
+      "label": "Potential V_X(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "E_0",
+        "k",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, E_0, k and x."
+    },
+    {
+      "id": "d.3.y",
+      "sourcePart": "D.3",
+      "label": "Potential V_Y(y)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "E_0",
+        "k",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, E_0, k and y."
+    },
+    {
+      "id": "d.3.extrema",
+      "sourcePart": "D.3",
+      "label": "Extrema of V_X and V_Y",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "List one representative of each family of minima and maxima and compare with the official lists. This is self-review."
+    },
+    {
+      "id": "d.4.sites",
+      "sourcePart": "D.4",
+      "label": "Nearest equivalent minima",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Locate the six nearest minima and compare with the official answer. This is self-review."
+    },
+    {
+      "id": "d.4",
+      "sourcePart": "D.4",
+      "label": "Lattice constant a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\lambda_{las}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\lambda_{las}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use lambda_las."
+    },
+    {
+      "id": "d.5",
+      "sourcePart": "D.5",
+      "label": "Principal quantum number n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "\\hbar",
+        "m_e",
+        "\\lambda_{las}",
+        "\\varepsilon_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda_{las}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, hbar, m_e, lambda_las and epsilon_0."
+    },
+    {
+      "id": "d.5.value",
+      "sourcePart": "D.5",
+      "label": "Numerical value of n",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the official estimate."
+    }
+  ]
+}

@@ -2,6 +2,12 @@
 
 Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
 
+## Demo preview notice removed (10 December 2026)
+
+The line "Demo preview. Favourite counts include simulated activity." no longer shows above problem statistics. Owner decision: the Production demo counter flag stays on and the seeded counts stay, with no on-page notice. The flag, the seeded counts, the API and favourite writes are unchanged. `tests/problem-stats.browser.mjs` now asserts the notice is absent in demo mode, and the comment in `lib/community/synthetic-favourites.ts` and the demo counter entry in PRODUCT_DECISIONS.md record the decision.
+
+Reviewed packages: `components/community/problem-stats.tsx` is pinned by the activation package, so its line in `scripts/activation/PACKAGE_SHA256SUMS` is refreshed, and so is the dependent line for that manifest in `scripts/runtime-role/PACKAGE_SHA256SUMS`. Nothing else in either package changes. Activation manifest SHA-256: `803e411236df4ea73deb3220973ceb8edff9c9008e0914233596e69503735e20`. Runtime-role manifest SHA-256: `a68623d9a2310610f43d0b33a91a1d97e46a138aace31463fbe219df0f184ecb`. Both need the owner's review before any activation or runtime-role use.
+
 ## Community reader copy cleanup (9 December 2026)
 
 Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.

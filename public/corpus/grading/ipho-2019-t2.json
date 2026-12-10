@@ -1,0 +1,356 @@
+{
+  "problemId": "ipho-2019-t2",
+  "version": "332227e9bacc0dd8f78277e632f4710d8e80ec3b7671eaa129c2b5503c4849a3",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Estimated frequency f_est",
+      "kind": "numeric",
+      "unit": "Hz",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter hertz."
+    },
+    {
+      "id": "a2.drift",
+      "sourcePart": "A.2",
+      "label": "Drift velocity u_D along x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E_0",
+        "B_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the x component. It is the same in both cases."
+    },
+    {
+      "id": "a2.draw",
+      "sourcePart": "A.2",
+      "label": "Electron trajectories",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw both trajectories for 0 < t < 4 pi m/(e B_0) and compare with the official figure."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A.3",
+      "label": "Maximal radius r",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A.4",
+      "label": "Drift directions at A to E",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Mark each electron as drifting toward the anode, toward the cathode or perpendicular to the radius. Compare with the worked solution."
+    },
+    {
+      "id": "a5",
+      "sourcePart": "A.5",
+      "label": "Angle changes for the electron pairs",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Mark each pair as increasing, decreasing or indeterminate. Compare with the worked solution."
+    },
+    {
+      "id": "a6.omega",
+      "sourcePart": "A.6",
+      "label": "Spoke angular velocity omega_s",
+      "kind": "numeric",
+      "unit": "rad/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter radians per second."
+    },
+    {
+      "id": "a6.draw",
+      "sourcePart": "A.6",
+      "label": "Spokes and direction of rotation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the other spokes and their direction of rotation. Compare with the official figure."
+    },
+    {
+      "id": "a7",
+      "sourcePart": "A.7",
+      "label": "Static voltage V_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "f",
+        "B_0",
+        "a",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "b",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use f, B_0, a and b."
+    },
+    {
+      "id": "b1.torque",
+      "sourcePart": "B.1",
+      "label": "Torque magnitude tau(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "E",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 3
+        }
+      ],
+      "help": "Use p_0, E and theta."
+    },
+    {
+      "id": "b1.power",
+      "sourcePart": "B.1",
+      "label": "Power H_i(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "E",
+        "\\theta",
+        "w"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 3
+        }
+      ],
+      "help": "Use p_0, E, theta and w for d theta/dt."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Average absorbed power density",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E_0",
+        "\\beta",
+        "\\epsilon_0",
+        "\\omega_f",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.5
+        }
+      ],
+      "help": "Use E_0, beta, epsilon_0, omega_f and delta."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Flux density I(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0",
+        "z",
+        "\\beta",
+        "\\omega",
+        "\\delta",
+        "c",
+        "\\epsilon_r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.5
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use I_0 for I(0), z, beta, omega, delta, c and epsilon_r."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Coefficient beta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\epsilon_r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\epsilon_r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use epsilon_r."
+    },
+    {
+      "id": "b5.depth",
+      "sourcePart": "B.5",
+      "label": "Penetration depth z_1/2 at 20 C",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres. This uses values read from Figure 5."
+    },
+    {
+      "id": "b5.trend",
+      "sourcePart": "B.5",
+      "label": "Temperature trend for water and soup",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Mark whether z_1/2 increases, decreases or stays the same for water and for soup. Compare with the worked solution."
+    }
+  ]
+}

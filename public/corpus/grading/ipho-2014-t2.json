@@ -1,0 +1,443 @@
+{
+  "problemId": "ipho-2014-t2",
+  "version": "0519019fa9cf2c1a6db7fe84d68a598c7b8e29772431ed502733d18adeb9f142",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Parameter b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N_A",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N_A and d."
+    },
+    {
+      "id": "a2.a",
+      "sourcePart": "A2",
+      "label": "Coefficient a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "T_c",
+        "P_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R, T_c and P_c."
+    },
+    {
+      "id": "a2.b",
+      "sourcePart": "A2",
+      "label": "Coefficient b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "T_c",
+        "P_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R, T_c and P_c."
+    },
+    {
+      "id": "a3.a",
+      "sourcePart": "A3",
+      "label": "Coefficient a for water",
+      "kind": "numeric",
+      "unit": "m^6 Pa mol^-2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter m^6 Pa per mole squared."
+    },
+    {
+      "id": "a3.b",
+      "sourcePart": "A3",
+      "label": "Coefficient b for water",
+      "kind": "numeric",
+      "unit": "m^3/mol",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter cubic metres per mole."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A4",
+      "label": "Molecule size d_w of water",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Molar volume of the gas V_G",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "T",
+        "p_0",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R, T, p_0 and a. Keep the first order approximation of the official solution."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B2",
+      "label": "Relative change Delta V_G/V_G0",
+      "kind": "numeric",
+      "unit": "%",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter percent."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "Ratio V_G/V_Gmin",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio as a number."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B4",
+      "label": "Molar volume of the liquid V_L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "b",
+        "R",
+        "T",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use b, R, T and a. Keep the first order approximation of the official solution."
+    },
+    {
+      "id": "b5.formula",
+      "sourcePart": "B5",
+      "label": "Density of liquid water rho_L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu for the molar mass and b. Keep the leading term of the official solution."
+    },
+    {
+      "id": "b5.value",
+      "sourcePart": "B5",
+      "label": "Numerical density rho_L",
+      "kind": "numeric",
+      "unit": "kg/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilograms per cubic metre."
+    },
+    {
+      "id": "b6.formula",
+      "sourcePart": "B6",
+      "label": "Thermal expansion coefficient alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "b",
+        "R",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use b, R and a. Keep the leading term of the official solution."
+    },
+    {
+      "id": "b6.value",
+      "sourcePart": "B6",
+      "label": "Numerical thermal expansion coefficient alpha",
+      "kind": "numeric",
+      "unit": "K^-1",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter per kelvin."
+    },
+    {
+      "id": "b7.formula",
+      "sourcePart": "B7",
+      "label": "Specific heat of vaporization L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "\\mu",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, mu for the molar mass and b. Keep the leading term of the official solution."
+    },
+    {
+      "id": "b7.value",
+      "sourcePart": "B7",
+      "label": "Numerical specific heat of vaporization L",
+      "kind": "numeric",
+      "unit": "J/kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter joules per kilogram."
+    },
+    {
+      "id": "b8.formula",
+      "sourcePart": "B8",
+      "label": "Surface tension sigma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "d_w",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_w",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, d_w and b."
+    },
+    {
+      "id": "b8.value",
+      "sourcePart": "B8",
+      "label": "Numerical surface tension sigma",
+      "kind": "numeric",
+      "unit": "N/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons per metre."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C1",
+      "label": "Pressure difference Delta p_T",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma",
+        "\\rho_S",
+        "r",
+        "\\rho_L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma, rho_S, r and rho_L. Keep the approximation of the official solution."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "C2",
+      "label": "Minimum droplet radius r",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    }
+  ]
+}

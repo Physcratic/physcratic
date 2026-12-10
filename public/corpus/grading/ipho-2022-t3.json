@@ -1,0 +1,46 @@
+{
+  "problemId": "ipho-2022-t3",
+  "version": "1d85af1e76f7e58278b0b4db708ec9bff26aacd9a011a18c77a366944292ed2c",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Maximum length l'",
+      "kind": "numeric",
+      "unit": "cm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter centimetres."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Force F_f",
+      "kind": "numeric",
+      "unit": "N",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Ratio d'/d",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Ratio r_min/r_0",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter r_min divided by r_0."
+    }
+  ]
+}
