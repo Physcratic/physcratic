@@ -10,7 +10,8 @@ import { AuthoredBlocks } from "../components/authored/authored-blocks";
 import { PublicSolutionView } from "../components/authored/public-solution-panel";
 import { PublicHints } from "../components/authored/public-hints";
 import { PublicStatement } from "../components/authored/public-statement";
-import { EquationPlacement, MathTextBlock, ReaderBlocks } from "../components/authoring/editor-fields";
+import { BlocksEditor, EquationPlacement, MathTextBlock, ReaderBlocks } from "../components/authoring/editor-fields";
+import { ConfirmProvider } from "../components/authoring/confirm-sheet";
 import { publicAuthoredRevision, type AuthoredDocument } from "../lib/problem-authoring";
 import type { PublicSolution } from "../lib/authored-public-solution-contracts";
 import { publicSolutionPolicy } from "../lib/authored-solution-policy";
@@ -114,17 +115,61 @@ test("existing sample content with a lone equation still renders, with the equat
   assert.equal(html.includes("Equation preview unavailable"), false);
 });
 
+/** Each button in some markup, with its own opening tag and its text, so a check on one button never reads another. */
+function buttons(html: string) {
+  return [...html.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)].map((m) => ({ tag: m[1], inner: m[2], text: m[2].replace(/<[^>]+>/g, "").trim() }));
+}
+function button(html: string, name: string) {
+  const found = buttons(html).filter((b) => b.text === name);
+  assert.equal(found.length, 1, `one button named ${name}`);
+  return found[0].tag;
+}
+
 test("the placement control has two named buttons with an announced pressed state", () => {
   const centred = renderToStaticMarkup(createElement(EquationPlacement, { centred: true, onChoose: () => {} }));
   assert.match(centred, /role="group" aria-label="Equation position"/);
-  assert.match(centred, /aria-pressed="true"[^>]*>.*Centre this equation/);
-  assert.match(centred, /aria-pressed="false"[^>]*>.*Keep with the text/);
-  assert.match(centred, /min-h-11/, "44px tap target");
+  assert.match(button(centred, "Centre this equation"), /aria-pressed="true"/);
+  assert.match(button(centred, "Keep with the text"), /aria-pressed="false"/);
+  for (const name of ["Centre this equation", "Keep with the text"]) {
+    assert.match(button(centred, name), /min-h-11/, "44px tap target");
+    assert.doesNotMatch(button(centred, name), / disabled=""/, `${name} is enabled`);
+  }
   const kept = renderToStaticMarkup(createElement(EquationPlacement, { centred: false, onChoose: () => {} }));
-  assert.match(kept, /aria-pressed="false"[^>]*>.*Centre this equation/);
-  assert.match(kept, /aria-pressed="true"[^>]*>.*Keep with the text/);
+  assert.match(button(kept, "Centre this equation"), /aria-pressed="false"/);
+  assert.match(button(kept, "Keep with the text"), /aria-pressed="true"/);
   // The chosen button is ticked as well as tinted, so the state is not shown by colour alone.
   assert.equal(kept.match(/lucide-check/g)?.length, 1);
-  const tooLong = renderToStaticMarkup(createElement(EquationPlacement, { centred: true, canKeep: false, onChoose: () => {} }));
-  assert.match(tooLong, /disabled=""[^>]*>.*Keep with the text/);
+  assert.match(buttons(kept).find((b) => b.text === "Keep with the text")!.inner, /lucide-check/, "the tick is on Keep with the text");
+  assert.doesNotMatch(kept, /too long to keep/);
+});
+
+test("Keep with the text is disabled when the mark would not fit, and a visible line says why", () => {
+  const html = renderToStaticMarkup(createElement(EquationPlacement, { centred: true, canKeep: false, onChoose: () => {} }));
+  const keep = button(html, "Keep with the text");
+  assert.match(keep, / disabled=""/, "Keep with the text is disabled");
+  assert.doesNotMatch(button(html, "Centre this equation"), / disabled=""/, "Centre this equation stays enabled");
+  const describedBy = /aria-describedby="([^"]+)"/.exec(keep)?.[1];
+  assert.ok(describedBy, "the reason is tied to the button");
+  const note = new RegExp(`<p id="${describedBy}"[^>]*>([^<]+)</p>`).exec(html)?.[1];
+  assert.equal(note, "This equation is too long to keep with the text. Make it a little shorter first.");
+});
+
+test("a standalone equation block and an equation in a sentence keep a typed leading \\textstyle in the field and preview", () => {
+  const block = { id: id(), kind: "math" as const, latex: "\\textstyle F=ma" };
+  const inSentence = { id: id(), kind: "text" as const, spans: [t("The force is "), m("\\textstyle G=mg"), t(" here.")] };
+  const html = renderToStaticMarkup(createElement(ConfirmProvider, null, createElement(BlocksEditor, { blocks: [block, inSentence], onChange: () => {}, label: "Hints", scope: "solution" })));
+  const areas = [...html.matchAll(/<textarea[^>]*>([^<]*)<\/textarea>/g)].map((m) => m[1]);
+  assert.ok(areas.includes("\\textstyle F=ma"), "the equation block field shows the mark as typed");
+  assert.ok(areas.includes("\\textstyle G=mg"), "the in-sentence equation field shows the mark as typed");
+  assert.equal(html.includes("Equation position"), false, "no placement control for either");
+  // The block preview is a display equation, as readers show it.
+  assert.match(html, /aria-label="Hints equation 1 preview"><span data-math-preview="block"/);
+});
+
+test("a lone equation in the block editor hides the mark in its field and offers the choice", () => {
+  const lone = { id: id(), kind: "text" as const, spans: [t("So\n"), m("\\textstyle x=1")] };
+  const html = renderToStaticMarkup(createElement(ConfirmProvider, null, createElement(BlocksEditor, { blocks: [lone], onChange: () => {}, label: "Hints", scope: "solution" })));
+  const areas = [...html.matchAll(/<textarea[^>]*>([^<]*)<\/textarea>/g)].map((m) => m[1]);
+  assert.ok(areas.includes("x=1"), "the field shows the equation without the mark");
+  assert.match(button(html, "Keep with the text"), /aria-pressed="true"/);
 });

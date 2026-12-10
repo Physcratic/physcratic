@@ -172,18 +172,27 @@ export function EquationPlacement({
   canKeep?: boolean;
 }) {
   const option = "min-h-11 border-2 text-base aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:font-semibold";
+  const noteId = useId();
+  const tooLong = centred && !canKeep;
   return (
+    <div className="space-y-2">
     <div role="group" aria-label="Equation position" className="flex flex-wrap gap-2">
       <Button type="button" variant="outline" className={option} aria-pressed={centred} onClick={() => onChoose(true)}>
         <AlignCenter aria-hidden="true" className="mr-2 size-4" />
         Centre this equation
         {centred && <Check aria-hidden="true" className="ml-2 size-4" />}
       </Button>
-      <Button type="button" variant="outline" className={option} aria-pressed={!centred} disabled={centred && !canKeep} onClick={() => onChoose(false)}>
+      <Button type="button" variant="outline" className={option} aria-pressed={!centred} disabled={tooLong} aria-describedby={tooLong ? noteId : undefined} onClick={() => onChoose(false)}>
         <AlignLeft aria-hidden="true" className="mr-2 size-4" />
         Keep with the text
         {!centred && <Check aria-hidden="true" className="ml-2 size-4" />}
       </Button>
+    </div>
+    {tooLong && (
+      <p id={noteId} className="text-base text-muted-foreground">
+        This equation is too long to keep with the text. Make it a little shorter first.
+      </p>
+    )}
     </div>
   );
 }
@@ -206,10 +215,11 @@ function EquationInput({
   placement?: boolean;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  // The author edits the equation without the keep mark, and the choice is kept as the equation changes.
-  const keep = keepsWithText(value);
-  const bare = withoutKeepMark(value);
-  const edit = (next: string) => onChange(withKeepMark(next, keep));
+  // Beside a lone equation the author edits it without the keep mark, and the choice is kept as the equation changes.
+  // Anywhere else the mark means nothing, so the field shows and saves exactly what is typed.
+  const keep = placement && keepsWithText(value);
+  const bare = placement ? withoutKeepMark(value) : value;
+  const edit = (next: string) => onChange(placement ? withKeepMark(next, keep) : next);
   return (
     <div className="space-y-3">
       <Field
@@ -237,7 +247,7 @@ function EquationInput({
         role="group"
         aria-label={`${label} preview`}
       >
-        <MathPreview latex={bare} inline={placement && keep} />
+        <MathPreview latex={placement ? bare : value} inline={keep} />
       </div>
     </div>
   );

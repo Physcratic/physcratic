@@ -186,9 +186,39 @@ try {
         await centre.waitFor({ state: "detached" });
         assert.equal(await page.evaluate(() => JSON.stringify(window.__spans)), JSON.stringify([{ kind: "text", text: "Taking moments about the pivot,\n" }, { kind: "math", latex: "Mg\\frac{L}{6}=mgx" }, { kind: "text", text: "\nso the distance is " }, { kind: "math", latex: "x=\\frac L6" }, { kind: "text", text: "." }]), `${where}: back to the stored text it started with`);
 
+        // Kept with the text, closed and opened again: the mark is stored, the choice is shown, and an edit keeps it.
+        const lone = box.locator("[data-math-id]").first();
+        const openLone = async () => {
+          await lone.focus();
+          await page.keyboard.press("Enter");
+          await centre.waitFor();
+          await page.locator('[role="group"] math-field').first().waitFor();
+          await page.waitForFunction(() => document.activeElement?.tagName === "MATH-FIELD");
+        };
+        await openLone();
+        await keep.focus();
+        await page.keyboard.press("Space");
+        await page.waitForFunction(() => window.__spans[1]?.latex === "\\textstyle Mg\\frac{L}{6}=mgx");
+        await page.keyboard.press("Escape");
+        await centre.waitFor({ state: "detached" });
+        assert.equal(await page.evaluate(() => window.__spans[1]?.latex), "\\textstyle Mg\\frac{L}{6}=mgx", `${where}: closing keeps the mark`);
+        assert.equal(await reader.locator('[data-math-preview="block"]').count(), 0, `${where}: still kept with the text after closing`);
+        await openLone();
+        assert.equal(await keep.getAttribute("aria-pressed"), "true", `${where}: reopened, Keep with the text is still pressed`);
+        assert.equal(await centre.getAttribute("aria-pressed"), "false");
+        assert.equal(await page.locator('[role="group"] math-field').first().evaluate((el) => el.value), "Mg\\frac{L}{6}=mgx", `${where}: the field shows no mark`);
+        await page.keyboard.press("End");
+        await page.keyboard.type("+1");
+        await page.waitForFunction(() => window.__spans[1]?.latex !== "\\textstyle Mg\\frac{L}{6}=mgx");
+        await page.keyboard.press("Escape");
+        await centre.waitFor({ state: "detached" });
+        const edited = await page.evaluate(() => window.__spans[1]?.latex);
+        assert.ok(edited.startsWith("\\textstyle ") && edited.endsWith("+1"), `${where}: an edit keeps the mark (${edited})`);
+        assert.equal(await reader.locator('[data-math-preview="block"]').count(), 0, `${where}: the edited equation is still kept with the text`);
+
         // An equation in a sentence offers no position, only how to centre one.
         await box.locator("[data-math-id]").nth(1).click();
-        await panel.getByText("To centre an equation, put it on its own line.").waitFor();
+        await panel.getByText("To centre this equation, put it on its own line.", { exact: true }).waitFor();
         assert.equal(await panel.getByRole("group", { name: "Equation position" }).count(), 0, `${where}: no choice in a sentence`);
         await page.keyboard.press("Escape");
 

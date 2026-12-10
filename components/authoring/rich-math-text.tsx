@@ -565,7 +565,12 @@ export function RichMathText({
           {editing.alone ? (
             <EquationPlacement centred={editing.centred} canKeep={canKeepWithText(editing.latex)} onChoose={choosePlacement} />
           ) : (
-            <p className="text-base text-muted-foreground">To centre an equation, put it on its own line.</p>
+            // An equation kept with the text stays left aligned on its own line until the author chooses to centre it.
+            <p className="text-base text-muted-foreground">
+              {editing.centred
+                ? "To centre this equation, put it on its own line."
+                : "To centre this equation, put it on its own line, then choose Centre this equation."}
+            </p>
           )}
           <div className="flex flex-wrap gap-2">
             <Button type="button" className="min-h-11" onClick={() => closeEditor(false)}>
