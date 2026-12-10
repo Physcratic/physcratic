@@ -193,5 +193,12 @@ export const aphoA2OwnerRatings: Readonly<Record<string, number>> = {
   "apho-2026-t3": 2350,
 }
 
+/** Owner-directed EuPhO archive expansion ratings, 8 December 2026. */
+export const euphoA3OwnerRatings: Readonly<Record<string, number>> = {
+  "eupho-2026-t1": 1575,
+  "eupho-2026-t2": 2050,
+  "eupho-2026-t3": 2450,
+}
+
 /** Every owner-set rating, in chronological order. */
-export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...aphoA2OwnerRatings }
+export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...aphoA2OwnerRatings, ...euphoA3OwnerRatings }
