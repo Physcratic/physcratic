@@ -1,3 +1,7 @@
+## Terms page presentation (10 December 2026)
+
+Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
+
 ## Community reader copy cleanup (9 December 2026)
 
 Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
@@ -687,3 +691,7 @@ The owner accepted the 0028 ledger and catalogue and merged #325. The remaining 
 ## Default Ocean colour (4 December 2026)
 
 Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
+
+## A2 APhO archive expansion (8 December 2026)
+
+Import 13 owner-approved APhO problems through the archive PDF reader. The resulting archive has 141 problems (63 IPhO, 51 APhO and 27 EuPhO). The implementation and CI timeout correction passed architect review. Final integration requires exact-head CI and explicit owner merge approval. The owner accepted the pinned 2026 delegation copies with their watermarks and documented source limitations. A3 follows accepted A2 integration.

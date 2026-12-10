@@ -1,0 +1,610 @@
+{
+  "problemId": "ipho-2025-t3",
+  "version": "c6c22d629602cb1aa30d215037b0417b02bf6ec18a83807e1b48d8e8fa085bfe",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Bubble pressure P_b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "\\sigma",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, sigma and a."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Critical radius a_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma",
+        "P_0",
+        "c_l",
+        "c_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c_l",
+          "assumptions": [],
+          "min": 6,
+          "max": 9
+        },
+        {
+          "symbol": "c_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use sigma, P_0, c_l and c_0."
+    },
+    {
+      "id": "a.2.value",
+      "sourcePart": "A.2",
+      "label": "Critical radius a_c",
+      "kind": "numeric",
+      "unit": "µm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres."
+    },
+    {
+      "id": "a.3.n",
+      "sourcePart": "A.3",
+      "label": "Moles in the bubble n_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "P_0",
+        "R",
+        "T_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, P_0, R and T_0."
+    },
+    {
+      "id": "a.3.m1",
+      "sourcePart": "A.3",
+      "label": "Model 1: a(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a_0",
+        "D",
+        "R",
+        "T_0",
+        "P_0",
+        "c_l",
+        "c_0",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c_l",
+          "assumptions": [],
+          "min": 6,
+          "max": 9
+        },
+        {
+          "symbol": "c_0",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a_0, D, R, T_0, P_0, c_l, c_0 and t."
+    },
+    {
+      "id": "a.3.m2",
+      "sourcePart": "A.3",
+      "label": "Model 2: a(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a_0",
+        "K",
+        "R",
+        "T_0",
+        "P_0",
+        "c_l",
+        "c_0",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a_0, K, R, T_0, P_0, c_l, c_0 and t."
+    },
+    {
+      "id": "a.3.model",
+      "sourcePart": "A.3",
+      "label": "Model that fits Fig. 2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 or 2."
+    },
+    {
+      "id": "a.3.k",
+      "sourcePart": "A.3",
+      "label": "Value of K",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "a.4.v",
+      "sourcePart": "A.4",
+      "label": "Rise velocity v(a)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta",
+        "a",
+        "\\rho_l",
+        "g_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta, a, rho_l and g_0."
+    },
+    {
+      "id": "a.4.eta",
+      "sourcePart": "A.4",
+      "label": "Viscosity eta",
+      "kind": "numeric",
+      "unit": "Pa s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter pascal seconds."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "Radius a_H at the surface",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q_a",
+        "\\eta",
+        "H_l",
+        "\\rho_l",
+        "g_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q_a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q_a, eta, H_l, rho_l and g_0."
+    },
+    {
+      "id": "a.5.value",
+      "sourcePart": "A.5",
+      "label": "Radius a_H at the surface",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres."
+    },
+    {
+      "id": "a.6",
+      "sourcePart": "A.6",
+      "label": "Decay time tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_l",
+        "g_0",
+        "V_l",
+        "N_b",
+        "f_b",
+        "\\eta",
+        "K",
+        "H_l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N_b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f_b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_l, g_0, V_l, N_b, f_b, eta, K and H_l."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Film opening speed v_f",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma",
+        "\\rho_l",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma, rho_l and h."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Frequency f_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "S",
+        "P_0",
+        "\\gamma",
+        "m_p",
+        "V_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use S, P_0, gamma, m_p and V_0."
+    },
+    {
+      "id": "b.3.a",
+      "sourcePart": "B.3",
+      "label": "Bubble radius a",
+      "kind": "numeric",
+      "unit": "mm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millimetres."
+    },
+    {
+      "id": "b.3.h",
+      "sourcePart": "B.3",
+      "label": "Film thickness h",
+      "kind": "numeric",
+      "unit": "µm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres."
+    },
+    {
+      "id": "c.1.cold",
+      "sourcePart": "C.1",
+      "label": "Pressure P_i at 6 C",
+      "kind": "numeric",
+      "unit": "bar",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter bar."
+    },
+    {
+      "id": "c.1.warm",
+      "sourcePart": "C.1",
+      "label": "Pressure P_i at 20 C",
+      "kind": "numeric",
+      "unit": "bar",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter bar."
+    },
+    {
+      "id": "c.2.cold",
+      "sourcePart": "C.2",
+      "label": "Final temperature T_f at 6 C",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin, with P_i = 4.69 bar."
+    },
+    {
+      "id": "c.2.warm",
+      "sourcePart": "C.2",
+      "label": "Final temperature T_f at 20 C",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin, with P_i = 7.45 bar."
+    },
+    {
+      "id": "c.2.statements",
+      "sourcePart": "C.2",
+      "label": "True statements",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Choose the true statements and compare with the official choice. This is self-review."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Cork height H_c",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    }
+  ]
+}

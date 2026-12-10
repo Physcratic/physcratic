@@ -8,6 +8,16 @@
 - **Tests.** `lib/lone-equation.test.ts`, `tests/centred-equations.test.ts` (statement, part, hints, public worked solution, Studio preview against the reader, the older approved solution, old sample content, the control), and `tests/centred-equations.browser.mjs` in `ui-regressions-browser.yml` (375 and 1440, light and dark, axe, centring and gaps, no sideways scroll, keyboard scroll of a long equation, the control by keyboard, preview equal to the reader).
 - **Not checked.** Real phones, real screen readers and real authors using the control.
 
+## Terms page presentation (10 December 2026)
+
+Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
+
+## Demo preview notice removed (10 December 2026)
+
+The line "Demo preview. Favourite counts include simulated activity." no longer shows above problem statistics. Owner decision: the Production demo counter flag stays on and the seeded counts stay, with no on-page notice. The flag, the seeded counts, the API and favourite writes are unchanged. `tests/problem-stats.browser.mjs` now asserts the notice is absent in demo mode, and the comment in `lib/community/synthetic-favourites.ts` and the demo counter entry in PRODUCT_DECISIONS.md record the decision.
+
+Reviewed packages: `components/community/problem-stats.tsx` is pinned by the activation package, so its line in `scripts/activation/PACKAGE_SHA256SUMS` is refreshed, and so is the dependent line for that manifest in `scripts/runtime-role/PACKAGE_SHA256SUMS`. Nothing else in either package changes. Activation manifest SHA-256: `803e411236df4ea73deb3220973ceb8edff9c9008e0914233596e69503735e20`. Runtime-role manifest SHA-256: `a68623d9a2310610f43d0b33a91a1d97e46a138aace31463fbe219df0f184ecb`. Both need the owner's review before any activation or runtime-role use.
+
 ## Community reader copy cleanup (9 December 2026)
 
 Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
@@ -2114,3 +2124,11 @@ A verifier found that `asinh(x)` was read as asin times the symbol h, so a corre
 - **Reading change:** a word that spells one of the new names is now one function even when its letters are declared symbols. `asinh(x)` with a symbol h was asin(hx) and is now asinh(x). `arsinh(x)` with symbols a and r was a·r·sinh(x) and is now arsinh(x). A space (`asin h`, `a r sinh`) reads as before.
 - **Student text:** no list of accepted functions is shown to students. The math field already writes `\operatorname{arsinh}` and the other names. `docs/engineering/answer-checking.md` lists the new names.
 - **Tests:** `lib/answer-reader.test.ts` (every spelling, domains, and asin, acos, atan, `\sin^{-1}` and products with h as before) and `lib/sampled-check.test.ts` (equal to the log forms, wrong forms fail, domain handling, regression for asin, acos, atan and h).
+
+## A2 APhO archive expansion (8 December 2026)
+
+A2 adds 13 original English APhO statement and solution pairs on `codex/apho-a2-archive`. All 26 PDFs retain the bytes supplied in [the pinned operator upload](https://github.com/Physcratic/operator-downloads/tree/8c201a1d79961c0731bb72d70b2ca30fe29cdb40/APhO). The 120 pages rendered in MuPDF and Poppler. The A2 draft PR records local reader verification and exact-head CI.
+
+The owner accepted the missing answer forms for 2006 T3 and 2011 T1. Their prompts and worked answers are complete. The 2011 T1 and T3 PDFs and the 2026 T1 solution have equation text extraction limitations. The 2026 statements carry `DELEGATION PRINT` and report a Poppler form-field warning. The pinned upload and printed headers establish the version reviewed here. The pinned upload establishes file provenance. Independent comparison with the organizer copies and organizer redistribution authorization remain unverified. The owner accepted the pinned delegation copies, watermarks and documented limitations under the archive reuse policy and closed the internal approval gate. The reader credits a Physcratic editorial clarification on the 2026 T1 solution. The solution PDF retains the original wording.
+
+The owner selected Three Problems for 2006 T3 even though the statement describes four independent parts. The title reference retains Theoretical Question 3, and the PDF retains all four parts. The owner selected Hadley Circulation for 2014 T1, whose printed label is Question 1.

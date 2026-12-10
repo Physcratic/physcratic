@@ -30,8 +30,7 @@ function StatsSession({keys,children,signedIn,verified,pending,accountId}:{keys:
  try{const r=await fetch('/api/community/problem-stats',{method:'PUT',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(accountId?{'X-Community-Account':accountId}:{})},body:JSON.stringify({key,favourite}),signal:AbortSignal.any([c.signal,AbortSignal.timeout(15000)])});if(r.status===409&&!c.signal.aborted)setResult(undefined);if(!r.ok)throw new SaveError(r.status);if(!c.signal.aborted)setRefresh(n=>n+1);}
  catch(e){if(!c.signal.aborted){without(key);setActionError({key,message:e instanceof SaveError?e.message:favouriteErrorMessage(undefined)});}}finally{actions.current.delete(key);if(!c.signal.aborted)setBusy(new Set(actions.current.keys()));}}
  const stats=result?.stats??new Map<string,ProblemStat>();
- const reviewerDisplay=!error&&[...stats.values()].some(stat=>stat.reviewerFavourites!==undefined);
- return <Context.Provider value={{stats,overrides,loading:(!result||result.version!==refresh)&&!error,error,actionError,busy,signedIn,verified,save}}>{reviewerDisplay&&<p className="text-sm text-muted-foreground">Demo preview. Favourite counts include simulated activity.</p>}{children}</Context.Provider>;
+ return <Context.Provider value={{stats,overrides,loading:(!result||result.version!==refresh)&&!error,error,actionError,busy,signedIn,verified,save}}>{children}</Context.Provider>;
 }
 export type ProblemFavourite={stat:ProblemStat|undefined;demoFavourites?:number;loading:boolean;busy:boolean;signedIn:boolean;verified:boolean;loadError:string;actionError:string;toggle:()=>void};
 /** Favourite state and the toggle for one problem. Null outside a ProblemStatsBatch, which is only mounted when statistics are enabled. */

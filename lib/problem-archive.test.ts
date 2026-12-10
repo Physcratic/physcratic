@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { apho2017OwnerRatings, archiveA1RatingUpdates, beginnerOwnerRatings, beginnerOwnerRatingSource, iphoA1OwnerRatings, ownerRatings, ownerRatingSource } from "./owner-ratings";
+import { apho2017OwnerRatings, aphoA2OwnerRatings, archiveA1RatingUpdates, beginnerOwnerRatings, beginnerOwnerRatingSource, iphoA1OwnerRatings, ownerRatings, ownerRatingSource } from "./owner-ratings";
 import { readFileSync } from "node:fs";
 import { beginnerOwnerRatingSource as beginnerSource, getArchiveStats, getEstimatedProblemElo, matchesEstimatedDifficulty } from "./problem-archive";
 import arena from "./arena/index.json";
@@ -63,9 +63,9 @@ test("every Arena, archive and guided problem has an explicit editorial difficul
     // An original Arena problem is rated 500 to 1300. Every imported or older problem is 800 or more.
     if (originalSet.has(problem.id)) assert.ok(Number.isInteger(elo) && elo >= originalMin && elo <= originalMax, problem.id);
     else assert.ok(Number.isInteger(elo) && elo >= 800 && elo <= maxRating, problem.id);
-    const exactA1Rating = iphoA1OwnerRatings[problem.id] ?? archiveA1RatingUpdates[problem.id];
-    if (exactA1Rating === undefined) assert.equal(elo % 50, 0, problem.id);
-    else assert.equal(elo, exactA1Rating, problem.id);
+    const exactArchiveOwnerRating = iphoA1OwnerRatings[problem.id] ?? archiveA1RatingUpdates[problem.id] ?? aphoA2OwnerRatings[problem.id];
+    if (exactArchiveOwnerRating === undefined) assert.equal(elo % 50, 0, problem.id);
+    else assert.equal(elo, exactArchiveOwnerRating, problem.id);
     assert.ok(matchesEstimatedDifficulty(problem.id, ratingBand(elo).id));
     assert.ok(matchesEstimatedDifficulty(problem.id, "all"));
     assert.equal(matchesEstimatedDifficulty(problem.id, "unrated"), false);
@@ -195,8 +195,8 @@ test("owner-set ratings are exactly the owner's file, with their source, and cha
     "arena-the-cosmic-kitchen": 2200, "arena-the-five-fold-collision": 1650, "arena-the-gas-with-elbows": 2100,
     "arena-the-quantum-escape-room": 1950, "arena-the-string-that-answered-back": 1750, "arena-the-three-way-wave-split": 1550,
   }
-  assert.deepEqual(ownerRatings, { ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates })
-  for (const [id, rating] of Object.entries({ ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates })) assert.equal(getEstimatedProblemElo(id), rating, id)
+  assert.deepEqual(ownerRatings, { ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...aphoA2OwnerRatings })
+  for (const [id, rating] of Object.entries({ ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...aphoA2OwnerRatings })) assert.equal(getEstimatedProblemElo(id), rating, id)
   assert.equal(Object.keys(arenaRatings).filter((id) => !arena.problems.some((problem) => problem.id === id)).length, 0)
   const reviewed = new Map(difficultyReview.problems.map((problem) => [problem.id, problem.proposed]))
   for (const problem of [...arena.problems, ...catalogProblems].filter((entry) => !(entry.id in ownerRatings))) {
@@ -239,7 +239,6 @@ test("the IPhO A1 expansion keeps every exact owner rating", () => {
     "ipho-2016-t3": 1725,
     "ipho-2017-t1": 2100,
   })
-  assert.equal(catalogProblems.length, 128)
   assert.equal(catalogProblems.filter(({ competition }) => competition === "IPhO").length, 63)
   for (const [id, rating] of Object.entries(iphoA1OwnerRatings)) {
     assert.ok(catalogProblems.some((problem) => problem.id === id), id)
@@ -293,6 +292,31 @@ test("the owner’s A1 updates apply the exact ratings to the 40 existing archiv
   for (const [id, rating] of Object.entries(archiveA1RatingUpdates)) {
     assert.ok(catalogProblems.some((problem) => problem.id === id), id)
     assert.ok(!(id in iphoA1OwnerRatings), id)
+    assert.equal(getEstimatedProblemElo(id), rating, id)
+  }
+})
+
+test("the APhO A2 expansion adds 13 problems at the exact owner ratings", () => {
+  assert.deepEqual(aphoA2OwnerRatings, {
+    "apho-2006-t1": 1700,
+    "apho-2006-t3": 1650,
+    "apho-2009-t2": 1600,
+    "apho-2009-t3": 1950,
+    "apho-2011-t1": 1775,
+    "apho-2011-t3": 1925,
+    "apho-2012-t2": 1700,
+    "apho-2013-t2": 1700,
+    "apho-2014-t1": 1800,
+    "apho-2016-t2": 1750,
+    "apho-2026-t1": 1550,
+    "apho-2026-t2": 2525,
+    "apho-2026-t3": 2350,
+  })
+  assert.equal(catalogProblems.length, 141)
+  assert.equal(catalogProblems.filter(({ competition }) => competition === "APhO").length, 51)
+  assert.equal(catalogProblems.filter(({ competition }) => competition === "EuPhO").length, 27)
+  for (const [id, rating] of Object.entries(aphoA2OwnerRatings)) {
+    assert.equal(catalogProblems.find((problem) => problem.id === id)?.competition, "APhO", id)
     assert.equal(getEstimatedProblemElo(id), rating, id)
   }
 })
