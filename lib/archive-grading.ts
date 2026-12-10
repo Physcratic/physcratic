@@ -24,9 +24,10 @@ export function checkArchivePart(part: ArchiveKeyPart, latex: string, problemId 
     let value: number;
     try { value = readNumber(latex); } catch (reason) { return invalid(reason); }
     // Units are fixed by the field, never parsed or converted from user text.
+    // The target and each listed alternative value are judged alike, each with this part's tolerance around itself.
     const exact = part.absTol === 0 && part.relTol === 0;
-    const allowed = exact ? Math.max(EXACT_FLOOR, EXACT_RELATIVE * Math.abs(part.target)) : Math.max(part.absTol, part.relTol * Math.abs(part.target));
-    return Math.abs(value - part.target) <= allowed
+    const within = (reference: number) => Math.abs(value - reference) <= (exact ? Math.max(EXACT_FLOOR, EXACT_RELATIVE * Math.abs(reference)) : Math.max(part.absTol, part.relTol * Math.abs(reference)));
+    return within(part.target) || numericAlternatives(part).some(within)
       ? { status: "correct", message: "Correct within this part’s numerical tolerance." }
       : { status: "incorrect", message: "Not quite. Check your calculation, sign, and the displayed unit, then retry." };
   }
@@ -43,6 +44,10 @@ export function checkArchivePart(part: ArchiveKeyPart, latex: string, problemId 
   if (outcome.status === "incorrect") return { status: "incorrect", message: DIFFERS };
   if (outcome.status === "invalid") return { status: "invalid", message: outcome.message };
   return { status: "inconclusive", message: undecidedMessage(outcome.reason) };
+}
+/** A numeric part's alternative values, read like a typed answer. A key test checks every one is readable. */
+export function numericAlternatives(part: Extract<ArchiveKeyPart, { kind: "numeric" }>): number[] {
+  return part.alternatives.map((alternative) => readNumber(alternative));
 }
 function invalid(reason: unknown): Omit<ArchivePartResult, "partId"> {
   if (reason instanceof AnswerReadError) return { status: "invalid", message: reason.message };

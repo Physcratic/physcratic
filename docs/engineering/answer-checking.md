@@ -48,6 +48,8 @@ Rules that decide what an expression means:
 
 Numbers: the default is 1% relative with a 1e-9 absolute floor. A key can set its own tolerance. A part with both tolerances 0 is exact, compared to 1e-9 relative with a 1e-12 floor.
 
+Numeric parts can list alternative values (added 10 December 2026). `numeric(..., { alternatives: ["2.7"] })` on a part with target 10.8 accepts an answer near 10.8 or near 2.7. Each alternative is read like a typed answer and judged with the part's own tolerance around itself, the same way as the target, with the same unit and sign rules. A value between them is wrong. A part with no alternatives grades exactly as before. Use this when the official solution prints more than one accepted value. Tests are in `lib/archive-numeric-alternatives.test.ts`, which also checks every listed alternative is readable and accepted.
+
 Known limits of the method, by design:
 
 - A hole that random values do not land on is not seen. `(x^2-1)/(x-1)` is correct for `x+1`. The reverse is also correct.
@@ -59,7 +61,7 @@ Known limits of the method, by design:
 
 | Path | Reader and checker | Notes |
 | --- | --- | --- |
-| Practice numbers and Arena numbers | `readNumber`, then the part's tolerance | Default 1% relative. Arena parts that set their own tolerance keep it |
+| Practice numbers and Arena numbers | `readNumber`, then the part's tolerance around the target and around each alternative value | Default 1% relative. Arena parts that set their own tolerance keep it |
 | Practice and Arena expressions | `checkSampled` through `lib/archive-grading.ts` | Engine name `sampled-v1`. The Olympiad archive uses the same route for the parts that have an answer box |
 | Authored expressions | `checkSampled` through `lib/authored-symbolic-grading.ts` | Stored label stays `symbolic-v1`, see below |
 | Authored numbers | `lib/authored-numeric-grading.ts`, unchanged | The student's value arrives as a number, tolerance set by the author |
