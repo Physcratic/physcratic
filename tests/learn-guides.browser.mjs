@@ -16,7 +16,7 @@ assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
 const shotDir = process.env.SHOT_DIR;
 if (shotDir) mkdirSync(shotDir, { recursive: true });
 const guides = [
-  { slug: "how-to-write-a-problem", title: "How to write a problem in Problem Studio", images: 4 },
+  { slug: "how-to-write-a-problem", title: "How to write a problem in Problem Studio", images: 2 },
   { slug: "how-to-use-physcratic", title: "How to use Physcratic", images: 4 },
 ];
 let checks = 0;

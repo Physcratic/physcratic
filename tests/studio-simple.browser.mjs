@@ -1002,14 +1002,13 @@ try {
     await gchooser.setFiles(process.env.GUIDE_PICTURE || { name: "ball.png", mimeType: "image/png", buffer: png });
     await gpart.getByLabel("Describe the image").waitFor({ timeout: 20000 });
     await gpart.getByLabel("Describe the image").fill("A ball thrown upwards from the ground, rising along a curve");
-    const gans = await mathField(gpart.getByText("Final answer (solution)", { exact: true }).locator("xpath=ancestor::div[contains(@data-tour,'studio-answer')]"));
-    await gans.click();
-    await gp.waitForTimeout(400);
-    await gp.keyboard.type("v^2/(2g)");
+    // The final answer is on the Answer step since the steps came in, so both pictures are of the Question step.
     await saved(gp);
     // The picture should not show drafts left over from the checks above.
     await gp.getByRole("button", { name: /Continue your last draft/ }).evaluate((el) => el.remove()).catch(() => {});
-    await gp.evaluate(() => window.scrollTo(0, 0));
+    // The part card at the top, with the step list beside it: the question, the Equation button and the described image.
+    await gpart.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 90));
+    await gp.waitForTimeout(300);
     await gp.screenshot({ path: `${process.env.GUIDE_SHOT_DIR}/studio-simple.png` });
     // The equation panel open, with the question in view.
     await gq.locator("[data-math-id]").click();
