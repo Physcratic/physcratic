@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2025-t2",
-  "version": "0b7281abe435ba7a460316685f4f506839127ab3b16115ece97dd2ade6b58a37",
+  "version": "dfa9c9a797bd6aa629273a289611665508acbcdcef933361e531813ded322463",
   "parts": [
     {
       "id": "a.1.p",
@@ -83,7 +83,7 @@
       "unit": "N",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter newtons."
+      "help": "Enter newtons. The mark scheme gives full marks for 14.6 to 15 N."
     },
     {
       "id": "a.2.b2",

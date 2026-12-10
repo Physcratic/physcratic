@@ -7,6 +7,15 @@
 - **Pinned files.** The four lists CI checks list no file this change touches, and all pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already differs on main, and no workflow checks it, so it is not refreshed.
 - **Not checked.** The Arena pages in a browser. No key fix uses the feature yet.
 
+## IPhO 2021 to 2025 answer key tolerances (10 December 2026)
+
+- **Problem.** A read-only check of `lib/olympiad/keys-ipho-2021-2025.ts` against the official solution PDFs found 15 parts whose accepted band was narrower than the official full-mark range or the spread from the official inputs, or whose label disagreed with the statement.
+- **Change.** Twelve parts in IPhO 2022 T2, 2023 T2, 2025 T2 and 2025 T3 now accept the official full-mark range, or the spread the official inputs give. Help text says where a band comes from. IPhO 2022 T2 C.3 accepts both the official table value and the value from the official formulas, with a help note on the difference. The IPhO 2024 T3 A-6 label now says r = a/10, as the statement does. IPhO 2022 T2 D.3 and D.4 are newly keyed from the Part D solution in the 2022 T3 solution file.
+- **Not changed.** IPhO 2022 T2 A.3 (320 K or 530 K) and IPhO 2021 T3 B.2 (129 or -129 nm). A numeric part holds one target and one band, so two separate accepted values cannot be keyed without a grader change.
+- **Generated files.** `public/corpus/grading/` for the five changed problems and their hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. No other file changed on regeneration.
+- **Pinned files.** The four lists CI checks list no file this change touches, and all four pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` is historical, no workflow checks it, and this document already fails it on main.
+- **Tests.** Typecheck, lint, `pnpm run test:server` and `pnpm test:ui` pass locally.
+
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 
 Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
