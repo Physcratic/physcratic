@@ -1,3 +1,7 @@
+## Reviewer demonstration fallback for new community publications (11 December 2026)
+
+Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
+
 ## Problem Studio guide brought up to date (10 December 2026)
 
 `/learn/how-to-write-a-problem` (`lib/learn/guides/how-to-write-a-problem.ts`) rewritten against main at `5ea670c`. Every statement was checked against the Studio code and tests (`components/authoring/simple-editor.tsx`, `simple-model.ts`, `studio-steps.ts`, `publish-blockers.ts`, `media-controls.tsx`, `simple-more-options.tsx`, `rich-math-text.tsx`), the community reader (`components/authored/public-statement.tsx`, `public-hints.tsx`, `student-workspace.tsx`) and PRODUCT_DECISIONS.md. The claim by claim table is in the PR.
@@ -2153,3 +2157,11 @@ A2 adds 13 original English APhO statement and solution pairs on `codex/apho-a2-
 The owner accepted the missing answer forms for 2006 T3 and 2011 T1. Their prompts and worked answers are complete. The 2011 T1 and T3 PDFs and the 2026 T1 solution have equation text extraction limitations. The 2026 statements carry `DELEGATION PRINT` and report a Poppler form-field warning. The pinned upload and printed headers establish the version reviewed here. The pinned upload establishes file provenance. Independent comparison with the organizer copies and organizer redistribution authorization remain unverified. The owner accepted the pinned delegation copies, watermarks and documented limitations under the archive reuse policy and closed the internal approval gate. The reader credits a Physcratic editorial clarification on the 2026 T1 solution. The solution PDF retains the original wording.
 
 The owner selected Three Problems for 2006 T3 even though the statement describes four independent parts. The title reference retains Theoretical Question 3, and the PDF retains all four parts. The owner selected Hadley Circulation for 2014 T1, whose printed label is Question 1.
+
+## A3 EuPhO archive expansion (10 December 2026)
+
+A3 adds Jumper, Hysteresis and Dry ice hockey through the existing shared PDF reader. The original English statement is a single page with all three problems. The complete 10-page solution and marking packet opens at pages 1, 4 and 7 respectively. T1's marking ends on the same page as the start of T2. The T3 solution heading reads Skating and its puck, two subparts and marking scheme match Dry ice hockey. The reader retains both shared packets byte for byte and identifies the alternate solution title.
+
+All 11 source pages rendered with readable prose, equations and figures. The statement and solution Git blobs match the [pinned EuPhO upload](https://github.com/Physcratic/operator-downloads/tree/8c201a1d79961c0731bb72d70b2ca30fe29cdb40/EuPhO). The public HaslaLab index lists the same titles, organizer URLs and exact byte counts, and identifies Gothenburg, Sweden. Direct organizer downloads were inaccessible from the workspace, so an independent organizer byte comparison remains unverified. [Public index](https://github.com/HaslaEdu/haslalab.github.io/blob/001c36b98cfc8df3e695fd99832a3bb03d905d8b/tools/theory/eupho.json)
+
+The draft PR records exact owner ratings, catalogue preservation, local reader verification and exact-head CI.

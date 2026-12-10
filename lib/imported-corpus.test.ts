@@ -168,3 +168,27 @@ test("the weighing scales clarification is attached only to the original solutio
   assert.match(record.solution.editorialNote ?? "", /right-pan mass/);
   assert.ok(!("editorialNote" in record.statement));
 });
+
+test("EuPhO 2026 keeps the two complete shared PDFs and opens each worked solution at its start", () => {
+  for (const [number, title, start, text] of [
+    [1, "Jumper", 1, "Two uniform rods"],
+    [2, "Hysteresis", 4, "Consider a solenoid"],
+    [3, "Dry ice hockey", 7, "At pressure"],
+  ] as const) {
+    const id = `eupho-2026-t${number}`;
+    const problem = content.find((entry) => entry.id === id)!;
+    const catalog = catalogProblems.find((entry) => entry.id === id)!;
+    assert.equal(catalog.title, title);
+    assert.equal(problem.statement.format, "pdf");
+    assert.equal(problem.solution.format, "pdf");
+    assert.equal(problem.statement.pdf, "/corpus/documents/english-eupho-2026-statement/document.pdf");
+    assert.equal(problem.solution.pdf, "/corpus/documents/english-eupho-2026-solution/document.pdf");
+    assert.equal(problem.statement.shared, true);
+    assert.equal(problem.solution.shared, true);
+    assert.deepEqual(problem.statement.sourcePages, [1]);
+    assert.equal(problem.statement.initialPage, 1);
+    assert.deepEqual(problem.solution.sourcePages, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.equal(problem.solution.initialPage, start);
+    assert.ok(problem.statement.text.includes(text));
+  }
+});

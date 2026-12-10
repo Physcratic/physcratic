@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Reviewer demonstration fallback for new community publications (11 December 2026)
+
+Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
+
 ## Terms page presentation (10 December 2026)
 
 Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
@@ -856,3 +860,7 @@ Owner requested Ocean as the default device colour. The focused `chatgpt/default
 ## A2 APhO archive expansion (8 December 2026)
 
 Catalogue candidate on `codex/apho-a2-archive` adds 13 APhO PDF pairs with exact owner ratings and two editorial titles. PR #434 records exact-head verification. The owner accepted the pinned 2026 delegation copies and documented source limitations under the archive reuse policy. See the [verification checkpoint](BETA_READINESS.md#a2-apho-archive-expansion-8-december-2026). A3 is a separate batch after A2 acceptance. Keep the G3 Integration writer fence in place. Deployment requires separate Production approval.
+
+## A3 EuPhO archive expansion (10 December 2026)
+
+The draft on `codex/eupho-a3-archive` follows accepted A2 merge `726b0dc20da043153a6d2b5a006ae8360070f8a4`. It adds EuPhO 2026 T1–T3 at owner ratings 1575, 2050 and 2450. The archive contains 144 problems. Review the [source and verification checkpoint](BETA_READINESS.md#a3-eupho-archive-expansion-10-december-2026) and exact-head CI before separate merge approval. Keep the G3 Integration writer fence in place.

@@ -1,4 +1,4 @@
-import { aphoA2OwnerRatings, iphoA1OwnerRatings } from "./owner-ratings";
+import { aphoA2OwnerRatings, euphoA3OwnerRatings, iphoA1OwnerRatings } from "./owner-ratings";
 import { getEstimatedProblemElo } from "./problem-archive";
 import { findProblemPage } from "./seo/problem-pages";
 import assert from "node:assert/strict";
@@ -205,7 +205,7 @@ test("every external statement and solution has recorded successful URL verifica
         );
       else assert.ok(verified.has(url), `${problem.id}: ${url}`);
     }
-    assert.equal(problem.checkedOn, problem.id in aphoA2OwnerRatings ? "2026-12-08" : problem.id in iphoA1OwnerRatings ? "2026-12-07" : problem.year === 2026 ? "2026-11-10" : addedOn20261114.has(problem.id) ? "2026-11-14" : problem.sourceKind === "english-archive" ? "2026-10-31" : "2026-10-28")
+    assert.equal(problem.checkedOn, problem.id in euphoA3OwnerRatings ? "2026-12-10" : problem.id in aphoA2OwnerRatings ? "2026-12-08" : problem.id in iphoA1OwnerRatings ? "2026-12-07" : problem.year === 2026 ? "2026-11-10" : addedOn20261114.has(problem.id) ? "2026-11-14" : problem.sourceKind === "english-archive" ? "2026-10-31" : "2026-10-28")
     if (problem.sourceKind === "official-bundle") {
       assert.equal(problem.statementUrl, problem.solutionUrl);
       assert.match(

@@ -11,7 +11,7 @@ import { ArenaProblemReader } from "../components/physics/arena-problem-reader";
 import { ImportedProblemReader } from "../components/physics/imported-problem-reader";
 import { CrumbTrail } from "../components/problems/problem-links";
 import { catalogProblems } from "../lib/corpus-catalog";
-import { aphoA2OwnerRatings, iphoA1OwnerRatings } from "../lib/owner-ratings";
+import { aphoA2OwnerRatings, euphoA3OwnerRatings, iphoA1OwnerRatings } from "../lib/owner-ratings";
 import arena from "../lib/arena/index.json";
 import { jsonLdScript, problemCrumbs, problemPageGraph } from "../lib/seo/json-ld";
 import { allProblemPages, findProblemPage } from "../lib/seo/problem-pages";
@@ -57,7 +57,7 @@ const laterOriginals = new Set((arena.problems as ArenaCatalogEntry[]).filter((e
 
 test("historical pages outside the approved title changes retain byte-identical structured data", () => {
   const editorialIds = catalogProblems.filter((problem) => problem.titleOrigin === "editorial").map((problem) => problem.id);
-  const excluded = new Set([...laterOriginals, ...Object.keys(iphoA1OwnerRatings), ...Object.keys(aphoA2OwnerRatings), ...editorialIds]);
+  const excluded = new Set([...laterOriginals, ...Object.keys(iphoA1OwnerRatings), ...Object.keys(aphoA2OwnerRatings), ...Object.keys(euphoA3OwnerRatings), ...editorialIds]);
   assert.equal(allProblemPages().length, 141 + excluded.size);
   const pages = allProblemPages().filter((page) => !excluded.has(page.id));
   const hash = createHash("sha256");
