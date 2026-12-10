@@ -78,7 +78,7 @@ export function ArenaDocument({ content, staticFigures = false }: { content: str
   return (
     <article
       lang="en"
-      className="arena-document flex min-w-0 flex-col gap-5 text-base leading-relaxed [&_p]:max-w-[70ch]"
+      className="arena-document flex min-w-0 flex-col gap-6 text-base leading-relaxed [&_p]:max-w-[70ch]"
     >
       {sections.map((section, index) => {
         if (!section.heading) {

@@ -856,3 +856,7 @@ Owner requested Ocean as the default device colour. The focused `chatgpt/default
 ## A2 APhO archive expansion (8 December 2026)
 
 Catalogue candidate on `codex/apho-a2-archive` adds 13 APhO PDF pairs with exact owner ratings and two editorial titles. PR #434 records exact-head verification. The owner accepted the pinned 2026 delegation copies and documented source limitations under the archive reuse policy. See the [verification checkpoint](BETA_READINESS.md#a2-apho-archive-expansion-8-december-2026). A3 is a separate batch after A2 acceptance. Keep the G3 Integration writer fence in place. Deployment requires separate Production approval.
+
+## A3 EuPhO archive expansion (10 December 2026)
+
+The draft on `codex/eupho-a3-archive` follows accepted A2 merge `726b0dc20da043153a6d2b5a006ae8360070f8a4`. It adds EuPhO 2026 T1–T3 at owner ratings 1575, 2050 and 2450. The archive contains 144 problems. Review the [source and verification checkpoint](BETA_READINESS.md#a3-eupho-archive-expansion-10-december-2026) and exact-head CI before separate merge approval. Keep the G3 Integration writer fence in place.

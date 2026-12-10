@@ -64,6 +64,7 @@ const hosts: Readonly<Record<Competition, Readonly<Partial<Record<number, Olympi
     2023: country("Germany", "de"),
     2024: country("Georgia", "ge"),
     2025: country("Bulgaria", "bg"),
+    2026: country("Sweden", "se"),
   },
 }
 

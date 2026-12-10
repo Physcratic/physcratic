@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "importedOn": "2026-12-08",
-  "count": 141,
+  "importedOn": "2026-12-10",
+  "count": 144,
   "problems": [
     {
       "id": "ipho-2026-t1",
@@ -2654,6 +2654,87 @@
           "url": "https://physcratic.com/corpus/documents/english-apho-2026-t3-solution/document.pdf",
           "archiveMember": "APhO/APhO_2026_S3.pdf",
           "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t1",
+      "path": "/corpus/english-problems/eupho-2026-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t2",
+      "path": "/corpus/english-problems/eupho-2026-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t3",
+      "path": "/corpus/english-problems/eupho-2026-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
         }
       ]
     }

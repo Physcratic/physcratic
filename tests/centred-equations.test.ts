@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AuthoredBlocks } from "../components/authored/authored-blocks";
 import { PublicSolutionView } from "../components/authored/public-solution-panel";
 import { PublicHints } from "../components/authored/public-hints";
-import { PublicStatement } from "../components/authored/student-workspace";
+import { PublicStatement } from "../components/authored/public-statement";
 import { EquationPlacement, MathTextBlock, ReaderBlocks } from "../components/authoring/editor-fields";
 import { publicAuthoredRevision, type AuthoredDocument } from "../lib/problem-authoring";
 import type { PublicSolution } from "../lib/authored-public-solution-contracts";
