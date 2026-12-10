@@ -628,6 +628,9 @@ export const catalogSelection: Record<Competition, readonly Selection[]> = {
     [2026, "T3", "Magnetic Resonance and External Fluctuation", "Electromagnetism", ["Driven oscillations", "Magnetic resonance", "Rotating frames", "Larmor precession"]],
   ],
   EuPhO: [
+    [2026, "T1", "Jumper", "Mechanics", ["Energy conservation", "Elastic potential energy", "Rigid-body dynamics"]],
+    [2026, "T2", "Hysteresis", "Electromagnetism", ["Induction", "Magnetic fields", "Energy conservation", "Oscillations"]],
+    [2026, "T3", "Dry ice hockey", "Thermodynamics", ["Phase transitions", "Heat conduction", "Fluid flow", "Poiseuille flow"]],
     [
       2025,
       "T1",

@@ -1,5 +1,9 @@
 # Agent handoff
 
+## A3 EuPhO archive expansion (10 December 2026)
+
+The draft on `codex/eupho-a3-archive` follows accepted A2 merge `726b0dc20da043153a6d2b5a006ae8360070f8a4`. It adds EuPhO 2026 T1–T3 at owner ratings 1575, 2050 and 2450. The archive contains 144 problems. Review the [source and verification checkpoint](BETA_READINESS.md#a3-eupho-archive-expansion-10-december-2026) and exact-head CI before separate merge approval. Keep the G3 Integration writer fence in place.
+
 ## Community reader copy cleanup (9 December 2026)
 
 Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.

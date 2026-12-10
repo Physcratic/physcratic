@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "importedOn": "2026-12-08",
-  "count": 141,
+  "importedOn": "2026-12-10",
+  "count": 144,
   "problems": [
     {
       "id": "ipho-2026-t1",
@@ -2656,6 +2656,87 @@
           "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified."
         }
       ]
+    },
+    {
+      "id": "eupho-2026-t1",
+      "path": "/corpus/english-problems/eupho-2026-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t2",
+      "path": "/corpus/english-problems/eupho-2026-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t3",
+      "path": "/corpus/english-problems/eupho-2026-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
     }
   ],
   "assets": [
@@ -3046,8 +3127,8 @@
     },
     {
       "path": "/corpus/collection.json",
-      "bytes": 3004742,
-      "sha256": "e2f988b8323c96f78a6ceea4a30eb0c3c2e152154bcc5b67c388ca221c31f0b6"
+      "bytes": 3144927,
+      "sha256": "e1b00c8a2132a1d46e5f5261f8eb8dce78a7c52fb1797ee00585f8066f74fc75"
     },
     {
       "path": "/corpus/documents/english-apho-2006-t1-solution/document.pdf",
@@ -3558,6 +3639,16 @@
       "path": "/corpus/documents/english-apho-2026-t3-statement/document.pdf",
       "bytes": 446604,
       "sha256": "6f244f61faa5a9d564a165e9ad51385d14ca6fdb99719d45e885d2511e1d4bce"
+    },
+    {
+      "path": "/corpus/documents/english-eupho-2026-solution/document.pdf",
+      "bytes": 225530,
+      "sha256": "a3d5ad42277de2ab294b209a722a67ac48772551db0ad9560551f9aea738165c"
+    },
+    {
+      "path": "/corpus/documents/english-eupho-2026-statement/document.pdf",
+      "bytes": 106017,
+      "sha256": "f200074e0fb1f54db6b97cc949cf51cc0d44bb8198286f89d59435da79726f35"
     },
     {
       "path": "/corpus/documents/english-ipho-2004-t1-solution/document.pdf",
@@ -6923,6 +7014,21 @@
       "path": "/corpus/english-problems/apho-2026-t3.json",
       "bytes": 21258,
       "sha256": "724ee452541495a38639c4131a4c66b2662d26d23bc189a91ca7d31a5b5fb982"
+    },
+    {
+      "path": "/corpus/english-problems/eupho-2026-t1.json",
+      "bytes": 46114,
+      "sha256": "f9f7632ea13d31d0d0a8a7e5f375de5754419cb1b3e179f5f40c30a90f8f2db9"
+    },
+    {
+      "path": "/corpus/english-problems/eupho-2026-t2.json",
+      "bytes": 46114,
+      "sha256": "d449f565bca078b810e7fd267393db683d6834567dd6de40f098ef0fdf6f1147"
+    },
+    {
+      "path": "/corpus/english-problems/eupho-2026-t3.json",
+      "bytes": 46198,
+      "sha256": "ad5d1aaa4abf23cbd416a64baf48b47cb2858c1bb01ac3f2b3082be75371852b"
     },
     {
       "path": "/corpus/english-problems/ipho-2004-t1.json",

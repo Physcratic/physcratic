@@ -2356,6 +2356,16 @@
       "url": "https://physcratic.com/corpus/documents/english-apho-2026-t3-solution/document.pdf",
       "status": "document-header-checked",
       "checkedOn": "2026-12-08"
+    },
+    {
+      "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-10"
+    },
+    {
+      "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+      "status": "document-header-checked",
+      "checkedOn": "2026-12-10"
     }
   ],
   "problems": [
@@ -3909,6 +3919,39 @@
       "language": "en",
       "sourceKind": "imported-official",
       "discoveryUrl": "https://physcratic.com/corpus/documents/english-apho-2026-t3-statement/document.pdf"
+    },
+    {
+      "id": "eupho-2026-t1",
+      "checkedOn": "2026-12-10",
+      "sourceTitle": "Jumper",
+      "statementUrl": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+      "solutionUrl": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+      "sourceHost": "physcratic.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://eupho.ee/archive/"
+    },
+    {
+      "id": "eupho-2026-t2",
+      "checkedOn": "2026-12-10",
+      "sourceTitle": "Hysteresis",
+      "statementUrl": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+      "solutionUrl": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+      "sourceHost": "physcratic.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://eupho.ee/archive/"
+    },
+    {
+      "id": "eupho-2026-t3",
+      "checkedOn": "2026-12-10",
+      "sourceTitle": "Dry ice hockey",
+      "statementUrl": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+      "solutionUrl": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+      "sourceHost": "physcratic.com",
+      "language": "en",
+      "sourceKind": "imported-official",
+      "discoveryUrl": "https://eupho.ee/archive/"
     }
   ]
 }

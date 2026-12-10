@@ -691,3 +691,7 @@ Owner requested Ocean as the default device colour. The focused `chatgpt/default
 ## A2 APhO archive expansion (8 December 2026)
 
 Import 13 owner-approved APhO problems through the archive PDF reader. The resulting archive has 141 problems (63 IPhO, 51 APhO and 27 EuPhO). The implementation and CI timeout correction passed architect review. Final integration requires exact-head CI and explicit owner merge approval. The owner accepted the pinned 2026 delegation copies with their watermarks and documented source limitations. A3 follows accepted A2 integration.
+
+## A3 EuPhO archive expansion (10 December 2026)
+
+Add the three owner-rated EuPhO 2026 problems through the shared PDF reader. The archive reaches 144 problems (63 IPhO, 51 APhO and 30 EuPhO). The draft requires independent architect review and separate owner merge approval.
