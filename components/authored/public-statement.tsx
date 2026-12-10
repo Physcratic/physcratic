@@ -3,7 +3,7 @@ import { PartLabel, SolutionSection } from "@/components/physics/solution-frame"
 import { bareLabel } from "@/lib/part-colors";
 import { isPublishedLeadIn } from "@/lib/part-groups";
 import type { PublicRevision } from "@/lib/authored-student";
-import { StatementBlocks } from "./public-content";
+import { AuthoredBlocks } from "./authored-blocks";
 import { StatementPdfs } from "./statement-pdfs";
 
 /**
@@ -27,11 +27,11 @@ export function PublicStatement({
   return (
     <article aria-label="Published problem statement" className="flex min-w-0 flex-col gap-8">
       <StatementPdfs problemId={problemId} revisionId={revision.id} ids={doc.attachments.filter(a => a.purpose === "statement-pdf").map(a => a.id)} />
-      <StatementBlocks blocks={doc.context} problemId={problemId} revisionId={revision.id} />
+      <AuthoredBlocks blocks={doc.context} problemId={problemId} revisionId={revision.id} />
       {doc.sections.map((section, si) => (
         <section key={section.id} className="flex min-w-0 flex-col gap-6">
           {titled(section.title) && <h2 className="text-xl font-semibold">{section.title || `Section ${si + 1}`}</h2>}
-          <StatementBlocks blocks={section.blocks} problemId={problemId} revisionId={revision.id} />
+          <AuthoredBlocks blocks={section.blocks} problemId={problemId} revisionId={revision.id} />
           <div className="flex min-w-0 flex-col gap-6">
             {section.parts.map((part, pi) => {
               const label = bareLabel(part.label) || String(pi + 1);
@@ -45,7 +45,7 @@ export function PublicStatement({
                 </button>
               ) : null;
               const Heading = titled(section.title) ? "h3" : "h2";
-              const blocks = <StatementBlocks blocks={part.blocks} problemId={problemId} revisionId={revision.id} />;
+              const blocks = <AuthoredBlocks blocks={part.blocks} problemId={problemId} revisionId={revision.id} />;
               if (multipart) return (
                 <SolutionSection
                   key={part.id}
