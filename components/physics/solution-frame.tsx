@@ -24,7 +24,7 @@ export const solutionCopy = {
 
 /** The card the solution tab shows. The description says what kind of solution it is. */
 export function SolutionCard({ description, children }: { description: ReactNode; children: ReactNode }) {
-  return <DocumentCard title={solutionCopy.title} description={description}><div className="flex min-w-0 flex-col gap-5">{children}</div></DocumentCard>;
+  return <DocumentCard title={solutionCopy.title} description={description}><div className="flex min-w-0 flex-col gap-6">{children}</div></DocumentCard>;
 }
 
 /** A lettered part label as a neutral chip. Screen readers hear "Part a". */
@@ -33,11 +33,16 @@ export function PartLabel({ label }: { label: string }) {
   return <PartChip className="max-w-full [overflow-wrap:anywhere]"><span aria-hidden="true">{bare}</span><span className="sr-only">Part {bare}</span></PartChip>;
 }
 
-/** One bordered section with its heading. Used for each part of a solution, and by the Arena document for its statement too. */
-export function SolutionSection({ id, heading, indent = false, children }: { id: string; heading: ReactNode; indent?: boolean; children: ReactNode }) {
-  return <section aria-labelledby={id} className="flex min-w-0 flex-col gap-5 rounded-xl border border-border bg-muted/40 p-4 text-foreground sm:p-6">
-    <h3 id={id} className="flex flex-wrap items-center gap-2 text-pretty text-lg font-medium">{heading}</h3>
-    <div className={cn("flex min-w-0 flex-col gap-5", indent && "pl-4 sm:pl-6")}>{children}</div>
+/**
+ * One bordered section with its heading. Used for each part of a solution, by the Arena document for its statement, and
+ * by the community statement for its parts. `action` sits at the right of the heading row, such as Answer part a.
+ * `sectionId` lets a link or a jump find the section.
+ */
+export function SolutionSection({ id, heading, indent = false, level: Heading = "h3", sectionId, action, children }: { id: string; heading: ReactNode; indent?: boolean; level?: "h2" | "h3"; sectionId?: string; action?: ReactNode; children: ReactNode }) {
+  const title = <Heading id={id} className="flex flex-wrap items-center gap-2 text-pretty text-lg font-medium">{heading}</Heading>;
+  return <section id={sectionId} aria-labelledby={id} className={cn("flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-muted/40 p-4 text-foreground sm:p-6", sectionId && "scroll-mt-6")}>
+    {action ? <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">{title}{action}</div> : title}
+    <div className={cn("flex min-w-0 flex-col gap-4", indent && "pl-4 sm:pl-6")}>{children}</div>
   </section>;
 }
 
