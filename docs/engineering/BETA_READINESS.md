@@ -1,3 +1,10 @@
+## IPhO 2021 to 2025 answer key tolerances (10 December 2026)
+
+- **Problem.** A read-only check of `lib/olympiad/keys-ipho-2021-2025.ts` against the official solution PDFs found 15 parts whose accepted band was narrower than the official full-mark range or the spread from the official inputs, or whose label disagreed with the statement.
+- **Change.** Twelve parts in IPhO 2022 T2, 2023 T2, 2025 T2 and 2025 T3 now accept the official full-mark range, or the spread the official inputs give. Help text says where a band comes from. IPhO 2022 T2 C.3 accepts both the official table value and the value from the official formulas, with a help note on the difference. The IPhO 2024 T3 A-6 label now says r = a/10, as the statement does. IPhO 2022 T2 D.3 and D.4 are newly keyed from the Part D solution in the 2022 T3 solution file.
+- **Not changed.** IPhO 2022 T2 A.3 (320 K or 530 K) and IPhO 2021 T3 B.2 (129 or -129 nm). A numeric part holds one target and one band, so two separate accepted values cannot be keyed without a grader change.
+- **Generated files.** `public/corpus/grading/` for the five changed problems and their hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. No other file changed on regeneration.
+
 ## IPhO 2004 to 2013 answer key tolerances (10 December 2026)
 
 - **Problem.** A read-only check of `lib/olympiad/keys-ipho-2004-2013.ts` against the official solution PDFs found five parts in IPhO 2007 T3 and 2009 T3 whose band missed the value the problem's own data gives, and an official error in IPhO 2010 T3 part 4b.
