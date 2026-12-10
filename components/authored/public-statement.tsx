@@ -50,7 +50,7 @@ export function PublicStatement({
                 <SolutionSection
                   key={part.id}
                   sectionId={`part-${part.id}`}
-                  id={`part-heading-${part.id}`}
+                  id={`statement-part-heading-${part.id}`}
                   level={Heading}
                   heading={<PartLabel label={label} />}
                   action={answer}
@@ -60,9 +60,9 @@ export function PublicStatement({
               );
               // One question needs no card or chip, as an Arena statement without part headings has none.
               return (
-                <section key={part.id} id={`part-${part.id}`} aria-labelledby={`part-heading-${part.id}`} className="flex min-w-0 scroll-mt-6 flex-col gap-4">
+                <section key={part.id} id={`part-${part.id}`} aria-labelledby={`statement-part-heading-${part.id}`} className="flex min-w-0 scroll-mt-6 flex-col gap-4">
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                    <Heading id={`part-heading-${part.id}`} className="sr-only">Question</Heading>
+                    <Heading id={`statement-part-heading-${part.id}`} className="sr-only">Question</Heading>
                     {answer}
                   </div>
                   {blocks}

@@ -8,7 +8,7 @@ import { ArenaDocument } from "../components/physics/arena-document";
 (globalThis as { React?: typeof React }).React = React;
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 // The bordered part card every kind of problem shares, from SolutionSection.
-const card = /<section id="part-([^"]+)" aria-labelledby="part-heading-\1" class="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-muted\/40 p-4 text-foreground sm:p-6 scroll-mt-6">/g;
+const card = /<section id="part-([^"]+)" aria-labelledby="statement-part-heading-\1" class="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-muted\/40 p-4 text-foreground sm:p-6 scroll-mt-6">/g;
 const arenaCard = 'class="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-muted/40 p-4 text-foreground sm:p-6"';
 const chip = (letter: string) => `<span aria-hidden="true">${letter}</span><span class="sr-only">Part ${letter}</span>`;
 const problemId = "11111111-1111-4111-8111-111111111111";
@@ -46,7 +46,7 @@ test("each Answer part button sits in its own card's heading row and names that 
   const out = html(createElement(PublicStatement, { revision: revision([{ parts }]), problemId, onAnswer: (id: string) => seen.push(id) }));
   for (const [i, letter] of ["a", "b"].entries()) {
     const own = cardOf(out, parts[i].id);
-    assert.match(own, new RegExp(`<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 id="part-heading-${parts[i].id}"[^>]*><span[^>]*>${chip(letter)}</span></h2><button type="button" class="min-h-11 min-w-11 [^"]*">Answer part ${letter}</button></div>`));
+    assert.match(own, new RegExp(`<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 id="statement-part-heading-${parts[i].id}"[^>]*><span[^>]*>${chip(letter)}</span></h2><button type="button" class="min-h-11 min-w-11 [^"]*">Answer part ${letter}</button></div>`));
     assert.equal(own.split("<button").length - 1, 1, `part ${letter} has exactly one button`);
   }
   // The click handler gets the part's own id. Read it from the rendered tree.
@@ -88,10 +88,10 @@ test("a lead-in and its sub-parts keep their order and grouping, and the lead-in
 test("titled sections use h3 part headings under the section h2, and a single question has no card", () => {
   const titled = render(revision([{ title: "Springs", parts: [part("a", "numeric", "One."), part("b", "numeric", "Two.")] }]));
   assert.match(titled, /<h2 class="text-xl font-semibold">Springs<\/h2>/);
-  assert.equal(titled.match(/<h3 id="part-heading-/g)?.length, 2);
+  assert.equal(titled.match(/<h3 id="statement-part-heading-/g)?.length, 2);
   const single = render(revision([{ parts: [part("a", "numeric", "Find the stretch.")] }]));
   assert.equal(cardsOf(single).length, 0, "one question has no part card");
-  assert.match(single, /<h2 id="part-heading-[^"]+" class="sr-only">Question<\/h2><button[^>]*>Answer question<\/button>/);
+  assert.match(single, /<h2 id="statement-part-heading-[^"]+" class="sr-only">Question<\/h2><button[^>]*>Answer question<\/button>/);
   assert.doesNotMatch(single, /Part a/);
 });
 
