@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { publicSolutionPath, type PublicSolution } from "@/lib/authored-public-solution-contracts";
 import { partsWithHints } from "@/lib/authored-public-hints";
-import { StatementBlocks } from "./public-content";
+import { AuthoredBlocks } from "./authored-blocks";
 
 /** The same spoiler line the worked solution carries. Nothing is recorded when a hint opens. */
 export const hintsCopy = {
@@ -51,7 +51,7 @@ export function PublicHints({ solution, shown, onShownChange }: {
                   <li key={index} ref={index === total - 1 ? el => { last.current[part.partId] = el; } : undefined} tabIndex={index === total - 1 ? -1 : undefined} aria-labelledby={`${list}-${index}`}
                     className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-muted/50 p-4 text-base leading-relaxed text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                     <p id={`${list}-${index}`} className="font-medium">Hint {index + 1}</p>
-                    <StatementBlocks problemId={solution.problemId} revisionId={solution.revisionId} blocks={blocks} mediaUrls={urls} />
+                    <AuthoredBlocks problemId={solution.problemId} revisionId={solution.revisionId} blocks={blocks} mediaUrls={urls} />
                   </li>
                 ))}
               </ol>

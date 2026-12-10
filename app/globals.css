@@ -715,6 +715,10 @@
 .math-formula .katex {
   font-size: 1.2em;
 }
+/* A community display equation: the Arena size, with its gap above and below from the box padding and the block spacing. */
+.math-formula.community-display .katex-display {
+  margin: 0;
+}
 .imported-source-content {
   overflow-wrap: anywhere;
 }
