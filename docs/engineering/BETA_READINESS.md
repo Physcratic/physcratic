@@ -1,3 +1,12 @@
+## IPhO 2004 to 2013 answer key tolerances (10 December 2026)
+
+- **Problem.** A read-only check of `lib/olympiad/keys-ipho-2004-2013.ts` against the official solution PDFs found five parts in IPhO 2007 T3 and 2009 T3 whose band missed the value the problem's own data gives, and an official error in IPhO 2010 T3 part 4b.
+- **Change.** IPhO 2009 T3 2c (5%) and 6a.t (8%), IPhO 2007 T3 3.1.m2 (22%), 4.2.l2 (1.9e27 to 5e27 W) and 4.4 (50%) now cover both the official rounded value and the value from unrounded inputs. Each help text says why.
+- **Not changed.** IPhO 2010 T3 4b.100, 4b.150, 4b.200, 4b.250 and 4b.threshold. The error is real (eq 17 flips the sign of the Coulomb A^(2/3) term), but a numeric part holds one target and one band, so the printed and corrected values cannot both be accepted without a grader change.
+- **Generated files.** `public/corpus/grading/` for ipho-2007-t3 and ipho-2009-t3 and their hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. No other file changed on regeneration.
+- **Pinned files.** The four lists CI checks list no file this change touches, and all four pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` is historical, no workflow checks it, and this document already fails it on main.
+- **Tests.** Typecheck, lint, `pnpm run test:server` and `pnpm test:ui` pass locally.
+
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 
 Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.

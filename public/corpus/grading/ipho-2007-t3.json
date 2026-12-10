@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2007-t3",
-  "version": "834681389808ef5dfc92ea53f58d17df517400c6697f565f91827a118ef0dee7",
+  "version": "ab04be434bef9dd86922cd1eda5351e51508f67c4859c7e8aeb4e37f0bc9bb09",
   "parts": [
     {
       "id": "1.1.period",
@@ -120,7 +120,7 @@
       "unit": "kg",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter kilograms. The official value has one significant digit."
+      "help": "Enter kilograms. The official value has one significant digit. Full precision gives about 3.5e30 kg."
     },
     {
       "id": "4.1",
@@ -150,7 +150,7 @@
       "unit": "W",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter watts. The official value has one significant digit."
+      "help": "Enter watts. The official prints 4e27 W, but its own m_2 = 3e30 kg gives 2.0e27 W and the full precision m_2 gives 3.7e27 W. The check accepts 1.9e27 to 5e27 W."
     },
     {
       "id": "4.3",
@@ -170,7 +170,7 @@
       "unit": "rad",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter radians. This is an order of magnitude estimate."
+      "help": "Enter radians. This is an order of magnitude estimate. The official rounds d of about 7.7e17 m up to 1e18 m, and keeping it gives 1.3e-8 rad."
     },
     {
       "id": "4.5",
