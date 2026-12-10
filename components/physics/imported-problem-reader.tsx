@@ -87,6 +87,9 @@ function PdfReader({
   return (
     <div className="flex min-w-0 flex-col gap-4" id={topId}>
       {document.textExtraction === "image-only" && <p className="text-sm leading-relaxed text-muted-foreground">This original PDF contains scanned pages. Search and screen-reader text may not be available.</p>}
+      {"editorialNote" in document && document.editorialNote && (
+        <p className="text-sm leading-relaxed text-muted-foreground">{document.editorialNote}</p>
+      )}
       {document.shared && (
         <p className="text-sm leading-relaxed text-muted-foreground">
           This original document contains several problems. Locate the problem

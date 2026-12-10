@@ -687,3 +687,7 @@ The owner accepted the 0028 ledger and catalogue and merged #325. The remaining 
 ## Default Ocean colour (4 December 2026)
 
 Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
+
+## A2 APhO archive expansion (8 December 2026)
+
+Import 13 owner-approved APhO problems through the archive PDF reader. The resulting archive has 141 problems (63 IPhO, 51 APhO and 27 EuPhO). The implementation and CI timeout correction passed architect review. Final integration requires exact-head CI and explicit owner merge approval. The owner accepted the pinned 2026 delegation copies with their watermarks and documented source limitations. A3 follows accepted A2 integration.
