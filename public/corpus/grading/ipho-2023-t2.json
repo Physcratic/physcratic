@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2023-t2",
-  "version": "5bdf529fdd74ffc5b1bd6a7803648ec63c715da9c8eb605dd8fbebc20b4c0397",
+  "version": "42a89e982f221adf5d60750dc4101ab9b8ed8f0ce8dd5479cf5f3256ed5b3f14",
   "parts": [
     {
       "id": "a.1",
@@ -50,7 +50,7 @@
       "unit": "",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the threshold mass number."
+      "help": "Enter the threshold mass number. The official box gives 4e55 and its text 4.4e55. Using a_grav rounded to 6e-37 MeV gives 4.8e55, so the check accepts 3.5e55 to 5e55."
     },
     {
       "id": "c.1",
