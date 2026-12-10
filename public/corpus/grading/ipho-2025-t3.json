@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2025-t3",
-  "version": "c6c22d629602cb1aa30d215037b0417b02bf6ec18a83807e1b48d8e8fa085bfe",
+  "version": "6dbb5c4852cca4371ba017e827e854a89183e52f0f5228bd956c23b5582ae730",
   "parts": [
     {
       "id": "a.1",
@@ -319,7 +319,7 @@
       "unit": "Pa s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter pascal seconds."
+      "help": "Enter pascal seconds. The mark scheme gives full marks for 1.0e-3 to 4.0e-3 Pa s."
     },
     {
       "id": "a.5",
@@ -376,7 +376,7 @@
       "unit": "mm",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter millimetres."
+      "help": "Enter millimetres. The mark scheme gives full marks for 0.36 to 0.49 mm."
     },
     {
       "id": "a.6",
@@ -534,7 +534,7 @@
       "unit": "mm",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter millimetres."
+      "help": "Enter millimetres. The mark scheme gives full marks for 0.5 to 0.6 mm."
     },
     {
       "id": "b.3.h",
@@ -544,7 +544,7 @@
       "unit": "µm",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter micrometres."
+      "help": "Enter micrometres. The official 3.7 µm is rounded down. Its own inputs give 3.77 µm, or 3.85 µm with a rounded to 0.53 mm, so the check accepts 3.6 to 3.9 µm."
     },
     {
       "id": "c.1.cold",
@@ -604,7 +604,7 @@
       "unit": "m",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter metres."
+      "help": "Enter metres. The official 7.7 m is rounded. The exact chain gives 7.75 m with g = 9.8 or 9.81."
     }
   ]
 }
