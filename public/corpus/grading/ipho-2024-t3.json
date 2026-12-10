@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2024-t3",
-  "version": "68db486485da5ad3ab469fac2f711a6faca74f4492c8028b1056ca0c6ce78c73",
+  "version": "d56cfff6910cc0acf5a8c7ab3d9b246b384b1e6b718a8de59992256be41cba37",
   "parts": [
     {
       "id": "a.1",
@@ -201,7 +201,7 @@
     {
       "id": "a.6",
       "sourcePart": "A-6",
-      "label": "Disc temperature at r = 10a",
+      "label": "Disc temperature at r = a/10",
       "kind": "numeric",
       "unit": "K",
       "symbols": [],

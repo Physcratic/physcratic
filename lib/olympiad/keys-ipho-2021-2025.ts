@@ -16,8 +16,8 @@ const manual = (id: string, source: string, title: string, help: string) => labe
 const num = (id: string, source: string, title: string, target: number, unit: string, help: string, tolerance: { absTol?: number; relTol?: number; canonical?: string } = {}) =>
   label(numeric(id, title, target, unit, { ...(tolerance.absTol !== undefined ? { absTol: tolerance.absTol, relTol: tolerance.relTol ?? 0 } : { relTol: tolerance.relTol }), canonical: tolerance.canonical ?? String(target), help }), source);
 /** The official answer is an interval: its midpoint, accepting the whole interval. */
-const between = (id: string, source: string, title: string, lo: number, hi: number, unit: string, help: string) =>
-  label(numeric(id, title, (lo + hi) / 2, unit, { absTol: ((hi - lo) / 2) * 1.000001, relTol: 0, help }), source);
+const between = (id: string, source: string, title: string, lo: number, hi: number, unit: string, help: string, canonical?: string) =>
+  label(numeric(id, title, (lo + hi) / 2, unit, { absTol: ((hi - lo) / 2) * 1.000001, relTol: 0, help, ...(canonical !== undefined ? { canonical } : {}) }), source);
 /** An exact integer or sign. */
 const exact = (id: string, source: string, title: string, target: number, help: string) => label(numeric(id, title, target, "", { absTol: 0, relTol: 0, help }), source);
 
@@ -108,19 +108,21 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
   "ipho-2022-t2": {
     parts: [
       num("a.1", "A.1", "Image diameter", 26, "µm", "Enter micrometres.", { absTol: 1 }),
-      num("a.2", "A.2", "Diffraction maximum diameter", 45, "µm", "Enter micrometres, using the 1.22 factor.", { absTol: 2 }),
+      between("a.2", "A.2", "Diffraction maximum diameter", 35, 47, "µm", "Enter micrometres. The official answer is 45 µm with the 1.22 factor, and 37 µm without it is also accepted. The mark scheme gives full marks for 35 to 47 µm.", "45"),
       expr("a.3.formula", "A.3", "Equilibrium CCD temperature, no diffraction", t`\left(\frac{A}{\pi f^2}\right)^{1/4}T_g`, "A f T_g", "Use A, f and T_g. Ignore diffraction, as in the official formula.", { positive: ["A", "f", "T_g"] }),
       num("a.3", "A.3", "Equilibrium CCD temperature, no diffraction", 530, "K", "Enter kelvin for the estimate that ignores diffraction.", { absTol: 10 }),
       num("b.1", "B.1", "Order of magnitude of the source temperature", 1000, "K", "Enter kelvin.", { absTol: 500 }),
       expr("b.2", "B.2", "Total count uncertainty", t`\sqrt{\sigma_r^2+(i_d+p)\tau}`, t`\sigma_r i_d p \tau`, "Use sigma_r, i_d, p and tau.", { positive: [t`\sigma_r`, "i_d", "p", t`\tau`] }),
-      num("b.3", "B.3", "Minimum photon rate p", 0.229, "1/s", "Enter photons per second.", { absTol: 0.021 }),
+      between("b.3", "B.3", "Minimum photon rate p", 0.206, 0.25, "1/s", "Enter photons per second. The mark scheme gives full marks for 0.206 to 0.25.", "0.229"),
       num("b.4", "B.4", "Source intensity on the mirror", 1.8e-22, "W/m^2", "Enter watts per square metre.", { absTol: 0.2e-22, canonical: t`1.8\times10^{-22}` }),
       expr("c.1.t1", "C.1", "Temperature of sheet 1", t`\left(\frac{I_0}{k\sigma}(k-1)\right)^{1/4}`.replaceAll("k", K2022), t`I_0 \sigma \alpha \beta`, "Use I_0, sigma, alpha and beta, with the official constant k written out.", { positive: ["I_0", t`\sigma`], ranges: { [t`\alpha`]: [0.1, 0.5], [t`\beta`]: [0.1, 0.5] } }),
       expr("c.1.t5", "C.1", "Temperature of sheet 5", t`\frac{\alpha}{\alpha+\beta}\left(\frac{I_0}{k\sigma}\right)^{1/4}`.replaceAll("k", K2022), t`I_0 \sigma \alpha \beta`, "Use I_0, sigma, alpha and beta, with the official constant k written out.", { positive: ["I_0", t`\sigma`], ranges: { [t`\alpha`]: [0.1, 0.5], [t`\beta`]: [0.1, 0.5] } }),
       num("c.2.alpha", "C.2", "Estimate of alpha", 0.3, "", "Enter the official estimate.", { absTol: 0.05 }),
-      num("c.2.beta", "C.2", "Estimate of beta", 0.4, "", "Enter the official estimate.", { absTol: 0.05 }),
-      num("c.3.t1", "C.3", "Temperature of sheet 1", 380, "K", "Enter kelvin, using your alpha and beta from C.2."),
-      num("c.3.t5", "C.3", "Temperature of sheet 5", 102, "K", "Enter kelvin, using your alpha and beta from C.2."),
+      between("c.2.beta", "C.2", "Estimate of beta", 0.3, 0.83, "", "Enter your estimate. The official first estimate is 0.4 and its better estimate is 0.67. The mark scheme accepts 0.3 to 0.83.", "0.4"),
+      between("c.3.t1", "C.3", "Temperature of sheet 1", 358, 384, "K", "Enter kelvin for alpha = 0.3 and beta = 0.4. The official table gives 380 K, but the official formulas (eqs 30 and 31) give 361 K for these values. The check accepts 358 to 384 K so both pass.", "380"),
+      between("c.3.t5", "C.3", "Temperature of sheet 5", 101, 125, "K", "Enter kelvin for alpha = 0.3 and beta = 0.4. The official table gives 102 K, but the official formulas (eqs 30 and 31) give 124 K for these values. The check accepts 101 to 125 K so both pass.", "102"),
+      between("d.3", "D.3", "Conserved quantity U + PV per mass", 40.5, 41, "kJ/kg", "Enter kilojoules per kilogram, read from the graph. The official value is 40.7 kJ/kg and the mark scheme gives full marks for 40.5 to 41.0.", "40.7"),
+      between("d.4", "D.4", "Maximum temperature T_1", 10, 12, "K", "Enter kelvin, read from the graph. The official value is about 11 K and the mark scheme accepts 10 to 12 K.", "11"),
     ],
   },
   "ipho-2022-t3": [
@@ -162,7 +164,7 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
       exact("a.2", "A.2", "Atomic number Z*", 79, "Enter the integer Z*."),
       num("a.3", "A.3", "Constant C_fission", 0.70, "", "Enter two significant digits.", { absTol: 0.005 }),
       num("b.1.a", "B.1", "Constant a_grav", 6e-37, "MeV", "Enter MeV.", { absTol: 0.5e-37, canonical: t`6\times10^{-37}` }),
-      num("b.1.ac", "B.1", "Threshold A_c", 4e55, "", "Enter the threshold mass number.", { absTol: 0.5e55, canonical: t`4\times10^{55}` }),
+      between("b.1.ac", "B.1", "Threshold A_c", 3.5e55, 5e55, "", "Enter the threshold mass number. The official box gives 4e55 and its text 4.4e55. Using a_grav rounded to 6e-37 MeV gives 4.8e55, so the check accepts 3.5e55 to 5e55.", t`4\times10^{55}`),
       expr("c.1", "C.1", "Ratio of clock intervals", t`1-\frac{\Delta\phi}{c^2}`, t`\Delta \phi c`, "Enter Delta tau_II divided by Delta tau_I. Type Delta phi for the potential difference.", { positive: [t`\Delta`, t`\phi`, "c"] }),
       expr("c.2", "C.2", "Time delay Delta t", t`\frac{2GM_{WD}}{c^3}\ln\left(\frac{4x_Nx_E}{d^2}\right)`, t`G M_{WD} c x_N x_E d`, "Use G, M_WD, c, x_N for |x_N|, x_E and d. Use ln.", { positive: ["G", t`M_{WD}`, "c", "x_N", "x_E", "d"] }),
       expr("c.3", "C.3", "Delay difference", t`\frac{2GM_{WD}}{c^3}\ln\left(\frac{4}{\varepsilon^2}\right)`, t`G M_{WD} c \varepsilon`, "Use G, M_WD, c and the inclination epsilon. Use ln.", { positive: ["G", t`M_{WD}`, "c", t`\varepsilon`], ranges: { [t`\varepsilon`]: [0.01, 0.3] }, aliases: { [t`\varepsilon`]: [t`\epsilon`] } }),
@@ -249,7 +251,7 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
       expr("a.4.a", "A-4", "Rate of change of a", t`-2\beta a\left(\frac{1}{M_1}-\frac{1}{M_2}\right)`, t`\beta a M_1 M_2`, "Use beta, a, M_1 and M_2.", { positive: [t`\beta`, "a", "M_1", "M_2"] }),
       expr("a.4.p", "A-4", "Rate of change of P", t`-6\pi\sqrt{\frac{a^3}{G(M_1+M_2)}}\beta\left(\frac{1}{M_1}-\frac{1}{M_2}\right)`, t`a G M_1 M_2 \beta`, "Use a, G, M_1, M_2 and beta.", { positive: ["a", "G", "M_1", "M_2", t`\beta`] }),
       expr("a.5", "A-5", "Disc temperature T(r)", t`\left(\frac{GM_1\beta}{8\pi\sigma r^3}\right)^{1/4}`, t`G M_1 \beta \sigma r`, "Use G, M_1, beta, sigma and r.", { positive: ["G", "M_1", t`\beta`, t`\sigma`, "r"] }),
-      num("a.6", "A-6", "Disc temperature at r = 10a", 9e3, "K", "Enter kelvin.", { absTol: 0.5e3 }),
+      num("a.6", "A-6", "Disc temperature at r = a/10", 9e3, "K", "Enter kelvin.", { absTol: 0.5e3 }),
       expr("a.7.v", "A-7", "Maximum speed v'", t`\sqrt{\frac{2G(M_{1f}+M_2)}{a}}`, "G M_{1f} M_2 a", "Use G, M_2 and a, and type M_{1f} for the mass M_1' left after the explosion.", { positive: ["G", "M_{1f}", "M_2", "a"] }),
       expr("a.7.m", "A-7", "Minimum M_1'", t`\frac{M_1-M_2}{2}`, "M_1 M_2", "Use M_1 and M_2.", { positive: ["M_1", "M_2"] }),
       expr("b.1", "B-1", "Gravitational acceleration g(r)", t`-\frac{4\pi G\rho_c r}{3}`, t`G \rho_c r`, "Use G, rho_c and r.", { positive: ["G", t`\rho_c`, "r"] }),
@@ -317,7 +319,7 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
       expr("a.1.p", "A.1", "Pressure P_w at the top", t`P_0-\rho gh`, t`P_0 \rho g h`, "Use P_0, rho, g and h.", { positive: [t`\rho`, "g"] }),
       expr("a.1.f", "A.1", "Force F along u_z", t`(m+\rho Sh)g`, t`m \rho S h g`, "Enter the z component. Use m, rho, S, h and g.", { positive: [t`\rho`, "S", "g"] }),
       exact("a.2.b1", "A.2", "Behaviour in experiment 1", 1, "Enter 1 for behaviour A or 2 for behaviour B."),
-      num("a.2.f1", "A.2", "F_max in experiment 1", 14.7, "N", "Enter newtons."),
+      between("a.2.f1", "A.2", "F_max in experiment 1", 14.6, 15, "N", "Enter newtons. The mark scheme gives full marks for 14.6 to 15 N.", "14.7"),
       exact("a.2.b2", "A.2", "Behaviour in experiment 2", 1, "Enter 1 for behaviour A or 2 for behaviour B."),
       num("a.2.f2", "A.2", "F_max in experiment 2", 14.4, "N", "Enter newtons."),
       exact("a.2.b3", "A.2", "Behaviour in experiment 3", 2, "Enter 1 for behaviour A or 2 for behaviour B."),
@@ -356,20 +358,20 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
       exact("a.3.model", "A.3", "Model that fits Fig. 2", 2, "Enter 1 or 2."),
       num("a.3.k", "A.3", "Value of K", 1.0e-4, "m/s", "Enter metres per second.", { absTol: 0.1e-4, canonical: t`1.0\times10^{-4}` }),
       expr("a.4.v", "A.4", "Rise velocity v(a)", t`\frac{2}{9\eta}a^2\rho_lg_0`, t`\eta a \rho_l g_0`, "Use eta, a, rho_l and g_0.", { positive: [t`\eta`, "a", t`\rho_l`, "g_0"] }),
-      num("a.4.eta", "A.4", "Viscosity eta", 2e-3, "Pa s", "Enter pascal seconds.", { absTol: 1e-3, canonical: t`2\times10^{-3}` }),
+      between("a.4.eta", "A.4", "Viscosity eta", 1e-3, 4e-3, "Pa s", "Enter pascal seconds. The mark scheme gives full marks for 1.0e-3 to 4.0e-3 Pa s.", t`2\times10^{-3}`),
       expr("a.5", "A.5", "Radius a_H at the surface", t`\left(\frac{27q_a\eta H_l}{2\rho_lg_0}\right)^{1/3}`, t`q_a \eta H_l \rho_l g_0`, "Use q_a, eta, H_l, rho_l and g_0.", { positive: ["q_a", t`\eta`, "H_l", t`\rho_l`, "g_0"] }),
-      num("a.5.value", "A.5", "Radius a_H at the surface", 0.39, "mm", "Enter millimetres.", { absTol: 0.03 }),
+      between("a.5.value", "A.5", "Radius a_H at the surface", 0.36, 0.49, "mm", "Enter millimetres. The mark scheme gives full marks for 0.36 to 0.49 mm.", "0.39"),
       expr("a.6", "A.6", "Decay time tau", t`\frac{\rho_lg_0V_l}{18\pi N_bf_b\eta KH_l}`, t`\rho_l g_0 V_l N_b f_b \eta K H_l`, "Use rho_l, g_0, V_l, N_b, f_b, eta, K and H_l.", { positive: [t`\rho_l`, "g_0", "V_l", "N_b", "f_b", t`\eta`, "K", "H_l"] }),
       expr("b.1", "B.1", "Film opening speed v_f", t`\sqrt{\frac{2\sigma}{\rho_lh}}`, t`\sigma \rho_l h`, "Use sigma, rho_l and h.", { positive: [t`\sigma`, t`\rho_l`, "h"] }),
       expr("b.2", "B.2", "Frequency f_0", t`\frac{1}{2\pi}\sqrt{\frac{S^2P_0\gamma}{m_pV_0}}`, t`S P_0 \gamma m_p V_0`, "Use S, P_0, gamma, m_p and V_0.", { positive: ["S", "P_0", t`\gamma`, "m_p", "V_0"] }),
-      num("b.3.a", "B.3", "Bubble radius a", 0.53, "mm", "Enter millimetres.", { absTol: 0.03 }),
-      num("b.3.h", "B.3", "Film thickness h", 3.7, "µm", "Enter micrometres.", { absTol: 0.05 }),
+      between("b.3.a", "B.3", "Bubble radius a", 0.5, 0.6, "mm", "Enter millimetres. The mark scheme gives full marks for 0.5 to 0.6 mm.", "0.53"),
+      between("b.3.h", "B.3", "Film thickness h", 3.6, 3.9, "µm", "Enter micrometres. The official 3.7 µm is rounded down. Its own inputs give 3.77 µm, or 3.85 µm with a rounded to 0.53 mm, so the check accepts 3.6 to 3.9 µm.", "3.7"),
       num("c.1.cold", "C.1", "Pressure P_i at 6 C", 4.81, "bar", "Enter bar."),
       num("c.1.warm", "C.1", "Pressure P_i at 20 C", 7.76, "bar", "Enter bar."),
       num("c.2.cold", "C.2", "Final temperature T_f at 6 C", 195.3, "K", "Enter kelvin, with P_i = 4.69 bar."),
       num("c.2.warm", "C.2", "Final temperature T_f at 20 C", 184.3, "K", "Enter kelvin, with P_i = 7.45 bar."),
       manual("c.2.statements", "C.2", "True statements", "Choose the true statements and compare with the official choice. This is self-review."),
-      num("c.3", "C.3", "Cork height H_c", 7.7, "m", "Enter metres.", { absTol: 0.05 }),
+      num("c.3", "C.3", "Cork height H_c", 7.7, "m", "Enter metres. The official 7.7 m is rounded. The exact chain gives 7.75 m with g = 9.8 or 9.81.", { absTol: 0.15 }),
     ],
   },
 };

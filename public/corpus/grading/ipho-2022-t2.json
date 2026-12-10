@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2022-t2",
-  "version": "cacc2cf78dac5302a5fea543e9366940d9bf26948b89a19afafa5330dade46bd",
+  "version": "7a561de3bd1c27c6d49f14b76b19fa258cf83b8a4bb3ad9b219794235a3a507a",
   "parts": [
     {
       "id": "a.1",
@@ -20,7 +20,7 @@
       "unit": "µm",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter micrometres, using the 1.22 factor."
+      "help": "Enter micrometres. The official answer is 45 µm with the 1.22 factor, and 37 µm without it is also accepted. The mark scheme gives full marks for 35 to 47 µm."
     },
     {
       "id": "a.3.formula",
@@ -123,7 +123,7 @@
       "unit": "1/s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter photons per second."
+      "help": "Enter photons per second. The mark scheme gives full marks for 0.206 to 0.25."
     },
     {
       "id": "b.4",
@@ -233,7 +233,7 @@
       "unit": "",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the official estimate."
+      "help": "Enter your estimate. The official first estimate is 0.4 and its better estimate is 0.67. The mark scheme accepts 0.3 to 0.83."
     },
     {
       "id": "c.3.t1",
@@ -243,7 +243,7 @@
       "unit": "K",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter kelvin, using your alpha and beta from C.2."
+      "help": "Enter kelvin for alpha = 0.3 and beta = 0.4. The official table gives 380 K, but the official formulas (eqs 30 and 31) give 361 K for these values. The check accepts 358 to 384 K so both pass."
     },
     {
       "id": "c.3.t5",
@@ -253,7 +253,27 @@
       "unit": "K",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter kelvin, using your alpha and beta from C.2."
+      "help": "Enter kelvin for alpha = 0.3 and beta = 0.4. The official table gives 102 K, but the official formulas (eqs 30 and 31) give 124 K for these values. The check accepts 101 to 125 K so both pass."
+    },
+    {
+      "id": "d.3",
+      "sourcePart": "D.3",
+      "label": "Conserved quantity U + PV per mass",
+      "kind": "numeric",
+      "unit": "kJ/kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilojoules per kilogram, read from the graph. The official value is 40.7 kJ/kg and the mark scheme gives full marks for 40.5 to 41.0."
+    },
+    {
+      "id": "d.4",
+      "sourcePart": "D.4",
+      "label": "Maximum temperature T_1",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin, read from the graph. The official value is about 11 K and the mark scheme accepts 10 to 12 K."
     }
   ]
 }
