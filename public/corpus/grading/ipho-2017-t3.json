@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2017-t3",
-  "version": "29b3ed5dd685f6396fbe26ae3d5c6d8290022e688146b0a36f8b9f96ca86830b",
+  "version": "11ebaf697d2733cd1230d3c0ab1a04d4c868175e720e9e300e60f1413d047842",
   "parts": [
     {
       "id": "a1",
@@ -253,7 +253,7 @@
           "max": 2
         }
       ],
-      "help": "Enter the result as printed in the official solution. Use k, H and t."
+      "help": "Use k, H and t. The official prints k/H^2 t^(-2Ht), but a = e^(Ht) gives k/H^2 e^(-2Ht). Both forms are accepted."
     },
     {
       "id": "b3",

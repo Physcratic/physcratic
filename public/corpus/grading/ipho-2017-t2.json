@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2017-t2",
-  "version": "80d7ff90acadb259854b5ac3d1783390727134742879e5ae593137f14d789e80",
+  "version": "07bf60c7f25c0116159079d7323163dc0d0c004c6d41496a6bfe8dba1973a39a",
   "parts": [
     {
       "id": "a1",
@@ -172,7 +172,7 @@
       "unit": "km/s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter km/s. The official reading of the arrival time is 4.5 to 5.5 s."
+      "help": "Enter km/s. The official reading of the arrival time is 4.5 to 5.5 s, so 27.04 km gives 4.92 to 6.01 km/s."
     },
     {
       "id": "b2.direct",
@@ -182,7 +182,7 @@
       "unit": "s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter seconds."
+      "help": "Enter seconds. The time is 502 km divided by your B.1 velocity, so the official B.1 reading of 4.5 to 5.5 s gives 83.5 to 102 s."
     },
     {
       "id": "b2.reflected",
@@ -192,7 +192,7 @@
       "unit": "s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter seconds."
+      "help": "Enter seconds. The time is 502 km divided by your B.1 velocity, so the official B.1 reading of 4.5 to 5.5 s gives 83.5 to 102 s."
     },
     {
       "id": "b3",

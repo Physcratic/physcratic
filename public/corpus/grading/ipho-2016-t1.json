@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2016-t1",
-  "version": "636d9fc2296207ddc1b083a75f8289a3b87f390d71be2d0ca42c7fa75c9950d0",
+  "version": "2da35b31718ca2b8534326eaec471f57bc18d942fea598cc346c0b8731c58de9",
   "parts": [
     {
       "id": "a1",
@@ -550,7 +550,7 @@
           ]
         }
       ],
-      "help": "Use omega_ss, d, omega and t with the Coriolis sign convention of the official solution."
+      "help": "Use omega_ss, d, omega and t. The official marking accepts either overall sign of the Coriolis force, so the opposite sign of x(t) is also accepted."
     },
     {
       "id": "b8.y",

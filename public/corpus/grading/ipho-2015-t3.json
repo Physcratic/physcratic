@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2015-t3",
-  "version": "1bc7e0e16d436f7d8f70dfd5db367e60b4c0f53c166095f8c0c06a95b520d688",
+  "version": "5bfa7955212ce0f65701749b5f3c902b9783ee011ef812b0c6dcead5ac0e8f0a",
   "parts": [
     {
       "id": "a1",
@@ -10,7 +10,7 @@
       "unit": "MeV",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter MeV."
+      "help": "Enter MeV. The official range is 208.0 to 209.0."
     },
     {
       "id": "a2",

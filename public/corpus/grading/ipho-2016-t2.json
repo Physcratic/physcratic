@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2016-t2",
-  "version": "4793851be33ade897605148879d0186b49c9270f0e16d6e14589c7eb0528cdf8",
+  "version": "980168e4f4fc08e9643014aa97b5ccfe51bed5cadbb4ead21b6c95459eadcc95",
   "parts": [
     {
       "id": "a1.roff",
@@ -140,7 +140,7 @@
       "unit": "W",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter watts. This key uses the official estimate from the mean of U_h and U_th on the switched on branch. Other reasonable estimates are compared with the worked solution."
+      "help": "Enter watts. The official estimate is 19.3 W and the mark scheme gives full marks for any answer from 5 to 50 W."
     },
     {
       "id": "b4",
