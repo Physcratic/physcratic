@@ -7,6 +7,8 @@ import { MathAnswerField } from "@/components/physics/math-answer-field";
 import { cleanLatex } from "@/components/physics/answer-palette";
 import { primeKeyboard } from "@/components/physics/mathfield-touch";
 import { spokenEquation } from "@/lib/equation-spoken";
+import { EquationPlacement } from "@/components/authoring/editor-fields";
+import { EQUATION_LIMIT, KEEP_WITH_TEXT, canKeepWithText, equationAloneAt, keepsWithText, withKeepMark, withoutKeepMark } from "@/lib/lone-equation";
 
 /** The same text and maths spans a text block saves. Nothing new is stored. */
 export type Span = { kind: "text"; text: string } | { kind: "math"; latex: string };
@@ -49,9 +51,10 @@ function fillChip(chip: HTMLElement, latex: string) {
   chip.dataset.latex = latex;
   chip.innerHTML = `<span aria-hidden="true">${renderLatex(latex)}</span>`;
   // The name speaks the equation in reading order, not the order the layout shows. The LaTeX source stays available as the description.
-  const spoken = spokenEquation(latex);
-  chip.setAttribute("aria-label", latex.trim() && spoken ? `Equation ${spoken}. Press Enter to edit.` : "Empty equation. Press Enter to edit.");
-  if (latex.trim()) chip.setAttribute("aria-description", latex);
+  const bare = withoutKeepMark(latex);
+  const spoken = spokenEquation(bare);
+  chip.setAttribute("aria-label", bare.trim() && spoken ? `Equation ${spoken}. Press Enter to edit.` : "Empty equation. Press Enter to edit.");
+  if (bare.trim()) chip.setAttribute("aria-description", bare);
   else chip.removeAttribute("aria-description");
 }
 
@@ -71,8 +74,11 @@ function renderSpans(box: HTMLElement, spans: readonly Span[]) {
   box.append(document.createElement("br"));
 }
 
-/** Reads the box back into spans. An empty equation is left out, and so is the final line break. */
-export function boxToSpans(box: HTMLElement): Span[] {
+/**
+ * Reads the box back into spans. An empty equation is left out, and so is the final line break. `keep` is an equation that is
+ * kept even when empty, for finding its line while it is being typed.
+ */
+export function boxToSpans(box: HTMLElement, keep?: HTMLElement): Span[] {
   const out: Span[] = [];
   let text = "";
   const flush = () => {
@@ -89,7 +95,7 @@ export function boxToSpans(box: HTMLElement): Span[] {
       } else if (node instanceof HTMLElement) {
         if (node.dataset.mathId !== undefined) {
           const latex = node.dataset.latex ?? "";
-          if (latex.trim()) {
+          if (latex.trim() || node === keep) {
             flush();
             out.push({ kind: "math", latex });
           }
@@ -145,7 +151,9 @@ export function RichMathText({
   const emitted = useRef<string>("");
   const change = useRef(onChange);
   change.current = onChange;
-  const [editing, setEditing] = useState<{ chip: string; latex: string } | null>(null);
+  // The open equation. `latex` is what the author edits, without the keep mark. `alone` is true when it sits alone on its
+  // line, where it can be centred or kept with the text, and `centred` is that choice.
+  const [editing, setEditing] = useState<{ chip: string; latex: string; alone: boolean; centred: boolean } | null>(null);
   const editLabel = useId();
   const panel = useRef<HTMLDivElement>(null);
   // The equation $ just made, while it is still empty. Backspace there turns it back into a $.
@@ -298,7 +306,17 @@ export function RichMathText({
     focusField.current = true;
     box.current?.querySelectorAll("[data-open]").forEach((c) => c.removeAttribute("data-open"));
     chip.dataset.open = "true";
-    setEditing({ chip: chip.dataset.mathId!, latex: chip.dataset.latex ?? "" });
+    const latex = chip.dataset.latex ?? "";
+    const spans = box.current ? boxToSpans(box.current, chip) : [];
+    let at = -1;
+    if (box.current) {
+      // The open equation is the one whose place in the spans matches its place among the equations shown.
+      const chips = Array.from(box.current.querySelectorAll<HTMLElement>("[data-math-id]")).filter((c) => c === chip || c.dataset.latex?.trim());
+      const nth = chips.indexOf(chip);
+      let seen = -1;
+      at = spans.findIndex((s) => s.kind === "math" && ++seen === nth);
+    }
+    setEditing({ chip: chip.dataset.mathId!, latex: withoutKeepMark(latex), alone: at >= 0 && equationAloneAt(spans, at), centred: !keepsWithText(latex) });
   }
   function insertEquation(dollar = false) {
     const el = box.current;
@@ -338,10 +356,14 @@ export function RichMathText({
   function currentChip(): HTMLElement | null {
     return editing ? (box.current?.querySelector(`[data-math-id="${editing.chip}"]`) as HTMLElement | null) : null;
   }
+  /** The equation as stored, with the keep mark when the author keeps a lone equation with the text. */
+  function stored(latex: string) {
+    return editing && !editing.centred ? withKeepMark(latex, true) : latex;
+  }
   function editLatex(latex: string) {
     const chip = currentChip();
     if (!chip) return;
-    fillChip(chip, latex);
+    fillChip(chip, stored(latex));
     if (latex.trim()) fresh.current = "";
     chip.dataset.open = "true";
     setEditing((e) => (e ? { ...e, latex } : e));
@@ -355,7 +377,7 @@ export function RichMathText({
     const plainBox = panel.current?.querySelector<HTMLInputElement>(`input[id="${CSS.escape(`${id}-equation`)}"]`);
     const live = panel.current?.querySelector("math-field") as (HTMLElement & { value?: string }) | null | undefined;
     const now = plainBox ? plainBox.value : live?.value;
-    if (chip && now !== undefined) fillChip(chip, cleanLatex(now));
+    if (chip && now !== undefined) fillChip(chip, stored(cleanLatex(now)));
     setEditing(null);
     fresh.current = "";
     if (!chip || !el) return;
@@ -372,6 +394,16 @@ export function RichMathText({
     const selection = document.getSelection();
     selection?.removeAllRanges();
     selection?.addRange(range);
+  }
+
+  /** "Centre this equation" or "Keep with the text". Applies at once, so the preview and the saved draft follow. */
+  function choosePlacement(centred: boolean) {
+    const chip = currentChip();
+    if (!chip || !editing) return;
+    setEditing({ ...editing, centred });
+    fillChip(chip, withKeepMark(editing.latex, !centred));
+    chip.dataset.open = "true";
+    emit();
   }
 
   function insertText(text: string) {
@@ -420,7 +452,7 @@ export function RichMathText({
             if ((e.key === "$" && collapsedInBox()) || (e.altKey && e.code === "Equal")) {
               e.preventDefault();
               insertEquation(e.key === "$");
-            } else if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+            } else if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !(e.target instanceof HTMLElement && e.target.dataset.mathId !== undefined)) {
               e.preventDefault();
               const br = document.createElement("br");
               insertAtCursor([br]);
@@ -522,7 +554,7 @@ export function RichMathText({
             value={editing.latex}
             onChange={editLatex}
             symbols={symbols}
-            maxLength={2000}
+            maxLength={editing.centred ? EQUATION_LIMIT : EQUATION_LIMIT - KEEP_WITH_TEXT.length}
             autoFocus
             loadWithValue
             undoConversions
@@ -530,6 +562,11 @@ export function RichMathText({
             padMode="full"
             placeholder=""
           />
+          {editing.alone ? (
+            <EquationPlacement centred={editing.centred} canKeep={canKeepWithText(editing.latex)} onChoose={choosePlacement} />
+          ) : (
+            <p className="text-base text-muted-foreground">To centre an equation, put it on its own line.</p>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button type="button" className="min-h-11" onClick={() => closeEditor(false)}>
               Done

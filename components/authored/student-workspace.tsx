@@ -53,7 +53,7 @@ import {
   type AnswerBuffer,
 } from "@/lib/authored-student";
 import type { AuthoredAttempt } from "@/lib/authored-attempt-contracts";
-import { StatementBlocks } from "./public-content";
+import { AuthoredBlocks } from "./authored-blocks";
 /** The saved receipt holds a part's result, so the form keeps no correct answers. A Solved note for one part of many would mislead. */
 const noAnswers: Readonly<Record<string, string>> = Object.freeze({});
 /** A saved attempt the checker could not judge for an access reason has no archive label, so it keeps this box. */
@@ -309,7 +309,7 @@ export function StudentWorkspace({
     </ProblemRoom>
   );
 }
-function PublicStatement({
+export function PublicStatement({
   revision,
   problemId,
   onAnswer,
@@ -327,7 +327,7 @@ function PublicStatement({
       className="min-w-0 space-y-8"
     >
       <StatementPdfs problemId={problemId} revisionId={revision.id} ids={doc.attachments.filter(a => a.purpose === "statement-pdf").map(a => a.id)} />
-      <StatementBlocks
+      <AuthoredBlocks
         blocks={doc.context}
         problemId={problemId}
         revisionId={revision.id}
@@ -337,7 +337,7 @@ function PublicStatement({
           {(section.title || doc.sections.length > 1) && <h2 className="text-xl font-semibold">
             {section.title || `Section ${si + 1}`}
           </h2>}
-          <StatementBlocks
+          <AuthoredBlocks
             blocks={section.blocks}
             problemId={problemId}
             revisionId={revision.id}
@@ -365,7 +365,7 @@ function PublicStatement({
                     </button>
                   )}
                 </div>
-                <StatementBlocks
+                <AuthoredBlocks
                   blocks={part.blocks}
                   problemId={problemId}
                   revisionId={revision.id}

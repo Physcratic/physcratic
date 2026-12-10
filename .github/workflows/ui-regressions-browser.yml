@@ -42,6 +42,8 @@ jobs:
         run: node --import tsx tests/android-delete.browser.mjs
       - name: Sign-in verified notice and failed verification links, with axe
         run: node --import tsx tests/verified-notice.browser.mjs
+      - name: Centred equations in community content, editor control, preview and readers, with axe
+        run: node --import tsx tests/centred-equations.browser.mjs
       - name: Production build with synthetic configuration
         run: pnpm build
       - name: Start the production server

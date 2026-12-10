@@ -7,7 +7,7 @@ import {
   solutionMediaPath,
 } from "@/lib/authored-solution-contracts";
 import { studentRequest, StudentRequestError } from "@/lib/authored-student";
-import { MathPreview } from "@/components/authoring/editor-fields";
+import { MathPreview, MathTextBlock } from "@/components/authoring/editor-fields";
 import { Button } from "@/components/ui/button";
 export function WorkedSolution({
   problemId,
@@ -237,20 +237,7 @@ export function WorkedSolution({
         >
           {value.solution.map((b) =>
             b.kind === "text" ? (
-              <p key={b.id} className="whitespace-pre-wrap break-words">
-                {b.spans.map((s, i) =>
-                  s.kind === "text" ? (
-                    <span key={i}>{s.text}</span>
-                  ) : (
-                    <MathPreview
-                      key={i}
-                      latex={s.latex}
-                      inline
-                      keyboardScrollable
-                    />
-                  ),
-                )}
-              </p>
+              <MathTextBlock key={b.id} spans={b.spans} className="whitespace-pre-wrap break-words" keyboardScrollable />
             ) : b.kind === "math" ? (
               <MathPreview key={b.id} latex={b.latex} keyboardScrollable />
             ) : (
