@@ -1,3 +1,7 @@
+## Terms page presentation (10 December 2026)
+
+Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
+
 ## Community part cards (10 December 2026)
 
 Community problems now show each part of the statement in the same bordered card as an Arena part, with the same letter chip at the top left. Before, a part was a "Part a" chip and an "Answer part a" link above its text, indented 16px, under a thin rule. The statement now lives in `components/authored/public-statement.tsx`, moved out of `student-workspace.tsx`, and renders each part with the shared `SolutionSection` and `PartLabel` from `components/physics/solution-frame.tsx`. `SolutionSection` gained three optional props: `action` (the Answer button at the right of the chip row), `level` (h2 or h3, so heading order is kept) and `sectionId` (keeps `part-<id>` for the jump). Arena and worked solution callers pass none of them, so their markup only changes by the spacing below.
@@ -2120,3 +2124,11 @@ A verifier found that `asinh(x)` was read as asin times the symbol h, so a corre
 - **Reading change:** a word that spells one of the new names is now one function even when its letters are declared symbols. `asinh(x)` with a symbol h was asin(hx) and is now asinh(x). `arsinh(x)` with symbols a and r was a·r·sinh(x) and is now arsinh(x). A space (`asin h`, `a r sinh`) reads as before.
 - **Student text:** no list of accepted functions is shown to students. The math field already writes `\operatorname{arsinh}` and the other names. `docs/engineering/answer-checking.md` lists the new names.
 - **Tests:** `lib/answer-reader.test.ts` (every spelling, domains, and asin, acos, atan, `\sin^{-1}` and products with h as before) and `lib/sampled-check.test.ts` (equal to the log forms, wrong forms fail, domain handling, regression for asin, acos, atan and h).
+
+## A2 APhO archive expansion (8 December 2026)
+
+A2 adds 13 original English APhO statement and solution pairs on `codex/apho-a2-archive`. All 26 PDFs retain the bytes supplied in [the pinned operator upload](https://github.com/Physcratic/operator-downloads/tree/8c201a1d79961c0731bb72d70b2ca30fe29cdb40/APhO). The 120 pages rendered in MuPDF and Poppler. The A2 draft PR records local reader verification and exact-head CI.
+
+The owner accepted the missing answer forms for 2006 T3 and 2011 T1. Their prompts and worked answers are complete. The 2011 T1 and T3 PDFs and the 2026 T1 solution have equation text extraction limitations. The 2026 statements carry `DELEGATION PRINT` and report a Poppler form-field warning. The pinned upload and printed headers establish the version reviewed here. The pinned upload establishes file provenance. Independent comparison with the organizer copies and organizer redistribution authorization remain unverified. The owner accepted the pinned delegation copies, watermarks and documented limitations under the archive reuse policy and closed the internal approval gate. The reader credits a Physcratic editorial clarification on the 2026 T1 solution. The solution PDF retains the original wording.
+
+The owner selected Three Problems for 2006 T3 even though the statement describes four independent parts. The title reference retains Theoretical Question 3, and the PDF retains all four parts. The owner selected Hadley Circulation for 2014 T1, whose printed label is Question 1.

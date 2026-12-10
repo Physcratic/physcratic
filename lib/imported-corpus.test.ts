@@ -9,7 +9,7 @@ import {
 } from "./imported-corpus-schema";
 import "./olympiad/keys";
 import { nativeOlympiadContent } from "./olympiad/native-content";
-import { iphoA1OwnerRatings } from "./owner-ratings";
+import { aphoA2OwnerRatings, iphoA1OwnerRatings } from "./owner-ratings";
 import manifest from "./corpus/import-manifest.json";
 
 const readLocal = (path: string) => readFileSync(`public${path}`);
@@ -112,7 +112,7 @@ test("2019 official solutions are split by the actual solution code, not the rep
 
 test("all IPhO and APhO imports retain original English problem and solution PDF references", () => {
   const originals = content.filter((record) => /^(ipho|apho)-/.test(record.id) && !record.id.startsWith("ipho-2026-"))
-  assert.equal(originals.length, catalogProblems.filter((problem) => problem.competition !== "EuPhO" && problem.year < 2026).length);
+  assert.equal(originals.length, catalogProblems.filter((problem) => problem.competition === "APhO" || (problem.competition === "IPhO" && problem.year < 2026)).length);
   for (const problem of originals) {
     assert.equal(problem.language, "en", problem.id);
     for (const doc of [problem.statement, problem.solution]) {
@@ -121,7 +121,10 @@ test("all IPhO and APhO imports retain original English problem and solution PDF
       else assert.equal(doc.format, "pdf", problem.id);
     }
     for (const source of problem.sources) {
-      if (problem.id in iphoA1OwnerRatings) {
+      if (problem.id in aphoA2OwnerRatings) {
+        assert.match(source.url, /^https:\/\/physcratic\.com\/corpus\/documents\/english-apho-/);
+        assert.match(source.archiveMember ?? "", /^APhO\/APhO_\d{4}_[QS][123]\.pdf$/);
+      } else if (problem.id in iphoA1OwnerRatings) {
         assert.match(source.url, /^https:\/\/(?:physcratic\.com\/corpus\/documents\/english-ipho-2004-|raw\.githubusercontent\.com\/IPhO-KG\/ipho-kg\.github\.io\/[a-f0-9]{40}\/assets\/practice\/ipho-)/);
       } else assert.match(source.url, /^https:\/\/olimpicos\.net\/files\/(ipho|apho)\//);
       assert.doesNotMatch(source.url, /_tex\.pdf$/);
@@ -155,4 +158,13 @@ test("imported source schemas reject executable markup and remote image referenc
       false,
     );
   }
+});
+
+test("the weighing scales clarification is attached only to the original solution reader", () => {
+  const record = content.find(({ id }) => id === "apho-2026-t1")!;
+  assert.equal(record.solution.format, "pdf");
+  assert.ok("editorialNote" in record.solution);
+  assert.match(record.solution.editorialNote ?? "", /^Physcratic editorial note\./);
+  assert.match(record.solution.editorialNote ?? "", /right-pan mass/);
+  assert.ok(!("editorialNote" in record.statement));
 });

@@ -298,5 +298,59 @@
   "ipho-2017-t1": {
     "title": "Dark Matter",
     "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_T1_EN.pdf"
+  },
+  "apho-2006-t1": {
+    "title": "Laser cooling of atoms",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2006-t1-statement/document.pdf"
+  },
+  "apho-2006-t3": {
+    "title": "Theoretical Question 3",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2006-t3-statement/document.pdf",
+    "editorialTitle": "Three Problems"
+  },
+  "apho-2009-t2": {
+    "title": "A Self-excited Magnetic Dynamo",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2009-t2-statement/document.pdf"
+  },
+  "apho-2009-t3": {
+    "title": "The Leidenfrost Phenomenon",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2009-t3-statement/document.pdf"
+  },
+  "apho-2011-t1": {
+    "title": "The Shockley-James Paradox",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2011-t1-statement/document.pdf"
+  },
+  "apho-2011-t3": {
+    "title": "Birthday Balloon",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2011-t3-statement/document.pdf"
+  },
+  "apho-2012-t2": {
+    "title": "Chandrasekhar Limit",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2012-t2-statement/document.pdf"
+  },
+  "apho-2013-t2": {
+    "title": "Relativistic Correction on GPS Satellite",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2013-t2-statement/document.pdf"
+  },
+  "apho-2014-t1": {
+    "title": "Question 1",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2014-t1-statement/document.pdf",
+    "editorialTitle": "Hadley Circulation"
+  },
+  "apho-2016-t2": {
+    "title": "The Expanding Universe",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2016-t2-statement/document.pdf"
+  },
+  "apho-2026-t1": {
+    "title": "Physics of Weighing Scales",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2026-t1-statement/document.pdf"
+  },
+  "apho-2026-t2": {
+    "title": "Diffraction of X-rays by Structured and Evolving Targets",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2026-t2-statement/document.pdf"
+  },
+  "apho-2026-t3": {
+    "title": "Magnetic Resonance and External Fluctuation",
+    "url": "https://physcratic.com/corpus/documents/english-apho-2026-t3-statement/document.pdf"
   }
 }

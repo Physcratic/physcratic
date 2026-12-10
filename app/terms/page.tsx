@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { TERMS_EFFECTIVE_DATE, TERMS_SECTIONS, TERMS_VERSION } from "@/lib/terms";
+import { TERMS_EFFECTIVE_DATE, TERMS_SECTIONS } from "@/lib/terms";
 
 const feedbackFormUrl = "https://tally.so/r/rD5oVX";
 
@@ -19,9 +19,7 @@ export default function TermsPage() {
         <Link href="/dashboard"><ArrowLeft data-icon="inline-start" /> Back to Physcratic</Link>
       </Button>
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-medium text-muted-foreground">Physcratic legal</p>
         <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">Terms of Service</h1>
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm leading-relaxed text-muted-foreground"><span>Effective {TERMS_EFFECTIVE_DATE}</span><span>Version {TERMS_VERSION}</span></p>
       </header>
       <section aria-labelledby="terms-profile-privacy" className="flex flex-col gap-2">
         <h2 id="terms-profile-privacy" className="text-xl font-semibold">Community profiles and privacy</h2>
@@ -54,6 +52,7 @@ export default function TermsPage() {
       <footer className="flex flex-col gap-3 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
         <p>Accept these Terms using the unchecked agreement box when creating your account.</p>
         <Link href="/sign-up" className="inline-flex min-h-11 w-fit items-center text-foreground underline underline-offset-4">Create an account</Link>
+        <p>Effective {TERMS_EFFECTIVE_DATE}</p>
       </footer>
     </main>
   );
