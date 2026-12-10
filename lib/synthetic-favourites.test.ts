@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { Pool } from "pg";
 import { createProblemStatsApi } from "./community/problem-stats-api";
-import { demoFavouritesSchema, problemStatSchema } from "./community/problem-stats-contracts";
+import { demoFavouritesSchema, reviewerFavouritesSchema, problemStatSchema } from "./community/problem-stats-contracts";
 import registry from "./community/synthetic-favourite-seeds.json";
-import { syntheticFavouriteCount, syntheticFavouriteCountsEnabled, productionReviewerFavouritesEnabled } from "./community/synthetic-favourites";
+import { syntheticFavouriteCount, syntheticFavouriteCountsEnabled, productionReviewerFavouritesEnabled, reviewerFavouriteCountForPublishedProblem } from "./community/synthetic-favourites";
 import { problemKeySchema } from "./unified-arena";
 import { applyFavouriteOverride, applyReviewerFavourites } from "./favourite-toggle";
 
@@ -146,4 +146,54 @@ test("combined demo GET includes a separate offset for guests and accounts while
   user = { id: "reviewer", emailVerified: true };
   publicRow = false;
   assert.deepEqual(await (await api(req())).json(), { problems: [] });
+});
+
+test("new published community problems have stable reviewer counts from 5 to 10, without changing the registry", () => {
+  for (const [key, count] of Object.entries(registry)) {
+    assert.equal(reviewerFavouriteCountForPublishedProblem(key), count);
+  }
+  const values = new Set<number>();
+  for (let i = 1; i <= 100; i++) {
+    const key = "authored:00000000-0000-4000-8000-" + i.toString(16).padStart(12, "0");
+    assert.equal(syntheticFavouriteCount(key), undefined);
+    const seed = reviewerFavouriteCountForPublishedProblem(key)!;
+    assert.ok(Number.isInteger(seed) && seed >= 5 && seed <= 10);
+    assert.equal(reviewerFavouriteCountForPublishedProblem(key), seed);
+    values.add(seed);
+  }
+  assert.equal(values.size, 6);
+  assert.equal(reviewerFavouriteCountForPublishedProblem("arena:later"), undefined);
+  assert.equal(reviewerFavouritesSchema.parse(5), 5);
+  assert.equal(reviewerFavouritesSchema.safeParse(4).success, false);
+  assert.equal(demoFavouritesSchema.safeParse(5).success, false);
+});
+
+test("reviewer fallback is limited to successful published-row reads with reviewer mode on", async () => {
+  const key = "authored:00000000-0000-4000-8000-000000000001";
+  let published = true, reviewer = true, preview = false;
+  const real = { key, favourites: 2, favourite: false, solves: null };
+  const client = {
+    async query(statement: string | { values: unknown[] }) {
+      if (typeof statement === "string") return;
+      assert.deepEqual(statement.values, [[key], [key.slice(9)], null]);
+      return { rows: published ? [{ ...real, favourites: "2" }] : [] };
+    },
+    release() {},
+  };
+  const api = createProblemStatsApi({
+    pool: { connect: async () => client } as unknown as Pool,
+    user: async () => null,
+    origin: () => true,
+  }, () => preview, () => reviewer);
+  const read = async () => (await api(new Request("https://test/api/community/problem-stats?" + new URLSearchParams({ keys: JSON.stringify([key]) })))).json();
+  const expected = { problems: [{ ...real, reviewerFavourites: reviewerFavouriteCountForPublishedProblem(key) }] };
+  assert.deepEqual(await read(), expected);
+  assert.deepEqual(await read(), expected);
+  reviewer = false;
+  assert.deepEqual(await read(), { problems: [real] });
+  preview = true;
+  assert.deepEqual(await read(), { problems: [real] });
+  reviewer = true;
+  published = false;
+  assert.deepEqual(await read(), { problems: [] });
 });
