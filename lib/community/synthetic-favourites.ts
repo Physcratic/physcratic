@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { demoFavouritesSchema } from "./problem-stats-contracts";
 import seeds from "./synthetic-favourite-seeds.json";
 
@@ -19,4 +20,12 @@ export function syntheticFavouriteCount(key: string): number | undefined {
 // show no on-page notice (owner decision, 10 December 2026).
 export function productionReviewerFavouritesEnabled(env: Record<string, string | undefined> = process.env): boolean {
   return env.VERCEL_ENV === "production" && env.PRODUCTION_DEMO_FAVOURITES_ENABLED === "true";
+}
+
+/** Called only for public statistics rows. Preserve the frozen seeds, then derive a stable reviewer count for new community publications. */
+export function reviewerFavouriteCountForPublishedProblem(key: string): number | undefined {
+  const existing = syntheticFavouriteCount(key);
+  if (existing !== undefined) return existing;
+  if (!key.startsWith("authored:")) return undefined;
+  return 5 + createHash("sha256").update(key).digest().readUInt32BE(0) % 6;
 }
