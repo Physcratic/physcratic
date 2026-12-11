@@ -15,7 +15,7 @@ const manual = (id: string, source: string, title: string, help: string) => labe
 const num = (id: string, source: string, title: string, target: number, unit: string, absTol: number, help: string) => label(numeric(id, title, target, unit, { absTol, relTol: 0, help }), source);
 // A value read to the precision the solution prints. relTol defaults to one percent and is loosened for two significant figures.
 const sci = (x: number) => { const [m, e] = x.toExponential().split("e"); return Math.abs(x) >= 1e6 || Math.abs(x) < 1e-4 ? m + t`\times10^{` + Number(e) + "}" : String(x); };
-const val = (id: string, source: string, title: string, target: number, unit: string, help: string, relTol = 0.01) => label(numeric(id, title, target, unit, { relTol, help, canonical: sci(target) }), source);
+const val = (id: string, source: string, title: string, target: number, unit: string, help: string, relTol = 0.01, alternatives?: string[]) => label(numeric(id, title, target, unit, { relTol, help, canonical: sci(target), alternatives }), source);
 
 export const iphoKeys2004to2013: Record<string, OlympiadKeyEntry> = {
   "ipho-2004-t3": [
@@ -410,11 +410,11 @@ export const iphoKeys2004to2013: Record<string, OlympiadKeyEntry> = {
     expr("3a", "3a", "Electrostatic energy U_c of a nucleus", t`3*Z*(Z-1)*e^2/(20*\pi*\epsilon_0*R)`, t`Z e \epsilon_0 R`, "Use Z, e, epsilon_0 and R, with the Z(Z-1) correction.", { positive: ["Z", "e", t`\epsilon_0`, "R"], ranges: { Z: [5, 50] } }),
     expr("3b", "3b", "Complete binding energy E_b", t`A*a_V-3*f^{1/3}*A^{2/3}*a_V+6*f^{2/3}*A^{1/3}*a_V-4*f*a_V-3*e^2*f^{1/3}/(20*\pi*\epsilon_0*r_N)*(A^{5/3}/4-A^{2/3}/2)`, t`A a_V f e \epsilon_0 r_N`, "Use A, a_V, f, e, epsilon_0 and r_N, with Z = A/2.", { positive: ["A", "a_V", "f", "e", t`\epsilon_0`, "r_N"], ranges: { A: [20, 200], f: [0.4, 0.7] } }),
     expr("4a", "4a", "Kinetic energy E_kin(d) of the fission products", t`-3*f^{1/3}*A^{2/3}*a_V*(2^{1/3}-1)+6*f^{2/3}*A^{1/3}*a_V*(2^{2/3}-1)-4*f*a_V-3*e^2*f^{1/3}/(20*\pi*\epsilon_0*r_N)*(A^{5/3}/4*(2^{-2/3}-1)-A^{2/3}/2*(2^{1/3}-1))-A^2*e^2/(64*\pi*\epsilon_0*d)`, t`A a_V f e \epsilon_0 r_N d`, "Use A, a_V, f, e, epsilon_0, r_N and the separation d.", { positive: ["A", "a_V", "f", "e", t`\epsilon_0`, "r_N", "d"], ranges: { A: [20, 200], f: [0.4, 0.7] } }),
-    val("4b.100", "4b", "E_kin for A = 100", -33.95, "MeV", "Enter MeV.", 0.02),
-    val("4b.150", "4b", "E_kin for A = 150", -30.93, "MeV", "Enter MeV.", 0.02),
-    val("4b.200", "4b", "E_kin for A = 200", -14.10, "MeV", "Enter MeV.", 0.02),
-    val("4b.250", "4b", "E_kin for A = 250", 15.06, "MeV", "Enter MeV.", 0.02),
-    val("4b.threshold", "4b", "Smallest A for which fission is possible", 227, "", "Enter A. The official threshold is A of 227 or more, roughly 225.", 0.015),
+    val("4b.100", "4b", "E_kin for A = 100", -33.95, "MeV", "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -33.95 MeV. The corrected formula gives -29.37 MeV. Both are accepted.", 0.02, ["-29.37"]),
+    val("4b.150", "4b", "E_kin for A = 150", -30.93, "MeV", "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -30.93 MeV. The corrected formula gives -24.94 MeV. Both are accepted.", 0.02, ["-24.94"]),
+    val("4b.200", "4b", "E_kin for A = 200", -14.10, "MeV", "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -14.10 MeV. The corrected formula gives -6.84 MeV. Both are accepted.", 0.02, ["-6.84"]),
+    val("4b.250", "4b", "E_kin for A = 250", 15.06, "MeV", "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints +15.06 MeV. The corrected formula gives +23.48 MeV. Both are accepted.", 0.02, ["23.48"]),
+    val("4b.threshold", "4b", "Smallest A for which fission is possible", 227, "", "Enter A. The official solution prints A of 227 or more from its equation (18), which carries the sign error of equation (17). The corrected formula crosses zero near A = 213, so the smallest A is 214. Both are accepted.", 0.015, ["214"]),
     val("5a", "5a", "Excitation energy of 58Ni", 10.86, "MeV", "Enter MeV. The official results are 10.866 MeV and, relativistically, 10.8636 MeV.", 0.005),
     val("5b.recoil", "5b", "Recoil energy of 58Ni", 1.1, "keV", "Enter keV.", 0.05),
     val("5b.rest", "5b", "Photon energy in the rest frame of 58Ni", 10.8633, "MeV", "Enter MeV.", 0.002),

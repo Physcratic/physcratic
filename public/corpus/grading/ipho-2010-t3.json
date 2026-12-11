@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2010-t3",
-  "version": "ae5681c658faa725c4981452caa0facbdf602eaf6266e88d6bfcced0ee41a717",
+  "version": "798ae76f7333c2432eebb3f03536ea62870e4807d969e8b6bcd883ad651fab36",
   "parts": [
     {
       "id": "1a",
@@ -252,7 +252,7 @@
       "unit": "MeV",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter MeV."
+      "help": "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -33.95 MeV. The corrected formula gives -29.37 MeV. Both are accepted."
     },
     {
       "id": "4b.150",
@@ -262,7 +262,7 @@
       "unit": "MeV",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter MeV."
+      "help": "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -30.93 MeV. The corrected formula gives -24.94 MeV. Both are accepted."
     },
     {
       "id": "4b.200",
@@ -272,7 +272,7 @@
       "unit": "MeV",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter MeV."
+      "help": "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -14.10 MeV. The corrected formula gives -6.84 MeV. Both are accepted."
     },
     {
       "id": "4b.250",
@@ -282,7 +282,7 @@
       "unit": "MeV",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter MeV."
+      "help": "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints +15.06 MeV. The corrected formula gives +23.48 MeV. Both are accepted."
     },
     {
       "id": "4b.threshold",
@@ -292,7 +292,7 @@
       "unit": "",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter A. The official threshold is A of 227 or more, roughly 225."
+      "help": "Enter A. The official solution prints A of 227 or more from its equation (18), which carries the sign error of equation (17). The corrected formula crosses zero near A = 213, so the smallest A is 214. Both are accepted."
     },
     {
       "id": "5a",
