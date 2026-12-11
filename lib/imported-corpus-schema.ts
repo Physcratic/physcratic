@@ -87,6 +87,7 @@ export const importedPdfSchema = z.object({
 });
 const documentSchema = z.union([
   importedPdfSchema.extend({
+    editorialNote: z.string().min(1).optional(),
     appendix: importedPdfSchema.extend({ label: z.string().min(1).optional() }).optional(),
   }),
   z.object({

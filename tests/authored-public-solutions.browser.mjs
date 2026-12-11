@@ -97,6 +97,7 @@ try{
  for(const width of [375,1440])for(const theme of ['light','dark']){
   const context=await browser.newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`${origin}/?theme=${theme}`);await page.getByRole('tab',{name:'Worked solution',exact:true}).waitFor();
+  assert.equal(await page.getByText('Community-authored problem. Text and diagrams as published.',{exact:true}).count(),0);
   // Hints sit in the answer column, closed. A hint not asked for is not in the page at all.
   await hintsHeading(page).waitFor();
   assert.match(await page.locator('#community-hints').innerText(),/Contains spoilers\. The community author's hints, as published\./);
@@ -188,20 +189,19 @@ try{
   const saved=await parsed(await f.author('update',req('author',{version:empty.version,content:empty.content,privateParts:empty.privateParts}),empty.id));
   await parsed(await f.author('publish',req('author',{version:saved.version,solutionPolicy:publicSolutionPolicy}),empty.id));
   const blankContext=await browser.newContext(),blank=await blankContext.newPage();await blank.goto(origin+'/?problem='+empty.id);await blank.getByRole('tab',{name:'Worked solution',exact:true}).click();await blank.getByRole('status').filter({hasText:'No worked solution has been supplied for this problem.'}).waitFor();await blankContext.close();
-  // The line under Check and the note above a manual answer name the worked solution only when its tab can show it.
+  // Community readers omit the redundant introductions, but the manual note still names the solution only when it opens.
   const manual=await f.problem('author',['manual','numeric'],false);
   const manualSaved=await parsed(await f.author('update',req('author',{version:manual.version,content:manual.content,privateParts:manual.privateParts}),manual.id));
   await parsed(await f.author('publish',req('author',{version:manualSaved.version,solutionPolicy:publicSolutionPolicy}),manual.id));
-  const fullIntro='Only final answers are checked. Review your reasoning and any self-review parts with the worked solution.';
   const compare='You can compare it with the worked solution.';
   for(const enabled of [true,false]){
    if(enabled)process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED='true';else delete process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED;
    const noteContext=await browser.newContext();await noteContext.addCookies([{name:'test_user',value:'student',url:origin}]);const notePage=await noteContext.newPage();notePage.on('pageerror',e=>errors.push(e.message));
    await notePage.goto(origin+'/?problem='+manual.id);await notePage.getByRole('tab',{name:'Worked solution',exact:true}).waitFor();
-   const intros=notePage.getByText(/^Only final answers are checked\./);await intros.first().waitFor();
+   await notePage.getByRole('heading',{name:'Step 3: Check',exact:true}).waitFor();
    const note=notePage.getByText(/^Your answer is saved to your account but not checked automatically\./);await note.waitFor();
-   assert.ok(await intros.count()>=1);
-   for(const text of await intros.allInnerTexts())assert.equal(text,enabled?fullIntro:'Only final answers are checked.');
+   assert.equal(await notePage.getByText(/^Only final answers are checked\./).count(),0);
+   assert.equal(await notePage.getByText('Community-authored problem. Text and diagrams as published.',{exact:true}).count(),0);
    assert.equal((await note.innerText()).includes(compare),enabled,'the manual note points to the solution only when it opens');
    await noteContext.close();
   }

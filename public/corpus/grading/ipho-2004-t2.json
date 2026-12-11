@@ -1,0 +1,227 @@
+{
+  "problemId": "ipho-2004-t2",
+  "version": "ac22b36620294718345a43eba33157fbcd747947723e6fee521c448149616bf3",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "Buoyant force F_B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M_A",
+        "n",
+        "g",
+        "P",
+        "D"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M_A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write D for Delta P. Use M_A, n, g, P and D."
+    },
+    {
+      "id": "b.formula",
+      "sourcePart": "b",
+      "label": "Exponent eta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "z_0",
+        "g",
+        "P_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_0, z_0, g and P_0. The official solution calls this exponent gamma."
+    },
+    {
+      "id": "b.value",
+      "sourcePart": "b",
+      "label": "Numerical value of eta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter two significant digits."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Pressure excess Delta P",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\kappa",
+        "R",
+        "T",
+        "r_0",
+        "\\lambda"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\kappa",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.1,
+          "max": 3
+        }
+      ],
+      "help": "Use kappa, R, T, r_0 and lambda."
+    },
+    {
+      "id": "c.sketch",
+      "sourcePart": "c",
+      "label": "Sketch of Delta P against lambda",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch Delta P against lambda for lambda>=1, showing the sharp rise, the maximum near lambda = 7^(1/6) and the slow decay. This sketch is self-review."
+    },
+    {
+      "id": "d.formula",
+      "sourcePart": "d",
+      "label": "Balloon parameter a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "n_0",
+        "\\lambda"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.1,
+          "max": 3
+        }
+      ],
+      "help": "Use n, n_0 and lambda."
+    },
+    {
+      "id": "d.value",
+      "sourcePart": "d",
+      "label": "Numerical value of a",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless value."
+    },
+    {
+      "id": "e.height",
+      "sourcePart": "e",
+      "label": "Final height z_f",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres, to two significant digits."
+    },
+    {
+      "id": "e.ratio",
+      "sourcePart": "e",
+      "label": "Final inflation ratio lambda_f",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter two significant digits."
+    }
+  ]
+}

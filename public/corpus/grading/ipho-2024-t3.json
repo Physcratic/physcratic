@@ -1,0 +1,594 @@
+{
+  "problemId": "ipho-2024-t3",
+  "version": "d56cfff6910cc0acf5a8c7ab3d9b246b384b1e6b718a8de59992256be41cba37",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A-1",
+      "label": "Potential phi(x,y)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_1",
+        "M_2",
+        "a",
+        "x",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M_1, M_2, a, x and y."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A-2",
+      "label": "Plot of phi(x,0)",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch phi(x,0) with its asymptotes and three maxima. Compare with the official plot. This is self-review."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A-3",
+      "label": "Ratio x_0/a",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter two significant figures."
+    },
+    {
+      "id": "a.4.a",
+      "sourcePart": "A-4",
+      "label": "Rate of change of a",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\beta",
+        "a",
+        "M_1",
+        "M_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use beta, a, M_1 and M_2."
+    },
+    {
+      "id": "a.4.p",
+      "sourcePart": "A-4",
+      "label": "Rate of change of P",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a",
+        "G",
+        "M_1",
+        "M_2",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a, G, M_1, M_2 and beta."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A-5",
+      "label": "Disc temperature T(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_1",
+        "\\beta",
+        "\\sigma",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M_1, beta, sigma and r."
+    },
+    {
+      "id": "a.6",
+      "sourcePart": "A-6",
+      "label": "Disc temperature at r = a/10",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "a.7.v",
+      "sourcePart": "A-7",
+      "label": "Maximum speed v'",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_{1f}",
+        "M_2",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_{1f}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M_2 and a, and type M_{1f} for the mass M_1' left after the explosion."
+    },
+    {
+      "id": "a.7.m",
+      "sourcePart": "A-7",
+      "label": "Minimum M_1'",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M_1",
+        "M_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M_1 and M_2."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B-1",
+      "label": "Gravitational acceleration g(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "\\rho_c",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, rho_c and r."
+    },
+    {
+      "id": "b.2.h1",
+      "sourcePart": "B-2",
+      "label": "Function h_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r",
+        "\\rho",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r, rho and gamma."
+    },
+    {
+      "id": "b.2.h2",
+      "sourcePart": "B-2",
+      "label": "Function h_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "r",
+        "K",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, r, K and gamma."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B-3",
+      "label": "Length r_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "p_c",
+        "\\rho_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, p_c and rho_c."
+    },
+    {
+      "id": "b.4.a1",
+      "sourcePart": "B-4",
+      "label": "Function A_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "x",
+        "u",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use x, u and gamma."
+    },
+    {
+      "id": "b.4.a2",
+      "sourcePart": "B-4",
+      "label": "Function A_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "x",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use x and gamma."
+    },
+    {
+      "id": "b.5",
+      "sourcePart": "B-5",
+      "label": "Function f(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "x"
+      ],
+      "symbolConditions": [],
+      "help": "Use x."
+    },
+    {
+      "id": "b.6",
+      "sourcePart": "B-6",
+      "label": "Exponent gamma",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter three significant figures."
+    },
+    {
+      "id": "b.7.rho",
+      "sourcePart": "B-7",
+      "label": "Perturbed density",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "\\epsilon"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho and epsilon to first order."
+    },
+    {
+      "id": "b.7.g",
+      "sourcePart": "B-7",
+      "label": "Perturbed acceleration",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "\\epsilon"
+      ],
+      "symbolConditions": [],
+      "help": "Use g and epsilon to first order."
+    },
+    {
+      "id": "b.8",
+      "sourcePart": "B-8",
+      "label": "Equation of motion of the shell",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the acceleration of the perturbed shell and compare with the official expression. This is self-review."
+    },
+    {
+      "id": "b.9.eq",
+      "sourcePart": "B-9",
+      "label": "Second derivative of epsilon",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "\\rho_c",
+        "\\gamma",
+        "\\epsilon"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, rho_c, gamma and epsilon."
+    },
+    {
+      "id": "b.9.gamma",
+      "sourcePart": "B-9",
+      "label": "Minimum gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the minimum gamma."
+    },
+    {
+      "id": "b.9.omega",
+      "sourcePart": "B-9",
+      "label": "Angular frequency",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "\\rho_c",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [],
+          "min": 1.5,
+          "max": 3
+        }
+      ],
+      "help": "Use G, rho_c and gamma."
+    }
+  ]
+}

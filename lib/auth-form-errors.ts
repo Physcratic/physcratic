@@ -77,3 +77,27 @@ export const VERIFICATION_MESSAGES: Record<VerificationCause, string> = {
   offline: "We could not connect. Check your internet connection and try again.",
   other: "We could not send the email. Try again in a moment.",
 };
+
+/** The sign-in page after a verification link worked. */
+export const EMAIL_VERIFIED_MESSAGE = "Email verified. You can now sign in with your credentials.";
+
+export type VerificationLinkCause = "expired" | "invalid" | "no-account";
+
+/**
+ * Why a verification link failed. Better Auth sends the reader back to the sign-in callback with `error=<code>` added,
+ * for example TOKEN_EXPIRED, INVALID_TOKEN or USER_NOT_FOUND. Any other value is treated as a link that is not valid.
+ */
+export function verificationLinkCause(error: unknown): VerificationLinkCause | null {
+  if (typeof error !== "string" || !error.trim()) return null;
+  const code = error.trim().toUpperCase();
+  if (code === "TOKEN_EXPIRED") return "expired";
+  if (code === "USER_NOT_FOUND") return "no-account";
+  return "invalid";
+}
+
+/** What the sign-in page says for each failed link, and what the button under it does. */
+export const VERIFICATION_LINK_MESSAGES: Record<VerificationLinkCause, { title: string; text: string; fix: "resend" | "sign-up" }> = {
+  expired: { title: "Verification link expired", text: "This link was more than 1 hour old, so your email is not verified yet. Request a new verification email and open the newest link.", fix: "resend" },
+  invalid: { title: "Verification link not valid", text: "This link did not work, so your email is not verified yet. Check that you opened the whole link from the email, or request a new verification email.", fix: "resend" },
+  "no-account": { title: "No account for this link", text: "We could not find the account this link belongs to. Create an account again, then open the link in the new email.", fix: "sign-up" },
+};

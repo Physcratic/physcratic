@@ -205,5 +205,29 @@ export const f2OwnerRatings: Readonly<Record<string, number>> = {
   "arena-light-and-heavy-strings-joined": 1250,
 }
 
+/** Owner-directed APhO archive expansion ratings, 8 December 2026. */
+export const aphoA2OwnerRatings: Readonly<Record<string, number>> = {
+  "apho-2006-t1": 1700,
+  "apho-2006-t3": 1650,
+  "apho-2009-t2": 1600,
+  "apho-2009-t3": 1950,
+  "apho-2011-t1": 1775,
+  "apho-2011-t3": 1925,
+  "apho-2012-t2": 1700,
+  "apho-2013-t2": 1700,
+  "apho-2014-t1": 1800,
+  "apho-2016-t2": 1750,
+  "apho-2026-t1": 1550,
+  "apho-2026-t2": 2525,
+  "apho-2026-t3": 2350,
+}
+
+/** Owner-directed EuPhO archive expansion ratings, 8 December 2026. */
+export const euphoA3OwnerRatings: Readonly<Record<string, number>> = {
+  "eupho-2026-t1": 1575,
+  "eupho-2026-t2": 2050,
+  "eupho-2026-t3": 2450,
+}
+
 /** Every owner-set rating, in chronological order. */
-export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...f2OwnerRatings }
+export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...f2OwnerRatings, ...aphoA2OwnerRatings, ...euphoA3OwnerRatings }

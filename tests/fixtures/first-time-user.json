@@ -75,6 +75,10 @@
         "path": "/dashboard/problems/ipho-2017-t2"
       },
       {
+        "name": "archive problem page with answer checks",
+        "path": "/dashboard/problems/ipho-2012-t2"
+      },
+      {
         "name": "arena problem page",
         "path": "/dashboard/problems/arena-mind-the-gap"
       },
@@ -89,6 +93,14 @@
       {
         "name": "sign in",
         "path": "/sign-in"
+      },
+      {
+        "name": "sign in after a verification link",
+        "path": "/sign-in?verified=1&returnTo=%2Fdashboard"
+      },
+      {
+        "name": "sign in after an expired verification link",
+        "path": "/sign-in?verified=1&returnTo=%2Fdashboard&error=TOKEN_EXPIRED"
       },
       {
         "name": "sign up",

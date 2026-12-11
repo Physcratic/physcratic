@@ -1,5 +1,17 @@
 # Agent handoff
 
+## Reviewer demonstration fallback for new community publications (11 December 2026)
+
+Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
+
+## Terms page presentation (10 December 2026)
+
+Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
+
+## Community reader copy cleanup (9 December 2026)
+
+Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
+
 ## Synthetic favourite counts (8 December 2026)
 
 `codex/synthetic-favourite-seeds` starts from `803d7a3`. Seeds cover all 33 Arena and 11 community IDs returned by the public catalogue at capture. The statistics GET adds `demoFavourites` to eligible rows. The account history and write paths use the existing genuine records and totals. Review the draft PR and test results before any activation. To roll back in an approved demo or Preview, unset `SYNTHETIC_FAVOURITE_COUNTS_ENABLED` and reload against the updated environment. Deployment-scoped variables take effect on that target's next authorized rollout.
@@ -844,3 +856,11 @@ Full local suites were attempted: server721 pass,48 fail,29 skip,1 TODO; compone
 ## Default Ocean colour (4 December 2026)
 
 Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
+
+## A2 APhO archive expansion (8 December 2026)
+
+Catalogue candidate on `codex/apho-a2-archive` adds 13 APhO PDF pairs with exact owner ratings and two editorial titles. PR #434 records exact-head verification. The owner accepted the pinned 2026 delegation copies and documented source limitations under the archive reuse policy. See the [verification checkpoint](BETA_READINESS.md#a2-apho-archive-expansion-8-december-2026). A3 is a separate batch after A2 acceptance. Keep the G3 Integration writer fence in place. Deployment requires separate Production approval.
+
+## A3 EuPhO archive expansion (10 December 2026)
+
+The draft on `codex/eupho-a3-archive` follows accepted A2 merge `726b0dc20da043153a6d2b5a006ae8360070f8a4`. It adds EuPhO 2026 T1–T3 at owner ratings 1575, 2050 and 2450. The archive contains 144 problems. Review the [source and verification checkpoint](BETA_READINESS.md#a3-eupho-archive-expansion-10-december-2026) and exact-head CI before separate merge approval. Keep the G3 Integration writer fence in place.

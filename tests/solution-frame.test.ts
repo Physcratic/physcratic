@@ -8,7 +8,7 @@ import { PublicSolutionUnavailable, PublicSolutionView } from "../components/aut
 
 (globalThis as { React?: typeof React }).React = React;
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
-const section = 'class="flex min-w-0 flex-col gap-5 rounded-xl border border-border bg-muted/40 p-4 text-foreground sm:p-6"';
+const section = 'class="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-muted/40 p-4 text-foreground sm:p-6"';
 const chip = (letter: string) => `<span aria-hidden="true">${letter}</span><span class="sr-only">Part ${letter}</span>`;
 const problemId = "11111111-1111-4111-8111-111111111111", revisionId = "22222222-2222-4222-8222-222222222222";
 const text = (id: string, value: string) => ({ id, kind: "text" as const, spans: [{ kind: "text" as const, text: value }] });

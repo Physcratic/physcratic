@@ -17,6 +17,7 @@ test("all current imported editions have verified host metadata", () => {
 
 test("hosts depend on both competition and year", () => {
   assert.equal(olympiadHost("IPhO", 2025)?.country, "France")
+  assert.deepEqual(olympiadHost("APhO", 2026), { country: "South Korea", flags: ["kr"] })
   assert.equal(olympiadHost("APhO", 2025)?.country, "Saudi Arabia")
   assert.equal(olympiadHost("EuPhO", 2025)?.country, "Bulgaria")
   assert.deepEqual(olympiadHost("IPhO", 2016), { country: "Switzerland and Liechtenstein", flags: ["ch", "li"] })

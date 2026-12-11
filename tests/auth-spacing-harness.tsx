@@ -6,6 +6,6 @@ const router = { back() {}, forward() {}, refresh() {}, hmrRefresh() {}, push() 
 const p = location.pathname;
 createRoot(document.getElementById("root")!).render(
   <AppRouterContext.Provider value={router}>
-    {p === "/sign-in" ? <AuthForm mode="sign-in" returnTo="/dashboard" /> : p === "/sign-up-plain" ? <AuthForm mode="sign-up" returnTo="/dashboard" /> : <AuthForm mode="sign-up" returnTo="/dashboard" publicProfileSignup />}
+    {p === "/sign-in" ? <AuthForm mode="sign-in" returnTo="/dashboard" /> : p === "/sign-in-verified" ? <AuthForm mode="sign-in" returnTo="/dashboard" verified /> : p.startsWith("/sign-in-error/") ? <AuthForm mode="sign-in" returnTo="/dashboard" verified verificationError={p.slice("/sign-in-error/".length)} /> : p === "/sign-up-plain" ? <AuthForm mode="sign-up" returnTo="/dashboard" /> : <AuthForm mode="sign-up" returnTo="/dashboard" publicProfileSignup />}
   </AppRouterContext.Provider>,
 );

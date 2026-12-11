@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "importedOn": "2026-12-07",
-  "count": 128,
+  "importedOn": "2026-12-10",
+  "count": 144,
   "problems": [
     {
       "id": "ipho-2026-t1",
@@ -2381,6 +2381,360 @@
           "kind": "solution",
           "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_S1_EN.pdf",
           "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2006-t1",
+      "path": "/corpus/english-problems/apho-2006-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2006-t1-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2006_Q1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2006-t1-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2006_S1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2006-t3",
+      "path": "/corpus/english-problems/apho-2006-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2006-t3-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2006_Q3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2006-t3-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2006_S3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2009-t2",
+      "path": "/corpus/english-problems/apho-2009-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2009-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2009_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2009-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2009_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2009-t3",
+      "path": "/corpus/english-problems/apho-2009-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2009-t3-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2009_Q3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2009-t3-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2009_S3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2011-t1",
+      "path": "/corpus/english-problems/apho-2011-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2011-t1-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2011_Q1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2011-t1-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2011_S1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2011-t3",
+      "path": "/corpus/english-problems/apho-2011-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2011-t3-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2011_Q3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2011-t3-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2011_S3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2012-t2",
+      "path": "/corpus/english-problems/apho-2012-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2012-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2012_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2012-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2012_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2013-t2",
+      "path": "/corpus/english-problems/apho-2013-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2013-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2013_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2013-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2013_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2014-t1",
+      "path": "/corpus/english-problems/apho-2014-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2014-t1-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2014_Q1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2014-t1-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2014_S1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2016-t2",
+      "path": "/corpus/english-problems/apho-2016-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2016-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2016_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2016-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2016_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2026-t1",
+      "path": "/corpus/english-problems/apho-2026-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t1-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2026_Q1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified. The statement retains its Delegation Print watermark."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t1-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2026_S1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified."
+        }
+      ]
+    },
+    {
+      "id": "apho-2026-t2",
+      "path": "/corpus/english-problems/apho-2026-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2026_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified. The statement retains its Delegation Print watermark."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2026_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified."
+        }
+      ]
+    },
+    {
+      "id": "apho-2026-t3",
+      "path": "/corpus/english-problems/apho-2026-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t3-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2026_Q3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified. The statement retains its Delegation Print watermark."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t3-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2026_S3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t1",
+      "path": "/corpus/english-problems/eupho-2026-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t2",
+      "path": "/corpus/english-problems/eupho-2026-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t3",
+      "path": "/corpus/english-problems/eupho-2026-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
         }
       ]
     }

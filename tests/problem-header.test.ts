@@ -11,7 +11,7 @@ import { ArenaProblemReader } from "../components/physics/arena-problem-reader";
 import { ImportedProblemReader } from "../components/physics/imported-problem-reader";
 import { CrumbTrail } from "../components/problems/problem-links";
 import { catalogProblems } from "../lib/corpus-catalog";
-import { iphoA1OwnerRatings } from "../lib/owner-ratings";
+import { aphoA2OwnerRatings, euphoA3OwnerRatings, iphoA1OwnerRatings } from "../lib/owner-ratings";
 import arena from "../lib/arena/index.json";
 import { jsonLdScript, problemCrumbs, problemPageGraph } from "../lib/seo/json-ld";
 import { allProblemPages, findProblemPage } from "../lib/seo/problem-pages";
@@ -52,12 +52,12 @@ test("the breadcrumb is for guests and crawlers, not for a signed-in person", ()
   assert.match(html, /href="\/problems"/);
 });
 
-// Originals added after the beginner set F1 of 14 November 2026 are new pages, so they sit outside the fixed digest.
+// Later originals and imports sit outside the fixed digest of historical pages.
 const laterOriginals = new Set((arena.problems as ArenaCatalogEntry[]).filter((entry) => entry.original && entry.importedOn !== "2026-11-14").map((entry) => entry.id));
 
 test("historical pages outside the approved title changes retain byte-identical structured data", () => {
   const editorialIds = catalogProblems.filter((problem) => problem.titleOrigin === "editorial").map((problem) => problem.id);
-  const excluded = new Set([...laterOriginals, ...Object.keys(iphoA1OwnerRatings), ...editorialIds]);
+  const excluded = new Set([...laterOriginals, ...Object.keys(iphoA1OwnerRatings), ...Object.keys(aphoA2OwnerRatings), ...Object.keys(euphoA3OwnerRatings), ...editorialIds]);
   assert.equal(allProblemPages().length, 141 + excluded.size);
   const pages = allProblemPages().filter((page) => !excluded.has(page.id));
   const hash = createHash("sha256");

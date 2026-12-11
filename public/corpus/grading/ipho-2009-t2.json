@@ -1,0 +1,974 @@
+{
+  "problemId": "ipho-2009-t2",
+  "version": "c6bfe96c9153c0458b207e613a0b2193f08dbb365a623e01b27fb4c86dde4204",
+  "parts": [
+    {
+      "id": "1a",
+      "sourcePart": "1a",
+      "label": "Resonance condition, omega_0 in terms of omega_L",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_L",
+        "v",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the value of omega_0 at resonance. Use omega_L, v and c. In parts 1 to 6 write hbar*q as hbar*omega_L/c and keep first order terms only."
+    },
+    {
+      "id": "1b",
+      "sourcePart": "1b",
+      "label": "Atom momentum after absorption",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "\\hbar",
+        "\\omega_L",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, v, hbar, omega_L and c."
+    },
+    {
+      "id": "1c",
+      "sourcePart": "1c",
+      "label": "Atom energy after absorption",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "\\hbar",
+        "\\omega_L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, v, hbar and omega_L."
+    },
+    {
+      "id": "2a",
+      "sourcePart": "2a",
+      "label": "Energy of the photon emitted along -x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar and omega_L."
+    },
+    {
+      "id": "2b",
+      "sourcePart": "2b",
+      "label": "Momentum of the photon emitted along -x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_L",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the signed x component."
+    },
+    {
+      "id": "2c",
+      "sourcePart": "2c",
+      "label": "Atom momentum after emission along -x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m and v."
+    },
+    {
+      "id": "2d",
+      "sourcePart": "2d",
+      "label": "Atom energy after emission along -x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m and v."
+    },
+    {
+      "id": "3a",
+      "sourcePart": "3a",
+      "label": "Energy of the photon emitted along +x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_L",
+        "v",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, omega_L, v and c."
+    },
+    {
+      "id": "3b",
+      "sourcePart": "3b",
+      "label": "Momentum of the photon emitted along +x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_L",
+        "v",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the signed x component."
+    },
+    {
+      "id": "3c",
+      "sourcePart": "3c",
+      "label": "Atom momentum after emission along +x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "\\hbar",
+        "\\omega_L",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, v, hbar, omega_L and c."
+    },
+    {
+      "id": "3d",
+      "sourcePart": "3d",
+      "label": "Atom energy after emission along +x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "\\hbar",
+        "\\omega_L",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, v, hbar, omega_L and c."
+    },
+    {
+      "id": "4a",
+      "sourcePart": "4a",
+      "label": "Average energy of an emitted photon",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_L",
+        "v",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, omega_L, v and c."
+    },
+    {
+      "id": "4b",
+      "sourcePart": "4b",
+      "label": "Average momentum of an emitted photon",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the average to the order kept in the problem."
+    },
+    {
+      "id": "4c",
+      "sourcePart": "4c",
+      "label": "Average atom energy after emission",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "\\hbar",
+        "\\omega_L",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, v, hbar, omega_L and c."
+    },
+    {
+      "id": "4d",
+      "sourcePart": "4d",
+      "label": "Average atom momentum after emission",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "\\hbar",
+        "\\omega_L",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, v, hbar, omega_L and c."
+    },
+    {
+      "id": "5a",
+      "sourcePart": "5a",
+      "label": "Average energy change",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_L",
+        "v",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, omega_L, v and c."
+    },
+    {
+      "id": "5b",
+      "sourcePart": "5b",
+      "label": "Average momentum change",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_L",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, omega_L and c."
+    },
+    {
+      "id": "6a",
+      "sourcePart": "6a",
+      "label": "Average energy change, beam along +x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_P",
+        "v",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_P",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write omega_P for the laser frequency omega_L prime. Use hbar, omega_P, v and c."
+    },
+    {
+      "id": "6b",
+      "sourcePart": "6b",
+      "label": "Average momentum change, beam along +x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_P",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_P",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write omega_P for the laser frequency omega_L prime. Use hbar, omega_P and c."
+    },
+    {
+      "id": "7a",
+      "sourcePart": "7a",
+      "label": "Force on the atomic beam",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega_R",
+        "\\omega_0",
+        "\\omega_L",
+        "v",
+        "c",
+        "\\Gamma",
+        "N",
+        "\\hbar",
+        "q"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega_R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 0.3
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega_R, omega_0, omega_L, v, c, Gamma, N, hbar and q."
+    },
+    {
+      "id": "8a",
+      "sourcePart": "8a",
+      "label": "Force to first order in v",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "\\hbar",
+        "q",
+        "\\Omega_R",
+        "\\Gamma",
+        "\\omega_0",
+        "\\omega_L",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega_R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\omega_L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N, hbar, q, Omega_R, Gamma, omega_0, omega_L and v."
+    },
+    {
+      "id": "8b",
+      "sourcePart": "8b",
+      "label": "Condition for a positive force",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the inequality between omega_0 and omega_L. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "8c",
+      "sourcePart": "8c",
+      "label": "Condition for zero force",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the relation between omega_0 and omega_L. This is self-review."
+    },
+    {
+      "id": "8d",
+      "sourcePart": "8d",
+      "label": "Condition for a negative force",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the inequality between omega_0 and omega_L. This is self-review."
+    },
+    {
+      "id": "8e",
+      "sourcePart": "8e",
+      "label": "Slowing condition for atoms moving along -x",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the inequality between omega_0 and omega_L. This is self-review."
+    },
+    {
+      "id": "9a",
+      "sourcePart": "9a",
+      "label": "Velocity after time tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "\\beta",
+        "\\tau",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write the low velocity force as F = -beta*v. Use v_0, beta, tau and m."
+    },
+    {
+      "id": "9b",
+      "sourcePart": "9b",
+      "label": "Temperature after time tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_0",
+        "\\beta",
+        "\\tau",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use T_0, beta, tau and m, with beta from F = -beta*v."
+    }
+  ]
+}

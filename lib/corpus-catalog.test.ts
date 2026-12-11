@@ -1,4 +1,4 @@
-import { iphoA1OwnerRatings } from "./owner-ratings";
+import { aphoA2OwnerRatings, euphoA3OwnerRatings, iphoA1OwnerRatings } from "./owner-ratings";
 import { getEstimatedProblemElo } from "./problem-archive";
 import { findProblemPage } from "./seo/problem-pages";
 import assert from "node:assert/strict";
@@ -205,7 +205,7 @@ test("every external statement and solution has recorded successful URL verifica
         );
       else assert.ok(verified.has(url), `${problem.id}: ${url}`);
     }
-    assert.equal(problem.checkedOn, problem.id in iphoA1OwnerRatings ? "2026-12-07" : problem.year === 2026 ? "2026-11-10" : addedOn20261114.has(problem.id) ? "2026-11-14" : problem.sourceKind === "english-archive" ? "2026-10-31" : "2026-10-28")
+    assert.equal(problem.checkedOn, problem.id in euphoA3OwnerRatings ? "2026-12-10" : problem.id in aphoA2OwnerRatings ? "2026-12-08" : problem.id in iphoA1OwnerRatings ? "2026-12-07" : problem.year === 2026 ? "2026-11-10" : addedOn20261114.has(problem.id) ? "2026-11-14" : problem.sourceKind === "english-archive" ? "2026-10-31" : "2026-10-28")
     if (problem.sourceKind === "official-bundle") {
       assert.equal(problem.statementUrl, problem.solutionUrl);
       assert.match(
@@ -349,13 +349,15 @@ test("catalog export and original pilot endpoint remain separate downloadable JS
   );
 });
 
-test("the five A1 editorial titles replace only the display titles", () => {
+test("owner-approved editorial titles replace only the display titles", () => {
   const titles = {
     "apho-2015-t1": "Fractional Quantum Hall Effect (FQHE)",
     "apho-2015-t3": "Fabry-Perot (F-P) Etalon",
     "apho-2014-t2": "Electron Biprism",
     "apho-2014-t3": "Gravitational Lensing",
     "ipho-2014-t1": "Three Problems",
+    "apho-2006-t3": "Three Problems",
+    "apho-2014-t1": "Hadley Circulation",
   };
   assert.deepEqual(
     catalogProblems.filter((problem) => problem.titleOrigin === "editorial").map(({ id }) => id).sort(),
@@ -376,4 +378,8 @@ test("the five A1 editorial titles replace only the display titles", () => {
     { id: "ipho-2014-t1", title: "Three Problems" },
   ]);
   assert.equal(both[1].sourceTitle, "Problem 1");
+  const apho = filterCatalog({ query: "Three Problems", competition: "APhO" });
+  assert.deepEqual(apho.map(({ id }) => id), ["apho-2006-t3"]);
+  assert.equal(apho[0].sourceTitle, "Theoretical Question 3");
+  assert.equal(catalogProblems.find(({ id }) => id === "apho-2014-t1")?.sourceTitle, "Question 1");
 });

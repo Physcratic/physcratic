@@ -1,0 +1,292 @@
+{
+  "problemId": "ipho-2022-t1",
+  "version": "51613c707645f4f3e9d788c077e154feab50208ca13c16b998051fca7f0bb365",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Force between the two disc magnets",
+      "kind": "numeric",
+      "unit": "mN",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millinewtons."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Equivalent ring current I",
+      "kind": "numeric",
+      "unit": "kA",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kiloamperes."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Force at L = 5 mm",
+      "kind": "numeric",
+      "unit": "N",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Maximal chain length l",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "Field magnitude B at P",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "J",
+        "\\mu_0",
+        "\\delta",
+        "r",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "J",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use J, mu_0, delta and r. A form with the ball moment m is also accepted."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Field lines near the plate",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the three field lines and compare with the official figure. This drawing is self-review."
+    },
+    {
+      "id": "b.2.direction",
+      "sourcePart": "B.2",
+      "label": "Stable magnetisation direction",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Tick the stable direction(s) and compare with the official answer, which has the moment perpendicular to the plate. This is self-review."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Normal force on the plate",
+      "kind": "numeric",
+      "unit": "N",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons."
+    },
+    {
+      "id": "b.3.formula",
+      "sourcePart": "B.3",
+      "label": "Force F on each plate",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "J",
+        "\\mu_0",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "J",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use J, mu_0 and the magnet diameter d."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Force F on each plate",
+      "kind": "numeric",
+      "unit": "N",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter newtons."
+    },
+    {
+      "id": "c.1.config",
+      "sourcePart": "C.1",
+      "label": "Magnetisation pattern and stability",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the arrows and justify stability. Compare with the official configuration. This is self-review."
+    },
+    {
+      "id": "c.1.order",
+      "sourcePart": "C.1",
+      "label": "Order type",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 for ferromagnetic or 2 for antiferromagnetic."
+    },
+    {
+      "id": "c.1.formula",
+      "sourcePart": "C.1",
+      "label": "Work to pull out one magnet",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "m",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, the ball moment m and delta."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Work to pull out one magnet",
+      "kind": "numeric",
+      "unit": "mJ",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millijoules."
+    },
+    {
+      "id": "c.2.config",
+      "sourcePart": "C.2",
+      "label": "Magnetisation pattern and stability",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the arrows and justify stability. Compare with the official configuration. This is self-review."
+    },
+    {
+      "id": "c.2.order",
+      "sourcePart": "C.2",
+      "label": "Order type",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter 1 for ferromagnetic or 2 for antiferromagnetic."
+    },
+    {
+      "id": "c.2.formula",
+      "sourcePart": "C.2",
+      "label": "Work to pull out one magnet",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "m",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, the ball moment m and delta."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Work to pull out one magnet",
+      "kind": "numeric",
+      "unit": "mJ",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millijoules."
+    }
+  ]
+}
