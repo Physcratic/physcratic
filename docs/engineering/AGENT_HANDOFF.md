@@ -868,3 +868,9 @@ The draft on `codex/eupho-a3-archive` follows accepted A2 merge `726b0dc20da0431
 ## Studio landing layout (12 December 2026)
 
 [Draft PR #493](https://github.com/Physcratic/physcratic/pull/493) places problem creation beside the saved-work list on desktop and first on phones. Recovery follows the library. The Desktop checkout keeps its Drafts and Uploaded disclosures, split editor and development-only contest hub. The PR applies the layout to the library already present on main. No database, flag or operator changes are needed. Synthetic Chromium checks passed at 390px and 1440px, including failure and retry, keyboard access and the blank-editor round trip. Next is owner review and exact-head CI before any merge.
+
+## Studio creation tools (12 December 2026)
+
+[Draft PR #493](https://github.com/Physcratic/physcratic/pull/493) adds a three-part problem starter, title search across loaded problems and a published-reader shortcut. Verified authors can create a contest sheet that stays in their tab, reorder questions, download plain text and print or save a PDF. The existing server authorization and publication confirmation still govern online contests. Organizer controls load on demand. New contests start empty, with the previous archive selection available as an explicit preset.
+
+The isolated Chromium suites cover 390px and 1440px, account changes, denied access, recovery, search, printing, downloads, sample draft creation and updates, and cancelling publication review. No live write was used. No migration, access grant or deployment is required for review. Check exact-head CI and obtain owner approval before merge or deployment.

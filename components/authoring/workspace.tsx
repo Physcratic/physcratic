@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { designSystem as ds } from "@/lib/design-system";
 import { typography } from "@/lib/typography";
+import { matchingProblems, StudioProblemSearch } from "./studio-problem-search";
 import { StudioLandingColumns } from "./studio-landing-layout";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, FilePlus2, FileText } from "lucide-react";
@@ -20,12 +21,12 @@ import { PdfDropZone, deleteUpload, uploadPdf, type DropProgress, type DropResul
 import { AuthorCredit } from "./author-credit";
 import { ProblemEditor } from "./problem-editor";
 import { ConfirmProvider, useConfirm } from "./confirm-sheet";
-import { ensureSimpleShape } from "./simple-model";
+import { addPart, ensureSimpleShape } from "./simple-model";
 import { requestFailureMessage } from "@/lib/request-failure";
 import { failureCopy } from "@/lib/request-failure-copy";
 
 /** A new problem that lives only in this tab until the first edit saves it. */
-function blankDraft(): EditorDraft {
+function blankDraft(parts = 1): EditorDraft {
   const draft: EditorDraft = {
     problemId: crypto.randomUUID(),
     version: 1,
@@ -35,6 +36,7 @@ function blankDraft(): EditorDraft {
   };
   // The editor starts with its one part.
   ensureSimpleShape(draft);
+  for (let i = 1; i < parts; i++) addPart(draft);
   return draft;
 }
 
@@ -46,7 +48,7 @@ type DraftItem = {
   updatedAt: string;
 };
 /** Problem Studio's drafts list and editor. One confirm sheet serves every confirm inside it. */
-export function AuthoringWorkspace(props: { userId: string; publicSolutionsEnabled?: boolean; authorCreditEnabled?: boolean }) {
+export function AuthoringWorkspace(props: { userId: string; publicSolutionsEnabled?: boolean; authorCreditEnabled?: boolean; startNew?: boolean; initialParts?: number }) {
   return (
     <ConfirmProvider>
       <WorkspaceBody {...props} />
@@ -55,18 +57,20 @@ export function AuthoringWorkspace(props: { userId: string; publicSolutionsEnabl
 }
 
 function WorkspaceBody({
-  userId, publicSolutionsEnabled = false, authorCreditEnabled = false,
-}: { userId: string; publicSolutionsEnabled?: boolean; authorCreditEnabled?: boolean }) {
+  userId, publicSolutionsEnabled = false, authorCreditEnabled = false, startNew = false, initialParts = 1,
+}: { userId: string; publicSolutionsEnabled?: boolean; authorCreditEnabled?: boolean; startNew?: boolean; initialParts?: number }) {
   const confirm = useConfirm();
   const [items, setItems] = useState<DraftItem[]>([]),
     [cursor, setCursor] = useState<string | null>(null);
+  const [problemQuery, setProblemQuery] = useState("");
+  const matches = matchingProblems(items, problemQuery);
   const [selected, setSelected] = useState<EditorDraft | null>(null);
   // The sheet answers later than the click. A list action reads its row again from the latest list.
   const itemsRef = useRef(items);
   itemsRef.current = items;
   /** "list": My drafts, where Problem Studio opens. "new": the editor on a blank problem that is saved at the first edit. */
-  const [view, setView] = useState<"new" | "list">("list");
-  const [fresh, setFresh] = useState<EditorDraft>(() => blankDraft());
+  const [view, setView] = useState<"new" | "list">(startNew ? "new" : "list");
+  const [fresh, setFresh] = useState<EditorDraft>(() => blankDraft(initialParts));
   const [busy, setBusy] = useState(true),
     [error, setError] = useState("");
   const [cleanupNotice, setCleanupNotice] = useState("");
@@ -145,7 +149,8 @@ function WorkspaceBody({
         ? `${why} ${files} kept in a new draft in My drafts.${limited ? " Delete old uploads in its More options removes them after 24 hours." : ""}`
         : `${why} An empty draft was kept. It is in My drafts.` };
     }
-    await open(created.problemId);
+    const openError = await open(created.problemId);
+    if (openError) { await list(); return { error: `The PDFs were saved. Open the new draft from your list. ${openError}` }; }
     return { done: "Uploaded. Opening the draft." };
   }
   useEffect(() => {
@@ -236,6 +241,8 @@ function WorkspaceBody({
           <PdfDropZone disabled={busy} onPdfs={draftFromPdfs} />
         </>}>
           <h2 className={typography.sectionTitle}>Saved problems</h2>
+          {(items.length > 1 || cursor || problemQuery) && <StudioProblemSearch query={problemQuery} change={setProblemQuery} more={Boolean(cursor)} />}
+          {problemQuery.trim() && !busy && !error && <p role="status" className={typography.body}>{matches.length === 1 ? "1 matching problem" : `${matches.length} matching problems`}</p>}
           {(error || refreshRequired) && (
             <div
               role="alert"
@@ -267,7 +274,7 @@ function WorkspaceBody({
                 </div>
               ))
             ) : items.length
-              ? items.map((item) => (
+              ? matches.map((item) => (
                   <article
                     key={item.problemId}
                     className={ds.layout.workRow}
@@ -296,6 +303,7 @@ function WorkspaceBody({
                           {item.title || "untitled problem"}
                         </span>
                       </Button>
+                      {item.state === "published" && <Button asChild variant="outline"><Link href={`/dashboard/authored/${encodeURIComponent(item.problemId)}`}>View published problem<span className="sr-only"> {item.title}</span></Link></Button>}
                       {item.state === "published" && (
                         <Button
                           type="button"

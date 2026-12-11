@@ -37,6 +37,13 @@ try {
     await retry.press("Enter");
     const draft = page.getByRole("heading", { name: "Pendulum draft" });
     await draft.waitFor();
+    const search = page.getByLabel("Find a saved problem");
+    await search.fill("pendulum");
+    assert.equal(await page.getByRole("heading", { name: "Published mechanics problem" }).count(), 0);
+    await search.fill("");
+    await page.getByRole("link", { name: /View published problem/ }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "Start a three-part problem" }).getAttribute("href"), "/dashboard/author?new=parts");
+    assert.equal(await page.getByRole("link", { name: "Create a contest" }).getAttribute("href"), "/dashboard/author?tool=contest");
     const create = await page.getByRole("region", { name: "Start a problem" }).boundingBox();
     const library = await page.getByRole("region", { name: "Your problem library" }).boundingBox();
     assert.ok(width < 500 ? library.y >= create.y + create.height - 1 : library.x >= create.x + create.width - 1);
@@ -47,6 +54,9 @@ try {
     await page.getByRole("button", { name: "New problem", exact: true }).press("Enter");
     await page.getByRole("button", { name: "Back to drafts" }).press("Enter");
     await draft.waitFor();
+    await page.goto("http://localhost/dashboard/author?new=parts");
+    await page.getByRole("button", { name: "Back to drafts" }).waitFor();
+    assert.equal(await page.locator('[data-simple-field^="q:"]').count(), 3);
     assert.deepEqual(errors, []);
     await page.close();
     console.log(`PASS Studio layout, library retry, disclosures and editor round trip at ${width}px`);

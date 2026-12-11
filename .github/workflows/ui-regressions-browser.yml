@@ -72,6 +72,10 @@ jobs:
         run: node tests/library-tags.browser.mjs
       - name: Checkbox size and radius
         run: node --import tsx tests/checkbox-radius.browser.mjs
+      - name: Studio creation, library and contest tools
+        run: |
+          node tests/studio-workspace-layout.browser.mjs
+          node tests/studio-contest-tools.browser.mjs
       - name: Contest session
         run: node --import tsx tests/contest-session.browser.mjs
       - name: Olympiad host flags

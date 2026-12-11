@@ -29,7 +29,7 @@ test("New problem is a button of the shared 44px size, and the list is the page'
 
 test("the page gates are unchanged: signed out goes to sign in, unverified sees the verify message, only then the workspace", () => {
   const page = readFileSync(join(process.cwd(), "app/dashboard/author/page.tsx"), "utf8");
-  const signedOut = page.indexOf('redirect("/sign-in?returnTo=%2Fdashboard%2Fauthor")');
+  const signedOut = page.indexOf('if (!session?.user) redirect(signInPath)');
   const unverified = page.indexOf("session.user.emailVerified !== true");
   const message = page.indexOf("Verify your email to start authoring");
   const workspace = page.indexOf("<AuthoringWorkspace");
