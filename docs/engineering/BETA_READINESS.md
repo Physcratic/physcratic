@@ -11,6 +11,18 @@
 - **Pinned files.** The four lists CI checks list no file this change touches, and all four pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins the workflow and this document but is historical and already fails 28 lines on main, so it was not refreshed.
 - **Not done.** No nightly or post merge full sweep. It is described in the PR as an option only.
 
+## APhO 2018 to 2025 keys accept the value behind official errors (11 December 2026)
+
+- **Problem.** Several keys in `lib/olympiad/keys-apho-2018-2025.ts` copied an official error as printed, with no note, so a correct answer was rejected. Each row was re-derived from the problem's own data on the cited page before any edit.
+- **Helper.** The file's `num` helper now takes an optional list of alternative values and passes it to `numeric()`, the same way #484 did for the other key files. Each alternative is judged with the part's own relative tolerance.
+- **Second value accepted, with a help note.** apho-2024-t3 e.2 also accepts 2.83e39 W (W = mc^2/2, the official evaluates mc^2). apho-2024-t3 e.1.wavelength also accepts 2.43e-3 nm (hc over 0.511 MeV, the official prints 0.000002 nm). apho-2023-t3 a.1.value also accepts 1.0e-4 s, a.2.q0 also accepts 113 kPa and a.2.pc also accepts 330 Pa (Table 1 values, the official uses q_0 = 170 kPa). apho-2019-t2 a.6.m1 and a.6.m2 also accept the official kg/s numbers 2.8e19 and 5.2e19 in the Mt/s box. apho-2023-t1 e.3.h declares n_ion and also accepts the printed form multiplied by n_ion, which eq (34) times tau_h gives.
+- **Widened.** apho-2024-t3 f.2.energy 1% to 12% and f.2.field 3% to 6%, so the route from 4.5e37 J (1.93e37 J, 2.20e-7 T) passes. apho-2022-t3 e.1 1% to 5%. The official marking allows 10%.
+- **Help note only.** apho-2018-t2 4.2.min and 4.2.max (the 107000 km tower gives about 0.37 and 3.9 AU, the printed 0.43 and 5.3 AU could not be reproduced), apho-2019-t2 a.9 (the printed Pi and F_Pr give 132 % or 57 %, not 40 %), apho-2023-t3 b.3 (eq (29) gives 13.8 kPa, not 10 Pa) and apho-2023-t1 c.2 (the official approximation drops the (1 - h/R_E) factor eq (9) says changes the density about 7.5 times). Accepted values and tolerances are unchanged.
+- **Generated files.** `pnpm run build:arena` rewrote six files in `public/corpus/grading/`. Their sizes and hashes are updated in `lib/corpus/import-manifest.json`. No part id changed.
+- **Pinned files.** The four lists CI checks pass and list none of these files.
+- **Tests.** `lib/olympiad-key-alternatives.test.ts` gains seven two-value cases, three widened-band cases, the n_ion form and the note-only parts keeping no alternative. Typecheck, lint, `pnpm run test:server` (1670 pass, 0 fail) and `pnpm test:ui` (566 pass, 0 fail).
+
+
 ## Olympiad keys accept the second official value (11 December 2026)
 
 - **Problem.** Some official solutions print two variants, or print a value with an error, so the key accepted only one of two right answers. Numeric parts can read `alternatives` since the numeric alternatives change, but the local helpers in three key files did not pass them through.
