@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2023-t1",
-  "version": "9acb2908f1fa69bdfa5dd03a6fff1e99fe7929258429ca74029324fb35370daa",
+  "version": "35aba7dcc751e11956a5e909a33bbe7499ed1040622c0a3c55a02c2aea78bcec",
   "parts": [
     {
       "id": "a.1",
@@ -689,7 +689,7 @@
           "max": 3
         }
       ],
-      "help": "Use M_S, h_0, rho_0, S, g_0, R_E and h."
+      "help": "Use M_S, h_0, rho_0, S, g_0, R_E and h. This is the official approximation. Its exponent h/h_0 drops the factor (1 - h/R_E) that the same solution keeps in eq (8), which eq (9) shows changes the density about 7.5 times at 400 km."
     },
     {
       "id": "d.1.f",
@@ -1047,7 +1047,8 @@
         "R_E",
         "M_S",
         "g_0",
-        "z_h"
+        "z_h",
+        "n_{ion}"
       ],
       "symbolConditions": [
         {
@@ -1091,9 +1092,15 @@
           "assumptions": [
             "positive"
           ]
+        },
+        {
+          "symbol": "n_{ion}",
+          "assumptions": [
+            "positive"
+          ]
         }
       ],
-      "help": "Enter the expression as the official solution prints it. Use e, B, S, R_E, M_S, g_0 and z_h."
+      "help": "Use e, B, S, R_E, M_S, g_0, z_h and n_ion. The official solution prints this without n_ion, but eq (34) times tau_h gives a factor n_ion, and without it the result has units of m^4 rather than m. Both forms are accepted."
     },
     {
       "id": "f.1",
