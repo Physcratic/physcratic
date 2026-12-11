@@ -1,3 +1,16 @@
+## Native keyed sweep in its own sharded jobs (11 December 2026)
+
+- **Problem.** The `browser` job in `.github/workflows/public-library-browser.yml` ran the native keyed sweep inline. A full sweep opens every keyed problem as a verified and a guest session, about 20 seconds a problem. With 127 keyed problems it took 61 minutes on one PR against a 75 minute limit, and 16 more keys are coming.
+- **Change.** The sweep left the `browser` job and now runs in three jobs in the same workflow. `native-sweep-plan` ("Native keyed sweep plan") applies the same rules once and writes a plan. `native-sweep-shard` ("Native keyed sweep shard N") is a matrix with one job per shard. `native-sweep` ("Native keyed sweep") fails unless the plan and every shard passed and every planned problem passed exactly once in each session.
+- **Selection unchanged.** `selectKeyedProblems` and `fullRunPaths` in `tests/native-olympiad-selection.mjs` are untouched. A PR still gets the fixed sample, the first key only problem and its changed problems, or every keyed problem when grading code, the grade route, the answer UI or the sweep's own files changed, or when the base diff cannot be read.
+- **Sharding.** The plan deals the selected problems round robin by index into `ceil(selected / 36)` shards, at least 1 and at most 8. A sample run stays in one shard. 127 problems make 4 shards of 31 or 32, and 143 still make 4. The cap covers 288 problems before shards grow past about 36. Shards use standard `ubuntu-24.04` runners and the repository is public.
+- **Limits.** `browser` goes from 75 to 30 minutes. The plan job has 15, each shard 40, the final check 10.
+- **Check names.** `browser` keeps its id and name. The new checks are "Native keyed sweep plan", "Native keyed sweep shard 1" and up, and "Native keyed sweep". The main ruleset requires status checks with an empty list today, so no required check changes. If the owner wants the sweep required, "Native keyed sweep" is the stable name. Shard names depend on the shard count.
+- **Artifacts.** `native-archive-screenshots` becomes `native-archive-screenshots-N`, one per shard. Each shard also uploads `native-sweep-result-N` for the final check.
+- **Tests.** `tests/native-olympiad-selection.test.ts` adds sharding tests: every count from 1 to 328 puts each problem in exactly one shard with sizes at most one apart, the shard count rule, round robin order, plan lookup, the final check failing on a missing shard or session, a duplicate, a changed shard or an extra result, and planned ids equal to the selected ids. The existing selection tests are unchanged and pass.
+- **Pinned files.** The four lists CI checks list no file this change touches, and all four pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins the workflow and this document but is historical and already fails 28 lines on main, so it was not refreshed.
+- **Not done.** No nightly or post merge full sweep. It is described in the PR as an option only.
+
 ## Olympiad keys accept the second official value (11 December 2026)
 
 - **Problem.** Some official solutions print two variants, or print a value with an error, so the key accepted only one of two right answers. Numeric parts can read `alternatives` since the numeric alternatives change, but the local helpers in three key files did not pass them through.

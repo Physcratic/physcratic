@@ -23,9 +23,9 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    # Full guest and verified sweeps scale with the growing keyed archive.
-    # At 69 problems the verified sweep alone took about 12 minutes.
-    timeout-minutes: 75
+    # The native keyed sweep runs in the native-sweep jobs below, so this job no longer grows with the keyed archive.
+    # Installing Chromium with system packages has taken up to 9.5 minutes, so the limit keeps room for that.
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:18.6-alpine
@@ -58,21 +58,6 @@ jobs:
           git diff --exit-code -- lib/corpus public/corpus docs/engineering/native-archive-*.json lib/olympiad/answer-field-ids.json
           untracked="$(git status --porcelain --untracked-files=all -- lib/corpus public/corpus docs/engineering lib/olympiad)"
           if [ -n "$untracked" ]; then echo "$untracked"; echo "Commit the generated files above."; exit 1; fi
-      - name: Native archive guest and verified solving, a fixed sample plus changed problems, or every problem when grading code or answer UI changed
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
-          NATIVE_BROWSER_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags --depth=1 origin "$NATIVE_BROWSER_BASE" || echo "Base commit not fetched, every keyed problem runs."
-          node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs
-          NATIVE_BROWSER_SESSION=guest node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs
-      - name: Native archive visual evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: native-archive-screenshots
-          path: work/native-*.png
-          if-no-files-found: warn
       - name: One worked solution look on Arena, archive and community problems, every state at 375px and 1440px with axe
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
@@ -106,3 +91,130 @@ jobs:
           name: public-library-screenshots
           path: ${{ runner.temp }}/library-screenshots
           if-no-files-found: warn
+
+  # The native keyed sweep. native-sweep-plan applies the rules in tests/native-olympiad-selection.mjs once: a fixed sample plus
+  # changed problems, or every keyed problem when grading code or the answer UI changed. It deals the selection round robin into
+  # shards of about 36 problems, at most 8. Each shard opens its problems as a verified and then a guest session. native-sweep
+  # fails unless every planned problem passed exactly once in each session.
+  native-sweep-plan:
+    name: Native keyed sweep plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Choose the keyed problems and split them into shards
+        id: plan
+        env:
+          NATIVE_BROWSER_BASE: ${{ github.event.pull_request.base.sha }}
+          NATIVE_BROWSER_PLAN: ${{ runner.temp }}/native-sweep-plan.json
+        run: |
+          set -o pipefail
+          git fetch --no-tags --depth=1 origin "$NATIVE_BROWSER_BASE" || echo "Base commit not fetched, every keyed problem runs."
+          node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "plan=$(cat "$NATIVE_BROWSER_PLAN")" >> "$GITHUB_OUTPUT"
+          echo "shards=$(node -e 'const p=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log(JSON.stringify(p.shards.map(s=>s.shard)))' "$NATIVE_BROWSER_PLAN")" >> "$GITHUB_OUTPUT"
+
+  native-sweep-shard:
+    name: Native keyed sweep shard ${{ matrix.shard }}
+    needs: native-sweep-plan
+    runs-on: ubuntu-24.04
+    # A full shard is about 36 problems at about 20 seconds each for both sessions, plus setup.
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.native-sweep-plan.outputs.shards) }}
+    env:
+      VERCEL_ENV: production
+      NEXT_PUBLIC_SITE_URL: https://physcratic.com
+      NEXT_TELEMETRY_DISABLED: '1'
+      AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
+      NATIVE_SWEEP_PLAN: ${{ needs.native-sweep-plan.outputs.plan }}
+      NATIVE_BROWSER_SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: External browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/library-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$RUNNER_TEMP/library-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Native archive guest and verified solving for this shard
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-sweep-result"
+          NATIVE_BROWSER_RESULT="$RUNNER_TEMP/native-sweep-result/shard-$NATIVE_BROWSER_SHARD-verified.json" node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs
+          NATIVE_BROWSER_RESULT="$RUNNER_TEMP/native-sweep-result/shard-$NATIVE_BROWSER_SHARD-guest.json" NATIVE_BROWSER_SESSION=guest node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs
+      - name: Shard result
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-sweep-result-${{ matrix.shard }}
+          path: ${{ runner.temp }}/native-sweep-result
+          if-no-files-found: error
+      - name: Native archive visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-archive-screenshots-${{ matrix.shard }}
+          path: work/native-*.png
+          if-no-files-found: warn
+
+  native-sweep:
+    name: Native keyed sweep
+    needs: [native-sweep-plan, native-sweep-shard]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tests/native-olympiad-selection.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Shard results
+        if: needs.native-sweep-plan.result == 'success'
+        # A missing result is reported by the next step, so a failed download does not stop it.
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: native-sweep-result-*
+          path: ${{ runner.temp }}/native-sweep-result
+          merge-multiple: true
+      - name: Every planned problem passed exactly once in each session
+        if: always()
+        env:
+          PLAN_RESULT: ${{ needs.native-sweep-plan.result }}
+          SHARD_RESULT: ${{ needs.native-sweep-shard.result }}
+          NATIVE_SWEEP_PLAN: ${{ needs.native-sweep-plan.outputs.plan }}
+          RESULTS: ${{ runner.temp }}/native-sweep-result
+        run: |
+          node --input-type=module -e '
+            import { readdirSync, readFileSync, existsSync } from "node:fs";
+            import { checkSweepResults } from "./tests/native-olympiad-selection.mjs";
+            const { PLAN_RESULT, SHARD_RESULT, NATIVE_SWEEP_PLAN, RESULTS } = process.env;
+            const problems = [];
+            if (PLAN_RESULT !== "success") problems.push("the plan job ended " + PLAN_RESULT);
+            if (SHARD_RESULT !== "success") problems.push("a shard job ended " + SHARD_RESULT);
+            if (PLAN_RESULT === "success") {
+              const plan = JSON.parse(NATIVE_SWEEP_PLAN);
+              const files = existsSync(RESULTS) ? readdirSync(RESULTS).filter(f => f.endsWith(".json")) : [];
+              problems.push(...checkSweepResults(plan, files.map(f => JSON.parse(readFileSync(RESULTS + "/" + f, "utf8")))));
+              console.log(plan.ids.length + " keyed problems in " + plan.total + " shards, " + plan.reason + ".");
+            }
+            if (problems.length) { console.log(problems.join("\n")); process.exit(1); }
+            console.log("Every planned problem passed once as verified and once as guest.");
+          '
