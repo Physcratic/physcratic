@@ -65,7 +65,8 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       await bootstrap.query("SET search_path=public,pg_catalog");
       const { fixtureDDL } = await import("../scripts/authoring-release-production/package/test-fixture.mjs");
       for (const ddl of fixtureDDL()) await bootstrap.query(ddl);
-      for (const file of (await readdir("migrations")).filter(file => /^00(?:[01]\d|2\d)_.*\.up\.sql$/.test(file)).toSorted()) {
+      // Rehearse with canonical 0031 alongside 0029. The pending 0030 proposal is separate.
+      for (const file of (await readdir("migrations")).filter(file => /^00(?:[012]\d|31)_.*\.up\.sql$/.test(file)).toSorted()) {
         const sql = await readFile("migrations/" + file, "utf8");
         await bootstrap.query(/^BEGIN;/m.test(sql) ? sql : "BEGIN;\n" + sql + "\nCOMMIT;");
       }

@@ -92,7 +92,7 @@ async function expressionInBothModes({ browser, origin, pool, AxeBuilder, width,
   };
   // The draft saved with an expression part and no answer yet. Autosave did not stop on it.
   let d = await saved((x) => x.content.sections[0].parts[0].answerMode === "expression" && x.privateParts[0].key === null, "the new draft saves as an expression");
-  assert.equal(await page.getByText("Complete the highlighted validation fields before saving.", { exact: false }).count(), 0, `${tag}: autosave did not stop`);
+  assert.equal(await page.getByText("Fix the highlighted boxes, then use Retry saving.", { exact: false }).count(), 0, `${tag}: autosave did not stop`);
 
   // The steps: type an expression.
   await goStep(page, "Answer");
@@ -110,7 +110,7 @@ async function expressionInBothModes({ browser, origin, pool, AxeBuilder, width,
   await page.getByLabel("Upload PDFs instead", { exact: true }).check();
   await page.getByRole("navigation", { name: "Steps" }).waitFor({ state: "detached" });
   // A saved answer opens as a plain box until it is edited, in both modes.
-  const box = first.locator('[data-simple-field^="a:"]').getByLabel("Final Answer (Solution)", { exact: true }).first();
+  const box = first.locator('[data-simple-field^="a:"]').getByLabel("Final answer (solution)", { exact: true }).first();
   await box.waitFor({ timeout: 20000 });
   assert.equal(await box.evaluate((el) => el.value), typed, `${tag}: PDF mode shows the saved expression in the same field`);
   assert.equal(await page.getByText("Answer key", { exact: true }).count(), 0, `${tag}: no old answer panel`);
@@ -361,7 +361,7 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     await studioBar(page).getByRole("button", { name: "Publish", exact: true }).click();
     await page.getByRole("heading", { level: 2, name: "Worked solution", exact: true }).waitFor();
     assert.equal(await currentStep(page), "Worked solution", "Publish opens the step Simple still asks about");
-    await page.getByText("Add the worked solution.", { exact: true }).waitFor();
+    await page.getByText("Add the worked solution, or upload a solution PDF.", { exact: true }).waitFor();
     await context.close();
   }
 

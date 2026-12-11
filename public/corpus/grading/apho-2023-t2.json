@@ -1,0 +1,477 @@
+{
+  "problemId": "apho-2023-t2",
+  "version": "68d324662c11e1c0431d2036b01e4cb3148bf872c76332504cd7114424c772e2",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Ball velocity",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the vector velocity from the rolling constraint. This is self-review."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Ball acceleration",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the vector acceleration. This is self-review."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Ball velocity from initial conditions",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the vector velocity in terms of R, R_0 and v_0. This is self-review."
+    },
+    {
+      "id": "a.4.radius",
+      "sourcePart": "A.4",
+      "label": "Radius of the circular trajectory",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "r",
+        "I",
+        "v_0",
+        "\\Omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, r, I, v_0 and Omega."
+    },
+    {
+      "id": "a.4.centre",
+      "sourcePart": "A.4",
+      "label": "Centre of the trajectory",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the centre vector R_c. This is self-review."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "Time to the closest approach",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega. The official special case 14 pi/(9 Omega) is also accepted."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Velocity and acceleration",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give both vectors. This is self-review."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Angular acceleration of the turntable",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the expression for the turntable angular acceleration. This is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Turntable angular velocity Omega(R)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega_0",
+        "I_d",
+        "m",
+        "r",
+        "I",
+        "R_0",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega_0, I_d, m, r, I, R_0 and R."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Maximum Omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega_0",
+        "I",
+        "m",
+        "r",
+        "R_0",
+        "I_d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega_0, I, m, r, R_0 and I_d."
+    },
+    {
+      "id": "b.5",
+      "sourcePart": "B.5",
+      "label": "Trajectory equation and types",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the conic equation in x and y and list the trajectory types. This is self-review."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Equations and spin torque",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the equations of motion and the spin torque vector. This is self-review."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Linear acceleration",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the vector acceleration. This is self-review."
+    },
+    {
+      "id": "c.3.beta",
+      "sourcePart": "C.3",
+      "label": "Constant beta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "r",
+        "B",
+        "I",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, r, B, I and m."
+    },
+    {
+      "id": "c.3.gamma",
+      "sourcePart": "C.3",
+      "label": "Constant gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "r",
+        "B",
+        "I",
+        "\\Omega",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, r, B, I, Omega and m."
+    },
+    {
+      "id": "c.3.eta",
+      "sourcePart": "C.3",
+      "label": "Polar angle eta(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "t",
+        "\\phi"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\phi",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma, t and phi for the constant phase."
+    },
+    {
+      "id": "c.3.betaprime",
+      "sourcePart": "C.3",
+      "label": "Coefficient beta'",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\beta",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use beta and gamma. Give the trajectory conditions in your reasoning."
+    },
+    {
+      "id": "c.4.gamma",
+      "sourcePart": "C.4",
+      "label": "Value of gamma",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gamma."
+    },
+    {
+      "id": "c.4.beta",
+      "sourcePart": "C.4",
+      "label": "Value of beta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter beta."
+    },
+    {
+      "id": "c.4.rest",
+      "sourcePart": "C.4",
+      "label": "Omega, sketch and sign of the charge",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give both values of Omega, the spiral sketch and the sign of the charge. This is self-review."
+    },
+    {
+      "id": "c.5",
+      "sourcePart": "C.5",
+      "label": "Energy changes",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the total and per rotation energy changes. This is self-review."
+    }
+  ]
+}

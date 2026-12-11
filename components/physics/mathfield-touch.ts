@@ -76,3 +76,26 @@ export function releasePrimedKeyboard(): void {
   primed?.remove();
   primed = null;
 }
+
+/**
+ * The word a composition leaves, from the data of its compositionend and of its last compositionupdate. Chrome ends a
+ * composition the keyboard emptied (every letter deleted) or cancelled with an update of "" and then an end of "", and
+ * that leaves nothing. Only an end with no data after a last update that still had text falls back to that text.
+ */
+export function composedWord(endData: string | null | undefined, lastUpdate: string | null | undefined): string {
+  return endData || lastUpdate || "";
+}
+
+const DELETE_BACKWARD = new Set(["deleteContentBackward", "deleteWordBackward", "deleteSoftLineBackward", "deleteHardLineBackward"]);
+const DELETE_FORWARD = new Set(["deleteContentForward", "deleteWordForward", "deleteSoftLineForward", "deleteHardLineForward"]);
+
+/**
+ * The key MathLive reads for a delete a phone keyboard sends as an edit only. Android keyboards often send a keydown of
+ * "Unidentified" (keyCode 229) and then a beforeinput of deleteContentBackward. MathLive 0.111 deletes on the key, never on
+ * the beforeinput, so the field keeps its text. A word or line delete becomes one key press, which also clears a selection.
+ */
+export function deleteKeyFor(inputType: string): "Backspace" | "Delete" | null {
+  if (DELETE_BACKWARD.has(inputType)) return "Backspace";
+  if (DELETE_FORWARD.has(inputType)) return "Delete";
+  return null;
+}

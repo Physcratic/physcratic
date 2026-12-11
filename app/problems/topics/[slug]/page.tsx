@@ -41,7 +41,7 @@ export default async function TopicPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(problemListGraph({ crumbs, name: title, description, path, items: pages })) }}
       />
-      <Layout view="problems" stickyHeader><TopicDirectory name={name} pages={pages} /></Layout>
+      <Layout view="problems" stickyHeader legal><TopicDirectory name={name} pages={pages} /></Layout>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { LearnHeader } from "@/components/learn-header";
 import { SkipLink } from "@/components/skip-link";
+import { LegalFooter } from "@/components/legal-footer";
 
 export default function LearnLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -13,6 +14,7 @@ export default function LearnLayout({ children }: { children: React.ReactNode })
       >
         {children}
       </main>
+      <LegalFooter className="mx-auto w-full max-w-3xl px-4 py-2 sm:px-6" />
     </div>
   );
 }

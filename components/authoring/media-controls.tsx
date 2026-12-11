@@ -5,8 +5,10 @@ import {
   useContext,
   useEffect,
   useId,
+  useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from "react";
 import { z } from "zod";
 import Image from "next/image";
@@ -14,11 +16,14 @@ import { AuthoredPdf, StatementPdfs } from "@/components/authored/statement-pdfs
 import useSWR from "swr";
 import { Button } from "@/components/ui/button";
 import { ErrorText } from "./studio-ui";
+import { RequestFailure, readReply, requestFailureMessage } from "@/lib/request-failure";
+import { failureCopy } from "@/lib/request-failure-copy";
 import { PdfDropZone, deleteUpload, uploadPdf, type DropProgress, type PdfAssignment } from "./pdf-drop";
 import { useConfirm } from "./confirm-sheet";
 import {
   collectAuthorMedia,
   authorMediaMaxBytes,
+  authorMediaSizeMessage,
   authorMediaPath,
   authorMediaPurpose,
   type AuthorMediaInfo,
@@ -75,7 +80,7 @@ export function useAuthorMediaUpload(purpose: AuthorMediaPurpose) {
       setMessage("");
       setError("");
       if (file.size <= 0 || file.size > authorMediaMaxBytes) {
-        setError("Choose a nonempty file up to 3 MiB.");
+        setError(authorMediaSizeMessage);
         return null;
       }
       setBusy(true);
@@ -91,15 +96,13 @@ export function useAuthorMediaUpload(purpose: AuthorMediaPurpose) {
           body: form,
           signal: AbortSignal.timeout(30000),
         });
-        const body = await response.json();
-        if (!response.ok) throw new Error(body.error || "Upload failed.");
-        const result = fileInfo.parse(body);
+        const result = fileInfo.parse(await readReply(response));
         if (result.problemId !== ctx.problemId || result.purpose !== purpose)
-          throw new Error("Upload response did not match this problem.");
+          throw new RequestFailure("unreadable");
         setMessage(`Uploaded ${result.filename}. Save document changes to attach it.`);
         return result;
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Upload failed. Existing files are unchanged.");
+        setError(requestFailureMessage(e, failureCopy.studioMediaUpload));
         return null;
       } finally {
         ctx.pending(-1);
@@ -115,11 +118,14 @@ export function UploadControl({
   label,
   onUploaded,
   disabled = false,
+  inputRef,
 }: {
   purpose: AuthorMediaPurpose;
   label: string;
   onUploaded: (file: AuthorMediaInfo) => void;
   disabled?: boolean;
+  /** Lets a parent move focus to this file input. */
+  inputRef?: Ref<HTMLInputElement>;
 }) {
   const id = useId();
   const { available, locked, busy, message, error, upload } = useAuthorMediaUpload(purpose);
@@ -131,6 +137,7 @@ export function UploadControl({
       </label>
       <input
         id={id}
+        ref={inputRef}
         type="file"
         className="block min-h-11 w-full min-w-0 text-sm file:mr-3 file:rounded-md file:border file:bg-background file:text-foreground file:px-3 file:py-2 file:text-sm"
         aria-describedby={`${id}-status`}
@@ -241,7 +248,7 @@ export function MediaAttachments({
     } catch (e) {
       // Nothing is half attached: an upload that went through before the failure is deleted again.
       const kept = (await Promise.allSettled(done.map((f) => deleteUpload(problemId, f.id)))).filter((r) => r.status === "rejected").length;
-      const why = e instanceof Error ? e.message : "Upload failed.";
+      const why = requestFailureMessage(e, failureCopy.studioUpload);
       return { error: `${why} ${kept ? `${kept} uploaded ${kept === 1 ? "file was" : "files were"} kept and not attached.` : "Nothing was attached."}` };
     } finally {
       pending(-1);
@@ -263,7 +270,7 @@ export function MediaAttachments({
             label={
               purpose === "statement-pdf"
                 ? "Upload problem PDF"
-                : "Upload Solution PDF"
+                : "Upload a solution PDF"
             }
             onUploaded={(file) => {
               edit((d) => {
@@ -280,13 +287,13 @@ export function MediaAttachments({
           <div key={ref.id} className="space-y-3 rounded-md border p-4">
             <p className="text-sm font-medium">
               {ref.purpose === "solution-pdf"
-                ? "Private solution PDF"
+                ? "Solution PDF"
                 : "Statement PDF"}, {file?.filename ?? "Saved attachment"}
             </p>
-            <AuthoredPdf url={authorMediaPath(ctx.problemId, ref.id)} label={ref.purpose === "solution-pdf" ? "Private solution PDF" : "Statement PDF"} />
+            <AuthoredPdf url={authorMediaPath(ctx.problemId, ref.id)} label={ref.purpose === "solution-pdf" ? "Solution PDF" : "Statement PDF"} />
             <UploadControl
               purpose={ref.purpose as "statement-pdf" | "solution-pdf"}
-              label={`Replace ${ref.purpose === "solution-pdf" ? "private solution" : "statement"} PDF`}
+              label={ref.purpose === "solution-pdf" ? "Replace the solution PDF" : "Replace statement PDF"}
               onUploaded={(next) => {
                 edit((d) => {
                   d.content.attachments = d.content.attachments.map((a) =>
@@ -307,7 +314,7 @@ export function MediaAttachments({
                 })
               }
             >
-              Remove PDF reference
+              {ref.purpose === "solution-pdf" ? "Remove the solution PDF" : "Remove PDF reference"}
             </Button>
           </div>
         );
@@ -349,7 +356,7 @@ export function OldUploads({ draft }: { draft: EditorDraft }) {
           setBusy(true);
           const results = await Promise.allSettled(old.map((f) => deleteUpload(problemId, f.id)));
           const refused = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
-          setNote(`Deleted ${results.length - refused.length} of ${old.length}.${refused.length ? ` ${refused[0].reason instanceof Error ? refused[0].reason.message : "Some were kept."}` : ""}`);
+          setNote(`Deleted ${results.length - refused.length} of ${old.length}.${refused.length ? ` ${requestFailureMessage(refused[0].reason, failureCopy.studioOldUploads)}` : ""}`);
           await mutate();
           setBusy(false);
         }}>
@@ -358,5 +365,89 @@ export function OldUploads({ draft }: { draft: EditorDraft }) {
       )}
       {note && <p role="status" className="text-base">{note}</p>}
     </div>
+  );
+}
+
+/**
+ * One solution PDF for the whole problem, on the Worked solution step. It counts as the worked solution, so an author can
+ * publish with only the PDF. Adding, replacing or removing it never touches the typed worked solutions or the hints.
+ * Students reach it only through the public worked solution read, under the same rules as the typed solution.
+ */
+export function SolutionPdfField({
+  draft,
+  edit,
+}: {
+  draft: EditorDraft;
+  edit: (fn: (d: EditorDraft) => void) => void;
+}) {
+  const ctx = useContext(context);
+  // The one file input on screen: Upload when there is no PDF, Replace when there is one.
+  const input = useRef<HTMLInputElement>(null);
+  const [said, setSaid] = useState("");
+  const [focusNext, setFocusNext] = useState(false);
+  const attached = draft.content.attachments.some((a) => a.purpose === "solution-pdf");
+  const locked = !ctx || ctx.disabled;
+  // An upload locks the form, so focus waits until the control that is now on screen can take it.
+  useEffect(() => {
+    const el = input.current;
+    if (!focusNext || !el || el.matches(":disabled")) return;
+    el.focus();
+    setFocusNext(false);
+  }, [focusNext, locked, attached]);
+  const { data: files = [], mutate } = useSWR<AuthorMediaInfo[]>(
+    ctx ? [`${editorBase}/${ctx.problemId}/media`, draft.version] : null,
+    async ([url]: [string, number]) => (await draftRequest(url)).files,
+    { revalidateOnFocus: false },
+  );
+  if (!ctx) return null;
+  const ref = draft.content.attachments.find((a) => a.purpose === "solution-pdf");
+  const name = ref && files.find((f) => f.id === ref.id)?.filename;
+  const attach = (file: AuthorMediaInfo) => {
+    edit((d) => {
+      // One solution PDF per problem. A new one takes the place of the old one, and nothing else changes.
+      d.content.attachments = [...d.content.attachments.filter((a) => a.purpose !== "solution-pdf"), { id: file.id, purpose: "solution-pdf" }];
+    });
+    void mutate((previous = []) => [...previous, file], { revalidate: false });
+    setSaid(`Attached ${file.filename}.`);
+    setFocusNext(true);
+  };
+  return (
+    <section aria-labelledby="studio-solution-pdf" className="space-y-3 rounded-lg border p-4">
+      <h3 id="studio-solution-pdf" className="text-lg font-medium">Solution PDF</h3>
+      <p role="status" className="sr-only">{said}</p>
+      <p className="text-sm text-muted-foreground">
+        Have the official solution as a PDF? Upload it here for the whole problem. It counts as the worked solution, so typing one for each part is optional. Students can open it from the Worked solution tab. Files must be at most 3 MB.
+      </p>
+      {ref ? (
+        <div className="space-y-3">
+          <p className="break-words text-sm font-medium">Solution PDF attached: {name ?? "saved file"}</p>
+          <a
+            href={authorMediaPath(ctx.problemId, ref.id)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          >
+            Open the solution PDF
+          </a>
+          <UploadControl purpose="solution-pdf" label="Replace the solution PDF" onUploaded={attach} inputRef={input} />
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => {
+              edit((d) => {
+                d.content.attachments = d.content.attachments.filter((a) => a.purpose !== "solution-pdf");
+              });
+              setSaid("Removed the solution PDF.");
+              setFocusNext(true);
+            }}
+          >
+            Remove the solution PDF
+          </Button>
+        </div>
+      ) : (
+        <UploadControl purpose="solution-pdf" label="Upload a solution PDF" onUploaded={attach} inputRef={input} />
+      )}
+    </section>
   );
 }

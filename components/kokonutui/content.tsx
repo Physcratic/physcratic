@@ -9,14 +9,11 @@ import { Overview } from "@/components/physics/overview";
 import { ProblemLibrary } from "@/components/physics/problem-library";
 import { LearningGuide } from "@/components/physics/learning-guide";
 import { Contests } from "@/components/physics/contests";
-import { Rankings } from "@/components/physics/rankings";
+import { Rankings, RANKINGS_COMING_SOON } from "@/components/physics/rankings";
 import { RANKINGS_SEARCH_MAX_LENGTH } from "@/lib/rankings";
 
-const subtitles: Record<View, string> = {
-  overview: "Browse Arena problems and upcoming contests.",
-  problems: "Browse practice problems and filter by topic.",
+const subtitles: Partial<Record<View, string>> = {
   contests: "Upcoming and past contests.",
-  rankings: "Contestants ranked by rating.",
   guide: "How Physcratic works.",
 };
 
@@ -51,11 +48,11 @@ export default function Content({
           <PageTitle className="text-2xl font-medium tracking-[-0.04em] sm:text-[27px]">
             {topic || viewTitles[view]}
           </PageTitle>
-          {discovery ?? <p className="text-sm leading-relaxed text-muted-foreground">
+          {discovery ?? (subtitles[view] && <p className="text-sm leading-relaxed text-muted-foreground">
             {subtitles[view]}
-          </p>}
+          </p>)}
         </div>
-        {view === "rankings" && (
+        {view === "rankings" && !RANKINGS_COMING_SOON && (
           <Field className="w-full sm:w-72">
             <FieldLabel htmlFor="ranking-search" className="sr-only">
               Search contestants

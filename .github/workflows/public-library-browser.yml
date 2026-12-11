@@ -23,7 +23,9 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # Full guest and verified sweeps scale with the growing keyed archive.
+    # At 69 problems the verified sweep alone took about 12 minutes.
+    timeout-minutes: 75
     services:
       postgres:
         image: postgres:18.6-alpine
@@ -53,11 +55,15 @@ jobs:
       - name: Native archive generation is reproducible
         run: |
           node --conditions=react-server --import tsx scripts/build-native-olympiads.ts
-          git diff --exit-code -- lib/corpus public/corpus docs/engineering/native-archive-*.json
-      - name: Native archive guest and verified solving
+          git diff --exit-code -- lib/corpus public/corpus docs/engineering/native-archive-*.json lib/olympiad/answer-field-ids.json
+          untracked="$(git status --porcelain --untracked-files=all -- lib/corpus public/corpus docs/engineering lib/olympiad)"
+          if [ -n "$untracked" ]; then echo "$untracked"; echo "Commit the generated files above."; exit 1; fi
+      - name: Native archive guest and verified solving, a fixed sample plus changed problems, or every problem when grading code or answer UI changed
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
+          NATIVE_BROWSER_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          git fetch --no-tags --depth=1 origin "$NATIVE_BROWSER_BASE" || echo "Base commit not fetched, every keyed problem runs."
           node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs
           NATIVE_BROWSER_SESSION=guest node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs
       - name: Native archive visual evidence

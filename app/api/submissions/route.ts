@@ -4,6 +4,7 @@ import { and, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { individualRatingEvents, solutionAttempts, solutionChecks, solutionEvidence } from "@/lib/db/schema";
 import { solutionSubmissionSchema } from "@/lib/solution-grading";
+import { submissionIssueMessage } from "@/lib/submission-issue";
 import { evidenceMatches } from "@/lib/submission-security";
 import { getSubmissionSource } from "@/lib/submission-source";
 import { readSubmissionJson, RequestBodyTimeoutError } from "@/lib/submission-request";
@@ -37,7 +38,11 @@ export async function POST(request: Request) {
       return submissionError("Invalid submission JSON.", 400);
     }
     const parsed = solutionSubmissionSchema.safeParse(input);
-    if (!parsed.success) return submissionError(parsed.error.issues[0]?.message ?? "Invalid submission.", 400);
+    if (!parsed.success) {
+      // The detail is for the server log. Field paths and issue codes only, never the student's text.
+      console.warn("submission rejected by validation", parsed.error.issues.map((issue) => ({ path: issue.path.join("."), code: issue.code })));
+      return submissionError(submissionIssueMessage(parsed.error.issues), 400);
+    }
     const submission = parsed.data;
     const existing = await db.select().from(solutionAttempts).where(and(eq(solutionAttempts.userId, user.id), eq(solutionAttempts.idempotencyKey, submission.idempotencyKey))).limit(1);
     if (existing.length) {

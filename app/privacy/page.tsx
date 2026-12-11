@@ -57,7 +57,7 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-withdrawal" className="flex flex-col gap-3">
           <h2 id="privacy-withdrawal" className="text-xl font-semibold text-foreground">Hide your profile</h2>
           <p>
-            Choose Deactivate public profile in Settings to hide your profile and public author name from new requests.
+            Choose Deactivate profile in Settings to hide your profile and public author name from new requests.
             Your username, saved details, publication record and edit-limit record remain stored. Settings does not
             offer reactivation.
             People who already saw or copied it may keep a copy.

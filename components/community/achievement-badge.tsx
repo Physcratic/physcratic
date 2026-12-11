@@ -15,12 +15,13 @@ const colors = {
 const icons = [Flame, Layers, Shapes, Crown, Lightbulb, Compass, Mountain];
 
 // Static styling also works with reduced motion. A native disclosure is touch/keyboard accessible.
-export function AchievementBadge({ id }: { id: AchievementId }) {
+/** `target` makes the pill 44px tall where it is a control in the settings picker. Public badges keep their size. */
+export function AchievementBadge({ id, target = false }: { id: AchievementId; target?: boolean }) {
   const index = achievementDefinitions.findIndex(badge => badge.id === id);
   const definition = achievementDefinitions[index], Icon = icons[index];
   if (!definition) return null;
   return <details className="group max-w-full text-xs">
-    <summary className={`flex w-fit max-w-full cursor-pointer list-none items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden ${colors[definition.tone]} ${definition.rare ? "shadow-sm ring-1 ring-inset ring-current/10" : ""}`} aria-label={`${definition.name}: badge details`}>
+    <summary className={`flex w-fit ${target ? "min-h-11 " : ""}max-w-full cursor-pointer list-none items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden ${colors[definition.tone]} ${definition.rare ? "shadow-sm ring-1 ring-inset ring-current/10" : ""}`} aria-label={`${definition.name}: badge details`}>
       <Icon aria-hidden="true" className="size-3.5 shrink-0" /><span className="break-words">{definition.name}</span>
     </summary>
     <p className="mt-2 max-w-64 rounded-lg border bg-card p-3 leading-5 text-card-foreground">{definition.description} Eligibility reflects current publications and verified unassisted work.</p>

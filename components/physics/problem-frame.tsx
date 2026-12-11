@@ -5,9 +5,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 /**
  * The frame both problem pages share. The main column holds the document tabs, and the answer column sits beside it
  * from xl up (23rem) and below it on a narrow screen, so the answer area always comes after the statement.
+ * With no answer column the document takes the full width.
  */
 export function ProblemFrame({ document, answer }: { document: ReactNode; answer: ReactNode }) {
-  return <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">{document}{answer}</div>;
+  return <div className={answer == null ? "grid min-w-0 items-start gap-6" : "grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]"}>{document}{answer}</div>;
 }
 
 type DocumentTabsProps = {
@@ -37,7 +38,7 @@ export function ProblemDocumentTabs({ id, value, onValueChange, statementLabel, 
   </Tabs>;
 }
 
-/** One document in the frame: a flat card with a heading and one line of context. */
+/** One document in the frame: a flat card with a heading and optional context. */
 export function DocumentCard({ title, description, children }: { title: string; description: ReactNode; children: ReactNode }) {
-  return <Card className="min-w-0 shadow-none"><CardHeader><CardTitle><h2>{title}</h2></CardTitle><CardDescription>{description}</CardDescription></CardHeader><CardContent className="min-w-0">{children}</CardContent></Card>;
+  return <Card className="min-w-0 shadow-none"><CardHeader><CardTitle><h2>{title}</h2></CardTitle>{description != null && <CardDescription>{description}</CardDescription>}</CardHeader><CardContent className="min-w-0">{children}</CardContent></Card>;
 }

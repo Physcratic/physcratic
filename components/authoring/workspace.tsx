@@ -18,6 +18,8 @@ import { AuthorCredit } from "./author-credit";
 import { ProblemEditor } from "./problem-editor";
 import { ConfirmProvider, useConfirm } from "./confirm-sheet";
 import { ensureSimpleShape } from "./simple-model";
+import { requestFailureMessage } from "@/lib/request-failure";
+import { failureCopy } from "@/lib/request-failure-copy";
 
 /** A new problem that lives only in this tab until the first edit saves it. */
 function blankDraft(): EditorDraft {
@@ -80,7 +82,7 @@ function WorkspaceBody({
       setCursor(result.nextCursor);
       if (!after) setRefreshRequired(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load drafts.");
+      setError(requestFailureMessage(e, failureCopy.studioDrafts));
     } finally {
       setBusy(false);
     }
@@ -97,7 +99,7 @@ function WorkspaceBody({
       history.replaceState(null, "", `?draft=${draft.problemId}`);
       return "";
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Could not open draft.";
+      const message = requestFailureMessage(e, failureCopy.studioOpenDraft);
       setError(message);
       return message;
     } finally {
@@ -120,7 +122,7 @@ function WorkspaceBody({
       const content = { ...created.content, attachments: [...created.content.attachments, ...uploaded] };
       await draftRequest(`${editorBase}/${created.problemId}`, "PUT", { version: created.version, content, privateParts: created.privateParts });
     } catch (e) {
-      const why = e instanceof Error ? e.message : "Upload failed.";
+      const why = requestFailureMessage(e, failureCopy.studioUpload);
       if (!created) return { error: why };
       const problemId = created.problemId;
       const refused = (await Promise.allSettled(uploaded.map((u) => deleteUpload(problemId, u.id)))).filter((r): r is PromiseRejectedResult => r.status === "rejected");
@@ -264,7 +266,7 @@ function WorkspaceBody({
                   `Cleaned ${result.deleted} files. ${result.retry} need retry. Repeat for additional files.`,
                 );
               } catch (e) {
-                setError(e instanceof Error ? e.message : "Cleanup failed.");
+                setError(requestFailureMessage(e, failureCopy.studioCleanup));
               } finally {
                 setBusy(false);
               }
@@ -410,11 +412,7 @@ function WorkspaceBody({
                           } catch {}
                           await list();
                         } catch (e) {
-                          setError(
-                            e instanceof Error
-                              ? e.message
-                              : "Could not delete draft. Reload the list and retry.",
-                          );
+                          setError(requestFailureMessage(e, failureCopy.studioDelete));
                         } finally {
                           setBusy(false);
                         }
@@ -451,11 +449,6 @@ function WorkspaceBody({
             Load more drafts
           </Button>
         )}
-        <p className="mt-8 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-          Only original or authorized content may be published. Drafts and
-          private answer keys are accessible only to your verified author
-          account.
-        </p>
       </main>
     </div>
   );

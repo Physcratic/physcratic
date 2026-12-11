@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Check, ChevronDown, CircleAlert, Eye, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, BookOpen, Check, ChevronDown, CircleAlert, Eye, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MathAnswerField } from "@/components/physics/math-answer-field";
 import { PartChip } from "@/components/physics/solve-ui";
@@ -15,7 +15,7 @@ import { DifficultyRatingField } from "./difficulty-rating-field";
 import { MediaImage } from "./media-controls";
 import { useImageUpload } from "./image-upload";
 import { RichMathText } from "./rich-math-text";
-import { MediaAttachments } from "./media-controls";
+import { MediaAttachments, SolutionPdfField } from "./media-controls";
 import { PROBLEM_OPTIONS_ERROR_ID, ProblemMoreOptions, SIMPLE_TEXT_SCOPE } from "./simple-more-options";
 import { BlocksEditor } from "./editor-fields";
 import { useConfirm } from "./confirm-sheet";
@@ -39,11 +39,20 @@ import {
   captionOf,
   boxOwnsAnswer,
   isHandGraded,
+  isLeadIn,
+  answersWithSubParts,
+  formerLeadIns,
   contextPictureOf,
   ensureSimpleShape,
   mathSymbols,
   movePart,
-  partLetter,
+  addSubPart,
+  canMovePart,
+  canRemovePart,
+  groupOf,
+  isNested,
+  nextSubLabel,
+  nextTopLetter,
   partNeedsAnswerOptions,
   problemOptionsHaveContent,
   pictureOf,
@@ -71,10 +80,10 @@ import {
   setUnits,
   sourceState,
   simpleIssues,
+  hasSolutionPdf,
+  describeTestResult,
   testAnswer,
   unitHint,
-  verdictExplanation,
-  verdictLabel,
   type Key,
 } from "./simple-model";
 
@@ -108,10 +117,17 @@ export type SimpleProps = {
   onUnpublish?: () => void;
   /** Opens the editor's Student preview. The Review step offers it. */
   onPreview?: () => void;
+  /** The parts whose manual key a save in this editing session wrote through withLeadInKeys. */
+  autoLeadIns?: ReadonlySet<string>;
 };
+const noAutoLeadIns: ReadonlySet<string> = new Set();
 
 export function SimpleEditor(props: SimpleProps) {
-  const { draft, userId, edit, locked, provisional, otherIssues, onPublish, publishing, onUnpublish, onPreview } = props;
+  const { draft, userId, edit: putEdit, locked, provisional, otherIssues, onPublish, publishing, onUnpublish, onPreview, autoLeadIns = noAutoLeadIns } = props;
+  // Every edit Simple makes is the author's. A draft the editor puts in place, such as a load, a saved copy or a restore,
+  // does not come through here, so the lead-in reset below can tell the two apart.
+  const byAuthor = useRef(false);
+  const edit = useCallback((fn: (d: EditorDraft) => void) => { byAuthor.current = true; putEdit(fn); }, [putEdit]);
   const confirm = useConfirm();
   const workflowKey = `physcratic.studio.files.v1:${userId}:${draft.problemId}`;
   /** What the author typed for each answer, which can be ahead of the saved key when it cannot be read yet. */
@@ -149,8 +165,23 @@ export function SimpleEditor(props: SimpleProps) {
   // A draft can have no part yet. Simple starts it with part a.
   const noParts = parts.length === 0;
   useEffect(() => {
-    if (noParts && !locked) edit((d) => ensureSimpleShape(d));
-  }, [noParts, locked, edit]);
+    if (noParts && !locked) putEdit((d) => ensureSimpleShape(d));
+  }, [noParts, locked, putEdit]);
+  // A lead-in that loses its sub-parts keeps the manual key a save gave it. In the steps it goes back to an empty answer,
+  // so the bar and Publish both ask for the final answer. Only when the author removed the sub-parts in this session and
+  // this session's save wrote the key. A manual key that came with the draft is the author's, so it stays. In PDF mode a
+  // saved manual key is the author's pick, so it stays too.
+  const before = useRef(draft);
+  useEffect(() => {
+    const prev = before.current;
+    if (prev === draft) return;
+    before.current = draft;
+    const authored = byAuthor.current;
+    byAuthor.current = false;
+    if (fileFirst || locked) return;
+    const ids = formerLeadIns(prev, draft, { byAuthor: authored, written: autoLeadIns, marked: handGraded });
+    if (ids.length) putEdit((d) => { for (const id of ids) setDefaultAnswer(d, id); });
+  }, [draft, fileFirst, locked, handGraded, autoLeadIns, putEdit]);
 
   function answerChanged(partId: string, text: string) {
     setTyped((t) => ({ ...t, [partId]: text }));
@@ -279,7 +310,7 @@ export function SimpleEditor(props: SimpleProps) {
   const pdfChoice = <div className="space-y-2">
       <label className="flex min-h-11 items-center gap-3 text-base">
         <input type="checkbox" className="size-5" checked={fileFirst} onChange={e => {
-          if (Object.values(typed).some(value => readAnswer(value).kind === "error")) { setWorkflowError("Correct the current final answer before changing workflows. Your input is retained."); return; }
+          if (Object.values(typed).some(value => readAnswer(value).kind === "error")) { setWorkflowError("Fix the final answer first, then switch."); return; }
           setTyped({}); setWorkflowError(""); setFileFirst(e.target.checked);
         }} />
         Upload PDFs instead
@@ -297,7 +328,8 @@ export function SimpleEditor(props: SimpleProps) {
           multipart={parts.length > 1}
           letter={part.label || String(position + 1)}
           typed={part.id in typed ? typed[part.id] : answerText(privateFor(draft, part.id).key)}
-          canRemove={parts.length > 1}
+          canRemove={canRemovePart(draft, part.id)}
+          nested={isNested(draft, part.id)}
           provisional={provisional}
           questionIssue={shown(`question:${part.id}`)?.message}
           solutionIssue={shown(`solution:${part.id}`)?.message}
@@ -313,14 +345,15 @@ export function SimpleEditor(props: SimpleProps) {
           onHandGraded={(on) => markHandGraded(part.id, on)}
           onForgetTyped={() => setTyped((t) => Object.fromEntries(Object.entries(t).filter(([id]) => id !== part.id)))}
           onRemove={async () => {
-            if (!(await confirm({ title: "Remove this part and its answer?", confirmLabel: "Remove part", danger: true }))) return;
+            const title = groupOf(draft, part.id).length > 1 ? `Remove part ${part.label}, its sub-parts and their answers?` : "Remove this part and its answer?";
+            if (!(await confirm({ title, confirmLabel: "Remove part", danger: true }))) return;
             edit((d) => removePart(d, part.id));
           }}
         />
       ));
   const addPartButton = <Button type="button" variant="outline" className="min-h-12 border-2 text-base" disabled={parts.length >= 50} onClick={() => edit((d) => addPart(d))}>
         <Plus aria-hidden="true" className="mr-2 size-5" />
-        Add part {partLetter(parts.length)}
+        Add part {nextTopLetter(draft)}
       </Button>;
   const moreOptions = <ProblemMoreOptions draft={draft} edit={edit} open={moreOpen} onOpenChange={setMoreOpen} issue={optionsIssue} pdf={pdfChoice} onUnpublish={draft.state === "published" ? onUnpublish : undefined}
     card={{ provisional, issue: shown("picture:main")?.message, fieldKey: fileFirst ? "p:main" : undefined, onTouch: () => touch("picture:main") }} />;
@@ -380,7 +413,7 @@ export function SimpleEditor(props: SimpleProps) {
 
       <div className="space-y-4">
       {titleField}
-      <p className="text-sm text-muted-foreground">Upload a statement PDF or add images to the parts. Files must be at most 3 MiB. The solution PDF is private until you approve access after publication.</p>
+      <p className="text-sm text-muted-foreground">Upload a statement PDF or add images to the parts. Files must be at most 3 MiB.</p>
       <fieldset disabled={provisional} className="min-w-0" data-simple-field="statement" data-tour="studio-pdf"><legend className="sr-only">PDF attachments</legend><MediaAttachments draft={draft} edit={edit} /></fieldset>
       </div>
       {metadata}
@@ -448,7 +481,10 @@ export function SimpleEditor(props: SimpleProps) {
             {addPartButton}
           </>)}
           {stepSection("answer", partEditors("answer"))}
-          {stepSection("worked-solution", partEditors("worked-solution"))}
+          {stepSection("worked-solution", <>
+            <fieldset disabled={provisional} className="min-w-0"><SolutionPdfField draft={draft} edit={edit} /></fieldset>
+            {partEditors("worked-solution")}
+          </>)}
           {stepSection("details", <>
             {titleField}
             {metadata}
@@ -695,7 +731,7 @@ function TopicRow({ values, change, issue }: { values: string[]; change: (values
   const id = useId();
   return (
     <div className="space-y-3" data-simple-field="topics">
-      <p id={id} className={labelClass}>Pick a topic so people can find it (optional)</p>
+      <p id={id} className={labelClass}>Topic (optional)</p>
       <div role="group" aria-labelledby={id} className="flex flex-wrap gap-2">
         {physicsTopics.map((tag) => {
           const on = hasTag(values, tag, "topic");
@@ -722,7 +758,7 @@ function TopicRow({ values, change, issue }: { values: string[]; change: (values
 type PartStep = "question" | "answer" | "worked-solution";
 
 function PartEditor({
-  step, draft, partId, first, fileFirst, multipart, letter, typed, canRemove, provisional, questionIssue, solutionIssue, answerIssue, unitIssue, pictureIssue, optionsIssue, solutionOptionsIssue,
+  step, draft, partId, first, fileFirst, multipart, letter, typed, canRemove, nested, provisional, questionIssue, solutionIssue, answerIssue, unitIssue, pictureIssue, optionsIssue, solutionOptionsIssue,
   touch, edit, onAnswer, handGraded, onHandGraded, onForgetTyped, onRemove,
 }: {
   step?: PartStep;
@@ -734,6 +770,8 @@ function PartEditor({
   letter: string;
   typed: string;
   canRemove: boolean;
+  /** A sub-part, indented under its parent. */
+  nested: boolean;
   provisional: boolean;
   questionIssue?: string;
   solutionIssue?: string;
@@ -781,6 +819,11 @@ function PartEditor({
   useEffect(() => { if (needsOptions) setOptionsOpen(true); }, [needsOptions]);
   const section = draft.content.sections.find((s) => s.parts.some((p) => p.id === partId))!;
   const position = section.parts.findIndex((p) => p.id === partId);
+  const subLabel = nextSubLabel(draft, partId);
+  // A lead-in has sub-parts after it, and only they are answered. It has no answer box, answer settings or units.
+  const leadIn = isLeadIn(draft, partId);
+  // A part with sub-parts and a typed answer keeps its box, with a line saying how to make it an introduction instead.
+  const withSubParts = answersWithSubParts(draft, partId);
   const optionsRef = useRef<HTMLDivElement>(null);
   const [focusBox, setFocusBox] = useState(false);
   const upload = useImageUpload(provisional, (mediaId) =>
@@ -819,7 +862,7 @@ function PartEditor({
   return (
     <section
       aria-label={multipart ? `Part ${letter}` : "Question and answer"}
-      className={`space-y-10 rounded-xl border-2 bg-card p-5 sm:p-8`}
+      className={`space-y-10 rounded-xl border-2 bg-card p-5 sm:p-8 ${nested ? "ml-4 sm:ml-12" : ""}`}
     >
       {!multipart && <h2 className="sr-only">Question and answer</h2>}
       {multipart && <div className="flex items-center justify-between gap-3">
@@ -877,15 +920,20 @@ function PartEditor({
           {(id) => <input id={id} className={fieldClass} maxLength={80} value={part.label} onChange={(e) => edit((d) => { const ref = allParts(d).find((r) => r.part.id === partId); if (ref) ref.part.label = e.target.value; })} />}
         </Field>
         {multipart && <div className="flex flex-wrap gap-2" role="group" aria-label={`Order of part ${letter}`}>
-          <Button type="button" variant="outline" className="min-h-11" disabled={position === 0} onClick={() => edit((d) => movePart(d, partId, -1))}><ArrowUp aria-hidden="true" className="mr-2 size-4" />Move part {letter} up</Button>
-          <Button type="button" variant="outline" className="min-h-11" disabled={position === section.parts.length - 1} onClick={() => edit((d) => movePart(d, partId, 1))}><ArrowDown aria-hidden="true" className="mr-2 size-4" />Move part {letter} down</Button>
+          <Button type="button" variant="outline" className="min-h-11" disabled={!canMovePart(draft, partId, -1)} onClick={() => edit((d) => movePart(d, partId, -1))}><ArrowUp aria-hidden="true" className="mr-2 size-4" />Move part {letter} up</Button>
+          <Button type="button" variant="outline" className="min-h-11" disabled={!canMovePart(draft, partId, 1)} onClick={() => edit((d) => movePart(d, partId, 1))}><ArrowDown aria-hidden="true" className="mr-2 size-4" />Move part {letter} down</Button>
         </div>}
         {statementExtras}
       </>)}
       </>}
 
-      {!fileFirst && show("worked-solution") && <div className="space-y-3" data-tour={first ? "studio-solution" : undefined}>
-        <p id={`${base}-s-label`} className={labelClass}>{draft.state === "draft" ? "Worked solution (required)" : "Worked solution"}</p>
+      {show("question") && subLabel && <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={allParts(draft).length >= 50} onClick={() => edit((d) => void addSubPart(d, partId))}>
+        <Plus aria-hidden="true" className="mr-2 size-5" />
+        Add sub-part {subLabel}
+      </Button>}
+
+      {!fileFirst && show("worked-solution") && <div className="space-y-3 rounded-lg border bg-card p-3 sm:p-4" data-tour={first ? "studio-solution" : undefined}>
+        <div className="flex items-center gap-2"><BookOpen aria-hidden="true" className="size-5 shrink-0" /><p id={`${base}-s-label`} className={labelClass}>{leadIn ? "Worked solution (optional)" : draft.state === "draft" && !hasSolutionPdf(draft) ? "Worked solution (required)" : "Worked solution"}</p></div>
         <div data-simple-field={`s:${partId}`} onBlur={() => touch(`solution:${partId}`)}>
           <RichMathText
             id={`${base}-s`}
@@ -902,9 +950,13 @@ function PartEditor({
         {solutionIssue && <ErrorLine id={`${base}-s-error`}>{solutionIssue}</ErrorLine>}
       </div>}
 
-      {show("answer") && <div className="space-y-3" data-tour={first ? "studio-answer" : undefined}>
+      {show("answer") && leadIn && <div className="space-y-3" data-simple-field={`a:${partId}`}>
+        <p className={labelClass}>Final answer (solution)</p>
+        <p className="text-base">No answer needed here. Each sub-part below has its own answer.</p>
+      </div>}
+      {show("answer") && !leadIn && <div className="space-y-3" data-tour={first ? "studio-answer" : undefined}>
         {!owns ? <div className="space-y-3" data-simple-field={`a:${partId}`}>
-          <p className={labelClass}>Final Answer (Solution)</p>
+          <p className={labelClass}>Final answer (solution)</p>
           <p className="text-base">{key?.kind === "manual" ? "Students explain this part and nothing is checked automatically." : "This part uses answer settings in More options."}</p>
           <div className="flex flex-wrap gap-2">
             {key?.kind === "manual" && <Button type="button" variant="outline" className="min-h-11 border-2" onClick={() => { setFocusBox(true); onHandGraded(false); edit((d) => setDefaultAnswer(d, partId)); }}>Type a final answer instead</Button>}
@@ -912,7 +964,7 @@ function PartEditor({
           </div>
           {answerIssue && <ErrorLine id={`${base}-a-error`}>{answerIssue}</ErrorLine>}
         </div> : <>
-        <label id={`${base}-a-label`} htmlFor={`${base}-a`} className={labelClass}>Final Answer (Solution)</label>
+        <label id={`${base}-a-label`} htmlFor={`${base}-a`} className={labelClass}>Final answer (solution)</label>
         <div data-simple-field={`a:${partId}`}>
           <MathAnswerField
             id={`${base}-a`}
@@ -970,6 +1022,7 @@ function PartEditor({
         <BlocksEditor
           scope="solution"
           label="Hints"
+          tone="hint"
           blocks={entry.hints}
           onChange={(hints) => edit((d) => { d.privateParts = [...d.privateParts.filter((p) => p.partId !== partId), { ...privateFor(d, partId), hints }]; })}
         />
@@ -983,8 +1036,25 @@ function PartEditor({
           update={(change) => edit((d) => setSolutionBlocks(d, partId, change(privateFor(d, partId).solution)))}
         />
       </>)}
-      {show("answer") && <TryAnswer draft={draft} partId={partId} label={letter} tour={first} />}
-      {show("answer") && <div ref={optionsRef} data-simple-field={fileFirst ? `o:${partId}` : undefined}><PartOptions
+      {show("answer") && withSubParts && <p className="text-base text-muted-foreground" data-lead-in-note="">Clear this answer to make part {part.label} an introduction to its sub-parts.</p>}
+      {fileFirst && show("answer") && leadIn && disclosure(optionsName, `o:${partId}`, optionsIssue, <>
+        <BlocksEditor
+          scope="solution"
+          label="Hints"
+          tone="hint"
+          blocks={entry.hints}
+          onChange={(hints) => edit((d) => { d.privateParts = [...d.privateParts.filter((p) => p.partId !== partId), { ...privateFor(d, partId), hints }]; })}
+        />
+        <BlocksEditor
+          scope="solution"
+          label="Worked solution"
+          tone="solution"
+          blocks={entry.solution}
+          onChange={(solution) => edit((d) => { d.privateParts = [...d.privateParts.filter((p) => p.partId !== partId), { ...privateFor(d, partId), solution }]; })}
+        />
+      </>)}
+      {show("answer") && !leadIn && <TryAnswer draft={draft} partId={partId} label={letter} tour={first} />}
+      {show("answer") && !leadIn && <div ref={optionsRef} data-simple-field={fileFirst ? `o:${partId}` : undefined}><PartOptions
         part={part}
         si={draft.content.sections.indexOf(section)}
         pi={position}
@@ -1027,6 +1097,7 @@ function TryAnswer({ draft, partId, label, tour }: { draft: EditorDraft; partId:
   const key: Key = privateFor(draft, partId).key;
   const symbols = key?.kind === "expression" ? key.variables.map((v) => v.name) : [];
   const result = testAnswer({ key, seed: `${draft.problemId}:${partId}`, text, units });
+  const shown = text.trim() ? describeTestResult(result) : null;
   return (
     <div className="space-y-3 rounded-lg border-2 border-dashed border-muted-foreground/70 bg-muted/60 p-4" data-tour={tour ? "studio-try" : undefined} data-answer-preview="">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1051,11 +1122,11 @@ function TryAnswer({ draft, partId, label, tour }: { draft: EditorDraft; partId:
         <MathAnswerField id={`${base}-t`} labelId={`${base}-label`} value={text} onChange={setText} symbols={symbols} maxLength={180} placeholder="" />
       ) : null}
       <p role="status" aria-live="polite" data-test-result="" className="text-base">
-        {result.kind === "checked" ? (
+        {shown ? (
           <>
-            <strong>{verdictLabel[result.verdict]}.</strong> {verdictExplanation(result.verdict, result.reason)}
+            <strong>{shown.label}.</strong> {shown.text}
           </>
-        ) : text.trim() ? (
+        ) : text.trim() && result.kind === "none" ? (
           result.message
         ) : null}
       </p>

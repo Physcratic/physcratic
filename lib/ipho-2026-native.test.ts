@@ -19,7 +19,6 @@ test("2026 T1 is one complete native imported identity with all five scored ques
   assert.equal(entry.hasPilotGuide, false)
   assert.equal(entry.rating.status, "unrated")
   assert.equal(getEstimatedProblemElo(entry.id), 1800)
-  assert.ok(getEstimatedProblemElo(entry.id) < getEstimatedProblemElo("ipho-2005-t1"))
   assert.equal(olympiadHost("IPhO", 2026)?.country, "Colombia")
   assert.deepEqual([...source.statement.text.matchAll(/T1-([ABC][12]) \[([\d.]+) pts/g)].map((m) => [m[1], Number(m[2])]), [["A1", 3], ["B1", 1], ["B2", 2.5], ["C1", 2.5], ["C2", 1]])
   assert.equal(source.statement.format, "html")

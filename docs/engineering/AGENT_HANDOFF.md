@@ -20,6 +20,43 @@ Reconciliation [#342](https://github.com/Physcratic/physcratic/pull/342) merged 
 
 The architect accepted [PR #328](https://github.com/Physcratic/physcratic/pull/328) at `8fe4a52ddb75869f877dbe9f58e83a777642ee0c` after all ten pull request workflows passed. It merged only into `feature/forums` at `295d150e3409b40ac07e3d9e545c8de335f3dc56` with the reviewed tree. The [mission handoff](FORUMS.md) records the evidence, the documentation conflict with current main, and the remaining persistence, moderation, erasure and restore work. Phase 2 awaits separate authorization.
 
+## Reviewer demonstration fallback for new community publications (11 December 2026)
+
+Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
+
+## Terms page presentation (10 December 2026)
+
+Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
+
+## Community reader copy cleanup (9 December 2026)
+
+Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
+
+## Synthetic favourite counts (8 December 2026)
+
+`codex/synthetic-favourite-seeds` starts from `803d7a3`. Seeds cover all 33 Arena and 11 community IDs returned by the public catalogue at capture. The statistics GET adds `demoFavourites` to eligible rows. The account history and write paths use the existing genuine records and totals. Review the draft PR and test results before any activation. To roll back in an approved demo or Preview, unset `SYNTHETIC_FAVOURITE_COUNTS_ENABLED` and reload against the updated environment. Deployment-scoped variables take effect on that target's next authorized rollout.
+The public catalogue follow-up on `codex/seed-new-community-problem` adds one community ID to the snapshot. The 44 prior values match #431 exactly. The demo opt-in and rollback are the same.
+
+## A1 IPhO archive expansion (7 December 2026)
+
+Branch `claude/ipho-archive-a1` prepares 16 PDF statement and solution pairs, 56 exact owner ratings, five titles, existing host flags, topic tags and archive metadata. A1 includes the merged main baseline `04a52f90450409fe42803a48ab0cf59aea538072` from PR #419. See the draft PR for the exact head and verification. The 2012 T1 reader includes the original Japanese-delegation blank answer sheet from the Kyrgyz national olympiad archive. The 2007 T3 PDF covers every worked task. The separately referenced marking spreadsheet remains unavailable. Independent architect review is next. No hosted work or release is authorised.
+
+## APhO 2017 rating correction (6 December 2026)
+
+Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Candidate branch `chatgpt/apho-2017-ratings`. Review exact-head CI before owner-authorized merge. No database, deployment or Integration changes.
+
+## Learn copy cleanup (4 December 2026)
+
+Owner requests a shorter Learn hub introduction and guide review copy. Display concise credit only on reviewed guides, omit review disclaimers and preserve review records and citations. Browser assertions cover all seven guides and hub. See the PR for exact-head verification status. No data or deployment changes.
+
+## Problem reader copy cleanup (4 December 2026)
+
+Owner requests removal of four redundant reader and answer-feedback strings. The UI-only change preserves save receipts, no-save warnings, sampled grading caveats and retry advice. Source inspection and focused regression assertions added. See the PR for verification status. No database, grading contract, dependency or deployment changes.
+
+## Contest and ranking launch layout (4 December 2026)
+
+Owner correction to #346: restore the homepage Featured contest card and the responsive highlights grid, plus the Contests and Rankings card containers with Coming soon inside. Keep live lists and ranking search disabled and preserve staff management access. Focused rendering and browser assertions added. See the branch PR for exact-head verification and review. No deployment, backend or persistence changes authorized.
+
 ## Controlled prelaunch persistence (1 December 2026)
 
 The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate activation approval. Account deletion and its writer fences stay with their own workstream.
@@ -835,3 +872,15 @@ New private GET /api/problem-progress aggregates the existing gated Practice/Are
 Verification on local Node24.17.0: frozen pnpm10.34.9 installation, Next type generation/TypeScript and zero-warning lint passed. Focused server tests36 pass with3 PostgreSQL-dependent skips, plus21 component/input checks. Chromium expression recovery47 and shared-room layout/keyboard/axe64 checks pass across desktop/mobile and light/dark. The new SQL integration scenario also passes on disposable PGlite0.5.16 using real PostgreSQL query semantics. This is not a full PostgreSQL18.6 migration/grant qualification. The tracked PostgreSQL test is available to normal CI.
 
 Full local suites were attempted: server721 pass,48 fail,29 skip,1 TODO; component151 pass,7 fail. They are NOT green: this partial source checkout lacks generated corpus/media/migration assets and Windows shell/path assumptions break existing tests, including the existing copy-test offender allowlist. Production build is blocked by the absent coaching cutout asset. No test was weakened to hide these limits. Final exact-head remote CI belongs to the draft PR. Full installed-schema progress browser, real providers/Preview, physical devices and independent review remain unverified. No merge or deployment is authorized by this work.
+
+## Default Ocean colour (4 December 2026)
+
+Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
+
+## A2 APhO archive expansion (8 December 2026)
+
+Catalogue candidate on `codex/apho-a2-archive` adds 13 APhO PDF pairs with exact owner ratings and two editorial titles. PR #434 records exact-head verification. The owner accepted the pinned 2026 delegation copies and documented source limitations under the archive reuse policy. See the [verification checkpoint](BETA_READINESS.md#a2-apho-archive-expansion-8-december-2026). A3 is a separate batch after A2 acceptance. Keep the G3 Integration writer fence in place. Deployment requires separate Production approval.
+
+## A3 EuPhO archive expansion (10 December 2026)
+
+The draft on `codex/eupho-a3-archive` follows accepted A2 merge `726b0dc20da043153a6d2b5a006ae8360070f8a4`. It adds EuPhO 2026 T1–T3 at owner ratings 1575, 2050 and 2450. The archive contains 144 problems. Review the [source and verification checkpoint](BETA_READINESS.md#a3-eupho-archive-expansion-10-december-2026) and exact-head CI before separate merge approval. Keep the G3 Integration writer fence in place.

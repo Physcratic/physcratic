@@ -4,6 +4,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RecoverySection, nextRecoveryState } from "../components/authoring/studio-ui";
+import { errorHeading } from "../lib/problem-authoring-editor";
 
 Object.assign(globalThis, { React });
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -69,9 +70,12 @@ test("the editor wraps the saved copy, corrupt copy and conflict tools in Recove
   for (const text of [
     "Download unrecognized private copy", "Discard unrecognized copy",
     "Restore local work", "Download private recovery copy", "Discard local recovery copy",
-    "Resolve a version conflict", "Compare with latest server copy", "Retry saving",
+    "errorHeading(phase, snapshot.failed)", "Compare with latest server copy", "Retry saving",
     "Inspect latest server document and private answer configuration", "Use server copy", "Keep local work over this version",
   ]) assert.ok(inside.includes(text), text);
+  // The heading inside the section reads the same as before for a conflict and for a lost save.
+  assert.equal(errorHeading("conflict", "save"), "Resolve a version conflict");
+  assert.equal(errorHeading("error", "save"), "Your work has not been saved");
 });
 
 test("the upload cleanup is inside a Recovery section on the drafts list", () => {

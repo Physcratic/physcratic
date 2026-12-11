@@ -73,6 +73,11 @@ export function createAuthOptions({ pool, defer, profileSignupEnabled = false, o
         "/request-password-reset": { window: 60, max: 3 },
         "/reset-password": { window: 60, max: 5 },
         "/verify-email": { window: 60, max: 10 },
+        // Every page view and every tab refocus reads the session, and a classroom or camp shares one IP.
+        // 1000 a minute covers about 300 active students at three reads a minute each. Each request costs a read
+        // and a write on its rate limit row, then the session read. 1000 a minute from one IP is about 17 requests
+        // a second against that one row.
+        "/get-session": { window: 60, max: 1000 },
       },
     },
     trustedOrigins: stagingAuth?.trustedOrigins ?? [

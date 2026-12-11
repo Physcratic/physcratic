@@ -34,6 +34,7 @@ try{
   await page.screenshot({path:`work/layout-practice-${mobile?'375':'1440'}-${theme}.png`,fullPage:true});await axe(page);
   await page.goto(origin+'/dashboard/problems/arena-mind-the-gap');const field=page.locator('#step-answer math-field').first();await field.waitFor();
   await shape(page,mobile,'#arena-document');await noOverflow(page);
+  assert.equal(await page.getByText('Transcribed text and LaTeX, with original diagrams.',{exact:true}).count(),0);checks++;
   const images=page.locator('#arena-document img');assert.ok(await images.count()>0,'original statement figure must remain');await images.first().scrollIntoViewIfNeeded();await images.first().evaluate(image=>image.decode());assert.equal(await images.first().evaluate(image=>image.complete&&image.naturalWidth>0),true);checks++;
   await field.click();await page.waitForTimeout(150);await page.keyboard.type('1');const id=await field.getAttribute('id');await page.evaluate(id=>{window.__layoutField=document.getElementById(id);},id);
   await page.getByRole('link',{name:'View worked solution',exact:true}).click();assert.equal(await page.getByRole('tab',{name:'Worked solution',exact:true}).getAttribute('aria-selected'),'true');assert.equal(await field.isVisible(),true);assert.equal(await field.evaluate(visibleValue),'1');assert.equal(await page.evaluate(id=>window.__layoutField===document.getElementById(id),id),true);checks++;

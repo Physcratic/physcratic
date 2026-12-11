@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { AuthorMediaProvider } from "../components/authoring/media-controls";
 import { SimpleEditor } from "../components/authoring/simple-editor";
 import { ConfirmProvider } from "../components/authoring/confirm-sheet";
-import { addPart, allParts, applyAnswer, ensureSimpleShape, otherIssueMessages, readAnswer, setDifficulty, setQuestion, setSolution } from "../components/authoring/simple-model";
+import { addPart, addSubPart, allParts, applyAnswer, ensureSimpleShape, otherIssueMessages, readAnswer, setDifficulty, setQuestion, setRights, setSolution, withLeadInKeys } from "../components/authoring/simple-model";
 import { authoredDraftSchema, publishableDraftSchema } from "../lib/problem-authoring";
 import { normalizeStatementImages } from "../lib/author-media";
 import { draftPayload, newProblem, type EditorDraft } from "../lib/problem-authoring-editor";
@@ -37,6 +37,30 @@ function start(): EditorDraft {
       applyAnswer(d, part.id, readAnswer("9.8"), "9.8");
       setSolution(d, part.id, [{ kind: "text", text: "Use gravity along the slope." }]);
     }
+  }
+  // &leadin=1: part a is only a lead-in sentence, and a(i) and a(ii) each have a question, an answer and a worked solution.
+  if (params.get("leadin")) {
+    const a = allParts(d)[0].part.id;
+    d.content.title = "Two Springs";
+    setDifficulty(d, "1200");
+    setRights(d, true);
+    setQuestion(d, a, [{ kind: "text", text: "Two springs hang from a ceiling." }]);
+    addSubPart(d, a);
+    addSubPart(d, a);
+    for (const { part } of allParts(d).slice(1)) {
+      setQuestion(d, part.id, [{ kind: "text", text: `Find part ${part.label}.` }]);
+      applyAnswer(d, part.id, readAnswer("9.8"), "9.8");
+      setSolution(d, part.id, [{ kind: "text", text: "Use Hooke's law." }]);
+    }
+    // &leadkey=manual: part a as a save sends it back, with the explicit manual key.
+    if (params.get("leadkey") === "manual") {
+      allParts(d)[0].part.answerMode = "manual";
+      d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, key: { kind: "manual" as const } } : p));
+    }
+    // &solutionpdf=1: a solution PDF uploaded for the whole problem.
+    if (params.get("solutionpdf")) d.content.attachments = [...d.content.attachments, { id: crypto.randomUUID(), purpose: "solution-pdf" as const }];
+    // &hintimage=1: a hint on part a with an image that has no description.
+    if (params.get("hintimage")) d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, hints: [{ id: crypto.randomUUID(), kind: "image" as const, mediaId: crypto.randomUUID(), alt: "", caption: "" }] } : p));
   }
   // &provenance=nosource: rights in the author's own words and a permission with no source, which only the server notices.
   if (params.get("provenance") === "nosource") d.content.provenance = { kind: "authorized", source: "", rightsDeclaration: "The school gave written permission." };
@@ -88,6 +112,8 @@ function start(): EditorDraft {
   }
   return d;
 }
+// The parts whose manual key a save in this page's session wrote, as the real editor keeps them.
+const written = new Set<string>();
 function Harness() {
   const [draft, setDraft] = useState(start);
   // The real editor lists each statement image as an attachment after every edit, so this does too.
@@ -99,15 +125,21 @@ function Harness() {
     // What a save sends and the server schema accepts, as the editor would read it back.
     w.__saved = () => { const saved = authoredDraftSchema.parse({ problemId: draft.problemId, version: draft.version, ...draftPayload(draft) }); return JSON.parse(JSON.stringify({ content: saved.content, privateParts: saved.privateParts })); };
     w.__noopEdit = () => edit(() => {});
+    // A save: the saved copy, with a lead-in's manual key, replaces the draft whole, as the real editor's does.
+    (w as unknown as { __save: () => void }).__save = () => setDraft((d) => withLeadInKeys(d, written));
+    // A whole draft put in place, as a restore or a loaded server copy does. It is not an edit the author made.
+    (w as unknown as { __replace: (next: EditorDraft) => void }).__replace = (next) => setDraft(next);
+    // Whether the server would publish the draft as the real editor saves it, with a lead-in's key filled in.
+    (w as unknown as { __savedPublishes: () => boolean }).__savedPublishes = () => publishableDraftSchema.safeParse({ problemId: draft.problemId, version: draft.version, ...draftPayload(withLeadInKeys(draft)) }).success;
   }, [draft, edit]);
   // The same list the real editor passes: the server's publish rules that Simple does not word itself.
-  const publishable = publishableDraftSchema.safeParse({ problemId: draft.problemId, version: draft.version, ...draftPayload(draft) });
+  const publishable = publishableDraftSchema.safeParse({ problemId: draft.problemId, version: draft.version, ...draftPayload(withLeadInKeys(draft)) });
   const otherIssues = publishable.success ? [] : otherIssueMessages(publishable.error.issues);
   return (
     <ConfirmProvider><AuthorMediaProvider problemId={draft.problemId} disabled={false} pending={() => {}}>
       <main className="mx-auto max-w-3xl p-4">
         <h1 className="sr-only">Simple editor test</h1>
-        <SimpleEditor draft={draft} userId="browser-author" edit={edit} locked={false} provisional={params.get("provisional") === "1"} otherIssues={otherIssues} onPublish={() => {}} publishing={false} onUnpublish={() => ((window as unknown as { __unpublished: number }).__unpublished = ((window as unknown as { __unpublished?: number }).__unpublished ?? 0) + 1)} />
+        <SimpleEditor draft={draft} userId="browser-author" edit={edit} locked={false} provisional={params.get("provisional") === "1"} otherIssues={otherIssues} onPublish={() => ((window as unknown as { __published: number }).__published = ((window as unknown as { __published?: number }).__published ?? 0) + 1)} publishing={false} autoLeadIns={written} onUnpublish={() => ((window as unknown as { __unpublished: number }).__unpublished = ((window as unknown as { __unpublished?: number }).__unpublished ?? 0) + 1)} />
       </main>
     </AuthorMediaProvider></ConfirmProvider>
   );

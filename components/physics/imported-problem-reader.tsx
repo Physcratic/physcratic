@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { ProblemHeading } from "./problem-heading";
 import { getEstimatedProblemElo } from "@/lib/problem-archive";
 import { getProblemTags } from "@/lib/problem-tags";
-import { AnswerWorkspace } from "./answer-workspace";
+import { AnswerWorkspace, DocumentNav } from "./answer-workspace";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import {
   Card,
@@ -48,7 +48,8 @@ import { ImportedSourceContent } from "./imported-source-content";
 import { ArchiveAnswerPanel } from "./archive-answer-panel";
 import { hasOlympiadAnswerFields } from "@/lib/olympiad/catalog";
 import { SolutionSubmissionForm } from "./solution-submission-form";
-import { StepHeading, StepNumber, solveTokens } from "./solve-ui";
+import { SolveSteps, StepHeading, StepNumber, solveTokens } from "./solve-ui";
+import { SHOW_WRITTEN_SOLUTION } from "@/lib/written-solution-visibility";
 
 const PdfPageViewer = dynamic(() => import("./pdf-page-viewer"), {
   ssr: false,
@@ -86,6 +87,9 @@ function PdfReader({
   return (
     <div className="flex min-w-0 flex-col gap-4" id={topId}>
       {document.textExtraction === "image-only" && <p className="text-sm leading-relaxed text-muted-foreground">This original PDF contains scanned pages. Search and screen-reader text may not be available.</p>}
+      {"editorialNote" in document && document.editorialNote && (
+        <p className="text-sm leading-relaxed text-muted-foreground">{document.editorialNote}</p>
+      )}
       {document.shared && (
         <p className="text-sm leading-relaxed text-muted-foreground">
           This original document contains several problems. Locate the problem
@@ -152,10 +156,10 @@ function PdfReader({
       {"appendix" in document && document.appendix && (
         <details className="rounded-lg border border-border px-4 py-3">
           <summary className="cursor-pointer text-sm font-medium">
-            Shared constants and data sheet
+            {document.appendix.label ?? "Shared constants and data sheet"}
           </summary>
           <div className="pt-4">
-            <PdfReader document={document.appendix} label="Data sheet" />
+            <PdfReader document={document.appendix} label={document.appendix.label ?? "Data sheet"} />
           </div>
         </details>
       )}
@@ -225,6 +229,7 @@ export function ImportedProblemReader({
   const readiness = data ? assessSolutionSource(data) : undefined;
   const missingSolution = readiness?.status === "missing-derivation";
   const checkedFields = hasOlympiadAnswerFields(problem.id);
+  const answerColumn = archiveAnswer({ problemId: problem.id, checkedFields, onShow: setTab });
   const readingDocument = (kind: "statement" | "solution") => {
     if (!readingData) return null;
     const document = readingData[kind];
@@ -260,8 +265,8 @@ export function ImportedProblemReader({
       )}
       <ProblemHeading id="imported-problem-title" as={asPage ? "h1" : "h2"} title={problem.title} lang={problem.titleLanguage} source={problem.competition} year={problem.year} task={problem.code} estimate={String(getEstimatedProblemElo(problem.id))} tags={getProblemTags(problem)}>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Complete statement and original diagrams stored in this app.
-          {checkedFields ? "Typed final answers can be checked below. Reasoning is for self-review." : "Solution content is checked separately before it can become a grading reference. Automatic grading is not enabled."}
+          Complete statement and original diagrams stored in this app.{" "}
+          {checkedFields ? "Typed final answers can be checked below. Reasoning is for self-review." : "Answers to this problem are not checked automatically."}
         </p>
         <a
           href={problem.titleSourceUrl}
@@ -269,7 +274,7 @@ export function ImportedProblemReader({
           rel="noopener noreferrer"
           className="inline-flex min-h-11 w-fit items-center text-sm text-accent-foreground underline underline-offset-4"
         >
-          Original title source{" "}
+          {problem.titleOrigin === "editorial" ? "Original statement" : "Original title source"}{" "}
           <span className="sr-only">(opens in a new tab)</span>
         </a>
       </ProblemHeading>
@@ -320,7 +325,7 @@ export function ImportedProblemReader({
       )}
       {translationError && language === "en" && (
         <Alert variant="destructive">
-          <AlertTitle>Could not load the English draft</AlertTitle>
+          <AlertTitle>{"We couldn't load the English version"}</AlertTitle>
           <AlertDescription>
             <div className="flex flex-wrap gap-3">
               <Button
@@ -351,24 +356,27 @@ export function ImportedProblemReader({
       )}
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>Could not open the imported problem</AlertTitle>
+          <AlertTitle>{"We couldn't load this problem"}</AlertTitle>
           <AlertDescription>
-            <p>The local document failed to load. Please retry.</p>
+            <p>Try again.</p>
             <Button variant="outline" size="sm" onClick={() => mutate()}>
               <RotateCcw data-icon="inline-start" /> Retry
             </Button>
           </AlertDescription>
         </Alert>
       )}
+      {readingData && answerColumn && <SolveSteps hrefs={{ 1: "#archive-document", 2: "#step-answer", 3: "#step-check", 4: "#archive-document" }} onNavigate={step => { if (step === 1) setTab("statement"); if (step === 4) setTab("solution"); }} />}
       {readingData && (
         <ProblemFrame
           document={
             <ProblemDocumentTabs
+              id="archive-document"
               value={tab}
               onValueChange={setTab}
               listLabel="Problem steps"
-              statementLabel={<><StepNumber>1</StepNumber>Problem statement</>}
-              solutionLabel={<><StepNumber>4</StepNumber>Worked solution</>}
+              // Step numbers only make sense beside an answer column, so a student never sees 1 then 4.
+              statementLabel={<>{answerColumn && <StepNumber>1</StepNumber>}Problem statement</>}
+              solutionLabel={<>{answerColumn && <StepNumber>4</StepNumber>}Worked solution</>}
               // As before this frame, the statement is mounted only on its own tab, so a scanned PDF is not kept
               // rendered while hidden. The answer column sits outside the tabs, so nothing typed is lost.
               statement={tab !== "statement" ? null : (
@@ -387,7 +395,7 @@ export function ImportedProblemReader({
               solution={
                 // The worked solution uses the presentation every kind of problem shares. An import with no derivation
                 // says so first, then keeps the source page for transparency in its own bordered section.
-                <SolutionCard description={missingSolution ? "Imported problem. The source page is kept below for transparency." : "Contains spoilers. Compare with your own derivation before self-assessing. Reference review is still pending."}>
+                <SolutionCard description={missingSolution ? "Imported problem. The source page is kept below for transparency." : "Contains spoilers. Compare with your own derivation before self-assessing. This solution has not been reviewed yet."}>
                   {missingSolution ? <>
                     <SolutionEmpty />
                     <SolutionSection id={`${problem.id}-source-solution`} heading="Source solution page">
@@ -399,13 +407,7 @@ export function ImportedProblemReader({
               }
             />
           }
-          answer={
-            <AnswerWorkspace>
-              <section aria-label="Your solution" className="min-w-0 rounded-xl border bg-card p-5">
-                {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problem.id} problemId={problem.id} saveProgress={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problem.id} problemId={problem.id} /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problem.id} problemId={problem.id} /></>}
-              </section>
-            </AnswerWorkspace>
-          }
+          answer={answerColumn}
         />
       )}
       <details className="rounded-lg border border-border px-4 py-3">
@@ -442,5 +444,35 @@ export function ImportedProblemReader({
         </div>
       </details>
     </section>
+  );
+}
+
+// The constant lives in its own module so pages that only point to the form need not load this reader.
+export { SHOW_WRITTEN_SOLUTION };
+
+/**
+ * The archive answer column, or null for none. With the written solution hidden, a problem with automatic checks keeps only its answer
+ * check, and a problem without them has no answer column, because its worked solution has its own tab.
+ */
+export function archiveAnswer({ problemId, checkedFields, showWrittenSolution = SHOW_WRITTEN_SOLUTION, onShow }: { problemId: string; checkedFields: boolean; showWrittenSolution?: boolean; onShow?: (view: "statement" | "solution") => void }) {
+  if (!showWrittenSolution) {
+    if (!checkedFields) return null;
+    // The same answer column as the Arena: the shared panel with a card per part, the calculator, Check, then the document links.
+    // Saved checks, progress and hints are not offered for archive problems, so the panel never saves here.
+    return (
+      <AnswerWorkspace>
+        <section aria-label="Check your answer" className="min-w-0">
+          <ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} />
+        </section>
+        {onShow && <DocumentNav href="#archive-document" onShow={onShow} />}
+      </AnswerWorkspace>
+    );
+  }
+  return (
+    <AnswerWorkspace>
+      <section aria-label="Your solution" className="min-w-0 rounded-xl border bg-card p-5">
+        {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} calculator={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problemId} problemId={problemId} /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problemId} problemId={problemId} /></>}
+      </section>
+    </AnswerWorkspace>
   );
 }

@@ -32,7 +32,7 @@ export default function ProblemLibraryPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(problemListGraph({ crumbs, name: TITLE, description: DESCRIPTION, path: "/problems", items: pages })) }}
       />
-      <Layout view="problems" stickyHeader>
+      <Layout view="problems" stickyHeader legal>
         <div className="flex min-w-0 flex-col gap-7">
           <div className="flex flex-col gap-2">
             <h1 className="text-2xl font-medium tracking-[-0.04em] sm:text-[27px]">Problem library</h1>

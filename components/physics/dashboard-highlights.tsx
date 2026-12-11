@@ -72,8 +72,7 @@ function FeaturedContest() {
             <EmptyHeader>
               <EmptyTitle>No upcoming contests yet</EmptyTitle>
               <EmptyDescription>
-                Published rounds will appear here. Browse the problem archive in
-                the meantime.
+                Published rounds will appear here.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -117,7 +116,6 @@ export function ProblemToCheckOut() {
             Random Arena problem
           </h2>
         </CardTitle>
-        <CardDescription>Chosen at random, without using your saved attempts or personal marks.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
         {problem ? (

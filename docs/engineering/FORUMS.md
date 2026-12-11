@@ -129,6 +129,12 @@ The fixture takes one bounded evidence snapshot per revision when a report, appe
 
 For both ordinary and exceptional erasure, qualify the graph under exact inventory, scope fingerprints, evidence controls, live-owner guards, receipt reconciliation, independent custody and fenced restore. Canonical 0028 and 0029 and their manifests remain untouched. See the [Phase 3B qualification](#phase-3b-disposable-qualification) for the reviewed scope of the disposable implementation.
 
+## Phase 4A upstream reconciliation
+
+Phase 3B was accepted and squash-integrated into `feature/forums` as `d1c3d27c3f212c82c13626685e25491eef5cd112` with the reviewed tree. Phase 4A brings in main at `f7179261ec6351ec5ba84490e760163c7f8e03e0` as a merge parent. The shared layout combines the existing Forums navigation and header with main's legal footer. The handoff, roadmap and beta log preserve both histories. Better Auth, community profile and staff contracts, Arena discussions and upstream workflow definitions follow main.
+
+The disposable erasure test exercises the canonical predecessor schema through 0029 alongside main's 0031 Arena comment key constraint. The proposed 0030 in draft #344 and the canonical recovery packages keep their separate review scope. Phase 4B and 4C await architect review. The G3 Integration exclusive writer fence and disabled automatic deployments remain in effect. [Phase 3B acceptance and Phase 4 plan](https://github.com/Physcratic/physcratic/pull/373#issuecomment-7619767342)
+
 ## Phase 3B disposable qualification
 
 The architect accepted Phase 3A at `7b2947b8bb71cbe47d43978c32e3cbb80df156da`. The owner squash-integrated [#351](https://github.com/Physcratic/physcratic/pull/351) into `feature/forums` at `8dd14e5274c39e4423c8c5f07b4a99702d62af70`. Both commits have tree `c436cc638d233b4e402103fa18337e4c5fcb151e`. At this batch baseline, `main` was `a87dd4f3a398c2535bf285aa45fb1e95b6100c7d` and contained no Forums code.

@@ -1,5 +1,5 @@
 import { CircleCheck, CircleDashed, CircleDot } from "lucide-react";
-import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardHeader, CardTitle } from "@/components/ui/card";
 
 export type ProgressStatus = "solved" | "in-progress" | "not-graded";
 
@@ -8,15 +8,15 @@ export type ProgressStatus = "solved" | "in-progress" | "not-graded";
  * Green is solved, peach is in progress and grey is not graded. Red is left for something wrong. The header stays on the plain
  * card, so the three lists do not stack three tinted bands.
  */
-export const progressStatus: Record<ProgressStatus, { title: string; description: string; Icon: typeof CircleCheck; ink: string; badge: string }> = {
-  solved: { title: "All checkable answers correct", description: "Every required checkable part has a saved correct answer on this version. Reasoning and self-review parts are not verified.", Icon: CircleCheck, ink: "text-success-ink", badge: "bg-success text-success-foreground" },
-  "in-progress": { title: "Checks unfinished", description: "Some required checkable parts do not have a saved correct answer.", Icon: CircleDot, ink: "text-progress-ink", badge: "bg-progress text-progress-foreground" },
-  "not-graded": { title: "Not graded", description: "Saved attempts have no correct or incorrect result. Review invalid, inconclusive or self-review answers.", Icon: CircleDashed, ink: "text-idle-ink", badge: "bg-idle text-idle-foreground" },
+export const progressStatus: Record<ProgressStatus, { title: string; Icon: typeof CircleCheck; ink: string; badge: string }> = {
+  solved: { title: "All checkable answers correct", Icon: CircleCheck, ink: "text-success-ink", badge: "bg-success text-success-foreground" },
+  "in-progress": { title: "Checks unfinished", Icon: CircleDot, ink: "text-progress-ink", badge: "bg-progress text-progress-foreground" },
+  "not-graded": { title: "Not graded", Icon: CircleDashed, ink: "text-idle-ink", badge: "bg-idle text-idle-foreground" },
 };
 
 /** A card header with a small icon in its ink colour, the title in words and the count in a coloured badge. The heading reads "All checkable answers correct 3". */
 export function ProgressCardHeader({ status, count }: { status: ProgressStatus; count: number }) {
-  const { title, description, Icon, ink, badge } = progressStatus[status];
+  const { title, Icon, ink, badge } = progressStatus[status];
   return (
     <CardHeader>
       <CardTitle>
@@ -26,7 +26,6 @@ export function ProgressCardHeader({ status, count }: { status: ProgressStatus; 
           <span className={`inline-flex min-h-6 min-w-6 items-center justify-center rounded-full px-2 text-sm font-semibold ${badge}`}>{count}</span>
         </h2>
       </CardTitle>
-      <CardDescription>{description}</CardDescription>
     </CardHeader>
   );
 }

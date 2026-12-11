@@ -41,8 +41,8 @@ try {
   let checks = 0;
   const ok = (cond, msg) => { checks++; assert.ok(cond, msg); };
 
-  const STEPS = ["The main question", "Part a", "Equations", "Type it like you say it", "An image", "Final Answer (Solution)", "Answer preview", "The worked solution", "Where it's from", "Difficulty rating", "More options", "Publish"];
-  const PDF = ["Your PDF", "Part a", "Equations", "Type it like you say it", "Final Answer (Solution)", "Answer preview", "Where it's from", "Difficulty rating", "More options", "Publish"];
+  const STEPS = ["The main question", "Part a", "Equations", "Type it like you say it", "An image", "Final answer", "Answer preview", "The worked solution", "Where it's from", "Difficulty rating", "More options", "Publish"];
+  const PDF = ["Your PDF", "Part a", "Equations", "Type it like you say it", "Final answer", "Answer preview", "Where it's from", "Difficulty rating", "More options", "Publish"];
   const LAST = { steps: "Check Review, tick the rights box in Details, then press Publish.", pdf: "Tick the rights box above, then press Publish." };
 
   for (const width of [375, 1440]) {
@@ -118,7 +118,7 @@ try {
           }
           const before = info.title;
           // The answer preview disappears for 2.5 seconds as the tour moves to it, like a page that draws it late.
-          if (late && info.title === "Final Answer (Solution)") await page.evaluate(() => {
+          if (late && info.title === "Final answer") await page.evaluate(() => {
             const style = Object.assign(document.createElement("style"), { textContent: '[data-tour="studio-try"]{display:none}' });
             document.head.append(style);
             setTimeout(() => style.remove(), 2500);

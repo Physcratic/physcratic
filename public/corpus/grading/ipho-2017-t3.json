@@ -1,0 +1,454 @@
+{
+  "problemId": "ipho-2017-t3",
+  "version": "11ebaf697d2733cd1230d3c0ab1a04d4c868175e720e9e300e60f1413d047842",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Constant A_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Constant A_2",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "a3.r",
+      "sourcePart": "A.3",
+      "label": "w for radiation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "a3.m",
+      "sourcePart": "A.3",
+      "label": "w for nonrelativistic matter",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "a3.l",
+      "sourcePart": "A.3",
+      "label": "w for constant energy density",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "a4.radiation",
+      "sourcePart": "A.4",
+      "label": "a(t) for radiation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H_0",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use H_0 and t with a_0 = 1."
+    },
+    {
+      "id": "a4.matter",
+      "sourcePart": "A.4",
+      "label": "a(t) for nonrelativistic matter",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H_0",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use H_0 and t with a_0 = 1."
+    },
+    {
+      "id": "a4.constant",
+      "sourcePart": "A.4",
+      "label": "a(t) for constant energy density",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H_0",
+        "t",
+        "t_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use H_0, t and t_0 with a_0 = 1."
+    },
+    {
+      "id": "a5",
+      "sourcePart": "A.5",
+      "label": "Curvature k",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_0",
+        "c",
+        "a",
+        "H",
+        "\\Omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R_0, c, a, H and Omega."
+    },
+    {
+      "id": "a6",
+      "sourcePart": "A.6",
+      "label": "Range of Omega for each k",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the range of Omega for k = +1, 0 and minus 1 and compare with the worked solution."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B.1",
+      "label": "Omega minus 1 for radiation or matter",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "K",
+        "t",
+        "p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p",
+          "assumptions": [],
+          "min": 0.4,
+          "max": 0.8
+        }
+      ],
+      "help": "Use K for the constant k tilde, t and the exponent p of a = a_0 (t/t_0)^p."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Omega minus 1 for constant energy density",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "H",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        }
+      ],
+      "help": "Use k, H and t. The official prints k/H^2 t^(-2Ht), but a = e^(Ht) gives k/H^2 e^(-2Ht). Both forms are accepted."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Conditions implied by inflation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show the negative pressure, accelerated expansion and decreasing Hubble radius and compare with the worked solution."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Condition epsilon < 1",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show that a decreasing Hubble radius means epsilon < 1 and compare with the worked solution."
+    },
+    {
+      "id": "c1.epsilon",
+      "sourcePart": "C.1",
+      "label": "Slow-roll epsilon",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "W",
+        "V"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M for M_pl, V and W for V prime."
+    },
+    {
+      "id": "c1.eta",
+      "sourcePart": "C.1",
+      "label": "Slow-roll eta_V",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "U",
+        "V"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M for M_pl, V and U for V double prime."
+    },
+    {
+      "id": "c1.dn",
+      "sourcePart": "C.1",
+      "label": "dN/dphi",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "V",
+        "W"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "W",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M for M_pl, V and W for V prime."
+    },
+    {
+      "id": "d1",
+      "sourcePart": "D.1",
+      "label": "Field at the end of inflation phi_end",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n and M for M_pl."
+    },
+    {
+      "id": "d2.r",
+      "sourcePart": "D.2",
+      "label": "Tensor ratio r",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "N"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [],
+          "min": -8,
+          "max": -2
+        },
+        {
+          "symbol": "N",
+          "assumptions": [],
+          "min": 40,
+          "max": 80
+        }
+      ],
+      "help": "Use n and N."
+    },
+    {
+      "id": "d2.ns",
+      "sourcePart": "D.2",
+      "label": "Spectral index n_s",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "N"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [],
+          "min": -8,
+          "max": -2
+        },
+        {
+          "symbol": "N",
+          "assumptions": [],
+          "min": 40,
+          "max": 80
+        }
+      ],
+      "help": "Use n and N."
+    },
+    {
+      "id": "d2.n",
+      "sourcePart": "D.2",
+      "label": "Integer n closest to the observations",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Estimate n for N = 60 and check it against r < 0.12. Compare with the worked solution."
+    }
+  ]
+}

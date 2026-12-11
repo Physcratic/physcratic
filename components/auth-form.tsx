@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, CircleAlert, CircleCheck, Loader2 } from "lucide-react";
 import { getSignupCaptchaToken } from "@/lib/signup-captcha-client";
 import { authClient } from "@/lib/auth-client";
+import { EMAIL_VERIFIED_MESSAGE, SIGN_IN_MESSAGES, SIGN_UP_MESSAGES, VERIFICATION_LINK_MESSAGES, verificationLinkCause, signInCause, signUpCause, type AuthFormFix, type SignInCause, type SignUpCause } from "@/lib/auth-form-errors";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -21,16 +22,31 @@ export function signUpName(form: FormData, publicProfileSignup: boolean): string
   return String(form.get(publicProfileSignup ? "username" : "name") ?? "").trim();
 }
 
-export function AuthForm({ mode, returnTo, verified = false, verificationError = false, publicProfileSignup = false }: { mode: "sign-in" | "sign-up"; returnTo: string; verified?: boolean; verificationError?: boolean; publicProfileSignup?: boolean }) {
+/**
+ * Where a verification email link lands: sign in with `verified=1`, plus `error=<code>` from Better Auth when the link failed.
+ * Green box, icon and text for success. The card has a 12px radius and 24px padding, so the box has no radius (12 - 24, never below 0).
+ */
+export function VerifiedNotice() {
+  return <div role="status" data-verified-notice className="flex items-start gap-2 rounded-none border border-success bg-success-tint p-4 text-sm leading-relaxed text-foreground">
+    <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success-ink" />
+    <p>{EMAIL_VERIFIED_MESSAGE}</p>
+  </div>;
+}
+
+export function AuthForm({ mode, returnTo, verified = false, verificationError, publicProfileSignup = false }: { mode: "sign-in" | "sign-up"; returnTo: string; verified?: boolean; verificationError?: string | null; publicProfileSignup?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setErrorText] = useState("");
   // What the button under an error does: sign in instead, reset a password, jump to the Terms box, or try the same thing again.
-  const [fix, setFix] = useState<"sign-in" | "reset" | "terms" | "retry" | "reload" | null>(null);
-  const setError = (text: string, next: typeof fix = null) => { setErrorText(text); setFix(next); };
+  const [fix, setFix] = useState<AuthFormFix>(null);
+  const setError = (text: string, next: AuthFormFix = null) => { setErrorText(text); setFix(next); };
+  const showSignIn = (cause: Exclude<SignInCause, "unverified">) => setError(SIGN_IN_MESSAGES[cause].text, SIGN_IN_MESSAGES[cause].fix);
+  const showSignUp = (cause: SignUpCause) => setError(SIGN_UP_MESSAGES[cause].text, SIGN_UP_MESSAGES[cause].fix);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const creating = mode === "sign-up";
+  const linkFailure = creating ? null : verificationLinkCause(verificationError);
+  const linkMessage = linkFailure ? VERIFICATION_LINK_MESSAGES[linkFailure] : null;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -50,29 +66,23 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError =
     }
     const credentials = { email: String(form.get("email")).trim(), password: String(form.get("password")) };
     const callbackURL = `/sign-in?verified=1&returnTo=${encodeURIComponent(returnTo)}`;
+    let captchaToken: string | undefined;
+    if (creating) {
+      try { captchaToken = await getSignupCaptchaToken(); } catch {
+        showSignUp(signUpCause(null, { captchaFailed: true, online: navigator.onLine }));
+        setBusy(false);
+        return;
+      }
+    }
     try {
-      const captchaToken = creating ? await getSignupCaptchaToken() : undefined;
       const result = creating
         ? await authClient.signUp.email({ ...credentials, name: signUpName(form, publicProfileSignup), callbackURL }, { body: { termsAccepted, termsVersion: TERMS_VERSION, ...(username?.success ? { username: username.data, profileDisclosureVersion: PROFILE_PUBLICATION_POLICY_VERSION } : {}) }, headers: { "x-captcha-response": captchaToken! } })
         : await authClient.signIn.email({ ...credentials, callbackURL });
       if (result.error) {
-        if (creating && result.error.code === "TERMS_ACCEPTANCE_REQUIRED") {
-          setError("The Terms of Service have changed since this page opened. Reload the page, read them and tick the box again.", "reload");
-          return;
-        }
-        if (creating && publicProfileSignup && result.error.code === "PROFILE_SIGNUP_REQUIRED") {
-          setError("Reload this page to review the current public profile notice and check your username.", "reload");
-          return;
-        }
-        if (creating && publicProfileSignup && result.error.code === "FAILED_TO_CREATE_USER") {
-          setError("We could not create your account. Try a different username, or sign in if you already have an account.", "sign-in");
-          return;
-        }
-        if (!creating && result.error.code === "EMAIL_NOT_VERIFIED") {
-          setVerificationEmail(credentials.email);
-          return;
-        }
-        setError(creating ? "We could not create your account. Check that your email is spelled right and your password has at least 8 characters. If you already have an account, sign in instead." : "That email and password did not match. Check them and try again, or reset your password.", creating ? "sign-in" : "reset");
+        if (creating) { showSignUp(signUpCause(result.error, { publicProfileSignup })); return; }
+        const cause = signInCause(result.error);
+        if (cause === "unverified") { setVerificationEmail(credentials.email); return; }
+        showSignIn(cause);
         return;
       }
       if (creating) {
@@ -82,7 +92,8 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError =
       router.push(returnTo);
       router.refresh();
     } catch {
-      setError("We could not reach the account service. Check your connection and try again. What you typed is still here.", "retry");
+      if (creating) showSignUp(signUpCause(null, { thrown: true }));
+      else showSignIn("offline");
     } finally {
       setBusy(false);
     }
@@ -98,8 +109,12 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError =
               if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
             }}>
               <fieldset disabled={busy}><FieldGroup className="gap-6">
-                {!creating && verified && !verificationError && <Alert role="status"><AlertTitle>Ready to sign in</AlertTitle><AlertDescription>If your email verification succeeded, sign in below to continue.</AlertDescription></Alert>}
-                {!creating && verificationError && <Alert variant="destructive" role="alert"><AlertTitle>Link unavailable</AlertTitle><AlertDescription>This verification link is invalid or has expired. Request a new email below.</AlertDescription></Alert>}
+                {!creating && verified && !linkMessage && <VerifiedNotice />}
+                {linkMessage && <Alert variant="destructive" role="alert" data-verification-link-error className="rounded-none"><CircleAlert aria-hidden="true" className="size-4" /><AlertTitle>{linkMessage.title}</AlertTitle><AlertDescription>{linkMessage.text}
+                  <span className="mt-4 block"><Button type="button" variant="outline" className="min-h-11 bg-background" asChild={linkMessage.fix === "sign-up"} onClick={linkMessage.fix === "resend" ? () => setVerificationEmail("") : undefined}>
+                    {linkMessage.fix === "sign-up" ? <Link href={`/sign-up?returnTo=${encodeURIComponent(returnTo)}`}>Create an account</Link> : "Request a new verification email"}
+                  </Button></span>
+                </AlertDescription></Alert>}
                 {creating && !publicProfileSignup && <Field className="gap-2"><FieldLabel htmlFor="account-name">Name</FieldLabel><Input id="account-name" className="md:text-base" name="name" autoComplete="name" required minLength={1} maxLength={80} /></Field>}
                 {creating && publicProfileSignup && <Field className="gap-2">
                   <FieldLabel htmlFor="account-username">Username</FieldLabel>

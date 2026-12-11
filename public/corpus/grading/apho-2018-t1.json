@@ -1,0 +1,709 @@
+{
+  "problemId": "apho-2018-t1",
+  "version": "9dbbc5f87722a7afeacfbd1493aec95dea53caa7bda7942318d41de3c5a7ff54",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Power absorbed by the dipole",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write P_abs in terms of p and E. This is self-review."
+    },
+    {
+      "id": "1.2",
+      "sourcePart": "1.2",
+      "label": "Dipole potential energy U_dip",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "E_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_0 and E_0."
+    },
+    {
+      "id": "2.1",
+      "sourcePart": "2.1",
+      "label": "Time averaged U_dip",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\varphi",
+        "I",
+        "\\varepsilon_0",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varphi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, phi, I, epsilon_0 and c. Write cos(phi) with brackets."
+    },
+    {
+      "id": "3.1.power",
+      "sourcePart": "3.1",
+      "label": "Mean absorbed power",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\varphi",
+        "\\alpha",
+        "\\omega",
+        "I",
+        "\\varepsilon_0",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\varphi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use phi, alpha, omega, I, epsilon_0 and c."
+    },
+    {
+      "id": "3.1.rate",
+      "sourcePart": "3.1",
+      "label": "Scattering rate",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\varphi",
+        "I",
+        "\\hbar",
+        "\\varepsilon_0",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varphi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, phi, I, hbar, epsilon_0 and c."
+    },
+    {
+      "id": "4.1.sin",
+      "sourcePart": "4.1",
+      "label": "sin phi",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega",
+        "\\gamma_{\\omega}",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma_{\\omega}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega, gamma_omega and omega_0."
+    },
+    {
+      "id": "4.1.alpha",
+      "sourcePart": "4.1",
+      "label": "Polarizability alpha(omega)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "m_e",
+        "\\omega_0",
+        "\\omega",
+        "\\gamma_{\\omega}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma_{\\omega}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, m_e, omega_0, omega and gamma_omega."
+    },
+    {
+      "id": "5.1",
+      "sourcePart": "5.1",
+      "label": "Damping rate gamma_omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "\\omega",
+        "\\varepsilon_0",
+        "m_e",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\varepsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, omega, epsilon_0, m_e and c."
+    },
+    {
+      "id": "6.1",
+      "sourcePart": "6.1",
+      "label": "Ratio U_dip/(hbar Gamma_sc)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_0",
+        "\\omega",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_0, omega and gamma."
+    },
+    {
+      "id": "7.1",
+      "sourcePart": "7.1",
+      "label": "Trap depth U_depth",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "\\omega_0",
+        "\\omega",
+        "\\gamma",
+        "P",
+        "D_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, omega_0, omega, gamma, P and D_0."
+    },
+    {
+      "id": "7.2.gamma",
+      "sourcePart": "7.2",
+      "label": "Damping rate gamma",
+      "kind": "numeric",
+      "unit": "s⁻¹",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter per second."
+    },
+    {
+      "id": "7.2.temp",
+      "sourcePart": "7.2",
+      "label": "Product f T_0",
+      "kind": "numeric",
+      "unit": "μK",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter microkelvin."
+    },
+    {
+      "id": "8.1.rho",
+      "sourcePart": "8.1",
+      "label": "Radial frequency Omega_rho",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k_B",
+        "f",
+        "T_0",
+        "m",
+        "D_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k_B, f, T_0, m and D_0."
+    },
+    {
+      "id": "8.1.z",
+      "sourcePart": "8.1",
+      "label": "Axial frequency Omega_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k_B",
+        "f",
+        "T_0",
+        "m",
+        "z_R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z_R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k_B, f, T_0, m and z_R."
+    },
+    {
+      "id": "9.1",
+      "sourcePart": "9.1",
+      "label": "Cloud size z_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "m",
+        "\\Omega_z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega_z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, m and Omega_z."
+    },
+    {
+      "id": "9.2",
+      "sourcePart": "9.2",
+      "label": "Minimum energy without the constant",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\Omega_z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega_z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar and Omega_z. Leave out the constant."
+    },
+    {
+      "id": "9.3",
+      "sourcePart": "9.3",
+      "label": "Velocity v_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\Omega_z",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega_z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, Omega_z and m."
+    },
+    {
+      "id": "10.1",
+      "sourcePart": "10.1",
+      "label": "Aspect ratio z_0/rho_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega_{\\rho}",
+        "\\Omega_z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega_{\\rho}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega_z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega_rho and Omega_z."
+    },
+    {
+      "id": "10.2",
+      "sourcePart": "10.2",
+      "label": "Velocity ratio v_rho/v_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega_{\\rho}",
+        "\\Omega_z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega_{\\rho}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega_z",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega_rho and Omega_z."
+    },
+    {
+      "id": "10.3",
+      "sourcePart": "10.3",
+      "label": "Aspect ratio z_L/rho_L after time t",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega_z",
+        "\\Omega_{\\rho}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega_z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Omega_{\\rho}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Omega_z and Omega_rho."
+    },
+    {
+      "id": "10.4",
+      "sourcePart": "10.4",
+      "label": "Thermal cloud ratio rho_L/z_L",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    }
+  ]
+}

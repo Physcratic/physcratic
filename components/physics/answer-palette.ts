@@ -40,6 +40,39 @@ export function symbolToLatex(name: string): string {
   return `${isGreek(base) ? `\\${base}` : base}${sub ? `_{${sub}}` : ""}`;
 }
 
+/** How a Greek or named base is spoken: rho, capital omega, phi for varphi, h bar. Latin letters stay as they are. */
+function spokenBase(base: string): string {
+  if (!isGreek(base)) return base;
+  const plain = base.replace(/^var(?=[a-z])/, "");
+  if (plain === "hbar") return "h bar";
+  return /^[A-Z]/.test(plain) ? `capital ${plain.toLowerCase()}` : plain;
+}
+
+/**
+ * The text a typeset symbol shows once KaTeX has drawn it, as a screen reader or axe reads the button: the base
+ * glyph and the subscript run together, so I_E reads IE and omega_E1 reads ωE1. A digit subscript keeps its
+ * subscript digits, θ₀, which match 0 once normalised.
+ */
+export function symbolText(name: string): string {
+  const [base, ...rest] = normaliseName(name).split("_");
+  const sub = rest.join("");
+  const shown = displayName(base);
+  return /^\d*$/.test(sub) ? displayName(normaliseName(name)) : `${shown}${sub}`;
+}
+
+/**
+ * What a screen reader says for a problem symbol. It starts with the text the button shows, so the name contains
+ * the visible label (WCAG 2.5.3), then says how it is built when a subscript is not plain digits:
+ * "IE, I subscript E", "ρi, rho subscript i". Plain and digit subscript symbols keep "k symbol" and "θ₀ symbol".
+ */
+export function symbolName(name: string): string {
+  const [base, ...rest] = normaliseName(name).split("_");
+  const text = symbolText(name);
+  if (!rest.length || /^\d+$/.test(rest.join("_"))) return `${text} symbol`;
+  const spoken = rest.map((part) => part.replace(/'/g, " prime").trim()).join(" subscript ");
+  return `${text}, ${spokenBase(base)} subscript ${spoken}`;
+}
+
 /** The palette buttons for the problem's own symbols, in the order the problem lists them. */
 export function symbolItems(symbols: readonly string[]): PaletteItem[] {
   const seen = new Set<string>();
@@ -49,7 +82,7 @@ export function symbolItems(symbols: readonly string[]): PaletteItem[] {
     if (!name || seen.has(name)) continue;
     seen.add(name);
     const label = displayName(name);
-    items.push({ id: `symbol-${name}`, label, name: `${label} symbol`, insert: symbolToLatex(name), group: "problem", readable: true, latex: symbolToLatex(name) });
+    items.push({ id: `symbol-${name}`, label, name: symbolName(name), insert: symbolToLatex(name), group: "problem", readable: true, latex: symbolToLatex(name) });
   }
   return items;
 }

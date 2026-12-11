@@ -5,20 +5,20 @@ import vm from "node:vm";
 import { applyColour, colourChoice, colourOptions, colourScript, colourStorageKey, defaultColour, readColour } from "./colour-theme";
 import { effectsScript } from "./effects-setting";
 
-test("there are six colour themes and Ink is the default", () => {
+test("there are six colour themes and Ocean is the default", () => {
   assert.deepEqual(colourOptions.map((o) => o.value), ["paper", "ink", "sky", "dusk", "ocean", "sand"]);
   assert.deepEqual(colourOptions.map((o) => o.label), ["Paper", "Ink", "Sky", "Dusk", "Ocean", "Sand"]);
-  assert.equal(defaultColour, "ink");
+  assert.equal(defaultColour, "ocean");
 });
 
-test("a stored colour theme is used and anything unknown falls back to Ink", () => {
+test("a stored colour theme is used and anything unknown falls back to Ocean", () => {
   for (const value of ["paper", "ink", "sky", "dusk", "ocean", "sand"]) assert.equal(colourChoice(value), value);
-  for (const value of ["", "PAPER", "Dusk", "sand ", "dark", "light", "sky ", "constructor", "__proto__", null, undefined]) assert.equal(colourChoice(value as string | null | undefined), "ink", String(value));
+  for (const value of ["", "PAPER", "Dusk", "sand ", "dark", "light", "sky ", "constructor", "__proto__", null, undefined]) assert.equal(colourChoice(value as string | null | undefined), "ocean", String(value));
   assert.equal(readColour({ getItem: () => "sky" }), "sky");
-  assert.equal(readColour({ getItem: () => "blue" }), "ink");
-  assert.equal(readColour({ getItem: () => null }), "ink");
-  assert.equal(readColour(undefined), "ink");
-  assert.equal(readColour({ getItem: () => { throw new Error("blocked"); } }), "ink", "blocked storage shows Ink");
+  assert.equal(readColour({ getItem: () => "blue" }), "ocean");
+  assert.equal(readColour({ getItem: () => null }), "ocean");
+  assert.equal(readColour(undefined), "ocean");
+  assert.equal(readColour({ getItem: () => { throw new Error("blocked"); } }), "ocean", "blocked storage shows Ocean");
 });
 
 test("a choice is kept on this device and put on the page, and blocked storage still applies it", () => {
@@ -42,14 +42,14 @@ function runScript(storage: { getItem(key: string): string | null } | "throws") 
   vm.runInNewContext(colourScript, context);
   return attributes["data-colour"];
 }
-test("the first paint script sets the stored colour theme and falls back to Ink for anything else", () => {
+test("the first paint script sets the stored colour theme and falls back to Ocean for anything else", () => {
   assert.equal(runScript({ getItem: (k) => (k === colourStorageKey ? "sky" : null) }), "sky");
   assert.equal(runScript({ getItem: () => "paper" }), "paper");
   assert.equal(runScript({ getItem: () => "ink" }), "ink");
   for (const value of ["dusk", "ocean", "sand"]) assert.equal(runScript({ getItem: () => value }), value);
-  assert.equal(runScript({ getItem: () => "neon" }), "ink", "an unknown stored value shows Ink");
-  assert.equal(runScript({ getItem: () => null }), "ink");
-  assert.equal(runScript("throws"), "ink", "blocked storage shows Ink");
+  assert.equal(runScript({ getItem: () => "neon" }), "ocean", "an unknown stored value shows Ocean");
+  assert.equal(runScript({ getItem: () => null }), "ocean");
+  assert.equal(runScript("throws"), "ocean", "blocked storage shows Ocean");
 });
 
 test("the script is a file in the page head, before the body, so the theme is set before the first paint and nothing is inline", () => {

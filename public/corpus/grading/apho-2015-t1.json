@@ -1,0 +1,271 @@
+{
+  "problemId": "apho-2015-t1",
+  "version": "bd4abf8ec41c4fa7ce145dc13e8d8baa117f10e3fb0f5fae4e22ee2950cbdf2e",
+  "parts": [
+    {
+      "id": "a.i",
+      "sourcePart": "a.i",
+      "label": "Equation of motion",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write m* dv/dt with the electric and magnetic forces and compare with the official vector equation. This is self-review."
+    },
+    {
+      "id": "a.ii",
+      "sourcePart": "a.ii",
+      "label": "Stationary speed v_s",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "E",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the magnitude, using E and B."
+    },
+    {
+      "id": "a.iii",
+      "sourcePart": "a.iii",
+      "label": "Direction of the velocity",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the direction of v_s and compare with the official direction. This is self-review."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Classical Hall resistance R_H",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\phi",
+        "e",
+        "N"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\phi",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use phi for the flux, e and N."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Filling factor nu",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nu as a fraction or a decimal."
+    },
+    {
+      "id": "d",
+      "sourcePart": "d",
+      "label": "Scaling exponent alpha",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter alpha in Delta U proportional to B^alpha."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Field change for one quasihole",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "e",
+        "W",
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "W",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, e, W and L."
+    },
+    {
+      "id": "f.i",
+      "sourcePart": "f.i",
+      "label": "Thermal energy E_th",
+      "kind": "numeric",
+      "unit": "J",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter joules at T=1.0 K."
+    },
+    {
+      "id": "f.ii",
+      "sourcePart": "f.ii",
+      "label": "Kinetic energy estimate",
+      "kind": "numeric",
+      "unit": "J",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter joules. The official estimate p about h/l_0 gives 1.3e-20 J, and the official marking accepts any result within a factor of 2pi of it."
+    },
+    {
+      "id": "g.i",
+      "sourcePart": "g.i",
+      "label": "Charge current I_B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\nu",
+        "e",
+        "\\lambda",
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\nu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use nu e for the quasiparticle charge e*, lambda and tau. The problem sets nu = 1/3, so e/3 for e* is also accepted."
+    },
+    {
+      "id": "g.ii",
+      "sourcePart": "g.ii",
+      "label": "Current noise S_I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\nu",
+        "e",
+        "\\lambda",
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\nu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use nu e for the quasiparticle charge e*, lambda and tau. The problem sets nu = 1/3, so e/3 for e* is also accepted."
+    },
+    {
+      "id": "g.iii",
+      "sourcePart": "g.iii",
+      "label": "Noise to current ratio",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\nu",
+        "e"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\nu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use nu and e. The problem sets nu = 1/3, so e/3 is also accepted."
+    }
+  ]
+}

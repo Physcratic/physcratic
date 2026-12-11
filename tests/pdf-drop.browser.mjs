@@ -267,7 +267,9 @@ export async function runPdfDropBrowser({ browser, origin, pool, AxeBuilder, sto
     storage.failDelete = true;
     await drop(page, zone, [file("one.pdf"), file("two.pdf")]);
     await chooseStatement("one.pdf");
-    await zone.getByRole("alert").filter({ hasText: "Temporary save failure. Your work is retained. The 2 uploaded files are kept in a new draft in My drafts." }).waitFor({ timeout: 20000 });
+    // A 503 says so in plain words. The server's own text is not shown.
+    await zone.getByRole("alert").filter({ hasText: "Upload didn't finish. Something went wrong on our side. The 2 uploaded files are kept in a new draft in My drafts." }).waitFor({ timeout: 20000 });
+    assert.equal(await zone.getByText("Temporary save failure", { exact: false }).count(), 0);
     storage.failDelete = false;
     setFail(0);
     now = await rows();
@@ -277,7 +279,7 @@ export async function runPdfDropBrowser({ browser, origin, pool, AxeBuilder, sto
 
     // Deletes refused by the write limit: the files are kept in that draft, and the words say where and how to remove them.
     setFail(1);
-    const limited = (route) => (route.request().method() === "DELETE" ? route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: "Authoring write limit reached. Retry next minute." }) }) : route.continue());
+    const limited = (route) => (route.request().method() === "DELETE" ? route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ error: "Too many changes in a short time. Wait a minute and try again." }) }) : route.continue());
     await page.route("**/media/*", limited);
     await drop(page, zone, [file("three.pdf"), file("four.pdf")]);
     await chooseStatement("three.pdf");

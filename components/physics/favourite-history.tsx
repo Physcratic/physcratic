@@ -43,7 +43,7 @@ function FavouriteList({ account }: { account: string }) {
   const change = (next: (string | undefined)[]) => { focus.current = true; setCursors(next); };
   return <div className="flex min-w-0 flex-col gap-3">
     <p ref={heading} tabIndex={-1} className="text-sm text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">Refresh to show favourites added in another tab.</p>
-    {error ? <p role="alert">{accountChanged ? "Your account changed. Reload to view your favourites." : error instanceof ApiRequestError && error.status === 429 ? "Too many favourite requests. Wait a minute, then refresh." : "Your favourites could not be loaded. No list is available."}</p>
+    {error ? <p role="alert">{accountChanged ? "Your account changed. Reload to view your favourites." : error instanceof ApiRequestError && error.status === 429 ? "Too many favourite requests. Wait a minute, then refresh." : "We couldn't load your favourites. Refresh to try again."}</p>
       : isLoading || !data ? <p role="status">Loading your favourites.</p>
       : data.items.length ? <ul className="divide-y">{data.items.map(item => <li key={item.key}><Link href={item.href} prefetch={false} className="flex min-h-11 min-w-0 items-center rounded-md py-2 font-medium underline underline-offset-4 [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{item.title}</Link></li>)}</ul>
       : <p role="status">No public favourites to show. Favourite a problem using its heart control.</p>}

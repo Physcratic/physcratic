@@ -1,0 +1,741 @@
+{
+  "problemId": "ipho-2009-t1",
+  "version": "c2cecd053074bcc907e45e45d1ff6cc0783d906c77d09e1012ba817d0c0ed008",
+  "parts": [
+    {
+      "id": "1a",
+      "sourcePart": "1a",
+      "label": "Present total angular momentum L_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_E",
+        "\\omega_{E1}",
+        "I_{M1}",
+        "\\omega_{M1}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_{E1}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_{M1}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_{M1}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use I_E, omega_E1, I_M1 and omega_M1."
+    },
+    {
+      "id": "1b",
+      "sourcePart": "1b",
+      "label": "Final total angular momentum L_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_E",
+        "\\omega_2",
+        "I_{M2}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_{M2}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use I_E, omega_2 and I_M2."
+    },
+    {
+      "id": "1c",
+      "sourcePart": "1c",
+      "label": "L_1 with the Earth's final rotation neglected",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_{M2}",
+        "\\omega_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_{M2}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the final angular momentum that equals L_1. Use I_M2 and omega_2."
+    },
+    {
+      "id": "2a",
+      "sourcePart": "2a",
+      "label": "omega_2^2 D_2^3",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_E",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the right hand side of the orbit equation omega_2^2 D_2^3 = ?. Use G and M_E."
+    },
+    {
+      "id": "2b",
+      "sourcePart": "2b",
+      "label": "Final separation D_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L_1",
+        "G",
+        "M_E",
+        "M_M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use L_1, G, M_E and M_M."
+    },
+    {
+      "id": "2c",
+      "sourcePart": "2c",
+      "label": "Final angular frequency omega_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_E",
+        "M_M",
+        "L_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M_E, M_M and L_1."
+    },
+    {
+      "id": "2d",
+      "sourcePart": "2d",
+      "label": "Moment of inertia I_E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_o",
+        "\\rho_o",
+        "r_i",
+        "\\rho_i"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_o",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_o",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_i",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_i",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r_i, r_o, rho_i and rho_o."
+    },
+    {
+      "id": "2e",
+      "sourcePart": "2e",
+      "label": "Numerical I_E",
+      "kind": "numeric",
+      "unit": "kg m^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilogram square metres."
+    },
+    {
+      "id": "2f",
+      "sourcePart": "2f",
+      "label": "Numerical L_1",
+      "kind": "numeric",
+      "unit": "kg m^2/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilogram square metres per second."
+    },
+    {
+      "id": "2g.metres",
+      "sourcePart": "2g",
+      "label": "Final separation D_2",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "2g.ratio",
+      "sourcePart": "2g",
+      "label": "D_2 in units of D_1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter D_2/D_1."
+    },
+    {
+      "id": "2h.omega",
+      "sourcePart": "2h",
+      "label": "Final angular frequency omega_2",
+      "kind": "numeric",
+      "unit": "1/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter inverse seconds."
+    },
+    {
+      "id": "2h.day",
+      "sourcePart": "2h",
+      "label": "Final day length",
+      "kind": "numeric",
+      "unit": "present days",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the final period in present days."
+    },
+    {
+      "id": "2i",
+      "sourcePart": "2i",
+      "label": "Ratio of final Earth to Moon angular momentum",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio as a number or a fraction."
+    },
+    {
+      "id": "3a",
+      "sourcePart": "3a",
+      "label": "Force F_c from the closest mass",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "m",
+        "M_M",
+        "D_1",
+        "r_o",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 8
+        },
+        {
+          "symbol": "r_o",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.05,
+          "max": 1
+        }
+      ],
+      "help": "Use G, m, M_M, D_1, r_o and theta."
+    },
+    {
+      "id": "3b",
+      "sourcePart": "3b",
+      "label": "Force F_f from the farthest mass",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "m",
+        "M_M",
+        "D_1",
+        "r_o",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 8
+        },
+        {
+          "symbol": "r_o",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.05,
+          "max": 1
+        }
+      ],
+      "help": "Use G, m, M_M, D_1, r_o and theta."
+    },
+    {
+      "id": "3c",
+      "sourcePart": "3c",
+      "label": "Torque tau_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "m",
+        "M_M",
+        "D_1",
+        "r_o",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 8
+        },
+        {
+          "symbol": "r_o",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.05,
+          "max": 1
+        }
+      ],
+      "help": "Use G, m, M_M, D_1, r_o and theta."
+    },
+    {
+      "id": "3d",
+      "sourcePart": "3d",
+      "label": "Torque tau_f",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "m",
+        "M_M",
+        "D_1",
+        "r_o",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 8
+        },
+        {
+          "symbol": "r_o",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.05,
+          "max": 1
+        }
+      ],
+      "help": "Use G, m, M_M, D_1, r_o and theta."
+    },
+    {
+      "id": "3e",
+      "sourcePart": "3e",
+      "label": "Total torque tau",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "m",
+        "M_M",
+        "r_o",
+        "\\theta",
+        "D_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_o",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.05,
+          "max": 1
+        },
+        {
+          "symbol": "D_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, m, M_M, r_o, theta and D_1, to lowest order in r_o/D_1."
+    },
+    {
+      "id": "3f",
+      "sourcePart": "3f",
+      "label": "Numerical torque tau",
+      "kind": "numeric",
+      "unit": "10^16 N m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the torque in units of 10^16 N m, so 4.1e16 N m is entered as 4.1."
+    },
+    {
+      "id": "3g",
+      "sourcePart": "3g",
+      "label": "Yearly increase of the Earth-Moon distance",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per year."
+    },
+    {
+      "id": "3h.omega",
+      "sourcePart": "3h",
+      "label": "Yearly change of omega_E1",
+      "kind": "numeric",
+      "unit": "1/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed change in inverse seconds over one year."
+    },
+    {
+      "id": "3h.day",
+      "sourcePart": "3h",
+      "label": "Yearly increase of the day length",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "4a",
+      "sourcePart": "4a",
+      "label": "Present total energy E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_E",
+        "\\omega_{E1}",
+        "G",
+        "M_E",
+        "M_M",
+        "D_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_{E1}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use I_E, omega_E1, G, M_E, M_M and D_1 only."
+    },
+    {
+      "id": "4b",
+      "sourcePart": "4b",
+      "label": "Energy change in one year",
+      "kind": "numeric",
+      "unit": "10^19 J",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed change in units of 10^19 J."
+    },
+    {
+      "id": "4c",
+      "sourcePart": "4c",
+      "label": "Mass of the water layer",
+      "kind": "numeric",
+      "unit": "10^17 kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the mass in units of 10^17 kg."
+    },
+    {
+      "id": "4d",
+      "sourcePart": "4d",
+      "label": "Energy dissipated by tides in one year",
+      "kind": "numeric",
+      "unit": "10^19 J",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the signed energy change in units of 10^19 J, as in the official solution."
+    },
+    {
+      "id": "4d.compare",
+      "sourcePart": "4d",
+      "label": "Comparison of the two energies",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Compare the tidal dissipation with the energy lost by the Earth-Moon system. This is self-review."
+    }
+  ]
+}

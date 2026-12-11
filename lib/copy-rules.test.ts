@@ -5,19 +5,10 @@ import { articles, COACHING_LINE } from "./learn/articles";
 import { visibleStrings } from "./learn/reading";
 import { KNOWN_SEMICOLON_OFFENDERS, PROSE_SEMICOLON, designFindingsIn, scanCopy, scanDesign, sourceFiles, stringsIn, type DesignFinding } from "./copy-scan";
 import { archiveDefinitions } from "./archive-grading/catalog";
-import { source01 } from "./arena/source-01";
-import { source02 } from "./arena/source-02";
-import { source03 } from "./arena/source-03";
-import { source04 } from "./arena/source-04";
-import { source05 } from "./arena/source-05";
-import { source06 } from "./arena/source-06";
-import { source07 } from "./arena/source-07";
-import { source08 } from "./arena/source-08";
+import { arenaSeeds } from "./arena/sources";
 import arenaIndex from "./arena/index.json";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-
-const arenaSeeds = [...source01, ...source02, ...source03, ...source04, ...source05, ...source06, ...source07, ...source08];
 
 describe("findCopyProblems", () => {
   it("passes plain copy", () => {

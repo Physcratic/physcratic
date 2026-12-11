@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Client-safe transport policy/types; evaluation and key retrieval are server-only.
 export const numericUnitsHelp =
-  "Use 1 or leave blank for a dimensionless answer; they are equivalent. Other unit labels must match exactly.";
+  "Use 1 or leave blank for a dimensionless answer. Both mean the same. Other unit labels must match exactly.";
 // The sole label alias: blank and ASCII "1" both denote dimensionless quantities.
 // Do not rewrite stored author keys or interpret unit expressions/conversions.
 export function normalizeNumericUnits(units: string): string {
