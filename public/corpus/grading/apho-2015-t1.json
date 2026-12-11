@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2015-t1",
-  "version": "5b3d4ce58f54c9d6114398aff6deba3e6a8a1dbbb50a7e2f54c35b86dc4c0457",
+  "version": "bd4abf8ec41c4fa7ce145dc13e8d8baa117f10e3fb0f5fae4e22ee2950cbdf2e",
   "parts": [
     {
       "id": "a.i",
@@ -159,7 +159,7 @@
       "unit": "J",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter joules using the official estimate p about h/l_0. The official marking accepts a factor of 2pi, so compare another estimate with the official working."
+      "help": "Enter joules. The official estimate p about h/l_0 gives 1.3e-20 J, and the official marking accepts any result within a factor of 2pi of it."
     },
     {
       "id": "g.i",
@@ -199,7 +199,7 @@
           ]
         }
       ],
-      "help": "Use nu e for the quasiparticle charge e*, lambda and tau."
+      "help": "Use nu e for the quasiparticle charge e*, lambda and tau. The problem sets nu = 1/3, so e/3 for e* is also accepted."
     },
     {
       "id": "g.ii",
@@ -239,7 +239,7 @@
           ]
         }
       ],
-      "help": "Use nu e for the quasiparticle charge e*, lambda and tau."
+      "help": "Use nu e for the quasiparticle charge e*, lambda and tau. The problem sets nu = 1/3, so e/3 for e* is also accepted."
     },
     {
       "id": "g.iii",
@@ -265,7 +265,7 @@
           ]
         }
       ],
-      "help": "Use nu and e."
+      "help": "Use nu and e. The problem sets nu = 1/3, so e/3 is also accepted."
     }
   ]
 }

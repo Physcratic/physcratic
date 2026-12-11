@@ -5,6 +5,13 @@
 - **Not changed.** IPhO 2022 T2 A.3 (320 K or 530 K) and IPhO 2021 T3 B.2 (129 or -129 nm). A numeric part holds one target and one band, so two separate accepted values cannot be keyed without a grader change.
 - **Generated files.** `public/corpus/grading/` for the five changed problems and their hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. No other file changed on regeneration.
 
+## IPhO 2004 to 2013 answer key tolerances (10 December 2026)
+
+- **Problem.** A read-only check of `lib/olympiad/keys-ipho-2004-2013.ts` against the official solution PDFs found five parts in IPhO 2007 T3 and 2009 T3 whose band missed the value the problem's own data gives, and an official error in IPhO 2010 T3 part 4b.
+- **Change.** IPhO 2009 T3 2c (5%) and 6a.t (8%), IPhO 2007 T3 3.1.m2 (22%), 4.2.l2 (1.9e27 to 5e27 W) and 4.4 (50%) now cover both the official rounded value and the value from unrounded inputs. Each help text says why.
+- **Not changed.** IPhO 2010 T3 4b.100, 4b.150, 4b.200, 4b.250 and 4b.threshold. The error is real (eq 17 flips the sign of the Coulomb A^(2/3) term), but a numeric part holds one target and one band, so the printed and corrected values cannot both be accepted without a grader change.
+- **Generated files.** `public/corpus/grading/` for ipho-2007-t3 and ipho-2009-t3 and their hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. No other file changed on regeneration.
+
 ## IPhO 2014 to 2019 answer key fixes (10 December 2026)
 
 - **Problem.** A read-only check of `lib/olympiad/keys-ipho-2014-2019.ts` against the official solution PDFs found official typos keyed as printed, bands narrower than the official full-mark range, and bands wider than the official accepted range.
@@ -13,6 +20,15 @@
 - **Generated files.** `public/corpus/grading/` for the six changed problems and their hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. No other file changed on regeneration.
 - **Pinned files.** The four lists CI checks list no file this change touches, and all four pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` is historical, no workflow checks it, and this document already fails it on main.
 - **Tests.** Typecheck, lint, `pnpm run test:server` and `pnpm test:ui` pass locally.
+
+## APhO 2006 to 2017 answer keys accept the official scope (10 December 2026)
+
+- **Problem.** A read-only check of `lib/olympiad/keys-apho-2006-2017.ts` against the official solution PDFs found 11 parts where a correct answer was rejected because the key was too narrow. Each claim was checked again on the cited page before any edit.
+- **Changed.** apho-2015-t1 g.i, g.ii and g.iii also accept the forms with nu = 1/3 substituted (e/3 for e*), as an expression alternative, and the official nu form stays accepted. apho-2015-t1 f.ii accepts any value within a factor of 2pi of 1.3e-20 J, as the official marking says. The band is written as a centre with an absolute half width, so it covers exactly 1.3e-20/(2pi) to 1.3e-20*2pi, and the shown canonical stays 1.3e-20. apho-2015-t2 e is centred on 2.9 degrees with 0.15 absolute, so 2.75 to 3.05, because the solution's own fields give 2.905 degrees where it prints 2.8. apho-2013-t3 b2 declares omega_0 and accepts omega_0 - omega as an alternative to gamma B_0 - omega.
+- **Not changed.** apho-2017-t2 d3.value, d5, d6.t2, d6.t3 and d7 have an official alternative variant value, but a numeric part checks only its one target. `alternatives` on a numeric part is not read by `checkArchivePart`, so accepting two values would need a code change to the checker. They are left as they were and the options are in the PR. apho-2015-t2 c, apho-2015-t2 g, apho-2015-t3 g, apho-2015-t1 e and the estimate tolerances on 2017 T2 are left alone as asked.
+- **Generated files.** `pnpm run build:arena` rewrote `public/corpus/grading/apho-2013-t3.json`, `apho-2015-t1.json` and `apho-2015-t2.json` (help text, the omega_0 symbol and the version hash). Their sizes and hashes are updated in `lib/corpus/import-manifest.json`. No part ids changed, so `answer-field-ids.json` is unchanged.
+- **Pinned files.** The four lists CI checks pass and list none of these files. The historical `scripts/public-solutions-release/PACKAGE_SHA256SUMS` already failed on this document before the change and is not refreshed.
+- **Tests.** Typecheck, lint, `pnpm run test:server` (1638 pass, 0 fail) and `pnpm test:ui` (566 pass, 0 fail). A local probe through `checkArchivePart` confirmed the new forms are correct and that e lambda/tau, e lambda/(2 tau), 0, 1.38e-23, 2.74, 3.06, 0.05 and omega - omega_0 are still incorrect.
 
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 

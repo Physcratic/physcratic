@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2015-t2",
-  "version": "c4a397d7f5a7ff00e89561024ce9fee96159e750e6632a070cc69941a273c832",
+  "version": "99a2bb2a448f5be6ccf066fbc85049dc309a61719650afd4cbf7faa618b89d24",
   "parts": [
     {
       "id": "a.i.radius",
@@ -269,7 +269,7 @@
       "unit": "degrees",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the critical angle in degrees. The particle arrives below 200 km for theta below this value. The official result is 0.05 rad."
+      "help": "Enter the critical angle in degrees. The particle arrives below 200 km for theta below this value. The official working prints 0.05 rad and 2.8 degrees, and its own fields B_0/216 and (sqrt 13/2) B_0 give 2.9 degrees."
     },
     {
       "id": "f.i.density",
