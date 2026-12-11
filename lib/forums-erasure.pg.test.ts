@@ -116,11 +116,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         subject, scope.subjectFingerprint, scope.emailSha256, hash(randomUUID()), new Date(Date.now() - 1000),
       ]);
     };
-    const arm = async (pool: Pool, subject: string, id: string, proof: (string | null)[], kind: Plan["kind"], approve = false): Promise<Permit> => {
+    const arm = async (pool: Pool, subject: string, id: string, proof: (string | null)[], kind: Plan["kind"],
+      approval: boolean | Pick<Plan, "inventory" | "reviewedRows"> = false): Promise<Permit> => {
       const scope = await call(pool, "account_deletion_arm_scope", [id]);
       const rows = await inventory(pool, subject);
+      if (typeof approval === "object") assert.deepEqual(rows, approval.inventory);
       const plan: Plan = { subject, caseId: id, kind, inventory: rows,
-        reviewedRows: approve ? rows.filter(row => row.action.startsWith("review-")) : [],
+        reviewedRows: typeof approval === "object" ? approval.reviewedRows
+          : approval ? rows.filter(row => row.action.startsWith("review-")) : [],
         canonicalScope: scope.scopeSha256 };
       const intent = (await pool.query("SELECT encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') AS digest", [plan])).rows[0].digest;
       await call(pool, "account_deletion_arm", [id, subject, scope.scopeSha256, intent, new Date(Date.now() + 180_000)]);
@@ -220,6 +223,139 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       assert.equal((await source.query("SELECT score FROM forum_fixture.reply WHERE id=$1", [independent])).rows[0].score, 0);
     });
 
+    await t.test("ordinary erasure preserves a surviving reporter's exact snapshot and reviews disposal for the last reporter", async () => {
+      const a = await seed("forum-shared-report-a");
+      const b = await seed("forum-shared-report-b");
+      const root = await post(reader);
+      const report = (actor: string) => moderation(actor, { op: "report", postId: root, requestId: randomUUID() });
+      const snapshot = async () => (await source.query("SELECT * FROM forum_fixture.moderation_evidence WHERE post_id=$1", [root])).rows;
+      const aCase = await report(a);
+      const before = await snapshot();
+      assert.equal(before.length, 1);
+      const aRequest = await ordinary(source, a);
+      let aPermit = await arm(source, a, aRequest.id, aRequest.proof, "ordinary", true);
+      const bCase = await report(b);
+      assert.deepEqual(await snapshot(), before);
+      await assert.rejects(apply(source, aPermit), stale);
+      assert.deepEqual(await snapshot(), before);
+      await call(source, "account_deletion_disarm", [aRequest.id, aPermit.intent]);
+      aPermit = await arm(source, a, aRequest.id, aRequest.proof, "ordinary", true);
+      const receipt = await apply(source, aPermit);
+      assert.deepEqual(await apply(source, aPermit), receipt);
+      await absent(source, a);
+      assert.deepEqual(await snapshot(), before);
+      assert.deepEqual((await source.query("SELECT id,state,actor_id FROM forum_fixture.moderation_case WHERE id=ANY($1) ORDER BY actor_id",
+        [[aCase.id,bCase.id]])).rows, [{ id:aCase.id,state:"superseded",actor_id:principal }, { id:bCase.id,state:"open",actor_id:b }]);
+      const queue = await call(source, "forum_fixture.moderation_read", [first,true,null,null,null]);
+      assert.deepEqual(queue.cases.find((item: { id: string }) => item.id===bCase.id)?.evidence,
+        { title:before[0].title,body:before[0].body });
+
+      const bRequest = await ordinary(source, b);
+      let bPermit = await arm(source, b, bRequest.id, bRequest.proof, "ordinary");
+      await assert.rejects(apply(source, bPermit), stale);
+      assert.deepEqual(await snapshot(), before);
+      await call(source, "account_deletion_disarm", [bRequest.id, bPermit.intent]);
+      bPermit = await arm(source, b, bRequest.id, bRequest.proof, "ordinary", true);
+      await apply(source, bPermit);
+      await absent(source, b);
+      assert.deepEqual(await snapshot(), []);
+    });
+
+    await t.test("a surviving report blocks subject-authored evidence disposal until its dependency and hold are resolved", async () => {
+      const subject = await seed("forum-evidence-author");
+      const root = await post(subject, "Subject evidence", "Private subject-authored evidence");
+      const report = await moderation(reader, { op: "report", postId: root, requestId: randomUUID() });
+      const opened = await ordinary(source, subject);
+      let permit: Permit;
+      const rearm = async () => {
+        if (permit) await call(source, "account_deletion_disarm", [opened.id, permit.intent]);
+        permit = await arm(source, subject, opened.id, opened.proof, "ordinary", true);
+        return permit.plan.inventory.find(row => row.relation === "moderation_evidence");
+      };
+      const evidence = await rearm();
+      assert.equal(evidence?.action, "conflicting-evidence");
+      assert.ok(evidence);
+      const id = evidence.key[0];
+      const snapshot = async () => (await source.query("SELECT * FROM forum_fixture.moderation_evidence WHERE id=$1", [id])).rows;
+      const before = await snapshot();
+      await assert.rejects(apply(source, permit!), stale);
+      assert.deepEqual(await snapshot(), before);
+      assert.equal((await source.query("SELECT state FROM forum_fixture.moderation_case WHERE id=$1",[report.id])).rows[0].state, "open");
+      assert.equal((await source.query("SELECT author_id FROM forum_fixture.post WHERE id=$1",[root])).rows[0].author_id, subject);
+
+      await moderation(first, { op:"resolve-report", postId:root, caseId:report.id, caseVersion:1, decision:"dismissed" });
+      await assert.rejects(apply(source, permit!), stale);
+      assert.equal((await rearm())?.action, "review-dispose-evidence");
+
+      // A concurrent hold write wins first. Its committed state then invalidates the approved plan.
+      const writer = await source.connect();
+      try {
+        await writer.query("BEGIN");
+        await writer.query("INSERT INTO forum_fixture.erasure_evidence_hold VALUES($1)", [id]);
+        await assert.rejects(apply(source, permit!), { code:"55P03" });
+        await writer.query("COMMIT");
+      } finally { await writer.query("ROLLBACK"); writer.release(); }
+      await assert.rejects(apply(source, permit!), stale);
+      assert.equal((await rearm())?.action, "held-evidence");
+      await assert.rejects(apply(source, permit!), stale);
+      await source.query("UPDATE forum_fixture.erasure_evidence_hold SET active=false WHERE evidence_id=$1", [id]);
+
+      const obligation = randomUUID();
+      await source.query("INSERT INTO forum_fixture.erasure_evidence_retention VALUES($1,$2,'Approved synthetic retention')", [id,obligation]);
+      assert.equal((await rearm())?.action, "conflicting-evidence");
+      await assert.rejects(apply(source, permit!), stale);
+      await source.query("UPDATE forum_fixture.erasure_evidence_retention SET active=false WHERE evidence_id=$1", [id]);
+      assert.equal((await rearm())?.action, "review-dispose-evidence");
+      // The action stays the same. The obligation basis itself still invalidates the plan.
+      await source.query("UPDATE forum_fixture.erasure_evidence_retention SET approved_basis='Revised synthetic basis' WHERE evidence_id=$1", [id]);
+      await assert.rejects(apply(source, permit!), stale);
+      assert.deepEqual(await snapshot(), before);
+      await rearm();
+      await apply(source, permit!);
+      await absent(source, subject);
+      assert.deepEqual(await snapshot(), []);
+      assert.equal((await source.query("SELECT state FROM forum_fixture.moderation_case WHERE id=$1",[report.id])).rows[0].state, "dismissed");
+    });
+
+    await t.test("exact typed revisions and independently identified mixed subjects determine preservation", async () => {
+      const subject = await seed("forum-mixed-snapshot-subject");
+      const root = await post(reader);
+      const item = await reply(reader, root, null);
+      // Both independently surviving reports concern other typed revisions.
+      await moderation(second, { op:"report", postId:root, replyId:item, requestId:randomUUID() });
+      const oldReport = await moderation(second, { op:"report", postId:root, requestId:randomUUID() });
+      await source.query("UPDATE forum_fixture.post SET version=2 WHERE id=$1", [root]);
+      await moderation(subject, { op:"report", postId:root, revision:2, requestId:randomUUID() });
+      const evidence = () => inventory(source, subject).then(rows => rows.filter(row => row.relation==="moderation_evidence"));
+      const rows = await evidence();
+      assert.deepEqual(rows.map(row=>row.action), ["review-dispose-evidence"]);
+      const id = rows[0].key[0];
+      // A case-linked audit event can refer to a different content revision.
+      const edge = (await source.query(`INSERT INTO forum_fixture.moderation_event
+        (post_id,case_id,actor_id,action,content_version,decision_version,reason)
+        VALUES ($1,$2,$3,'close-stale',2,1,'Synthetic cross-revision audit link') RETURNING id`,
+        [root,oldReport.id,first])).rows[0].id;
+      assert.deepEqual((await evidence()).map(row=>row.action), ["review-preserve-evidence"]);
+      await source.query("DELETE FROM forum_fixture.moderation_event WHERE id=$1", [edge]);
+      const obligation = randomUUID();
+      await source.query("INSERT INTO forum_fixture.erasure_evidence_retention VALUES($1,$2,'Independent retained audit')", [id,obligation]);
+      assert.deepEqual((await evidence()).map(row=>row.action), ["review-preserve-evidence"]);
+      const opened = await ordinary(source, subject);
+      const permit = await arm(source, subject, opened.id, opened.proof, "ordinary", true);
+      await source.query("INSERT INTO forum_fixture.erasure_evidence_subject VALUES($1,$2)", [id,subject]);
+      await assert.rejects(apply(source, permit), stale);
+      assert.deepEqual((await evidence()).map(row=>row.action), ["conflicting-evidence"]);
+      await call(source, "account_deletion_disarm", [opened.id, permit.intent]);
+      const conflict = await arm(source, subject, opened.id, opened.proof, "ordinary", true);
+      await assert.rejects(apply(source, conflict), stale);
+      await source.query("UPDATE forum_fixture.erasure_evidence_retention SET active=false WHERE evidence_id=$1", [id]);
+      await call(source, "account_deletion_disarm", [opened.id, conflict.intent]);
+      await apply(source, await arm(source, subject, opened.id, opened.proof, "ordinary", true));
+      await absent(source, subject);
+      const surviving = (await source.query("SELECT reply_id,content_version FROM forum_fixture.moderation_evidence WHERE post_id=$1 ORDER BY reply_id NULLS FIRST", [root])).rows;
+      assert.deepEqual(surviving, [{reply_id:null,content_version:1}, {reply_id:item,content_version:1}]);
+    });
+
     await t.test("exceptional erasure requires two live approvals and exact mixed records, and preserves structural decisions", async () => {
       const subject = await seed("forum-exceptional-subject", true);
       await reviewCanonicalRows(subject);
@@ -266,8 +402,9 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         assert.equal(row.reason, "[removed]");
         assert.equal(row.resolver_id, null);
         assert.equal(row.original_reviewer, null);
-        assert.equal(row.state, row.id === report.id ? "actioned" : "superseded");
-        assert.equal(row.stale_basis, row.id === report.id ? null : "account-erasure");
+        const expectedState = row.id === report.id ? "actioned" : row.id === reviewerAppeal.id ? "open" : "superseded";
+        assert.equal(row.state, expectedState);
+        assert.equal(row.stale_basis, expectedState === "superseded" ? "account-erasure" : null);
       }
       assert.deepEqual((await source.query("SELECT reviewer_id,visibility,body FROM forum_fixture.reply WHERE id=$1", [branch])).rows,
         [{ reviewer_id: principal, visibility: "hidden", body: "Independent descendant" }]);
@@ -277,8 +414,8 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         [{ author_id: principal, deleted: true, visibility: "hidden" }]);
       assert.equal((await source.query("SELECT body FROM forum_fixture.reply WHERE id=$1", [hiddenSurvivor])).rows[0].body, "Independent descendant");
       assert.equal((await source.query("SELECT body FROM forum_fixture.reply WHERE id=$1", [privateDescendant])).rows[0].body, "Independent hidden descendant");
-      assert.equal((await source.query("SELECT count(*)::int AS count FROM forum_fixture.moderation_evidence WHERE post_id=ANY($1)",
-        [[root,reviewTarget,privateRoot]])).rows[0].count, 0);
+      assert.deepEqual((await source.query("SELECT post_id,reply_id,body FROM forum_fixture.moderation_evidence WHERE post_id=ANY($1)",
+        [[root,reviewTarget,privateRoot]])).rows, [{ post_id:root,reply_id:branch,body:"Independent descendant" }]);
     });
 
     await t.test("a pre-erasure checkpoint stays fenced through ordinary and exceptional reconciliation", async () => {
@@ -291,16 +428,23 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       };
       for (const kind of ["ordinary", "exceptional"] as const) {
         const subject = await seed("forum-restored-" + kind, true);
+        const reporter = await seed("forum-restored-reporter-" + kind);
         await reviewCanonicalRows(subject);
         const root = await post(subject, "Restored private title", "Restored private text");
         const independent = await reply(reader, root, null);
         const otherRoot = await post(reader);
+        const soleRoot = await post(reader);
+        await moderation(subject, { op:"report", postId:otherRoot, requestId:randomUUID() });
+        const sharedReport = await moderation(reporter, { op:"report", postId:otherRoot, requestId:randomUUID() });
+        await moderation(subject, { op:"report", postId:soleRoot, requestId:randomUUID() });
+        const sharedSnapshot = (await source.query("SELECT * FROM forum_fixture.moderation_evidence WHERE post_id=$1", [otherRoot])).rows;
+        assert.equal(sharedSnapshot.length, 1);
         await vote(subject, otherRoot, null);
         const opened = kind === "ordinary" ? await ordinary(source, subject)
           : { id: await openException(source, subject), proof: [null,null,null] };
-        const original = await arm(source, subject, opened.id, opened.proof, kind);
+        const original = await arm(source, subject, opened.id, opened.proof, kind, true);
         if (kind === "exceptional") await approve(source, original);
-        originals.push({ original, root, independent, otherRoot });
+        originals.push({ original, root, independent, otherRoot, soleRoot, sharedReport, sharedSnapshot });
       }
 
       await Promise.all([source.end(), app.end()]);
@@ -317,10 +461,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       assert.notEqual(epoch, previousEpoch);
       const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 
-      for (const { original, root, independent, otherRoot } of originals) {
+      for (const { original, root, independent, otherRoot, soleRoot, sharedReport, sharedSnapshot } of originals) {
         const { subject, caseId, kind } = original.plan;
         const sourceReceipt = await apply(currentSource, original);
         await absent(currentSource, subject);
+        const evidence = (pool: Pool, postId: string) =>
+          pool.query("SELECT * FROM forum_fixture.moderation_evidence WHERE post_id=$1", [postId]).then(result => result.rows);
+        assert.deepEqual(await evidence(currentSource, otherRoot), sharedSnapshot);
+        assert.deepEqual(await evidence(currentSource, soleRoot), []);
         assert.equal((await checkpoint.query("SELECT body FROM forum_fixture.post WHERE id=$1", [root])).rows[0].body, "Restored private text");
         await assert.rejects(apply(checkpoint, original), stale);
         await assert.rejects(apply(checkpoint, { ...original, plan: { ...original.plan, canonicalScope: "edited" } }), unarmed);
@@ -331,7 +479,8 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         const sourceProof = (await currentSource.query<{ arm_intent_sha256: string }>(`SELECT arm_intent_sha256 FROM account_deletion_receipt_store
           WHERE id=$1 AND expires_at>clock_timestamp()`, [caseId])).rows[0].arm_intent_sha256;
         assert.equal(sourceProof, original.intent);
-        const approval = { database: recovery, epoch, sourceIntent: sourceProof, sourceReceipt, inventory: original.plan.inventory };
+        const approval = { database: recovery, epoch, sourceIntent: sourceProof, sourceReceipt,
+          inventory: original.plan.inventory, reviewedRows: original.plan.reviewedRows };
         const approvalBytes = (payload: typeof approval) => Buffer.from(JSON.stringify(payload));
         const signature = sign(null, approvalBytes(approval), privateKey);
         const checkApproval = async (record: typeof approval) => {
@@ -341,9 +490,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
           assert.deepEqual(await inventory(checkpoint, subject), record.inventory);
         };
         await assert.rejects(checkApproval({ ...approval, epoch: randomUUID() }));
+        await assert.rejects(checkApproval({ ...approval, reviewedRows: [] }));
         await checkApproval(approval);
         await call(checkpoint, "account_deletion_disarm", [caseId, original.intent]);
-        const reconciled = await arm(checkpoint, subject, caseId, original.proof, kind);
+        const shared = (await checkpoint.query("SELECT reason FROM forum_fixture.moderation_case WHERE id=$1", [sharedReport.id])).rows[0];
+        await checkpoint.query("UPDATE forum_fixture.moderation_case SET reason='Changed synthetic review' WHERE id=$1", [sharedReport.id]);
+        await assert.rejects(arm(checkpoint, subject, caseId, original.proof, kind, approval), { code:"ERR_ASSERTION" });
+        await checkpoint.query("UPDATE forum_fixture.moderation_case SET reason=$2 WHERE id=$1", [sharedReport.id,shared.reason]);
+        const reconciled = await arm(checkpoint, subject, caseId, original.proof, kind, approval);
         assert.notEqual(reconciled.plan.canonicalScope, original.plan.canonicalScope);
         assert.notEqual(reconciled.intent, original.intent);
         if (kind === "exceptional") {
@@ -357,6 +511,9 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         const rootRow = (await checkpoint.query("SELECT author_id,body FROM forum_fixture.post WHERE id=$1", [root])).rows[0];
         assert.deepEqual(rootRow, { author_id: principal, body: null });
         assert.equal((await checkpoint.query("SELECT body FROM forum_fixture.reply WHERE id=$1", [independent])).rows[0].body, "Independent descendant");
+        assert.deepEqual(await evidence(checkpoint, otherRoot), sharedSnapshot);
+        assert.deepEqual(await evidence(checkpoint, soleRoot), []);
+        assert.equal((await checkpoint.query("SELECT state FROM forum_fixture.moderation_case WHERE id=$1", [sharedReport.id])).rows[0].state, "open");
       }
       await assertCheckpointFenced();
     });
