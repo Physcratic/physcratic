@@ -530,6 +530,22 @@ export function setCover(d: EditorDraft, mediaId: string) {
 export const setCoverAlt = setContextPictureAlt;
 /** Removes the card picture. The card then shows the next image in reading order, or no picture. */
 export const removeCover = removeContextPicture;
+/**
+ * The card only picture. It shows on the problem card in place of the first picture and never in the problem itself, so it
+ * is kept out of every block list (`content.cardImage`). The editor's normaliser adds its statement-image reference.
+ */
+export const cardOnlyOf = (d: EditorDraft): { mediaId: string; alt: string } | null => d.content.cardImage ?? null;
+/** Sets or replaces the card only picture. A new picture never keeps the description written for the old one. */
+export function setCardOnly(d: EditorDraft, mediaId: string) {
+  d.content.cardImage = { mediaId, alt: "" };
+}
+export function setCardOnlyAlt(d: EditorDraft, alt: string) {
+  if (d.content.cardImage) d.content.cardImage = { ...d.content.cardImage, alt };
+}
+/** Removes the card only picture. The card goes back to the first picture of the problem, or no picture. */
+export function removeCardOnly(d: EditorDraft) {
+  delete d.content.cardImage;
+}
 /** Replaces all blocks of a question, for the blocks Simple's own fields do not show. */
 export function setQuestionBlocks(d: EditorDraft, partId: string, blocks: EditorBlock[]) {
   const part = allParts(d).find((r) => r.part.id === partId)?.part;
@@ -929,6 +945,8 @@ export function simpleIssues(d: EditorDraft, reads: Readonly<Record<string, stri
   if (difficultyRating(d) === null) issues.push({ field: "difficulty", message: "Add a difficulty rating from 0 to 4,000." });
   const contextPicture = contextPictureOf(d);
   if (contextPicture && !contextPicture.alt.trim()) issues.push({ field: "picture:main", message: "Describe the image so everyone can follow it." });
+  const cardOnly = cardOnlyOf(d);
+  if (cardOnly && !cardOnly.alt.trim()) issues.push({ field: "picture:card", message: "Describe the card picture so everyone can follow it." });
   // What More options holds is judged by the server schema itself, never by a copy of its rules.
   const server = publishableDraftSchema.safeParse({ problemId: d.problemId, version: d.version, ...draftPayload(withLeadInKeys(d)) }).error?.issues ?? [];
   const serverSays = (code: IssueCode, message: string) => server.some((i) => isCode(i, new Set([code]), message));

@@ -152,7 +152,8 @@ test("on PostgreSQL the route and the library query pick the same image, and dra
     const route = createCardImageApi({ pool, storage: { get: async (path) => { fetched.push(path); return new Blob([png as BlobPart]); }, put: async () => undefined, del: async () => undefined } });
     const lib = async () => new Map(((await (await createAuthoredLibraryApi(pool)(new Request("https://test/?"))).json()) as { problems: { problemId: string; image?: { alt: string } }[] }).problems.map((p) => [p.problemId, p]));
     let n = 0;
-    type Spec = { context: unknown[]; sections?: { blocks: unknown[]; parts: { blocks: unknown[] }[] }[] };
+    // `cardImage` is the picture for the card only. Like every statement image it is listed in the attachments and bound.
+    type Spec = { context: unknown[]; sections?: { blocks: unknown[]; parts: { blocks: unknown[] }[] }[]; cardImage?: { mediaId: string; alt: string } };
     // Two images, A (alt "A") and B (alt "B"), both ready and bound. `make` decides where each one sits.
     async function seed(make: (a: ReturnType<typeof img>, b: ReturnType<typeof img>) => Spec, state: "published" | "archived" | "draft" = "published") {
       const owner = `u${++n}`, problem = randomUUID(), revision = randomUUID(), ma = randomUUID(), mb = randomUUID();
@@ -161,7 +162,9 @@ test("on PostgreSQL the route and the library query pick the same image, and dra
       for (const m of [ma, mb]) await pool.query("INSERT INTO author_media(id,problem_id,purpose,pathname,filename,media_type,bytes,sha256,state) VALUES($1,$2,'statement-image',$3,'a.png','image/png',10,$4,'ready')", [m, problem, `author-media/${m}`, "a".repeat(64)]);
       const spec = make(img(ma, "A"), img(mb, "B"));
       const sections = (spec.sections ?? [{ blocks: [], parts: [{ blocks: [] }] }]).map((s) => ({ id: randomUUID(), title: "S", blocks: s.blocks, parts: s.parts.map((q) => ({ id: randomUUID(), label: "a", answerMode: "numeric", blocks: q.blocks })) }));
-      const content = { title: `P${n}`, topicTags: [], methodTags: [], estimatedDifficulty: "1200", context: spec.context, sections, attachments: [], provenance: { kind: "original", source: "", rightsDeclaration: "ok" } };
+      const content = { title: `P${n}`, topicTags: [], methodTags: [], estimatedDifficulty: "1200", context: spec.context, sections,
+        attachments: spec.cardImage ? [{ id: spec.cardImage.mediaId, purpose: "statement-image" }] : [], provenance: { kind: "original", source: "", rightsDeclaration: "ok" },
+        ...(spec.cardImage ? { cardImage: spec.cardImage } : {}) };
       const c = await pool.connect();
       try {
         await c.query("BEGIN");
@@ -185,6 +188,10 @@ test("on PostgreSQL the route and the library query pick the same image, and dra
       ["image only in a part", (a) => ({ context: [text("x")], sections: [{ blocks: [], parts: [{ blocks: [text("y"), a] }] }] }), "A"],
       ["first image has no alt, so none and no skipping", (a, b) => ({ context: [{ ...a, alt: "  " }, b] }), null],
       ["no image at all", () => ({ context: [text("x")] }), null],
+      ["the picture for the card only wins over the first image", (a, b) => ({ context: [text("x"), a], cardImage: { mediaId: b.mediaId, alt: "B" } }), "B"],
+      ["the picture for the card only on a problem with no picture", (_a, b) => ({ context: [text("x")], cardImage: { mediaId: b.mediaId, alt: "B" } }), "B"],
+      ["the picture for the card only, also used in the statement", (a) => ({ context: [a], cardImage: { mediaId: a.mediaId, alt: "A" } }), "A"],
+      ["a picture for the card only without alt shows none, never the first image", (a, b) => ({ context: [a], cardImage: { mediaId: b.mediaId, alt: "  " } }), null],
     ];
     for (const [name, make, expected] of fixtures) {
       const f = await seed(make);
