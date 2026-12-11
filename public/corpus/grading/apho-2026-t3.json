@@ -1,0 +1,401 @@
+{
+  "problemId": "apho-2026-t3",
+  "version": "1f98cc30458f0bb1945329a7145969dcbf15e2ec398d8f996ba4c9114fd024ae",
+  "parts": [
+    {
+      "id": "a.1.q",
+      "sourcePart": "A.1",
+      "label": "Position q(T_0)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "\\delta",
+        "f_0",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": -3,
+          "max": 3
+        },
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, delta, f_0 and omega_0."
+    },
+    {
+      "id": "a.1.v",
+      "sourcePart": "A.1",
+      "label": "Velocity dq/dt at T_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "\\omega_0",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": -3,
+          "max": 3
+        }
+      ],
+      "help": "Use A, omega_0 and delta."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Energy change Delta E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "f_0",
+        "\\omega_0",
+        "A",
+        "\\delta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": -3,
+          "max": 3
+        }
+      ],
+      "help": "Use m, f_0, omega_0, A and delta."
+    },
+    {
+      "id": "a.3.mean",
+      "sourcePart": "A.3",
+      "label": "Average absorbed energy",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "f_0",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, f_0 and omega_0."
+    },
+    {
+      "id": "a.3.second",
+      "sourcePart": "A.3",
+      "label": "Second moment of Delta E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "f_0",
+        "A",
+        "\\omega_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, f_0, A and omega_0."
+    },
+    {
+      "id": "b.1.x",
+      "sourcePart": "B.1",
+      "label": "Component M_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_1."
+    },
+    {
+      "id": "b.1.y",
+      "sourcePart": "B.1",
+      "label": "Component M_y",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter M_y."
+    },
+    {
+      "id": "b.1.z",
+      "sourcePart": "B.1",
+      "label": "Component M_z",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_0",
+        "\\omega_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_0 and omega_2."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Equations in the rotated frame",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the three equations and compare with the official equations (3) to (5). This is self-review."
+    },
+    {
+      "id": "b.3.tan",
+      "sourcePart": "B.3",
+      "label": "tan Theta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_0",
+        "\\omega_1",
+        "\\omega_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_0, omega_1 and omega_2."
+    },
+    {
+      "id": "b.3.omega",
+      "sourcePart": "B.3",
+      "label": "Frequency Omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_0",
+        "\\omega_1",
+        "\\omega_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_0, omega_1 and omega_2."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Average S_z(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "S_0",
+        "\\omega_0",
+        "\\omega_1",
+        "\\omega_2",
+        "t",
+        "\\Theta",
+        "\\Omega"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "S_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use S_0 for the average of S_z(0), omega_0, omega_1, omega_2 and t. The official form S_0(sin^2 Theta cos(Omega t) + cos^2 Theta) in Theta and Omega is also accepted."
+    },
+    {
+      "id": "b.5",
+      "sourcePart": "B.5",
+      "label": "Product omega_1 T_1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter omega_1 T_1."
+    }
+  ]
+}

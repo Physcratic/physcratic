@@ -1,0 +1,26 @@
+{
+  "problemId": "eupho-2026-t3",
+  "version": "f677f79411e38db8af64d96efccaca7c389363291634236a9688103c43475887",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "Critical temperature difference",
+      "kind": "numeric",
+      "unit": "mK",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter millikelvin. The official estimate is about 40 mK and its marking accepts 3 mK to 300 mK."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Maximal displacement L_max",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres. The official estimate is about 1.7 m and its marking accepts 0.1 m to 10 m."
+    }
+  ]
+}

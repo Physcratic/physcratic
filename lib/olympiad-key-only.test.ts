@@ -79,8 +79,11 @@ test("each key only file holds only the ids its name promises", async () => {
     "keys-ipho-2026.ts": ["iphoKeys2026", /^ipho-(\d{4})-t\d+$/, 2026, 2026],
     "keys-apho-2006-2017.ts": ["aphoKeys2006to2017", /^apho-(\d{4})-t\d+$/, 2006, 2017],
     "keys-apho-2018-2025.ts": ["aphoKeys2018to2025", /^apho-(\d{4})-t\d+$/, 2018, 2025],
+    "keys-apho-2006-2016-remaining.ts": ["aphoKeys2006to2016Remaining", /^apho-(\d{4})-t\d+$/, 2006, 2016],
+    "keys-apho-2026.ts": ["aphoKeys2026", /^apho-(\d{4})-t\d+$/, 2026, 2026],
+    "keys-eupho-2026.ts": ["euphoKeys2026", /^eupho-(\d{4})-t\d+$/, 2026, 2026],
   };
-  assert.deepEqual(readdirSync("lib/olympiad").filter(f => /^keys-(ipho|apho)-/.test(f)).sort(), Object.keys(ranges).sort());
+  assert.deepEqual(readdirSync("lib/olympiad").filter(f => /^keys-(ipho|apho|eupho)-/.test(f)).sort(), Object.keys(ranges).sort());
   for (const [file, [name, pattern, from, to]] of Object.entries(ranges)) {
     const batch = (await import("./olympiad/" + file.replace(/\.ts$/, "")))[name] as Record<string, unknown>;
     assert.ok(batch && typeof batch === "object", file);
