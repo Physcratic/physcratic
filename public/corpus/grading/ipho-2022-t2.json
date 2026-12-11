@@ -1,0 +1,279 @@
+{
+  "problemId": "ipho-2022-t2",
+  "version": "30a1d2484a63219aa5067f80c8f06f7221a16286f0198c02d8a0bc7b1a44bd49",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Image diameter",
+      "kind": "numeric",
+      "unit": "µm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Diffraction maximum diameter",
+      "kind": "numeric",
+      "unit": "µm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres. The official answer is 45 µm with the 1.22 factor, and 37 µm without it is also accepted. The mark scheme gives full marks for 35 to 47 µm."
+    },
+    {
+      "id": "a.3.formula",
+      "sourcePart": "A.3",
+      "label": "Equilibrium CCD temperature, no diffraction",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "f",
+        "T_g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, f and T_g. Ignore diffraction, as in the official formula."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Equilibrium CCD temperature estimate",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin. The official solution prints two variants and gives full marks to both, 530 K ignoring diffraction and 320 K including it, each within 10 K. Both are accepted."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Order of magnitude of the source temperature",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Total count uncertainty",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma_r",
+        "i_d",
+        "p",
+        "\\tau"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma_r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "i_d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\tau",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma_r, i_d, p and tau."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Minimum photon rate p",
+      "kind": "numeric",
+      "unit": "1/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter photons per second. The mark scheme gives full marks for 0.206 to 0.25."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Source intensity on the mirror",
+      "kind": "numeric",
+      "unit": "W/m^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts per square metre."
+    },
+    {
+      "id": "c.1.t1",
+      "sourcePart": "C.1",
+      "label": "Temperature of sheet 1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0",
+        "\\sigma",
+        "\\alpha",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use I_0, sigma, alpha and beta, with the official constant k written out."
+    },
+    {
+      "id": "c.1.t5",
+      "sourcePart": "C.1",
+      "label": "Temperature of sheet 5",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0",
+        "\\sigma",
+        "\\alpha",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.5
+        }
+      ],
+      "help": "Use I_0, sigma, alpha and beta, with the official constant k written out."
+    },
+    {
+      "id": "c.2.alpha",
+      "sourcePart": "C.2",
+      "label": "Estimate of alpha",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the official estimate."
+    },
+    {
+      "id": "c.2.beta",
+      "sourcePart": "C.2",
+      "label": "Estimate of beta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter your estimate. The official first estimate is 0.4 and its better estimate is 0.67. The mark scheme accepts 0.3 to 0.83."
+    },
+    {
+      "id": "c.3.t1",
+      "sourcePart": "C.3",
+      "label": "Temperature of sheet 1",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin for alpha = 0.3 and beta = 0.4. The official table gives 380 K, but the official formulas (eqs 30 and 31) give 361 K for these values. The check accepts 358 to 384 K so both pass."
+    },
+    {
+      "id": "c.3.t5",
+      "sourcePart": "C.3",
+      "label": "Temperature of sheet 5",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin for alpha = 0.3 and beta = 0.4. The official table gives 102 K, but the official formulas (eqs 30 and 31) give 124 K for these values. The check accepts 101 to 125 K so both pass."
+    },
+    {
+      "id": "d.3",
+      "sourcePart": "D.3",
+      "label": "Conserved quantity U + PV per mass",
+      "kind": "numeric",
+      "unit": "kJ/kg",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilojoules per kilogram, read from the graph. The official value is 40.7 kJ/kg and the mark scheme gives full marks for 40.5 to 41.0."
+    },
+    {
+      "id": "d.4",
+      "sourcePart": "D.4",
+      "label": "Maximum temperature T_1",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin, read from the graph. The official value is about 11 K and the mark scheme accepts 10 to 12 K."
+    }
+  ]
+}

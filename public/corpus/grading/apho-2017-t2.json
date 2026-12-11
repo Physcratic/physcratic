@@ -1,0 +1,667 @@
+{
+  "problemId": "apho-2017-t2",
+  "version": "85965e2ec2790f6c0e0b3e3ba8ed2c9d189d9962f2d97f422d0f14a051dded3e",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Coefficient k",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter k in alpha = k b_1/b."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Momentum transfer Delta p_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "m",
+        "b",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M, m, b and v."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A.3",
+      "label": "Dynamical friction force F_DF",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "\\rho",
+        "R",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 50,
+          "max": 100
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use M, v, R, G and rho. The official result writes ln Lambda with Lambda = R v^2/(G M). An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A.4",
+      "label": "Value of ln Lambda",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter ln Lambda for the given values."
+    },
+    {
+      "id": "b1.v",
+      "sourcePart": "B.1",
+      "label": "Orbital velocity v_bin",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M and a."
+    },
+    {
+      "id": "b1.e",
+      "sourcePart": "B.1",
+      "label": "Total energy E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M and a."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Impact parameter b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_m",
+        "G",
+        "M_2",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r_m, G, M_2 and sigma."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Time between collisions",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "\\sigma",
+        "G",
+        "M",
+        "\\rho",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, sigma, G, M, rho and a. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
+    },
+    {
+      "id": "b4.de",
+      "sourcePart": "B.4",
+      "label": "Energy loss rate dE/dt",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "\\rho",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M, rho and sigma. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
+    },
+    {
+      "id": "b4.da",
+      "sourcePart": "B.4",
+      "label": "Radius rate da/dt",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "\\rho",
+        "a",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, rho, a and sigma. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
+    },
+    {
+      "id": "b5.t",
+      "sourcePart": "B.5",
+      "label": "Halving time T_SS",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma",
+        "G",
+        "\\rho",
+        "a_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma, G, rho and a_1. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
+    },
+    {
+      "id": "b5.value",
+      "sourcePart": "B.5",
+      "label": "Halving time T_SS",
+      "kind": "numeric",
+      "unit": "Gy",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter giga years."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C.1",
+      "label": "Radius rate da/dt",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "c",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M, c and a."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "C.2",
+      "label": "Merging time T_GW",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "a_2",
+        "c",
+        "G",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "a_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use a_2, c, G and M."
+    },
+    {
+      "id": "c3",
+      "sourcePart": "C.3",
+      "label": "Initial radius a_H",
+      "kind": "numeric",
+      "unit": "pc",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter parsecs."
+    },
+    {
+      "id": "d1",
+      "sourcePart": "D.1",
+      "label": "Circular velocity v",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma."
+    },
+    {
+      "id": "d2",
+      "sourcePart": "D.2",
+      "label": "Radius rate da/dt",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "\\Lambda",
+        "a",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Lambda",
+          "assumptions": [],
+          "min": 100,
+          "max": 1000
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M, a, sigma and ln Lambda. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
+    },
+    {
+      "id": "d3.a",
+      "sourcePart": "D.3",
+      "label": "Critical radius a_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M and sigma. The official alternative GM/(4 sigma^2) is also accepted. An estimate within a factor of 10 is acceptable, so compare a different estimate with the official working."
+    },
+    {
+      "id": "d3.value",
+      "sourcePart": "D.3",
+      "label": "Critical radius a_1",
+      "kind": "numeric",
+      "unit": "pc",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter parsecs. The official solution prints two variants, 10.8 pc from equal enclosed mass and 2.7 pc from equal forces. Both are accepted."
+    },
+    {
+      "id": "d4",
+      "sourcePart": "D.4",
+      "label": "Time T_1",
+      "kind": "numeric",
+      "unit": "Gy",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter giga years."
+    },
+    {
+      "id": "d5",
+      "sourcePart": "D.5",
+      "label": "Radius a_2",
+      "kind": "numeric",
+      "unit": "pc",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter parsecs. The official solution prints two variants, 0.018 pc from the main D.3 radius and 0.010 pc from the alternative one. Both are accepted."
+    },
+    {
+      "id": "d6.t2",
+      "sourcePart": "D.6",
+      "label": "Slingshot time T_2",
+      "kind": "numeric",
+      "unit": "Gy",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter giga years. The official solution prints two variants, 0.063 Gy from the main D.3 radius and 0.0068 Gy from the alternative one. Both are accepted."
+    },
+    {
+      "id": "d6.t3",
+      "sourcePart": "D.6",
+      "label": "Gravitational wave time T_3",
+      "kind": "numeric",
+      "unit": "Gy",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter giga years. The official solution prints two variants, 0.016 Gy from the main D.3 radius and 0.0017 Gy from the alternative one. Both are accepted."
+    },
+    {
+      "id": "d7",
+      "sourcePart": "D.7",
+      "label": "Total evolution time T_ev",
+      "kind": "numeric",
+      "unit": "Gy",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter giga years. The official solution prints two variants, 0.20 Gy from the main D.3 radius and 0.13 Gy from the alternative one. Both are accepted."
+    }
+  ]
+}

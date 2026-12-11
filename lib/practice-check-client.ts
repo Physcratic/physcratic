@@ -12,6 +12,21 @@ type Storage = Pick<globalThis.Storage, "getItem" | "setItem">;
 export const practiceRecoveryKey = (account: string, problemId: string, version: string) =>
   `physcratic.practice.v1:${encodeURIComponent(account)}:${problemId}:${version}`;
 
+/** What the journal tells the student about its backup in this tab. */
+export const journalMessages = {
+  unreadable: "We couldn't read your saved answers from last time. Copy anything you need before you leave this tab.",
+  unavailable: "This browser can't keep a backup of your answers. Copy them before you leave. You can still check them.",
+  mixedUp: "Something got mixed up saving this. Use Check without saving.",
+} as const;
+
+/**
+ * The save reply is for different answers than the pending check. Sending the same pending check again gets the same
+ * reply, so the answer panel shows this instead of retrying it.
+ */
+export class ReceiptMismatch extends Error {
+  constructor() { super(journalMessages.mixedUp); this.name = "ReceiptMismatch"; }
+}
+
 /** The journal owns the retry snapshot, independently of the editable answer fields. */
 export class PracticeCheckJournal {
   book: Book = { answers: {}, pending: null };
@@ -29,7 +44,7 @@ export class PracticeCheckJournal {
       this.book = book;
     } catch {
       this.damaged = true;
-      this.warning = "Saved recovery could not be read. It has been left untouched. Keep this tab open and copy your answers before leaving.";
+      this.warning = journalMessages.unreadable;
     }
   }
   private persist(book: Book): boolean {
@@ -41,7 +56,8 @@ export class PracticeCheckJournal {
       this.warning = "";
       return true;
     } catch {
-      this.warning = "Recovery is unavailable. Keep this tab open and copy your answers before leaving. Checks can continue without saving.";
+      // An unreadable entry is left untouched, and its own warning says so. It is not replaced by the general one.
+      this.warning = this.damaged ? journalMessages.unreadable : journalMessages.unavailable;
       return false;
     }
   }
@@ -71,7 +87,7 @@ export class PracticeCheckJournal {
     if (!pending) throw Error("There is no pending check to confirm.");
     const { problemId, version, answers } = receipt.attempt;
     const confirmed = practiceCheckRequestSchema.parse({ problemId, version, answers, idempotencyKey: pending.idempotencyKey });
-    if (JSON.stringify(confirmed) !== JSON.stringify(pending)) throw Error("The save response did not match the pending answer. Retry the original check.");
+    if (JSON.stringify(confirmed) !== JSON.stringify(pending)) throw new ReceiptMismatch();
     const next = { ...this.book, pending: null };
     if (this.persist(next)) this.book = next;
     return receipt;

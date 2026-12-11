@@ -29,7 +29,7 @@ import {
 import { RankTitle } from "./rank-title";
 import { LoadingLines } from "@/components/loading-lines";
 
-export function Rankings({
+export function RankingsList({
   search,
   onSearchChange,
 }: {
@@ -155,7 +155,7 @@ function RankingsPage({
                 <EmptyDescription>
                   {search.trim()
                     ? "Try another handle or clear your search."
-                    : "Public rankings will appear after rated contest results are published. Practice and private submissions do not affect ELO."}
+                    : "Public rankings will appear after rated contest results are published."}
                 </EmptyDescription>
               </EmptyHeader>
               {search.trim() && (
@@ -211,10 +211,28 @@ function RankingsPage({
           </Pagination>
         </div>
       )}
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Only explicitly public handles are shown. Account names, email addresses
-        and private attempts are never published here.
-      </p>
+    </div>
+  );
+}
+
+/** The list is not shown yet. The page shows Coming soon and no search box. */
+export const RANKINGS_COMING_SOON = true as boolean;
+
+export function Rankings(_props: {
+  search: string;
+  onSearchChange: (search: string) => void;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <Card id="rankings-table" className="min-w-0 overflow-hidden shadow-none">
+        <CardContent className="p-0">
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>Coming soon</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        </CardContent>
+      </Card>
     </div>
   );
 }

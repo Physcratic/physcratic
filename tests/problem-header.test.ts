@@ -11,6 +11,7 @@ import { ArenaProblemReader } from "../components/physics/arena-problem-reader";
 import { ImportedProblemReader } from "../components/physics/imported-problem-reader";
 import { CrumbTrail } from "../components/problems/problem-links";
 import { catalogProblems } from "../lib/corpus-catalog";
+import { aphoA2OwnerRatings, euphoA3OwnerRatings, iphoA1OwnerRatings } from "../lib/owner-ratings";
 import arena from "../lib/arena/index.json";
 import { jsonLdScript, problemCrumbs, problemPageGraph } from "../lib/seo/json-ld";
 import { allProblemPages, findProblemPage } from "../lib/seo/problem-pages";
@@ -51,12 +52,18 @@ test("the breadcrumb is for guests and crawlers, not for a signed-in person", ()
   assert.match(html, /href="\/problems"/);
 });
 
-test("the structured data of every problem page is byte for byte what it was", () => {
-  const pages = allProblemPages();
+// Later originals and imports sit outside the fixed digest of historical pages.
+const laterOriginals = new Set((arena.problems as ArenaCatalogEntry[]).filter((entry) => entry.original && entry.importedOn !== "2026-11-14").map((entry) => entry.id));
+
+test("historical pages outside the approved title changes retain byte-identical structured data", () => {
+  const editorialIds = catalogProblems.filter((problem) => problem.titleOrigin === "editorial").map((problem) => problem.id);
+  const excluded = new Set([...laterOriginals, ...Object.keys(iphoA1OwnerRatings), ...Object.keys(aphoA2OwnerRatings), ...Object.keys(euphoA3OwnerRatings), ...editorialIds]);
+  assert.equal(allProblemPages().length, 141 + excluded.size);
+  const pages = allProblemPages().filter((page) => !excluded.has(page.id));
   const hash = createHash("sha256");
   for (const page of pages) hash.update(`${page.id}\n${jsonLdScript(problemPageGraph(page))}\n`);
-  assert.equal(pages.length, 145);
-  assert.equal(hash.digest("hex"), "80fdbdd99dc4c8e9bb53a66f9a25bd57ce9224aaea09eaff4a79912780c8bebf");
+  assert.equal(pages.length, 141);
+  assert.equal(hash.digest("hex"), "2c08e9ada3f724caf124b75caabc808b004dad9b576cffac2a2a29b15659756e");
   const graph = problemPageGraph(findProblemPage("arena-mind-the-gap")!) as { "@type": string }[];
   assert.equal(graph[0]["@type"], "BreadcrumbList");
 });

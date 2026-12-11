@@ -106,8 +106,16 @@ test("private favourites use existing PostgreSQL records, bounded paging, curren
   assert.equal(JSON.stringify(first).includes("Private Title"), false);
   assert.equal(JSON.stringify(first).includes("retired-key"), false);
   const second = await get("A", "?after=" + first.nextCursor);
+  // Every page to the end, so a larger catalogue needs no edit here.
   const found = [...first.items, ...second.items];
-  assert.equal(found.length, keys.length + 1); assert.equal(new Set(found.map(p => p.key)).size, found.length); assert.equal(second.nextCursor, null);
+  let pages = 2, publicCursor = second.items.some(p => p.key === "authored:" + publicId) ? first.nextCursor! : "";
+  for (let next = second.nextCursor; next; pages++) {
+    const page = await get("A", "?after=" + next); found.push(...page.items);
+    if (page.items.some(p => p.key === "authored:" + publicId)) publicCursor = next;
+    next = page.nextCursor;
+  }
+  assert.ok(publicCursor, "the public authored favourite is listed after the first page");
+  assert.equal(found.length, keys.length + 1); assert.equal(new Set(found.map(p => p.key)).size, found.length); assert.equal(pages, Math.ceil(found.length / 24));
   assert.deepEqual((await get("B")).items.map(p => p.key), [keys[0]]);
   assert.equal((await api(request("B", "?after=" + first.nextCursor))).status, 400);
   const tampered = first.nextCursor!.slice(0, -4) + "AAAA";
@@ -116,10 +124,10 @@ test("private favourites use existing PostgreSQL records, bounded paging, curren
   await pool.query("DELETE FROM community_favourite WHERE user_id='A' AND problem_key=$1", [first.items.at(-1)!.key]);
   assert.deepEqual((await get("A", "?after=" + first.nextCursor)).items, second.items);
   await pool.query("UPDATE authored_revision SET content='{}' WHERE problem_id=$1", [publicId]);
-  assert.equal((await api(request("A", "?after=" + first.nextCursor))).status, 503, "invalid source metadata is unavailable, not a client cursor error");
+  assert.equal((await api(request("A", "?after=" + publicCursor))).status, 503, "invalid source metadata is unavailable, not a client cursor error");
   await pool.query("UPDATE authored_revision SET content=$2 WHERE problem_id=$1", [publicId, JSON.stringify({ title: "Public Favourite" })]);
   await pool.query("UPDATE authored_problem SET state='withdrawn' WHERE id=$1", [publicId]);
-  const afterWithdrawal = await get("A", "?after=" + first.nextCursor);
+  const afterWithdrawal = await get("A", "?after=" + publicCursor);
   assert.equal(afterWithdrawal.items.some(p => p.key === "authored:" + publicId), false);
   // Existing favourite writes and private reads consume the same persistent bucket.
   await pool.query("UPDATE community_favourite_limit SET requests=59 WHERE user_id='A'");

@@ -6,8 +6,9 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import katex from "katex";
 import { importedProblemSchema, type ImportedNode } from "./imported-corpus-schema";
-import { nativeOlympiadIds } from "./olympiad/catalog";
+import { olympiadAnswerFieldIds } from "./olympiad/catalog";
 import { olympiadDefinitions } from "./olympiad/keys";
+import { nativeOlympiadContent } from "./olympiad/native-content";
 import { archiveDefinitions, archiveVersion, publicArchiveMetadata } from "./archive-grading/catalog";
 import { gradeArchiveAnswers, checkArchivePart, ArchiveGradeRequestError } from "./archive-grading";
 import { practiceCheckCatalog } from "./practice-check-catalog";
@@ -64,10 +65,17 @@ test("the account-persistence catalogue excludes retired practice and stateless 
   assert.equal(archiveDefinitions.length, arenaIndex.count + practiceProblems.length);
   assert.ok(practiceCheckCatalog().every(entry => entry.kind === "arena"));
   assert.equal(practiceCheckCatalog().length, arenaIndex.count);
-  assert.ok(practiceCheckCatalog().every(p => !(nativeOlympiadIds as readonly string[]).includes(p.metadata.problemId)));
+  assert.ok(practiceCheckCatalog().every(p => !olympiadAnswerFieldIds.includes(p.metadata.problemId)));
 });
 const index = JSON.parse(readFileSync("lib/corpus/import-index.json", "utf8"));
-for (const id of nativeOlympiadIds) test(id + " is a complete native document with locally sourced figures and valid LaTeX", () => {
+// Only problems with a native transcription need a complete native document. A key only problem keeps its original record.
+const nativeIds = Object.keys(nativeOlympiadContent);
+test("every native transcription has a key, and every keyed problem shows answer boxes", () => {
+  assert.ok(nativeIds.length >= 32);
+  for (const id of nativeIds) assert.ok(olympiadDefinitions.some(d => d.problemId === id), id);
+  assert.deepEqual([...olympiadAnswerFieldIds], olympiadDefinitions.map(d => d.problemId).sort((a, b) => a.localeCompare(b, "en")));
+});
+for (const id of nativeIds) test(id + " is a complete native document with locally sourced figures and valid LaTeX", () => {
   const record = importedProblemSchema.parse(JSON.parse(readFileSync("public" + index.problems.find((p: { id: string }) => p.id === id).path, "utf8")));
   for (const kind of ["statement", "solution"] as const) {
     const doc = record[kind];

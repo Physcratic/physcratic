@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import katex from "katex";
-import { ArrowDown, ArrowUp, Plus, Sigma, Trash2 } from "lucide-react";
+import { AlignCenter, AlignLeft, ArrowDown, Check, ArrowUp, BookOpen, Lightbulb, Plus, Sigma, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TextareaPad } from "@/components/physics/math-pad";
 import { dollarInsertedAt, splitForEquation, textAfter, undoDollar, type DollarSpan } from "@/lib/studio-dollar";
@@ -18,6 +18,7 @@ import {
   newBlock,
   type EditorBlock,
 } from "@/lib/problem-authoring-editor";
+import { canKeepWithText, equationAloneAt, keepsWithText, textBlockPieces, withKeepMark, withoutKeepMark, type InlineSpan } from "@/lib/lone-equation";
 
 export function Field({
   label,
@@ -110,18 +111,99 @@ export function MathPreview({
       className={
         inline
           ? `inline-block max-w-full align-middle focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${inlineOverflow ? "overflow-x-auto" : "overflow-x-clip [overflow-clip-margin:0.2em]"}`
-          : "block max-w-full overflow-x-auto py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+          : "math-formula community-display block max-w-full overflow-x-auto py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
       }
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
+/**
+ * A community text block as readers see it. An equation alone on its line is centred and large, like a display equation on an
+ * Arena problem, and the text around it stays a paragraph. A block with no such line is the same paragraph as before.
+ */
+export function MathTextBlock({
+  spans,
+  className,
+  keyboardScrollable = false,
+}: {
+  spans: readonly InlineSpan[];
+  className: string;
+  keyboardScrollable?: boolean;
+}) {
+  const paragraph = (run: readonly InlineSpan[], key?: number) => (
+    <p key={key} className={className}>
+      {run.map((s, i) =>
+        s.kind === "text" ? (
+          <span key={i}>{s.text}</span>
+        ) : (
+          <MathPreview key={i} latex={s.latex} inline keyboardScrollable={keyboardScrollable} />
+        ),
+      )}
+    </p>
+  );
+  const pieces = textBlockPieces(spans);
+  if (pieces.length === 1 && pieces[0].kind === "text") return paragraph(pieces[0].spans);
+  return (
+    <div data-text-block="" className="flex min-w-0 flex-col gap-4">
+      {pieces.map((piece, i) =>
+        piece.kind === "text" ? (
+          paragraph(piece.spans, i)
+        ) : (
+          <MathPreview key={i} latex={piece.latex} keyboardScrollable={keyboardScrollable} />
+        ),
+      )}
+    </div>
+  );
+}
+
+/**
+ * The author's choice for an equation alone on its line: centred like a printed paper, or kept with the text. Two plain
+ * buttons. The chosen one is pressed, bold and ticked, so the state is never shown by colour alone.
+ */
+export function EquationPlacement({
+  centred,
+  onChoose,
+  canKeep = true,
+}: {
+  centred: boolean;
+  /** Called with true for "Centre this equation" and false for "Keep with the text". */
+  onChoose: (centred: boolean) => void;
+  /** The keep mark still fits within the stored limit. */
+  canKeep?: boolean;
+}) {
+  const option = "min-h-11 border-2 text-base aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:font-semibold";
+  const noteId = useId();
+  const tooLong = centred && !canKeep;
+  return (
+    <div className="space-y-2">
+    <div role="group" aria-label="Equation position" className="flex flex-wrap gap-2">
+      <Button type="button" variant="outline" className={option} aria-pressed={centred} onClick={() => onChoose(true)}>
+        <AlignCenter aria-hidden="true" className="mr-2 size-4" />
+        Centre this equation
+        {centred && <Check aria-hidden="true" className="ml-2 size-4" />}
+      </Button>
+      <Button type="button" variant="outline" className={option} aria-pressed={!centred} disabled={tooLong} aria-describedby={tooLong ? noteId : undefined} onClick={() => onChoose(false)}>
+        <AlignLeft aria-hidden="true" className="mr-2 size-4" />
+        Keep with the text
+        {!centred && <Check aria-hidden="true" className="ml-2 size-4" />}
+      </Button>
+    </div>
+    {tooLong && (
+      <p id={noteId} className="text-base text-muted-foreground">
+        This equation is too long to keep with the text. Make it a little shorter first.
+      </p>
+    )}
+    </div>
+  );
+}
+
 function EquationInput({
   value,
   onChange,
   label,
   span,
   onKeyDown,
+  placement = false,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -129,8 +211,15 @@ function EquationInput({
   /** Which inline equation this is, so focus can be moved to it. */
   span?: string;
   onKeyDown?: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+  /** The equation sits alone on its line, so the author can centre it or keep it with the text. */
+  placement?: boolean;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  // Beside a lone equation the author edits it without the keep mark, and the choice is kept as the equation changes.
+  // Anywhere else the mark means nothing, so the field shows and saves exactly what is typed.
+  const keep = placement && keepsWithText(value);
+  const bare = placement ? withoutKeepMark(value) : value;
+  const edit = (next: string) => onChange(placement ? withKeepMark(next, keep) : next);
   return (
     <div className="space-y-3">
       <Field
@@ -142,22 +231,23 @@ function EquationInput({
             id={id}
             rows={2}
             className={inputClass}
-            value={value}
-            maxLength={2000}
+            value={bare}
+            maxLength={keep ? 2000 - (value.length - bare.length) : 2000}
             data-span={span}
             onKeyDown={onKeyDown}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => edit(e.target.value)}
             spellCheck={false}
           />
         )}
       </Field>
-      <TextareaPad textarea={ref} value={value} onChange={onChange} maxLength={2000} as="latex" label={`${label} symbols`} />
+      <TextareaPad textarea={ref} value={bare} onChange={edit} maxLength={keep ? 2000 - (value.length - bare.length) : 2000} as="latex" label={`${label} symbols`} />
+      {placement && <EquationPlacement centred={!keep} canKeep={canKeepWithText(value)} onChoose={(centre) => onChange(withKeepMark(value, !centre))} />}
       <div
         className="min-h-14 rounded-md bg-muted/40 px-3"
         role="group"
         aria-label={`${label} preview`}
       >
-        <MathPreview latex={value} />
+        <MathPreview latex={placement ? bare : value} inline={keep} />
       </div>
     </div>
   );
@@ -250,6 +340,7 @@ export function BlocksEditor({
   noImages = false,
   uploadDisabled = false,
   canMove,
+  tone,
 }: {
   blocks: EditorBlock[];
   onChange: (blocks: EditorBlock[]) => void;
@@ -262,7 +353,11 @@ export function BlocksEditor({
   uploadDisabled?: boolean;
   /** A move this says no to is disabled. */
   canMove?: (index: number, delta: -1 | 1) => boolean;
+  /** Hints sit on an amber card with a lightbulb, a worked solution on a plain card with a book. */
+  tone?: "hint" | "solution";
 }) {
+  const headingId = useId();
+  const helpId = useId();
   const [notice, setNotice] = useState("");
   const confirm = useConfirm();
   // The sheet answers later than the click, so a block is removed from the blocks and the handler of the latest render.
@@ -312,18 +407,37 @@ export function BlocksEditor({
     } else if (e.key.length === 1 || e.key === "Delete") fresh.current = "";
   };
   return (
-    <div className="space-y-4">
+    <div
+      role={tone ? "group" : undefined}
+      aria-labelledby={tone ? headingId : undefined}
+      aria-describedby={tone === "hint" ? helpId : undefined}
+      className={`space-y-4 ${
+        tone === "hint"
+          ? "rounded-lg border border-amber-ink/40 bg-amber-tint p-3 text-foreground sm:p-4 [&_.text-muted-foreground]:text-foreground"
+          : tone === "solution"
+            ? "rounded-lg border bg-card p-3 sm:p-4"
+            : ""
+      }`}
+    >
       <p className="sr-only" role="status">
         {notice}
       </p>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-muted-foreground">
-          {label}
-        </p>
+        {tone ? (
+          <h3 id={headingId} className={`flex items-center gap-2 text-base font-semibold ${tone === "hint" ? "text-amber-ink" : ""}`}>
+            {tone === "hint" ? <Lightbulb aria-hidden="true" className="size-5 shrink-0" /> : <BookOpen aria-hidden="true" className="size-5 shrink-0" />}
+            {label}
+          </h3>
+        ) : (
+          <p className="text-sm font-medium text-muted-foreground">
+            {label}
+          </p>
+        )}
         <span className="text-xs text-muted-foreground">
           {blocks.length} blocks
         </span>
       </div>
+      {tone === "hint" && <p id={helpId} className="text-sm text-muted-foreground">Students will see these hints.</p>}
       {blocks.map((block, index) => (
         <div
           key={block.id}
@@ -459,6 +573,7 @@ export function BlocksEditor({
                       label={`${label} inline equation ${si + 1}`}
                       value={span.latex}
                       span={`${block.id}:${si}`}
+                      placement={equationAloneAt(block.spans, si) && !!span.latex.trim()}
                       onKeyDown={(e) => equationKey(block, si, e)}
                       onChange={(latex) =>
                         onChange(
@@ -644,7 +759,7 @@ export function BlocksEditor({
         <Button
           type="button"
           size="sm"
-          variant="ghost"
+          variant="outline"
           disabled={blocks.length >= 100}
           onClick={() => onChange([...blocks, newBlock("math")])}
         >
@@ -661,18 +776,7 @@ export function ReaderBlocks({ blocks }: { blocks: EditorBlock[] }) {
         block.kind === "math" ? (
           <MathPreview key={block.id} latex={block.latex} />
         ) : block.kind === "text" ? (
-          <p
-            key={block.id}
-            className="whitespace-pre-wrap break-words leading-7"
-          >
-            {block.spans.map((s, i) =>
-              s.kind === "text" ? (
-                <span key={i}>{s.text}</span>
-              ) : (
-                <MathPreview key={i} latex={s.latex} inline />
-              ),
-            )}
-          </p>
+          <MathTextBlock key={block.id} spans={block.spans} className="whitespace-pre-wrap break-words leading-7" />
         ) : (
           <MediaImage
             key={block.id}

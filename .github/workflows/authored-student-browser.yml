@@ -14,6 +14,8 @@ on:
       - 'tests/author-media-fixtures.ts'
       - 'components/authored/**'
       - 'components/physics/math-answer-field.tsx'
+      - 'components/physics/answer-check-form.tsx'
+      - 'components/physics/solve-ui.tsx'
       - 'tests/authored-student.browser.mjs'
       - 'tests/authored-expression.browser.mjs'
       - 'tests/authored-student-harness.tsx'
@@ -29,6 +31,9 @@ on:
       - 'lib/colour-theme.ts'
       - 'components/auth-form.tsx'
       - 'tests/auth-spacing*'
+      - 'tests/auth-errors*'
+      - 'lib/auth-form-errors.ts'
+      - 'components/verification-notice.tsx'
       - 'tests/authored-public-solutions*'
       - 'migrations/0020_authored_public_solutions*'
       - 'lib/authored-*.ts'
@@ -102,6 +107,10 @@ jobs:
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
         run: node --import tsx tests/auth-spacing.browser.mjs
+      - name: Sign-in, sign-up and verification email errors, one message per cause
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
+        run: node --import tsx tests/auth-errors.browser.mjs
       - name: Public worked solutions and explicit revision consent
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools

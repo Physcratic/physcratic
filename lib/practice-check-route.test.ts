@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { createPracticeCheckRoute, practiceChecksEnabled } from './practice-check-route';
+import { createPracticeCheckRoute, practiceChecksEnabled, practiceRouteMessages } from './practice-check-route';
 
 test('practice persistence requires an exact explicit server flag', () => {
   for (const flag of [undefined, '', 'false', '1', 'TRUE', ' true ']) {
@@ -23,7 +23,8 @@ test('disabled practice routes reject before loading any database/session bindin
       headers: { 'PRACTICE_CHECKS_ENABLED': 'true', 'X-Practice-Checks-Enabled': 'true', cookie: 'PRACTICE_CHECKS_ENABLED=true', 'X-Practice-Account': 'victim' },
     }));
     assert.equal(response.status, 503);
-    assert.deepEqual(await response.json(), { error: 'Saved practice checks are disabled.', ...(action === 'submit' ? { saveState: 'unconfirmed' } : {}) });
+    // Turned off is final for a save, so the answer panel shows the words with no retry note and the retrier stops.
+    assert.deepEqual(await response.json(), action === 'submit' ? { error: practiceRouteMessages.disabledSave, saveState: 'rejected' } : { error: practiceRouteMessages.disabledRead });
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     assert.equal(response.headers.get('vary'), 'Cookie, X-Practice-Account');
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
@@ -66,7 +67,7 @@ test('actual disabled endpoint exports never import database/session/server bind
       for (const handler of [checks.GET, checks.POST, progress.GET]) {
         const response = await handler(new Request('https://physcratic.test/api?enabled=true', {headers:{cookie:'PRACTICE_CHECKS_ENABLED=true','PRACTICE_CHECKS_ENABLED':'true'}}));
         assert.equal(response.status,503);
-        assert.equal((await response.json()).error,'Saved practice checks are disabled.');
+        assert.match((await response.json()).error,/^(Saving checks|Saved checks) (is|are) turned off right now\./);
       }
     })().catch(error => { console.error(error); process.exitCode=1; });
   `;

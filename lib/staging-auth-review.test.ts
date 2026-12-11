@@ -58,6 +58,7 @@ test("actual Better Auth configuration on the candidate stable Preview origin, d
     "/request-password-reset": { window: 60, max: 3 },
     "/reset-password": { window: 60, max: 5 },
     "/verify-email": { window: 60, max: 10 },
+    "/get-session": { window: 60, max: 1000 },
   });
   const originalSender = context.options.emailVerification!.sendVerificationEmail;
   const outgoing: string[] = [];

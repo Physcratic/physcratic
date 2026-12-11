@@ -1,0 +1,497 @@
+{
+  "problemId": "ipho-2007-t1",
+  "version": "1a9a5fbaae1027c7e88083942e4e41f6ef35647eff6203b120134c0ef2bf2b11",
+  "parts": [
+    {
+      "id": "1.1",
+      "sourcePart": "1.1",
+      "label": "Dimensions of h, c, G and k_B",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give each dimension in terms of M, L, T and K. Compare with the official solution. This is self-review."
+    },
+    {
+      "id": "1.2",
+      "sourcePart": "1.2",
+      "label": "Dimensions of sigma",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the dimension of the Stefan-Boltzmann constant in terms of M, L, T and K. This is self-review."
+    },
+    {
+      "id": "1.3.alpha",
+      "sourcePart": "1.3",
+      "label": "Exponent alpha of h",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as an integer."
+    },
+    {
+      "id": "1.3.beta",
+      "sourcePart": "1.3",
+      "label": "Exponent beta of c",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as an integer."
+    },
+    {
+      "id": "1.3.gamma",
+      "sourcePart": "1.3",
+      "label": "Exponent gamma of G",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as an integer."
+    },
+    {
+      "id": "1.3.delta",
+      "sourcePart": "1.3",
+      "label": "Exponent delta of k_B",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as an integer."
+    },
+    {
+      "id": "2.1.alpha",
+      "sourcePart": "2.1",
+      "label": "Exponent alpha of G",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as an integer."
+    },
+    {
+      "id": "2.1.beta",
+      "sourcePart": "2.1",
+      "label": "Exponent beta of c",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as an integer."
+    },
+    {
+      "id": "2.1.gamma",
+      "sourcePart": "2.1",
+      "label": "Exponent gamma of m",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the exponent as an integer."
+    },
+    {
+      "id": "2.2",
+      "sourcePart": "2.2",
+      "label": "Dimensions of entropy",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the dimension of S in terms of M, L, T and K. This is self-review."
+    },
+    {
+      "id": "2.3",
+      "sourcePart": "2.3",
+      "label": "Constant eta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "k_B",
+        "G",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, k_B, G and h, with the dimensionless factor set to one."
+    },
+    {
+      "id": "3.1",
+      "sourcePart": "3.1",
+      "label": "Hawking temperature theta_H",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "h",
+        "G",
+        "k_B",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, h, G, k_B and m."
+    },
+    {
+      "id": "3.2",
+      "sourcePart": "3.2",
+      "label": "Rate of change dm/dt",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "h",
+        "G",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, h, G and m."
+    },
+    {
+      "id": "3.3",
+      "sourcePart": "3.3",
+      "label": "Evaporation time t*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "m",
+        "c",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, m, c and h."
+    },
+    {
+      "id": "3.4",
+      "sourcePart": "3.4",
+      "label": "Heat capacity",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "k_B",
+        "m",
+        "c",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, k_B, m, c and h."
+    },
+    {
+      "id": "4.1",
+      "sourcePart": "4.1",
+      "label": "Rate of change dm/dt with background radiation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "c",
+        "G",
+        "m",
+        "k_B",
+        "\\theta_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h, c, G, m, k_B and theta_B."
+    },
+    {
+      "id": "4.2",
+      "sourcePart": "4.2",
+      "label": "Equilibrium mass m*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "h",
+        "G",
+        "k_B",
+        "\\theta_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, h, G, k_B and theta_B."
+    },
+    {
+      "id": "4.3",
+      "sourcePart": "4.3",
+      "label": "dm/dt in terms of m and m*",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h",
+        "c",
+        "G",
+        "m",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write M for m*. Use h, c, G, m and M."
+    },
+    {
+      "id": "4.4",
+      "sourcePart": "4.4",
+      "label": "Hawking temperature at equilibrium",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\theta_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\theta_B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use theta_B."
+    },
+    {
+      "id": "4.5",
+      "sourcePart": "4.5",
+      "label": "Stability of the equilibrium",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Say whether the equilibrium is stable and show it from the sign of dm/dt for m above and below m*. This is self-review."
+    }
+  ]
+}

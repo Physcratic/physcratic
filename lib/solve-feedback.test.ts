@@ -96,6 +96,14 @@ test("what the real grader says for a different value, shown after its label, re
   const label = describePartResult(result.status).label;
   const line = `${label}. ${resultMessage(result.status, result.message)}`;
   assert.equal(line.split(label).length - 1, 1, line);
+  assert.equal(line, "Not correct. Check signs, factors and which symbols you used.");
   // The grading decision and its message are unchanged by this copy fix.
   assert.match(result.message, /^Not correct\. Your answer gives a different value from the reference answer for some test values\./);
+});
+
+test("correct sampled answers keep the qualification about test values but omit the redundant derivation sentence", () => {
+  const result = checkArchivePart(expression("f", "f", "x+1", "x", "All real x"), "x+1");
+  assert.equal(result.status, "correct");
+  assert.match(result.message, /Your derivation has not been graded\./);
+  assert.equal(resultMessage(result.status, result.message), "Your answer matches the reference answer for every set of test values.");
 });

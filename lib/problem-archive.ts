@@ -130,8 +130,7 @@ const calibratedProblemElos: Readonly<Record<string, number>> = {
 };
 
 /**
- * The owner's own ratings (source: "owner-set, 14 November 2026", and "owner-set, 15 November 2026" for the 15 beginner
- * Arena problems, lib/owner-ratings.ts) replace the calibrated
+ * The owner's dated ratings in lib/owner-ratings.ts replace the calibrated
  * values above for the problems they name, and for those problems only.
  */
 export const ownerRatingSource: string = source;

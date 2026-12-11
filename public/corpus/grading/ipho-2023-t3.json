@@ -1,0 +1,248 @@
+{
+  "problemId": "ipho-2023-t3",
+  "version": "cf64f45e72ee9e70d70f39df24b49e6ced25b2ee35c7b218597feb19c1b15acd",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Jump velocity v",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second, two significant digits."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Pressure P(z)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "\\rho",
+        "g",
+        "z"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, rho, g and z."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Force per length f_x from pressure",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "g",
+        "z_1",
+        "z_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho, g, z_1 and z_2."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Force per length f_x from surface tension",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "\\theta_1",
+        "\\theta_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma, theta_1 and theta_2."
+    },
+    {
+      "id": "b.4.a",
+      "sourcePart": "B.4",
+      "label": "Exponent a",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a."
+    },
+    {
+      "id": "b.4.l",
+      "sourcePart": "B.4",
+      "label": "Constant ell",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\gamma",
+        "\\rho",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use gamma, rho and g."
+    },
+    {
+      "id": "b.5",
+      "sourcePart": "B.5",
+      "label": "Surface profile z(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\ell",
+        "\\theta_0",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_0",
+          "assumptions": [],
+          "min": -1.2,
+          "max": 1.2
+        }
+      ],
+      "help": "Use ell, theta_0 and x. Write exponentials with exp."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Horizontal force F_x on rod B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "g",
+        "z_a",
+        "z_b",
+        "\\gamma",
+        "\\theta_a",
+        "\\theta_b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho, g, z_a, z_b, gamma, theta_a and theta_b."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Force F_x in terms of z_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "g",
+        "z_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho, g and z_0."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Midpoint level z_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "z_a",
+        "x_a",
+        "\\ell"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use z_a, x_a and ell. Write exponentials with exp."
+    }
+  ]
+}

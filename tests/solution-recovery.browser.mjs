@@ -62,7 +62,7 @@ try {
   const download = await downloadPromise; assert.match(await readFile(await download.path(), 'utf8'), /Student A working: α = 2/);
   loseNext = true;
   await page.getByRole('button', { name: 'Save attempt', exact: true }).click();
-  await page.getByText('Reply interrupted after commit').waitFor(); assert.equal(await working.isDisabled(), true);
+  await page.getByText("Saving wasn't confirmed. Something went wrong on our side. Your working is kept in this tab. Use Retry original save to check whether it went through.", { exact: true }).waitFor(); assert.equal(await page.getByText('Reply interrupted after commit').count(), 0); assert.equal(await working.isDisabled(), true);
   const original = requests.at(-1).body;
   await page.reload(); await page.getByRole('button', { name: 'Retry original save' }).waitFor();
   assert.equal(await working.inputValue(), 'Student A working: α = 2');
@@ -74,7 +74,7 @@ try {
   await page.locator('input[type="file"]').setInputFiles({ name: 'work.png', mimeType: 'image/png', buffer: Buffer.from([137,80,78,71,13,10,26,10]) });
   await page.locator('textarea[id$="-transcript"]').fill('The attached page says alpha = 2.');
   await page.getByRole('checkbox').check(); loseNext = true;
-  await page.getByRole('button', { name: 'Save attempt', exact: true }).click(); await page.getByText('Reply interrupted after commit').waitFor();
+  await page.getByRole('button', { name: 'Save attempt', exact: true }).click(); await page.getByText("Saving wasn't confirmed. Something went wrong on our side. Your working is kept in this tab. Use Retry original save to check whether it went through.", { exact: true }).waitFor(); assert.equal(await page.getByText('Reply interrupted after commit').count(), 0);
   const withEvidence = requests.at(-1).body; assert.equal(withEvidence.evidence.length, 1);
   await page.reload(); await page.getByRole('button', { name: 'Retry original save' }).click(); await page.getByText('Attempt saved, awaiting reference').waitFor();
   assert.deepEqual(requests.at(-1).body, withEvidence, 'retry keeps original attachment metadata and confirmed transcription');
@@ -85,7 +85,7 @@ try {
   await page.evaluate(() => window.__setPracticeSession('A')); await wait(); assert.equal(await working.inputValue(), 'A private unfinished work');
   const beforeStale = saved.size;
   await page.evaluate(() => { document.cookie = 'viewer=B; Path=/'; });
-  await page.getByRole('button', { name: 'Save attempt', exact: true }).click(); await page.getByText('Account changed', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Save attempt', exact: true }).click(); await page.getByText('Not saved. Account changed. Your working is kept in this tab.', { exact: true }).waitFor();
   assert.equal(saved.size, beforeStale, 'stale client account cannot save as cookie account B');
   await page.evaluate(() => window.__setPracticeSession('A')); await page.getByRole('button', { name: 'Retry original save' }).click();
   await page.getByText('Attempt saved, awaiting reference').waitFor();

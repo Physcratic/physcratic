@@ -275,6 +275,9 @@ try {
     // The five Studio steps, in both modes too.
     const {runStudioStepsBrowser} = await import("./studio-steps.browser.mjs");
     await runStudioStepsBrowser({browser, origin, pool, AxeBuilder});
+    // The solution PDF on the Worked solution step, in both modes too.
+    const {runSolutionPdfStudioBrowser} = await import("./solution-pdf-studio.browser.mjs");
+    await runSolutionPdfStudioBrowser({browser, origin, pool, AxeBuilder});
     // PDF drops on My drafts and in the editor, in both modes too.
     const {runPdfDropBrowser} = await import("./pdf-drop.browser.mjs");
     await runPdfDropBrowser({browser, origin, pool, AxeBuilder, storage: mediaStorage, setFail: (count) => { failNext = count; }});
@@ -326,7 +329,8 @@ try {
   await page.keyboard.type(" and the string is light. ");
   // The chip is the equation inline in the text. Its accessible name holds the text it shows, and axe below covers it.
   const chipName = await main.locator("[data-math-id]").first().getAttribute("aria-label");
-  assert.match(chipName ?? "", /^Equation .*T.*2.*π/);
+  // The name is the spoken equation (spokenEquation), so pi is the word "pi", not the symbol.
+  assert.match(chipName ?? "", /^Equation T equals 2 pi\. Press Enter to edit\.$/);
   assert.ok(!(chipName ?? "").includes("\\"), "the name is the shown text, not LaTeX");
   const problemOptions = page.locator('summary[aria-label="More options for the whole problem"]');
   if (!(await problemOptions.evaluate((el) => el.parentElement.open))) await problemOptions.click();
@@ -426,12 +430,20 @@ try {
   await page
     .getByLabel("Card picture file", { exact: true })
     .setInputFiles(uploadFile("failed.png"));
+  const failedUploadSentence =
+    "Upload didn't finish. Something went wrong on our side. Files already attached are unchanged.";
   await until(
     async () =>
-      (await page.getByRole("alert").allTextContents()).some((t) =>
-        t.includes("temporarily unavailable"),
+      (await page.getByRole("alert").allTextContents()).some(
+        (t) => t.trim() === failedUploadSentence,
       ),
     "failed upload feedback",
+  );
+  // The raw storage error must not reach the page, in an alert or anywhere else.
+  assert.equal(
+    await page.getByText("temporarily unavailable").count(),
+    0,
+    "raw storage error text is gone",
   );
   assert.equal(
     await page
@@ -459,10 +471,10 @@ try {
     .getByRole("link", { name: "Open or download Statement PDF", exact: true })
     .waitFor();
   await page
-    .getByLabel("Upload Solution PDF", { exact: true })
+    .getByLabel("Upload a solution PDF", { exact: true })
     .setInputFiles(uploadFile("solution.pdf", pdf, "application/pdf"));
   await page
-    .getByRole("link", { name: "Open or download Private solution PDF", exact: true })
+    .getByRole("link", { name: "Open or download Solution PDF", exact: true })
     .waitFor();
   await until(
     async () =>
@@ -500,7 +512,7 @@ try {
   );
   assert.equal(
     (await page.locator("body").innerText()).includes(
-      "Open or download Private solution PDF",
+      "Open or download Solution PDF",
     ),
     false,
   );
@@ -837,13 +849,13 @@ try {
   await cardLinks.first().waitFor();
   assert.equal(await cardLinks.count(), 1);
   await cardLinks.click();
-  await learner.getByLabel("Numerical answer", { exact: true }).fill("-0.5");
+  await learner.getByLabel(/Numerical answer$/).fill("-0.5");
   await learner.getByLabel("Units", { exact: true }).fill("1");
   await learner
-    .getByRole("button", { name: "Submit answer", exact: true })
+    .getByRole("button", { name: "Check answer", exact: true })
     .click();
   await learner
-    .getByRole("heading", { name: /^Correct, saved attempt/ })
+    .getByText("Correct.", { exact: true })
     .waitFor();
   assert.equal(
     (await learner.locator("body").innerText()).includes(
@@ -872,23 +884,23 @@ try {
     .selectOption(symbolic.id);
   await fillExpression(learner, "x*x");
   await learner
-    .getByRole("button", { name: "Submit answer", exact: true })
+    .getByRole("button", { name: "Check answer", exact: true })
     .click();
   await learner
-    .getByRole("heading", { name: /^Correct, saved attempt/ })
+    .getByText("Correct.", { exact: true })
     .waitFor();
   await learner.getByText(/Assisted \(server record\)/).waitFor();
   await learner
     .getByLabel("Choose part", { exact: true })
     .selectOption(manual.id);
   await learner
-    .getByLabel("Manual answer", { exact: true })
+    .getByLabel(/^Your reasoning for /)
     .fill("Energy is conserved in the ideal model.");
   await learner
-    .getByRole("button", { name: "Submit answer", exact: true })
+    .getByRole("button", { name: "Check answer", exact: true })
     .click();
   await learner
-    .getByRole("heading", { name: /^Ungraded, saved attempt/ })
+    .getByText("Review your working", { exact: true })
     .waitFor();
   const records = (
     await pool.query(

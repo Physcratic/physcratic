@@ -1,0 +1,722 @@
+{
+  "problemId": "apho-2021-t2",
+  "version": "63207b367a8ce8ee2861ffdb7943478c6c39d195b2a49d1e425d74659ac5a8e8",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Phase velocity v_p",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "\\epsilon"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0 and epsilon."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Refractive index n",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "\\mu_0",
+        "\\epsilon"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c, mu_0 and epsilon."
+    },
+    {
+      "id": "a.3.speed",
+      "sourcePart": "A.3",
+      "label": "Energy flow speed",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "\\epsilon"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0 and epsilon."
+    },
+    {
+      "id": "a.3.direction",
+      "sourcePart": "A.3",
+      "label": "Energy flow direction",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the unit vector of S and compare with the official solution. This is self-review."
+    },
+    {
+      "id": "b.1.o",
+      "sourcePart": "B.1",
+      "label": "Ordinary refractive index",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_o"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n_o",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use n_o."
+    },
+    {
+      "id": "b.1.e",
+      "sourcePart": "B.1",
+      "label": "Extraordinary refractive index",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_o",
+        "n_e",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n_o",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        }
+      ],
+      "help": "Use n_o, n_e and theta."
+    },
+    {
+      "id": "b.1.theta",
+      "sourcePart": "B.1",
+      "label": "Angle with a single refractive index",
+      "kind": "numeric",
+      "unit": "rad",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the angle theta in radians."
+    },
+    {
+      "id": "b.1.directions",
+      "sourcePart": "B.1",
+      "label": "Permitted D and B directions",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the unit vectors of D and B for each index. This is self-review."
+    },
+    {
+      "id": "b.2.tan",
+      "sourcePart": "B.2",
+      "label": "tan alpha for the extraordinary wave",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_o",
+        "n_e",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n_o",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Use n_o, n_e and theta. The ordinary wave has tan alpha=0."
+    },
+    {
+      "id": "b.2.polarization",
+      "sourcePart": "B.2",
+      "label": "Polarization unit vectors",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give E for each wave and say which is ordinary. This is self-review."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "General k direction",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the indices and polarization vectors for k outside the xz plane. This is self-review."
+    },
+    {
+      "id": "b.4.tan",
+      "sourcePart": "B.4",
+      "label": "tan alpha_r for the extraordinary wave",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n_o",
+        "n_e",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n_o",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Use n_o, n_e and theta. The ordinary wave has tan alpha_r=0."
+    },
+    {
+      "id": "b.4.vo",
+      "sourcePart": "B.4",
+      "label": "Ray speed for the ordinary wave",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "n_o"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_o",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use c and n_o."
+    },
+    {
+      "id": "b.4.ve",
+      "sourcePart": "B.4",
+      "label": "Ray speed for the extraordinary wave",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "c",
+        "n_o",
+        "n_e",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_o",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        }
+      ],
+      "help": "Use c, n_o, n_e and theta."
+    },
+    {
+      "id": "b.4.ray",
+      "sourcePart": "B.4",
+      "label": "Ray directions and ray index",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give S for each wave and the ray index n_s. This is self-review."
+    },
+    {
+      "id": "b.5.a",
+      "sourcePart": "B.5",
+      "label": "Coefficient A bar",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_1",
+        "n",
+        "\\theta_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_1, n and theta_1."
+    },
+    {
+      "id": "b.5.b",
+      "sourcePart": "B.5",
+      "label": "Coefficient B bar",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_1",
+        "P_3",
+        "n",
+        "\\theta_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_3",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_1, P_3, n and theta_1."
+    },
+    {
+      "id": "b.5.c",
+      "sourcePart": "B.5",
+      "label": "Coefficient C bar",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_2",
+        "P_3",
+        "n",
+        "\\theta_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_3",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_2, P_3, n and theta_1."
+    },
+    {
+      "id": "b.5.phi0",
+      "sourcePart": "B.5",
+      "label": "tan theta_2 for phi=0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "n_e",
+        "n_o",
+        "\\theta_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "n_e",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.5,
+          "max": 2
+        },
+        {
+          "symbol": "n_o",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.5,
+          "max": 2
+        },
+        {
+          "symbol": "\\theta_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1
+        }
+      ],
+      "help": "Use n, n_e, n_o and theta_1."
+    },
+    {
+      "id": "b.5.phi90",
+      "sourcePart": "B.5",
+      "label": "tan theta_2 for phi=pi/2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "n",
+        "n_e",
+        "n_o",
+        "\\theta_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "n_e",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.5,
+          "max": 2
+        },
+        {
+          "symbol": "n_o",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1.5,
+          "max": 2
+        },
+        {
+          "symbol": "\\theta_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1
+        }
+      ],
+      "help": "Use n, n_e, n_o and theta_1."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Phase matching and conservation laws",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the frequency and wave vector relations and name the conservation laws. This is self-review."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Impossible splittings",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "List the collinear splittings that cannot happen. This is self-review."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Cone parameters",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give M, N and L and the two cone angles. The official answer names its constants differently, so this is self-review."
+    },
+    {
+      "id": "c.4.ab",
+      "sourcePart": "C.4",
+      "label": "P(alpha, beta)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        }
+      ],
+      "help": "Use alpha and beta."
+    },
+    {
+      "id": "c.4.abp",
+      "sourcePart": "C.4",
+      "label": "P(alpha, beta perp)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        }
+      ],
+      "help": "Use alpha and beta."
+    },
+    {
+      "id": "c.4.apb",
+      "sourcePart": "C.4",
+      "label": "P(alpha perp, beta)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        }
+      ],
+      "help": "Use alpha and beta."
+    },
+    {
+      "id": "c.4.apbp",
+      "sourcePart": "C.4",
+      "label": "P(alpha perp, beta perp)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\beta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        },
+        {
+          "symbol": "\\beta",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.5
+        }
+      ],
+      "help": "Use alpha and beta."
+    },
+    {
+      "id": "c.5.value",
+      "sourcePart": "C.5",
+      "label": "Value of S",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the value of S. 2 sqrt(2) is accepted."
+    },
+    {
+      "id": "c.5.expression",
+      "sourcePart": "C.5",
+      "label": "Expression for S and classical consistency",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give S in terms of the four angles and say whether it is consistent with classical theories. This is self-review."
+    }
+  ]
+}

@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { mkdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+// The archive example without automatic checks is the first catalogue id with no key, so a key file can key any one problem without breaking this.
+const uncheckedArchiveId = JSON.parse(readFileSync(new URL("../lib/corpus/catalog-sources.json", import.meta.url), "utf8")).problems.map(p => p.id).find(id => !JSON.parse(readFileSync(new URL("../lib/olympiad/answer-field-ids.json", import.meta.url), "utf8")).includes(id));
 const require = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, 'package.json')) : createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const origin = process.env.BROWSER_TEST_ORIGIN || 'http://127.0.0.1:3000';
@@ -40,6 +43,11 @@ try {
     const response = await p.goto(origin + '/dashboard', { waitUntil: 'networkidle' });
     assert.ok((await response.text()).includes('Random Arena problem'), 'Overview remains server rendered');
     await p.getByRole('heading', { name: 'Random Arena problem', exact: true }).waitFor();
+    await p.getByRole('heading', { name: 'Featured contest', exact: true }).waitFor();
+    await p.getByText('No upcoming contests yet', { exact: true }).waitFor();
+    assert.equal(await p.getByRole('link', { name: 'View contests', exact: true }).count(), 1);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    checks += 4;
     assert.equal(await p.locator('html').evaluate(e => e.classList.contains('dark')), theme === 'dark');
     await p.keyboard.press('Tab');
     assert.match(await p.evaluate(() => document.activeElement.textContent), /Skip to content/);
@@ -101,8 +109,12 @@ try {
     // Community problems are part of the Arena list now, so there is no tab of their own.
     assert.equal(await p.getByRole('tab', { name: /Authored problems/ }).count(), 0);
     await navigate('contests', 'Contests');
+    await p.getByRole('region', { name: 'Published contests' }).locator('[data-slot="empty-title"]').getByText('Coming soon', { exact: true }).waitFor();
     await navigate('rankings', 'Rankings');
-    await p.getByLabel('Search contestants', { exact: true }).fill('Nobody');
+    assert.equal(await p.getByLabel('Search contestants', { exact: true }).count(), 0);
+    await p.locator('#rankings-table [data-slot="empty-title"]').getByText('Coming soon', { exact: true }).waitFor();
+    assert.equal(await p.locator('#rankings-table table').count(), 0);
+    checks += 2;
     await p.goto(origin + '/dashboard?view=guide', { waitUntil: 'networkidle' });
     await p.getByRole('heading', { name: 'Getting started', level: 1, exact: true }).waitFor();
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -144,10 +156,15 @@ try {
   // Real local answer checking, with no persistence or remote service access.
   {
     const c = await context(), p = await c.newPage();
-    await p.goto(origin + '/dashboard/problems/incline', { waitUntil: 'networkidle' });
-    await p.getByRole('textbox', { name: /Final answer/ }).fill('4.9');
+    // The retired /dashboard/problems/incline route now redirects to Arena, so check a live Arena problem.
+    await p.goto(origin + '/dashboard/problems/arena-mind-the-gap', { waitUntil: 'networkidle' });
+    const field = p.getByRole('textbox', { name: /Fitted lens radius/ });
+    await field.fill('1');
     await p.getByRole('button', { name: 'Check answer', exact: true }).click();
-    await p.locator('[aria-live="polite"]').getByText(/correct/i).first().waitFor();
+    await p.getByText(/Not correct/).first().waitFor();
+    await field.fill('0.90');
+    await p.getByRole('button', { name: 'Check answer', exact: true }).click();
+    await p.getByText(/Correct within this part/).first().waitFor();
     checks++;
     await c.close();
   }
@@ -156,10 +173,17 @@ try {
   {
     const c = await context(), p = await c.newPage(), before = new Set();
     p.on('response', r => { if (r.url().includes('/_next/') && r.url().endsWith('.js')) before.add(r.url()); });
-    await p.goto(origin + '/dashboard/problems/ipho-2025-t1', { waitUntil: 'networkidle' });
-    // The unified workspace (#137) shows Your solution on the page. It is no longer a tab.
-    await p.getByRole('region', { name: 'Your solution', exact: true }).waitFor();
-    await p.getByRole('link', { name: 'Sign in to submit', exact: true }).waitFor();
+    // The archive problem page hides the written solution and its calculator for now (SHOW_WRITTEN_SOLUTION).
+    if (!uncheckedArchiveId) console.log('Skipped the archive check without answer checks: every catalogue problem has a key.');
+    else {
+      await p.goto(origin + '/dashboard/problems/' + uncheckedArchiveId, { waitUntil: 'networkidle' });
+      await p.getByRole('tablist', { name: 'Problem steps', exact: true }).waitFor();
+      assert.equal(await p.getByRole('region', { name: 'Check your answer', exact: true }).count() + await p.getByRole('region', { name: 'Your solution', exact: true }).count(), 0, 'no answer column without automatic checks');
+      assert.equal(await p.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the archive page');
+    }
+    // The same calculator stays on the Guided reader of the same problem for a guest.
+    await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
+    await p.getByText('Equation calculator', { exact: true }).first().waitFor();
     await p.waitForLoadState('networkidle');
     const initial = new Set(before), extra = [];
     let release, block = new Promise(resolve => { release = resolve; });
@@ -193,16 +217,16 @@ try {
     await p.getByText('Equation calculator', { exact: true }).first().click();
     await p.waitForLoadState('networkidle');
     assert.equal(before.size, fetched, 'Reopening reuses the engine');
-    checks += 9;
+    checks += 11;
     await c.close();
   }
   // Failed optional preloads must not poison the next calculation attempt.
   {
     const c = await context(), p = await c.newPage(), loaded = new Set();
     p.on('response', r => { if (r.url().includes('/_next/') && r.url().endsWith('.js')) loaded.add(r.url()); });
-    await p.goto(origin + '/dashboard/problems/ipho-2025-t1', { waitUntil: 'networkidle' });
-    // The unified workspace (#137) shows Your solution on the page. It is no longer a tab.
-    await p.getByRole('region', { name: 'Your solution', exact: true }).waitFor();
+    // The Guided reader keeps the calculator while the archive problem page hides it (SHOW_WRITTEN_SOLUTION).
+    await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
+    await p.getByText('Equation calculator', { exact: true }).first().waitFor();
     await p.waitForLoadState('networkidle');
     const initial = new Set(loaded);
     let fail = true;
@@ -210,7 +234,10 @@ try {
     await p.getByText('Equation calculator', { exact: true }).first().click();
     await p.getByLabel('Equation', { exact: true }).first().fill('2+2');
     await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-    await p.getByText('Could not load the calculator. Please retry.', { exact: true }).waitFor();
+    await p.getByText("Calculator didn't load", { exact: true }).waitFor();
+    await p.getByText('Press Calculate to try again.', { exact: true }).waitFor();
+    // A load failure never blames the expression.
+    assert.equal(await p.getByText('Check the expression', { exact: true }).count(), 0);
     fail = false;
     await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
     await p.getByText('result = 4', { exact: true }).waitFor();

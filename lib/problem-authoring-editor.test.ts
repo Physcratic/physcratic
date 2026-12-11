@@ -6,12 +6,16 @@ import {
   DraftRequestError,
   draftRequest,
   editorDraftSchema,
+  errorHeading,
   moveItem,
   newBlock,
   newProblem,
+  draftInvalidMessage,
+  unpublishedMessage,
   type EditorDraft,
 } from "./problem-authoring-editor";
 import { authoredDraftSchema } from "./problem-authoring";
+import { RequestFailure, requestFailureText } from "./request-failure";
 function fixture(): EditorDraft {
   return {
     problemId: randomUUID(),
@@ -498,4 +502,116 @@ test("recovery and conflict decisions retain current publication policy without 
     assert.equal(session.snapshot().draft.publishedSolutionPolicy, next.publishedSolutionPolicy);
     session.dispose();
   }
+});
+
+// Plain messages by cause, for the request adapter, autosave and publish. The raw browser text never reaches the student.
+const causeFetchers: Record<string, { fetcher: typeof fetch; text: string; uncertain: boolean }> = {
+  offline: { fetcher: async () => { throw new TypeError("Failed to fetch"); }, text: requestFailureText.offline, uncertain: true },
+  timeout: { fetcher: async () => { throw new DOMException("signal timed out", "TimeoutError"); }, text: requestFailureText.timeout, uncertain: true },
+  unreadable: { fetcher: async () => new Response("<html>Unexpected token</html>", { status: 200 }), text: requestFailureText.unreadable, uncertain: true },
+  server: { fetcher: async () => Response.json({ error: "PRIVATE_STACK" }, { status: 500 }), text: requestFailureText.server, uncertain: true },
+  "rate-limit": { fetcher: async () => new Response("slow down", { status: 429 }), text: requestFailureText["rate-limit"], uncertain: false },
+};
+const leaks = /Failed to fetch|signal timed out|Unexpected token|PRIVATE|SyntaxError|TimeoutError/;
+for (const [cause, { fetcher, text, uncertain }] of Object.entries(causeFetchers)) {
+  test(`Studio autosave, ${cause}: a plain message, work kept in this tab, autosave paused for Retry saving`, async () => {
+    const local = storage();
+    const session = new DraftEditorSession(fixture(), (d) => draftRequest("/draft", "PUT", d, fetcher), local, "u:d", 10000);
+    session.edit((d) => {
+      d.content.title = "Kept";
+    });
+    assert.equal(await session.flush(), false);
+    const { phase, message } = session.snapshot();
+    assert.equal(phase, "error");
+    assert.doesNotMatch(message, leaks);
+    assert.equal(
+      message,
+      `${uncertain ? "Saving wasn't confirmed." : "Not saved."} ${text} Your changes are kept in this tab. Use Retry saving when you're ready.`,
+    );
+    assert.ok(local.getItem("u:d")?.includes("Kept"));
+    session.dispose();
+  });
+  test(`Studio publish, ${cause}: a plain message that says whether it may have gone through`, async () => {
+    const session = new DraftEditorSession(fixture(), saved, storage(), "u:d", 10000);
+    assert.equal(await session.publish("publish", (d) => draftRequest("/publish", "POST", { version: d.version }, fetcher)), false);
+    const { message } = session.snapshot();
+    assert.doesNotMatch(message, leaks);
+    assert.equal(
+      message,
+      uncertain
+        ? `Publishing wasn't confirmed. ${text} Your draft is kept in this tab. Reload Studio to see whether it went through before publishing again.`
+        : `Couldn't publish. ${text} Your draft is kept in this tab.`,
+    );
+    session.dispose();
+  });
+}
+test("Studio publish keeps the server's own 4xx words", async () => {
+  const session = new DraftEditorSession(fixture(), saved, storage(), "u:d", 10000);
+  await session.publish("publish", (d) =>
+    draftRequest("/publish", "POST", { version: d.version }, async () => Response.json({ error: "Add a title before publishing." }, { status: 400 })),
+  );
+  assert.equal(session.snapshot().message, "Couldn't publish. Add a title before publishing. Your draft is kept in this tab.");
+  session.dispose();
+});
+test("draftRequest turns a non-JSON success into an unreadable failure and keeps the status of a bare error", async () => {
+  await assert.rejects(draftRequest("/d", "GET", undefined, async () => new Response("<html>", { status: 200 })), (e) => e instanceof RequestFailure && e.kind === "unreadable");
+  await assert.rejects(
+    draftRequest("/d", "GET", undefined, async () => new Response("<html>", { status: 409 })),
+    (e) => e instanceof DraftRequestError && e.status === 409 && !e.readable,
+  );
+  assert.equal(await draftRequest("/d", "DELETE", undefined, async () => new Response(null, { status: 204 })), null);
+});
+
+test("the error heading says publishing or unpublishing did not finish, and keeps the lost save heading for saves", async () => {
+  const failing = async () => Response.json({ error: "PRIVATE" }, { status: 503 });
+  const publish = new DraftEditorSession(fixture(), saved, storage(), "u:p", 10000);
+  await publish.publish("publish", (d) => draftRequest("/publish", "POST", { version: d.version }, failing));
+  assert.equal(errorHeading(publish.snapshot().phase, publish.snapshot().failed), "Publishing did not finish");
+  const unpublish = new DraftEditorSession(fixture(), saved, storage(), "u:u", 10000);
+  await unpublish.publish("unpublish", (d) => draftRequest("/unpublish", "POST", { version: d.version }, failing));
+  assert.equal(errorHeading(unpublish.snapshot().phase, unpublish.snapshot().failed), "Unpublishing did not finish");
+  const save = new DraftEditorSession(fixture(), (d) => draftRequest("/draft", "PUT", d, failing), storage(), "u:s", 10000);
+  save.edit((d) => { d.content.title = "Kept"; });
+  await save.flush();
+  assert.equal(errorHeading(save.snapshot().phase, save.snapshot().failed), "Your work has not been saved");
+  // A save that fails after a failed publish goes back to the lost save heading.
+  let saveFails = false;
+  const both = new DraftEditorSession(fixture(), async (d) => (saveFails ? draftRequest("/draft", "PUT", d, failing) : saved(d)), storage(), "u:b", 10000);
+  await both.publish("publish", (d) => draftRequest("/publish", "POST", { version: d.version }, failing));
+  assert.equal(errorHeading(both.snapshot().phase, both.snapshot().failed), "Publishing did not finish");
+  saveFails = true;
+  both.edit((d) => { d.content.title = "Later"; });
+  await both.flush();
+  assert.equal(errorHeading(both.snapshot().phase, both.snapshot().failed), "Your work has not been saved");
+  assert.equal(errorHeading("conflict", "publish"), "Resolve a version conflict");
+  for (const s of [publish, unpublish, save, both]) s.dispose();
+});
+
+test("an invalid draft says to fix the boxes and use Retry saving, because autosave stays paused once fixed", async () => {
+  let saves = 0;
+  const session = new DraftEditorSession(fixture(), async (d) => { saves++; return saved(d); }, storage(), "u:v", 5);
+  session.edit((d) => {
+    d.content.title = "x".repeat(201);
+  });
+  assert.equal(await session.flush(), false);
+  assert.deepEqual([session.snapshot().phase, session.snapshot().message], ["error", draftInvalidMessage]);
+  assert.equal(draftInvalidMessage, "Fix the highlighted boxes, then use Retry saving. Your work stays in this tab.");
+  // Fixing the box does not start autosave again, which is why the message names Retry saving.
+  session.edit((d) => {
+    d.content.title = "Fixed";
+  });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.equal(saves, 0);
+  assert.equal(session.snapshot().phase, "error");
+  assert.equal(await session.flush(), true);
+  assert.equal(saves, 1);
+  session.dispose();
+});
+
+test("unpublishing says earlier versions are kept", async () => {
+  const session = new DraftEditorSession(fixture(), saved, storage(), "u:a", 10000);
+  assert.equal(await session.publish("unpublish", async (d) => ({ version: d.version + 1 })), true);
+  assert.deepEqual([session.snapshot().draft.state, session.snapshot().message], ["archived", "Unpublished. Earlier versions are kept."]);
+  assert.equal(unpublishedMessage, "Unpublished. Earlier versions are kept.");
+  session.dispose();
 });

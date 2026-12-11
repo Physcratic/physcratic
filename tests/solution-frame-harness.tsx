@@ -26,7 +26,8 @@ function body() {
   }
   if (f.kind === "imported") {
     const problem = catalogProblems.find(p => p.id === f.id)!;
-    return <ImportedProblemReader problem={{ ...problem, importPath: fixture(problem.importPath!) }} asPage />;
+    // No catalogue problem is Russian-source today, so the English version failure is reached by marking one as Russian.
+    return <ImportedProblemReader problem={{ ...problem, importPath: fixture(problem.importPath!), ...(f.state === "english" ? { importLanguage: "ru" as const } : {}) }} asPage />;
   }
   return <Community />;
 }

@@ -223,3 +223,57 @@ test("log: a key keeps reading it as ln, a student's bare log is refused, base 1
   // Other bases are not base 10.
   assert.throws(() => answer(String.raw`\log_{100}(x)`));
 });
+
+test("a LaTeX command the reader cannot check names it plainly", () => {
+  assert.throws(() => readNumber(String.raw`\oint 2`), (error: unknown) => error instanceof AnswerReadError && error.message === String.raw`We can't check \oint. Use ordinary arithmetic, fractions, roots and functions.`);
+});
+
+test("inverse hyperbolic functions are read in every spelling, and sinh, cosh and tanh still work", () => {
+  const x = 0.6, y = 1.7;
+  const cases: [string, number, number][] = [];
+  for (const text of ["asinh(x)", "arsinh(x)", "arcsinh(x)", String.raw`\sinh^{-1}(x)`, String.raw`\sinh^{-1}\left(x\right)`, String.raw`\operatorname{arsinh}(x)`, String.raw`\operatorname{arcsinh}(x)`, String.raw`\operatorname{asinh}(x)`, "sinh^-1(x)", "asinh x"])
+    cases.push([text, x, Math.asinh(x)]);
+  for (const text of ["acosh(y)", "arcosh(y)", "arccosh(y)", String.raw`\cosh^{-1}(y)`, String.raw`\operatorname{arcosh}(y)`, String.raw`\operatorname{arccosh}(y)`])
+    cases.push([text, y, Math.acosh(y)]);
+  for (const text of ["atanh(x)", "artanh(x)", "arctanh(x)", String.raw`\tanh^{-1}(x)`, String.raw`\operatorname{artanh}(x)`, String.raw`\operatorname{arctanh}(x)`])
+    cases.push([text, x, Math.atanh(x)]);
+  for (const [text, at, expected] of cases) {
+    const names = text.includes("y") ? ["y"] : ["x"];
+    assert.ok(near(value(text, names, [at]), expected), text);
+  }
+  assert.ok(near(value(String.raw`\sinh(x)+\cosh(x)+\tanh(x)`, ["x"], [x]), Math.sinh(x) + Math.cosh(x) + Math.tanh(x)));
+  assert.ok(near(value("sinh(x)^2", ["x"], [x]), Math.sinh(x) ** 2));
+  assert.ok(near(value(String.raw`\sinh^2(x)`, ["x"], [x]), Math.sinh(x) ** 2));
+  // asinh is one function even when h is a symbol of the problem.
+  assert.ok(near(value("asinh(x)", ["x", "h"], [x, 2]), Math.asinh(x)));
+  // Degrees do not change a hyperbolic function.
+  assert.ok(near(readExpression("asinh(x)", table("x"), { angleUnit: "degrees" }).evaluate([x]), Math.asinh(x)));
+});
+
+test("inverse hyperbolic functions outside their domain are not finite", () => {
+  assert.ok(Number.isNaN(value("acosh(x)", ["x"], [0.5])));
+  assert.ok(!Number.isFinite(value("atanh(x)", ["x"], [1])));
+  assert.ok(Number.isNaN(value("atanh(x)", ["x"], [1.5])));
+  assert.ok(near(value("acosh(x)", ["x"], [1]), 0));
+  assert.ok(near(value("asinh(x)", ["x"], [-3]), Math.asinh(-3)));
+});
+
+test("asin, acos, atan, sin^-1 and products with h read as before", () => {
+  const x = 0.3, h = 2.5;
+  assert.ok(near(value("asin(x)", ["x"], [x]), Math.asin(x)));
+  assert.ok(near(value("acos(x)", ["x"], [x]), Math.acos(x)));
+  assert.ok(near(value("atan(x)", ["x"], [x]), Math.atan(x)));
+  assert.ok(near(value("arcsin(x)+arccos(x)+arctan(x)", ["x"], [x]), Math.asin(x) + Math.acos(x) + Math.atan(x)));
+  assert.ok(near(value("asin h", ["h"], [0.4]), Math.asin(0.4)));
+  assert.ok(near(value("atan h", ["h"], [h]), Math.atan(h)));
+  assert.ok(near(value("asin(x) h", ["x", "h"], [x, h]), Math.asin(x) * h));
+  assert.ok(near(value("h asin(x)", ["x", "h"], [x, h]), h * Math.asin(x)));
+  assert.ok(near(value("atan(x)h", ["x", "h"], [x, h]), Math.atan(x) * h));
+  assert.ok(near(value("xh", ["x", "h"], [x, h]), x * h));
+  assert.ok(near(value("ah", ["a", "h"], [x, h]), x * h));
+  assert.ok(near(value("sinh h", ["h"], [h]), Math.sinh(h)));
+  assert.ok(near(value("a sinh(x)", ["a", "x"], [h, x]), h * Math.sinh(x)));
+  for (const text of [String.raw`\sin^{-1}(x)`, "cos^-1(x)", String.raw`\tan^{-1}x`])
+    assert.equal(fails(text, ["x"]).message, "Write arcsin, arccos or arctan for an inverse function.", text);
+  assert.ok(near(value(String.raw`\sin^{2}(x)`, ["x"], [x]), Math.sin(x) ** 2));
+});

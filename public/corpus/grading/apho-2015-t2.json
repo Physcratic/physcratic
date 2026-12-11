@@ -1,0 +1,355 @@
+{
+  "problemId": "apho-2015-t2",
+  "version": "99a2bb2a448f5be6ccf066fbc85049dc309a61719650afd4cbf7faa618b89d24",
+  "parts": [
+    {
+      "id": "a.i.radius",
+      "sourcePart": "a.i",
+      "label": "Gyroradius r_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "e",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the radius of the circular orbit. Use m, v, e and B."
+    },
+    {
+      "id": "a.i.path",
+      "sourcePart": "a.i",
+      "label": "Electron trajectory",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give x(t), y(t) and z(t) and compare with the official circle. This is self-review."
+    },
+    {
+      "id": "a.ii.current",
+      "sourcePart": "a.ii",
+      "label": "Current of the orbit I",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "B",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, B and m."
+    },
+    {
+      "id": "a.ii.moment",
+      "sourcePart": "a.ii",
+      "label": "Magnetic moment magnitude",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the magnitude. The official vector points opposite to B."
+    },
+    {
+      "id": "a.iii",
+      "sourcePart": "a.iii",
+      "label": "Screw pitch h",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v",
+        "\\theta",
+        "e",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.4
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use theta for the angle between B and v."
+    },
+    {
+      "id": "b.i",
+      "sourcePart": "b.i",
+      "label": "Current generation mechanism",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Explain the net current with a schematic drawing of the gyro orbits. This is self-review."
+    },
+    {
+      "id": "b.ii",
+      "sourcePart": "b.ii",
+      "label": "Constant beta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter beta in M = beta n(x) kT/B."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Ratio of diamagnetic to dipole field",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the magnitude of B_mx/B_d. The official working rounds the ratio to 1.0."
+    },
+    {
+      "id": "d.i.force",
+      "sourcePart": "d.i",
+      "label": "Gyro averaged force along the field",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "D"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "D",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu for the magnetic moment and D for dB/ds."
+    },
+    {
+      "id": "d.i.proof",
+      "sourcePart": "d.i",
+      "label": "Magnetic moment is constant",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show d mu/dt = 0 from kinetic energy conservation. This proof is self-review."
+    },
+    {
+      "id": "d.ii",
+      "sourcePart": "d.ii",
+      "label": "Smallest confining angle",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "B_0",
+        "B_m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "B_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "B_m",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "help": "Enter the critical angle. The electron stays confined for theta at least this value."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Largest angle theta",
+      "kind": "numeric",
+      "unit": "degrees",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the critical angle in degrees. The particle arrives below 200 km for theta below this value. The official working prints 0.05 rad and 2.8 degrees, and its own fields B_0/216 and (sqrt 13/2) B_0 give 2.9 degrees."
+    },
+    {
+      "id": "f.i.density",
+      "sourcePart": "f.i",
+      "label": "Density rho(H)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "g",
+        "H",
+        "P_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_0, g, H and P_0, in the official approximation for H much smaller than R_E."
+    },
+    {
+      "id": "f.i.ratio",
+      "sourcePart": "f.i",
+      "label": "Density ratio 160 km to 220 km",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter rho(160 km)/rho(220 km)."
+    },
+    {
+      "id": "f.ii.160",
+      "sourcePart": "f.ii",
+      "label": "Wavelength at 160 km",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometres. The official colour is green."
+    },
+    {
+      "id": "f.ii.220",
+      "sourcePart": "f.ii",
+      "label": "Wavelength at 220 km",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometres. The official colour is red."
+    },
+    {
+      "id": "g",
+      "sourcePart": "g",
+      "label": "Minimum solar wind speed",
+      "kind": "numeric",
+      "unit": "km/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres per second."
+    }
+  ]
+}

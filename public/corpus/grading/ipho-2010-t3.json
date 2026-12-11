@@ -1,0 +1,338 @@
+{
+  "problemId": "ipho-2010-t3",
+  "version": "798ae76f7333c2432eebb3f03536ea62870e4807d969e8b6bcd883ad651fab36",
+  "parts": [
+    {
+      "id": "1a",
+      "sourcePart": "1a",
+      "label": "Packing factor f for SC packing",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter f. The official result is pi/6, about 0.52."
+    },
+    {
+      "id": "1b.mass",
+      "sourcePart": "1b",
+      "label": "Mass density rho_m",
+      "kind": "numeric",
+      "unit": "10^17 kg/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the density in units of 10^17 kilograms per cubic metre."
+    },
+    {
+      "id": "1b.charge",
+      "sourcePart": "1b",
+      "label": "Charge density rho_c",
+      "kind": "numeric",
+      "unit": "C/m^3",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter coulombs per cubic metre."
+    },
+    {
+      "id": "1b.radius",
+      "sourcePart": "1b",
+      "label": "Radius constant r_0 in R = r_0 A^(1/3)",
+      "kind": "numeric",
+      "unit": "fm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter r_0 in femtometres, where R = r_0 A^(1/3)."
+    },
+    {
+      "id": "2",
+      "sourcePart": "2",
+      "label": "Binding energy E_b with the surface correction",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "a_V",
+        "f"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 20,
+          "max": 200
+        },
+        {
+          "symbol": "a_V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.4,
+          "max": 0.7
+        }
+      ],
+      "help": "Use A, a_V and f. Numerically this is (15.8A - 38.20A^(2/3) + 61.58A^(1/3) - 33.09) MeV."
+    },
+    {
+      "id": "3a",
+      "sourcePart": "3a",
+      "label": "Electrostatic energy U_c of a nucleus",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Z",
+        "e",
+        "\\epsilon_0",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Z",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 50
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Z, e, epsilon_0 and R, with the Z(Z-1) correction."
+    },
+    {
+      "id": "3b",
+      "sourcePart": "3b",
+      "label": "Complete binding energy E_b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "a_V",
+        "f",
+        "e",
+        "\\epsilon_0",
+        "r_N"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 20,
+          "max": 200
+        },
+        {
+          "symbol": "a_V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.4,
+          "max": 0.7
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_N",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, a_V, f, e, epsilon_0 and r_N, with Z = A/2."
+    },
+    {
+      "id": "4a",
+      "sourcePart": "4a",
+      "label": "Kinetic energy E_kin(d) of the fission products",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "a_V",
+        "f",
+        "e",
+        "\\epsilon_0",
+        "r_N",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 20,
+          "max": 200
+        },
+        {
+          "symbol": "a_V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.4,
+          "max": 0.7
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, a_V, f, e, epsilon_0, r_N and the separation d."
+    },
+    {
+      "id": "4b.100",
+      "sourcePart": "4b",
+      "label": "E_kin for A = 100",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -33.95 MeV. The corrected formula gives -29.37 MeV. Both are accepted."
+    },
+    {
+      "id": "4b.150",
+      "sourcePart": "4b",
+      "label": "E_kin for A = 150",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -30.93 MeV. The corrected formula gives -24.94 MeV. Both are accepted."
+    },
+    {
+      "id": "4b.200",
+      "sourcePart": "4b",
+      "label": "E_kin for A = 200",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints -14.10 MeV. The corrected formula gives -6.84 MeV. Both are accepted."
+    },
+    {
+      "id": "4b.250",
+      "sourcePart": "4b",
+      "label": "E_kin for A = 250",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV. The official equation (17) flips the sign of the Coulomb A^(2/3) term and prints +15.06 MeV. The corrected formula gives +23.48 MeV. Both are accepted."
+    },
+    {
+      "id": "4b.threshold",
+      "sourcePart": "4b",
+      "label": "Smallest A for which fission is possible",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter A. The official solution prints A of 227 or more from its equation (18), which carries the sign error of equation (17). The corrected formula crosses zero near A = 213, so the smallest A is 214. Both are accepted."
+    },
+    {
+      "id": "5a",
+      "sourcePart": "5a",
+      "label": "Excitation energy of 58Ni",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV. The official results are 10.866 MeV and, relativistically, 10.8636 MeV."
+    },
+    {
+      "id": "5b.recoil",
+      "sourcePart": "5b",
+      "label": "Recoil energy of 58Ni",
+      "kind": "numeric",
+      "unit": "keV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter keV."
+    },
+    {
+      "id": "5b.rest",
+      "sourcePart": "5b",
+      "label": "Photon energy in the rest frame of 58Ni",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV."
+    },
+    {
+      "id": "5b.lab",
+      "sourcePart": "5b",
+      "label": "Photon energy in the lab frame",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV."
+    }
+  ]
+}

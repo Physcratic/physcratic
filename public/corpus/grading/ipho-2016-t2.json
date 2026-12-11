@@ -1,0 +1,196 @@
+{
+  "problemId": "ipho-2016-t2",
+  "version": "980168e4f4fc08e9643014aa97b5ccfe51bed5cadbb4ead21b6c95459eadcc95",
+  "parts": [
+    {
+      "id": "a1.roff",
+      "sourcePart": "A.1",
+      "label": "R_off",
+      "kind": "numeric",
+      "unit": "Ω",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter ohms."
+    },
+    {
+      "id": "a1.ron",
+      "sourcePart": "A.1",
+      "label": "R_on",
+      "kind": "numeric",
+      "unit": "Ω",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter ohms."
+    },
+    {
+      "id": "a1.rint",
+      "sourcePart": "A.1",
+      "label": "R_int",
+      "kind": "numeric",
+      "unit": "Ω",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter ohms."
+    },
+    {
+      "id": "a1.i0",
+      "sourcePart": "A.1",
+      "label": "I_0",
+      "kind": "numeric",
+      "unit": "A",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter amperes."
+    },
+    {
+      "id": "a2.r3",
+      "sourcePart": "A.2",
+      "label": "Number of stationary states for R = 3.00 Ω",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a whole number."
+    },
+    {
+      "id": "a2.r1",
+      "sourcePart": "A.2",
+      "label": "Number of stationary states for R = 1.00 Ω",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "The official answer lists every possible count, depending on E. Compare your list with the worked solution."
+    },
+    {
+      "id": "a3.i",
+      "sourcePart": "A.3",
+      "label": "Stationary current",
+      "kind": "numeric",
+      "unit": "A",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter amperes."
+    },
+    {
+      "id": "a3.u",
+      "sourcePart": "A.3",
+      "label": "Stationary voltage",
+      "kind": "numeric",
+      "unit": "V",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter volts."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A.4",
+      "label": "Stability of the stationary state",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "State stable or unstable with your reasoning and compare with the worked solution."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B.1",
+      "label": "Oscillation cycle on the I-V graph",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the cycle with vertical jumps at U_h and U_th and the direction of motion on each branch. Compare with the official figure."
+    },
+    {
+      "id": "b2.ton",
+      "sourcePart": "B.2",
+      "label": "Time on the switched on branch t_on",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "b2.toff",
+      "sourcePart": "B.2",
+      "label": "Time on the switched off branch t_off",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "b2.t",
+      "sourcePart": "B.2",
+      "label": "Period T",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Average power P",
+      "kind": "numeric",
+      "unit": "W",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts. The official estimate is 19.3 W and the mark scheme gives full marks for any answer from 5 to 50 W."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Antenna length s",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "c1.u",
+      "sourcePart": "C.1",
+      "label": "Initial stationary voltage",
+      "kind": "numeric",
+      "unit": "V",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter volts."
+    },
+    {
+      "id": "c1.sketch",
+      "sourcePart": "C.1",
+      "label": "Voltage against time sketches",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch U(t) for both pulse lengths and compare with the official figures."
+    },
+    {
+      "id": "c2",
+      "sourcePart": "C.2",
+      "label": "Critical time tau_crit",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "c3",
+      "sourcePart": "C.3",
+      "label": "Is the circuit a neuristor",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Answer yes or no with your reasoning and compare with the worked solution."
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {UnifiedProblemCard} from '../components/physics/unified-arena-collection';
+import {UnifiedProblemCard,likeProps} from '../components/physics/unified-arena-collection';
 import {collectionEntrySchema} from '../lib/unified-arena';
 test('shared cards preserve readers, publisher, public author badges and source rights',()=>{
  const internal=renderToStaticMarkup(React.createElement(UnifiedProblemCard,{problem:{key:'arena:arena-mind-the-gap',kind:'arena',id:'arena-mind-the-gap',title:'Mind the Gap',tags:[],summary:'Original',elo:1350,estimatedDifficulty:null,author:null}}));assert.ok(internal.includes('/dashboard/problems/arena-mind-the-gap'));assert.ok(internal.includes('Published by Physcratic'));
@@ -39,4 +39,11 @@ test("attempted and personal completion render independently", () => {
   assert.equal(html.includes(">No saved attempt<"),attempted===false);
   assert.equal(html.includes("data-personal-completion"),completed===true);
  }
+});
+
+test("a card without statistics says so without guessing why", () => {
+ const base = { stat: undefined, loading: false, busy: false, signedIn: true, verified: true, loadError: "", actionError: "", toggle() {} };
+ assert.equal(likeProps(base).likeStatus, "Statistics aren't available for this problem right now.");
+ assert.equal(likeProps({ ...base, loading: true }).likeStatus, "Loading statistics…");
+ assert.equal(likeProps({ ...base, loadError: "Statistics unavailable." }).likeStatus, "Statistics unavailable.");
 });

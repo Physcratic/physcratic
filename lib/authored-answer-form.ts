@@ -1,0 +1,81 @@
+import type { ArchiveMetadata, ArchivePartResult } from "./archive-grading-contracts";
+import type { AuthoredAttempt } from "./authored-attempt-contracts";
+import type { GradeEvaluation } from "./authored-grading-contracts";
+import type { AnswerBuffer } from "./authored-student";
+import { describeAuthoredResult } from "./authored-feedback";
+import { bareLabel } from "./part-colors";
+import { publishedLeadIns } from "./part-groups";
+import { summariseSavedCheck } from "./solve-feedback";
+
+/**
+ * How a community part is drawn by the shared answer form (components/physics/answer-check-form.tsx). Display only:
+ * the community page keeps its own grading, requests, saved attempts and stored statuses.
+ */
+type FormPart = ArchiveMetadata["parts"][number];
+
+const labels: Record<AnswerBuffer["kind"], string> = {
+  numeric: "Numerical answer",
+  expression: "Expression answer",
+  manual: "Manual answer",
+};
+const help: Record<AnswerBuffer["kind"], string> = {
+  numeric: "A finite, representable decimal or scientific-notation number, for example -0.5 or 1.2e3.",
+  expression: "Type / for a fraction, ^ for a power, or sqrt for a square root. You can also type supported LaTeX.",
+  manual: "Your answer is saved to your account but not checked automatically. Up to 4000 characters.",
+};
+/** The longest text each box takes. They match the stored buffer, so a typed edit is never refused. Null is no limit. */
+export const answerLimits: Readonly<Record<AnswerBuffer["kind"], number | null>> = { numeric: 80, expression: null, manual: 4000 };
+export const unitsLimit = 80;
+
+/** One community part as the form draws it. A manual answer is the archive's self-review box with its reasoning field. */
+export function answerPart(part: { id: string; label: string; answerMode: AnswerBuffer["kind"] }, index: number, symbols: readonly string[]): FormPart {
+  return {
+    id: part.id,
+    sourcePart: bareLabel(part.label) || String(index + 1),
+    label: labels[part.answerMode],
+    kind: part.answerMode === "manual" ? "self-review" : part.answerMode,
+    unit: "",
+    symbols: [...symbols],
+    symbolConditions: [],
+    help: help[part.answerMode],
+  };
+}
+
+/**
+ * The parts a student answers, in reading order. A lead-in is left out: its text is part of the problem, it has no box,
+ * and no answer is ever sent for it. Every other part is kept as it was.
+ */
+export function answerableParts<P extends { id: string; label: string; answerMode: AnswerBuffer["kind"] }>(sections: readonly { parts: readonly P[] }[]): P[] {
+  const leadIns = publishedLeadIns(sections);
+  return sections.flatMap((s) => s.parts.filter((p) => !leadIns.has(p.id)));
+}
+
+/** The note above a manual answer. It points to the worked solution only when the problem publishes one. */
+export function manualNote(help: string, hasWorkedSolution: boolean): string {
+  return hasWorkedSolution ? `${help} You can compare it with the worked solution.` : help;
+}
+
+/** The text in the part's box. Units have their own box. */
+export function bufferText(buffer: AnswerBuffer): string {
+  return buffer.kind === "numeric" ? buffer.value : buffer.kind === "expression" ? buffer.expression : buffer.text;
+}
+
+/** The buffer with the box's new text. Units are kept. */
+export function withText(buffer: AnswerBuffer, value: string): AnswerBuffer {
+  return buffer.kind === "numeric" ? { ...buffer, value } : buffer.kind === "expression" ? { ...buffer, expression: value } : { ...buffer, text: value };
+}
+
+/**
+ * The form's result for a saved attempt, with the archive's words. Null when the attempt was not judged for an access
+ * reason (not authorised, revision unavailable). Those keep the page's own box.
+ */
+export function savedResults(attempt: Pick<AuthoredAttempt, "partId" | "status" | "reason">): ArchivePartResult[] | null {
+  // The attempt API only stores matching status and reason pairs.
+  const verdict = describeAuthoredResult({ status: attempt.status, reason: attempt.reason } as GradeEvaluation);
+  return verdict ? [{ partId: attempt.partId, status: verdict.status, message: verdict.message ?? "" }] : null;
+}
+
+/** The summary already offers Try again. Otherwise the page adds its own button to start another attempt. */
+export function summaryOffersTryAgain(results: readonly ArchivePartResult[]): boolean {
+  return summariseSavedCheck(results).needsAnotherTry;
+}
