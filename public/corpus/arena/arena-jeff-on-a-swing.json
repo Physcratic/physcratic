@@ -1,0 +1,37 @@
+{
+  "id": "arena-jeff-on-a-swing",
+  "title": "Jeff on a Swing",
+  "topic": "Mechanics",
+  "tags": [
+    "Circular motion",
+    "Newton’s laws",
+    "Kinematics"
+  ],
+  "summary": "Four quick questions on the forces and the acceleration of a child on a swing. Pick one numbered option in each.",
+  "statement": "Jeff sits on a playground swing and swings back and forth without pushing. Treat Jeff and the seat as one small body on the end of light ropes of fixed length, and ignore air resistance. At each end of the arc the ropes make an angle of $$30^\\circ$$ with the vertical. Bob stands still on the ground next to the swing and watches.\n\nEach part has numbered options. Exactly one option is correct. Give its number.\n\n## (a)\n\nAt the lowest point of the arc, which way does Jeff’s acceleration point?\n\n(1) It is zero, because his speed is greatest there.\n\n(2) Straight up, towards the top of the ropes.\n\n(3) Straight down, in the direction of his weight.\n\n(4) Horizontal, in the direction he is moving.\n\n## (b)\n\nAt one end of the arc Jeff is at rest for an instant. Which way does his acceleration point at that instant?\n\n(1) It is zero, because he is at rest.\n\n(2) Straight down, the way a dropped ball would go.\n\n(3) Along the ropes, towards the top of the ropes.\n\n(4) Along the arc, towards the lowest point.\n\n## (c)\n\nAt the lowest point of the arc, how does the pull of the ropes on Jeff compare with his weight?\n\n(1) The pull is larger than his weight.\n\n(2) The pull is equal to his weight.\n\n(3) The pull is smaller than his weight.\n\n(4) It depends on whether he is swinging forwards or backwards.\n\n## (d)\n\nAt one end of the arc, at the instant Jeff is at rest, a ball slips out of his hand. What path does Bob see the ball follow until it lands?\n\n(1) A straight line along the tangent to the arc.\n\n(2) A curve that carries on round the arc for a while.\n\n(3) A straight line, vertically down.\n\n(4) A curve that moves forward the way the swing was going.",
+  "solution": "## (a)\n\nAt the lowest point Jeff moves on a circle about the top of the ropes. The only forces are his weight, straight down, and the pull of the ropes, straight up. Neither has a part along his motion, so his speed is not changing there. But his direction is changing, so he has the centripetal acceleration $$v^2/L$$, which points towards the centre of the circle, straight up.\n\nOption 1 mixes up speed and acceleration. A greatest speed means the speed has stopped growing, not that the velocity has stopped changing. Option 3 looks at the weight alone and forgets the ropes. Option 4 confuses the direction of the velocity with the direction of the acceleration.\n\n$$\\boxed{2}$$\n\n## (b)\n\nAt the end of the arc the speed is zero, so the centripetal part $$v^2/L$$ is zero too. The ropes pull just enough to cancel the part of the weight along them, $$mg\\cos30^\\circ$$. What is left is the part of the weight along the arc, so\n\n$$a=g\\sin30^\\circ=\\frac g2,$$\n\npointing along the arc towards the lowest point.\n\nOption 1 fails because his velocity is about to change from zero to something, so he is accelerating. Option 2 would need the ropes to go slack, but they still pull with $$mg\\cos30^\\circ$$. Option 3 is the centripetal direction, and the centripetal acceleration is zero when the speed is zero.\n\n$$\\boxed{4}$$\n\n## (c)\n\nAt the lowest point the net force has to point up and supply the centripetal force:\n\n$$T-mg=\\frac{mv^2}{L}>0.$$\n\nEnergy conservation from the end of the arc gives $$v^2=2gL(1-\\cos30^\\circ)$$, so\n\n$$T=mg\\left(3-2\\cos30^\\circ\\right)\\approx1.3\\,mg.$$\n\nOption 2 would be true only with Jeff at rest. Option 3 has the centripetal force pointing the wrong way. Option 4 fails because the centripetal force depends on $$v^2$$, which is the same for both directions of swing.\n\n$$\\boxed{1}$$\n\n## (d)\n\nWhen the ball leaves his hand it moves with Jeff’s velocity, which is zero at that instant. After that only gravity acts on it. A body that starts from rest with only gravity acting falls straight down.\n\nOption 1 mixes this up with a ball let go while it moves. Even that ball only starts off along the tangent and then curves down, and here there is no velocity along the tangent at all. Option 2 assumes the ball remembers the circle, but nothing pulls it round once it leaves the hand. Option 4 needs a forward velocity at release, and there is none at the end of the arc.\n\n$$\\boxed{3}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "At the lowest point Jeff moves on part of a circle. Is his velocity changing, even if his speed is not?",
+      "List the forces there: weight straight down and the ropes straight up. Neither has a part along his motion.",
+      "What is left is the centripetal acceleration $$v^2/L$$. It points towards the centre of the circle."
+    ],
+    "b": [
+      "Zero velocity does not mean zero acceleration. Think about what his velocity does a moment later.",
+      "Split the acceleration into a part along the ropes and a part along the arc. The part along the ropes is $$v^2/L$$.",
+      "With $$v=0$$ only the part along the arc is left. It comes from the part of the weight along the arc, $$mg\\sin30^\\circ$$."
+    ],
+    "c": [
+      "Use your answer to part (a). Which way must the net force on Jeff point at the lowest point?",
+      "The net upward force is the rope pull minus the weight, and it equals $$mv^2/L$$.",
+      "Since $$mv^2/L$$ is positive, compare $$T=mg+mv^2/L$$ with $$mg$$. Note that $$v^2$$ is the same either way he swings."
+    ],
+    "d": [
+      "What is the ball’s velocity at the instant it slips out of Jeff’s hand?",
+      "Once it has left his hand, which forces act on the ball? Nothing holds it on the circle any more.",
+      "A body that starts from rest with only gravity acting on it moves along the direction of gravity."
+    ]
+  }
+}

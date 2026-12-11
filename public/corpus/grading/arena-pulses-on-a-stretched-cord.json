@@ -1,0 +1,46 @@
+{
+  "problemId": "arena-pulses-on-a-stretched-cord",
+  "version": "a82583d2d91a6b1aba2c0ea36c6d2ad6cccab871f690c3ac2928bd0136879796",
+  "parts": [
+    {
+      "id": "a.option",
+      "sourcePart": "a",
+      "label": "Option number for the pulse speed at twice the tension",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the option you choose, from 1 to 4."
+    },
+    {
+      "id": "b.option",
+      "sourcePart": "b",
+      "label": "Option number for the wavelength when Jeff shakes twice as fast",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the option you choose, from 1 to 4."
+    },
+    {
+      "id": "c.option",
+      "sourcePart": "c",
+      "label": "Option number for the pulse that comes back from the post",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the option you choose, from 1 to 4."
+    },
+    {
+      "id": "d.option",
+      "sourcePart": "d",
+      "label": "Option number for the energy when the cord is straight",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the option you choose, from 1 to 4."
+    }
+  ]
+}

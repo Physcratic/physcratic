@@ -39,12 +39,21 @@ export async function verifyArenaPersonalization({ origin, pool, open, users, sw
     assert.equal(await cards(page).count(),24);
     assert.equal(await cards(page).first().getAttribute("data-problem-card"),first);
     assert.equal(await badge(page).count(),0,"Unfinished rows fill the first page.");
-    const earlier = await cards(page).evaluateAll(nodes=>nodes.map(n=>n.getAttribute("data-problem-card")));
-    await next(page).click();
+    // Completed rows come after every unfinished row, so page forward until the marked problem shows. How many pages
+    // that takes depends on the size of the catalogue. No row may appear on two pages.
+    const keys = () => cards(page).evaluateAll(nodes=>nodes.map(n=>n.getAttribute("data-problem-card")));
+    let tail = await keys();
+    const seen = [...tail];
+    while (await completed(page,target).count() === 0) {
+      assert.ok(seen.length < 500, "The marked problem never appeared.");
+      await next(page).click();
+      await page.waitForFunction(key=>document.querySelector("#arena-results [data-problem-card]")?.getAttribute("data-problem-card")!==key,tail[0]);
+      tail = await keys();
+      seen.push(...tail);
+    }
     await completed(page,target).waitFor();
     assert.equal(await area(page).getByRole("heading",{level:2}).evaluate(el=>el===document.activeElement),true);
-    const tail = await cards(page).evaluateAll(nodes=>nodes.map(n=>n.getAttribute("data-problem-card")));
-    assert.equal(new Set([...earlier,...tail]).size,earlier.length+tail.length);
+    assert.equal(new Set(seen).size,seen.length);
     await completed(page,`authored:${authoredId}`).waitFor();
     // The real authored attempt predates republication. Its indicator is still independent of the mark.
     await card(page,`authored:${authoredId}`).getByText("Saved attempt",{exact:true}).waitFor();
