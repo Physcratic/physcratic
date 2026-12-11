@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2009-t3",
-  "version": "6dca19505619632ea21cc74580984dc7948d3c7f0af0dd1cd447ed8fc910eca1",
+  "version": "999ec2b8091c55a72cf05d97a73121e100a65fb6b21670f740a355f544820330",
   "parts": [
     {
       "id": "1a",
@@ -107,7 +107,7 @@
       "unit": "kg/m",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter kilograms per metre."
+      "help": "Enter kilograms per metre. With the statement's constants and T_c = 5.5e9 K the value is 1.35e24, which the official rounds to 1.4e24."
     },
     {
       "id": "2d",
@@ -404,7 +404,7 @@
       "unit": "K",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter kelvin."
+      "help": "Enter kelvin. The official squares v_rms rounded to 2.0e6 m/s. The unrounded 1.96e6 m/s gives 6.2e8 K."
     }
   ]
 }
