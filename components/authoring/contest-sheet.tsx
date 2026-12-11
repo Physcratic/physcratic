@@ -52,6 +52,7 @@ function SheetForm({ userId }: { userId: string }) {
     edit({ ...draft, questions });
     requestAnimationFrame(() => document.getElementById(`sheet-question-${to}`)?.focus());
   }
+  if (!ready) return <p role="status">Opening your contest sheet…</p>;
   return <form className={ds.layout.section} aria-labelledby="contest-sheet-title" onSubmit={event => {
     event.preventDefault();
     const empty = !draft.title.trim() ? "sheet-title" : draft.questions.findIndex(q => !q.trim());
