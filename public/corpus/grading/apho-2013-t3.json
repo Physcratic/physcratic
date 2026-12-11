@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2013-t3",
-  "version": "9a1d2b0e453f345bd7719880786879a0e52079550ea0d2a6f6cdfbdf5af641e5",
+  "version": "148a4a6938a2d598896038fb7b0fa4ca12533e1775bc263c961eaefaa9b5aa4c",
   "parts": [
     {
       "id": "a1",
@@ -57,7 +57,8 @@
       "symbols": [
         "\\gamma",
         "B_0",
-        "\\omega"
+        "\\omega",
+        "\\omega_0"
       ],
       "symbolConditions": [
         {
@@ -77,9 +78,15 @@
           "assumptions": [
             "positive"
           ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
         }
       ],
-      "help": "Use gamma, B_0 and omega."
+      "help": "Use omega_0 and omega, as the statement asks, or gamma, B_0 and omega."
     },
     {
       "id": "b3",

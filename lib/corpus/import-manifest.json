@@ -8912,8 +8912,8 @@
     },
     {
       "path": "/corpus/grading/apho-2013-t3.json",
-      "bytes": 6483,
-      "sha256": "00270211e4aa76142262857e54c1da98ec7a95f800e233985d794e734b29f5fe"
+      "bytes": 6665,
+      "sha256": "6021eb3c21eb69da0febfcc9ac54471f986812144f211d4f74d7a96843ba8360"
     },
     {
       "path": "/corpus/grading/apho-2014-t2.json",
@@ -8927,13 +8927,13 @@
     },
     {
       "path": "/corpus/grading/apho-2015-t1.json",
-      "bytes": 5807,
-      "sha256": "d7bd58d1a5c130e47f654f0a8dc5e0b8b3da1aad883377aeea0062a705475033"
+      "bytes": 5961,
+      "sha256": "0773adf977714cba1f94abc3452f312c11ca1e2e82064920e99e792ba4cb35a3"
     },
     {
       "path": "/corpus/grading/apho-2015-t2.json",
-      "bytes": 7870,
-      "sha256": "5e57cba3c380ed7c38a515ea7c3a6827740f29263dfb92ca1137357402a829de"
+      "bytes": 7956,
+      "sha256": "ca2c11626d5ae1a6cae8e86fc4508d19c1560fc36abe1783bfc7dc69aba09a11"
     },
     {
       "path": "/corpus/grading/apho-2015-t3.json",
