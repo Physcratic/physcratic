@@ -1,0 +1,286 @@
+{
+  "problemId": "apho-2014-t1",
+  "version": "7b125ea37fdf87386498e44d6a43ce2f64f3fda343609c0e1ccbefffb7f1be1c",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "East-west wind u_Y",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\Omega",
+        "a",
+        "\\phi_d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\Omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\phi_d",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1.2
+        }
+      ],
+      "help": "Use Omega, a and phi_d in radians."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Why angular momentum is not conserved",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Tick the statements and compare with the official answer, (I) and (II). This is self-review."
+    },
+    {
+      "id": "c.p",
+      "sourcePart": "c",
+      "label": "Wind u_P",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second, positive from west to east."
+    },
+    {
+      "id": "c.q",
+      "sourcePart": "c",
+      "label": "Wind u_Q",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second, positive from west to east."
+    },
+    {
+      "id": "c.r",
+      "sourcePart": "c",
+      "label": "Wind u_R",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second, positive from west to east."
+    },
+    {
+      "id": "c.hemisphere",
+      "sourcePart": "c",
+      "label": "Hemisphere with the stronger jet",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Choose the hemisphere and compare with the official answer, the winter hemisphere (I). This is self-review."
+    },
+    {
+      "id": "d",
+      "sourcePart": "d",
+      "label": "Coriolis force arrows",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Draw the east-west Coriolis arrows north and south of the equator. This drawing is self-review."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Near-surface wind pattern",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the near-surface winds and compare with the official figure. This drawing is self-review."
+    },
+    {
+      "id": "f",
+      "sourcePart": "f",
+      "label": "Order of the pressures",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Order p_A to p_E and compare with the official chain p_E > p_A > p_D > p_B > p_C. This is self-review."
+    },
+    {
+      "id": "g",
+      "sourcePart": "g",
+      "label": "Temperature T_C",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "h",
+      "sourcePart": "h",
+      "label": "Pressure p_B",
+      "kind": "numeric",
+      "unit": "hPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter hectopascals."
+    },
+    {
+      "id": "i.a",
+      "sourcePart": "i(A)",
+      "label": "Net work per mole W_net",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "T_H",
+        "T_C",
+        "p_E",
+        "p_A",
+        "p_D",
+        "p_B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_H",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "T_C",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "p_E",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 5,
+          "max": 6
+        },
+        {
+          "symbol": "p_A",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 4,
+          "max": 5
+        },
+        {
+          "symbol": "p_D",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "p_B",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use R, T_H, T_C and the pressures. The official equivalents R(T_H-T_C)ln(p_D/p_B) and R T_H ln(p_E/p_A) + R T_C ln(p_B/p_D) are also accepted."
+    },
+    {
+      "id": "i.b",
+      "sourcePart": "i(B)",
+      "label": "Heat loss per mole Q_loss",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R",
+        "T_C",
+        "p_D",
+        "p_C"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_D",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "p_C",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        }
+      ],
+      "help": "Use R, T_C, p_D and p_C."
+    },
+    {
+      "id": "j",
+      "sourcePart": "j",
+      "label": "Ideal efficiency",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the efficiency as a decimal."
+    },
+    {
+      "id": "k",
+      "sourcePart": "k",
+      "label": "Proof that the efficiency is below ideal",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show every step of the inequality. This proof is self-review."
+    },
+    {
+      "id": "l",
+      "sourcePart": "l",
+      "label": "Why the efficiency is lower",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Tick the statements and compare with the official answer, (II) and (III). This is self-review."
+    }
+  ]
+}

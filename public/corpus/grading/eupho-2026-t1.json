@@ -1,0 +1,16 @@
+{
+  "problemId": "eupho-2026-t1",
+  "version": "a92d5afa027cdd2822fed9670c8363dd8b93c53ef69ce95ee9b57bd4433c6d8c",
+  "parts": [
+    {
+      "id": "answer",
+      "sourcePart": "Answer",
+      "label": "Coefficient in h = C k/(m g)",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter C in h = C k/(m g), to better than 1%. The official value is 0.780, with the small elevation of the centre of mass at take-off neglected."
+    }
+  ]
+}
