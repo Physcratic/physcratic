@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 const require = createRequire(import.meta.url);
 const browserTools = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(resolve(process.env.AUTHORING_BROWSER_TOOLS, "package.json")) : require;
-const { chromium } = browserTools("playwright-core");
+const { chromium } = browserTools(process.env.CHROMIUM_PATH ? "playwright-core" : "playwright");
 const { outputFiles } = await createRequire(require.resolve("tsx"))("esbuild").build({
   entryPoints: ["tests/studio-contest-tools-harness.tsx"], bundle: true, write: false, outfile: "bundle.js", format: "esm",
   platform: "browser", jsx: "automatic", alias: { "@": process.cwd() },
