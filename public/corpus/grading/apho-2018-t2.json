@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2018-t2",
-  "version": "1fad007789b72e4dc322eb3a10e3a33e63d3297f55af48df4e2fdc335959852e",
+  "version": "ee224d2f8bf5b903a4c6401140d76002c11352cbd75f4ac843cb667a7aa227ba",
   "parts": [
     {
       "id": "1.1",
@@ -343,7 +343,7 @@
       "unit": "AU",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter astronomical units."
+      "help": "Enter astronomical units. The printed 0.43 AU could not be reproduced. With the 107000 km tower in the statement the official method gives about 0.37 AU."
     },
     {
       "id": "4.2.max",
@@ -353,7 +353,7 @@
       "unit": "AU",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter astronomical units."
+      "help": "Enter astronomical units. The printed 5.3 AU could not be reproduced. With the 107000 km tower in the statement the official method gives about 3.9 AU."
     }
   ]
 }
