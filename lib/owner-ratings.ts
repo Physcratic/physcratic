@@ -176,6 +176,35 @@ export const archiveA1RatingUpdates: Readonly<Record<string, number>> = {
   "ipho-2004-t3": 1750,
 }
 
+/**
+ * The owner's ratings for the 20 original Arena problems of set F2, batches 09 to 12, imported on 8 December 2026.
+ * Originals are rated 500 to 1300, in steps of 25.
+ */
+export const f2OwnerRatingSource = "owner-set, 7 December 2026"
+
+export const f2OwnerRatings: Readonly<Record<string, number>> = {
+  "arena-crate-on-a-braking-truck": 600,
+  "arena-jeff-on-a-swing": 600,
+  "arena-buoy-in-still-water": 725,
+  "arena-water-jet-on-a-cart": 925,
+  "arena-box-pulled-towards-a-pulley": 1100,
+  "arena-heater-on-a-long-lead": 550,
+  "arena-electron-and-photon-wavelengths": 650,
+  "arena-a-magnet-and-a-ring": 700,
+  "arena-photon-hits-a-free-electron": 900,
+  "arena-sliding-rod-and-capacitor": 1050,
+  "arena-cork-in-a-warm-bottle": 550,
+  "arena-pulses-on-a-stretched-cord": 650,
+  "arena-insulating-a-shed-wall": 700,
+  "arena-driving-towards-a-cliff": 875,
+  "arena-pumping-up-a-tyre": 1150,
+  "arena-parcel-from-a-rising-drone": 550,
+  "arena-lens-mirror-and-pool": 700,
+  "arena-light-through-a-lens-twice": 800,
+  "arena-coin-on-a-speeding-turntable": 975,
+  "arena-light-and-heavy-strings-joined": 1250,
+}
+
 /** Owner-directed APhO archive expansion ratings, 8 December 2026. */
 export const aphoA2OwnerRatings: Readonly<Record<string, number>> = {
   "apho-2006-t1": 1700,
@@ -201,4 +230,4 @@ export const euphoA3OwnerRatings: Readonly<Record<string, number>> = {
 }
 
 /** Every owner-set rating, in chronological order. */
-export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...aphoA2OwnerRatings, ...euphoA3OwnerRatings }
+export const ownerRatings: Readonly<Record<string, number>> = { ...earlierOwnerRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...f2OwnerRatings, ...aphoA2OwnerRatings, ...euphoA3OwnerRatings }

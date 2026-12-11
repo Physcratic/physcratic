@@ -1,0 +1,59 @@
+{
+  "problemId": "arena-heater-on-a-long-lead",
+  "version": "8f15dddc3dd98dcbed7b75126d280b29289bf796835c022fa0673f8fe0fad753",
+  "parts": [
+    {
+      "id": "a.power",
+      "sourcePart": "a",
+      "label": "Power delivered to the heater",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_0",
+        "R",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_0 for the supply voltage, R for the heater and r for the lead. All three are positive."
+    },
+    {
+      "id": "b.power",
+      "sourcePart": "b",
+      "label": "Heater power with the 1.0 Ω lead",
+      "kind": "numeric",
+      "unit": "kW",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "c.resistance",
+      "sourcePart": "c",
+      "label": "Lead resistance for 64 percent of the power",
+      "kind": "numeric",
+      "unit": "Ω",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

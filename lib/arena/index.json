@@ -7,7 +7,7 @@
     "reviewStatus": "Independent physics review pending.",
     "grading": "Unrated self-review; no marks or ELO awarded."
   },
-  "count": 33,
+  "count": 53,
   "problems": [
     {
       "id": "arena-mind-the-gap",
@@ -865,6 +865,641 @@
         ]
       },
       "path": "/corpus/arena/arena-two-colours-one-cathode.json"
+    },
+    {
+      "id": "arena-crate-on-a-braking-truck",
+      "title": "Crate on a Braking Truck",
+      "topic": "Mechanics",
+      "tags": [
+        "Friction",
+        "Kinematics",
+        "Newton’s laws"
+      ],
+      "summary": "A truck brakes hard and the crate on its bed slides forward. Find how far it slides before it stops on the bed.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "If the crate stays put on the bed, it slows down exactly as the truck does. Which force makes it slow down?",
+          "Static friction from the bed is the only horizontal force on the crate. It has to supply $$ma$$, and it can supply at most $$\\mu_smg$$.",
+          "Set $$ma=\\mu_smg$$ for the limiting case and solve for $$a$$. The mass cancels."
+        ],
+        "b": [
+          "Use the road frame. Once the crate slides, kinetic friction slows it at a steady rate. Does that rate change when the truck stops?",
+          "The crate slows at $$\\mu_kg$$ from $$v_0$$ all the way to rest, on the moving bed and then on the stopped bed. The truck slows at $$a$$.",
+          "Find each stopping distance with $$v_0^2/(2\\times\\text{deceleration})$$. The slide along the bed is the crate’s distance minus the truck’s distance."
+        ],
+        "c": [
+          "Check first that $$5.0\\ \\mathrm{m/s^2}$$ is more than $$\\mu_sg$$, so the crate really does slide.",
+          "Put the numbers into your result from part (b). The friction deceleration is $$\\mu_kg=2.94\\ \\mathrm{m/s^2}$$.",
+          "The crate needs about $$10.9\\ \\mathrm m$$ to stop on the road and the truck needs $$6.4\\ \\mathrm m$$. Take the difference."
+        ]
+      },
+      "path": "/corpus/arena/arena-crate-on-a-braking-truck.json"
+    },
+    {
+      "id": "arena-jeff-on-a-swing",
+      "title": "Jeff on a Swing",
+      "topic": "Mechanics",
+      "tags": [
+        "Circular motion",
+        "Newton’s laws",
+        "Kinematics"
+      ],
+      "summary": "Four quick questions on the forces and the acceleration of a child on a swing. Pick one numbered option in each.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "At the lowest point Jeff moves on part of a circle. Is his velocity changing, even if his speed is not?",
+          "List the forces there: weight straight down and the ropes straight up. Neither has a part along his motion.",
+          "What is left is the centripetal acceleration $$v^2/L$$. It points towards the centre of the circle."
+        ],
+        "b": [
+          "Zero velocity does not mean zero acceleration. Think about what his velocity does a moment later.",
+          "Split the acceleration into a part along the ropes and a part along the arc. The part along the ropes is $$v^2/L$$.",
+          "With $$v=0$$ only the part along the arc is left. It comes from the part of the weight along the arc, $$mg\\sin30^\\circ$$."
+        ],
+        "c": [
+          "Use your answer to part (a). Which way must the net force on Jeff point at the lowest point?",
+          "The net upward force is the rope pull minus the weight, and it equals $$mv^2/L$$.",
+          "Since $$mv^2/L$$ is positive, compare $$T=mg+mv^2/L$$ with $$mg$$. Note that $$v^2$$ is the same either way he swings."
+        ],
+        "d": [
+          "What is the ball’s velocity at the instant it slips out of Jeff’s hand?",
+          "Once it has left his hand, which forces act on the ball? Nothing holds it on the circle any more.",
+          "A body that starts from rest with only gravity acting on it moves along the direction of gravity."
+        ]
+      },
+      "path": "/corpus/arena/arena-jeff-on-a-swing.json"
+    },
+    {
+      "id": "arena-buoy-in-still-water",
+      "title": "Buoy in Still Water",
+      "topic": "Mechanics",
+      "tags": [
+        "Oscillations",
+        "Buoyancy",
+        "Hydrostatics"
+      ],
+      "summary": "A cylindrical buoy bobs up and down after a push. Find its period and how far it can be pushed before the motion changes.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "First find how deep the buoy floats at rest. The buoyant force there equals the weight.",
+          "Push the buoy down a further distance $$y$$. The extra volume under water is $$Ay$$, so the extra buoyant force is $$\\rho Agy$$.",
+          "A restoring force $$ky$$ on a mass $$m$$ gives a period $$2\\pi\\sqrt{m/k}$$. Here $$k=\\rho Ag$$."
+        ],
+        "b": [
+          "Put the numbers into your result from part (a), or first find the resting depth $$m/(\\rho A)$$.",
+          "The resting depth is $$0.90\\ \\mathrm m$$, and the period is the same as for a pendulum of that length.",
+          "Work out $$2\\pi\\sqrt{0.90/9.8}$$ in seconds and round to two significant figures."
+        ],
+        "c": [
+          "The restoring force $$\\rho Agy$$ holds only while the waterline is on the side of the buoy. What could change that?",
+          "Released from rest at $$s$$ below its resting position, the buoy swings to $$s$$ above it. Check the top going under and the base coming out.",
+          "The resting depth is $$0.90\\ \\mathrm m$$ and the buoy is $$1.5\\ \\mathrm m$$ tall. Compare $$H-d$$ with $$d$$ and take the smaller."
+        ]
+      },
+      "path": "/corpus/arena/arena-buoy-in-still-water.json"
+    },
+    {
+      "id": "arena-water-jet-on-a-cart",
+      "title": "Water Jet on a Cart",
+      "topic": "Mechanics",
+      "tags": [
+        "Momentum transfer",
+        "Fluid flow",
+        "Newton’s laws"
+      ],
+      "summary": "A water jet pushes a cart along a track by hitting a plate on it. Find the force, the best speed for power and the speed it approaches.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "Force is the rate at which the plate takes momentum from the water. Look at it from the cart, where the plate is at rest.",
+          "In the cart’s frame the jet arrives at speed $$u-v$$. How much mass reaches the plate each second at that speed?",
+          "Mass rate $$\\rho A(u-v)$$ times the momentum lost per kilogram, $$u-v$$, gives the force."
+        ],
+        "b": [
+          "The power the water gives the cart is the force on the plate times the cart’s speed.",
+          "Write $$P=\\rho A(u-v)^2v$$ and find where its derivative with respect to $$v$$ is zero.",
+          "The derivative is $$\\rho A(u-v)(u-3v)$$. One root gives zero power, so take the other."
+        ],
+        "c": [
+          "At a steady speed the net force on the cart is zero. Which two forces balance?",
+          "Set $$\\rho A(u-v)^2$$ equal to $$4.5\\ \\mathrm N$$. Remember that $$2.0\\ \\mathrm{cm^2}=2.0\\times10^{-4}\\ \\mathrm{m^2}$$.",
+          "You should find $$u-v=\\sqrt{22.5}\\ \\mathrm{m/s}$$. Subtract that from $$12\\ \\mathrm{m/s}$$."
+        ]
+      },
+      "path": "/corpus/arena/arena-water-jet-on-a-cart.json"
+    },
+    {
+      "id": "arena-box-pulled-towards-a-pulley",
+      "title": "Box Pulled Towards a Pulley",
+      "topic": "Mechanics",
+      "tags": [
+        "Friction",
+        "Energy conservation",
+        "Newton’s laws"
+      ],
+      "summary": "A rope over a high pulley drags a box across a rough floor. The friction changes as the rope steepens. Find the final speed.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "The tension is the same all along the rope. Think about how much rope Jeff pulls in, not about the changing angle.",
+          "The work done by the rope on the box is $$T$$ times the length of rope that passes over the pulley.",
+          "That length is the starting length of the slanted piece, $$\\sqrt{x_0^2+h^2}$$, minus the final length $$h$$."
+        ],
+        "b": [
+          "The rope lifts a little on the box, so the floor pushes up with less than $$mg$$. How does this change along the way?",
+          "At distance $$x$$ the normal force is $$mg-Th/\\sqrt{x^2+h^2}$$. Friction is $$\\mu$$ times that, so integrate it from $$0$$ to $$x_0$$.",
+          "Use $$\\int dx/\\sqrt{x^2+h^2}=\\ln(x+\\sqrt{x^2+h^2})$$. Write ln for the natural logarithm in your answer."
+        ],
+        "c": [
+          "Use the work energy theorem. The kinetic energy at the end is the rope’s work minus the work against friction.",
+          "With the numbers, $$\\sqrt{x_0^2+h^2}=3.23\\ \\mathrm m$$, so the rope does about $$61\\ \\mathrm J$$ of work.",
+          "Friction takes about $$29\\ \\mathrm J$$. Set $$\\tfrac12mv^2$$ equal to what is left and solve for $$v$$."
+        ]
+      },
+      "path": "/corpus/arena/arena-box-pulled-towards-a-pulley.json"
+    },
+    {
+      "id": "arena-heater-on-a-long-lead",
+      "title": "Heater on a Long Lead",
+      "topic": "Electromagnetism",
+      "tags": [
+        "Electrical power",
+        "Ohm’s law",
+        "Series circuits"
+      ],
+      "summary": "A heater runs through a long extension lead. Find the power it still gets and the lead resistance that cuts it to 64 percent.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "The heater and the two wires of the lead carry the same current. What kind of connection is that?",
+          "The total resistance is $$R+r$$, so the current is $$V_0/(R+r)$$. Only the heater’s share of the power is wanted.",
+          "The power in the heater is $$I^2R$$ with $$I=V_0/(R+r)$$. Square the current and multiply by $$R$$."
+        ],
+        "b": [
+          "You need the heater’s resistance first. Use the power it gives on the bare supply.",
+          "On the bare supply $$P_0=V_0^2/R$$, so $$R=V_0^2/P_0=23\\ \\Omega$$.",
+          "Put $$R=23\\ \\Omega$$ and $$r=1.0\\ \\Omega$$ into $$V_0^2R/(R+r)^2$$ and convert watts to kilowatts."
+        ],
+        "c": [
+          "Compare the power through the lead with the power on the bare supply. Many factors cancel in the ratio.",
+          "The ratio is $$\\left(R/(R+r)\\right)^2$$. Set it equal to 0.64 and take the square root first.",
+          "From $$R/(R+r)=0.80$$ you get $$r=R/4$$. Use $$R=23\\ \\Omega$$."
+        ]
+      },
+      "path": "/corpus/arena/arena-heater-on-a-long-lead.json"
+    },
+    {
+      "id": "arena-a-magnet-and-a-ring",
+      "title": "A Magnet and a Ring",
+      "topic": "Electromagnetism",
+      "tags": [
+        "Induction",
+        "Magnetic forces",
+        "Eddy currents"
+      ],
+      "summary": "Four short questions on a magnet falling through a copper ring and a loop pulled across a field strip.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "The induced current always opposes the change in flux through the ring, not the flux itself.",
+          "Find which way the magnet’s field points at the ring and whether the flux is growing or shrinking as the magnet falls.",
+          "The downward flux grows, so the ring makes an upward field. Use the right-hand rule to turn that into a direction seen from above."
+        ],
+        "b": [
+          "Ask which way the relative motion of the magnet and the ring goes once the magnet is below the ring.",
+          "The downward flux through the ring is now shrinking. The current reverses, so think about what it does to the magnet.",
+          "In both halves of the fall the force opposes the relative motion. Below the ring the magnet moves away, so the ring pulls it back."
+        ],
+        "c": [
+          "A current flows in the loop only while the flux through the loop changes. When does that happen?",
+          "Split the crossing into stages: going in, wholly inside, coming out. Check the flux change in each.",
+          "The magnetic force always opposes the motion of the loop, so the hand pulls forward in each stage where there is a current."
+        ],
+        "d": [
+          "Separate what depends on the moving magnet, the emf, from what depends on the ring, its resistance.",
+          "A wire with twice the cross-sectional area and the same length has half the resistance.",
+          "The emf is the same, the current doubles, and the force on the magnet is proportional to the current in the ring."
+        ]
+      },
+      "path": "/corpus/arena/arena-a-magnet-and-a-ring.json"
+    },
+    {
+      "id": "arena-sliding-rod-and-capacitor",
+      "title": "Sliding Rod and Capacitor",
+      "topic": "Electromagnetism",
+      "tags": [
+        "Induction",
+        "Capacitance",
+        "Magnetic braking"
+      ],
+      "summary": "A rod slides on rails and charges a capacitor through a resistor. Find its final speed, the heat and the best capacitor.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "The current stops for good once nothing drives it. When does the capacitor’s voltage cancel the rod’s emf?",
+          "The force on the rod is $$BIL$$ and $$I=\\mathrm dq/\\mathrm dt$$. Integrate Newton’s second law over the whole motion to link the speed lost to the charge that flowed.",
+          "You have $$m(v_0-v_f)=BLq_f$$ and $$q_f=CBLv_f$$. Solve these two for $$v_f$$."
+        ],
+        "b": [
+          "Energy is conserved overall. The heat is the starting kinetic energy minus everything that is left at the end.",
+          "At the end the rod has $$\\tfrac12mv_f^2$$ and the capacitor holds $$q_f^2/(2C)=\\tfrac12CB^2L^2v_f^2$$.",
+          "Subtract both from $$\\tfrac12mv_0^2$$ using $$v_f$$ from part (a). Check whether $$R$$ is left in your answer."
+        ],
+        "c": [
+          "Write the final energy in the capacitor as a function of $$C$$ and look at what happens for very small and very large $$C$$.",
+          "With $$k=CB^2L^2$$ the stored energy is $$\\tfrac12km^2v_0^2/(m+k)^2$$. Find the $$k$$ that makes it largest.",
+          "The best choice is $$k=m$$, so $$C=m/(B^2L^2)$$. Put in the numbers."
+        ]
+      },
+      "path": "/corpus/arena/arena-sliding-rod-and-capacitor.json"
+    },
+    {
+      "id": "arena-electron-and-photon-wavelengths",
+      "title": "Electron and Photon Wavelengths",
+      "topic": "Modern physics",
+      "tags": [
+        "de Broglie waves",
+        "Electromagnetic waves"
+      ],
+      "summary": "Compare the energy of a photon with that of an electron that has the same wavelength, then turn the question round.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "The electron’s kinetic energy is $$eV$$. Turn that into a momentum, then into a wavelength.",
+          "Without relativity $$K=p^2/(2m)$$, so $$p=\\sqrt{2meV}$$. The de Broglie wavelength is $$h/p$$.",
+          "Work out $$h/\\sqrt{2meV}$$ with the given constants in SI units and convert metres to nanometres."
+        ],
+        "b": [
+          "Equal wavelengths mean equal momenta. How is a photon’s energy related to its momentum?",
+          "The photon has $$E=pc$$. The electron has $$K=p^2/(2m)$$, so $$p=\\sqrt{2mK}$$.",
+          "Divide $$c\\sqrt{2mK}$$ by $$K$$ and tidy it into a single square root."
+        ],
+        "c": [
+          "Use the ratio from part (b) and run it backwards to find the kinetic energy.",
+          "Square the ratio: $$2mc^2/K=50^2$$. This gives $$K$$ in terms of the rest energy $$mc^2$$.",
+          "Find $$mc^2$$ with the given constants, divide $$2mc^2$$ by 2500 and then divide by $$e$$ to get volts."
+        ]
+      },
+      "path": "/corpus/arena/arena-electron-and-photon-wavelengths.json"
+    },
+    {
+      "id": "arena-photon-hits-a-free-electron",
+      "title": "Photon Hits a Free Electron",
+      "topic": "Modern physics",
+      "tags": [
+        "Relativistic kinematics",
+        "Momentum conservation",
+        "Energy conservation"
+      ],
+      "summary": "An X-ray photon bounces straight back off a free electron. Find its new wavelength and the share the electron takes.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "Use conservation of both momentum and energy, with the electron treated relativistically. The photon reverses, so watch the sign of its momentum.",
+          "Momentum gives $$pc=E+E'$$. Energy gives $$E+mc^2=E'+\\sqrt{p^2c^2+m^2c^4}$$. Eliminate $$p$$.",
+          "After squaring you reach $$2mc^2(E-E')=4EE'$$. Divide by $$2mc^2EE'$$ and use $$E=hc/\\lambda$$."
+        ],
+        "b": [
+          "The electron’s kinetic energy is the energy the photon lost in the bounce.",
+          "Find $$\\lambda'$$ from part (a) with $$h/(mc)\\approx2.43\\ \\mathrm{pm}$$. Then compare the two photon energies.",
+          "Work out $$hc(1/\\lambda-1/\\lambda')$$ in joules and divide by $$1.60\\times10^{-19}$$ and then by 1000."
+        ],
+        "c": [
+          "Write the electron’s share of the incoming photon’s energy as a ratio of the wavelengths before and after.",
+          "The share of the incoming energy is $$1-\\lambda/\\lambda'$$, and $$\\lambda'-\\lambda=2h/(mc)$$ from part (a).",
+          "Set $$(2h/mc)/(\\lambda+2h/mc)=1/3$$ and solve for $$\\lambda$$. Then put in $$h/(mc)$$ in picometres."
+        ]
+      },
+      "path": "/corpus/arena/arena-photon-hits-a-free-electron.json"
+    },
+    {
+      "id": "arena-cork-in-a-warm-bottle",
+      "title": "Cork in a Warm Bottle",
+      "topic": "Thermodynamics",
+      "tags": [
+        "Ideal gas",
+        "Pressure"
+      ],
+      "summary": "A corked bottle of air is warmed until the cork pops. Find the temperature and how much air escapes.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "Start with the cork. Which three forces act on it along the neck, and when is friction no longer enough to hold it?",
+          "The cork moves when the pressure difference times the area equals $$F$$. That fixes the pressure inside at that moment.",
+          "The bottle is sealed and rigid, so $$p/T$$ stays equal to $$p_0/T_1$$. Solve for $$T$$ with $$p=p_0+F/A$$."
+        ],
+        "b": [
+          "Use your result from part (a). Watch the units of the area before you put the numbers in.",
+          "One square centimetre is $$10^{-4}\\ \\mathrm{m^2}$$, so the outside air pushes on the cork with $$p_0A=20\\ \\mathrm N$$.",
+          "The ratio $$F/(p_0A)$$ is a pure number. Multiply $$T_1$$ by one plus that ratio."
+        ],
+        "c": [
+          "The number of molecules in the bottle is proportional to $$pV/T$$. Compare the state just before the cork moves with the later state, when the air is back at the temperature of part (b).",
+          "The volume is the same and the air is back at the same temperature, so only the pressure differs, $$1.20\\,p_0$$ before and $$p_0$$ later. So the fraction of molecules still inside is the ratio of those two pressures.",
+          "Subtract the fraction that stays from 1. Divide by the pressure before the cork moved, not by $$p_0$$."
+        ]
+      },
+      "path": "/corpus/arena/arena-cork-in-a-warm-bottle.json"
+    },
+    {
+      "id": "arena-pulses-on-a-stretched-cord",
+      "title": "Pulses on a Stretched Cord",
+      "topic": "Waves",
+      "tags": [
+        "String waves",
+        "Wave speed",
+        "Wave reflection"
+      ],
+      "summary": "Four short questions on waves on a cord: tension, shaking faster, a tied end and two pulses that cancel.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "The speed of a wave on a cord depends on two things: the tension and how heavy the cord is per metre.",
+          "Write the wave speed as $$v=\\sqrt{T/\\mu}$$. The cord, and so $$\\mu$$, has not changed.",
+          "Doubling $$T$$ multiplies $$v$$ by the square root of 2. Pick the option with that factor."
+        ],
+        "b": [
+          "Ask first what sets the speed of the waves. Does the way Jeff moves his hand change it?",
+          "The speed is fixed by the tension and the cord. The frequency is set by Jeff’s hand. They are linked by $$v=f\\lambda$$.",
+          "Keep $$v$$ the same, double $$f$$ and see what has to happen to $$\\lambda$$ for the product to stay equal to $$v$$."
+        ],
+        "c": [
+          "Think about what the end of the cord at the post is allowed to do while the pulse arrives there.",
+          "The tied end cannot move. Picture the post pulling down on the cord as the upward pulse tries to lift it.",
+          "Imagine a second pulse coming from beyond the post so that the cord at the post never moves. Which way up must that pulse be?"
+        ],
+        "d": [
+          "Energy in this cord cannot disappear. Ask in which forms a wave on a cord can store it.",
+          "A wave stores energy in the bending and stretching of the cord and in its motion. At the instant the cord is straight, which one is zero?",
+          "At each point of the overlap the bump’s motion and the dip’s motion point the same way, so their velocities add. The straight cord is moving fast."
+        ]
+      },
+      "path": "/corpus/arena/arena-pulses-on-a-stretched-cord.json"
+    },
+    {
+      "id": "arena-insulating-a-shed-wall",
+      "title": "Insulating a Shed Wall",
+      "topic": "Thermodynamics",
+      "tags": [
+        "Heat conduction",
+        "Heat transfer"
+      ],
+      "summary": "Heat leaks through a wooden wall with foam on the inside. Find the heat flow and the temperature between the layers.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "In a steady state no layer gains or loses heat. What does that tell you about the heat flow through the foam and through the wood?",
+          "The same $$q$$ passes through both layers. For each one $$q=k\\,\\Delta T/d$$, so its temperature drop is $$q\\,d/k$$.",
+          "Add the two drops and set the sum equal to $$T_i-T_o$$. Then solve for $$q$$."
+        ],
+        "b": [
+          "Work out $$d/k$$ for each layer in SI units. These behave like two resistances in series.",
+          "The total is $$1.25\\ \\mathrm{m^2\\,K\\,W^{-1}}$$ for a $$25\\ \\mathrm K$$ difference, which gives $$q$$.",
+          "Start at the inside face, which touches the foam, and subtract the drop across the foam, $$q\\,d_2/k_2$$."
+        ],
+        "c": [
+          "Find the heat flow through the bare wood first. What total resistance gives one tenth of it?",
+          "Ten times less heat flow needs ten times the resistance, so the wall needs $$2.5\\ \\mathrm{m^2\\,K\\,W^{-1}}$$ in all.",
+          "Take away the part the wood already gives, $$0.25$$, then multiply what is left by $$k_2$$ to get the thickness."
+        ]
+      },
+      "path": "/corpus/arena/arena-insulating-a-shed-wall.json"
+    },
+    {
+      "id": "arena-driving-towards-a-cliff",
+      "title": "Driving Towards a Cliff",
+      "topic": "Waves",
+      "tags": [
+        "Doppler effect",
+        "Acoustics",
+        "Sound propagation"
+      ],
+      "summary": "A driver sounds the horn while heading for a cliff face and hears beats with the echo, first in still air and then in wind.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "Split the echo into two Doppler shifts: one with the cliff as a listener, then one with the cliff as a source.",
+          "On the way out the car chases its own sound, so the crests are $$(c-u)/f$$ apart. On the way back Jeff runs into the crests at $$c+u$$.",
+          "The cliff hears $$fc/(c-u)$$. Multiply that by $$(c+u)/c$$ for a listener moving towards a still source."
+        ],
+        "b": [
+          "Which frequency does Jeff hear straight from the horn? He and the horn move together.",
+          "He hears the horn at $$f$$ and the echo at the result of part (a). Beats come at the difference of the two.",
+          "Work out $$400\\times360/320$$ and subtract $$400\\ \\mathrm{Hz}$$. Do not use the small speed shortcut here."
+        ],
+        "c": [
+          "Work in the ground frame. The wind changes how fast the sound moves over the ground, and the change is different each way.",
+          "Out to the cliff the sound moves at $$c-w$$ and the crests are $$(c-w-u)/f$$ apart. Back to the car it moves at $$c+w$$.",
+          "The cliff hears $$f(c-w)/(c-w-u)$$. The car meets the returning crests at closing speed $$c+w+u$$, with spacing $$(c+w)/f_1$$."
+        ]
+      },
+      "path": "/corpus/arena/arena-driving-towards-a-cliff.json"
+    },
+    {
+      "id": "arena-pumping-up-a-tyre",
+      "title": "Pumping Up a Tyre",
+      "topic": "Thermodynamics",
+      "tags": [
+        "Ideal gas",
+        "Pressure"
+      ],
+      "summary": "A hand pump with a little dead space inflates a tyre. Find the highest pressure it can reach and the strokes needed.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "At a fixed temperature, the amount of air in a container is proportional to its pressure times its volume.",
+          "Each stroke adds the air from a volume $$v$$ at $$p_0$$ to the tyre, so $$pV$$ grows by $$p_0v$$ every stroke.",
+          "Write $$pV=p_0V+np_0v$$ and divide by $$V$$."
+        ],
+        "b": [
+          "Ask when the outlet valve can open at all. How high can the pump’s own air be squeezed?",
+          "The pump starts each stroke with $$v+v_c$$ of air at $$p_0$$. Pushed fully in, it is squeezed into $$v_c$$.",
+          "Once the tyre is at $$p_0(v+v_c)/v_c$$, the pump can never get above it, and the valve stays shut."
+        ],
+        "c": [
+          "Count the air for one stroke. At the end, the gap and the tyre are at one shared pressure.",
+          "The balance $$p_{k+1}(V+v_c)=p_0(v+v_c)+p_kV$$ shows that $$p^*-p_k$$ shrinks by the factor $$V/(V+v_c)$$ every stroke.",
+          "Solve $$10\\,p_0\\,(2.0/2.02)^n\\le7.0\\,p_0$$ for $$n$$ with logarithms and round up to a whole stroke."
+        ]
+      },
+      "path": "/corpus/arena/arena-pumping-up-a-tyre.json"
+    },
+    {
+      "id": "arena-parcel-from-a-rising-drone",
+      "title": "Parcel from a Rising Drone",
+      "topic": "Mechanics",
+      "tags": [
+        "Kinematics",
+        "Projectile motion"
+      ],
+      "summary": "A drone that is climbing lets go of a parcel. Find how long the parcel takes to land and how fast it lands.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "Just after the release the parcel still has the drone’s velocity. Which way is it moving, and how fast?",
+          "Take up as positive and write the height as $$y(t)=h+ut-\\tfrac12gt^2$$. The parcel lands when $$y=0$$.",
+          "Solve the quadratic $$\\tfrac12gt^2-ut-h=0$$ and keep the root with $$t>0$$."
+        ],
+        "b": [
+          "Put the numbers into your result from part (a). The units of $$u^2$$ and $$2gh$$ are both $$\\mathrm{m^2/s^2}$$.",
+          "Work out $$\\sqrt{u^2+2gh}$$ first. With these numbers it comes out very close to a whole number of metres per second.",
+          "Add $$u$$ to the square root and divide by $$g=9.8\\ \\mathrm{m/s^2}$$. Check that the result is longer than the time for a drop from rest."
+        ],
+        "c": [
+          "Energy is the quickest route. Only gravity does work on the parcel after the release.",
+          "Per unit mass the parcel starts with kinetic energy $$\\tfrac12u^2$$, and its height drops by $$h$$ overall.",
+          "Set $$\\tfrac12v^2=\\tfrac12u^2+gh$$. You already found $$\\sqrt{u^2+2gh}$$ in part (b)."
+        ]
+      },
+      "path": "/corpus/arena/arena-parcel-from-a-rising-drone.json"
+    },
+    {
+      "id": "arena-coin-on-a-speeding-turntable",
+      "title": "Coin on a Speeding Turntable",
+      "topic": "Mechanics",
+      "tags": [
+        "Circular motion",
+        "Friction",
+        "Newton’s laws"
+      ],
+      "summary": "A coin rides on a turntable that spins up from rest. Find when friction can no longer hold it and how gently to start.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "The coin speeds up along its circle and also needs a pull towards the axis. Friction has to do both jobs at once.",
+          "Write the two parts of the acceleration, $$r\\alpha$$ along the circle and $$r\\omega^2$$ towards the axis, with $$\\omega=\\alpha t$$. They are at right angles.",
+          "The coin slips when $$\\sqrt{(r\\alpha)^2+(r\\alpha^2t^2)^2}=\\mu g$$. Square it and solve for $$t^4$$."
+        ],
+        "b": [
+          "Use your formula from part (a). Work out $$\\mu g/r$$ first, in $$\\mathrm{s^{-2}}$$.",
+          "Subtract $$\\alpha^2=64\\ \\mathrm{s^{-4}}$$ from $$(\\mu g/r)^2$$ and take the fourth root of what is left.",
+          "Divide that fourth root by $$\\alpha=8.0\\ \\mathrm{rad/s^2}$$ to get the time in seconds."
+        ],
+        "c": [
+          "This is part (a) turned round. Now the angular speed at the moment of slipping is given and $$\\alpha$$ is unknown.",
+          "At the limit, the radial part of the acceleration is $$r\\omega_0^2$$ and the tangential part is $$r\\alpha$$. Their combined size equals $$\\mu g$$.",
+          "Solve $$r^2\\alpha^2+r^2\\omega_0^4=\\mu^2g^2$$ for $$\\alpha$$ and take the positive root."
+        ]
+      },
+      "path": "/corpus/arena/arena-coin-on-a-speeding-turntable.json"
+    },
+    {
+      "id": "arena-lens-mirror-and-pool",
+      "title": "Lens, Mirror and Pool",
+      "topic": "Optics",
+      "tags": [
+        "Image formation",
+        "Refraction",
+        "Reflection"
+      ],
+      "summary": "Four short questions on a half covered lens, a lens under water, a moving mirror image and a pool seen from above.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "Think about which parts of the lens the light from a single point of the flame passes through.",
+          "Light from one point of the flame spreads over the whole lens, and the lens brings all of it to one point of the image.",
+          "Covering half the lens removes half the rays to every image point. Ask what that does to the brightness and to the position of each point."
+        ],
+        "b": [
+          "A lens bends light because the light changes speed at each surface. What sets how much it changes speed?",
+          "In the thin lens formula the refractive index appears as the ratio of the glass index to the index of the medium around it.",
+          "Compare $$n/n_m-1$$ in air, $$0.5$$, with its value in water, $$1.5/1.33-1$$. The focal length goes as one over this number."
+        ],
+        "c": [
+          "Where is the image of an object in a flat mirror, compared with the object itself?",
+          "If Bob is a distance $$x$$ from the mirror, his image is $$x$$ behind it. Write the distance from Bob to his image in terms of $$x$$.",
+          "That distance is $$2x$$. Take its rate of change, knowing that $$x$$ falls at $$0.60\\ \\mathrm{m/s}$$."
+        ],
+        "d": [
+          "Light from the coin bends as it leaves the water. Does it bend towards the vertical or away from it?",
+          "Follow a ray at a small angle to the vertical, use Snell’s law at the surface and trace the ray in air back down until it meets the vertical line through the coin.",
+          "For small angles the apparent depth is the real depth divided by the refractive index of the water."
+        ]
+      },
+      "path": "/corpus/arena/arena-lens-mirror-and-pool.json"
+    },
+    {
+      "id": "arena-light-through-a-lens-twice",
+      "title": "Light Through a Lens Twice",
+      "topic": "Optics",
+      "tags": [
+        "Image formation",
+        "Geometric optics",
+        "Reflection"
+      ],
+      "summary": "Light goes through a lens, bounces off a flat mirror and comes back through the lens. Find the final image.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "Take it one step at a time: the lens, then the mirror, then the lens again. Each image is the object for the next step.",
+          "The first image is at $$60\\ \\mathrm{cm}$$, which is behind the mirror. The mirror reflects the converging light to the mirror image of that point.",
+          "The mirror sends the light to a point $$10\\ \\mathrm{cm}$$ in front of the mirror. Find how far that point is from the lens and use it as a real object for the second pass."
+        ],
+        "b": [
+          "The total magnification is the product of the magnifications of the three steps.",
+          "For a thin lens the magnification is $$-v/u$$. A flat mirror gives $$+1$$ for an object in front of it or behind it.",
+          "Multiply $$-60/30$$, then $$+1$$, then $$-40/40$$, and keep the sign."
+        ],
+        "c": [
+          "Light that retraces its own path comes back to the point it started from. When does a flat mirror send light straight back on itself?",
+          "A point on the surface of a flat mirror is its own mirror image. So put the mirror where the first image forms.",
+          "The mirror distance equals the first image distance, which you get from $$1/d=1/f-1/u$$."
+        ]
+      },
+      "path": "/corpus/arena/arena-light-through-a-lens-twice.json"
+    },
+    {
+      "id": "arena-light-and-heavy-strings-joined",
+      "title": "Light and Heavy Strings Joined",
+      "topic": "Waves",
+      "tags": [
+        "Standing waves",
+        "String waves",
+        "Boundary conditions"
+      ],
+      "summary": "A string is light on one half and four times heavier on the other. Find its lowest note and the shape of that mode.",
+      "original": true,
+      "importedOn": "2026-12-08",
+      "hints": {
+        "a": [
+          "If the knot never moves, each half behaves like a separate string of length $$L/2$$ fixed at both ends.",
+          "The wave speed on the heavy half is half that on the light half. Write the allowed frequencies of each half.",
+          "You need $$n_1v_1/L=n_2v_2/L$$ with whole numbers $$n_1$$ and $$n_2$$. Take the smallest pair that works."
+        ],
+        "b": [
+          "In the fundamental the knot is not at rest. Write a separate sine wave on each half that is zero at its own fixed end.",
+          "At the knot the two waves must have the same displacement and the same slope, because the massless knot can carry no net force.",
+          "With $$\\theta=k_1L/2$$ and $$k_2=2k_1$$ the conditions give $$\\cot\\theta=-2\\cot2\\theta$$. Solve for $$\\tan\\theta$$, then use $$f=\\theta v_1/(\\pi L)$$."
+        ],
+        "c": [
+          "Check whether each half contains an antinode, a point where its sine reaches $$\\pm1$$, or whether its largest displacement is at the knot.",
+          "The phase runs up to $$\\theta=0.955$$ on the light half and up to $$2\\theta=1.91$$ on the heavy half. Compare each with $$\\pi/2$$.",
+          "The light half peaks at the knot, $$A\\sin\\theta$$, and the heavy half peaks at $$B$$. Use $$A\\sin\\theta=B\\sin2\\theta$$ for the ratio."
+        ]
+      },
+      "path": "/corpus/arena/arena-light-and-heavy-strings-joined.json"
     }
   ]
 }

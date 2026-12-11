@@ -1,0 +1,59 @@
+{
+  "problemId": "arena-parcel-from-a-rising-drone",
+  "version": "0cd9af86078592cb9318419dcd5a4d1ca0fd1ac41c26c7362a0473d4a25eaa6c",
+  "parts": [
+    {
+      "id": "a.time",
+      "sourcePart": "a",
+      "label": "Time from release to landing",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u",
+        "h",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "u is the drone’s upward speed at release. u, h and g are positive."
+    },
+    {
+      "id": "b.time",
+      "sourcePart": "b",
+      "label": "Time for the given values",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "c.speed",
+      "sourcePart": "c",
+      "label": "Landing speed",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

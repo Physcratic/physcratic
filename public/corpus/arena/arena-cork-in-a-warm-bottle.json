@@ -1,0 +1,31 @@
+{
+  "id": "arena-cork-in-a-warm-bottle",
+  "title": "Cork in a Warm Bottle",
+  "topic": "Thermodynamics",
+  "tags": [
+    "Ideal gas",
+    "Pressure"
+  ],
+  "summary": "A corked bottle of air is warmed until the cork pops. Find the temperature and how much air escapes.",
+  "statement": "Bob pushes a cork into the neck of a glass bottle of air and stands the bottle in a pan of water, which he then heats slowly. The cork has cross-sectional area $$A$$. Friction between the cork and the neck can hold the cork in place against a push of up to $$F$$, and no more. At the start the air in the bottle is at the outside pressure $$p_0$$ and at temperature $$T_1$$. Treat the air as an ideal gas. The volume of the bottle does not change, no air leaks past the cork before it moves, and the outside pressure stays $$p_0$$. Ignore the weight of the cork.\n\n## (a)\n\nFind the temperature of the air in the bottle at the moment the cork starts to move. Give it in terms of $$T_1$$, $$F$$, $$p_0$$ and $$A$$.\n\n## (b)\n\nTake $$T_1=290\\ \\mathrm K$$, $$p_0=1.0\\times10^5\\ \\mathrm{Pa}$$, $$A=2.0\\ \\mathrm{cm^2}$$ and $$F=4.0\\ \\mathrm N$$. Find that temperature in kelvin.\n\n## (c)\n\nThe cork flies out. Later the air left in the bottle is at pressure $$p_0$$ and back at the temperature of part (b). What fraction of the air molecules that were in the bottle just before the cork moved has left it? Give a number.",
+  "solution": "## (a)\n\nLook at the forces on the cork along the neck. The air inside pushes out with $$pA$$, the outside air pushes in with $$p_0A$$, and friction holds the cork back with up to $$F$$. The cork starts to move when\n\n$$(p-p_0)A=F,\\qquad p=p_0+\\frac FA.$$\n\nThe amount of air and the volume are fixed, so the ideal gas law gives $$p/T=p_0/T_1$$. Then\n\n$$\\boxed{T=T_1\\left(1+\\frac{F}{p_0A}\\right).}$$\n\n## (b)\n\nFirst convert the area, $$A=2.0\\times10^{-4}\\ \\mathrm{m^2}$$. Then $$p_0A=20\\ \\mathrm N$$ and $$F/(p_0A)=0.20$$, so\n\n$$T=(290\\ \\mathrm K)(1.20)=348\\ \\mathrm K.$$\n\n$$\\boxed{T=348\\ \\mathrm K\\approx3.5\\times10^2\\ \\mathrm K}$$\n\nThat is about $$75\\ ^\\circ\\mathrm C$$, which hot water from the stove can reach.\n\n## (c)\n\nJust before the cork moves, the pressure is $$1.20\\,p_0$$ and the temperature is that of part (b). Later the air left inside is at $$p_0$$, back at that same temperature and in the same volume. The air may cool for a moment as it rushes out, but only the final state matters here. The number of molecules is proportional to $$pV/T$$, so the fraction still inside is\n\n$$\\frac{p_0}{1.20\\,p_0}=\\frac56.$$\n\nThe fraction that has left is\n\n$$\\boxed{1-\\frac56=\\frac16\\approx0.17.}$$\n\nA common slip is to answer $$0.20$$. That is the drop in pressure measured as a fraction of $$p_0$$, not as a fraction of the pressure just before the cork moved.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "Start with the cork. Which three forces act on it along the neck, and when is friction no longer enough to hold it?",
+      "The cork moves when the pressure difference times the area equals $$F$$. That fixes the pressure inside at that moment.",
+      "The bottle is sealed and rigid, so $$p/T$$ stays equal to $$p_0/T_1$$. Solve for $$T$$ with $$p=p_0+F/A$$."
+    ],
+    "b": [
+      "Use your result from part (a). Watch the units of the area before you put the numbers in.",
+      "One square centimetre is $$10^{-4}\\ \\mathrm{m^2}$$, so the outside air pushes on the cork with $$p_0A=20\\ \\mathrm N$$.",
+      "The ratio $$F/(p_0A)$$ is a pure number. Multiply $$T_1$$ by one plus that ratio."
+    ],
+    "c": [
+      "The number of molecules in the bottle is proportional to $$pV/T$$. Compare the state just before the cork moves with the later state, when the air is back at the temperature of part (b).",
+      "The volume is the same and the air is back at the same temperature, so only the pressure differs, $$1.20\\,p_0$$ before and $$p_0$$ later. So the fraction of molecules still inside is the ratio of those two pressures.",
+      "Subtract the fraction that stays from 1. Divide by the pressure before the cork moved, not by $$p_0$$."
+    ]
+  }
+}

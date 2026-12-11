@@ -2,6 +2,7 @@
 
 These are the current owner-approved requirements. They supersede conflicting historical plans. They preserve security and privacy requirements and confer no authority to operate Production. Update this document when the owner changes a requirement.
 
+- **Arena original ratings.** Arena originals are rated 500 to 1300 in steps of 25. Every other problem is rated in steps of 50 (owner decision, 7 December 2026).
 - **APhO 2017 difficulty ratings.** Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings.
 
 - **Contest and ranking launch placeholders.** Keep the homepage Featured contest card alongside Random Arena problem, with the existing no-upcoming-contest, loading and error states. Preserve the Contests and Rankings card containers and show Coming soon inside them. Keep live contest and ranking lists and ranking search disabled in those views until separately approved. Preserve staff contest management access.

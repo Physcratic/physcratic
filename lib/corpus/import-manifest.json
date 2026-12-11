@@ -9022,8 +9022,8 @@
     },
     {
       "path": "/corpus/grading/apho-2018-t2.json",
-      "bytes": 7484,
-      "sha256": "cd4ff8dbac4224944dd4588c51ed4d96cdc3f5757654ee71dce6f340e3d9c71a"
+      "bytes": 7738,
+      "sha256": "2869ac226972f5baab0ebe9410396268a89ba5493a05590e4b48207598bb57f9"
     },
     {
       "path": "/corpus/grading/apho-2018-t3.json",
@@ -9037,8 +9037,8 @@
     },
     {
       "path": "/corpus/grading/apho-2019-t2.json",
-      "bytes": 11239,
-      "sha256": "9722f170145f6e1c84dc6dc6b623e8cf9e540444977b34c34147bc2c39f4f24d"
+      "bytes": 11592,
+      "sha256": "48af96ebe87d38931bc2a705114116ecabae563f19585ef7d1fe4344199d3587"
     },
     {
       "path": "/corpus/grading/apho-2019-t3.json",
@@ -9072,13 +9072,13 @@
     },
     {
       "path": "/corpus/grading/apho-2022-t3.json",
-      "bytes": 12013,
-      "sha256": "be20941d778a906ea4e69c1f567a56b0eab1b73ab9855f3f879b17436e0f5bb0"
+      "bytes": 12088,
+      "sha256": "7a09ac55cf11845f0466b1e7308aae64439cd2019194bb3cae6d58817bdaf61e"
     },
     {
       "path": "/corpus/grading/apho-2023-t1.json",
-      "bytes": 22098,
-      "sha256": "6b67ff11d9397c784dae082ee9d90844793fcb094772a9f4119910fcf7908330"
+      "bytes": 22549,
+      "sha256": "acca4bb44335940c78e6984372afad7fa633fada752bb8b0f79c0000c7550268"
     },
     {
       "path": "/corpus/grading/apho-2023-t2.json",
@@ -9087,8 +9087,8 @@
     },
     {
       "path": "/corpus/grading/apho-2023-t3.json",
-      "bytes": 6962,
-      "sha256": "0ffab3643503045d31d8359980deece39582de840e80e3cb6c045d21e0e98dcd"
+      "bytes": 7402,
+      "sha256": "9712b9376aab5d3fe6afe40fdab012c638e8c7effe63bd1d887b250669f1cdd2"
     },
     {
       "path": "/corpus/grading/apho-2024-t1.json",
@@ -9102,8 +9102,8 @@
     },
     {
       "path": "/corpus/grading/apho-2024-t3.json",
-      "bytes": 6333,
-      "sha256": "1ca9bde003463b2b96247f1240502e0ddf430a0f89267ee98cd1eb92876be00f"
+      "bytes": 6768,
+      "sha256": "e4ede1fa032bcee79f4721fc09c9ea3160f8ff265b1d6aecefb020ec32472329"
     },
     {
       "path": "/corpus/grading/apho-2025-t1.json",

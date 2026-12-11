@@ -1,0 +1,37 @@
+{
+  "id": "arena-pulses-on-a-stretched-cord",
+  "title": "Pulses on a Stretched Cord",
+  "topic": "Waves",
+  "tags": [
+    "String waves",
+    "Wave speed",
+    "Wave reflection"
+  ],
+  "summary": "Four short questions on waves on a cord: tension, shaking faster, a tied end and two pulses that cancel.",
+  "statement": "Each part below has numbered options. Answer with the number of the option you choose.\n\nJeff holds one end of a long, light cord. The other end is tied firmly to a heavy post, and Jeff keeps the cord straight and horizontal under tension. Waves on the cord are small sideways displacements, so the tension does not change while a wave passes. Ignore gravity, air resistance and any loss of energy in the cord.\n\n## (a)\n\nJeff pulls harder, so that the tension in the cord is twice what it was. The speed of a pulse along the cord\n\n1. stays the same, because the wave speed depends only on the cord.\n2. becomes about 1.4 times as large.\n3. becomes twice as large.\n4. becomes four times as large.\n\n## (b)\n\nThe tension is back to its first value. Jeff moves his hand up and down steadily and sends a long train of waves down the cord. Then he moves his hand twice as many times per second. The wavelength on the cord\n\n1. doubles, because Jeff’s hand now moves the cord up and down more often.\n2. stays the same, because the waves travel at the same speed.\n3. stays the same, because the speed and the frequency both double.\n4. halves, because the speed stays the same while the frequency doubles.\n\n## (c)\n\nJeff sends a single upward pulse towards the post. The pulse that comes back from the post\n\n1. is upside down, because the post pulls the cord down as the pulse arrives.\n2. is upright, because a pulse bounces back the same way up as it went out.\n3. does not exist, because the post absorbs the pulse.\n4. is upright and twice as tall, because the incoming and outgoing pulses add at the post.\n\n## (d)\n\nTwo pulses of the same shape and size travel towards each other along the cord. One is an upward bump and the other is a downward dip, and the dip is the bump turned upside down. At one instant they overlap exactly and the cord is perfectly straight. At that instant the energy the two pulses carried\n\n1. is zero, because the two pulses have cancelled out.\n2. is all stored in the stretching of the cord.\n3. is all kinetic energy of the moving cord.\n4. has been half turned into heat, and it returns as the pulses separate.",
+  "solution": "## (a)\n\nThe speed of a wave on a cord is\n\n$$v=\\sqrt{\\frac T\\mu},$$\n\nwhere $$\\mu$$ is the mass per unit length. Doubling the tension multiplies the speed by $$\\sqrt2\\approx1.4$$.\n\nOption 1 is wrong because the tension is part of what sets the speed, not only the cord itself. Option 3 treats the speed as proportional to the tension instead of its square root. Option 4 squares where it should take a square root.\n\n$$\\boxed{2}$$\n\n## (b)\n\nThe speed is set by the tension and the cord, so it does not change when Jeff shakes faster. With $$v=f\\lambda$$ and $$v$$ fixed, doubling $$f$$ halves $$\\lambda$$.\n\nOption 1 has the relation the wrong way round. Option 2 starts from the right fact, that the speed is unchanged, but forgets that $$f\\lambda$$ has to stay equal to it. Option 3 assumes that shaking faster makes the waves travel faster, which it does not.\n\n$$\\boxed{4}$$\n\n## (c)\n\nAt the tied end the cord cannot move. While the pulse arrives, the post pulls the cord down, against the upward displacement, and that sends back an inverted pulse. One way to see it is to imagine an inverted pulse coming the other way from beyond the post, so that the two always cancel at the post.\n\nOption 2 describes a free end, such as a light ring that slides on a smooth pole. Option 3 fails because a heavy fixed post takes no energy from the cord, so the whole pulse comes back. Option 4 mixes up the two cases. Doubling at the end happens only at a free end, and only while the pulse is reflecting.\n\n$$\\boxed{1}$$\n\n## (d)\n\nEnergy cannot vanish, because nothing in the cord removes it. At the instant the cord is straight there is no displacement, so the cord is not bent and holds no extra stretching energy. But it is moving. At each point the velocity the bump gives the cord and the velocity the dip gives it point the same way and add, so the cord sweeps quickly through its straight position. All the energy is kinetic at that instant, and the pulses come out again unchanged.\n\nOption 1 confuses cancelling displacements with cancelling energy. Option 2 has the wrong form of energy, because a straight cord is not stretched beyond its usual length. Option 4 brings in a loss that the problem has ruled out, and heat would not come back out as two pulses anyway.\n\n$$\\boxed{3}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "The speed of a wave on a cord depends on two things: the tension and how heavy the cord is per metre.",
+      "Write the wave speed as $$v=\\sqrt{T/\\mu}$$. The cord, and so $$\\mu$$, has not changed.",
+      "Doubling $$T$$ multiplies $$v$$ by the square root of 2. Pick the option with that factor."
+    ],
+    "b": [
+      "Ask first what sets the speed of the waves. Does the way Jeff moves his hand change it?",
+      "The speed is fixed by the tension and the cord. The frequency is set by Jeff’s hand. They are linked by $$v=f\\lambda$$.",
+      "Keep $$v$$ the same, double $$f$$ and see what has to happen to $$\\lambda$$ for the product to stay equal to $$v$$."
+    ],
+    "c": [
+      "Think about what the end of the cord at the post is allowed to do while the pulse arrives there.",
+      "The tied end cannot move. Picture the post pulling down on the cord as the upward pulse tries to lift it.",
+      "Imagine a second pulse coming from beyond the post so that the cord at the post never moves. Which way up must that pulse be?"
+    ],
+    "d": [
+      "Energy in this cord cannot disappear. Ask in which forms a wave on a cord can store it.",
+      "A wave stores energy in the bending and stretching of the cord and in its motion. At the instant the cord is straight, which one is zero?",
+      "At each point of the overlap the bump’s motion and the dip’s motion point the same way, so their velocities add. The straight cord is moving fast."
+    ]
+  }
+}

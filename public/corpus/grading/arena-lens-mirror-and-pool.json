@@ -1,0 +1,46 @@
+{
+  "problemId": "arena-lens-mirror-and-pool",
+  "version": "e0d81d5eb7bbebf638e32281b0b5832bcf4341176da59c0f9dc6f3a62df2bfce",
+  "parts": [
+    {
+      "id": "a.option",
+      "sourcePart": "a",
+      "label": "What the screen shows with half the lens covered",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the correct option, such as 1."
+    },
+    {
+      "id": "b.option",
+      "sourcePart": "b",
+      "label": "Focal length of the lens under water",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the correct option, such as 1."
+    },
+    {
+      "id": "c.option",
+      "sourcePart": "c",
+      "label": "Speed at which the image approaches Bob",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the correct option, such as 1."
+    },
+    {
+      "id": "d.option",
+      "sourcePart": "d",
+      "label": "Apparent depth of the coin",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the correct option, such as 1."
+    }
+  ]
+}
