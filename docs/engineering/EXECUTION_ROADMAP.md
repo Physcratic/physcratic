@@ -703,3 +703,7 @@ Import 13 owner-approved APhO problems through the archive PDF reader. The resul
 ## A3 EuPhO archive expansion (10 December 2026)
 
 Add the three owner-rated EuPhO 2026 problems through the shared PDF reader. The archive reaches 144 problems (63 IPhO, 51 APhO and 30 EuPhO). The draft requires independent architect review and separate owner merge approval.
+
+## Studio landing layout (12 December 2026)
+
+[Draft PR #493](https://github.com/Physcratic/physcratic/pull/493) places problem creation beside the saved-work list on desktop and first on phones. Recovery follows the library. The Desktop checkout keeps its Drafts and Uploaded disclosures, split editor and development-only contest hub. The PR applies the layout to the library already present on main. No database, flag or operator changes are needed. Synthetic Chromium checks passed at 390px and 1440px, including failure and retry, keyboard access and the blank-editor round trip. Next is owner review and exact-head CI before any merge.

@@ -864,3 +864,7 @@ Catalogue candidate on `codex/apho-a2-archive` adds 13 APhO PDF pairs with exact
 ## A3 EuPhO archive expansion (10 December 2026)
 
 The draft on `codex/eupho-a3-archive` follows accepted A2 merge `726b0dc20da043153a6d2b5a006ae8360070f8a4`. It adds EuPhO 2026 T1–T3 at owner ratings 1575, 2050 and 2450. The archive contains 144 problems. Review the [source and verification checkpoint](BETA_READINESS.md#a3-eupho-archive-expansion-10-december-2026) and exact-head CI before separate merge approval. Keep the G3 Integration writer fence in place.
+
+## Studio landing layout (12 December 2026)
+
+[Draft PR #493](https://github.com/Physcratic/physcratic/pull/493) places problem creation beside the saved-work list on desktop and first on phones. Recovery follows the library. The Desktop checkout keeps its Drafts and Uploaded disclosures, split editor and development-only contest hub. The PR applies the layout to the library already present on main. No database, flag or operator changes are needed. Synthetic Chromium checks passed at 390px and 1440px, including failure and retry, keyboard access and the blank-editor round trip. Next is owner review and exact-head CI before any merge.
