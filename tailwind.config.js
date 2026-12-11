@@ -17,6 +17,9 @@ const accent = (name) => ({
 module.exports = {
   darkMode: ["class"],
   content: [
+    "./lib/typography.ts",
+    "./lib/spacing.ts",
+    "./lib/design-system.ts",
     "./pages/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
     "./app/**/*.{ts,tsx}",

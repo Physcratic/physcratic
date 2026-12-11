@@ -51,7 +51,7 @@ export async function runStudioLandingBrowser({ browser, origin, pool }) {
     assert.equal(await newProblem(page).isDisabled(), true, "New problem waits for the list");
     await noEditor(page, "loading");
     release();
-    await page.getByText("Press New problem above to write your first one.", { exact: true }).waitFor();
+    await page.getByText("Press New problem to write your first one.", { exact: true }).waitFor();
     await page.getByRole("heading", { level: 2, name: "No drafts yet", exact: true }).waitFor();
     assert.equal(await newProblem(page).isEnabled(), true);
     assert.ok((await newProblem(page).boundingBox()).height >= 44, "New problem keeps its 44px target");
@@ -65,7 +65,7 @@ export async function runStudioLandingBrowser({ browser, origin, pool }) {
     assert.equal(await page.locator("#simple-title").inputValue(), "", "the editor is blank");
     assert.equal(await page.getByRole("button", { name: /^Continue your last draft/ }).count(), 0);
     await page.getByRole("button", { name: "Back to drafts", exact: true }).click();
-    await page.getByText("Press New problem above to write your first one.", { exact: true }).waitFor();
+    await page.getByText("Press New problem to write your first one.", { exact: true }).waitFor();
     await noEditor(page, "back from an unsaved blank editor");
     assert.deepEqual(errors, []);
     await context.close();
