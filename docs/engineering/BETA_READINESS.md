@@ -1,3 +1,12 @@
+## Numeric parts accept alternative values (10 December 2026)
+
+- **Problem.** Expression parts already read a key's `alternatives`. Numeric parts ignored them and compared only with the one target, so an official solution that prints two values (10.8 pc and 2.7 pc, say) could not be keyed. This blocked several answer key fixes.
+- **Change.** `checkArchivePart` in `lib/archive-grading.ts` now accepts a numeric answer that is within the part's tolerance of the target or of any listed alternative value. Each alternative is read with `readNumber`, like a typed answer, and gets the same tolerance, exact rule, unit and sign rules as the target. No type, generator, key, schema, migration, flag or environment change. `alternatives` was already an optional field on `numeric()`, and public metadata never carries it, so `public/corpus/grading` and `lib/corpus/import-manifest.json` are unchanged.
+- **Audit.** No numeric part in any `lib/olympiad/keys-*.ts` file lists alternatives today, so no Olympiad part changes. 11 Arena numeric parts (`lib/archive-grading/source-01.ts` to `source-04.ts`) already list alternatives, each a rounded or exact form of the target that the worked solution prints. They were already accepted. Their accepted window widens by at most one rounding step. All 11 are enabled. The list and the windows are in the PR.
+- **Tests.** New `lib/archive-numeric-alternatives.test.ts`: both values accepted, a value between them and wrong values rejected, tolerance around each value, sign and fixed units, an exact part with an alternative, every numeric part without alternatives graded exactly as the old formula, and every listed numeric alternative readable and accepted. `lib/archive-grading-snapshot.test.ts` passes without regenerating.
+- **Pinned files.** The four lists CI checks list no file this change touches, and all pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already differs on main, and no workflow checks it, so it is not refreshed.
+- **Not checked.** The Arena pages in a browser. No key fix uses the feature yet.
+
 ## IPhO 2021 to 2025 answer key tolerances (10 December 2026)
 
 - **Problem.** A read-only check of `lib/olympiad/keys-ipho-2021-2025.ts` against the official solution PDFs found 15 parts whose accepted band was narrower than the official full-mark range or the spread from the official inputs, or whose label disagreed with the statement.
