@@ -36,3 +36,12 @@ test("the page gates are unchanged: signed out goes to sign in, unverified sees 
   assert.ok(signedOut > 0 && unverified > signedOut && message > unverified && workspace > message, "sign in, then verify, then the workspace");
   assert.equal(page.includes("Problem Studio is available to verified authors."), true);
 });
+
+test("Studio keeps creation before the problem library and Recovery after it", () => {
+  const html = first();
+  const create = html.indexOf('aria-labelledby="studio-create"');
+  const newProblem = html.indexOf("New problem", create);
+  const library = html.indexOf('aria-label="Your problem library"');
+  const recovery = html.indexOf(">Recovery", library);
+  assert.ok(create >= 0 && newProblem > create && library > newProblem && recovery > library);
+});
