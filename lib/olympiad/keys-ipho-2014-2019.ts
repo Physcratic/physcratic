@@ -13,8 +13,8 @@ const expr = (id: string, source: string, title: string, key: string, symbols: s
 /** A value read from the official solution. relTol stays at the default unless the solution gives fewer figures or an accepted range. */
 /** Very large values print as long digit strings, so their canonical and wrong forms are written in scientific notation. */
 const sci = (value: number) => { const [m, e] = value.toExponential().split("e"); return m + t`\times10^{` + Number(e) + "}"; };
-const num = (id: string, source: string, title: string, target: number, unit: string, help: string, relTol = 0.01) => {
-  const part = numeric(id, title, target, unit, { relTol, help, ...(Math.abs(target) >= 1e14 ? { canonical: sci(target) } : {}) });
+const num = (id: string, source: string, title: string, target: number, unit: string, help: string, relTol = 0.01, alternatives?: string[]) => {
+  const part = numeric(id, title, target, unit, { relTol, help, alternatives, ...(Math.abs(target) >= 1e14 ? { canonical: sci(target) } : {}) });
   return label(Math.abs(target) >= 1e14 ? { ...part, wrong: [sci(Number((target * 3).toPrecision(4)))] } as ArchiveKeyPart : part, source);
 };
 const within = (id: string, source: string, title: string, target: number, unit: string, absTol: number, help: string) =>
@@ -54,7 +54,7 @@ const keys: Record<string, OlympiadKeyEntry> = {
       expr("b7.formula", "B7", "Specific heat of vaporization L", t`a/(\mu b)`, t`a \mu b`, "Use a, mu for the molar mass and b. Keep the leading term of the official solution.", { positive: ["a", t`\mu`, "b"] }),
       num("b7.value", "B7", "Numerical specific heat of vaporization L", 1.0e6, "J/kg", "Enter joules per kilogram.", 0.02),
       expr("b8.formula", "B8", "Surface tension sigma", "ad_w/(2b^2)", "a d_w b", "Use a, d_w and b.", { positive: ["a", "d_w", "b"] }),
-      num("b8.value", "B8", "Numerical surface tension sigma", 1.2e-3, "N/m", "Enter newtons per metre.", 0.02),
+      num("b8.value", "B8", "Numerical surface tension sigma", 1.2e-3, "N/m", "Enter newtons per metre. The official solution prints 0.12e-2 N/m, but its own a, b and d give 0.108 to 0.117 N/m, so the printed power of ten is an official error. Both are accepted.", 0.0401, ["0.1125"]),
       expr("c1", "C1", "Pressure difference Delta p_T", t`2\sigma\rho_S/(r\rho_L)`, t`\sigma \rho_S r \rho_L`, "Use sigma, rho_S, r and rho_L. Keep the approximation of the official solution.", { positive: [t`\sigma`, t`\rho_S`, "r", t`\rho_L`] }),
       num("c2", "C2", "Minimum droplet radius r", 1.5e-8, "m", "Enter metres.", 0.04),
     ],
@@ -229,7 +229,7 @@ const keys: Record<string, OlympiadKeyEntry> = {
       num("b3", "B.3", "P-wave velocity in the mantle", 7.1, "km/s", "Enter km/s.", 0.02),
       manual("b4", "B.4", "Distance to the hypocenter", "Give the distance in terms of p, v_0 and a and compare with the worked solution."),
       manual("b5", "B.5", "Travel time T as an integral over z", "Write T as an integral over z and compare with the worked solution."),
-      num("b6", "B.6", "Travel time from three layers", 151.64, "s", "Enter seconds. The official value uses u_i = 1/v_i rounded to four decimals."),
+      num("b6", "B.6", "Travel time from three layers", 151.64, "s", "Enter seconds. The official 151.64 s uses u_i = 1/v_i rounded to four decimals. The third layer is close to grazing, so unrounded u_i give 184.06 s. Both are accepted.", 0.01, ["184.06"]),
       expr("c1", "C.1", "Potential energy E_p", t`h^2\rho\lambda Lg/4`, t`h \rho \lambda L g`, "Use h, rho, lambda, L and g.", { positive: ["h", t`\rho`, t`\lambda`, "L", "g"] }),
       expr("c2", "C.2", "Tsunami speed", t`\sqrt{gd}`, "g d", "Use g and d.", { positive: ["g", "d"] }),
       expr("c3", "C.3", "Amplitude A(d)", "A_0(d_0/d)^{1/4}", "A_0 d_0 d", "Use A_0, d_0 and d.", { positive: ["A_0", "d_0", "d"] }),

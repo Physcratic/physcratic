@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2017-t2",
-  "version": "3c13b473c6663471977bc057d0a9d1730bc7501dfa59e6ccb9bf7b713d292586",
+  "version": "85965e2ec2790f6c0e0b3e3ba8ed2c9d189d9962f2d97f422d0f14a051dded3e",
   "parts": [
     {
       "id": "a1",
@@ -611,7 +611,7 @@
       "unit": "pc",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter parsecs. The official main variant gives 10.8 pc. Its alternative variant gives 2.7 pc."
+      "help": "Enter parsecs. The official solution prints two variants, 10.8 pc from equal enclosed mass and 2.7 pc from equal forces. Both are accepted."
     },
     {
       "id": "d4",
@@ -631,7 +631,7 @@
       "unit": "pc",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter parsecs. The official alternative variant from D.3 gives 0.010 pc."
+      "help": "Enter parsecs. The official solution prints two variants, 0.018 pc from the main D.3 radius and 0.010 pc from the alternative one. Both are accepted."
     },
     {
       "id": "d6.t2",
@@ -641,7 +641,7 @@
       "unit": "Gy",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter giga years. The official alternative variant gives 0.0068 Gy."
+      "help": "Enter giga years. The official solution prints two variants, 0.063 Gy from the main D.3 radius and 0.0068 Gy from the alternative one. Both are accepted."
     },
     {
       "id": "d6.t3",
@@ -651,7 +651,7 @@
       "unit": "Gy",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter giga years. The official alternative variant gives 0.0017 Gy."
+      "help": "Enter giga years. The official solution prints two variants, 0.016 Gy from the main D.3 radius and 0.0017 Gy from the alternative one. Both are accepted."
     },
     {
       "id": "d7",
@@ -661,7 +661,7 @@
       "unit": "Gy",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter giga years. The official alternative variant gives 0.13 Gy."
+      "help": "Enter giga years. The official solution prints two variants, 0.20 Gy from the main D.3 radius and 0.13 Gy from the alternative one. Both are accepted."
     }
   ]
 }

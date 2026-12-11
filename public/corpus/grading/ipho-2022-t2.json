@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2022-t2",
-  "version": "7a561de3bd1c27c6d49f14b76b19fa258cf83b8a4bb3ad9b219794235a3a507a",
+  "version": "30a1d2484a63219aa5067f80c8f06f7221a16286f0198c02d8a0bc7b1a44bd49",
   "parts": [
     {
       "id": "a.1",
@@ -58,12 +58,12 @@
     {
       "id": "a.3",
       "sourcePart": "A.3",
-      "label": "Equilibrium CCD temperature, no diffraction",
+      "label": "Equilibrium CCD temperature estimate",
       "kind": "numeric",
       "unit": "K",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter kelvin for the estimate that ignores diffraction."
+      "help": "Enter kelvin. The official solution prints two variants and gives full marks to both, 530 K ignoring diffraction and 320 K including it, each within 10 K. Both are accepted."
     },
     {
       "id": "b.1",

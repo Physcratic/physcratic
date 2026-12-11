@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2017-t2",
-  "version": "07bf60c7f25c0116159079d7323163dc0d0c004c6d41496a6bfe8dba1973a39a",
+  "version": "8da552aadf09957e38dbb5621887024283576d820f6551dad1d7df9f883510d7",
   "parts": [
     {
       "id": "a1",
@@ -232,7 +232,7 @@
       "unit": "s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter seconds. The official value uses u_i = 1/v_i rounded to four decimals."
+      "help": "Enter seconds. The official 151.64 s uses u_i = 1/v_i rounded to four decimals. The third layer is close to grazing, so unrounded u_i give 184.06 s. Both are accepted."
     },
     {
       "id": "c1",

@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2021-t3",
-  "version": "12573533be31084063b83dacab6e7293dd21cf66af2948e08a439c4afb723d03",
+  "version": "b3d163756caf2a4193d2122221005bbfd431da42b3c13fe0d111216dcda6bc7e",
   "parts": [
     {
       "id": "a.1",
@@ -173,7 +173,7 @@
       "unit": "nm",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the signed difference in nanometres. A negative value means a shift to the blue."
+      "help": "Enter nanometres. The statement asks for the magnitude of the shift and the official solution gives a shift of 129 nm to the blue, so 129 and the signed difference -129 are both accepted."
     },
     {
       "id": "b.3",

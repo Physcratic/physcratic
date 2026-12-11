@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2014-t2",
-  "version": "0519019fa9cf2c1a6db7fe84d68a598c7b8e29772431ed502733d18adeb9f142",
+  "version": "a5ebe1b55778d612f4d53de83e41ba7d48b39293ec23a4bed5315bd9da271cfb",
   "parts": [
     {
       "id": "a1",
@@ -387,7 +387,7 @@
       "unit": "N/m",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter newtons per metre."
+      "help": "Enter newtons per metre. The official solution prints 0.12e-2 N/m, but its own a, b and d give 0.108 to 0.117 N/m, so the printed power of ten is an official error. Both are accepted."
     },
     {
       "id": "c1",

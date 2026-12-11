@@ -13,8 +13,8 @@ const expr = (id: string, source: string, title: string, key: string, symbols: s
   label(expression(id, title, key, symbols, help, { ...options, aliases: { ...eps, ...options.aliases } }), source);
 const manual = (id: string, source: string, title: string, help: string) => label(review(id, title, help), source);
 /** The default tolerance, or a looser one when the official solution prints fewer significant figures. */
-const num = (id: string, source: string, title: string, target: number, unit: string, help: string, tolerance: { absTol?: number; relTol?: number; canonical?: string } = {}) =>
-  label(numeric(id, title, target, unit, { ...(tolerance.absTol !== undefined ? { absTol: tolerance.absTol, relTol: tolerance.relTol ?? 0 } : { relTol: tolerance.relTol }), canonical: tolerance.canonical ?? String(target), help }), source);
+const num = (id: string, source: string, title: string, target: number, unit: string, help: string, tolerance: { absTol?: number; relTol?: number; canonical?: string; alternatives?: string[] } = {}) =>
+  label(numeric(id, title, target, unit, { ...(tolerance.absTol !== undefined ? { absTol: tolerance.absTol, relTol: tolerance.relTol ?? 0 } : { relTol: tolerance.relTol }), canonical: tolerance.canonical ?? String(target), alternatives: tolerance.alternatives, help }), source);
 /** The official answer is an interval: its midpoint, accepting the whole interval. */
 const between = (id: string, source: string, title: string, lo: number, hi: number, unit: string, help: string, canonical?: string) =>
   label(numeric(id, title, (lo + hi) / 2, unit, { absTol: ((hi - lo) / 2) * 1.000001, relTol: 0, help, ...(canonical !== undefined ? { canonical } : {}) }), source);
@@ -63,7 +63,8 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
       expr("a.3", "A.3", "Wavelength lambda_21", t`\frac{8mcL^2}{3h}`, "m c L h", "Use m, c, L and h.", { positive: ["m", "c", "L", "h"] }),
       expr("b.1", "B.1", "Largest absorbed wavelength", t`\frac{882}{11}\frac{m_ecl^2}{h}`, "m_e c l h", "Use m_e, c, l and h.", { positive: ["m_e", "c", "l", "h"] }),
       num("b.1.value", "B.1", "Largest absorbed wavelength", 647, "nm", "Enter nanometres."),
-      num("b.2", "B.2", "Shift lambda_Cy3 minus lambda_Cy5", -129, "nm", "Enter the signed difference in nanometres. A negative value means a shift to the blue."),
+      // The default wrong value, target + 2|target|, would be +129, which is accepted here.
+      { ...num("b.2", "B.2", "Shift lambda_Cy3 minus lambda_Cy5", -129, "nm", "Enter nanometres. The statement asks for the magnitude of the shift and the official solution gives a shift of 129 nm to the blue, so 129 and the signed difference -129 are both accepted.", { alternatives: ["129"] }), wrong: ["-258"] } as ArchiveKeyPart,
       expr("b.3", "B.3", "Spontaneous emission rate K", t`\frac{16\pi^3}{3}\frac{d^2}{\varepsilon_0h\lambda^3}`, t`d \varepsilon_0 h \lambda`, "Use d, epsilon_0, h and lambda.", { positive: ["d", t`\varepsilon_0`, "h", t`\lambda`] }),
       num("b.4", "B.4", "Fluorescence lifetime tau_Cy5", 3.3, "ns", "Enter nanoseconds.", { absTol: 0.05 }),
       expr("c.1.p", "C.1", "Typical momentum p", t`\sqrt{3mk_BT}`, "m k_B T", "Use m, k_B and T.", { positive: ["m", "k_B", "T"] }),
@@ -110,7 +111,7 @@ export const iphoKeys2021to2025: Record<string, OlympiadKeyEntry> = {
       num("a.1", "A.1", "Image diameter", 26, "µm", "Enter micrometres.", { absTol: 1 }),
       between("a.2", "A.2", "Diffraction maximum diameter", 35, 47, "µm", "Enter micrometres. The official answer is 45 µm with the 1.22 factor, and 37 µm without it is also accepted. The mark scheme gives full marks for 35 to 47 µm.", "45"),
       expr("a.3.formula", "A.3", "Equilibrium CCD temperature, no diffraction", t`\left(\frac{A}{\pi f^2}\right)^{1/4}T_g`, "A f T_g", "Use A, f and T_g. Ignore diffraction, as in the official formula.", { positive: ["A", "f", "T_g"] }),
-      num("a.3", "A.3", "Equilibrium CCD temperature, no diffraction", 530, "K", "Enter kelvin for the estimate that ignores diffraction.", { absTol: 10 }),
+      num("a.3", "A.3", "Equilibrium CCD temperature estimate", 530, "K", "Enter kelvin. The official solution prints two variants and gives full marks to both, 530 K ignoring diffraction and 320 K including it, each within 10 K. Both are accepted.", { absTol: 10, alternatives: ["320"] }),
       num("b.1", "B.1", "Order of magnitude of the source temperature", 1000, "K", "Enter kelvin.", { absTol: 500 }),
       expr("b.2", "B.2", "Total count uncertainty", t`\sqrt{\sigma_r^2+(i_d+p)\tau}`, t`\sigma_r i_d p \tau`, "Use sigma_r, i_d, p and tau.", { positive: [t`\sigma_r`, "i_d", "p", t`\tau`] }),
       between("b.3", "B.3", "Minimum photon rate p", 0.206, 0.25, "1/s", "Enter photons per second. The mark scheme gives full marks for 0.206 to 0.25.", "0.229"),
