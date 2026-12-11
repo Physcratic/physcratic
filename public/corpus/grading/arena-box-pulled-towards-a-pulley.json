@@ -1,0 +1,103 @@
+{
+  "problemId": "arena-box-pulled-towards-a-pulley",
+  "version": "81b2e490bf5a3263b11084d929bd165d5144cbca7654f8797652a6da22fdc2f2",
+  "parts": [
+    {
+      "id": "a.work",
+      "sourcePart": "a",
+      "label": "Work done by the rope on the box",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T",
+        "x_0",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "T, x_0 and h are positive."
+    },
+    {
+      "id": "b.work",
+      "sourcePart": "b",
+      "label": "Work done against friction",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "m",
+        "g",
+        "T",
+        "x_0",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write the answer using the natural logarithm ln, and write mu for μ. All six are positive and T is less than mg."
+    },
+    {
+      "id": "c.speed",
+      "sourcePart": "c",
+      "label": "Speed of the box below the pulley",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

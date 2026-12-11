@@ -1,0 +1,124 @@
+{
+  "problemId": "arena-sliding-rod-and-capacitor",
+  "version": "d8d8c8ebfd6718670a7e0d1e5312d393faaa938e311ce3ed60ea58989a7f9a75",
+  "parts": [
+    {
+      "id": "a.speed",
+      "sourcePart": "a",
+      "label": "Speed of the rod after a long time",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v_0",
+        "B",
+        "L",
+        "C",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0 for the starting speed. You may not need every symbol. All six are positive."
+    },
+    {
+      "id": "b.heat",
+      "sourcePart": "b",
+      "label": "Total heat produced in the resistor",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "v_0",
+        "B",
+        "L",
+        "C",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_0 for the starting speed. You may not need every symbol. All six are positive."
+    },
+    {
+      "id": "c.capacitance",
+      "sourcePart": "c",
+      "label": "Capacitance that stores the most energy",
+      "kind": "numeric",
+      "unit": "F",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

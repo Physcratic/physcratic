@@ -45,6 +45,30 @@ const coverage: Record<string, string[]> = {
   "ice-in-the-flask": ["a.mass", "b.temperature", "c.mass"],
   "the-unknown-pipe": ["a.fundamental", "b.length", "c.fundamental"],
   "two-colours-one-cathode": ["a.work", "b.work", "c.wavelength"],
+  // Set F2, batch 9, 8 December 2026.
+  "crate-on-a-braking-truck": ["a.deceleration", "b.distance", "c.distance"],
+  "jeff-on-a-swing": ["a.option", "b.option", "c.option", "d.option"],
+  "buoy-in-still-water": ["a.period", "b.period", "c.distance"],
+  "water-jet-on-a-cart": ["a.force", "b.speed", "c.speed"],
+  "box-pulled-towards-a-pulley": ["a.work", "b.work", "c.speed"],
+  // Set F2, batch 10, 8 December 2026.
+  "heater-on-a-long-lead": ["a.power", "b.power", "c.resistance"],
+  "a-magnet-and-a-ring": ["a.option", "b.option", "c.option", "d.option"],
+  "sliding-rod-and-capacitor": ["a.speed", "b.heat", "c.capacitance"],
+  "electron-and-photon-wavelengths": ["a.wavelength", "b.ratio", "c.voltage"],
+  "photon-hits-a-free-electron": ["a.wavelength", "b.energy", "c.wavelength"],
+  // Set F2, batch 11, 8 December 2026.
+  "cork-in-a-warm-bottle": ["a.temperature", "b.temperature", "c.fraction"],
+  "pulses-on-a-stretched-cord": ["a.option", "b.option", "c.option", "d.option"],
+  "insulating-a-shed-wall": ["a.flux", "b.temperature", "c.thickness"],
+  "driving-towards-a-cliff": ["a.frequency", "b.beat", "c.frequency"],
+  "pumping-up-a-tyre": ["a.pressure", "b.pressure", "c.strokes"],
+  // Set F2, batch 12, 8 December 2026.
+  "parcel-from-a-rising-drone": ["a.time", "b.time", "c.speed"],
+  "coin-on-a-speeding-turntable": ["a.time", "b.time", "c.acceleration"],
+  "lens-mirror-and-pool": ["a.option", "b.option", "c.option", "d.option"],
+  "light-through-a-lens-twice": ["a.distance", "b.magnification", "c.distance"],
+  "light-and-heavy-strings-joined": ["a.frequency", "b.frequency", "c.ratio"],
 };
 test("explicit disposition for every requested Arena result and all 12 Quick practice problems", () => {
   // Every Arena problem in the catalogue and every Quick practice problem has one definition.

@@ -1,0 +1,59 @@
+{
+  "problemId": "arena-electron-and-photon-wavelengths",
+  "version": "56e16d87b4a3ca1690b48bc4a93a14a5df03175302db8ddae4e582c43218a123",
+  "parts": [
+    {
+      "id": "a.wavelength",
+      "sourcePart": "a",
+      "label": "Electron’s de Broglie wavelength at 150 V",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "b.ratio",
+      "sourcePart": "b",
+      "label": "Photon energy divided by the electron’s kinetic energy",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "c",
+        "K"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m for the electron’s mass and K for its kinetic energy. m, c and K are positive."
+    },
+    {
+      "id": "c.voltage",
+      "sourcePart": "c",
+      "label": "Accelerating potential difference for a ratio of 50",
+      "kind": "numeric",
+      "unit": "V",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}
