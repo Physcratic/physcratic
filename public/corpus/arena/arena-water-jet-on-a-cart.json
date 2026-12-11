@@ -1,0 +1,32 @@
+{
+  "id": "arena-water-jet-on-a-cart",
+  "title": "Water Jet on a Cart",
+  "topic": "Mechanics",
+  "tags": [
+    "Momentum transfer",
+    "Fluid flow",
+    "Newton’s laws"
+  ],
+  "summary": "A water jet pushes a cart along a track by hitting a plate on it. Find the force, the best speed for power and the speed it approaches.",
+  "statement": "A fixed nozzle sends a horizontal jet of water, of cross-sectional area $$A$$ and speed $$u$$, straight at a flat vertical plate. The plate is fixed to a cart that rolls along a straight level track in the direction of the jet. When the water hits the plate it spreads out sideways over it and leaves the plate with no velocity along the jet, relative to the plate. Water has density $$\\rho$$. The jet keeps its speed and its cross-section all the way to the plate. Ignore the fall of the jet under gravity.\n\n## (a)\n\nThe cart moves away from the nozzle at speed $$v$$, with $$0\\le v<u$$. Find the force of the water on the plate in terms of $$\\rho$$, $$A$$, $$u$$ and $$v$$.\n\n## (b)\n\nFind the cart speed $$v$$ at which the water delivers power to the cart at the greatest rate. Give it in terms of $$u$$.\n\n## (c)\n\nTake $$A=2.0\\ \\mathrm{cm^2}$$, $$u=12\\ \\mathrm{m/s}$$ and $$\\rho=1000\\ \\mathrm{kg/m^3}$$. Rolling resistance on the cart is a constant force of $$4.5\\ \\mathrm N$$ against its motion. The cart starts from rest and speeds up. Find the speed it approaches.",
+  "solution": "## (a)\n\nWork in the frame of the cart, which moves at a steady speed $$v$$. In that frame the jet comes in at speed $$u-v$$, so water reaches the plate at the mass rate\n\n$$\\frac{dm}{dt}=\\rho A(u-v).$$\n\nEach kilogram arrives with velocity $$u-v$$ along the jet and leaves with none, so it loses momentum $$u-v$$. The force is the rate of loss of momentum:\n\n$$\\boxed{F=\\rho A(u-v)^2.}$$\n\nA common slip is to use the mass rate $$\\rho Au$$ that leaves the nozzle. Water leaves the nozzle at that rate, but while the cart moves away the jet between them gets longer, so less water reaches the plate.\n\n## (b)\n\nThe power delivered to the cart is\n\n$$P=Fv=\\rho A(u-v)^2v.$$\n\nSetting $$dP/dv=0$$ gives\n\n$$\\rho A(u-v)(u-3v)=0.$$\n\nThe root $$v=u$$ gives zero power, so the greatest power is at\n\n$$\\boxed{v=\\frac u3.}$$\n\n## (c)\n\nAt the speed the cart approaches, the water force equals the rolling resistance $$f$$:\n\n$$\\rho A(u-v)^2=f,\\qquad u-v=\\sqrt{\\frac f{\\rho A}}=\\sqrt{\\frac{4.5}{1000\\times2.0\\times10^{-4}}}\\ \\mathrm{m/s}=4.7\\ \\mathrm{m/s}.$$\n\nAt rest the water force is $$\\rho Au^2=29\\ \\mathrm N$$, more than $$4.5\\ \\mathrm N$$, so the cart does start and speeds up towards this speed.\n\n$$\\boxed{v=12-4.7\\approx7.3\\ \\mathrm{m/s}.}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "Force is the rate at which the plate takes momentum from the water. Look at it from the cart, where the plate is at rest.",
+      "In the cart’s frame the jet arrives at speed $$u-v$$. How much mass reaches the plate each second at that speed?",
+      "Mass rate $$\\rho A(u-v)$$ times the momentum lost per kilogram, $$u-v$$, gives the force."
+    ],
+    "b": [
+      "The power the water gives the cart is the force on the plate times the cart’s speed.",
+      "Write $$P=\\rho A(u-v)^2v$$ and find where its derivative with respect to $$v$$ is zero.",
+      "The derivative is $$\\rho A(u-v)(u-3v)$$. One root gives zero power, so take the other."
+    ],
+    "c": [
+      "At a steady speed the net force on the cart is zero. Which two forces balance?",
+      "Set $$\\rho A(u-v)^2$$ equal to $$4.5\\ \\mathrm N$$. Remember that $$2.0\\ \\mathrm{cm^2}=2.0\\times10^{-4}\\ \\mathrm{m^2}$$.",
+      "You should find $$u-v=\\sqrt{22.5}\\ \\mathrm{m/s}$$. Subtract that from $$12\\ \\mathrm{m/s}$$."
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "arena-buoy-in-still-water",
+  "title": "Buoy in Still Water",
+  "topic": "Mechanics",
+  "tags": [
+    "Oscillations",
+    "Buoyancy",
+    "Hydrostatics"
+  ],
+  "summary": "A cylindrical buoy bobs up and down after a push. Find its period and how far it can be pushed before the motion changes.",
+  "statement": "A buoy is a closed cylinder of height $$H$$, cross-sectional area $$A$$ and mass $$m$$. Weights at its base keep it floating upright, with its axis vertical, in still water of density $$\\rho$$. Bob pushes the buoy straight down and lets it go, and it bobs up and down. Ignore the drag of the water, the water that moves along with the buoy, and any waves. The buoy stays upright. The free-fall acceleration is $$g$$.\n\n## (a)\n\nFind the period of the bobbing when the oscillations are small. Give it in terms of $$m$$, $$\\rho$$, $$A$$ and $$g$$.\n\n## (b)\n\nTake $$m=45\\ \\mathrm{kg}$$, $$A=0.050\\ \\mathrm{m^2}$$, $$\\rho=1000\\ \\mathrm{kg/m^3}$$ and $$g=9.8\\ \\mathrm{m/s^2}$$. Find the period.\n\n## (c)\n\nThe buoy of part (b) has height $$H=1.5\\ \\mathrm m$$. Bob pushes it down a distance $$s$$ below its resting position and releases it from rest. Find the largest $$s$$ for which the motion is simple harmonic all the time.",
+  "solution": "## (a)\n\nAt rest the buoy floats with a depth $$d$$ under water, where the buoyant force balances the weight:\n\n$$\\rho Adg=mg,\\qquad d=\\frac m{\\rho A}.$$\n\nLet $$y$$ be how far the buoy is below its resting position. The depth under water is then $$d+y$$, and the net upward force is\n\n$$\\rho A(d+y)g-mg=\\rho Agy.$$\n\nThis is a restoring force proportional to $$y$$, like a spring of stiffness $$k=\\rho Ag$$. So the motion is simple harmonic with period\n\n$$\\boxed{T=2\\pi\\sqrt{\\frac{m}{\\rho Ag}}.}$$\n\nThe same result reads $$T=2\\pi\\sqrt{d/g}$$, which is the period of a simple pendulum of length $$d$$.\n\n## (b)\n\nThe resting depth is $$d=45/(1000\\times0.050)\\ \\mathrm m=0.90\\ \\mathrm m$$, so\n\n$$T=2\\pi\\sqrt{\\frac{0.90}{9.8}}\\ \\mathrm s=1.9\\ \\mathrm s.$$\n\n$$\\boxed{T\\approx1.9\\ \\mathrm s.}$$\n\n## (c)\n\nThe restoring force stays $$\\rho Agy$$ only while the waterline is somewhere on the side of the buoy. Released from rest at $$y=s$$, simple harmonic motion takes the buoy from $$s$$ below its resting position to $$s$$ above it.\n\nAt the bottom of the motion the depth under water is $$d+s$$, and this must not be more than $$H$$, or the top goes under. At the top of the motion the depth is $$d-s$$, and this must not be less than zero, or the base comes out. So\n\n$$s\\le H-d=0.60\\ \\mathrm m,\\qquad s\\le d=0.90\\ \\mathrm m.$$\n\nThe first limit is the tighter one.\n\n$$\\boxed{s=0.60\\ \\mathrm m.}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "First find how deep the buoy floats at rest. The buoyant force there equals the weight.",
+      "Push the buoy down a further distance $$y$$. The extra volume under water is $$Ay$$, so the extra buoyant force is $$\\rho Agy$$.",
+      "A restoring force $$ky$$ on a mass $$m$$ gives a period $$2\\pi\\sqrt{m/k}$$. Here $$k=\\rho Ag$$."
+    ],
+    "b": [
+      "Put the numbers into your result from part (a), or first find the resting depth $$m/(\\rho A)$$.",
+      "The resting depth is $$0.90\\ \\mathrm m$$, and the period is the same as for a pendulum of that length.",
+      "Work out $$2\\pi\\sqrt{0.90/9.8}$$ in seconds and round to two significant figures."
+    ],
+    "c": [
+      "The restoring force $$\\rho Agy$$ holds only while the waterline is on the side of the buoy. What could change that?",
+      "Released from rest at $$s$$ below its resting position, the buoy swings to $$s$$ above it. Check the top going under and the base coming out.",
+      "The resting depth is $$0.90\\ \\mathrm m$$ and the buoy is $$1.5\\ \\mathrm m$$ tall. Compare $$H-d$$ with $$d$$ and take the smaller."
+    ]
+  }
+}

@@ -10,8 +10,9 @@ const t = String.raw;
 const label = (part: ArchiveKeyPart, sourcePart: string): ArchiveKeyPart => ({ ...part, sourcePart });
 const expr = (id: string, source: string, title: string, key: string, symbols: string, help: string, options: Parameters<typeof expression>[5] = {}) =>
   label(expression(id, title, key, symbols, help, { positive: symbols.split(/\s+/).filter(Boolean), ...options }), source);
-const num = (id: string, source: string, title: string, target: number, unit: string, help: string, relTol = 0.01) =>
-  label(numeric(id, title, target, unit, { relTol, help }), source);
+/** alternatives: a second accepted value, such as the value implied where the official solution prints an error. Each is judged with relTol around itself. */
+const num = (id: string, source: string, title: string, target: number, unit: string, help: string, relTol = 0.01, alternatives: string[] = []) =>
+  label(numeric(id, title, target, unit, { relTol, help, alternatives }), source);
 const manual = (id: string, source: string, title: string, help: string) => label(review(id, title, help), source);
 
 export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
@@ -55,8 +56,8 @@ export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
     num("3.3", "3.3", "Taper ratio A_G/A_S", 1.623, "", "Enter the dimensionless ratio."),
     expr("3.4", "3.4", "Counterweight mass m_C", t`\rho*A_S*L_C*\exp(R^2/(2*L_C*R_G^3)*((2*R_G^3+R^3)/R-(2*R_G^3+(R_G+h_C)^3)/(R_G+h_C)))/(R^2*(R_G+h_C)/R_G^3*(1-(R_G/(R_G+h_C))^3))`, t`\rho A_S L_C R R_G h_C`, "Use L_C=sigma/(rho*g), with rho, A_S, R, R_G and h_C.", { ranges: { R: [1, 2], R_G: [3, 5], h_C: [0.5, 3], L_C: [1, 5] } }),
     num("4.1", "4.1", "Critical release radius r_C", 53200, "km", "Enter kilometres from the Earth's centre."),
-    num("4.2.min", "4.2", "Minimum distance from the Sun", 0.43, "AU", "Enter astronomical units.", 0.02),
-    num("4.2.max", "4.2", "Maximum distance from the Sun", 5.3, "AU", "Enter astronomical units.", 0.02),
+    num("4.2.min", "4.2", "Minimum distance from the Sun", 0.43, "AU", "Enter astronomical units. The printed 0.43 AU could not be reproduced. With the 107000 km tower in the statement the official method gives about 0.37 AU.", 0.02),
+    num("4.2.max", "4.2", "Maximum distance from the Sun", 5.3, "AU", "Enter astronomical units. The printed 5.3 AU could not be reproduced. With the 107000 km tower in the statement the official method gives about 3.9 AU.", 0.02),
   ],
   "apho-2018-t3": [
     expr("a1.1", "A1.1", "Temperature T(x)", t`T_1+(\rho*L*I^2/(2*k*S^2)-(T_1-T_2)/L)*x-\rho*I^2*x^2/(2*k*S^2)`, t`T_1 T_2 \rho L I k S x`, "Use T_1, T_2, rho, L, I, k, S and x."),
@@ -117,11 +118,11 @@ export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
     manual("a.3", "A.3", "Particle continuity relation", "Write the relation between fluxes at s_1 and s_2 and the injection term. Compare with the official solution. This is self-review."),
     manual("a.4", "A.4", "Energy flux relation", "Write the relation between energy fluxes at s_1 and s_2 and the injection term. Compare with the official solution. This is self-review."),
     num("a.5", "A.5", "dP_j/ds", 0, "", "Enter the value of the derivative."),
-    num("a.6.m1", "A.6", "Mass flux into the jet", 2.8e10, "Mt/s", "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution accepts one or two significant figures.", 0.1),
-    num("a.6.m2", "A.6", "Mass flux out of the jet", 5.2e10, "Mt/s", "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution accepts one or two significant figures.", 0.1),
+    num("a.6.m1", "A.6", "Mass flux into the jet", 2.8e10, "Mt/s", "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution gives 2.8e19 kg/s, so that number in kilograms per second is also accepted. The official solution accepts one or two significant figures.", 0.1, ["2.8e19"]),
+    num("a.6.m2", "A.6", "Mass flux out of the jet", 5.2e10, "Mt/s", "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution gives 5.2e19 kg/s, so that number in kilograms per second is also accepted. The official solution accepts one or two significant figures.", 0.1, ["5.2e19"]),
     num("a.7", "A.7", "Total momentum flux", 1.9e27, "kg m/s^2", "Enter the numerical value.", 0.03),
     num("a.8", "A.8", "Force from external pressure", 8.2e26, "N", "Enter newtons.", 0.03),
-    num("a.9", "A.9", "Percentage difference", 40, "%", "Enter the percentage given by the official solution.", 0.1),
+    num("a.9", "A.9", "Percentage difference", 40, "%", "Enter the percentage given by the official solution. Its own printed values Pi = 1.9e27 N and F_Pr = 8.2e26 N give 132 % relative to F_Pr, or 57 % relative to Pi, so compare your working with the official one.", 0.1),
     manual("b.1", "B.1", "Energy per volume", "Write the integral over the energy distribution and compare with the official solution. This is self-review."),
     manual("b.2", "B.2", "Rate of change of momentum", "Give the integral expression for the momentum transfer to the wall. This is self-review."),
     expr("b.3", "B.3", "Pressure P", "E/(3*V)", "E V", "Use E for the total internal energy and V for the volume."),
@@ -271,7 +272,7 @@ export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
     expr("d.1", "D.1", "Apparent height H'", t`R+h-(R+h)^2/(R+H)/\cos(d/R)`, "R h H d", "Use R, h, H and d. The official small angle forms are also accepted.", { ranges: { R: [50, 60], h: [0.5, 1], H: [2, 4], d: [1, 5] }, alternatives: ["R+h-(R+h)^2/(R+H)*(1+d^2/(2*R^2))", "H-h-d^2/(2*R)"] }),
     num("d.1.kanchenjunga", "D.1", "Apparent height of Kanchenjunga", 6096, "m", "Enter metres."),
     num("d.1.everest", "D.1", "Apparent height of Everest", 4534, "m", "Enter metres."),
-    num("e.1", "E.1", "Everest intensity relative to Kanchenjunga", 0.093, "", "Enter the ratio."),
+    num("e.1", "E.1", "Everest intensity relative to Kanchenjunga", 0.093, "", "Enter the ratio. The official marking accepts plus or minus 10 %, and 5 % is accepted here.", 0.05),
     manual("e.1.visible", "E.1", "Is Everest visible", "Say whether Everest is visible and why. This is self-review."),
     expr("f.1.formula", "F.1", "Length L_p", t`r*\rho/(6*\rho_p)`, t`r \rho \rho_p`, "Use r, rho and rho_p."),
     num("f.1.value", "F.1", "Length L_p", 50, "km", "Enter kilometres.", 0.02),
@@ -298,7 +299,7 @@ export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
     expr("c.1.f", "C.1", "Air drag force F_air", t`\rho_h*v_h^2*S`, t`\rho_h v_h S`, "Use rho_h, v_h and S."),
     expr("c.1.u", "C.1", "Descent speed u_air", t`2*\rho_0*S*\sqrt{g_0*R_E^3}/M_S*(1+z_h)^{1/2}*\exp(-h*(1-z_h)/h_0)`, t`\rho_0 S g_0 R_E M_S z_h h h_0`, "Use rho_0, S, g_0, R_E, M_S, z_h, h and h_0.", { ranges: { z_h: [0.05, 0.2] } }),
     expr("c.1.h", "C.1", "Descent per revolution H_air", t`4*\pi*S*R_E^2/M_S*\rho_0*(1+z_h)^2*\exp(-h*(1-z_h)/h_0)`, t`S R_E M_S \rho_0 z_h h h_0`, "Use S, R_E, M_S, rho_0, z_h, h and h_0.", { ranges: { z_h: [0.05, 0.2] } }),
-    expr("c.2", "C.2", "Fall time T_air", t`M_S*h_0/(2*\rho_0*S*\sqrt{g_0*R_E^3})*(1-h/(2*R_E))*\exp(h/h_0)`, t`M_S h_0 \rho_0 S g_0 R_E h`, "Use M_S, h_0, rho_0, S, g_0, R_E and h.", { ranges: { h: [1, 3], h_0: [0.5, 1], R_E: [5, 10] } }),
+    expr("c.2", "C.2", "Fall time T_air", t`M_S*h_0/(2*\rho_0*S*\sqrt{g_0*R_E^3})*(1-h/(2*R_E))*\exp(h/h_0)`, t`M_S h_0 \rho_0 S g_0 R_E h`, "Use M_S, h_0, rho_0, S, g_0, R_E and h. This is the official approximation. Its exponent h/h_0 drops the factor (1 - h/R_E) that the same solution keeps in eq (8), which eq (9) shows changes the density about 7.5 times at 400 km.", { ranges: { h: [1, 3], h_0: [0.5, 1], R_E: [5, 10] } }),
     expr("d.1.f", "D.1", "Ion drag force F_ion", t`\rho_{ion}*S*v_h^2/2`, t`\rho_{ion} S v_h`, "Use rho_ion, S and v_h."),
     expr("d.1.rho", "D.1", "Ion density rho_ion", t`\mu_{ion}*n_{ion}/N_A`, t`\mu_{ion} n_{ion} N_A`, "Use mu_ion, n_ion and N_A."),
     expr("d.2.u", "D.2", "Descent speed u_ion", t`\rho_{ion}*S*\sqrt{g_0*R_E^3}/M_S*(1+z_h)^{1/2}`, t`\rho_{ion} S g_0 R_E M_S z_h`, "Use rho_ion, S, g_0, R_E, M_S and z_h."),
@@ -306,7 +307,7 @@ export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
     expr("e.1", "E.1", "Induced current I_ind", t`e*S*n_{ion}*\sqrt{g_0*R_E/(1+z_h)}`, t`e S n_{ion} g_0 R_E z_h`, "Use e, S, n_ion, g_0, R_E and z_h."),
     expr("e.2", "E.2", "Braking force F_ind", t`e*B*S^{3/2}*n_{ion}*\sqrt{g_0*R_E/(1+z_h)}`, t`e B S n_{ion} g_0 R_E z_h`, "Use e, B, S, n_ion, g_0, R_E and z_h. Take the average of sin phi as 1, as the official solution does."),
     expr("e.3.u", "E.3", "Descent speed u_ind", t`2*n_{ion}*e*B*S^{3/2}*R_E/M_S*(1+z_h)`, t`n_{ion} e B S R_E M_S z_h`, "Use n_ion, e, B, S, R_E, M_S and z_h."),
-    expr("e.3.h", "E.3", "Descent per revolution H_ind", t`4*\pi*e*B*(S*R_E)^{3/2}/(M_S*\sqrt{g_0})*(1+z_h)^{5/2}`, "e B S R_E M_S g_0 z_h", "Enter the expression as the official solution prints it. Use e, B, S, R_E, M_S, g_0 and z_h."),
+    expr("e.3.h", "E.3", "Descent per revolution H_ind", t`4*\pi*e*B*(S*R_E)^{3/2}/(M_S*\sqrt{g_0})*(1+z_h)^{5/2}`, t`e B S R_E M_S g_0 z_h n_{ion}`, "Use e, B, S, R_E, M_S, g_0, z_h and n_ion. The official solution prints this without n_ion, but eq (34) times tau_h gives a factor n_ion, and without it the result has units of m^4 rather than m. Both forms are accepted.", { alternatives: [t`4*\pi*n_{ion}*e*B*(S*R_E)^{3/2}/(M_S*\sqrt{g_0})*(1+z_h)^{5/2}`] }),
     manual("f.1", "F.1", "Table 1", "Fill Table 1 and compare with the official table. The official values use n_ion=10^13 per cubic metre. This is self-review."),
     manual("f.2", "F.2", "Table 2", "Fill Table 2 and compare with the official table. This is self-review."),
     manual("f.3", "F.3", "Ranking of the processes", "Rank the three processes above 380 km. This is self-review."),
@@ -336,14 +337,14 @@ export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
   ],
   "apho-2023-t3": [
     expr("a.1.formula", "A.1", "Collapse time estimate", t`R_0*\sqrt{\rho/(p_{\infty}-p_v)}`, t`R_0 \rho p_{\infty} p_v`, "Use R_0, rho, p_infty and p_v.", { ranges: { [t`p_{\infty}`]: [3, 5], p_v: [0.5, 2] } }),
-    num("a.1.value", "A.1", "Collapse time for R_0=1 mm", 0.1, "s", "Enter the value the official solution prints, in seconds.", 0.2),
+    num("a.1.value", "A.1", "Collapse time for R_0=1 mm", 0.1, "s", "Enter seconds. The official solution prints 0.1 s, but R_0 = 1 mm with the table values gives 1.0e-4 s. Both are accepted.", 0.2, ["1.0e-4"]),
     expr("a.2.q0.formula", "A.2", "Air partial pressure q_0", t`p_{\infty}-p_v+2*\sigma/R_0`, t`p_{\infty} p_v \sigma R_0`, "Use p_infty, p_v, sigma and R_0."),
-    num("a.2.q0", "A.2", "Air partial pressure q_0", 170, "kPa", "Enter the value the official solution prints, in kilopascals.", 0.05),
-    num("a.2.pc", "A.2", "Critical pressure p_c", 700, "Pa", "Enter pascals.", 0.15),
+    num("a.2.q0", "A.2", "Air partial pressure q_0", 170, "kPa", "Enter kilopascals. The official solution prints 170 kPa, but p_inf - p_v + 2 sigma/R_0 with the table values gives 113 kPa. Both are accepted.", 0.05, ["113"]),
+    num("a.2.pc", "A.2", "Critical pressure p_c", 700, "Pa", "Enter pascals. The official 700 Pa follows from its q_0 of 170 kPa. With q_0 = 113 kPa from the table values p_c is about 330 Pa. Both are accepted.", 0.15, ["330"]),
     manual("b.1", "B.1", "Bubble equation", "Derive the equation for R, R' and R'' with the vapour and adiabatic air terms. This is self-review."),
     num("b.2.speed", "B.2", "Terminal growth speed", 1.24, "m/s", "Enter metres per second.", 0.02),
     num("b.2.time", "B.2", "Time to reach the terminal speed", 0.1, "μs", "Enter microseconds.", 0.3),
-    num("b.3", "B.3", "Minimum radius before rebound", 0.4, "μm", "Enter micrometres.", 0.25),
+    num("b.3", "B.3", "Minimum radius before rebound", 0.4, "μm", "Enter micrometres. The official solution uses q_0 of about 10 Pa in eq (29), but that formula with the table values gives 13.8 kPa, so compare your working with the official one.", 0.25),
     num("b.4", "B.4", "Exponent alpha", 0.4, "", "Enter alpha. 2/5 is accepted."),
     expr("b.5.formula", "B.5", "Natural frequency f_0", t`1/(2*\pi*R_0)*\sqrt{((3*\gamma-1)*q_0+p_{\infty}-p_v)/\rho}`, t`R_0 \gamma q_0 p_{\infty} p_v \rho`, "Use R_0, gamma, q_0, p_infty, p_v and rho.", { ranges: { [t`\gamma`]: [1, 2], p_v: [0.5, 1] } }),
     num("b.5.value", "B.5", "Natural frequency for R_0=0.1 mm", 33, "kHz", "Enter kilohertz.", 0.05),
@@ -391,11 +392,11 @@ export const aphoKeys2018to2025: Record<string, OlympiadKeyEntry> = {
     num("d.2", "D.2", "Total radio luminosity", 9e37, "W", "Enter watts.", 0.05),
     num("d.3", "D.3", "Ratio to the solar luminosity", 2.3e11, "", "Enter the ratio.", 0.05),
     num("e.1.energy", "E.1", "Electron mass energy", 0.5, "MeV", "Enter megaelectronvolts.", 0.05),
-    num("e.1.wavelength", "E.1", "Wavelength of that energy", 2e-6, "nm", "Enter the value the official solution prints, in nanometres.", 0.25),
-    num("e.2", "E.2", "Power from one solar mass per year", 5.7e39, "W", "Enter watts.", 0.05),
+    num("e.1.wavelength", "E.1", "Wavelength of that energy", 2e-6, "nm", "Enter nanometres. The official solution prints 0.000002 nm, but hc divided by 0.511 MeV is 2.43e-3 nm. Both are accepted.", 0.25, ["2.43e-3"]),
+    num("e.2", "E.2", "Power from one solar mass per year", 5.7e39, "W", "Enter watts. The official solution states W = mc^2/2 but evaluates mc^2, which gives 5.7e39 W. Its own formula gives 2.83e39 W. Both are accepted.", 0.05, ["2.83e39"]),
     num("f.1", "F.1", "Ratio U_e/U_b at the minimum", 4 / 3, "", "Enter the ratio."),
-    num("f.2.energy", "F.2", "Magnetic energy U_b", 3e38 / 14, "J", "Enter joules."),
-    num("f.2.field", "F.2", "Magnetic field B", 2.3e-7, "T", "Enter tesla.", 0.03),
+    num("f.2.energy", "F.2", "Magnetic energy U_b", 3e38 / 14, "J", "Enter joules. The official solution rounds U = 4.5e37 J up to 5e37 J. Starting from 4.5e37 J gives 1.93e37 J, which is also accepted.", 0.12),
+    num("f.2.field", "F.2", "Magnetic field B", 2.3e-7, "T", "Enter tesla. The official solution rounds U = 4.5e37 J up to 5e37 J. Starting from 4.5e37 J gives 2.20e-7 T, which is also accepted.", 0.06),
   ],
   "apho-2025-t1": [
     num("a.1.beta", "A.1", "Exponent beta", 2, "", "Enter beta.", 0),

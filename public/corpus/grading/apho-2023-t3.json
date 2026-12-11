@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2023-t3",
-  "version": "433343fdec0e81ec02cb53c60f5ec7003fdbea296d2f4c0d8f6f89f884ba02f8",
+  "version": "f35bcded2d32085e8512abc58dc00351f6976306f12548ea570c2319659ac621",
   "parts": [
     {
       "id": "a.1.formula",
@@ -54,7 +54,7 @@
       "unit": "s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the value the official solution prints, in seconds."
+      "help": "Enter seconds. The official solution prints 0.1 s, but R_0 = 1 mm with the table values gives 1.0e-4 s. Both are accepted."
     },
     {
       "id": "a.2.q0.formula",
@@ -104,7 +104,7 @@
       "unit": "kPa",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the value the official solution prints, in kilopascals."
+      "help": "Enter kilopascals. The official solution prints 170 kPa, but p_inf - p_v + 2 sigma/R_0 with the table values gives 113 kPa. Both are accepted."
     },
     {
       "id": "a.2.pc",
@@ -114,7 +114,7 @@
       "unit": "Pa",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter pascals."
+      "help": "Enter pascals. The official 700 Pa follows from its q_0 of 170 kPa. With q_0 = 113 kPa from the table values p_c is about 330 Pa. Both are accepted."
     },
     {
       "id": "b.1",
@@ -154,7 +154,7 @@
       "unit": "μm",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter micrometres."
+      "help": "Enter micrometres. The official solution uses q_0 of about 10 Pa in eq (29), but that formula with the table values gives 13.8 kPa, so compare your working with the official one."
     },
     {
       "id": "b.4",

@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2022-t3",
-  "version": "f1a346e7b055dd4e500d388b4e06f3b3a22f7a5c7d2a1fb2273afe9741545fc0",
+  "version": "a272ddd1f905a2e56bc4441001bb1c59530a641dc61a1c10ee12df93747d83ba",
   "parts": [
     {
       "id": "a.1",
@@ -511,7 +511,7 @@
       "unit": "",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the ratio."
+      "help": "Enter the ratio. The official marking accepts plus or minus 10 %, and 5 % is accepted here."
     },
     {
       "id": "e.1.visible",

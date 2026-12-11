@@ -1,3 +1,14 @@
+## APhO 2018 to 2025 keys accept the value behind official errors (11 December 2026)
+
+- **Problem.** Several keys in `lib/olympiad/keys-apho-2018-2025.ts` copied an official error as printed, with no note, so a correct answer was rejected. Each row was re-derived from the problem's own data on the cited page before any edit.
+- **Helper.** The file's `num` helper now takes an optional list of alternative values and passes it to `numeric()`, the same way #484 did for the other key files. Each alternative is judged with the part's own relative tolerance.
+- **Second value accepted, with a help note.** apho-2024-t3 e.2 also accepts 2.83e39 W (W = mc^2/2, the official evaluates mc^2). apho-2024-t3 e.1.wavelength also accepts 2.43e-3 nm (hc over 0.511 MeV, the official prints 0.000002 nm). apho-2023-t3 a.1.value also accepts 1.0e-4 s, a.2.q0 also accepts 113 kPa and a.2.pc also accepts 330 Pa (Table 1 values, the official uses q_0 = 170 kPa). apho-2019-t2 a.6.m1 and a.6.m2 also accept the official kg/s numbers 2.8e19 and 5.2e19 in the Mt/s box. apho-2023-t1 e.3.h declares n_ion and also accepts the printed form multiplied by n_ion, which eq (34) times tau_h gives.
+- **Widened.** apho-2024-t3 f.2.energy 1% to 12% and f.2.field 3% to 6%, so the route from 4.5e37 J (1.93e37 J, 2.20e-7 T) passes. apho-2022-t3 e.1 1% to 5%. The official marking allows 10%.
+- **Help note only.** apho-2018-t2 4.2.min and 4.2.max (the 107000 km tower gives about 0.37 and 3.9 AU, the printed 0.43 and 5.3 AU could not be reproduced), apho-2019-t2 a.9 (the printed Pi and F_Pr give 132 % or 57 %, not 40 %), apho-2023-t3 b.3 (eq (29) gives 13.8 kPa, not 10 Pa) and apho-2023-t1 c.2 (the official approximation drops the (1 - h/R_E) factor eq (9) says changes the density about 7.5 times). Accepted values and tolerances are unchanged.
+- **Generated files.** `pnpm run build:arena` rewrote six files in `public/corpus/grading/`. Their sizes and hashes are updated in `lib/corpus/import-manifest.json`. No part id changed.
+- **Pinned files.** The four lists CI checks pass and list none of these files.
+- **Tests.** `lib/olympiad-key-alternatives.test.ts` gains seven two-value cases, three widened-band cases, the n_ion form and the note-only parts keeping no alternative. Typecheck, lint, `pnpm run test:server` (1670 pass, 0 fail) and `pnpm test:ui` (566 pass, 0 fail).
+
 ## Google sign-in release reconciliation (11 December 2026)
 
 Draft PR #357 retains the main email verification success and failed-link recovery notices alongside the default-off Google controls. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) records the owner-side approvals, accepted installer and verifier pins, independent postflight, default-off deployment and individual Gmail activation. Keep the 3/10 limits, all 19 holds and the Integration fence. GitHub checks are authoritative for the final draft head.
@@ -121,6 +132,21 @@ CI at `7fb71cd` passed 17 of 18 checks. The public library workflow reached its 
 - **Verified.** `tests/pdf-accessibility.browser.mjs` against a local build with the K1 key files checked out into a scratch worktree (not pushed): 7 cases pass, and ipho-2009-t1 pads show the new names. The same run with the old `answer-palette.ts` fails on `label-content-name-mismatch`. Typecheck, lint, server and UI unit suites, native archive manifest and package checks. The signed-in sweep on a throwaway local PostgreSQL has 0 failures. The guest sweep has 4, all sideways scroll at 768 (html 776px) on home, library, archive and topic pages, caused by the site header's button row, which this change does not touch.
 - **Not checked.** A real screen reader. ipho-2016-t1 has no answer fields on this base, so its g_E, R_E and omega_ss chips were checked through the unit and harness tests only.
 
+## Arena set F2, 20 original problems (9 December 2026)
+
+PR #429 adds 20 original Arena problems from four author batches (`lib/arena/source-09.ts` to `source-12.ts`, keys in `lib/archive-grading/source-09.ts` to `source-12.ts`), all imported on 8 December 2026. Four are sets of short questions with numbered options. None has a figure. The owner set the ratings on 7 December 2026, in `f2OwnerRatings` in `lib/owner-ratings.ts`. Originals are rated 500 to 1300 in steps of 25. Every other problem keeps steps of 50 and imported problems keep the 800 floor.
+
+- Mechanics: Crate on a Braking Truck 600, Jeff on a Swing 600 (options), Buoy in Still Water 725, Water Jet on a Cart 925, Box Pulled Towards a Pulley 1100, Parcel from a Rising Drone 550, Coin on a Speeding Turntable 975.
+- Electromagnetism: Heater on a Long Lead 550, A Magnet and a Ring 700 (options), Sliding Rod and Capacitor 1050.
+- Modern physics: Electron and Photon Wavelengths 650, Photon Hits a Free Electron 900.
+- Thermodynamics: Cork in a Warm Bottle 550, Insulating a Shed Wall 700, Pumping Up a Tyre 1150.
+- Waves: Pulses on a Stretched Cord 650 (options), Driving Towards a Cliff 875, Light and Heavy Strings Joined 1250.
+- Optics: Lens, Mirror and Pool 700 (options), Light Through a Lens Twice 800.
+
+Test changes. `lib/problem-archive.test.ts` allows steps of 25 for originals only and pins the 20 ratings against the ids of the four source files. `lib/arena.test.ts` lets a statement skip mathematics only when the problem is an original and every key part is a numbered option, which today is only Pulses on a Stretched Cord, and every solution still needs mathematics. `lib/archive-grading.test.ts` gains the 20 coverage entries. Two browser tests now page past the larger catalogue, because the list is sorted by rating and 19 of the new problems sit below the 1200 rated authored fixtures: `tests/unified-arena.browser.mjs` finds the authored cards through its fixture search, and `tests/arena-personalization.browser.mjs` pages forward until the completed problem shows. The archive check snapshot only gained 80 lines.
+
+Deploy gate. Migration 0031 from #418 was applied in Production on 11 December 2026, so comments on the 20 new problem ids are accepted and this no longer waits for it. On 11 December 2026 the branch was brought up to date with main, keeping both the F2 ratings and main's APhO A2 and EuPhO A3 owner ratings.
+
 ## Error copy, hints, lead-in parts, solution PDFs, Android delete, CI suites and archive keys (9 December 2026)
 
 Twelve merged PRs, recorded together. #418 already has its own entry above, "Arena comment key pattern migration 0031".
@@ -214,14 +240,6 @@ Review fixes: a selected Appearance option is outlined and its radio filled in t
 The server display name limit stays 80 with no server change. The client rule of 30 characters when a name changes is part 2.
 
 Tests: `pnpm test:ui` (436) and `pnpm run test:server` (1262) pass. Typecheck and lint are clean. On a local build with a disposable PostgreSQL: `tests/community-achievements.browser.mjs`, `tests/community-verification.browser.mjs` and `tests/community-profile.browser.mjs` in CI's guard-only mode pass. `SWEEP=1 node tests/solve-contrast.browser.mjs` passes guest and signed in.
-
-## Google sign-in (4 December 2026)
-
-The independent draft `codex/google-sign-in` adds default-off native Better Auth Google sign-in, Terms and profile signup, with both linking paths disabled. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md). Disposable PostgreSQL and synthetic Google tests cover signup, parallel callback replay, identity and email conflicts, account restrictions, existing password recovery and the existing deletion proof. The draft PR checks are authoritative for the exact head. Independent review, owner approval, provider setup and protected real-Google acceptance remain open.
-
-### G2 closing batch
-
-G2 in draft PR #357 integrates main through `329d8ab4a5c71487afb1353b552b35b082199788`. The [privacy and acceptance record](GOOGLE_SIGN_IN.md) covers returning-user email changes, original-inbox recovery, repeated consent, revocation failures, shared-network limits and restricted accounts. The PR records focused and exact-head checks. Protected real-Google testing and the notice publication date await approval.
 
 ## One worked solution look on every kind of problem, Phase 7 U12 (3 December 2026)
 
@@ -2214,9 +2232,6 @@ Owner decision: for now the archive does not show the "Your solution" written so
 - **Tests:** `tests/archive-written-solution.test.ts` renders the reader for a checked and an unchecked problem and fails if the form, the calculator, the full working block or the old region appears, and checks the constant. `tests/problem-room.browser.mjs` adds a checked archive kind with the rail, tab and axe checks and asserts the unchecked kind has no answer column. Flipping the constant to true fails three unit tests and the room browser test.
 - **Pre-existing, not from this change:** on unchanged main, `tests/dashboard-loading.browser.mjs` stops at the retired `/dashboard/problems/incline` page and `tests/first-time-user.browser.mjs` stops at "part chip keeps its letter". Neither suite runs in CI.
 
-## Google sign-in G5.1 (7 December 2026)
-
-Draft PR #357 reconciles main's email errors and the Google flow, carries the G4 negative regressions and restricts new Google enrollment to personal Gmail. The [G5.1 review](GOOGLE_SIGN_IN_G5_1.md) records cohort measurements and approval requirements. The live 3/10 policy is unchanged in the candidate pending review of a bounded school launch policy.
 
 ## 2026-12-07 - Inverse hyperbolic functions in the answer reader
 

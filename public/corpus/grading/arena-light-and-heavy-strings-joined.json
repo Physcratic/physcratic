@@ -1,0 +1,59 @@
+{
+  "problemId": "arena-light-and-heavy-strings-joined",
+  "version": "baf9627661238721c7535ebe7ca6db957dfb8663b7fb28cc1322ae8dbbc7bf2a",
+  "parts": [
+    {
+      "id": "a.frequency",
+      "sourcePart": "a",
+      "label": "Lowest frequency with the knot at rest",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T",
+        "\\mu",
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write mu for μ, the mass per unit length of the light half. T, μ and L are positive."
+    },
+    {
+      "id": "b.frequency",
+      "sourcePart": "b",
+      "label": "Fundamental frequency",
+      "kind": "numeric",
+      "unit": "Hz",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "c.ratio",
+      "sourcePart": "c",
+      "label": "Largest displacement on the light half divided by that on the heavy half",
+      "kind": "numeric",
+      "unit": "1",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number, as a decimal or an exact form."
+    }
+  ]
+}

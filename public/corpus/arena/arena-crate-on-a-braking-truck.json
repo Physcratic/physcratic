@@ -1,0 +1,32 @@
+{
+  "id": "arena-crate-on-a-braking-truck",
+  "title": "Crate on a Braking Truck",
+  "topic": "Mechanics",
+  "tags": [
+    "Friction",
+    "Kinematics",
+    "Newton’s laws"
+  ],
+  "summary": "A truck brakes hard and the crate on its bed slides forward. Find how far it slides before it stops on the bed.",
+  "statement": "A crate sits on the flat, level bed of a truck, well behind the cab. The coefficient of static friction between the crate and the bed is $$\\mu_s$$ and the coefficient of kinetic friction is $$\\mu_k$$, with $$\\mu_k<\\mu_s$$. The truck drives along a straight level road at speed $$v_0$$. Then it brakes with a constant deceleration $$a$$ until it stops, and it stays at rest after that. The free-fall acceleration is $$g$$. The crate does not tip over and never reaches the cab.\n\n## (a)\n\nFind the largest deceleration $$a$$ for which the crate does not slide on the bed. Give it in terms of $$\\mu_s$$ and $$g$$.\n\n## (b)\n\nNow the deceleration is larger than that, so the crate slides. Find how far the crate slides along the bed before it comes to rest on the bed. Give the distance in terms of $$v_0$$, $$a$$, $$\\mu_k$$ and $$g$$.\n\n## (c)\n\nTake $$v_0=8.0\\ \\mathrm{m/s}$$, $$a=5.0\\ \\mathrm{m/s^2}$$, $$\\mu_s=0.40$$, $$\\mu_k=0.30$$ and $$g=9.8\\ \\mathrm{m/s^2}$$. Find the distance of part (b).",
+  "solution": "## (a)\n\nIf the crate does not slide, it has the same deceleration $$a$$ as the truck. The only horizontal force on it is static friction from the bed, so friction has to supply $$ma$$. Static friction can be at most $$\\mu_smg$$:\n\n$$ma\\le\\mu_smg.$$\n\n$$\\boxed{a_{\\max}=\\mu_sg.}$$\n\n## (b)\n\nWork in the frame of the road. While the crate slides forward over the bed, kinetic friction pushes it backwards with force $$\\mu_kmg$$, so the crate slows at the steady rate $$\\mu_kg$$. That rate is smaller than $$a$$, so the truck slows faster and the crate moves forward relative to the bed.\n\nThe truck stops first. The crate is still moving then, and it keeps sliding forward on the stopped bed at the same rate $$\\mu_kg$$ until it stops. So the crate slows at $$\\mu_kg$$ the whole time, from $$v_0$$ to rest. In the road frame the two stopping distances are\n\n$$s_{\\text{crate}}=\\frac{v_0^2}{2\\mu_kg},\\qquad s_{\\text{truck}}=\\frac{v_0^2}{2a}.$$\n\nThe crate ends that much farther forward than it started on the bed:\n\n$$\\boxed{d=\\frac{v_0^2}{2}\\left(\\frac{1}{\\mu_kg}-\\frac{1}{a}\\right).}$$\n\n## (c)\n\nFirst check that the crate slides: $$\\mu_sg=3.9\\ \\mathrm{m/s^2}$$, which is less than $$5.0\\ \\mathrm{m/s^2}$$. Then\n\n$$d=\\frac{(8.0)^2}{2}\\left(\\frac{1}{0.30\\times9.8}-\\frac{1}{5.0}\\right)\\ \\mathrm m=32\\times(0.340-0.200)\\ \\mathrm m=4.5\\ \\mathrm m.$$\n\n$$\\boxed{d\\approx4.5\\ \\mathrm m.}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "If the crate stays put on the bed, it slows down exactly as the truck does. Which force makes it slow down?",
+      "Static friction from the bed is the only horizontal force on the crate. It has to supply $$ma$$, and it can supply at most $$\\mu_smg$$.",
+      "Set $$ma=\\mu_smg$$ for the limiting case and solve for $$a$$. The mass cancels."
+    ],
+    "b": [
+      "Use the road frame. Once the crate slides, kinetic friction slows it at a steady rate. Does that rate change when the truck stops?",
+      "The crate slows at $$\\mu_kg$$ from $$v_0$$ all the way to rest, on the moving bed and then on the stopped bed. The truck slows at $$a$$.",
+      "Find each stopping distance with $$v_0^2/(2\\times\\text{deceleration})$$. The slide along the bed is the crate’s distance minus the truck’s distance."
+    ],
+    "c": [
+      "Check first that $$5.0\\ \\mathrm{m/s^2}$$ is more than $$\\mu_sg$$, so the crate really does slide.",
+      "Put the numbers into your result from part (b). The friction deceleration is $$\\mu_kg=2.94\\ \\mathrm{m/s^2}$$.",
+      "The crate needs about $$10.9\\ \\mathrm m$$ to stop on the road and the truck needs $$6.4\\ \\mathrm m$$. Take the difference."
+    ]
+  }
+}

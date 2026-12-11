@@ -1,0 +1,31 @@
+{
+  "id": "arena-insulating-a-shed-wall",
+  "title": "Insulating a Shed Wall",
+  "topic": "Thermodynamics",
+  "tags": [
+    "Heat conduction",
+    "Heat transfer"
+  ],
+  "summary": "Heat leaks through a wooden wall with foam on the inside. Find the heat flow and the temperature between the layers.",
+  "statement": "A wall of Jeff’s shed is a flat sheet of wood of thickness $$d_1$$ and thermal conductivity $$k_1$$. He fixes a layer of foam of thickness $$d_2$$ and thermal conductivity $$k_2$$ flat against the inside of the wood. The inside face of the foam is at temperature $$T_i$$ and the outside face of the wood is at temperature $$T_o$$, with $$T_i>T_o$$. Assume the heat flows straight through the wall, at right angles to its faces, and that the temperatures have stopped changing. Ignore heat flow round the edges of the wall.\n\n## (a)\n\nFind the rate of heat flow through the wall per unit area. Give it in terms of $$T_i$$, $$T_o$$, $$d_1$$, $$d_2$$, $$k_1$$ and $$k_2$$.\n\n## (b)\n\nThe wood is $$3.0\\ \\mathrm{cm}$$ thick with $$k_1=0.12\\ \\mathrm{W\\,m^{-1}\\,K^{-1}}$$. The foam is $$3.0\\ \\mathrm{cm}$$ thick with $$k_2=0.030\\ \\mathrm{W\\,m^{-1}\\,K^{-1}}$$. The inside face is at $$18\\ ^\\circ\\mathrm C$$ and the outside face at $$-7.0\\ ^\\circ\\mathrm C$$. Find the temperature where the foam meets the wood, in degrees Celsius.\n\n## (c)\n\nJeff replaces the foam of part (b) with a thicker layer of the same foam. He wants the heat flow through the wall to be one tenth of what it would be through the bare wood alone, with the same face temperatures. How thick must the foam be, in centimetres?",
+  "solution": "## (a)\n\nNothing in the wall is warming up or cooling down, so the same heat flow per unit area, $$q$$, passes through the foam and through the wood. For one layer, $$q=k\\,\\Delta T/d$$, so the temperature drop across it is $$q\\,d/k$$. The two drops add up to the whole difference:\n\n$$T_i-T_o=q\\left(\\frac{d_2}{k_2}+\\frac{d_1}{k_1}\\right).$$\n\n$$\\boxed{q=\\frac{T_i-T_o}{\\dfrac{d_1}{k_1}+\\dfrac{d_2}{k_2}}.}$$\n\nEach layer acts like a resistor in series, with resistance $$d/k$$ for each square metre.\n\n## (b)\n\nThe resistances per square metre are\n\n$$\\frac{d_1}{k_1}=\\frac{0.030}{0.12}=0.25\\ \\mathrm{m^2\\,K\\,W^{-1}},\\qquad \\frac{d_2}{k_2}=\\frac{0.030}{0.030}=1.0\\ \\mathrm{m^2\\,K\\,W^{-1}}.$$\n\nThe temperature difference is $$25\\ \\mathrm K$$, so $$q=25/1.25=20\\ \\mathrm{W\\,m^{-2}}$$. The foam is on the inside, and the drop across it is $$20\\times1.0=20\\ \\mathrm K$$. So the boundary is at\n\n$$18-20=-2.0\\ ^\\circ\\mathrm C.$$\n\n$$\\boxed{-2.0\\ ^\\circ\\mathrm C}$$\n\nCheck from the outside: the drop across the wood is $$20\\times0.25=5.0\\ \\mathrm K$$, and $$-7.0+5.0=-2.0$$. Most of the temperature drop is across the foam, because it has most of the resistance. The boundary is below freezing, so damp air that reaches it from the shed would freeze there.\n\n## (c)\n\nThrough the bare wood, $$q_0=25/0.25=100\\ \\mathrm{W\\,m^{-2}}$$. One tenth of that needs ten times the total resistance, $$2.5\\ \\mathrm{m^2\\,K\\,W^{-1}}$$. The wood still gives $$0.25$$, so the foam must give $$2.25$$:\n\n$$d_2=2.25\\times0.030\\ \\mathrm m=0.0675\\ \\mathrm m.$$\n\n$$\\boxed{d_2\\approx6.8\\ \\mathrm{cm}}$$\n\nThe face temperatures drop out of this part. Giving all of the $$2.5\\ \\mathrm{m^2\\,K\\,W^{-1}}$$ to the foam, and forgetting the wood, would give $$7.5\\ \\mathrm{cm}$$.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "In a steady state no layer gains or loses heat. What does that tell you about the heat flow through the foam and through the wood?",
+      "The same $$q$$ passes through both layers. For each one $$q=k\\,\\Delta T/d$$, so its temperature drop is $$q\\,d/k$$.",
+      "Add the two drops and set the sum equal to $$T_i-T_o$$. Then solve for $$q$$."
+    ],
+    "b": [
+      "Work out $$d/k$$ for each layer in SI units. These behave like two resistances in series.",
+      "The total is $$1.25\\ \\mathrm{m^2\\,K\\,W^{-1}}$$ for a $$25\\ \\mathrm K$$ difference, which gives $$q$$.",
+      "Start at the inside face, which touches the foam, and subtract the drop across the foam, $$q\\,d_2/k_2$$."
+    ],
+    "c": [
+      "Find the heat flow through the bare wood first. What total resistance gives one tenth of it?",
+      "Ten times less heat flow needs ten times the resistance, so the wall needs $$2.5\\ \\mathrm{m^2\\,K\\,W^{-1}}$$ in all.",
+      "Take away the part the wood already gives, $$0.25$$, then multiply what is left by $$k_2$$ to get the thickness."
+    ]
+  }
+}
