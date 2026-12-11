@@ -11,6 +11,13 @@
 - **Change.** IPhO 2009 T3 2c (5%) and 6a.t (8%), IPhO 2007 T3 3.1.m2 (22%), 4.2.l2 (1.9e27 to 5e27 W) and 4.4 (50%) now cover both the official rounded value and the value from unrounded inputs. Each help text says why.
 - **Not changed.** IPhO 2010 T3 4b.100, 4b.150, 4b.200, 4b.250 and 4b.threshold. The error is real (eq 17 flips the sign of the Coulomb A^(2/3) term), but a numeric part holds one target and one band, so the printed and corrected values cannot both be accepted without a grader change.
 - **Generated files.** `public/corpus/grading/` for ipho-2007-t3 and ipho-2009-t3 and their hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. No other file changed on regeneration.
+
+## IPhO 2014 to 2019 answer key fixes (10 December 2026)
+
+- **Problem.** A read-only check of `lib/olympiad/keys-ipho-2014-2019.ts` against the official solution PDFs found official typos keyed as printed, bands narrower than the official full-mark range, and bands wider than the official accepted range.
+- **Change.** IPhO 2017 T3 B.2 also accepts k/H^2 e^(-2Ht), since the official t^(-2Ht) is a typo. IPhO 2016 T1 B.8 x(t) accepts either overall Coriolis sign, as the official marking note says. Both use the existing expression `alternatives`. IPhO 2016 T2 B.3 accepts 5 to 50 W. IPhO 2017 T2 B.2 accepts 83.5 to 102 s, the range the official B.1 reading gives. IPhO 2018 T3 A.2 is at 5%. IPhO 2015 T3 A1 and C2 and IPhO 2017 T2 B.1 are tightened to the official ranges. A local `between` helper shows the official value as the reference for a range.
+- **Not changed.** IPhO 2014 T2 B8 (official 0.12e-2 N/m, its own values give 0.11 N/m) and IPhO 2017 T2 B.6 (151.64 s with rounded u_i, 184.06 s without). A numeric part holds one target and one band, so two separate values cannot both be accepted without a grader change. IPhO 2017 T3 D.2, because the statement's own definition of N gives the official n - 4N.
+- **Generated files.** `public/corpus/grading/` for the six changed problems and their hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. No other file changed on regeneration.
 - **Pinned files.** The four lists CI checks list no file this change touches, and all four pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` is historical, no workflow checks it, and this document already fails it on main.
 - **Tests.** Typecheck, lint, `pnpm run test:server` and `pnpm test:ui` pass locally.
 

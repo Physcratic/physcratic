@@ -9482,18 +9482,18 @@
     },
     {
       "path": "/corpus/grading/ipho-2015-t3.json",
-      "bytes": 4848,
-      "sha256": "44f5562712b79f95a20eaa0c3c75e56acf27cd011173512258c962e28e14523e"
+      "bytes": 4886,
+      "sha256": "32229efe4fc50d4c951736cdb50f2f8e63bb2d8beb687b6fe6b283734ca8ba1d"
     },
     {
       "path": "/corpus/grading/ipho-2016-t1.json",
-      "bytes": 11772,
-      "sha256": "689d3cbac4f2e65034d9cb2449b580e554bd6552a5b22410f4ff0ad6ebf08094"
+      "bytes": 11832,
+      "sha256": "b8e22b7e8542c7249d48a269a9676346149f33af4f87ee0d2e6b8467cb9c41db"
     },
     {
       "path": "/corpus/grading/ipho-2016-t2.json",
-      "bytes": 5017,
-      "sha256": "29c92b27770a4e3a30f4a9b2e4e2845d9831f87dfa8ccc379386e6a454573ded"
+      "bytes": 4958,
+      "sha256": "a7b32eb594fba1af201c34655b810ac7e53e122626b3c903d83b3faf84354931"
     },
     {
       "path": "/corpus/grading/ipho-2016-t3.json",
@@ -9507,13 +9507,13 @@
     },
     {
       "path": "/corpus/grading/ipho-2017-t2.json",
-      "bytes": 7069,
-      "sha256": "cf7248c9cff0f17239a4f7682823fbb51123d24f8963acbd3417428640c08694"
+      "bytes": 7334,
+      "sha256": "a1c689bf32962692ea8c8b0b5d981c90f8424a21fc76f0bf1bc93c04be3510c5"
     },
     {
       "path": "/corpus/grading/ipho-2017-t3.json",
-      "bytes": 9423,
-      "sha256": "8a456089260238789a4d2885da244bcb9d60cf322f6c0a80d1a4f023cc7fba2f"
+      "bytes": 9467,
+      "sha256": "cc48501712b32665e4d1fd4cf5ca00afd19da74771c97f8192f4e080c2db377d"
     },
     {
       "path": "/corpus/grading/ipho-2018-t1.json",
@@ -9527,8 +9527,8 @@
     },
     {
       "path": "/corpus/grading/ipho-2018-t3.json",
-      "bytes": 5492,
-      "sha256": "c7991c30d7bb686515d85ec71a9ed59fd451304d858a815c798e5657dd092b4b"
+      "bytes": 5557,
+      "sha256": "9f89de79cdbbee7d6710c0c8c3850248d06350f3365f59f1729c7ea4012f3337"
     },
     {
       "path": "/corpus/grading/ipho-2019-t1.json",

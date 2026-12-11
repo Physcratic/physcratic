@@ -19,6 +19,9 @@ const num = (id: string, source: string, title: string, target: number, unit: st
 };
 const within = (id: string, source: string, title: string, target: number, unit: string, absTol: number, help: string) =>
   label(numeric(id, title, target, unit, { absTol, relTol: 0, help }), source);
+/** The official answer is a range: its midpoint, accepting the whole range, with the official value shown as the reference. */
+const between = (id: string, source: string, title: string, lo: number, hi: number, unit: string, canonical: string, help: string) =>
+  label(numeric(id, title, (lo + hi) / 2, unit, { absTol: ((hi - lo) / 2) * 1.000001, relTol: 0, canonical, help }), source);
 const exact = (id: string, source: string, title: string, target: number, help: string) =>
   label(numeric(id, title, target, "", { absTol: 1e-9, relTol: 0, help }), source);
 const manual = (id: string, source: string, title: string, help: string) => label(review(id, title, help), source);
@@ -117,7 +120,7 @@ const keys: Record<string, OlympiadKeyEntry> = {
   },
   "ipho-2015-t3": {
     parts: [
-      num("a1", "A1", "Fission energy Delta E", 208.684, "MeV", "Enter MeV."),
+      between("a1", "A1", "Fission energy Delta E", 208.0, 209.0, "MeV", "208.684", "Enter MeV. The official range is 208.0 to 209.0."),
       num("a2", "A2", "Number density N of U-235", 1.702e26, "m^-3", "Enter per cubic metre. The official range is 1.650 to 1.750 times 10^26.", 0.03),
       num("a3", "A3", "Heat production rate Q", 4.917e8, "W/m^3", "Enter watts per cubic metre. The official range is 4.800 to 5.000 times 10^8.", 0.025),
       expr("a4", "A4", "Temperature difference T_c minus T_s", t`Qa^2/(4\lambda)`, t`Q a \lambda`, "Include the factor k = 1/4. Use Q, a and lambda.", { positive: ["Q", "a", t`\lambda`] }),
@@ -130,7 +133,7 @@ const keys: Record<string, OlympiadKeyEntry> = {
       num("c1.r", "C1", "Reactor radius R", 3.175, "m", "Enter metres."),
       num("c1.h", "C1", "Reactor height H", 5.866, "m", "Enter metres."),
       within("c2.fn", "C2", "Number of fuel channels F_n", 387, "", 7, "Enter a whole number. The official range is 380 to 394."),
-      num("c2.m", "C2", "Mass M of UO2", 9.892e4, "kg", "Enter kilograms. The official range is 9.000 to 10.00 times 10^4.", 0.091),
+      between("c2.m", "C2", "Mass M of UO2", 9.0e4, 10.0e4, "kg", "98920", "Enter kilograms. The official range is 9.000 to 10.00 times 10^4."),
     ],
   },
   "ipho-2016-t1": {
@@ -149,7 +152,7 @@ const keys: Record<string, OlympiadKeyEntry> = {
       expr("b6.v", "B.6", "Horizontal velocity v_x", t`2H\omega_{ss}`, t`H \omega_{ss}`, "Enter the magnitude. Use H and omega_ss.", { positive: ["H", t`\omega_{ss}`] }),
       expr("b6.d", "B.6", "Horizontal displacement d_x", t`\frac{2}{3}\sqrt{2H^3/R}`, "H R", "Enter the magnitude. Use H and R.", { positive: ["H", "R"] }),
       num("b7", "B.7", "Lower bound on H/R", 0.871, "", "Enter the ratio H/R."),
-      expr("b8.x", "B.8", "Horizontal position x(t)", t`2\omega_{ss}d/\omega*\sin(\omega t)-2\omega_{ss}dt`, t`\omega_{ss} d \omega t`, "Use omega_ss, d, omega and t with the Coriolis sign convention of the official solution.", { positive: [t`\omega_{ss}`, "d", t`\omega`] }),
+      expr("b8.x", "B.8", "Horizontal position x(t)", t`2\omega_{ss}d/\omega*\sin(\omega t)-2\omega_{ss}dt`, t`\omega_{ss} d \omega t`, "Use omega_ss, d, omega and t. The official marking accepts either overall sign of the Coriolis force, so the opposite sign of x(t) is also accepted.", { positive: [t`\omega_{ss}`, "d", t`\omega`], alternatives: [t`-2\omega_{ss}d/\omega*\sin(\omega t)+2\omega_{ss}dt`] }),
       expr("b8.y", "B.8", "Vertical position y(t)", t`-d\cos(\omega t)`, t`d \omega t`, "Use d, omega and t.", { positive: ["d", t`\omega`] }),
       manual("b8.sketch", "B.8", "Trajectory sketch", "Sketch the trajectory with peaks and cusps at y = d and y = minus d and cusps spaced 4 pi omega_ss d / omega apart. Compare with the official figure."),
     ],
@@ -168,7 +171,7 @@ const keys: Record<string, OlympiadKeyEntry> = {
     num("b2.ton", "B.2", "Time on the switched on branch t_on", 2.41e-6, "s", "Enter seconds."),
     num("b2.toff", "B.2", "Time on the switched off branch t_off", 3.71e-6, "s", "Enter seconds."),
     num("b2.t", "B.2", "Period T", 6.12e-6, "s", "Enter seconds."),
-    num("b3", "B.3", "Average power P", 19.3, "W", "Enter watts. This key uses the official estimate from the mean of U_h and U_th on the switched on branch. Other reasonable estimates are compared with the worked solution.", 0.05),
+    between("b3", "B.3", "Average power P", 5, 50, "W", "19.3", "Enter watts. The official estimate is 19.3 W and the mark scheme gives full marks for any answer from 5 to 50 W."),
     num("b4", "B.4", "Antenna length s", 459, "m", "Enter metres."),
     num("c1.u", "C.1", "Initial stationary voltage", 9.23, "V", "Enter volts."),
     manual("c1.sketch", "C.1", "Voltage against time sketches", "Sketch U(t) for both pulse lengths and compare with the official figures."),
@@ -220,9 +223,9 @@ const keys: Record<string, OlympiadKeyEntry> = {
       expr("a1", "A.1", "Equilibrium temperature T_e", t`(m_wc_{vw}T_w+m_mc_{vm}T_m)/(m_wc_{vw}+m_mc_{vm})`, t`m_w c_{vw} T_w m_m c_{vm} T_m`, "Use m_w, c_vw, T_w, m_m, c_vm and T_m, with c_vw and c_vm the specific heats.", { positive: ["m_w", "c_{vw}", "T_w", "m_m", "c_{vm}", "T_m"] }),
       expr("a2", "A.2", "Equilibrium pressure p_e", t`R/v_e*(m_wc_{vw}T_w+m_mc_{vm}T_m)/(m_wc_{vw}+m_mc_{vm})`, t`R v_e m_w c_{vw} T_w m_m c_{vm} T_m`, "Use R, v_e, m_w, c_vw, T_w, m_m, c_vm and T_m.", { positive: ["R", "v_e", "m_w", "c_{vw}", "T_w", "m_m", "c_{vm}", "T_m"] }),
       expr("a3", "A.3", "Gas velocity u_rel", t`\kappa\sqrt{pV/m}`, t`\kappa p V m`, "Use kappa, p, V and m.", { positive: [t`\kappa`, "p", "V", "m"] }),
-      num("b1", "B.1", "P-wave velocity in the crust", 5.75, "km/s", "Enter km/s. The official reading of the arrival time is 4.5 to 5.5 s.", 0.15),
-      num("b2.direct", "B.2", "Travel time of the direct wave", 86.9, "s", "Enter seconds."),
-      num("b2.reflected", "B.2", "Travel time of the reflected wave", 87.3, "s", "Enter seconds."),
+      between("b1", "B.1", "P-wave velocity in the crust", 4.91, 6.01, "km/s", "5.75", "Enter km/s. The official reading of the arrival time is 4.5 to 5.5 s, so 27.04 km gives 4.92 to 6.01 km/s."),
+      between("b2.direct", "B.2", "Travel time of the direct wave", 83.5, 102.1, "s", "86.9", "Enter seconds. The time is 502 km divided by your B.1 velocity, so the official B.1 reading of 4.5 to 5.5 s gives 83.5 to 102 s."),
+      between("b2.reflected", "B.2", "Travel time of the reflected wave", 83.5, 102.1, "s", "87.3", "Enter seconds. The time is 502 km divided by your B.1 velocity, so the official B.1 reading of 4.5 to 5.5 s gives 83.5 to 102 s."),
       num("b3", "B.3", "P-wave velocity in the mantle", 7.1, "km/s", "Enter km/s.", 0.02),
       manual("b4", "B.4", "Distance to the hypocenter", "Give the distance in terms of p, v_0 and a and compare with the worked solution."),
       manual("b5", "B.5", "Travel time T as an integral over z", "Write T as an integral over z and compare with the worked solution."),
@@ -245,7 +248,7 @@ const keys: Record<string, OlympiadKeyEntry> = {
       expr("a5", "A.5", "Curvature k", t`R_0^2/c^2*a^2H^2(\Omega-1)`, t`R_0 c a H \Omega`, "Use R_0, c, a, H and Omega.", { positive: ["R_0", "c", "a", "H"] }),
       manual("a6", "A.6", "Range of Omega for each k", "Give the range of Omega for k = +1, 0 and minus 1 and compare with the worked solution."),
       expr("b1", "B.1", "Omega minus 1 for radiation or matter", t`Kt^{2(1-p)}`, "K t p", "Use K for the constant k tilde, t and the exponent p of a = a_0 (t/t_0)^p.", { positive: ["K", "t"], ranges: { p: [0.4, 0.8] } }),
-      expr("b2", "B.2", "Omega minus 1 for constant energy density", t`k/H^2*t^{-2Ht}`, "k H t", "Enter the result as printed in the official solution. Use k, H and t.", { positive: ["k", "H", "t"], ranges: { H: [0.1, 1], t: [0.5, 2] } }),
+      expr("b2", "B.2", "Omega minus 1 for constant energy density", t`k/H^2*t^{-2Ht}`, "k H t", "Use k, H and t. The official prints k/H^2 t^(-2Ht), but a = e^(Ht) gives k/H^2 e^(-2Ht). Both forms are accepted.", { positive: ["k", "H", "t"], ranges: { H: [0.1, 1], t: [0.5, 2] }, alternatives: [t`k/H^2*\exp(-2Ht)`] }),
       manual("b3", "B.3", "Conditions implied by inflation", "Show the negative pressure, accelerated expansion and decreasing Hubble radius and compare with the worked solution."),
       manual("b4", "B.4", "Condition epsilon < 1", "Show that a decreasing Hubble radius means epsilon < 1 and compare with the worked solution."),
       expr("c1.epsilon", "C.1", "Slow-roll epsilon", "M^2/2*(W/V)^2", "M W V", "Use M for M_pl, V and W for V prime.", { positive: ["M", "V"] }),
@@ -303,7 +306,7 @@ const keys: Record<string, OlympiadKeyEntry> = {
   "ipho-2018-t3": {
     parts: [
       expr("a1", "A.1", "Flow rate Q_i", t`P\pi r_0^4/(2^{i+3}N\ell_0\eta)`, t`P r_0 i N \ell_0 \eta`, "Use P for Delta P, r_0, i, N, ell_0 and eta.", { positive: ["P", "r_0", "N", t`\ell_0`, t`\eta`], ranges: { i: [0, 3] } }),
-      num("a2", "A.2", "Flow rate Q_0", 1.5, "mL/h", "Enter millilitres per hour.", 0.04),
+      num("a2", "A.2", "Flow rate Q_0", 1.5, "mL/h", "Enter millilitres per hour. The official 4.0e-10 m^3/s is 1.44 mL/h, which it rounds to 1.5.", 0.05),
       expr("a3.amp", "A.3", "Amplitude P_out", t`P_{in}/\sqrt{(1-\omega^2LC)^2+\omega^2C^2R^2}`, t`P_{in} \omega L C R`, "Use P_in, omega, L, C and R.", { positive: ["P_{in}", t`\omega`, "L", "C", "R"] }),
       manual("a3.condition", "A.3", "Condition for P_out < P_in at low frequency", "Write the inequality in terms of eta, ell, E, h, r and rho and compare with the worked solution."),
       num("a4", "A.4", "Maximum wall thickness h", 8e-5, "m", "Enter metres.", 0.05),

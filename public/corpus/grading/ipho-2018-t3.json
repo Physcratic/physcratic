@@ -1,6 +1,6 @@
 {
   "problemId": "ipho-2018-t3",
-  "version": "eaf59d083093a32a69607a6929d8f538e38e5ece11fa22ca2a678f53cddd5a3c",
+  "version": "9dac69eb81740cc49304f779c8f3b1eb02430cf86465a875afcc9a21d0649c41",
   "parts": [
     {
       "id": "a1",
@@ -64,7 +64,7 @@
       "unit": "mL/h",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter millilitres per hour."
+      "help": "Enter millilitres per hour. The official 4.0e-10 m^3/s is 1.44 mL/h, which it rounds to 1.5."
     },
     {
       "id": "a3.amp",
