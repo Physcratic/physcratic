@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2019-t2",
-  "version": "a0d86a1c0b8eb574ae0c97cf6b1daf4e1533c3c0b7efe7d60771ff65754ffdbc",
+  "version": "33257d68105c0f9be04efd50f64a6c137823413358445df8d4a473d842bef4de",
   "parts": [
     {
       "id": "a.1",
@@ -106,7 +106,7 @@
       "unit": "Mt/s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution accepts one or two significant figures."
+      "help": "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution gives 2.8e19 kg/s, so that number in kilograms per second is also accepted. The official solution accepts one or two significant figures."
     },
     {
       "id": "a.6.m2",
@@ -116,7 +116,7 @@
       "unit": "Mt/s",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution accepts one or two significant figures."
+      "help": "Enter megatonnes per second, where 1 Mt is 10^9 kg. The official solution gives 5.2e19 kg/s, so that number in kilograms per second is also accepted. The official solution accepts one or two significant figures."
     },
     {
       "id": "a.7",
@@ -146,7 +146,7 @@
       "unit": "%",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the percentage given by the official solution."
+      "help": "Enter the percentage given by the official solution. Its own printed values Pi = 1.9e27 N and F_Pr = 8.2e26 N give 132 % relative to F_Pr, or 57 % relative to Pi, so compare your working with the official one."
     },
     {
       "id": "b.1",

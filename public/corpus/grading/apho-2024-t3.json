@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2024-t3",
-  "version": "8aed51f1fd0856ebeef7002e2440414bf10f26c918a732e93ee1cb589bd659c1",
+  "version": "77aac35672718dcc21ae295070304f49b1dd3859463b04a257f2941282252334",
   "parts": [
     {
       "id": "a.1.hour",
@@ -223,7 +223,7 @@
       "unit": "nm",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter the value the official solution prints, in nanometres."
+      "help": "Enter nanometres. The official solution prints 0.000002 nm, but hc divided by 0.511 MeV is 2.43e-3 nm. Both are accepted."
     },
     {
       "id": "e.2",
@@ -233,7 +233,7 @@
       "unit": "W",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter watts."
+      "help": "Enter watts. The official solution states W = mc^2/2 but evaluates mc^2, which gives 5.7e39 W. Its own formula gives 2.83e39 W. Both are accepted."
     },
     {
       "id": "f.1",
@@ -253,7 +253,7 @@
       "unit": "J",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter joules."
+      "help": "Enter joules. The official solution rounds U = 4.5e37 J up to 5e37 J. Starting from 4.5e37 J gives 1.93e37 J, which is also accepted."
     },
     {
       "id": "f.2.field",
@@ -263,7 +263,7 @@
       "unit": "T",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter tesla."
+      "help": "Enter tesla. The official solution rounds U = 4.5e37 J up to 5e37 J. Starting from 4.5e37 J gives 2.20e-7 T, which is also accepted."
     }
   ]
 }
