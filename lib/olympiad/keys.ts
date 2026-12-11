@@ -18,6 +18,9 @@ import { iphoKeys2021to2025 } from "./keys-ipho-2021-2025";
 import { iphoKeys2026 } from "./keys-ipho-2026";
 import { aphoKeys2006to2017 } from "./keys-apho-2006-2017";
 import { aphoKeys2018to2025 } from "./keys-apho-2018-2025";
+import { aphoKeys2006to2016Remaining } from "./keys-apho-2006-2016-remaining";
+import { aphoKeys2026 } from "./keys-apho-2026";
+import { euphoKeys2026 } from "./keys-eupho-2026";
 
 const label = (part: ArchiveKeyPart, sourcePart: string): ArchiveKeyPart => ({ ...part, sourcePart });
 const expr = (id: string, sourcePart: string, title: string, key: string, symbols: string, help: string, positive: string[] = []): ArchiveKeyPart =>
@@ -88,4 +91,5 @@ export function buildOlympiadDefinitions(batches: Record<string, OlympiadKeyEntr
 export const olympiadDefinitions: ArchiveDefinition[] = buildOlympiadDefinitions([
   { ...parts, ...batchTwoParts, ...batchThreeParts, ...batchFourParts, ...batchFiveParts },
   iphoKeys2004to2013, iphoKeys2014to2019, iphoKeys2021to2025, iphoKeys2026, aphoKeys2006to2017, aphoKeys2018to2025,
+  aphoKeys2006to2016Remaining, aphoKeys2026, euphoKeys2026,
 ]);

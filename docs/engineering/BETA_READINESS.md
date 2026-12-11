@@ -1,3 +1,13 @@
+## Answer keys for 16 unkeyed APhO and EuPhO problems (11 December 2026)
+
+- **Problem.** APhO 2006 T1 and T3, 2009 T2 and T3, 2011 T1 and T3, 2012 T2, 2013 T2, 2014 T1, 2016 T2, all three APhO 2026 problems and all three EuPhO 2026 problems had no answer key, so their pages showed no answer boxes.
+- **Change.** Three new key files, each registered in `lib/olympiad/keys.ts`: `keys-apho-2006-2016-remaining.ts` (the ten older APhO problems), `keys-apho-2026.ts` and `keys-eupho-2026.ts`. No existing key file changed. 133 parts are keyed and 27 are self-review (proofs, sketches, choices, vector or complex answers). Every key follows the official solution PDF, and every numeric value was recomputed from the statement's own data.
+- **Official errors and variants.** APhO 2012 T2 II.5 prints 1.08e8 m/s and 1.06e8 m/s, but its own formulas give 1.71e8 and 1.48e8 m/s with its r_sep, so all four are accepted. APhO 2026 T1 B.6 drops l^2 in its final line, so the form from its own line (1*) and the printed form are both accepted. APhO 2006 T1 c and d, and EuPhO 2026 T3 a and b, are estimates keyed as bands that cover the printed value, the value of the official formula and, for EuPhO, the printed accepted range. Each help text says so.
+- **Tests.** New `lib/olympiad-archive-keys-remaining.test.ts`: every key form and alternative is accepted and every default wrong form is not, the published metadata matches and carries no key, numeric targets are recomputed from the statement data, wrong values near each printed error are rejected, and two keys are checked against a direct numerical integration. `lib/olympiad-key-only.test.ts` now lists the three new files.
+- **Generated files.** `public/corpus/grading/` for the 16 problems, `lib/olympiad/answer-field-ids.json`, `docs/engineering/native-archive-inventory.json` and the 16 new hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. Every manifest hash matches its file.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already fails on main, so it is not refreshed.
+- **Not checked.** The new answer boxes in a browser beyond the keyed sweep CI runs.
+
 ## Olympiad keys accept the second official value (11 December 2026)
 
 - **Problem.** Some official solutions print two variants, or print a value with an error, so the key accepted only one of two right answers. Numeric parts can read `alternatives` since the numeric alternatives change, but the local helpers in three key files did not pass them through.

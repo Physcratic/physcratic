@@ -8881,9 +8881,19 @@
       "sha256": "f1c7025bc0be52104f320ec1cb566c78021c2b80e6d0fbdf55fb2e806a139712"
     },
     {
+      "path": "/corpus/grading/apho-2006-t1.json",
+      "bytes": 5307,
+      "sha256": "256e7f80fcd46cb5db1dc8e600ff7315b3413897ce74cfb4175f45114099cef7"
+    },
+    {
       "path": "/corpus/grading/apho-2006-t2.json",
       "bytes": 8395,
       "sha256": "ce434326438ce60b40a3912b93f9ec73b17884e35c147cf8000ec78c3f2d2f3c"
+    },
+    {
+      "path": "/corpus/grading/apho-2006-t3.json",
+      "bytes": 5143,
+      "sha256": "914e159e50844a3998262cb6d84132f26516e779b92cf578a3a4152b37d188ce"
     },
     {
       "path": "/corpus/grading/apho-2009-t1.json",
@@ -8891,14 +8901,39 @@
       "sha256": "d7982c35d0f5d6bd921242437a45122ac9a9d062b4b194e693123e61ee872557"
     },
     {
+      "path": "/corpus/grading/apho-2009-t2.json",
+      "bytes": 6763,
+      "sha256": "cb5f52a1cf2216a7308f1ba2a84505d45822894061ad039266eee0d09af10d50"
+    },
+    {
+      "path": "/corpus/grading/apho-2009-t3.json",
+      "bytes": 7557,
+      "sha256": "64935ebfdbd30b40063a1ee746eaa9161f4ee0ecc2e2956997a6530c575ed78f"
+    },
+    {
+      "path": "/corpus/grading/apho-2011-t1.json",
+      "bytes": 7396,
+      "sha256": "dae5e68c5ed16bd6fb9041ee377ae6eed1b00c173e332f7f6d6f3f165a64efcf"
+    },
+    {
       "path": "/corpus/grading/apho-2011-t2.json",
       "bytes": 7654,
       "sha256": "b5203b5a5c4afa011cba3f34bdb6f0cdf8097dfc0e5cb930269664a5bd28e089"
     },
     {
+      "path": "/corpus/grading/apho-2011-t3.json",
+      "bytes": 6743,
+      "sha256": "fd3b1500421d721e755dc2a931c43fcac0f9fdfb32741bdbfe6367fe2f4e9175"
+    },
+    {
       "path": "/corpus/grading/apho-2012-t1.json",
       "bytes": 7511,
       "sha256": "98157018dc3e91c5c8094ce3e85dd34dd189f28d1d71f2f17a50b3eb02717728"
+    },
+    {
+      "path": "/corpus/grading/apho-2012-t2.json",
+      "bytes": 4051,
+      "sha256": "310ea23a21012a3eb8524a92b417b169406731cdc2aaffafcbab849d7202630f"
     },
     {
       "path": "/corpus/grading/apho-2012-t3.json",
@@ -8911,9 +8946,19 @@
       "sha256": "03e88a42773533ac9a5e6eff6d8ab5af7435138393186eab5f27d8c949bf2635"
     },
     {
+      "path": "/corpus/grading/apho-2013-t2.json",
+      "bytes": 11899,
+      "sha256": "2e45a93783d11dbeb2822a7caaaf6c366afbb8e37aa64d19c81a3dac18cb3246"
+    },
+    {
       "path": "/corpus/grading/apho-2013-t3.json",
       "bytes": 6665,
       "sha256": "6021eb3c21eb69da0febfcc9ac54471f986812144f211d4f74d7a96843ba8360"
+    },
+    {
+      "path": "/corpus/grading/apho-2014-t1.json",
+      "bytes": 6697,
+      "sha256": "bc019ef12c05e16ba08d5a2376a275e7a6e34f3996e7be98a45636875dd4f1ae"
     },
     {
       "path": "/corpus/grading/apho-2014-t2.json",
@@ -8944,6 +8989,11 @@
       "path": "/corpus/grading/apho-2016-t1.json",
       "bytes": 4745,
       "sha256": "1abf80819a9172ff83dd3598b219df2d160e18198e4da8cee599f114f764ab9a"
+    },
+    {
+      "path": "/corpus/grading/apho-2016-t2.json",
+      "bytes": 3983,
+      "sha256": "a8ee344201f3123fd4de82f5833e37a27651e6bd37795894432e87ff9d400f22"
     },
     {
       "path": "/corpus/grading/apho-2016-t3.json",
@@ -9069,6 +9119,21 @@
       "path": "/corpus/grading/apho-2025-t3.json",
       "bytes": 14916,
       "sha256": "25d2842562614179cffad1e76539238dc914fc63a84d51e2e4e25d78e83f1b72"
+    },
+    {
+      "path": "/corpus/grading/apho-2026-t1.json",
+      "bytes": 16855,
+      "sha256": "df074f160edbd1a0e52a59a9fa7b0b29e71073e2b9c4b0f32a96a22811936e93"
+    },
+    {
+      "path": "/corpus/grading/apho-2026-t2.json",
+      "bytes": 5028,
+      "sha256": "f2e7d705adf8c168625999923fe3784ca35f22a58b0c34fa65e8367ea98b24ab"
+    },
+    {
+      "path": "/corpus/grading/apho-2026-t3.json",
+      "bytes": 8154,
+      "sha256": "1372e6e8dae9ad8905e757884fbcb5a097edd37c05b4beb53893da34b393d8bc"
     },
     {
       "path": "/corpus/grading/arena-a-grin-and-a-wiggle.json",
@@ -9304,6 +9369,21 @@
       "path": "/corpus/grading/eupho-2025-t3.json",
       "bytes": 1239,
       "sha256": "9f348768e5e861a99d5f54bd1fcc4aaaced77d11cfd68558bfb505e0ddcc80c1"
+    },
+    {
+      "path": "/corpus/grading/eupho-2026-t1.json",
+      "bytes": 499,
+      "sha256": "fb7a01d3d207415f76fcbef2b1ac5fbb46028459e063abc6998df3909535641f"
+    },
+    {
+      "path": "/corpus/grading/eupho-2026-t2.json",
+      "bytes": 3189,
+      "sha256": "dd52d22cac8b45589fb5abe62455952c61da03e1a4e749545d62a578379d81b9"
+    },
+    {
+      "path": "/corpus/grading/eupho-2026-t3.json",
+      "bytes": 747,
+      "sha256": "53965fbe7e450aeaf6f82eecfe54e9c3c2f6d965e7581a1312d92ca532025e6f"
     },
     {
       "path": "/corpus/grading/first-law.json",

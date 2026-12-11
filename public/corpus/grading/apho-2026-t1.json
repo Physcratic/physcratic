@@ -1,0 +1,843 @@
+{
+  "problemId": "apho-2026-t1",
+  "version": "e549d0a3d68a9d7e62acb56b49d4b2935675befd2e774257fbdcb6a3402a38ec",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Torque from the left pan",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "b",
+        "\\theta",
+        "l",
+        "m_1",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0,
+          "max": 1
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use b, l, m_1, g and theta in radians, counter-clockwise positive. The official marking ignores the overall sign, so the negative is also accepted."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Clockwise torque from the right pan",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "b",
+        "\\theta",
+        "l",
+        "m_2",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0,
+          "max": 1
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use b, l, m_2, g and theta in radians. The official marking ignores the overall sign, so the negative is also accepted."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Equilibrium angle theta_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_1",
+        "m_2",
+        "l",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "m_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter radians. Use m_1, m_2, l and b."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Condition for higher sensitivity",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Choose the option and compare with the official answer, option 3 (larger l or smaller b). This is self-review."
+    },
+    {
+      "id": "a.5",
+      "sourcePart": "A.5",
+      "label": "Equilibrium angle theta_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_1",
+        "m_2",
+        "l",
+        "b",
+        "M",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "m_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        }
+      ],
+      "help": "Enter radians. Use m_1, m_2, l, b, M and d."
+    },
+    {
+      "id": "a.6",
+      "sourcePart": "A.6",
+      "label": "Largest d for a stable angle",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_1",
+        "m_2",
+        "b",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "The official condition is (M d - m_1 b) below m_2 b. Enter the bound that d must stay below, using m_1, m_2, b and M."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Potential energy U(theta)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_R",
+        "m_L",
+        "g",
+        "l",
+        "\\theta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "m_L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0,
+          "max": 1
+        }
+      ],
+      "help": "Use m_L, m_R, g, l and theta in radians."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Kinetic energy",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_1",
+        "I_2",
+        "m",
+        "m_L",
+        "m_R",
+        "l",
+        "w"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "w",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use w for d theta/dt, I_1, I_2, m, m_L, m_R and l."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Angular acceleration d^2 theta/dt^2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_L",
+        "m_R",
+        "g",
+        "l",
+        "\\theta",
+        "I_1",
+        "I_2",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "m_R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\theta",
+          "assumptions": [],
+          "min": 0,
+          "max": 1
+        },
+        {
+          "symbol": "I_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the angular acceleration from the equation of motion. Use theta in radians."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Sum T_L2 + T_R1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "m_L",
+        "m_R",
+        "g",
+        "I_1",
+        "I_2",
+        "l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "m_R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use m, m_L, m_R, g, I_1, I_2 and l."
+    },
+    {
+      "id": "b.5",
+      "sourcePart": "B.5",
+      "label": "Which forces can be calculated",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Answer yes or no for each force and write the equations. Compare with the official answer, no for both. This is self-review."
+    },
+    {
+      "id": "b.6",
+      "sourcePart": "B.6",
+      "label": "Normal force N",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M_T",
+        "m",
+        "m_L",
+        "m_R",
+        "g",
+        "I_1",
+        "I_2",
+        "l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M_T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "m_R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M_T, m, m_L, m_R, g, I_1, I_2 and l. The official final line misprints the second term without l^2, and that printed form is also accepted."
+    },
+    {
+      "id": "c.1.a",
+      "sourcePart": "C.1",
+      "label": "Coefficient A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_1",
+        "I_2",
+        "m_1",
+        "m_2",
+        "l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use the official scaling, where B is (m_1-m_2)g l. Use I_1, I_2, m_1, m_2 and l."
+    },
+    {
+      "id": "c.1.b",
+      "sourcePart": "C.1",
+      "label": "Coefficient B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m_1",
+        "m_2",
+        "g",
+        "l"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "m_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use the official scaling, where A is the moment of inertia sum. Use m_1, m_2, g and l."
+    },
+    {
+      "id": "c.1.c",
+      "sourcePart": "C.1",
+      "label": "Coefficient C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "g",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use the official scaling, where A is the moment of inertia sum. Use M, g and d."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Small oscillation equation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g",
+        "m_1",
+        "m_2",
+        "l",
+        "M",
+        "d",
+        "\\eta",
+        "I_1",
+        "I_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 3
+        },
+        {
+          "symbol": "m_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter d^2 eta/dt^2 as a multiple of eta. Use g, m_1, m_2, l, M, d, I_1 and I_2."
+    },
+    {
+      "id": "c.3.ratio",
+      "sourcePart": "C.3",
+      "label": "Ratio m_1/m_2 for the longest period",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter m_1/m_2 for a fixed total mass."
+    },
+    {
+      "id": "c.3.t",
+      "sourcePart": "C.3",
+      "label": "Period for empty pans",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_1",
+        "I_2",
+        "M",
+        "d",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use I_1, I_2, M, d and g. The official I is I_1 + I_2."
+    }
+  ]
+}

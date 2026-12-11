@@ -1,0 +1,384 @@
+{
+  "problemId": "apho-2009-t3",
+  "version": "06a7765a5a91e6c63360ea30bd34c85a9259401b6ac4c7d2b64eddf933656387",
+  "parts": [
+    {
+      "id": "3.1",
+      "sourcePart": "3.1",
+      "label": "Velocity profile v(z)",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Show the given form by integrating once in z. This derivation is self-review."
+    },
+    {
+      "id": "3.2",
+      "sourcePart": "3.2",
+      "label": "Constant C",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "b",
+        "D",
+        "\\eta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use D for dP/dr, b and eta."
+    },
+    {
+      "id": "3.3",
+      "sourcePart": "3.3",
+      "label": "Volume flow rate Q",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r",
+        "b",
+        "D",
+        "\\eta"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use D for dP/dr, r, b and eta."
+    },
+    {
+      "id": "3.4",
+      "sourcePart": "3.4",
+      "label": "Pressure P(r)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_a",
+        "\\eta",
+        "K",
+        "\\Delta",
+        "T",
+        "R",
+        "r",
+        "\\rho_V",
+        "\\ell",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_a, eta, K, ell for the latent heat, rho_V, b, R, r and write Delta T for the temperature difference."
+    },
+    {
+      "id": "3.5",
+      "sourcePart": "3.5",
+      "label": "Vapour layer thickness b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta",
+        "K",
+        "R",
+        "\\Delta",
+        "T",
+        "\\rho_0",
+        "\\rho_V",
+        "\\ell",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use eta, K, R, rho_0, rho_V, ell for the latent heat, g and write Delta T for the temperature difference."
+    },
+    {
+      "id": "3.6",
+      "sourcePart": "3.6",
+      "label": "Mass rate of vaporization",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "K",
+        "\\rho_V",
+        "\\rho_0",
+        "g",
+        "\\Delta",
+        "T",
+        "\\eta",
+        "\\ell",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter Q rho_V. Use K, rho_V, rho_0, g, eta, ell, R and write Delta T for the temperature difference."
+    },
+    {
+      "id": "3.7",
+      "sourcePart": "3.7",
+      "label": "Lifetime of the drop",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\eta",
+        "\\rho_0",
+        "\\ell",
+        "K",
+        "\\rho_V",
+        "g",
+        "\\Delta",
+        "T",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\eta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_V",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Delta",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R for the initial radius, eta, rho_0, ell, K, rho_V, g and write Delta T for the temperature difference."
+    }
+  ]
+}
