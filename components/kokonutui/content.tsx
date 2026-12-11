@@ -9,7 +9,7 @@ import { Overview } from "@/components/physics/overview";
 import { ProblemLibrary } from "@/components/physics/problem-library";
 import { LearningGuide } from "@/components/physics/learning-guide";
 import { Contests } from "@/components/physics/contests";
-import { Rankings, RANKINGS_COMING_SOON } from "@/components/physics/rankings";
+import { Rankings } from "@/components/physics/rankings";
 import { RANKINGS_SEARCH_MAX_LENGTH } from "@/lib/rankings";
 
 const subtitles: Partial<Record<View, string>> = {
@@ -22,6 +22,8 @@ export default function Content({
   topic,
   query,
   discovery,
+  contestsEnabled = false,
+  rankingsEnabled = false,
   completionsEnabled = false,
   favouritesEnabled = false,
 }: {
@@ -29,6 +31,8 @@ export default function Content({
   topic?: string;
   query?: string;
   discovery?: ReactNode;
+  contestsEnabled?: boolean;
+  rankingsEnabled?: boolean;
   completionsEnabled?: boolean;
   favouritesEnabled?: boolean;
 }) {
@@ -52,7 +56,7 @@ export default function Content({
             {subtitles[view]}
           </p>)}
         </div>
-        {view === "rankings" && !RANKINGS_COMING_SOON && (
+        {view === "rankings" && rankingsEnabled && (
           <Field className="w-full sm:w-72">
             <FieldLabel htmlFor="ranking-search" className="sr-only">
               Search contestants
@@ -75,9 +79,9 @@ export default function Content({
       {view === "problems" && (
         <ProblemLibrary topic={topic} query={query} onOpen={openProblem} onReadingChange={setReading} completionsEnabled={completionsEnabled} favouritesEnabled={favouritesEnabled} />
       )}
-      {view === "contests" && <Contests />}
+      {view === "contests" && <Contests enabled={contestsEnabled} />}
       {view === "rankings" && (
-        <Rankings search={rankingSearch} onSearchChange={setRankingSearch} />
+        <Rankings enabled={rankingsEnabled} search={rankingSearch} onSearchChange={setRankingSearch} />
       )}
       {view === "guide" && <LearningGuide />}
     </div>

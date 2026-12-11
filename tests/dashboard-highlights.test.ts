@@ -4,6 +4,8 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SWRConfig } from "swr";
 import { Contests } from "../components/physics/contests";
+import { ContestDiscovery } from "../components/physics/local-contests";
+import type { PublishedContest } from "../lib/dashboard-data";
 import { DashboardHighlights } from "../components/physics/dashboard-highlights";
 import arena from "../lib/arena/index.json";
 
@@ -24,13 +26,30 @@ test("Random discovery renders a real Arena title, summary and enabled reader li
   assert.doesNotMatch(html, /Recommended problem/);
 });
 
-test("Contests retains the published card and staff management access while coming soon", () => {
+test("Contests retains the published card without a management link", () => {
   for (const canManage of [false, true]) {
     const html = renderToStaticMarkup(React.createElement(SWRConfig, {
       value: { provider: () => new Map(), fallback: { "/api/contests/access": { canManage } }, revalidateOnMount: false },
     }, React.createElement(Contests)));
     assert.match(html, /Published contests/);
     assert.match(html, /data-slot="empty-title"[^>]*>Coming soon/);
-    assert.equal(html.includes('href="/dashboard/contests/manage"'), canManage);
+    assert.doesNotMatch(html, /href="\/dashboard\/contests\/manage"/);
   }
+});
+
+test("Contest discovery leads with available rounds and keeps past rounds in an aside", () => {
+  const now = Date.now();
+  const round = (id: string, name: string, hours: number): PublishedContest => ({
+    id, name, startsAt: new Date(now + hours * 3_600_000).toISOString(), durationMinutes: 60,
+    description: "", rated: false, registrationOpen: hours > 0, interactive: true,
+    problemIds: [], creators: [], participants: 0, registered: hours < -1,
+  });
+  const html = renderToStaticMarkup(React.createElement(ContestDiscovery, {
+    contests: [round("past", "Past round", -2), round("future", "Next round", 2), round("live", "Running round", -0.5)],
+    now,
+  }));
+  assert.match(html, /Community updates/);
+  assert.match(html, /Registration is open for 1 upcoming contest/);
+  assert.ok(html.indexOf("Running round") < html.indexOf("Next round"));
+  assert.match(html, /<aside[^>]*>[\s\S]*Past contests[\s\S]*href="\/dashboard\/contests\/past"[\s\S]*review your result/);
 });

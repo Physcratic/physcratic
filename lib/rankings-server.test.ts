@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { Pool } from "pg";
+import { readFile } from "node:fs/promises";
+import { reserveRankingsRead, rankingsReadsPerMinute } from "./rankings-read-budget";
+import { createRankingsReadHandler } from "./rankings-read-handler";
+import { rankingPreferenceInput, readRankingPreference, saveRankingPreference } from "./ranking-publication";
 import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "./db/schema";
 import { createRankingsService } from "./rankings-server";
@@ -26,10 +30,10 @@ test(
       options: `-c search_path=${namespace}`,
     });
     const database = drizzle(pool, { schema });
-    const getRankings = createRankingsService(database);
+    const getRankings = createRankingsService(database, "local-fixture");
     try {
       await pool.query(
-        `CREATE TABLE contest (id text PRIMARY KEY, published boolean NOT NULL, rated boolean NOT NULL)`,
+        `CREATE TABLE contest (id text PRIMARY KEY, published boolean NOT NULL, rated boolean NOT NULL, "problemIds" jsonb not null default '[]')`,
       );
       await pool.query(
         `CREATE TABLE contest_rating (id uuid PRIMARY KEY, "userId" text NOT NULL, "contestId" text NOT NULL, "publicHandle" text, rating integer NOT NULL, change integer NOT NULL, "createdAt" timestamptz NOT NULL)`,
@@ -72,6 +76,57 @@ test(
         9994,
         "unrated",
       );
+      // At this point every eligible latest result is private, blank, or withdrawn.
+      await pool.query(await readFile("migrations/20261031_auth_rate_limit.sql", "utf8"));
+      const list = createRankingsReadHandler(() => true, async () => ({
+        reserve: () => reserveRankingsRead(pool), list: getRankings,
+      }));
+      const request = () => new Request("https://test.invalid/api/rankings");
+      const privateOnly = await list(request());
+      assert.equal(privateOnly.status, 200);
+      assert.deepEqual(await privateOnly.json(), {
+        rankings: [], pagination: { page: 1, pageSize: RANKINGS_PAGE_SIZE, total: 0, totalPages: 1 },
+      });
+      // Anchor each contended trial to the DB clock. Retry once if the real
+      // minute changed mid-trial rather than assuming a wall-clock boundary.
+      const minute = async () => (await pool.query("select floor(extract(epoch from now())/60)::int as n")).rows[0].n;
+      for (let trial = 0; trial < 2; trial++) {
+        const window = await minute();
+        await pool.query('update "rateLimit" set "count"=$1, "lastRequest"=$2 where key=$3', [rankingsReadsPerMinute - 1, window * 60000, "physcratic:rankings:reads:v1"]);
+        const statuses = await Promise.all(Array.from({ length: 8 }, async () => (await list(request())).status));
+        if (window !== await minute() && trial === 0) continue;
+        assert.deepEqual(statuses.sort(), [200, 429, 429, 429, 429, 429, 429, 429]);
+        break;
+      }
+      await pool.query('update "rateLimit" set "lastRequest"=0');
+      assert.equal((await list(request())).status, 200);
+      assert.equal((await pool.query('select count(*)::int as n from "rateLimit"')).rows[0].n, 2);
+      // Fabricated forwarding headers do not create a fresh client allowance on localhost.
+      const unknown = () => reserveRankingsRead(pool, new Request("https://test.invalid/api/rankings", {
+        headers: { "x-forwarded-for": "192.0.2.12" },
+      }));
+      const sharedBefore = await pool.query('select "count" from "rateLimit" where key=$1', ["physcratic:rankings:reads:v1"]);
+      await pool.query('update "rateLimit" set "count"=30, "lastRequest"=floor(extract(epoch from now())/60)*60000+60000 where key=$1', ["physcratic:rankings:client:unknown"]);
+      assert.equal(await unknown(), false);
+      const sharedAfter = await pool.query('select "count" from "rateLimit" where key=$1', ["physcratic:rankings:reads:v1"]);
+      assert.equal(sharedAfter.rows[0].count, sharedBefore.rows[0].count);
+      // Use two synthetic platform addresses. A heavy reader must not exhaust a
+      // different client's allowance while the shared budget still has space.
+      const previousVercel = process.env.VERCEL, previousSecret = process.env.BETTER_AUTH_SECRET;
+      try {
+        process.env.VERCEL = "1";
+        process.env.BETTER_AUTH_SECRET = "rankings-test-only-secret";
+        const from = (ip: string) => new Request("https://test.invalid/api/rankings", {
+          headers: { "x-vercel-forwarded-for": ip },
+        });
+        assert.equal(await reserveRankingsRead(pool, from("192.0.2.20")), true);
+        await pool.query(`update "rateLimit" set "count"=30, "lastRequest"=floor(extract(epoch from now())/60)*60000+60000 where key like 'physcratic:rankings:client:%'`);
+        assert.equal(await reserveRankingsRead(pool, from("192.0.2.20")), false);
+        assert.equal(await reserveRankingsRead(pool, from("192.0.2.21")), true);
+      } finally {
+        if (previousVercel === undefined) delete process.env.VERCEL; else process.env.VERCEL = previousVercel;
+        if (previousSecret === undefined) delete process.env.BETTER_AUTH_SECRET; else process.env.BETTER_AUTH_SECRET = previousSecret;
+      }
       await insert("PRIVATE_LATEST_USER_ID", "old_handle", 4000);
       await insert(
         "PRIVATE_LATEST_USER_ID",
@@ -125,6 +180,38 @@ test(
       await insert("PRIVATE_DUPLICATE_A", "duplicate_handle", 800);
       await insert("PRIVATE_DUPLICATE_B", "duplicate_handle", 800);
 
+      await pool.query('create table "user"(id text primary key)');
+      await pool.query(await readFile("migrations/0032_contest_ranking_publication.up.sql", "utf8"));
+      const publicRankings = createRankingsService(database, "publication");
+      const visible = async () => (await publicRankings({ page: 1, search: "" })).rankings.map(row => row.handle);
+      assert.deepEqual(await visible(), []);
+      await pool.query('insert into "user" values ($1),($2)', ["PRIVATE_LATEST_USER_ID", "PRIVATE_DUPLICATE_A"]);
+      const publish = (id: string, handle: string) => saveRankingPreference(pool,id,
+        rankingPreferenceInput.parse({ action: "publish", handle, consentVersion: 1 }));
+      await publish("PRIVATE_LATEST_USER_ID", "visible_name");
+      assert.deepEqual(await visible(), []); // opt-in never turns legacy sample events into public Elo
+      await pool.query(`insert into contest values ('approved',true,true,'["arena-rated-reviewed"]'),
+        ('mixed',true,true,'["arena-rated-reviewed","arena-alpha-sample"]')`);
+      await insert("PRIVATE_LATEST_USER_ID", null, 1330, "approved");
+      await insert("PRIVATE_LATEST_USER_ID", "stale_handle", 3999, "mixed", "2026-11-30T00:00:00Z");
+      const published = await publicRankings({ page: 1, search: "" });
+      assert.deepEqual(published.rankings.map(row => [row.handle,row.contests,row.rating]), [["visible_name",1,1330]]);
+      await assert.rejects(publish("PRIVATE_DUPLICATE_A", "visible_name"), { code: "23505" });
+      await publish("PRIVATE_LATEST_USER_ID", "new_name");
+      assert.deepEqual(await visible(), ["new_name"]);
+      await saveRankingPreference(pool,"PRIVATE_LATEST_USER_ID", { action: "withdraw" });
+      assert.deepEqual(await readRankingPreference(pool,"PRIVATE_LATEST_USER_ID"), { handle: null });
+      assert.deepEqual(await visible(), []);
+      await pool.query("update contest set rated=false where id='b-published'");
+      assert.deepEqual(await visible(), []); // excluding the latest round does not republish a withdrawn handle
+      await pool.query("update contest set rated=true where id='b-published'");
+      await publish("PRIVATE_LATEST_USER_ID", "new_name");
+      await pool.query('delete from "user" where id=$1', ["PRIVATE_LATEST_USER_ID"]);
+      assert.deepEqual(await visible(), []);
+      assert.equal(rankingPreferenceInput.safeParse({ action: "publish", handle: "admin", consentVersion: 1 }).success, false);
+      assert.equal(rankingPreferenceInput.safeParse({ action: "publish", handle: "my_name" }).success, false);
+
+      await pool.query("delete from contest_rating where \"contestId\" in ('mixed','approved')");
       const first = await getRankings({ search: "", page: 1 });
       const second = await getRankings({ search: "", page: 2 });
       assert.equal(first.rankings.length, RANKINGS_PAGE_SIZE);

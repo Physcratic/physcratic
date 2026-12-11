@@ -110,7 +110,19 @@ test('activation LOGIN binding, real sessions and minimal favourites delta on PG
    assert.equal((await check(await stats.GET(request(read)))).problems[0].solves,1);
    await setup!.query('UPDATE contest SET published=true,"registrationOpen"=true,"startsAt"=clock_timestamp()+interval \'1 day\' WHERE id=$1',['synthetic-contest']);
    const contests=await import('../../app/api/contests/registration/route');
-   await check(await contests.POST(request('/api/contests/registration',a,{contestId:'synthetic-contest',registered:true})));
+   const register = () => contests.POST(request('/api/contests/registration',b,{contestId:'synthetic-contest',registered:true}));
+   const persisted = async () => (await setup!.query('SELECT 1 FROM contest_registration WHERE "contestId"=$1 AND "userId"=$2',['synthetic-contest','synthetic-user-1'])).rowCount;
+   process.env.PHYSCRATIC_PUBLIC_CONTESTS='0';
+   process.env.PHYSCRATIC_CONTEST_PARTICIPATION='0';
+   await check(await register(),404);
+   process.env.PHYSCRATIC_PUBLIC_CONTESTS='1';
+   await check(await register(),503);
+   assert.equal(await persisted(),0);
+   process.env.PHYSCRATIC_CONTEST_PARTICIPATION='1';
+   assert.deepEqual(await check(await register()),{registered:true});
+   assert.equal(await persisted(),1);
+   process.env.PHYSCRATIC_PUBLIC_CONTESTS='0';
+   process.env.PHYSCRATIC_CONTEST_PARTICIPATION='0';
   });
   await t.test('text-profile consent and separate detail and Arena attribution gates with the LOGIN role',async profileTest=>{
    profileTest.after(()=>{
