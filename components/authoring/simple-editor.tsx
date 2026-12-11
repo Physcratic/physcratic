@@ -235,7 +235,8 @@ export function SimpleEditor(props: SimpleProps) {
     if (blocked) {
       // An error that belongs in More options opens it again, even after the author closed it.
       // In PDF mode the card picture, the main question's picture, is in More options too.
-      if (issues.some((issue) => issue.field === "options:problem" || (fileFirst && issue.field === "picture:main"))) setMoreOpen(true);
+      // The picture for the card only is always there.
+      if (issues.some((issue) => issue.field === "options:problem" || issue.field === "picture:card" || (fileFirst && issue.field === "picture:main"))) setMoreOpen(true);
       // Every missing item shows its message at once. Focus goes to the one highest on the page.
       const targets = issues.map((issue) => issueTarget(issue.field));
       if (fileFirst) {
@@ -274,7 +275,7 @@ export function SimpleEditor(props: SimpleProps) {
       label: said ? `${STEP_NAMES[jump.step]}: ${said}` : STEP_NAMES[jump.step],
       onGo: () => {
         touch(jump.field);
-        if (jump.field === "options:problem") setMoreOpen(true);
+        if (jump.field === "options:problem" || jump.field === "picture:card") setMoreOpen(true);
         goStep(jump.step, [target]);
       },
     };
@@ -356,7 +357,8 @@ export function SimpleEditor(props: SimpleProps) {
         Add part {nextTopLetter(draft)}
       </Button>;
   const moreOptions = <ProblemMoreOptions draft={draft} edit={edit} open={moreOpen} onOpenChange={setMoreOpen} issue={optionsIssue} pdf={pdfChoice} onUnpublish={draft.state === "published" ? onUnpublish : undefined}
-    card={{ provisional, issue: shown("picture:main")?.message, fieldKey: fileFirst ? "p:main" : undefined, onTouch: () => touch("picture:main") }} />;
+    card={{ provisional, issue: shown("picture:main")?.message, fieldKey: fileFirst ? "p:main" : undefined, onTouch: () => touch("picture:main") }}
+    cardOnly={{ issue: shown("picture:card")?.message, onTouch: () => touch("picture:card") }} />;
   const saved = sourceState(draft);
   // A draft saved earlier with the author's own rights wording keeps it, and it still publishes. It can only be swapped for the tick.
   const rightsField = saved.choice === "advanced" ? (

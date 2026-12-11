@@ -5,10 +5,10 @@ import { z } from "zod";
 import { authorMediaMaxBytes } from "./author-media";
 import type { AuthorStorage } from "./author-media-api";
 import { clampCardAlt } from "./authored-card-image";
-import { firstImageBlock } from "./authored-first-image";
+import { cardImageBlock } from "./authored-first-image";
 import { imageAllowed } from "./authored-library-api";
 
-// The public thumbnail of the first image of a published community problem. Everything is checked on every call and any
+// The public thumbnail of the card picture of a published community problem: its card only picture, or else its first image. Everything is checked on every call and any
 // failure is the same empty 404, so nothing says why. Nothing is written. A cache in front only sees the answers.
 export const cardImageWidth = 480;
 export const cardImageQuality = 72;
@@ -51,7 +51,7 @@ export function createCardImageApi(deps: { pool: Pool; storage: AuthorStorage })
          WHERE p.id=$1 AND p.state='published' AND r.id=$2 AND r.problem_id=p.id`,
         [problemId.data, revisionId.data],
       );
-      const block = revision.rows[0] ? firstImageBlock(revision.rows[0].content) : null;
+      const block = revision.rows[0] ? cardImageBlock(revision.rows[0].content) : null;
       const mediaId = id.safeParse(block?.mediaId);
       if (!block || !mediaId.success || !clampCardAlt(block.alt)) return notFound();
       // Recheck the public pointer in the same read as the statement media lookup.

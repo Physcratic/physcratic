@@ -10,7 +10,8 @@ import { useImageUpload } from "./image-upload";
 import { UnpublishZone } from "./advanced-unpublish";
 import { SolutionPermissions } from "./solution-permissions";
 import { MissingTagNote, TagPicker } from "./tag-picker";
-import { addSection, allParts, coverOf, removeCover, removeSection, setCover, setCoverAlt, sharedSetupBlocks, withSharedSetupBlocks, type Picture } from "./simple-model";
+import { firstImageBlock } from "@/lib/authored-first-image";
+import { addSection, allParts, cardOnlyOf, coverOf, removeCardOnly, removeCover, removeSection, setCardOnly, setCardOnlyAlt, setCover, setCoverAlt, sharedSetupBlocks, withSharedSetupBlocks, type Picture } from "./simple-model";
 
 /** Simple text is 16px. This lifts the small sizes of the shared Advanced pieces inside More options and nowhere else. */
 export const SIMPLE_TEXT_SCOPE = "[&_.text-sm]:text-base [&_.text-xs]:text-base";
@@ -100,6 +101,8 @@ export type CardPictureState = {
   locked: boolean;
   provisional: boolean;
   issue?: string;
+  /** True when a picture for the card only is set, so this picture shows only at the top of the problem. */
+  overridden?: boolean;
 };
 const cardFile = "image/png,image/jpeg,image/webp";
 /** The card picture: empty, uploading, uploaded with its description, or an upload error. */
@@ -116,12 +119,14 @@ export function CardPictureView({
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const { picture, busy, error, note, locked, provisional, issue } = state;
+  const { picture, busy, error, note, locked, provisional, issue, overridden } = state;
   return (
     <section aria-labelledby={`${id}-h`} className="space-y-4" data-simple-field={fieldKey} data-tour="studio-card-picture">
       <h3 id={`${id}-h`} className={heading}>Card picture</h3>
       <p id={`${id}-help`} className="text-sm text-muted-foreground">
-        Shown on your problem card and at the top of the problem. If you skip it, the card uses the first picture.
+        {overridden
+          ? "Shown at the top of the problem. Your card shows the picture for the card only instead."
+          : "Shown on your problem card and at the top of the problem. If you skip it, the card uses the first picture."}
       </p>
       {!picture ? (
         <div className="space-y-2">
@@ -187,11 +192,134 @@ function CardPicture({ draft, edit, provisional, issue, fieldKey, onTouch }: { d
   const { media, note } = upload;
   return (
     <CardPictureView
-      state={{ picture: coverOf(draft), busy: media.busy, error: media.error, note, locked: media.locked, provisional, issue }}
+      state={{ picture: coverOf(draft), busy: media.busy, error: media.error, note, locked: media.locked, provisional, issue, overridden: Boolean(cardOnlyOf(draft)) }}
       fieldKey={fieldKey}
       onFile={(file) => void upload.addFile(file)}
       onAlt={(alt) => edit((d) => setCoverAlt(d, alt))}
       onRemove={() => edit((d) => removeCover(d))}
+      onTouch={onTouch}
+    />
+  );
+}
+
+/** What the picture for the card only shows. Kept apart from the upload so each state can be checked on its own. */
+export type CardOnlyPictureState = {
+  picture: { mediaId: string; alt: string } | null;
+  /** True when the problem has a picture of its own, which the card shows without a picture for the card only. */
+  hasFirstPicture: boolean;
+  busy: boolean;
+  error: string;
+  note: string;
+  locked: boolean;
+  provisional: boolean;
+  issue?: string;
+};
+/** The data-simple-field of the picture for the card only. Publish sends focus here when its description is missing. */
+export const CARD_ONLY_FIELD = "p:card";
+/**
+ * A picture shown only on the problem card, never in the problem, its hints, its worked solution or the preview.
+ * Empty, uploading, uploaded with its description, or an upload error. Remove goes back to the first picture.
+ */
+export function CardOnlyPictureView({
+  state, onFile, onAlt, onRemove, onTouch,
+}: {
+  state: CardOnlyPictureState;
+  onFile: (file: File) => void;
+  onAlt: (alt: string) => void;
+  onRemove: () => void;
+  onTouch: () => void;
+}) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const { picture, hasFirstPicture, busy, error, note, locked, provisional, issue } = state;
+  const fallback = hasFirstPicture ? "Your card shows the first picture of the problem." : "Your card has no picture yet.";
+  return (
+    <section aria-labelledby={`${id}-h`} className="space-y-4" data-simple-field={CARD_ONLY_FIELD} data-tour="studio-card-only-picture">
+      <h3 id={`${id}-h`} className={heading}>Picture for the card only</h3>
+      <p id={`${id}-help`} className="text-sm text-muted-foreground">
+        Shown on your problem card in place of the first picture. It never shows in the problem.
+      </p>
+      {!picture ? (
+        <div className="space-y-2">
+          <p className="text-base">{fallback}</p>
+          <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={locked || provisional} aria-describedby={`${id}-help ${id}-limits`} onClick={() => input.current?.click()}>
+            <ImagePlus aria-hidden="true" className="mr-2 size-4" />
+            Upload a picture for the card only
+          </Button>
+          <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
+        </div>
+      ) : (
+        <div className="space-y-4 rounded-lg border-2 p-4">
+          <div className="max-w-60">
+            <MediaImage mediaId={picture.mediaId} alt={picture.alt} />
+          </div>
+          <div className="space-y-2">
+            <label htmlFor={`${id}-alt`} className="block text-base font-medium">Describe the card picture (required)</label>
+            <input
+              id={`${id}-alt`}
+              className={`${inputClass} border-2`}
+              maxLength={500}
+              value={picture.alt}
+              aria-invalid={issue ? true : undefined}
+              aria-describedby={issue ? `${id}-alt-error` : undefined}
+              onBlur={onTouch}
+              onChange={(e) => onAlt(e.target.value)}
+            />
+            {issue && <p id={`${id}-alt-error`} className="text-base text-destructive">{issue}</p>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={locked} aria-describedby={`${id}-limits`} onClick={() => input.current?.click()}>
+              Choose a different picture
+            </Button>
+            {/* An upload still running would set a new picture after a removal, so Remove waits for it. */}
+            <Button type="button" variant="ghost" className="min-h-11 text-base" disabled={busy} onClick={onRemove}>
+              Remove picture for the card only
+            </Button>
+          </div>
+          <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
+        </div>
+      )}
+      <input
+        ref={input}
+        type="file"
+        hidden
+        accept={cardFile}
+        aria-label="Picture for the card only, file"
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = "";
+          if (file) onFile(file);
+        }}
+      />
+      <p role={error ? "alert" : "status"} className={`text-base ${error ? "text-destructive" : "text-muted-foreground"}`}>
+        {busy ? "Uploading…" : error || note}
+      </p>
+    </section>
+  );
+}
+
+/** The picture for the card only of this draft. It uses the same statement image upload, checks and daily limit as every other picture. */
+function CardOnlyPicture({ draft, edit, provisional, issue, onTouch }: { draft: EditorDraft; edit: Edit; provisional: boolean; issue?: string; onTouch: () => void }) {
+  const [removed, setRemoved] = useState("");
+  const upload = useImageUpload(provisional, (mediaId) => {
+    setRemoved("");
+    edit((d) => setCardOnly(d, mediaId));
+  });
+  const { media, note } = upload;
+  const hasFirstPicture = firstImageBlock(draft.content) !== null;
+  return (
+    <CardOnlyPictureView
+      // The latest action is what the line says: a removal after a failed upload says it was removed, not the old error.
+      state={{ picture: cardOnlyOf(draft), hasFirstPicture, busy: media.busy, error: removed ? "" : media.error, note: removed || note, locked: media.locked, provisional, issue }}
+      onFile={(file) => {
+        setRemoved("");
+        void upload.addFile(file);
+      }}
+      onAlt={(alt) => edit((d) => setCardOnlyAlt(d, alt))}
+      onRemove={() => {
+        edit((d) => removeCardOnly(d));
+        setRemoved(hasFirstPicture ? "Removed. Your card shows the first picture of the problem again." : "Removed. Your card has no picture.");
+      }}
       onTouch={onTouch}
     />
   );
@@ -202,7 +330,7 @@ function CardPicture({ draft, edit, provisional, issue, fieldKey, onTouch }: { d
  * `pdf` is the "Upload PDFs instead" choice. `onUnpublish` is given only where the problem can be unpublished.
  */
 export function ProblemMoreOptions({
-  draft, edit, open, onOpenChange, issue, pdf, onUnpublish, card,
+  draft, edit, open, onOpenChange, issue, pdf, onUnpublish, card, cardOnly,
 }: {
   draft: EditorDraft;
   edit: Edit;
@@ -213,6 +341,8 @@ export function ProblemMoreOptions({
   onUnpublish?: () => void;
   /** The card picture. `fieldKey` is where a publish error about its description sends focus, in PDF mode only. */
   card: { provisional: boolean; issue?: string; fieldKey?: string; onTouch: () => void };
+  /** The picture for the card only. Its description error and when it was touched. */
+  cardOnly?: { issue?: string; onTouch: () => void };
 }) {
   const published = draft.state === "published";
   return (
@@ -225,6 +355,7 @@ export function ProblemMoreOptions({
         {issue && <p id={PROBLEM_OPTIONS_ERROR_ID} role="alert" tabIndex={-1} className="rounded-md text-base text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{issue}</p>}
         {pdf}
         <CardPicture draft={draft} edit={edit} {...card} />
+        <CardOnlyPicture draft={draft} edit={edit} provisional={card.provisional} issue={cardOnly?.issue} onTouch={cardOnly?.onTouch ?? (() => {})} />
         <section aria-labelledby="simple-setup-h" className="space-y-4">
           <h3 id="simple-setup-h" className={heading}>Shared setup</h3>
           <p className="text-sm text-muted-foreground">The text and picture of the main question are above, so they are not repeated here.</p>

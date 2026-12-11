@@ -19,3 +19,13 @@ export function firstImageBlock(content: unknown): { mediaId: unknown; alt: unkn
   for (const block of blocks()) if (isObject(block) && block.kind === "image") return { mediaId: block.mediaId, alt: block.alt };
   return null;
 }
+
+/**
+ * The picture a community card shows. A card only picture (`cardImage`) wins when the document has one. Otherwise it is
+ * the first image block, as before, so a document without `cardImage` picks exactly what it always did. The library query
+ * in lib/authored-library-api.ts makes the same choice in SQL.
+ */
+export function cardImageBlock(content: unknown): { mediaId: unknown; alt: unknown } | null {
+  if (isObject(content) && isObject(content.cardImage)) return { mediaId: content.cardImage.mediaId, alt: content.cardImage.alt };
+  return firstImageBlock(content);
+}

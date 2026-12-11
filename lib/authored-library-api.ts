@@ -161,10 +161,14 @@ export async function readAuthoredLibrary(pool: Queryable, filters: AuthoredLibr
     FROM ${personal ? "chosen p JOIN authored_revision r ON r.id=p.revision_id" :
       "authored_problem p JOIN authored_revision r ON r.id=p.published_revision_id"}
     LEFT JOIN LATERAL (
-      -- The first image block of this published revision's public content, in reading order: the context, then each
-      -- section's blocks, then each part's blocks. Private parts, hints and solutions are not part of r.content.
+      -- The card picture of this published revision: its card only picture when it has one, else the first image block of
+      -- its public content in reading order (the context, then each section's blocks, then each part's blocks). Private
+      -- parts, hints and solutions are not part of r.content. lib/authored-first-image.ts makes the same choice.
       SELECT k.blk->>'mediaId' AS media_id,btrim(k.blk->>'alt') AS alt FROM (
-        SELECT ARRAY[0,0,0,c.ord::int] AS ord,c.blk FROM jsonb_array_elements(coalesce(r.content->'context','[]'::jsonb)) WITH ORDINALITY c(blk,ord)
+        SELECT ARRAY[-1,0,0,0] AS ord,jsonb_build_object('kind','image','mediaId',r.content->'cardImage'->'mediaId','alt',r.content->'cardImage'->'alt') AS blk
+          WHERE jsonb_typeof(r.content->'cardImage')='object'
+        UNION ALL
+        SELECT ARRAY[0,0,0,c.ord::int],c.blk FROM jsonb_array_elements(coalesce(r.content->'context','[]'::jsonb)) WITH ORDINALITY c(blk,ord)
         UNION ALL
         SELECT ARRAY[1,s.ord::int,0,b.ord::int],b.blk FROM jsonb_array_elements(coalesce(r.content->'sections','[]'::jsonb)) WITH ORDINALITY s(sec,ord)
           CROSS JOIN LATERAL jsonb_array_elements(coalesce(s.sec->'blocks','[]'::jsonb)) WITH ORDINALITY b(blk,ord)

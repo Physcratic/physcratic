@@ -1,7 +1,10 @@
 import type { PoolClient } from "pg";
 import type { AuthoredDocument, PrivatePart } from "./problem-authoring";
-import { collectAuthorMedia } from "./author-media";
+import { authorMediaMaxBytes, collectAuthorMedia } from "./author-media";
 export class MediaReferenceError extends Error {}
+/** The picture types a card only picture may be. The upload checks the file itself, and this checks it again on every save. */
+export const cardImageTypes: ReadonlySet<string> = new Set(["image/png", "image/jpeg", "image/webp"]);
+export const cardImageRefusal = "The card picture must be a PNG, JPEG or WebP image of at most 3 MB.";
 export async function replaceDraftMedia(
   client: PoolClient,
   problemId: string,
@@ -22,8 +25,10 @@ export async function replaceDraftMedia(
       id: string;
       purpose: string;
       state: string;
+      media_type: string;
+      bytes: number;
     }>(
-      `SELECT m.id,m.purpose,m.state FROM author_media m JOIN authored_problem p ON p.id=m.problem_id
+      `SELECT m.id,m.purpose,m.state,m.media_type,m.bytes FROM author_media m JOIN authored_problem p ON p.id=m.problem_id
       WHERE m.problem_id=$1 AND p.owner_id=$2 AND m.id=ANY($3::uuid[]) ORDER BY m.id FOR UPDATE OF m`,
       [problemId, ownerId, refs.map((r) => r.id)],
     );
@@ -42,6 +47,15 @@ export async function replaceDraftMedia(
       throw new MediaReferenceError(
         "A file is unavailable, belongs to another problem, or has the wrong visibility purpose.",
       );
+    const card = content.cardImage
+      ? rows.find((row) => row.id === content.cardImage!.mediaId)
+      : undefined;
+    if (
+      card &&
+      (!cardImageTypes.has(card.media_type) ||
+        !(Number(card.bytes) > 0 && Number(card.bytes) <= authorMediaMaxBytes))
+    )
+      throw new MediaReferenceError(cardImageRefusal);
   }
   await client.query("DELETE FROM author_draft_media WHERE problem_id=$1", [
     problemId,
