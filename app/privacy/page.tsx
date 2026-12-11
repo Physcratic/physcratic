@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-accounts" className="flex flex-col gap-3">
           <h2 id="privacy-accounts" className="text-xl font-semibold text-foreground">Accounts and sign-in</h2>
           <p>
-            When you create an account, we collect your name and email, store a hashed password, and record the version
+            When you create an account, we collect your name and email. If you set a password, we store its hash. We record the version
             of the Terms you accepted and when. We use your email to verify your account and send account messages,
             such as password reset links. When you use signed-in features, we associate what you save, such as problem
             attempts and notes, with your account.
@@ -36,6 +36,26 @@ export default function PrivacyPage() {
           <p>
             We use a session cookie to keep you signed in. Session records can include your IP address and browser
             information. We use request limits and security reporting to protect the service and investigate errors.
+          </p>
+        </section>
+        <section aria-labelledby="privacy-google" className="flex flex-col gap-3">
+          <h2 id="privacy-google" className="text-xl font-semibold text-foreground">Google sign-in</h2>
+          <p>
+            If you register or sign in with Google, we request your Google identity, email address and basic profile.
+            Google shares your email, its verification status and a stable account identifier called the Google subject.
+            We store that identifier to recognise your account and use your verified Google email as your registered
+            Physcratic email at signup. New Google signups require a personal Gmail account. We use Google’s hosted domain field
+            to check eligibility. You can register with email and password if you use a work or school account.
+            We discard any name or picture Google provides and use the name or username you choose.
+          </p>
+          <p>
+            We check a Google identity token and revoke the access Google granted before signing you in.
+            We discard Google tokens after the sign-in attempt.
+          </p>
+          <p>
+            A change to your Google email leaves your registered Physcratic email as it is. You can set a password if
+            you want to sign in by email. We send password setup and recovery links to your registered Physcratic email.
+            If you lose access to that inbox, use the feedback form below for help with recovery.
           </p>
         </section>
         <section aria-labelledby="privacy-profiles" className="flex flex-col gap-3">

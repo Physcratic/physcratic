@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Google sign-in Production handoff (11 December 2026)
+
+Draft PR #357 carries the reviewed individual Gmail launch and unchanged 3/10 limits. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) assembles the accepted 0019 v3 and G5.2 final v2 packages, the witnessed public writer fence, the no-restore boundary and the default-off serving release before activation. Managed Auth may continue under the accepted Neon support evidence. Keep the Integration fence and all 19 upload holds. The exact PR head and workflow results are recorded on GitHub.
+
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 
 Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
@@ -42,6 +46,20 @@ Owner correction to #346: restore the homepage Featured contest card and the res
 The owner confirms the product is prelaunch and testing uses test accounts. [Current activation policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) permits isolated synthetic testing before operational deletion qualification. Unrestricted public persistence still requires qualified erasure and recovery. Reuse accepted completion Phase 5C/5D, practice grants v2, migration and recovery evidence. Verify only a changed or uncovered runtime binding. Both Production persistence flags stay OFF pending separate activation approval. Account deletion and its writer fences stay with their own workstream.
 
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. The hosted record lists the deferred tests and the unresolved separate `/api/dashboard` 503. Temporary synthetic records remain pending exact identification and owner approval for any cleanup.
+
+## Google sign-in (4 December 2026)
+
+G5.1 in draft PR #357 preserves main's email behavior and the Google flow. [Candidate qualification](GOOGLE_SIGN_IN_G5_1.md) records closed G4 access, the Gmail-only enrollment rule, legacy returning identity handling and the shared-network hold. Production activation remains unapproved.
+
+The independent default-off Better Auth batch uses server-validated Terms, existing signup CAPTCHA, disabled account linking and identity-only scopes. Keep provider activation and protected Google acceptance separately approved. See [Google sign-in review and acceptance](GOOGLE_SIGN_IN.md) for the draft branch `codex/google-sign-in`, runtime configuration and operator gates. Forums and the account-deletion workstream are separate.
+
+### G2 closing batch
+
+The architect accepted G1 at `a8540bfbf000a080b9a30a0999fc59841e6181df`. G2 in draft PR #357 adds proposed privacy copy and regression coverage for a changed Google email. The verified registered inbox remains the recovery address. Review the [G2 checklist](GOOGLE_SIGN_IN.md#protected-real-google-acceptance) before any protected provider operation.
+
+### G3 protected email isolation
+
+Draft [PR #357](https://github.com/Physcratic/physcratic/pull/357) exercises all five account email paths against a mocked provider. The Integration Preview requires `GOOGLE_ACCEPTANCE_EMAIL_ALLOWLIST` and validates delivery at the shared transport. Database qualification, separate approval and hosted acceptance remain pending. [Preview variables and owner setup](GOOGLE_SIGN_IN.md#protected-preview-variables)
 
 ## Account deletion policy approved (3 December 2026)
 

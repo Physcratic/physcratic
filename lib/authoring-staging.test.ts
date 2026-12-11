@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { authoringStagingAuth, authoringStagingOrigin, isAuthoringStaging, verificationRecipient } from "./authoring-staging";
+import { authoringStagingAuth, authoringStagingOrigin, isAuthoringStaging } from "./authoring-staging";
+import { verificationRecipient } from "./protected-account-email";
 import { runtimeDatabaseOptions } from "./runtime-database";
 
 function preview(): Record<string, string | undefined> {

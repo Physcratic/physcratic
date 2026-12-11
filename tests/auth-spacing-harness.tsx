@@ -4,8 +4,16 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { AuthForm } from "@/components/auth-form";
 const router = { back() {}, forward() {}, refresh() {}, hmrRefresh() {}, push() {}, replace() {}, prefetch() {} } as never;
 const p = location.pathname;
+const query = new URLSearchParams(location.search);
+const google = { googleEnabled: query.get("provider") === "google", googleStatus: query.get("google") ?? undefined };
+const verificationError = p.startsWith("/sign-in-error/") ? p.slice("/sign-in-error/".length) : null;
+const verified = p === "/sign-in-verified" || verificationError !== null;
+const signingIn = p === "/sign-in" || verified;
+if (query.get("theme") === "dark") document.documentElement.classList.add("dark");
 createRoot(document.getElementById("root")!).render(
   <AppRouterContext.Provider value={router}>
-    {p === "/sign-in" ? <AuthForm mode="sign-in" returnTo="/dashboard" /> : p === "/sign-in-verified" ? <AuthForm mode="sign-in" returnTo="/dashboard" verified /> : p.startsWith("/sign-in-error/") ? <AuthForm mode="sign-in" returnTo="/dashboard" verified verificationError={p.slice("/sign-in-error/".length)} /> : p === "/sign-up-plain" ? <AuthForm mode="sign-up" returnTo="/dashboard" /> : <AuthForm mode="sign-up" returnTo="/dashboard" publicProfileSignup />}
+    {signingIn
+      ? <AuthForm {...google} mode="sign-in" returnTo="/dashboard" verified={verified} verificationError={verificationError} />
+      : <AuthForm {...google} mode="sign-up" returnTo="/dashboard" publicProfileSignup={p !== "/sign-up-plain"} />}
   </AppRouterContext.Provider>,
 );
