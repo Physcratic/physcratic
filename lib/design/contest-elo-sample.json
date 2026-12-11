@@ -1,0 +1,76 @@
+{
+  "registered": 12,
+  "noSubmission": 2,
+  "results": [
+    {
+      "rank": 1,
+      "handle": "Sample-01",
+      "elo": 1232,
+      "change": 32,
+      "marks": 14
+    },
+    {
+      "rank": 2,
+      "handle": "Sample-05",
+      "elo": 1221,
+      "change": 21,
+      "marks": 11
+    },
+    {
+      "rank": 3,
+      "handle": "Sample-02",
+      "elo": 1218,
+      "change": 18,
+      "marks": 10
+    },
+    {
+      "rank": 4,
+      "handle": "Sample-07",
+      "elo": 1214,
+      "change": 14,
+      "marks": 9
+    },
+    {
+      "rank": 5,
+      "handle": "Sample-06",
+      "elo": 1213,
+      "change": 13,
+      "marks": 9
+    },
+    {
+      "rank": 6,
+      "handle": "Sample-03",
+      "elo": 1212,
+      "change": 12,
+      "marks": 9
+    },
+    {
+      "rank": 7,
+      "handle": "Sample-09",
+      "elo": 1204,
+      "change": 4,
+      "marks": 7
+    },
+    {
+      "rank": 8,
+      "handle": "Sample-04",
+      "elo": 1198,
+      "change": -2,
+      "marks": 7
+    },
+    {
+      "rank": 9,
+      "handle": "Sample-08",
+      "elo": 1193,
+      "change": -7,
+      "marks": 4
+    },
+    {
+      "rank": 10,
+      "handle": "Sample-10",
+      "elo": 1168,
+      "change": -32,
+      "marks": 0
+    }
+  ]
+}

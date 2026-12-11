@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { typography } from "@/lib/typography";
+import { designSystem as ds } from "@/lib/design-system";
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -101,7 +103,9 @@ export default function Sidebar({
                   )}
                 >
                   <Icon className="size-[18px]" strokeWidth={1.7} />
-                  {label}
+                  {itemView === "contests" || itemView === "rankings" ? (
+                    <span className="flex flex-col"><span>{label}</span><span className={cn(typography.meta, ds.text.secondary)}>In alpha</span></span>
+                  ) : label}
                 </Link>
               );
             })}

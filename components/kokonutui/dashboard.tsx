@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { View } from "@/lib/physics";
+import { competitionRelease } from "@/lib/competition-release";
 import Content from "./content";
 import Layout from "./layout";
 import { personalCompletionsEnabled } from "@/lib/personal-completions-route";
@@ -18,6 +19,7 @@ export default function Dashboard({
   discovery?: ReactNode;
   children?: ReactNode;
 }) {
+  const release = competitionRelease();
   return (
     <Layout view={view} topic={topic} stickyHeader={!!discovery} legal={!!discovery}>
       <Content
@@ -26,6 +28,8 @@ export default function Dashboard({
         topic={topic}
         query={query}
         discovery={discovery}
+        contestsEnabled={release.discovery}
+        rankingsEnabled={release.rankings}
         completionsEnabled={personalCompletionsEnabled()}
         favouritesEnabled={favouriteHistoryEnabled()}
       />

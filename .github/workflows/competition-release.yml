@@ -1,0 +1,70 @@
+name: Contest and rankings release checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: competition-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  competition:
+    name: Competition PostgreSQL and production switch matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports:
+          - 55434:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # URLs below are restricted by the tests to the disposable service on this runner.
+      ARENA_ELO_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:55434/physcratic_authoring_test
+      AUTHORING_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:55434/physcratic_authoring_test
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Test contest and ranking contracts
+        run: |
+          node --require ./tests/server-only-register.cjs --import tsx --test --test-concurrency=1 \
+            lib/competition-release.test.ts lib/contest-elo-job.test.ts lib/contest-http.test.ts \
+            lib/rankings-route.test.ts lib/rankings-preference-handler.test.ts tests/elo-calibration.test.ts
+      - name: Rehearse SQL on isolated schemas
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --require ./tests/server-only-register.cjs --import tsx --test --test-concurrency=1 --test-reporter=tap \
+            lib/arena-elo.test.ts lib/rankings-server.test.ts lib/contest-server.test.ts \
+            lib/contest-snapshot.integration.test.ts lib/contest-close-rehearsal.integration.test.ts \
+            | tee "$RUNNER_TEMP/competition-sql.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/competition-sql.tap"
+      - name: Prepare switch matrix database
+        run: node --require ./tests/server-only-register.cjs --import tsx tests/fixtures/prepare-competition-release.ts
+      - name: Build once with competition switches closed
+        env:
+          BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+          BETTER_AUTH_URL: http://localhost:3000
+        run: pnpm build
+      - name: Verify four runtime configurations using that build
+        env:
+          COMPETITION_TEST_EXPECTED_HANDLE: ci_public
+        run: node scripts/test-competition-release-build.mjs

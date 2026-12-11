@@ -1,5 +1,9 @@
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 
+## 12 December 2026 competition release candidate
+
+Contest discovery, participation, ratings and rankings have separate release controls. The [release checklist](COMPETITION_RELEASE_CHECKLIST.md) records rehearsal evidence, migration requirements and hosted verification. Production operations require separate owner approval.
+
 Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
 
 ## Terms page presentation (10 December 2026)
