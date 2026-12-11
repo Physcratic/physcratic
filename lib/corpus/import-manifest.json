@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "importedOn": "2026-11-14",
-  "count": 112,
+  "importedOn": "2026-12-10",
+  "count": 144,
   "problems": [
     {
       "id": "ipho-2026-t1",
@@ -2076,6 +2076,667 @@
           "kind": "solution"
         }
       ]
+    },
+    {
+      "id": "ipho-2004-t1",
+      "path": "/corpus/english-problems/ipho-2004-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-statement/document.pdf",
+          "note": "Original English IPhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t1-solution/document.pdf",
+          "note": "Original English IPhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2004-t2",
+      "path": "/corpus/english-problems/ipho-2004-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-statement/document.pdf",
+          "note": "Original English IPhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-ipho-2004-t2-solution/document.pdf",
+          "note": "Original English IPhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2005-t3",
+      "path": "/corpus/english-problems/ipho-2005-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2005/IPhO_2005_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2007-t1",
+      "path": "/corpus/english-problems/ipho-2007-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_S1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2007-t3",
+      "path": "/corpus/english-problems/ipho-2007-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2007/IPhO_2007_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2008-t3",
+      "path": "/corpus/english-problems/ipho-2008-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2008/IPhO_2008_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2009-t3",
+      "path": "/corpus/english-problems/ipho-2009-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2009/IPhO_2009_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2010-t3",
+      "path": "/corpus/english-problems/ipho-2010-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2010/IPhO_2010_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2011-t2",
+      "path": "/corpus/english-problems/ipho-2011-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T2_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_S2_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2011-t3",
+      "path": "/corpus/english-problems/ipho-2011-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2011/IPhO_2011_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2012-t1",
+      "path": "/corpus/english-problems/ipho-2012-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive. The blank answer sheet is the original Japanese delegation copy from the same public archive.",
+          "urls": [
+            "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_A1_JA.pdf"
+          ]
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_S1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2012-t3",
+      "path": "/corpus/english-problems/ipho-2012-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2012/IPhO_2012_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2014-t1",
+      "path": "/corpus/english-problems/ipho-2014-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_S1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2014-t2",
+      "path": "/corpus/english-problems/ipho-2014-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_T2_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2014/IPhO_2014_S2_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2016-t3",
+      "path": "/corpus/english-problems/ipho-2016-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_T3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2016/IPhO_2016_S3_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "ipho-2017-t1",
+      "path": "/corpus/english-problems/ipho-2017-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_T1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive. Searchable statement excerpt was recovered from the outlined first page and checked against the PDF."
+        },
+        {
+          "kind": "solution",
+          "url": "https://raw.githubusercontent.com/IPhO-KG/ipho-kg.github.io/5e149e41abc4040cdc140566cef68ff858402356/assets/practice/ipho-2017/IPhO_2017_S1_EN.pdf",
+          "note": "Original English IPhO PDF supplied by the operator. Its bytes match the copy in the Kyrgyz national olympiad archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2006-t1",
+      "path": "/corpus/english-problems/apho-2006-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2006-t1-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2006_Q1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2006-t1-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2006_S1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2006-t3",
+      "path": "/corpus/english-problems/apho-2006-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2006-t3-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2006_Q3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2006-t3-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2006_S3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2009-t2",
+      "path": "/corpus/english-problems/apho-2009-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2009-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2009_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2009-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2009_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2009-t3",
+      "path": "/corpus/english-problems/apho-2009-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2009-t3-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2009_Q3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2009-t3-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2009_S3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2011-t1",
+      "path": "/corpus/english-problems/apho-2011-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2011-t1-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2011_Q1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2011-t1-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2011_S1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2011-t3",
+      "path": "/corpus/english-problems/apho-2011-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2011-t3-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2011_Q3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2011-t3-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2011_S3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2012-t2",
+      "path": "/corpus/english-problems/apho-2012-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2012-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2012_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2012-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2012_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2013-t2",
+      "path": "/corpus/english-problems/apho-2013-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2013-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2013_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2013-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2013_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2014-t1",
+      "path": "/corpus/english-problems/apho-2014-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2014-t1-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2014_Q1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2014-t1-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2014_S1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2016-t2",
+      "path": "/corpus/english-problems/apho-2016-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2016-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2016_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2016-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2016_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive."
+        }
+      ]
+    },
+    {
+      "id": "apho-2026-t1",
+      "path": "/corpus/english-problems/apho-2026-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t1-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2026_Q1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified. The statement retains its Delegation Print watermark."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t1-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2026_S1.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified."
+        }
+      ]
+    },
+    {
+      "id": "apho-2026-t2",
+      "path": "/corpus/english-problems/apho-2026-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t2-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2026_Q2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified. The statement retains its Delegation Print watermark."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t2-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2026_S2.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified."
+        }
+      ]
+    },
+    {
+      "id": "apho-2026-t3",
+      "path": "/corpus/english-problems/apho-2026-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t3-statement/document.pdf",
+          "archiveMember": "APhO/APhO_2026_Q3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified. The statement retains its Delegation Print watermark."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-apho-2026-t3-solution/document.pdf",
+          "archiveMember": "APhO/APhO_2026_S3.pdf",
+          "note": "Original English APhO PDF supplied by the operator and preserved byte for byte in the local archive. Independent organizer publication and redistribution permission for this copy were not verified."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t1",
+      "path": "/corpus/english-problems/eupho-2026-t1.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t2",
+      "path": "/corpus/english-problems/eupho-2026-t2.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
+    },
+    {
+      "id": "eupho-2026-t3",
+      "path": "/corpus/english-problems/eupho-2026-t3.json",
+      "language": "en",
+      "statementFormat": "pdf",
+      "solutionFormat": "pdf",
+      "sources": [
+        {
+          "kind": "statement",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-statement/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_ENG.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_ENG.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        },
+        {
+          "kind": "solution",
+          "url": "https://physcratic.com/corpus/documents/english-eupho-2026-solution/document.pdf",
+          "archiveMember": "EuPhO/EuPhO_2026_Theory_AC__Copy_v1.0.pdf",
+          "urls": [
+            "https://eupho.ee/wp-content/uploads/2026/06/EuPhO_2026_Theory_AC__Copy_v1.0.pdf"
+          ],
+          "note": "Original English EuPhO packet supplied by the operator. The pinned upload is preserved byte for byte. The organizer URL is corroborated by an independent public index."
+        }
+      ]
     }
   ],
   "assets": [
@@ -2466,8 +3127,18 @@
     },
     {
       "path": "/corpus/collection.json",
-      "bytes": 2439906,
-      "sha256": "a153fec877114a6c73278d36b1a65111b7cb5ca5927b763e2253451729665882"
+      "bytes": 3144927,
+      "sha256": "e1b00c8a2132a1d46e5f5261f8eb8dce78a7c52fb1797ee00585f8066f74fc75"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2006-t1-solution/document.pdf",
+      "bytes": 135514,
+      "sha256": "8f1b2ec7d4b9d72f9b67e7f265edaf8c5c20c07218bb9fd82844620890d2be34"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2006-t1-statement/document.pdf",
+      "bytes": 186330,
+      "sha256": "3230ce7003d819157d23dc1d5d8195a69b7c11518819ea04f3a93567294534d7"
     },
     {
       "path": "/corpus/documents/english-apho-2006-t2-solution/document.pdf",
@@ -2480,6 +3151,16 @@
       "sha256": "9a229d0e841347a9ec2d8d3fd134c7b59621440fac408b3585a890facbf6e49a"
     },
     {
+      "path": "/corpus/documents/english-apho-2006-t3-solution/document.pdf",
+      "bytes": 171886,
+      "sha256": "90d006a9ccfdbafc5527c3bd6bff47b451b93f3f29af4ef59f3d9a2d60a4b218"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2006-t3-statement/document.pdf",
+      "bytes": 134049,
+      "sha256": "95b2dba89a3294c0522ea50ebfaa70802172261cf624bb454b643f6df7054d2e"
+    },
+    {
       "path": "/corpus/documents/english-apho-2009-t1-solution/document.pdf",
       "bytes": 64933,
       "sha256": "67ede6d73f3935409f4dc204ed583e16580af1d537a767403e99ef80dbed419e"
@@ -2488,6 +3169,36 @@
       "path": "/corpus/documents/english-apho-2009-t1-statement/document.pdf",
       "bytes": 102985,
       "sha256": "775f096f642e87b459f2433ba83b870889531977c4113249cfb656d62b9240da"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2009-t2-solution/document.pdf",
+      "bytes": 217678,
+      "sha256": "e231e29ae952a8d6d9c1d6f162f4d3a85620f010404782a18a53022fb149bce6"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2009-t2-statement/document.pdf",
+      "bytes": 104323,
+      "sha256": "d2008a2861702dd90dcd68a3a30005450cc74c9c8b2e4817f2258b1c3c8f0ccc"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2009-t3-solution/document.pdf",
+      "bytes": 43557,
+      "sha256": "7c6b6f4dad87ffd13d13de15d9521ae01ad5de194cec3860092eac24ad6d285a"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2009-t3-statement/document.pdf",
+      "bytes": 115778,
+      "sha256": "bd8c99a8876f7b6986576578ae92e5edf80c0c50c18545f8505628e188849d19"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2011-t1-solution/document.pdf",
+      "bytes": 292532,
+      "sha256": "390e88ea5ebfff6f8ec85a68e65ef03652aa01b7e90d7f1f19e17973d7672107"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2011-t1-statement/document.pdf",
+      "bytes": 372668,
+      "sha256": "99c1edbe27ef09ce9624a7446b598f1ef38b8876d6b4152d59b0f14ec5ed10db"
     },
     {
       "path": "/corpus/documents/english-apho-2011-t2-solution/document.pdf",
@@ -2500,6 +3211,16 @@
       "sha256": "8462e48e92094017d3ec904a8c6cbc60c680d7a28266016fa1a86a57aab44b15"
     },
     {
+      "path": "/corpus/documents/english-apho-2011-t3-solution/document.pdf",
+      "bytes": 521840,
+      "sha256": "5ab6ca3590a3bce50d3c4f27f04f9aae1662f750d591cdc929237a2f539683d1"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2011-t3-statement/document.pdf",
+      "bytes": 439551,
+      "sha256": "00525cd63425c5ade046cd6b404a487dfa2259aadaabae0c8ec535df32ce6f67"
+    },
+    {
       "path": "/corpus/documents/english-apho-2012-t1-solution/document.pdf",
       "bytes": 133685,
       "sha256": "e26d6d64e8a52ddfdf5319a9ba873d3709de6cc132462eb870a2978aa34d3a5c"
@@ -2508,6 +3229,16 @@
       "path": "/corpus/documents/english-apho-2012-t1-statement/document.pdf",
       "bytes": 426739,
       "sha256": "ee699cfd960016652e8058a68439bd0fb669738a7dd1f6977250a20394905c75"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2012-t2-solution/document.pdf",
+      "bytes": 127577,
+      "sha256": "cf1991a30652987632fe432359e0e72151f3b444340b86ac071a42c3901db9a8"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2012-t2-statement/document.pdf",
+      "bytes": 388220,
+      "sha256": "c4cd72c09e3c4031efa4f22bcb1a51c72878a29f84638807afb036fcce0f1f33"
     },
     {
       "path": "/corpus/documents/english-apho-2012-t3-solution/document.pdf",
@@ -2530,6 +3261,16 @@
       "sha256": "c367ae27d70e1b04de8be8dcb550696c20fc3a004a5ec5df192bb6a5ca83f766"
     },
     {
+      "path": "/corpus/documents/english-apho-2013-t2-solution/document.pdf",
+      "bytes": 1424390,
+      "sha256": "158b90b110b9ceacf29f4f03109abe5c1fe3e2c7fcfa722e17a66d32cddfaafd"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2013-t2-statement/document.pdf",
+      "bytes": 3033400,
+      "sha256": "0ce11b98f5a959f5b39b5d23ab59b8aed72c6ee6b7edbf2b46adc02b5de74eee"
+    },
+    {
       "path": "/corpus/documents/english-apho-2013-t3-solution/document.pdf",
       "bytes": 1006547,
       "sha256": "50381c3693a220ee37be80155e86ce6eb52e3533d7c636a4a3f9688b4a0fb42b"
@@ -2538,6 +3279,16 @@
       "path": "/corpus/documents/english-apho-2013-t3-statement/document.pdf",
       "bytes": 4865896,
       "sha256": "9827ab77ad668760a97a15cad9cfeef4baf19881f9b4ef125bccbaf3d60a83de"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2014-t1-solution/document.pdf",
+      "bytes": 752373,
+      "sha256": "e5563ca76365a442b6fac0611150dc884699df160c9d6748ea726644d1843f99"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2014-t1-statement/document.pdf",
+      "bytes": 379471,
+      "sha256": "ae0ee6001442873f5fe4db080dfd947e8e94881623c0ea6f1b08d14361e6a998"
     },
     {
       "path": "/corpus/documents/english-apho-2014-t2-solution/document.pdf",
@@ -2598,6 +3349,16 @@
       "path": "/corpus/documents/english-apho-2016-t1-statement/document.pdf",
       "bytes": 727652,
       "sha256": "a09471cbeaa43759b19fa7f508b687156ab4dbdcbb753b4aba827ef348d67a76"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2016-t2-solution/document.pdf",
+      "bytes": 483564,
+      "sha256": "49de94b6b732255243a3eeb99a6780f3040ff61eab836ff7e95c3251d6e26f23"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2016-t2-statement/document.pdf",
+      "bytes": 366228,
+      "sha256": "0e831a538adb97b3ec924e7bef5997da3d11babb14d4eedaae813af55432ca68"
     },
     {
       "path": "/corpus/documents/english-apho-2016-t3-solution/document.pdf",
@@ -2850,6 +3611,66 @@
       "sha256": "1bf6709ccd044f96985d6cb75373f6711e878046493cfcf0dda5e0c72ce68258"
     },
     {
+      "path": "/corpus/documents/english-apho-2026-t1-solution/document.pdf",
+      "bytes": 87668,
+      "sha256": "5beaae4ba919c3273d8e1621a65da7e88854ade7ca651d8c8e8b18cd19b6fa6c"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2026-t1-statement/document.pdf",
+      "bytes": 1475906,
+      "sha256": "f70b8a51cfe52d485f47ab15de9d5d440473389db1232a275bdd377652ce53a5"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2026-t2-solution/document.pdf",
+      "bytes": 171998,
+      "sha256": "9259595bb70ae3558ca91bba35ebd976702ac6ba41bd48d089bd17f40047da37"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2026-t2-statement/document.pdf",
+      "bytes": 162550,
+      "sha256": "df0226dde76ee920f7dcd984916e3661c79db0b62851262639b67e2ce452af20"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2026-t3-solution/document.pdf",
+      "bytes": 151452,
+      "sha256": "8625442e0f2cfce00c952f453a8daa40b8ae971c1cc0e02f3c7624a747ea557d"
+    },
+    {
+      "path": "/corpus/documents/english-apho-2026-t3-statement/document.pdf",
+      "bytes": 446604,
+      "sha256": "6f244f61faa5a9d564a165e9ad51385d14ca6fdb99719d45e885d2511e1d4bce"
+    },
+    {
+      "path": "/corpus/documents/english-eupho-2026-solution/document.pdf",
+      "bytes": 225530,
+      "sha256": "a3d5ad42277de2ab294b209a722a67ac48772551db0ad9560551f9aea738165c"
+    },
+    {
+      "path": "/corpus/documents/english-eupho-2026-statement/document.pdf",
+      "bytes": 106017,
+      "sha256": "f200074e0fb1f54db6b97cc949cf51cc0d44bb8198286f89d59435da79726f35"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2004-t1-solution/document.pdf",
+      "bytes": 359143,
+      "sha256": "3be9440de95bb24a8f8eda5f83a274085fcbb09ff4eb8ba3e660413c706bd6ef"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2004-t1-statement/document.pdf",
+      "bytes": 137358,
+      "sha256": "217798634d7982acd0f9726efcdd016f2d76cae24182f712f5cffd8d7e06a30f"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2004-t2-solution/document.pdf",
+      "bytes": 187790,
+      "sha256": "8882693aaceb0902427746779ea8c58389da2ce5737473d51dbc55e7f4b7e643"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2004-t2-statement/document.pdf",
+      "bytes": 121990,
+      "sha256": "456f22de09f90007886d8cc4006c4b85add6c4cce574f268e3f66f1b20392815"
+    },
+    {
       "path": "/corpus/documents/english-ipho-2004-t3-solution/document.pdf",
       "bytes": 199126,
       "sha256": "f603df2f6c8226653eaeb61917c37919e41cc87ad25624b9d61aa65bfff2338e"
@@ -2880,6 +3701,26 @@
       "sha256": "ccdc01b92366f30ddeb017eeba5223765b436ddfdee0101ea774c8ae0e76ef49"
     },
     {
+      "path": "/corpus/documents/english-ipho-2005-t3-solution/document.pdf",
+      "bytes": 70943,
+      "sha256": "9f7dd787954da85897e902f4337dc6012b31385bd2f7f22a82c968663dd35a3c"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2005-t3-statement/document.pdf",
+      "bytes": 112474,
+      "sha256": "767d57e26ee90e4e476d09ff8b5f05020750f9ac024df6d7b2181b646fcdbb53"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2007-t1-solution/document.pdf",
+      "bytes": 53418,
+      "sha256": "c801bbb526f94725039115e7cee112c4b5fc1d26087c8835901ed4d13e0d9814"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2007-t1-statement/document.pdf",
+      "bytes": 143362,
+      "sha256": "d7973f68b890cf59773632ec3dff991fb2e2dfa4e6f3fb04240ca8d5c34da9b3"
+    },
+    {
       "path": "/corpus/documents/english-ipho-2007-t2-solution/document.pdf",
       "bytes": 39919,
       "sha256": "161f46402b8ed8c52cf0e5bd422e7eaf318eef5a5f4d024b86cf1bc6ba03f4c0"
@@ -2888,6 +3729,16 @@
       "path": "/corpus/documents/english-ipho-2007-t2-statement/document.pdf",
       "bytes": 144345,
       "sha256": "a5553bf1e5702140aa3c4e3496acde6fb826e114b976b17e50bb7bcd906dd48b"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2007-t3-solution/document.pdf",
+      "bytes": 48085,
+      "sha256": "7fb57e833def64b37148e7e771c45e4a893c9027753498887e7720895088b7e7"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2007-t3-statement/document.pdf",
+      "bytes": 164176,
+      "sha256": "8cd4886eb9d1eff52053ab2141bbbbd55d6cbb167137df4fed20c53a0fc620de"
     },
     {
       "path": "/corpus/documents/english-ipho-2008-t1-solution/document.pdf",
@@ -2910,6 +3761,16 @@
       "sha256": "75e6b3948a145525ff31121ea279d7d2071fc8db2e7a0bd82330aac0a43685a6"
     },
     {
+      "path": "/corpus/documents/english-ipho-2008-t3-solution/document.pdf",
+      "bytes": 98852,
+      "sha256": "7585411b554510598d7986f46f79d018adff4f80b43dce92c8141a40f0298d6a"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2008-t3-statement/document.pdf",
+      "bytes": 137969,
+      "sha256": "fbda1c6860f72e3d55f5b8405f117c68e57fce347e71e49c6e7517cb935b4fcb"
+    },
+    {
       "path": "/corpus/documents/english-ipho-2009-t1-solution/document.pdf",
       "bytes": 71421,
       "sha256": "ce30702d56bfd330316994aa217f3b66b716b465efadcdebc9ecdf21982982be"
@@ -2928,6 +3789,16 @@
       "path": "/corpus/documents/english-ipho-2009-t2-statement/document.pdf",
       "bytes": 132434,
       "sha256": "456e8dcc4e97c4a6a3d95ca24b09eab5c9d03aa4e5d0230ab568ba9777104bac"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2009-t3-solution/document.pdf",
+      "bytes": 61459,
+      "sha256": "70461b2037220d4014342a8a7da5c5337da1fc03e6a12b9ced9fc68abe93aec3"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2009-t3-statement/document.pdf",
+      "bytes": 137808,
+      "sha256": "12ee1e58a24f29bcbfc94c501526a61d0ff0c2ea554e70b46730a1cb888b164e"
     },
     {
       "path": "/corpus/documents/english-ipho-2010-t1-solution/document.pdf",
@@ -2950,6 +3821,16 @@
       "sha256": "04358456d1e6541487927ff56142df9615213af4453a5c3872994865fb504c0f"
     },
     {
+      "path": "/corpus/documents/english-ipho-2010-t3-solution/document.pdf",
+      "bytes": 587894,
+      "sha256": "b7be9c0286fbc0ae0f7aac6b3a6cd92438c6af90cf40d814205502438b56a050"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2010-t3-statement/document.pdf",
+      "bytes": 683590,
+      "sha256": "258459e3dd3d4a3e05ed071419a08b70061f321e438a9c031fcfb951acd74dad"
+    },
+    {
       "path": "/corpus/documents/english-ipho-2011-t1-solution/document.pdf",
       "bytes": 267235,
       "sha256": "06f6156471f82b403cf10adf6cbf8479d062cbf922c2762239013d212a152e26"
@@ -2960,6 +3841,41 @@
       "sha256": "356ee3ec4a4f3ea200393a2b814b7bbdcdfc4bbd831cf99055cb1db093d0aaae"
     },
     {
+      "path": "/corpus/documents/english-ipho-2011-t2-solution/document.pdf",
+      "bytes": 228534,
+      "sha256": "1ca4bc8deef5a9f5a5a60ccee08a759eebe78723c8a1fe51686dc2c8bdd8fd00"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2011-t2-statement/document.pdf",
+      "bytes": 147020,
+      "sha256": "8b71dc45da02c0022e091225e851b8bea9e8256e75182f7d2fd3ffe393cbdab4"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2011-t3-solution/document.pdf",
+      "bytes": 134229,
+      "sha256": "3e8422d5f6381edb8e9c8c56c60ffd1308565a3f8d44228dbdf256694c296c44"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2011-t3-statement/document.pdf",
+      "bytes": 188085,
+      "sha256": "dc3d260bad9483137a79bc0e2d83a41fa03c410032b5f4205dec8b23258d884a"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2012-t1-solution/document.pdf",
+      "bytes": 471901,
+      "sha256": "e3e38958cf50634b2155640ce52b217782d5d5bc42b1fe01c3c76c4697f87e2b"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2012-t1-statement/answer-sheet.pdf",
+      "bytes": 75744,
+      "sha256": "9f7ab5564377125effc8032476f9de39cce6af4a3c8c0e840b671b4d77b1f51c"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2012-t1-statement/document.pdf",
+      "bytes": 2312989,
+      "sha256": "7150fb8bf4eeab366d03a52b2ed7e8ce40d0f1addf21c4d634a45a75273c2cb4"
+    },
+    {
       "path": "/corpus/documents/english-ipho-2012-t2-solution/document.pdf",
       "bytes": 174252,
       "sha256": "214e34713f3d8e5c95c0069c888952a37a4451f01cf745dd5bffc5ec19bcaa33"
@@ -2968,6 +3884,16 @@
       "path": "/corpus/documents/english-ipho-2012-t2-statement/document.pdf",
       "bytes": 119458,
       "sha256": "2861013a629439e55c3db905e764fd115fb31c9b1ce294d1e1aab3c78a19b2a2"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2012-t3-solution/document.pdf",
+      "bytes": 253687,
+      "sha256": "4494810f9333905463cfde0177df2e0f86ae73a89a3da57ccc3f03e39441b0d5"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2012-t3-statement/document.pdf",
+      "bytes": 89769,
+      "sha256": "f045d1d81bcab9f3220e5a54108d7166e158df0a75d52c11c802e12a0b209876"
     },
     {
       "path": "/corpus/documents/english-ipho-2013-t1-solution/document.pdf",
@@ -2998,6 +3924,26 @@
       "path": "/corpus/documents/english-ipho-2013-t3-statement/document.pdf",
       "bytes": 922020,
       "sha256": "8b84c2f2f11830442b585c49db7b0859f83de57d43fd36e74ce14ba96f82ea30"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2014-t1-solution/document.pdf",
+      "bytes": 367531,
+      "sha256": "3eed9c43c8d5d877f286e7b43f69b5c05c279150d33d7f0707ed44cfc7b42a84"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2014-t1-statement/document.pdf",
+      "bytes": 290577,
+      "sha256": "ccf942b469f4e81119bfaac50bac1010daad35e678fd14af2abdb0c19fcb44ad"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2014-t2-solution/document.pdf",
+      "bytes": 549141,
+      "sha256": "cca43401fb436270ee3735de5d19a5992cfe0b08529b5f89d2116a8e03362a1f"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2014-t2-statement/document.pdf",
+      "bytes": 706938,
+      "sha256": "862c0db3b0c07a227da642c70516ff8273491bd7bc04820e9ea79d0983456934"
     },
     {
       "path": "/corpus/documents/english-ipho-2014-t3-solution/document.pdf",
@@ -3058,6 +4004,26 @@
       "path": "/corpus/documents/english-ipho-2016-t2-statement/document.pdf",
       "bytes": 123683,
       "sha256": "6bf5c3371973491e192442bc6585262a6574d0f8fd34debeca2e83625041a1b7"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2016-t3-solution/document.pdf",
+      "bytes": 220968,
+      "sha256": "4eb1cfce8a36dd3e2529db873de465f481d3f9eb7ded895f67e2f5054f013f99"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2016-t3-statement/document.pdf",
+      "bytes": 98939,
+      "sha256": "672adee6f5181ea48bb90130a3e4dc00c39ded39fc92e14508e289b43ea1029c"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2017-t1-solution/document.pdf",
+      "bytes": 15188444,
+      "sha256": "724984619eb768dca84075c92c6e343f68949dd4745b6bf32134ef560735634d"
+    },
+    {
+      "path": "/corpus/documents/english-ipho-2017-t1-statement/document.pdf",
+      "bytes": 2200493,
+      "sha256": "83bacf0ca9134cfcd8cb2009cf963fc702618cfd75843138c10b2621473d8892"
     },
     {
       "path": "/corpus/documents/english-ipho-2017-t2-solution/document.pdf",
@@ -5795,9 +6761,19 @@
       "sha256": "2c3011c6f862d7f4622364be3be97a7ce7508b4eef7fb688db9771b0628abe4a"
     },
     {
+      "path": "/corpus/english-problems/apho-2006-t1.json",
+      "bytes": 14597,
+      "sha256": "5e2f184ec19b101a9cffe7b228a9bc1553e951f66556eb2d8a485e4b9d4a541d"
+    },
+    {
       "path": "/corpus/english-problems/apho-2006-t2.json",
       "bytes": 13085,
       "sha256": "ace8abc5cbf5cc08c646a6d12abab34b2f0224c7c4497fa9a6b4b3bbfc541ef3"
+    },
+    {
+      "path": "/corpus/english-problems/apho-2006-t3.json",
+      "bytes": 21255,
+      "sha256": "bad10e756a296502caf7e5d2397fbcde8c820bf0c96e2fb70f0764a01d581239"
     },
     {
       "path": "/corpus/english-problems/apho-2009-t1.json",
@@ -5805,14 +6781,39 @@
       "sha256": "2adc78c1cbb46e87b06989a67ea25aef486e9bca4c0b975ee76023ee7d972506"
     },
     {
+      "path": "/corpus/english-problems/apho-2009-t2.json",
+      "bytes": 9878,
+      "sha256": "d874a78daa6986d8eca3080b4024c399d581a4b5492654d5d63280dd5600544c"
+    },
+    {
+      "path": "/corpus/english-problems/apho-2009-t3.json",
+      "bytes": 16394,
+      "sha256": "7bb39c638e22ad4c318c48f7291ac6c2c3d03fc6cef068c2bc18d5aa768534a3"
+    },
+    {
+      "path": "/corpus/english-problems/apho-2011-t1.json",
+      "bytes": 9972,
+      "sha256": "507542b5eed673ac25410d7dd893e8548a34b99e7e6169048ca974f8f8288743"
+    },
+    {
       "path": "/corpus/english-problems/apho-2011-t2.json",
       "bytes": 11737,
       "sha256": "8d846a3f5b44442ba43ed11a2bc6832888aa57b0ee9a89f73d4186b18e94844e"
     },
     {
+      "path": "/corpus/english-problems/apho-2011-t3.json",
+      "bytes": 13282,
+      "sha256": "2bc49ab2e2251b793cdf8a952a2d739279e5c439fc13873d8440c41de462b1c7"
+    },
+    {
       "path": "/corpus/english-problems/apho-2012-t1.json",
       "bytes": 34356,
       "sha256": "1bb1992340c3c6c7059e6c83c42c793d19e41db9205c885f7dfdbf8a272d7997"
+    },
+    {
+      "path": "/corpus/english-problems/apho-2012-t2.json",
+      "bytes": 13434,
+      "sha256": "0a2b84a63439b4c2a66f345bd860651807a30e7ac3f8eee623c61568f1e4cf72"
     },
     {
       "path": "/corpus/english-problems/apho-2012-t3.json",
@@ -5825,9 +6826,19 @@
       "sha256": "403d66e1ae205971b15591f5a94c8a2744b3655f223fbc4595b5062534f91125"
     },
     {
+      "path": "/corpus/english-problems/apho-2013-t2.json",
+      "bytes": 59218,
+      "sha256": "0c5c4d753259461fd742ca700286327ced2c107808755556f641cbad998794ce"
+    },
+    {
       "path": "/corpus/english-problems/apho-2013-t3.json",
       "bytes": 22885,
       "sha256": "83e74d474e7a4d3dcdb0aa24d6017da5a0ce89bc0f7a97bcaaee9c4d074766ef"
+    },
+    {
+      "path": "/corpus/english-problems/apho-2014-t1.json",
+      "bytes": 26888,
+      "sha256": "44c835709cd2e4f35ea1b042e609e93c9bf5cc930281993e40ba533e4f000a67"
     },
     {
       "path": "/corpus/english-problems/apho-2014-t2.json",
@@ -5858,6 +6869,11 @@
       "path": "/corpus/english-problems/apho-2016-t1.json",
       "bytes": 24624,
       "sha256": "9e8883e412d352d5a147553aa5341f8dc2ec987ab356c26c7bf4c61b76840a97"
+    },
+    {
+      "path": "/corpus/english-problems/apho-2016-t2.json",
+      "bytes": 18409,
+      "sha256": "fb09e9b715777210286fbc803ace78723ec908af518434237ee8984b3faff352"
     },
     {
       "path": "/corpus/english-problems/apho-2016-t3.json",
@@ -5985,6 +7001,46 @@
       "sha256": "420b3785c682dccefff90b50e3b136196a1bad866b299b2e11c14a400d255d0b"
     },
     {
+      "path": "/corpus/english-problems/apho-2026-t1.json",
+      "bytes": 32997,
+      "sha256": "bc81ef143bdb1d6425ae81f64d80082a5ac3e747ba064a4ff4ed37b732b22bcb"
+    },
+    {
+      "path": "/corpus/english-problems/apho-2026-t2.json",
+      "bytes": 40407,
+      "sha256": "db5aca33614e5bb99c73319930f1c434d2e9eed709fbb89a3cc7150e90668b9a"
+    },
+    {
+      "path": "/corpus/english-problems/apho-2026-t3.json",
+      "bytes": 21258,
+      "sha256": "724ee452541495a38639c4131a4c66b2662d26d23bc189a91ca7d31a5b5fb982"
+    },
+    {
+      "path": "/corpus/english-problems/eupho-2026-t1.json",
+      "bytes": 46114,
+      "sha256": "f9f7632ea13d31d0d0a8a7e5f375de5754419cb1b3e179f5f40c30a90f8f2db9"
+    },
+    {
+      "path": "/corpus/english-problems/eupho-2026-t2.json",
+      "bytes": 46114,
+      "sha256": "d449f565bca078b810e7fd267393db683d6834567dd6de40f098ef0fdf6f1147"
+    },
+    {
+      "path": "/corpus/english-problems/eupho-2026-t3.json",
+      "bytes": 46198,
+      "sha256": "ad5d1aaa4abf23cbd416a64baf48b47cb2858c1bb01ac3f2b3082be75371852b"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2004-t1.json",
+      "bytes": 21775,
+      "sha256": "d8711e8ddfc4701696002856d15ceb2b6dcee32fcc8a48a0caf52c7172a22fda"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2004-t2.json",
+      "bytes": 11804,
+      "sha256": "d851baab977142f7799aa7f94bdb098acaf9e009e4bd76f6d9e85ef7a438060d"
+    },
+    {
       "path": "/corpus/english-problems/ipho-2004-t3.json",
       "bytes": 13093,
       "sha256": "ebbe397b3c3d05c411b0b828765dc27e4d2b722d3f8d2404300dfb8701ea9fd3"
@@ -6000,9 +7056,24 @@
       "sha256": "7596105e5cb2ab9f2af3145cdfd836c0fb0060d278e9e303eae221ac243e37da"
     },
     {
+      "path": "/corpus/english-problems/ipho-2005-t3.json",
+      "bytes": 12180,
+      "sha256": "dfb21b2d290684e2bc6adb005a1e4a367cf982ae0dfec5f6e354a9dde99e7f4b"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2007-t1.json",
+      "bytes": 16784,
+      "sha256": "27d5710677ba311866ef6adea96daf359ee935ff8fe854780be67ec9fbb4dbc1"
+    },
+    {
       "path": "/corpus/english-problems/ipho-2007-t2.json",
       "bytes": 15504,
       "sha256": "b1d644569905c7f2286ac1ec08785bdc2d67068d5c9456b141a0a6c18fc4f749"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2007-t3.json",
+      "bytes": 11166,
+      "sha256": "c5ec2f8ed0ed822562fff96dd6b9adfd83892588d9c2b0d0fdebefeb3369de19"
     },
     {
       "path": "/corpus/english-problems/ipho-2008-t1.json",
@@ -6015,6 +7086,11 @@
       "sha256": "cc982a648c884e2192e5c99ebc0a9885f4ed3cfa71d5c03d837dbf32523f8ff3"
     },
     {
+      "path": "/corpus/english-problems/ipho-2008-t3.json",
+      "bytes": 29245,
+      "sha256": "3932c81b67ab1c47a3cd90a8c0800d3f53822e0b238a1220b2130f0bf3b5efaf"
+    },
+    {
       "path": "/corpus/english-problems/ipho-2009-t1.json",
       "bytes": 16313,
       "sha256": "580d6a3dab64248f7b2965b2815a1eee6f91f7206b147ce4b9367b9665fdb6a2"
@@ -6023,6 +7099,11 @@
       "path": "/corpus/english-problems/ipho-2009-t2.json",
       "bytes": 21099,
       "sha256": "3a530d04563665bed663bc9b4b0c4dcf411ab0d8f2ba49c54ccf363268611089"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2009-t3.json",
+      "bytes": 13958,
+      "sha256": "38e182bda48d4dcb6363231e729ad2e957f0ad6dbe029f00ec9586eb53cb880d"
     },
     {
       "path": "/corpus/english-problems/ipho-2010-t1.json",
@@ -6035,14 +7116,39 @@
       "sha256": "89d8de82929492994a109eb72d2972a7b4cafe6dcf3d62fcbd78b4de2d8eb1a6"
     },
     {
+      "path": "/corpus/english-problems/ipho-2010-t3.json",
+      "bytes": 26522,
+      "sha256": "7e23a5da742c398e7a12d1819a486074666110bce013bd9283869c80fa462115"
+    },
+    {
       "path": "/corpus/english-problems/ipho-2011-t1.json",
       "bytes": 16785,
       "sha256": "e56ff38afe7f12dd231c23559f9477b7ddd64a56a45c3c1f439ae470003fdea0"
     },
     {
+      "path": "/corpus/english-problems/ipho-2011-t2.json",
+      "bytes": 13264,
+      "sha256": "cbe0d9f8357210fac419ca25054184fdfbd7b6fe3657b4b8f18303ad88126479"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2011-t3.json",
+      "bytes": 7804,
+      "sha256": "2b37fc1b056441013c6d57b6cc58a8ef812f6827f5cb4b1e9ecc1b1ff48b7ff3"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2012-t1.json",
+      "bytes": 19819,
+      "sha256": "c31a7c626144d777e1d50aa584ba2681a8045420cfe66a447648d7c2348c032a"
+    },
+    {
       "path": "/corpus/english-problems/ipho-2012-t2.json",
       "bytes": 24470,
       "sha256": "682dae289bed05053ebf542483d2f6de730fb854ad5da0f4e634ec319b7cf29f"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2012-t3.json",
+      "bytes": 7592,
+      "sha256": "a2ccc57b0b1f291c1365a9a709c6d9f27031839e44ec50dff67a81cc1ca717e4"
     },
     {
       "path": "/corpus/english-problems/ipho-2013-t1.json",
@@ -6058,6 +7164,16 @@
       "path": "/corpus/english-problems/ipho-2013-t3.json",
       "bytes": 22129,
       "sha256": "24cdeea25a981659ec641554a9b179b33a5ed7c0a2f08da9d7f11f32eaef9ade"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2014-t1.json",
+      "bytes": 16222,
+      "sha256": "a72e3bf9fe2963c1fa94d307f4e323c85d578dbe67f3fa1e7c7791e80d432f66"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2014-t2.json",
+      "bytes": 18101,
+      "sha256": "1a21303a831aedbd136f75139da5ce55c780e7742fd47bbca5108373a1897e83"
     },
     {
       "path": "/corpus/english-problems/ipho-2014-t3.json",
@@ -6088,6 +7204,16 @@
       "path": "/corpus/english-problems/ipho-2016-t2.json",
       "bytes": 16709,
       "sha256": "c4482578e0c9678e531fc4bb6b302e11a50f4eacc505161dc1ebdd242d8267fd"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2016-t3.json",
+      "bytes": 23644,
+      "sha256": "81d6ef7da2321390cc3064ae6d3294aa1f8bba79297f8c0298729e11e64e6d74"
+    },
+    {
+      "path": "/corpus/english-problems/ipho-2017-t1.json",
+      "bytes": 2771,
+      "sha256": "6a6ed2147127254283d74e0a2bc3fe3cd8296765c80f2052fe21f4e1764be51d"
     },
     {
       "path": "/corpus/english-problems/ipho-2017-t2.json",
@@ -7755,6 +8881,21 @@
       "sha256": "f1c7025bc0be52104f320ec1cb566c78021c2b80e6d0fbdf55fb2e806a139712"
     },
     {
+      "path": "/corpus/grading/apho-2006-t2.json",
+      "bytes": 8395,
+      "sha256": "ce434326438ce60b40a3912b93f9ec73b17884e35c147cf8000ec78c3f2d2f3c"
+    },
+    {
+      "path": "/corpus/grading/apho-2009-t1.json",
+      "bytes": 5631,
+      "sha256": "d7982c35d0f5d6bd921242437a45122ac9a9d062b4b194e693123e61ee872557"
+    },
+    {
+      "path": "/corpus/grading/apho-2011-t2.json",
+      "bytes": 7654,
+      "sha256": "b5203b5a5c4afa011cba3f34bdb6f0cdf8097dfc0e5cb930269664a5bd28e089"
+    },
+    {
       "path": "/corpus/grading/apho-2012-t1.json",
       "bytes": 7511,
       "sha256": "98157018dc3e91c5c8094ce3e85dd34dd189f28d1d71f2f17a50b3eb02717728"
@@ -7765,9 +8906,169 @@
       "sha256": "01d10f484e8c51a1995cb984a8bb316b0fb66b81ef4659e83ddd02dfad665b2b"
     },
     {
+      "path": "/corpus/grading/apho-2013-t1.json",
+      "bytes": 7484,
+      "sha256": "03e88a42773533ac9a5e6eff6d8ab5af7435138393186eab5f27d8c949bf2635"
+    },
+    {
+      "path": "/corpus/grading/apho-2013-t3.json",
+      "bytes": 6665,
+      "sha256": "6021eb3c21eb69da0febfcc9ac54471f986812144f211d4f74d7a96843ba8360"
+    },
+    {
       "path": "/corpus/grading/apho-2014-t2.json",
       "bytes": 5805,
       "sha256": "fb7e7e017af8b6eab690645ccf8e0b96a8704e5f10ae4fc0625d31e607f6d5d4"
+    },
+    {
+      "path": "/corpus/grading/apho-2014-t3.json",
+      "bytes": 4089,
+      "sha256": "1298d00641609c19434f5e75bfab8cea2e66c54edd06884d9c91345516bf87d4"
+    },
+    {
+      "path": "/corpus/grading/apho-2015-t1.json",
+      "bytes": 5961,
+      "sha256": "0773adf977714cba1f94abc3452f312c11ca1e2e82064920e99e792ba4cb35a3"
+    },
+    {
+      "path": "/corpus/grading/apho-2015-t2.json",
+      "bytes": 7956,
+      "sha256": "ca2c11626d5ae1a6cae8e86fc4508d19c1560fc36abe1783bfc7dc69aba09a11"
+    },
+    {
+      "path": "/corpus/grading/apho-2015-t3.json",
+      "bytes": 11032,
+      "sha256": "36e78927a4cf6839dcc772c15dfa6a7f498eb29d015f615e7d4811dea2988088"
+    },
+    {
+      "path": "/corpus/grading/apho-2016-t1.json",
+      "bytes": 4745,
+      "sha256": "1abf80819a9172ff83dd3598b219df2d160e18198e4da8cee599f114f764ab9a"
+    },
+    {
+      "path": "/corpus/grading/apho-2016-t3.json",
+      "bytes": 9325,
+      "sha256": "d692ef268e157d332225a51ba9883e2b1be4f3b932c08e329a204da36a491dac"
+    },
+    {
+      "path": "/corpus/grading/apho-2017-t1.json",
+      "bytes": 13813,
+      "sha256": "9681f6a649d2f656a54b3dcc5965756dcb1abecb0019f0aa63dafa8809103887"
+    },
+    {
+      "path": "/corpus/grading/apho-2017-t2.json",
+      "bytes": 14386,
+      "sha256": "15c3b87388339c187e6a070120b26295f2c3ab97f3494ce387b060fbe6c33aaf"
+    },
+    {
+      "path": "/corpus/grading/apho-2017-t3.json",
+      "bytes": 11535,
+      "sha256": "acdedd9325533933b7164b92b74af913e897eb9841e7fb056bd7544400204248"
+    },
+    {
+      "path": "/corpus/grading/apho-2018-t1.json",
+      "bytes": 14171,
+      "sha256": "4a341f7cc87e7b46e63992356d0140646bc9774ca2d386da294fd79caf60bed9"
+    },
+    {
+      "path": "/corpus/grading/apho-2018-t2.json",
+      "bytes": 7484,
+      "sha256": "cd4ff8dbac4224944dd4588c51ed4d96cdc3f5757654ee71dce6f340e3d9c71a"
+    },
+    {
+      "path": "/corpus/grading/apho-2018-t3.json",
+      "bytes": 19922,
+      "sha256": "2b98a545e4b6c44aa7e2da30183a81dba6ea92a8afa03c042cdeb67060039b21"
+    },
+    {
+      "path": "/corpus/grading/apho-2019-t1.json",
+      "bytes": 12524,
+      "sha256": "d2727553b9333a7dbe02653b74c11d52428a60488e2a612c465b8845570236d4"
+    },
+    {
+      "path": "/corpus/grading/apho-2019-t2.json",
+      "bytes": 11239,
+      "sha256": "9722f170145f6e1c84dc6dc6b623e8cf9e540444977b34c34147bc2c39f4f24d"
+    },
+    {
+      "path": "/corpus/grading/apho-2019-t3.json",
+      "bytes": 4418,
+      "sha256": "c7369fad780b5f89519faeed6fc54546f27ba6d513769fbf55e9dfc756d54a16"
+    },
+    {
+      "path": "/corpus/grading/apho-2021-t1.json",
+      "bytes": 10046,
+      "sha256": "a6111ae3ec3f373c3f3af80212e17a66ca4db2379d00aa98d893f089c0fbf8f2"
+    },
+    {
+      "path": "/corpus/grading/apho-2021-t2.json",
+      "bytes": 15344,
+      "sha256": "1392b83456f0e5aead4f3ee39927752eefaaa74e178a7fa1da0c36adc1fd2da2"
+    },
+    {
+      "path": "/corpus/grading/apho-2021-t3.json",
+      "bytes": 9950,
+      "sha256": "13fd81031aee9a184488ccb09a52416f7060f8ccce8743f41f943cec93ba446d"
+    },
+    {
+      "path": "/corpus/grading/apho-2022-t1.json",
+      "bytes": 5890,
+      "sha256": "00fd6b6cbd995868f2d62eefead3b29ad9c1d80c2a0e5373b2ba07729f72b42f"
+    },
+    {
+      "path": "/corpus/grading/apho-2022-t2.json",
+      "bytes": 9184,
+      "sha256": "528f023102403ecb7de946ff4837673e36233879f26ca3d2d410a618625187fa"
+    },
+    {
+      "path": "/corpus/grading/apho-2022-t3.json",
+      "bytes": 12013,
+      "sha256": "be20941d778a906ea4e69c1f567a56b0eab1b73ab9855f3f879b17436e0f5bb0"
+    },
+    {
+      "path": "/corpus/grading/apho-2023-t1.json",
+      "bytes": 22098,
+      "sha256": "6b67ff11d9397c784dae082ee9d90844793fcb094772a9f4119910fcf7908330"
+    },
+    {
+      "path": "/corpus/grading/apho-2023-t2.json",
+      "bytes": 10251,
+      "sha256": "6af8b5ceb33d6baa2dcf24416859154ca1fe128732cb9b7bcdf4d118ae2419cc"
+    },
+    {
+      "path": "/corpus/grading/apho-2023-t3.json",
+      "bytes": 6962,
+      "sha256": "0ffab3643503045d31d8359980deece39582de840e80e3cb6c045d21e0e98dcd"
+    },
+    {
+      "path": "/corpus/grading/apho-2024-t1.json",
+      "bytes": 5842,
+      "sha256": "b311cc505dabe0708cab8a101d16d158d72fc37f7e326826f400cca89c022061"
+    },
+    {
+      "path": "/corpus/grading/apho-2024-t2.json",
+      "bytes": 3426,
+      "sha256": "b0a6f64c504b5c5eb58d9a3357e2d869687aa1d893a17ba81098e3945354cc1a"
+    },
+    {
+      "path": "/corpus/grading/apho-2024-t3.json",
+      "bytes": 6333,
+      "sha256": "1ca9bde003463b2b96247f1240502e0ddf430a0f89267ee98cd1eb92876be00f"
+    },
+    {
+      "path": "/corpus/grading/apho-2025-t1.json",
+      "bytes": 6805,
+      "sha256": "0bee43e88da524b1f7b93216f940531f94f3d87493e938ef14674bbea7ade3a8"
+    },
+    {
+      "path": "/corpus/grading/apho-2025-t2.json",
+      "bytes": 11590,
+      "sha256": "5809d3ceff34b8840e23c11877058b3d2e5e7d92101c47c8a956c97af62f88ee"
+    },
+    {
+      "path": "/corpus/grading/apho-2025-t3.json",
+      "bytes": 14916,
+      "sha256": "25d2842562614179cffad1e76539238dc914fc63a84d51e2e4e25d78e83f1b72"
     },
     {
       "path": "/corpus/grading/arena-a-grin-and-a-wiggle.json",
@@ -8025,14 +9326,314 @@
       "sha256": "178db9e93b72b907a7ab6e7d32c95b286c9f2f093422cc6172a52d812c724b4f"
     },
     {
+      "path": "/corpus/grading/ipho-2004-t1.json",
+      "bytes": 6631,
+      "sha256": "886c42e69f0350a8f00320f6168d9c14475d47a2790b630bd875b090554f4ec8"
+    },
+    {
+      "path": "/corpus/grading/ipho-2004-t2.json",
+      "bytes": 4770,
+      "sha256": "c819f9829ecb8d30daf5439bf476a1ca6f7c92ef0be2935661b9e126eeeb42a4"
+    },
+    {
+      "path": "/corpus/grading/ipho-2004-t3.json",
+      "bytes": 6535,
+      "sha256": "93c648b10d939e832b4efc1fb9c11241fc6c9a1146b2afdb222706fc28c58987"
+    },
+    {
+      "path": "/corpus/grading/ipho-2005-t1.json",
+      "bytes": 8265,
+      "sha256": "5433d33256fa238fe4052bb2841bcda803c36a5523eb7d848d69cde3a4f354f9"
+    },
+    {
+      "path": "/corpus/grading/ipho-2005-t2.json",
+      "bytes": 7582,
+      "sha256": "1a60646968bb77ef712f9ae341059264c48bb328ce645290076759a49cd4d714"
+    },
+    {
+      "path": "/corpus/grading/ipho-2005-t3.json",
+      "bytes": 6575,
+      "sha256": "8b1d2321d9954e86ffd250d038819828ea89ba84b94cd33c50f2c487eeedf7e1"
+    },
+    {
+      "path": "/corpus/grading/ipho-2007-t1.json",
+      "bytes": 10213,
+      "sha256": "0e0c9c9a4b74b7d213483ec744171d3aa8e422755f0dec74380bac8eeadf5d6f"
+    },
+    {
+      "path": "/corpus/grading/ipho-2007-t2.json",
+      "bytes": 14673,
+      "sha256": "c03d50ea6c91c219e8bcdc4e0df972be93b118f2669242e8f8c8eb078fe3ce75"
+    },
+    {
+      "path": "/corpus/grading/ipho-2007-t3.json",
+      "bytes": 4818,
+      "sha256": "8ff4f4f50920b0069223e2e9d601092e7806c2cd8673fa61c63876ac5fa2b182"
+    },
+    {
+      "path": "/corpus/grading/ipho-2008-t1.json",
+      "bytes": 4712,
+      "sha256": "1db47e0e1b8664a172464bc9e35d0ef65bd4200e29776c81fb641808673f19f8"
+    },
+    {
+      "path": "/corpus/grading/ipho-2008-t2.json",
+      "bytes": 7476,
+      "sha256": "dd0b255866c76e7de948ebf00c99a7b3d916863bdce19ca094bf88d4775d1f41"
+    },
+    {
+      "path": "/corpus/grading/ipho-2008-t3.json",
+      "bytes": 11948,
+      "sha256": "cd25b00a888184d18f7906b03f9168a9347e1c51678f4fe750ee0dac5444bdff"
+    },
+    {
+      "path": "/corpus/grading/ipho-2009-t1.json",
+      "bytes": 15392,
+      "sha256": "17f9654069046de487e7fce79f37fa98c4584f254ff6e843f3cb11b267f01788"
+    },
+    {
+      "path": "/corpus/grading/ipho-2009-t2.json",
+      "bytes": 19621,
+      "sha256": "3fb80a1e25fc349c6051d5bebd1937680831ebee421e91ee98b465c69428eb83"
+    },
+    {
+      "path": "/corpus/grading/ipho-2009-t3.json",
+      "bytes": 8540,
+      "sha256": "11bf706a08c5933fd12ec77872e8d91605d7b001c060d7859ea8c8422eb627d9"
+    },
+    {
+      "path": "/corpus/grading/ipho-2010-t1.json",
+      "bytes": 11158,
+      "sha256": "51965a96921e3652fb65143b961b1f0249ed80862b5662a1a8ce65c0e5163457"
+    },
+    {
       "path": "/corpus/grading/ipho-2010-t2.json",
       "bytes": 7088,
       "sha256": "0469a0360bf41b66da54bbdcaf0ea7217cf20722e458dabbe812cf28b02bc96e"
     },
     {
+      "path": "/corpus/grading/ipho-2010-t3.json",
+      "bytes": 8176,
+      "sha256": "d07c96bcad71f7ad014165a12afcd7dc8cc22ea62bc32fb9c16efd3eb030fbbb"
+    },
+    {
+      "path": "/corpus/grading/ipho-2011-t1.json",
+      "bytes": 3092,
+      "sha256": "fd0c28dc4d9eb650bd93d7533965142c4949cd8f9ca980eb9ff9bdc8809a6922"
+    },
+    {
+      "path": "/corpus/grading/ipho-2011-t2.json",
+      "bytes": 5883,
+      "sha256": "cbfb87b9001f265cfe7712480f2fe438383ca2c22dc4a5935267661e1c0d77ed"
+    },
+    {
+      "path": "/corpus/grading/ipho-2011-t3.json",
+      "bytes": 4400,
+      "sha256": "20eaf017097d54aa4bac94408e975927a42cd5d35aa48e58bc62e62983af21d0"
+    },
+    {
+      "path": "/corpus/grading/ipho-2012-t1.json",
+      "bytes": 5568,
+      "sha256": "9217a890a1c7eb434cae885c8a369f613297c85053ee341ea6b563eaa5a55c92"
+    },
+    {
       "path": "/corpus/grading/ipho-2012-t2.json",
       "bytes": 4636,
       "sha256": "b55c5e4e29ef7a26b5077061bfa2dca903fa538de43282bfaf638a1cde5bca34"
+    },
+    {
+      "path": "/corpus/grading/ipho-2012-t3.json",
+      "bytes": 5697,
+      "sha256": "8f644199320ff79c8d27f9802506fd6edd77112c05450d40dbfdc31a72367542"
+    },
+    {
+      "path": "/corpus/grading/ipho-2013-t1.json",
+      "bytes": 4737,
+      "sha256": "8b735855a3aeb6df4cf44f7da2b70942222030acd0ddfdc536d16511733ab631"
+    },
+    {
+      "path": "/corpus/grading/ipho-2013-t2.json",
+      "bytes": 17025,
+      "sha256": "a868997009470a31b45150453c6495d317ebe3370ae2b44a2df7e3d4cce2cfbc"
+    },
+    {
+      "path": "/corpus/grading/ipho-2013-t3.json",
+      "bytes": 6476,
+      "sha256": "7f7eb9e0de955703fc84b29c24aed1dfd0f8be760c4d1d5b3c46fd789b6d2b95"
+    },
+    {
+      "path": "/corpus/grading/ipho-2014-t2.json",
+      "bytes": 9392,
+      "sha256": "c034d963f674ecb8c06c069989657cd47071ffb55bb9674581393ea1ee86d5f6"
+    },
+    {
+      "path": "/corpus/grading/ipho-2014-t3.json",
+      "bytes": 7516,
+      "sha256": "45de1d0cd8fad2ff2eaed4eb50d4cd38812b9541bf646c611295255246aa979b"
+    },
+    {
+      "path": "/corpus/grading/ipho-2015-t1.json",
+      "bytes": 9305,
+      "sha256": "07e8144cd02db4f4beac071376fb4c7a944cf0f5c68468547b29164daa49aeca"
+    },
+    {
+      "path": "/corpus/grading/ipho-2015-t2.json",
+      "bytes": 6864,
+      "sha256": "cba90555b7aa774b391e130fe3a2ab0e16d5ed7f723c0fea00727fb810b4c938"
+    },
+    {
+      "path": "/corpus/grading/ipho-2015-t3.json",
+      "bytes": 4886,
+      "sha256": "32229efe4fc50d4c951736cdb50f2f8e63bb2d8beb687b6fe6b283734ca8ba1d"
+    },
+    {
+      "path": "/corpus/grading/ipho-2016-t1.json",
+      "bytes": 11832,
+      "sha256": "b8e22b7e8542c7249d48a269a9676346149f33af4f87ee0d2e6b8467cb9c41db"
+    },
+    {
+      "path": "/corpus/grading/ipho-2016-t2.json",
+      "bytes": 4958,
+      "sha256": "a7b32eb594fba1af201c34655b810ac7e53e122626b3c903d83b3faf84354931"
+    },
+    {
+      "path": "/corpus/grading/ipho-2016-t3.json",
+      "bytes": 7699,
+      "sha256": "08e0b8898e09acac6646b7d964ac6fcebaed0ff1c1a2be56813f3d15d51930ac"
+    },
+    {
+      "path": "/corpus/grading/ipho-2017-t1.json",
+      "bytes": 9462,
+      "sha256": "6f547c7ae2678fc63a80b9a2499cff243c5913dff3a754cab1f8f2e074cab04c"
+    },
+    {
+      "path": "/corpus/grading/ipho-2017-t2.json",
+      "bytes": 7425,
+      "sha256": "f488ac0db618b5fb9b3ee66c05dbb6655b0630fd3c088e1eed2d8d805d76b825"
+    },
+    {
+      "path": "/corpus/grading/ipho-2017-t3.json",
+      "bytes": 9467,
+      "sha256": "cc48501712b32665e4d1fd4cf5ca00afd19da74771c97f8192f4e080c2db377d"
+    },
+    {
+      "path": "/corpus/grading/ipho-2018-t1.json",
+      "bytes": 6002,
+      "sha256": "9c7ed39a69365171fdb3b203d74b7cd4193c93a3e0e3af9118837c1d3094fbaa"
+    },
+    {
+      "path": "/corpus/grading/ipho-2018-t2.json",
+      "bytes": 5779,
+      "sha256": "9cb7e52a7baad72308f226898ad6904d11136b3b2fc4f9d40fcd55d769fafd4f"
+    },
+    {
+      "path": "/corpus/grading/ipho-2018-t3.json",
+      "bytes": 5557,
+      "sha256": "9f89de79cdbbee7d6710c0c8c3850248d06350f3365f59f1729c7ea4012f3337"
+    },
+    {
+      "path": "/corpus/grading/ipho-2019-t1.json",
+      "bytes": 5632,
+      "sha256": "980c6f0a038dc387f6663dc98fabfc74a4da32dab5f56cf05218c435dba591a8"
+    },
+    {
+      "path": "/corpus/grading/ipho-2019-t2.json",
+      "bytes": 7864,
+      "sha256": "f87d49355af60020ab7d801cda2ca7b790f663fa87a4e736e5cb5ff35efe586a"
+    },
+    {
+      "path": "/corpus/grading/ipho-2019-t3.json",
+      "bytes": 10328,
+      "sha256": "0423bf5716326e3fe195773765fe4ee23cf00ecfef7854e8e87b8eb5e8ef5168"
+    },
+    {
+      "path": "/corpus/grading/ipho-2021-t1.json",
+      "bytes": 6010,
+      "sha256": "a6fc46b77b147dffb13b9fc5d415e9774d3361ba652137fa20b79b6b268ad46e"
+    },
+    {
+      "path": "/corpus/grading/ipho-2021-t2.json",
+      "bytes": 10226,
+      "sha256": "52bfcd97eb2f781bcffe1fdb5e5599a6c6f8efd70ad272d1fc425c0bf2eb23d5"
+    },
+    {
+      "path": "/corpus/grading/ipho-2021-t3.json",
+      "bytes": 12098,
+      "sha256": "af25130eec99453c8d84f49d78fecad0eae6df38a1f35f7a0ba36b0dc209469c"
+    },
+    {
+      "path": "/corpus/grading/ipho-2022-t1.json",
+      "bytes": 6745,
+      "sha256": "dd3c5b642ae5d2c720b753b6f18e19e5b99a55a8122a1f6048f2a4a8ea162fd7"
+    },
+    {
+      "path": "/corpus/grading/ipho-2022-t2.json",
+      "bytes": 7144,
+      "sha256": "2b16982b8bb3ac3122fb9230f21424ae28f562341b912a98089524cc633271e3"
+    },
+    {
+      "path": "/corpus/grading/ipho-2022-t3.json",
+      "bytes": 1017,
+      "sha256": "f3a3d81ecfe773832f87f43777d6cbc25cd4cacc848428a1a6ae044952b7b822"
+    },
+    {
+      "path": "/corpus/grading/ipho-2023-t1.json",
+      "bytes": 11660,
+      "sha256": "6ad4f8c1c5144880732fdf65cba710cc759c9754210f892c28e8ff37ffc98461"
+    },
+    {
+      "path": "/corpus/grading/ipho-2023-t2.json",
+      "bytes": 4638,
+      "sha256": "840ad6e6d49456ab797ae160cdd8dfba647be89572b366310b89361aed78e214"
+    },
+    {
+      "path": "/corpus/grading/ipho-2023-t3.json",
+      "bytes": 4975,
+      "sha256": "e0c37d1bdd8bf21a75d516ab8ceeeb36479bc21af6528a0916feae5fff6f7d2d"
+    },
+    {
+      "path": "/corpus/grading/ipho-2024-t1.json",
+      "bytes": 11782,
+      "sha256": "b4d9fca14552f928d45acf7efa74934993a9d78de1a0d427537376781cca97bc"
+    },
+    {
+      "path": "/corpus/grading/ipho-2024-t2.json",
+      "bytes": 12585,
+      "sha256": "3701b0b5fdb2b048ff7c6b97e7dfca3144ae0f8e11dbb9b6e4c0e5c0a1002053"
+    },
+    {
+      "path": "/corpus/grading/ipho-2024-t3.json",
+      "bytes": 11777,
+      "sha256": "1b66a10390ccde9ace2d1bd71563f484f79579ebaef11067823534f93c9e757b"
+    },
+    {
+      "path": "/corpus/grading/ipho-2025-t1.json",
+      "bytes": 18835,
+      "sha256": "2a9b3421cb77a4a11375b68fae389239db370f581b4cf8c65c124e1bde2db649"
+    },
+    {
+      "path": "/corpus/grading/ipho-2025-t2.json",
+      "bytes": 13501,
+      "sha256": "f2edb67e734088ae0d570cbc8d612f535071b1b0f12dbd2956715a3385ec1435"
+    },
+    {
+      "path": "/corpus/grading/ipho-2025-t3.json",
+      "bytes": 12533,
+      "sha256": "f3bc44cb3a6368c7595cc6a3df8915db09c0f2c398f2635b29abd1ac135cb6e2"
+    },
+    {
+      "path": "/corpus/grading/ipho-2026-t1.json",
+      "bytes": 2627,
+      "sha256": "39961809826f6567b4bf71da7e8d11734c800e42a286fff88b58a4c2ef2dd8a5"
+    },
+    {
+      "path": "/corpus/grading/ipho-2026-t2.json",
+      "bytes": 6260,
+      "sha256": "8f10ce0403b515eed0d8497fa83acf38af4ad90d8044baf1d0508e864670e983"
+    },
+    {
+      "path": "/corpus/grading/ipho-2026-t3.json",
+      "bytes": 7234,
+      "sha256": "ae97f4941aace4316584132a279f013ee6d3d71eac5ba42f6944ae407269364e"
     },
     {
       "path": "/corpus/grading/power.json",

@@ -1,5 +1,7 @@
 # Google sign-in review and acceptance
 
+Use the [Production execution runbook](GOOGLE_SIGN_IN_RELEASE.md) for the accepted migration, off-state deployment and individual Gmail launch. Check the live Vercel deployment behavior before merge.
+
 Keep `GOOGLE_SIGN_IN_ENABLED` unset or `false` until the exact draft head has passed independent review and the owner explicitly approves protected acceptance. Allow production only after that acceptance, Google brand verification, the approved privacy disclosure, and separate owner approval for release. The checked-in Vercel configuration disables automatic Git deployments.
 
 ## Account policy

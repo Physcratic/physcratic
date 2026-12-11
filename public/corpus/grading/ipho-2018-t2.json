@@ -1,0 +1,274 @@
+{
+  "problemId": "ipho-2018-t2",
+  "version": "9820e0c6721e47594a84398dc5d3ab9c909d2a15538011ea5570a00421726f99",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Radius r",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "K",
+        "m",
+        "e",
+        "B"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use K, m, e and B."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Momentum p",
+      "kind": "numeric",
+      "unit": "MeV/c",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV/c."
+    },
+    {
+      "id": "a3.xi",
+      "sourcePart": "A.3",
+      "label": "Constant xi",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number."
+    },
+    {
+      "id": "a3.n",
+      "sourcePart": "A.3",
+      "label": "Exponent n",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a whole number."
+    },
+    {
+      "id": "a3.k",
+      "sourcePart": "A.3",
+      "label": "Exponent k",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a whole number."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A.4",
+      "label": "Constant alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "B",
+        "\\epsilon_0",
+        "m",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, B, epsilon_0, m and c."
+    },
+    {
+      "id": "a5",
+      "sourcePart": "A.5",
+      "label": "Energy change Delta E",
+      "kind": "numeric",
+      "unit": "MeV",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter MeV. Negative means energy lost."
+    },
+    {
+      "id": "a6",
+      "sourcePart": "A.6",
+      "label": "Cyclotron frequency omega(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "e",
+        "c",
+        "B",
+        "E_0",
+        "\\epsilon_0",
+        "m",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "E_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use e, c, B, E_0, epsilon_0, m and t."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B.1",
+      "label": "Equation for p_z of the neutrino",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write m_W squared in terms of the anti-muon and neutrino momenta and compare with the worked solution."
+    },
+    {
+      "id": "b2.positive",
+      "sourcePart": "B.2",
+      "label": "Positive solution for p_z",
+      "kind": "numeric",
+      "unit": "GeV/c",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter GeV/c."
+    },
+    {
+      "id": "b2.negative",
+      "sourcePart": "B.2",
+      "label": "Negative solution for p_z",
+      "kind": "numeric",
+      "unit": "GeV/c",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter GeV/c, with its sign."
+    },
+    {
+      "id": "b3.low",
+      "sourcePart": "B.3",
+      "label": "Smaller top quark mass",
+      "kind": "numeric",
+      "unit": "GeV/c^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter GeV/c^2."
+    },
+    {
+      "id": "b3.high",
+      "sourcePart": "B.3",
+      "label": "Larger top quark mass",
+      "kind": "numeric",
+      "unit": "GeV/c^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter GeV/c^2."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Most likely top quark mass",
+      "kind": "numeric",
+      "unit": "GeV/c^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter GeV/c^2."
+    },
+    {
+      "id": "b5",
+      "sourcePart": "B.5",
+      "label": "Distance d before decay",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres. The official answer has one significant figure."
+    }
+  ]
+}

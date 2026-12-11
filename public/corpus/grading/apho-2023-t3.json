@@ -1,0 +1,323 @@
+{
+  "problemId": "apho-2023-t3",
+  "version": "433343fdec0e81ec02cb53c60f5ec7003fdbea296d2f4c0d8f6f89f884ba02f8",
+  "parts": [
+    {
+      "id": "a.1.formula",
+      "sourcePart": "A.1",
+      "label": "Collapse time estimate",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_0",
+        "\\rho",
+        "p_{\\infty}",
+        "p_v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_{\\infty}",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "p_v",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        }
+      ],
+      "help": "Use R_0, rho, p_infty and p_v."
+    },
+    {
+      "id": "a.1.value",
+      "sourcePart": "A.1",
+      "label": "Collapse time for R_0=1 mm",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the value the official solution prints, in seconds."
+    },
+    {
+      "id": "a.2.q0.formula",
+      "sourcePart": "A.2",
+      "label": "Air partial pressure q_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_{\\infty}",
+        "p_v",
+        "\\sigma",
+        "R_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_{\\infty}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_infty, p_v, sigma and R_0."
+    },
+    {
+      "id": "a.2.q0",
+      "sourcePart": "A.2",
+      "label": "Air partial pressure q_0",
+      "kind": "numeric",
+      "unit": "kPa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the value the official solution prints, in kilopascals."
+    },
+    {
+      "id": "a.2.pc",
+      "sourcePart": "A.2",
+      "label": "Critical pressure p_c",
+      "kind": "numeric",
+      "unit": "Pa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter pascals."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Bubble equation",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Derive the equation for R, R' and R'' with the vapour and adiabatic air terms. This is self-review."
+    },
+    {
+      "id": "b.2.speed",
+      "sourcePart": "B.2",
+      "label": "Terminal growth speed",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "b.2.time",
+      "sourcePart": "B.2",
+      "label": "Time to reach the terminal speed",
+      "kind": "numeric",
+      "unit": "μs",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter microseconds."
+    },
+    {
+      "id": "b.3",
+      "sourcePart": "B.3",
+      "label": "Minimum radius before rebound",
+      "kind": "numeric",
+      "unit": "μm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter micrometres."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B.4",
+      "label": "Exponent alpha",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter alpha. 2/5 is accepted."
+    },
+    {
+      "id": "b.5.formula",
+      "sourcePart": "B.5",
+      "label": "Natural frequency f_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_0",
+        "\\gamma",
+        "q_0",
+        "p_{\\infty}",
+        "p_v",
+        "\\rho"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "q_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_{\\infty}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_v",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R_0, gamma, q_0, p_infty, p_v and rho."
+    },
+    {
+      "id": "b.5.value",
+      "sourcePart": "B.5",
+      "label": "Natural frequency for R_0=0.1 mm",
+      "kind": "numeric",
+      "unit": "kHz",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilohertz."
+    },
+    {
+      "id": "b.6",
+      "sourcePart": "B.6",
+      "label": "Average force on the bubble",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "f",
+        "A",
+        "R_0",
+        "a",
+        "c",
+        "\\rho",
+        "f_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "help": "Use f, A, R_0, a, c, rho and f_0."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Resorption time",
+      "kind": "numeric",
+      "unit": "s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter seconds."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Crevice equilibrium",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the equilibrium conditions and the condition on alpha and theta. This is self-review."
+    }
+  ]
+}

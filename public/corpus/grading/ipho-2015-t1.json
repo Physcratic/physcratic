@@ -1,0 +1,450 @@
+{
+  "problemId": "ipho-2015-t1",
+  "version": "11aef6010e83cc8e629db301cf5634a92b32761ca2329c99e3756dbe1e5c3655",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Solar surface temperature T_s",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A2",
+      "label": "Incident power P_in",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k_B",
+        "T_s",
+        "A",
+        "R",
+        "d",
+        "c",
+        "h"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k_B, T_s, A, R for the solar radius, d for the Earth-Sun distance, c and h."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A3",
+      "label": "Photon number rate n_gamma(nu)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "R",
+        "d",
+        "c",
+        "\\nu",
+        "h",
+        "k_B",
+        "T_s"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\nu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_s",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, R for the solar radius, d for the Earth-Sun distance, c, nu, h, k_B and T_s."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A4",
+      "label": "Useful output power P_out",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k_B",
+        "T_s",
+        "c",
+        "h",
+        "A",
+        "R",
+        "d",
+        "x_g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k_B",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x_g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k_B, T_s, c, h, A, R for the solar radius, d for the Earth-Sun distance and x_g."
+    },
+    {
+      "id": "a5",
+      "sourcePart": "A5",
+      "label": "Efficiency eta(x_g)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "x_g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "x_g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use x_g."
+    },
+    {
+      "id": "a6.zero",
+      "sourcePart": "A6",
+      "label": "Slope of eta at x_g = 0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the slope as a number."
+    },
+    {
+      "id": "a6.infinity",
+      "sourcePart": "A6",
+      "label": "Slope of eta as x_g goes to infinity",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the limiting slope."
+    },
+    {
+      "id": "a6.sketch",
+      "sourcePart": "A6",
+      "label": "Sketch of eta against x_g",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch eta(x_g) showing eta = 0 at both ends and a single maximum. Compare with the official figure."
+    },
+    {
+      "id": "a7.cubic",
+      "sourcePart": "A7",
+      "label": "Cubic p(x_g) whose root is x_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "x_g"
+      ],
+      "symbolConditions": [],
+      "help": "Enter the left side of p(x_g) = 0 with leading coefficient 1."
+    },
+    {
+      "id": "a7.x0",
+      "sourcePart": "A7",
+      "label": "Value of x_0",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "The question asks for x_0 within plus or minus 0.25."
+    },
+    {
+      "id": "a7.eta",
+      "sourcePart": "A7",
+      "label": "Maximum efficiency eta(x_0)",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number from 0 to 1."
+    },
+    {
+      "id": "a8",
+      "sourcePart": "A8",
+      "label": "Silicon cell efficiency eta_Si",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number from 0 to 1."
+    },
+    {
+      "id": "a9",
+      "sourcePart": "A9",
+      "label": "Gravitational potential energy Omega",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M and R for the solar mass and radius."
+    },
+    {
+      "id": "a10",
+      "sourcePart": "A10",
+      "label": "Kelvin-Helmholtz time tau_KH",
+      "kind": "numeric",
+      "unit": "years",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter years."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Neutrino flux density Phi_nu",
+      "kind": "numeric",
+      "unit": "m^-2 s^-1",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the flux in m^-2 s^-1."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B2",
+      "label": "Converted fraction f",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N_1",
+        "N_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N_1 and N_2."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "Energy imparted E_imparted",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "t",
+        "n",
+        "m_e",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [],
+          "min": 1.1,
+          "max": 2
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, t for Delta t, n, m_e and c."
+    },
+    {
+      "id": "b4.v",
+      "sourcePart": "B4",
+      "label": "Rms speed V_Be",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "b4.t",
+      "sourcePart": "B4",
+      "label": "Core temperature T_c",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    }
+  ]
+}

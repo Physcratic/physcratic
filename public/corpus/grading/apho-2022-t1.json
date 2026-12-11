@@ -1,0 +1,287 @@
+{
+  "problemId": "apho-2022-t1",
+  "version": "2e118bf3311c4d21e422865bf8ce675e5d75ae6572f233814dbb29fd71538826",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Speed of the silver atoms",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Splitting distance Delta x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_s",
+        "m",
+        "G",
+        "l_2",
+        "v_z",
+        "l_3"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l_3",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_s, m, G for dB/dx, l_2, l_3 and v_z."
+    },
+    {
+      "id": "c.1.x",
+      "sourcePart": "C.1",
+      "label": "Field component B_x at (x,y)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "I_0",
+        "a",
+        "x",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu, I_0, a, x and y."
+    },
+    {
+      "id": "c.1.y",
+      "sourcePart": "C.1",
+      "label": "Field component B_y at (x,y)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "I_0",
+        "a",
+        "x",
+        "y"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu, I_0, a, x and y."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Field directions at R and P_0",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "State the direction of B at each point. This is self-review."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Field at (x,0) in the gap",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu",
+        "I_0",
+        "a",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu, I_0, a and x. The field points along x."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Force magnitude F_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_s",
+        "\\mu",
+        "I_0",
+        "a",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "x",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_s, mu, I_0, a and x."
+    },
+    {
+      "id": "e.1.b",
+      "sourcePart": "E.1",
+      "label": "Field B_P",
+      "kind": "numeric",
+      "unit": "T",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter tesla."
+    },
+    {
+      "id": "e.1.grad",
+      "sourcePart": "E.1",
+      "label": "Field gradient at P",
+      "kind": "numeric",
+      "unit": "T/m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter tesla per metre."
+    },
+    {
+      "id": "f.1",
+      "sourcePart": "F.1",
+      "label": "Magnetic moment mu_s",
+      "kind": "numeric",
+      "unit": "J/T",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter joules per tesla."
+    },
+    {
+      "id": "g.1",
+      "sourcePart": "G.1",
+      "label": "Spread of the line",
+      "kind": "numeric",
+      "unit": "cm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the spread of each line from its mean position in centimetres, taking the full 20 percent speed spread."
+    },
+    {
+      "id": "h.1",
+      "sourcePart": "H.1",
+      "label": "Error bar on mu_s",
+      "kind": "numeric",
+      "unit": "J/T",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the half spread in joules per tesla."
+    }
+  ]
+}

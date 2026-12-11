@@ -1,3 +1,29 @@
+## Google sign-in individual release (11 December 2026)
+
+Follow the [Production execution runbook](GOOGLE_SIGN_IN_RELEASE.md) after exact-head CI and separate owner approvals. Use the accepted 0019 v3 installer and final G5.2 v2 verifier. Keep Google off through the serving smoke and privacy publication. Retain the individual-user rate policy and defer classroom admission.
+
+## Reviewer demonstration fallback for new community publications (11 December 2026)
+
+Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
+
+## Terms page presentation (10 December 2026)
+
+Owner requests removal of the legal label and visible draft version, with the existing effective date moved to the bottom of the Terms page. Only presentation changes. Preserve legal clauses, the version constant, signup acceptance and audit records. Source regression added to the existing Terms tests. Local execution unavailable in connector session, exact-head CI required. Branch `chatgpt/terms-page-copy` from `388e0cf`. No hosted changes.
+
+## Community reader copy cleanup (9 December 2026)
+
+Remove only the two owner-requested introductory paragraphs from the community-authored reader. The shared Check form keeps its default introduction for other callers. Preserve manual-answer notices, actual grading, attribution and worked solution access. Add regression assertions for guest and signed-in readers and both solution flag states. Branch `chatgpt/community-reader-copy` from `322bd29`. Source inspected, local execution unavailable in connector session, exact-head CI required before owner-approved merge. No hosted changes.
+
+
+## Synthetic favourite counts (8 December 2026)
+
+Review the versioned display-only registry and explicit Preview gate in the draft on `codex/synthetic-favourite-seeds`. See the [product decision](PRODUCT_DECISIONS.md) and [verification checkpoint](BETA_READINESS.md#synthetic-favourite-counts-8-december-2026). The branch is for review. Preview activation requires separate approval.
+The follow-up on `codex/seed-new-community-problem` explicitly adds the one community problem published since the original capture. Review its exact-head CI before any separate merge approval.
+
+## A1 IPhO archive expansion (7 December 2026)
+
+Import the 16 owner-approved IPhO problems through the PDF reader. The archive reaches 128 problems, including 63 IPhO. Apply the 56 exact owner ratings across the 16 imports and 40 existing entries. Apply the five owner titles, including Three Problems for 2014 T1. Independent architect review follows the draft PR. Preserve the Integration writer fence and manual deployment policy.
+
 ## APhO 2017 rating correction (6 December 2026)
 
 Owner directs APhO 2017 T1 3000, T2 2600 and T3 3000 (6 December 2026). Apply only these three editorial estimates through the existing owner override, preserving the historical calibration, problem IDs, grading and player ratings. Candidate branch `chatgpt/apho-2017-ratings`. Review exact-head CI before owner-authorized merge. No database, deployment or Integration changes.
@@ -687,3 +713,11 @@ The owner accepted the 0028 ledger and catalogue and merged #325. The remaining 
 ## Default Ocean colour (4 December 2026)
 
 Owner requested Ocean as the default device colour. The focused `chatgpt/default-ocean` branch changes the shared fallback and matching blocking head script, with unit and browser expectations updated. Valid saved colour choices, Light/Dark/System and Effects remain unchanged. Review exact-head CI before merge; local browser sweep is not yet verified. No deletion, database, credential, flag or deployment changes. Next: review CI and reconcile the branch against main before owner-approved merge.
+
+## A2 APhO archive expansion (8 December 2026)
+
+Import 13 owner-approved APhO problems through the archive PDF reader. The resulting archive has 141 problems (63 IPhO, 51 APhO and 27 EuPhO). The implementation and CI timeout correction passed architect review. Final integration requires exact-head CI and explicit owner merge approval. The owner accepted the pinned 2026 delegation copies with their watermarks and documented source limitations. A3 follows accepted A2 integration.
+
+## A3 EuPhO archive expansion (10 December 2026)
+
+Add the three owner-rated EuPhO 2026 problems through the shared PDF reader. The archive reaches 144 problems (63 IPhO, 51 APhO and 30 EuPhO). The draft requires independent architect review and separate owner merge approval.

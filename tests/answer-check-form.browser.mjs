@@ -105,6 +105,21 @@ try {
   await page.getByRole('button',{name:'Check answer',exact:true}).click();
   await page.locator('p[role="status"]', {hasText:'All checkable answers correct'}).waitFor();
   checks++;
+
+  // A long unit beside a number box wraps instead of pushing a 375px page sideways, and the box stays usable.
+  const narrow = await browser.newPage({viewport:{width:375,height:900}});
+  narrow.on('pageerror',e=>errors.push(e.message));
+  await narrow.goto(origin+'/?units=long');
+  await narrow.locator('input[id$="-b"]').waitFor();
+  const wide = await narrow.evaluate(() => [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => el.tagName + '.' + String(el.className).slice(0, 60) + ' ' + Math.round(el.getBoundingClientRect().right)));
+  assert.equal(await narrow.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll with long units: ' + wide.join(' | ')); checks++;
+  for (const id of ['a','b']) {
+    const box = await narrow.locator(`input[id$="-${id}"]`).boundingBox();
+    assert.ok(box.width >= 160, `the ${id} box keeps a usable width, got ${Math.round(box.width)}px`); checks++;
+    const unit = narrow.locator(`input[id$="-${id}"] + span`);
+    assert.equal(await unit.evaluate(el => el.getBoundingClientRect().right <= innerWidth && el.scrollWidth <= el.clientWidth + 1), true, `the ${id} unit stays inside the page`); checks++;
+  }
+  await narrow.close();
   assert.deepEqual(errors,[]);
   console.log('PASS '+checks+' AnswerCheckForm interaction checks. Synthetic harness.');
 } finally { await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));await rm(temp,{recursive:true,force:true}); }

@@ -133,7 +133,8 @@ const text = (slug: string) => bodyText(findArticle(slug)!.body).join(" ");
 const words = (slug: string) => text(slug).split(/\s+/).filter(Boolean).length;
 
 test("the guides keep to their word counts", () => {
-  assert.ok(words("how-to-write-a-problem") >= 400 && words("how-to-write-a-problem") <= 700, `write guide has ${words("how-to-write-a-problem")} words`);
+  // About five minutes of reading at 220 words a minute.
+  assert.ok(words("how-to-write-a-problem") >= 400 && words("how-to-write-a-problem") <= 1100, `write guide has ${words("how-to-write-a-problem")} words`);
   assert.ok(words("how-to-use-physcratic") >= 400 && words("how-to-use-physcratic") <= 700, `use guide has ${words("how-to-use-physcratic")} words`);
   assert.equal(findArticle("how-to-write-a-problem")!.title, "How to write a problem in Problem Studio");
   assert.equal(findArticle("how-to-use-physcratic")!.title, "How to use Physcratic");
@@ -167,10 +168,30 @@ test("every button, card and tab the write guide names exists in Problem Studio"
 
 test("the write guide says hints and the worked solution are visible to students and that parts have no colour", () => {
   const guide = text("how-to-write-a-problem");
-  assert.match(guide, /Students can open it and your hints/);
+  assert.match(guide, /Students can open the worked solution and your hints/);
   assert.match(guide, /Add sub-part a\(i\)/);
   assert.match(guide, /Part label shown to students/);
   assert.doesNotMatch(guide, /stays private until|own colour|one column/i);
+});
+
+test("the write guide names the five Studio steps in the editor's order and covers lead-ins and hints", async () => {
+  const { STUDIO_STEPS, STEP_NAMES } = await import("../components/authoring/studio-steps");
+  const names = STUDIO_STEPS.map((step) => STEP_NAMES[step]);
+  assert.deepEqual(names, ["Question", "Answer", "Worked solution", "Details", "Review"]);
+  const guide = text("how-to-write-a-problem");
+  assert.ok(guide.includes(`five steps: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}.`), "the guide lists the five steps in order");
+  assert.match(guide, /A lead-in is a part that only sets up its sub-parts/);
+  assert.match(guide, /No answer needed here/);
+  assert.match(guide, /Hints are in More options under each part on this step/);
+  assert.match(guide, /one hint at a time/);
+  // Words the guide quotes from Studio, the solution PDF field and the reader.
+  const reader = source("components/authored/public-hints.tsx", "components/authored/public-statement.tsx", "components/physics/answer-check-form.tsx", "components/authored/student-workspace.tsx", "components/physics/problem-card.tsx");
+  for (const label of ["No answer needed here", "Students explain, no automatic check", "Only you see this", "Upload a solution PDF", "Card picture", "Upload PDFs instead", "Student preview", "Publish new version", "Remove from public", "Unit (optional)", "Symbols we found"]) {
+    assert.ok(studio.includes(label) || source("components/authoring/media-controls.tsx", "components/authoring/simple-more-options.tsx").includes(label), `Problem Studio has no "${label}"`);
+  }
+  for (const label of ["Hints", "Check answer", "Choose part", "Community"]) assert.ok(reader.includes(label), `the reader has no "${label}"`);
+  // Lone display equations are not centred on main, so the guide does not say they are.
+  assert.doesNotMatch(guide, /centred|centered/i);
 });
 
 test("removed quick practice shortcut stays absent from the solving screens and guide", () => {

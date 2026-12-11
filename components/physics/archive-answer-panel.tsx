@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import { authClient } from "@/lib/auth-client";
 import { PracticeCheckJournal, practiceSessionStorage } from "@/lib/practice-check-client";
@@ -17,6 +17,7 @@ import { StepHeading } from "./solve-ui";
 import { PartProgressBar } from "./part-progress";
 import { AnswerCheckForm, partIsCorrect } from "./answer-check-form";
 import { markSolved } from "./solved-problems";
+import { PlainMathCheck } from "./plain-math-check";
 import { Skeleton } from "@/components/ui/skeleton";
 
 async function loadMetadata(url: string) {
@@ -32,7 +33,8 @@ async function loadMetadata(url: string) {
  * no hint or no next problem shows neither. Saved checks use the same trusted grader as guest checks.
  * A problem counts as solved in this browser when every part with an answer box is correct.
  */
-type PanelProps = { problemId: string; onCorrect?: () => void; onSeeHint?: () => void; nextHref?: string; resetToken?: number; saveProgress?: boolean };
+/** `calculator` false leaves the Equation calculator out, for a page that already shows one, such as the written solution form. */
+type PanelProps = { problemId: string; onCorrect?: () => void; onSeeHint?: () => void; nextHref?: string; resetToken?: number; saveProgress?: boolean; calculator?: boolean };
 export function ArchiveAnswerPanel(props: PanelProps) {
   const { data, error, mutate } = useSWRImmutable(`/corpus/grading/${encodeURIComponent(props.problemId)}.json`, loadMetadata);
   const session = authClient.useSession();
@@ -50,7 +52,15 @@ export function ArchiveAnswerPanel(props: PanelProps) {
   return <ArchiveAnswerWorkspace key={`${boundary.current.epoch}:${data.problemId}:${data.version}`} {...props} data={data} account={account} saveAccount={saveAccount} resolving={session.isPending} refreshMetadata={() => { void mutate(); }} />;
 }
 
-function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, resetToken, saveProgress, data, account, saveAccount, resolving, refreshMetadata }: PanelProps & { data: ArchiveMetadata; account: string; saveAccount?: string; resolving: boolean; refreshMetadata: () => void }) {
+/** One plain line naming the symbols the boxes use. Only key only problems have one. Without it nothing shows. The boxes point at its id. */
+export function NotationLine({ text, id }: { text?: string; id?: string }) {
+  return text ? <p id={id} className="text-sm leading-relaxed text-muted-foreground">{text}</p> : null;
+}
+
+function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, resetToken, saveProgress, calculator = true, data, account, saveAccount, resolving, refreshMetadata }: PanelProps & { data: ArchiveMetadata; account: string; saveAccount?: string; resolving: boolean; refreshMetadata: () => void }) {
+  /** Unique per panel, so two panels on one page never share a notation id. */
+  const notationId = `${useId()}-notation`;
+  const describeNotation = data.referenceNotation ? () => ({ describedBy: notationId }) : undefined;
   const [journal, setJournal] = useState(() => new PracticeCheckJournal(account, problemId, data.version, practiceSessionStorage()));
   const [answers, setAnswers] = useState<Record<string, string>>(() => journal.book.answers);
   const currentAnswers = useRef(answers);
@@ -234,10 +244,11 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
     <header className="flex flex-col gap-2">
       <StepHeading step={2} id="step-answer-title">Answer</StepHeading>
       {!saveAccount && <p className="text-sm leading-relaxed text-muted-foreground">Checks are not saved and do not change your rating.</p>}
+      <NotationLine text={data.referenceNotation} id={notationId} />
       <PartProgressBar parts={barParts} />
     </header>
     {data?.problemId === problemId && <AnswerCheckForm
-      parts={data.parts} answers={answers} onAnswerChange={set}
+      parts={data.parts} answers={answers} onAnswerChange={set} fieldOptions={describeNotation}
       check={() => {
         // A pending save is sent again first. Typed answers are checked on the next press once it is saved.
         if (journal.book.pending && saveAccount && !conflict && journal.account === account) { void retrierRef.current?.trigger("check"); return; }
@@ -248,7 +259,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       errorAction={<Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={refreshMetadata}>Refresh answer fields</Button>}
       notices={<>
         {conflict && <Alert><AlertTitle>Choose your draft</AlertTitle><AlertDescription>Another recovery entry exists for this account. Choose the answer fields to keep. Pending saves stay unchanged. Until you choose, copy new edits before leaving or reloading.
-          <div className="flex flex-wrap gap-3"><Button type="button" variant="outline" className="min-h-11" onClick={() => { journal.edit(currentAnswers.current); setConflict(false); redraw(n => n + 1); }}>Keep current draft</Button><Button type="button" variant="outline" className="min-h-11" onClick={() => { currentAnswers.current = journal.book.answers; setAnswers(journal.book.answers); setConflict(false); setResult(null); }}>Restore account draft</Button></div>
+          <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" className="min-h-11" onClick={() => { journal.edit(currentAnswers.current); setConflict(false); redraw(n => n + 1); }}>Keep current draft</Button><Button type="button" variant="outline" className="min-h-11" onClick={() => { currentAnswers.current = journal.book.answers; setAnswers(journal.book.answers); setConflict(false); setResult(null); }}>Restore account draft</Button></div>
         </AlertDescription></Alert>}
         {journal.warning && <p role="status" className="text-sm text-destructive">{journal.warning}</p>}
         {journal.book.pending && <Alert><AlertTitle>Pending save</AlertTitle><AlertDescription>Editing or clearing fields does not change the check that is waiting to be saved.</AlertDescription></Alert>}
@@ -259,6 +270,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
         {saveAccount && (journal.book.pending || journal.warning || error || conflict) && <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { void checkAnswers(true); }}>Check without saving</Button>}
         <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => { currentAnswers.current = {}; correctAnswers.current = {}; correctMessages.current = {}; setAnswers({}); if (!conflict) journal.edit({}); redraw(n => n + 1); setResult(null); setError(""); }}><RotateCcw data-icon="inline-start" />Clear answers</Button>
       </>}
+      tools={calculator ? <PlainMathCheck neutral /> : undefined}
       onSeeHint={onSeeHint} nextHref={nextHref} />}
   </section>;
 }

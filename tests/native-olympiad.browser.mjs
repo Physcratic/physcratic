@@ -16,8 +16,21 @@ const { chromium } = tools('playwright');
 const { default: AxeBuilder } = tools('@axe-core/playwright');
 axeSettle.settleAxeBuilder(AxeBuilder);
 const { build } = createRequire(require.resolve('tsx'))('esbuild');
+import { nativeOlympiadContent } from '../lib/olympiad/native-content.ts';
+import { fixedSample, selectKeyedProblems } from './native-olympiad-selection.mjs';
 const index = JSON.parse(await readFile('lib/corpus/import-index.json','utf8'));
-const records = new Map(await Promise.all(olympiadDefinitions.map(async d => [d.problemId,importedProblemSchema.parse(JSON.parse(await readFile('public'+index.problems.find(p=>p.id===d.problemId).path,'utf8')))])));
+// NATIVE_BROWSER_SAMPLE=all opens every keyed problem. With NATIVE_BROWSER_BASE the rules in native-olympiad-selection.mjs
+// apply to the files changed against it, and an unreadable diff opens every problem. Without a base, the fixed sample runs.
+function changedFiles() {
+  const base = process.env.NATIVE_BROWSER_BASE;
+  if (!base) return [];
+  try { return execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).split('\n').filter(Boolean); }
+  catch (e) { console.log('Could not diff against '+base+'. '+e.message); return null; }
+}
+const { selected, reason } = selectKeyedProblems({ files: changedFiles(), definitions: olympiadDefinitions, nativeIds: new Set(Object.keys(nativeOlympiadContent)), all: process.env.NATIVE_BROWSER_SAMPLE === 'all' });
+assert.ok(fixedSample.every(id => olympiadDefinitions.some(d => d.problemId === id)), 'every sampled problem is keyed');
+console.log('Opening '+selected.length+' of '+olympiadDefinitions.length+' keyed problems, '+reason+'.');
+const records = new Map(await Promise.all(selected.map(async d => [d.problemId,importedProblemSchema.parse(JSON.parse(await readFile('public'+index.problems.find(p=>p.id===d.problemId).path,'utf8')))])));
 const temp = await mkdtemp(join(tmpdir(),'physcratic-native-'));
 let browser,server,origin,checks=0,statelessPosts=0,persistentPosts=0;
 const errors=[];
@@ -55,7 +68,7 @@ try {
   await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
   await mkdir('work',{recursive:true});
-  for(const definition of olympiadDefinitions)for(const width of [375,1440])for(const theme of ['light','dark']){
+  for(const definition of selected)for(const width of [375,1440])for(const theme of ['light','dark']){
     const context=await browser.newContext({viewport:{width,height:1000}});
     await context.addInitScript(theme=>document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.toggle('dark',theme==='dark')),theme);
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -95,6 +108,6 @@ try {
     await context.close();
   }
   assert.equal(persistentPosts,0,'signed-in native checks must not reach a persistence/provider endpoint');checks++;
-  assert.equal(statelessPosts,olympiadDefinitions.length*4);assert.deepEqual(errors,[]);
-  console.log('PASS '+checks+' '+(process.env.NATIVE_BROWSER_SESSION === 'guest' ? 'guest' : 'verified')+' native reader, stateless grading, keyboard/axe and account-isolation checks in '+olympiadDefinitions.length*4+' width/theme/problem combinations.');
+  assert.equal(statelessPosts,selected.length*4);assert.deepEqual(errors,[]);
+  console.log('PASS '+checks+' '+(process.env.NATIVE_BROWSER_SESSION === 'guest' ? 'guest' : 'verified')+' native reader, stateless grading, keyboard/axe and account-isolation checks in '+selected.length*4+' width/theme/problem combinations, '+selected.length+' of '+olympiadDefinitions.length+' keyed problems.');
 }finally{await browser?.close();if(server)await new Promise(r=>server.close(r));await rm(temp,{recursive:true,force:true});}

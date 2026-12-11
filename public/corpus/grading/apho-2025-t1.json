@@ -1,0 +1,345 @@
+{
+  "problemId": "apho-2025-t1",
+  "version": "ab15f843d748cff3bebda88d30e719ba89e0e92b5dfc190d24518c1c08ea274c",
+  "parts": [
+    {
+      "id": "a.1.beta",
+      "sourcePart": "A.1",
+      "label": "Exponent beta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter beta."
+    },
+    {
+      "id": "a.1.gamma",
+      "sourcePart": "A.1",
+      "label": "Exponent gamma",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gamma."
+    },
+    {
+      "id": "a.1.delta",
+      "sourcePart": "A.1",
+      "label": "Exponent delta",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter delta."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Height h_max",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Axial field g_z near the centre",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_S",
+        "z",
+        "d_{SE}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "z",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_{SE}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M_S, z and d_SE. Include the sign."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B.2",
+      "label": "Radial field g_r in the ring plane",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_S",
+        "r",
+        "d_{SE}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_{SE}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M_S, r and d_SE. Outwards is positive."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Mass m of one excess region",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h_{max}",
+        "R_p",
+        "M_E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h_{max}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_E",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h_max, R_p and M_E."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Torque on the Earth",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M_E",
+        "M_S",
+        "d_{SE}",
+        "R",
+        "h_{max}",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_{SE}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_{max}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Use G, M_E, M_S, d_SE, R, h_max and alpha."
+    },
+    {
+      "id": "d.1",
+      "sourcePart": "D.1",
+      "label": "Precession period T_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "d_{SE}",
+        "R",
+        "\\omega",
+        "G",
+        "M_S",
+        "h_{max}",
+        "\\alpha"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "d_{SE}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_{max}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1.4
+        }
+      ],
+      "help": "Use d_SE, R, omega, G, M_S, h_max and alpha."
+    },
+    {
+      "id": "d.2",
+      "sourcePart": "D.2",
+      "label": "Value of T_1",
+      "kind": "numeric",
+      "unit": "years",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter years."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "E.1",
+      "label": "Ratio T_2/T_1",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M_S",
+        "d_{SE}",
+        "M_M",
+        "d_{ME}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_{SE}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_{ME}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M_S, d_SE, M_M and d_ME."
+    },
+    {
+      "id": "e.2",
+      "sourcePart": "E.2",
+      "label": "Value of T_2",
+      "kind": "numeric",
+      "unit": "years",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter years."
+    }
+  ]
+}

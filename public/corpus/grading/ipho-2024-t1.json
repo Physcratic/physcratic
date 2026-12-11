@@ -1,0 +1,558 @@
+{
+  "problemId": "ipho-2024-t1",
+  "version": "87bc3ca8d86856616f8e6aab93d238297417dd0bfa546c600bef5b22cc851c8d",
+  "parts": [
+    {
+      "id": "a.1.formula",
+      "sourcePart": "A-1",
+      "label": "Solar constant S_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma",
+        "T_S",
+        "R_S",
+        "d"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma, T_S, R_S and d."
+    },
+    {
+      "id": "a.1",
+      "sourcePart": "A-1",
+      "label": "Solar constant S_0",
+      "kind": "numeric",
+      "unit": "W/m^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts per square metre."
+    },
+    {
+      "id": "a.2.formula",
+      "sourcePart": "A-2",
+      "label": "Earth temperature T_E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "S_0",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "S_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use S_0 and sigma."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A-2",
+      "label": "Earth temperature T_E",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A-3",
+      "label": "Function f(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "x"
+      ],
+      "symbolConditions": [],
+      "help": "Enter f(x) so that f(x_m) = 0, in the official form. Write exponentials with exp."
+    },
+    {
+      "id": "a.4.x",
+      "sourcePart": "A-4",
+      "label": "Root x_m",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter x_m."
+    },
+    {
+      "id": "a.4.b",
+      "sourcePart": "A-4",
+      "label": "Wien constant b",
+      "kind": "numeric",
+      "unit": "nm K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometre kelvin."
+    },
+    {
+      "id": "a.5.sun",
+      "sourcePart": "A-5",
+      "label": "Peak wavelength of the Sun",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometres."
+    },
+    {
+      "id": "a.5.earth",
+      "sourcePart": "A-5",
+      "label": "Peak wavelength of the Earth",
+      "kind": "numeric",
+      "unit": "nm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter nanometres."
+    },
+    {
+      "id": "a.6.formula",
+      "sourcePart": "A-6",
+      "label": "Coefficient gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "d",
+        "R_S",
+        "T_E",
+        "T_S"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_S",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_S",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use d, R_S, T_E and T_S."
+    },
+    {
+      "id": "a.6",
+      "sourcePart": "A-6",
+      "label": "Coefficient gamma",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless value."
+    },
+    {
+      "id": "b.1.ta.formula",
+      "sourcePart": "B-1",
+      "label": "Atmosphere temperature T_A",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_A",
+        "S_0",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_A",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "S_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r_A, S_0 and sigma."
+    },
+    {
+      "id": "b.1.ta",
+      "sourcePart": "B-1",
+      "label": "Atmosphere temperature T_A",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "b.1.te.formula",
+      "sourcePart": "B-1",
+      "label": "Earth temperature T_E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_A",
+        "S_0",
+        "\\sigma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_A",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "S_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use r_A, S_0 and sigma."
+    },
+    {
+      "id": "b.1.te",
+      "sourcePart": "B-1",
+      "label": "Earth temperature T_E",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "b.2.formula",
+      "sourcePart": "B-2",
+      "label": "Albedo alpha",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_A",
+        "r_E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_A",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "r_E",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        }
+      ],
+      "help": "Use r_A and r_E."
+    },
+    {
+      "id": "b.2",
+      "sourcePart": "B-2",
+      "label": "Albedo alpha",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless value."
+    },
+    {
+      "id": "b.3.a",
+      "sourcePart": "B-3",
+      "label": "Earth temperature T_E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "\\sigma",
+        "\\epsilon",
+        "S_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1
+        },
+        {
+          "symbol": "S_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use alpha, sigma, epsilon and S_0."
+    },
+    {
+      "id": "b.3.b",
+      "sourcePart": "B-3",
+      "label": "Emissivity epsilon",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless value."
+    },
+    {
+      "id": "b.4.formula",
+      "sourcePart": "B-4",
+      "label": "Derivative dT_E/d epsilon",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\alpha",
+        "S_0",
+        "\\sigma",
+        "\\epsilon"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "S_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1
+        }
+      ],
+      "help": "Use alpha, S_0, sigma and epsilon."
+    },
+    {
+      "id": "b.4",
+      "sourcePart": "B-4",
+      "label": "Rise of T_E for a one percent rise of epsilon",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "b.5.eps.formula",
+      "sourcePart": "B-5",
+      "label": "Emissivity epsilon",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma",
+        "T_E",
+        "T_A",
+        "\\alpha",
+        "S_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_E",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "T_A",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "S_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma, T_E, T_A, alpha and S_0."
+    },
+    {
+      "id": "b.5.eps",
+      "sourcePart": "B-5",
+      "label": "Emissivity epsilon",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the dimensionless value."
+    },
+    {
+      "id": "b.5.k.formula",
+      "sourcePart": "B-5",
+      "label": "Constant k",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\sigma",
+        "T_E",
+        "T_A",
+        "\\alpha",
+        "S_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\sigma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_E",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "T_A",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\alpha",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.9
+        },
+        {
+          "symbol": "S_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use sigma, T_E, T_A, alpha and S_0."
+    },
+    {
+      "id": "b.5.k",
+      "sourcePart": "B-5",
+      "label": "Constant k",
+      "kind": "numeric",
+      "unit": "W/(m^2 K)",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter watts per square metre per kelvin."
+    },
+    {
+      "id": "b.6.a",
+      "sourcePart": "B-6",
+      "label": "Two equations for the derivatives",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the two linear equations for dT_A/d epsilon and dT_E/d epsilon and compare with the official ones. This is self-review."
+    },
+    {
+      "id": "b.6.b",
+      "sourcePart": "B-6",
+      "label": "Rise of T_E for a one percent rise of epsilon",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    }
+  ]
+}

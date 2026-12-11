@@ -4,7 +4,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v
 
 ## Built with v0
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. A merge to `main` does not deploy. Automatic Git deployments are off and the owner redeploys by hand.
 
 [Continue working on v0 →](https://v0.app/chat/projects/prj_phm4794zl2QBICu5MMbLFxcHAfFq)
 

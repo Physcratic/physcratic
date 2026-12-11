@@ -1381,6 +1381,31 @@ try {
         const small = await page.evaluate(() => [...document.querySelectorAll("article button, #answer-workspace button, #answer-workspace select, #answer-workspace input")].filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 43.5).map((el) => (el.getAttribute("aria-label") || el.textContent).trim().slice(0, 30)));
         assert.deepEqual(small, [], `${label}: 44px targets`);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${label}: no sideways scroll`);
+        // Part cards: one bordered card per part, the shared letter chip, the Answer button in the heading row.
+        const cards = await statement.locator('section[id^="part-"]').evaluateAll((els) => els.map((el) => {
+          const box = el.getBoundingClientRect(), style = getComputedStyle(el), button = el.querySelector("button");
+          const b = button?.getBoundingClientRect();
+          return { id: el.id.slice(5), chip: el.querySelector('h2 [aria-hidden="true"], h3 [aria-hidden="true"]')?.textContent, border: style.borderTopWidth, radius: style.borderTopLeftRadius, padding: style.paddingLeft, left: Math.round(box.left), button: b ? { w: b.width, h: b.height, inside: b.right <= box.right + 0.5 } : null };
+        }));
+        assert.deepEqual(cards.map((c) => [c.id, c.chip]), leadParts.map((x) => [x.id, x.label]), `${label}: one card per part, in order, with its chip`);
+        for (const c of cards) {
+          assert.equal(c.border, "1px", `${label}: ${c.chip} is bordered`);
+          assert.equal(c.radius, "12px", `${label}: ${c.chip} radius`);
+          assert.equal(c.padding, width === 375 ? "16px" : "24px", `${label}: ${c.chip} padding`);
+          assert.equal(c.left, cards[0].left, `${label}: ${c.chip} on one left edge`);
+          if (c.button) assert.ok(c.button.w >= 44 && c.button.h >= 44 && c.button.inside, `${label}: ${c.chip} button is 44 by 44 and inside its card`);
+        }
+        assert.equal(cards[0].button, null, `${label}: the lead-in card has no button`);
+        const gaps = await statement.locator('section[id^="part-"]').evaluateAll((els) => els.slice(1).map((el, i) => el.getBoundingClientRect().top - els[i].getBoundingClientRect().bottom));
+        assert.ok(gaps.every((g) => Math.abs(g - 24) < 0.5), `${label}: 24px between cards, got ${gaps}`);
+        // The Answer link still selects its part and moves focus to the answer heading, which announces it.
+        await statement.getByRole("button", { name: "Answer part a(ii)", exact: true }).click();
+        await page.waitForFunction(() => document.activeElement?.textContent === "Submit an answer");
+        assert.equal(await choose.inputValue(), aii.id, `${label}: Answer part a(ii) selects a(ii)`);
+        await statement.getByRole("button", { name: "Answer part a(i)", exact: true }).click();
+        await page.waitForFunction(() => document.activeElement?.textContent === "Submit an answer");
+        assert.equal(await choose.inputValue(), ai.id, `${label}: Answer part a(i) selects a(i)`);
+        if (process.env.PART_CARD_SHOTS) await statement.screenshot({ path: `${process.env.PART_CARD_SHOTS}/community-parts-${width}-${theme}.png` });
       }
     }
     // Check works with only the sub-part's answer, and no answer is ever sent for the lead-in.

@@ -1,0 +1,593 @@
+{
+  "problemId": "ipho-2016-t1",
+  "version": "2da35b31718ca2b8534326eaec471f57bc18d942fea598cc346c0b8731c58de9",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A.1",
+      "label": "Distance b",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_1",
+        "\\Theta",
+        "\\phi"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\Theta",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1
+        },
+        {
+          "symbol": "\\phi",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1
+        }
+      ],
+      "help": "Use r_1, Theta and phi."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A.2",
+      "label": "Moment of inertia I_S from the period",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "g",
+        "b",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use M, g, b and T."
+    },
+    {
+      "id": "a3",
+      "sourcePart": "A.3",
+      "label": "Distance d",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "b",
+        "M",
+        "h_2",
+        "r_2",
+        "\\rho_1",
+        "\\rho_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_1",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\rho_2",
+          "assumptions": [],
+          "min": 3,
+          "max": 4
+        }
+      ],
+      "help": "Use b, M, h_2, r_2, rho_1 and rho_2."
+    },
+    {
+      "id": "a4",
+      "sourcePart": "A.4",
+      "label": "Moment of inertia I_S from the geometry",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "h_1",
+        "\\rho_1",
+        "r_1",
+        "h_2",
+        "\\rho_2",
+        "r_2",
+        "b",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "h_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_1",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "r_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho_2",
+          "assumptions": [],
+          "min": 3,
+          "max": 4
+        },
+        {
+          "symbol": "r_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use h_1, rho_1, r_1, h_2, rho_2, r_2, b and M."
+    },
+    {
+      "id": "a5.r2",
+      "sourcePart": "A.5",
+      "label": "Disk radius r_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "r_1",
+        "h_1",
+        "\\rho_1",
+        "b",
+        "g",
+        "T"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [],
+          "min": 10,
+          "max": 20
+        },
+        {
+          "symbol": "r_1",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.2
+        },
+        {
+          "symbol": "h_1",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.2
+        },
+        {
+          "symbol": "\\rho_1",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "b",
+          "assumptions": [],
+          "min": 0.01,
+          "max": 0.02
+        },
+        {
+          "symbol": "g",
+          "assumptions": [],
+          "min": 9,
+          "max": 10
+        },
+        {
+          "symbol": "T",
+          "assumptions": [],
+          "min": 5,
+          "max": 10
+        }
+      ],
+      "help": "Use M, r_1, h_1, rho_1, b, g and T."
+    },
+    {
+      "id": "a5.h2",
+      "sourcePart": "A.5",
+      "label": "Disk thickness h_2",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "M",
+        "r_1",
+        "\\rho_1",
+        "h_1",
+        "r_2",
+        "\\rho_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "M",
+          "assumptions": [],
+          "min": 10,
+          "max": 20
+        },
+        {
+          "symbol": "r_1",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.2
+        },
+        {
+          "symbol": "\\rho_1",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "h_1",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 0.2
+        },
+        {
+          "symbol": "r_2",
+          "assumptions": [],
+          "min": 0.05,
+          "max": 0.1
+        },
+        {
+          "symbol": "\\rho_2",
+          "assumptions": [],
+          "min": 3,
+          "max": 4
+        }
+      ],
+      "help": "Use M, r_1, rho_1, h_1, r_2 and rho_2."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B.1",
+      "label": "Angular frequency omega_ss",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "g_E",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "g_E",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use g_E and R."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B.2",
+      "label": "Oscillation frequency omega_E on Earth",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "m"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k and m."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B.3",
+      "label": "Oscillation frequency omega on the station",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "m",
+        "\\omega_{ss}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [],
+          "min": 5,
+          "max": 10
+        },
+        {
+          "symbol": "m",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "\\omega_{ss}",
+          "assumptions": [],
+          "min": 0.1,
+          "max": 1
+        }
+      ],
+      "help": "Use k, m and omega_ss."
+    },
+    {
+      "id": "b4",
+      "sourcePart": "B.4",
+      "label": "Oscillation frequency with height dependent gravity",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "m",
+        "g_E",
+        "R_E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [],
+          "min": 5,
+          "max": 10
+        },
+        {
+          "symbol": "m",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "g_E",
+          "assumptions": [],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "R_E",
+          "assumptions": [],
+          "min": 10,
+          "max": 20
+        }
+      ],
+      "help": "Use k, m, g_E and R_E."
+    },
+    {
+      "id": "b5",
+      "sourcePart": "B.5",
+      "label": "Station radius R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "R_E"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "R_E",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use R_E."
+    },
+    {
+      "id": "b6.v",
+      "sourcePart": "B.6",
+      "label": "Horizontal velocity v_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H",
+        "\\omega_{ss}"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_{ss}",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the magnitude. Use H and omega_ss."
+    },
+    {
+      "id": "b6.d",
+      "sourcePart": "B.6",
+      "label": "Horizontal displacement d_x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the magnitude. Use H and R."
+    },
+    {
+      "id": "b7",
+      "sourcePart": "B.7",
+      "label": "Lower bound on H/R",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio H/R."
+    },
+    {
+      "id": "b8.x",
+      "sourcePart": "B.8",
+      "label": "Horizontal position x(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega_{ss}",
+        "d",
+        "\\omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega_{ss}",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega_ss, d, omega and t. The official marking accepts either overall sign of the Coriolis force, so the opposite sign of x(t) is also accepted."
+    },
+    {
+      "id": "b8.y",
+      "sourcePart": "B.8",
+      "label": "Vertical position y(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "d",
+        "\\omega",
+        "t"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use d, omega and t."
+    },
+    {
+      "id": "b8.sketch",
+      "sourcePart": "B.8",
+      "label": "Trajectory sketch",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the trajectory with peaks and cusps at y = d and y = minus d and cusps spaced 4 pi omega_ss d / omega apart. Compare with the official figure."
+    }
+  ]
+}

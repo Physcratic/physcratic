@@ -6,9 +6,14 @@ const router = { back() {}, forward() {}, refresh() {}, hmrRefresh() {}, push() 
 const p = location.pathname;
 const query = new URLSearchParams(location.search);
 const google = { googleEnabled: query.get("provider") === "google", googleStatus: query.get("google") ?? undefined };
+const verificationError = p.startsWith("/sign-in-error/") ? p.slice("/sign-in-error/".length) : null;
+const verified = p === "/sign-in-verified" || verificationError !== null;
+const signingIn = p === "/sign-in" || verified;
 if (query.get("theme") === "dark") document.documentElement.classList.add("dark");
 createRoot(document.getElementById("root")!).render(
   <AppRouterContext.Provider value={router}>
-    {p === "/sign-in" ? <AuthForm {...google} mode="sign-in" returnTo="/dashboard" /> : p === "/sign-up-plain" ? <AuthForm {...google} mode="sign-up" returnTo="/dashboard" /> : <AuthForm {...google} mode="sign-up" returnTo="/dashboard" publicProfileSignup />}
+    {signingIn
+      ? <AuthForm {...google} mode="sign-in" returnTo="/dashboard" verified={verified} verificationError={verificationError} />
+      : <AuthForm {...google} mode="sign-up" returnTo="/dashboard" publicProfileSignup={p !== "/sign-up-plain"} />}
   </AppRouterContext.Provider>,
 );

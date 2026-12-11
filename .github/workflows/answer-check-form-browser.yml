@@ -34,3 +34,7 @@ jobs:
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/check-form-tools
         run: node tests/answer-check-form.browser.mjs
+      - name: Math Pad names contain the text each button shows, every tab, light and dark, with axe
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/check-form-tools
+        run: node tests/answer-palette-names.browser.mjs
