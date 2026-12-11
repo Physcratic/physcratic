@@ -14,7 +14,7 @@ CREATE TABLE moderation_case (
  reason text NOT NULL CHECK (char_length(reason) BETWEEN 1 AND 1000),
  resolution text CHECK (char_length(resolution) BETWEEN 1 AND 1000),
  state text NOT NULL DEFAULT 'open',
- stale_basis text CHECK (stale_basis IN ('deleted','content-changed','review-changed')),
+ stale_basis text CHECK (stale_basis IN ('deleted','content-changed','review-changed','account-erasure')),
  version integer NOT NULL DEFAULT 1 CHECK (version>0),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CHECK (state IN ('open','superseded') OR (kind='report' AND state IN ('dismissed','actioned')) OR

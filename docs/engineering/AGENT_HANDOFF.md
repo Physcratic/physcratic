@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Forums Phase 3B handoff (5 December 2026)
+
+Phase 3A is integrated only into `feature/forums` at `8dd14e5274c39e4423c8c5f07b4a99702d62af70`, with the accepted tree. The [Phase 3B qualification](FORUMS.md#phase-3b-disposable-qualification) records the canonical ordinary and exceptional tests, the exact Forum dispositions, and the fenced checkpoint rehearsal. Hosted recovery, evidence governance and runtime installation require separate review.
+
+The shared-evidence correction in [draft PR #373](https://github.com/Physcratic/physcratic/pull/373) binds case dependencies, holds, retention and mixed-subject inputs to the fenced scope. Independent review is needed before integration into `feature/forums`. Hosted evidence governance and recovery remain open.
+
 ## Forums Phase 3A review (4 December 2026)
 
 The accepted Phase 2 tree is integrated as `966452edc256301c23d1d97e631b1ab7d7243a17`. The closing batch in draft [#351](https://github.com/Physcratic/physcratic/pull/351) awaits independent review. The [Forums ledger](FORUMS.md#closing-lifecycle-and-queues) records superseded-case disposition, paged queues, verified-owner removal and the relation graph for future Phase 3B erasure. Hosted persistence, numbered SQL and Phase 3B remain outside this batch.
