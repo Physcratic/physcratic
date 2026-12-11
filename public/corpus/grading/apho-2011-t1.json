@@ -1,0 +1,381 @@
+{
+  "problemId": "apho-2011-t1",
+  "version": "772339199a63a7639f4f36eadee84a66e0a9e9a48010240570c1127833729be9",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "Mutual inductance M_21",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "r",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, r and R."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Induced emf in the larger loop",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "r",
+        "R",
+        "j"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "j",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use j for dI_1/dt, mu_0, r and R."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Tangential field E at radius R",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "r",
+        "R",
+        "j"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "j",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use j for dI_1/dt, mu_0, r and R."
+    },
+    {
+      "id": "d",
+      "sourcePart": "d",
+      "label": "Impulse on the point charge",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "r",
+        "I",
+        "Q",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the magnitude. Use mu_0, r, I, Q and R."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Momentum of the charge carriers",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "m",
+        "I",
+        "l",
+        "q",
+        "n",
+        "A",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "help": "Use m, I, l, q, n, A and c."
+    },
+    {
+      "id": "f",
+      "sourcePart": "f",
+      "label": "Hidden momentum p_hid",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "k",
+        "Q",
+        "I",
+        "l",
+        "R",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "I",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "l",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use k, Q, I, l, R and c. The official equivalent mu_0 Q I l^2/(4 pi R^2) is also accepted."
+    },
+    {
+      "id": "g.d",
+      "sourcePart": "g",
+      "label": "Impulse of part d in terms of mu",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "Q",
+        "\\mu",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu for the magnetic moment, mu_0, Q and R."
+    },
+    {
+      "id": "g.f",
+      "sourcePart": "g",
+      "label": "Hidden momentum in terms of mu",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "Q",
+        "\\mu",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu for the magnetic moment, mu_0, Q and R. The official form k Q mu/(R^2 c^2) is equal."
+    },
+    {
+      "id": "h",
+      "sourcePart": "h",
+      "label": "True or false statements",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Decide A, B and C and compare with the official answer, A and C true. This is self-review."
+    }
+  ]
+}

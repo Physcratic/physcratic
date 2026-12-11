@@ -1,0 +1,226 @@
+{
+  "problemId": "apho-2006-t1",
+  "version": "e03962645b75aa92ed25fa85eaaec0f9536d501867cb0e529f002a32a1e10134",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "Frequency in the atom frame",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\omega",
+        "v_x",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_x",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use omega for the laser angular frequency, v_x for the atom speed and c."
+    },
+    {
+      "id": "b.force",
+      "sourcePart": "b",
+      "label": "Average force F(v_x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_0",
+        "c",
+        "s_0",
+        "\\gamma",
+        "\\delta",
+        "v_x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 4
+        },
+        {
+          "symbol": "s_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": -3,
+          "max": 3
+        },
+        {
+          "symbol": "v_x",
+          "assumptions": [],
+          "min": 0.5,
+          "max": 2
+        }
+      ],
+      "help": "Use hbar, omega_0, c, s_0, gamma, delta and v_x, with the official first order Doppler shift omega_0 v_x/c."
+    },
+    {
+      "id": "b.beta",
+      "sourcePart": "b",
+      "label": "Friction coefficient beta",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "\\omega_0",
+        "\\delta",
+        "s_0",
+        "\\gamma",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "s_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, omega_0, delta, s_0, gamma and c."
+    },
+    {
+      "id": "b.sign",
+      "sourcePart": "b",
+      "label": "Sign of delta for cooling",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Give the sign of delta that slows the atom and compare with the official answer, delta below zero. This is self-review."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Quantum temperature T_Q",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin. The official estimate prints about 1e-6 K, and its own formula hbar^2 n^(2/3)/(k_B m) gives 4.5e-7 K with the given data. Any value from 4e-7 to 1.1e-6 K is accepted."
+    },
+    {
+      "id": "d",
+      "sourcePart": "d",
+      "label": "Squared recoil momentum",
+      "kind": "numeric",
+      "unit": "kg^2 m^2/s^2",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kg^2 m^2/s^2. The official result prints about 1e-54, and hbar^2 omega_0^2/c^2 gives 1.25e-54 with the given data. Any value from 0.95e-54 to 1.3e-54 is accepted."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Parameter x",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\delta",
+        "\\gamma"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\delta",
+          "assumptions": [],
+          "min": -3,
+          "max": -0.5
+        },
+        {
+          "symbol": "\\gamma",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use delta and gamma, with delta negative for cooling. The steady state form is unchanged by x to 1/x, so gamma/(2|delta|) is also accepted."
+    },
+    {
+      "id": "f.t",
+      "sourcePart": "f",
+      "label": "Minimum temperature",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin. The official value is hbar gamma/(2 k_B), printed as 2.4e-4 K."
+    },
+    {
+      "id": "f.ratio",
+      "sourcePart": "f",
+      "label": "Ratio delta/gamma at the minimum",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter delta/gamma."
+    }
+  ]
+}
