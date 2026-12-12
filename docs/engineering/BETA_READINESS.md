@@ -1,3 +1,15 @@
+## Four answer key tolerances (12 December 2026)
+
+- **Problem.** An independent read-only check of the APhO keys against the official PDFs found four rows that reject a correct answer or accept a dimensionally wrong one. Each was confirmed from the official page and recalculated from the problem's own data before any edit. Nothing else was changed.
+- **apho-2006-t1 c.** The question asks for an order of magnitude and the official marking accepts an uncertainty principle estimate. The band widens from 4e-7 to 1.1e-6 K to 1e-7 to 1e-5 K, so the thermal wavelength route (2.8e-6 K) and the hbar over sqrt(3 m k T) route (1.5e-7 K) pass. The help note says any order of magnitude estimate in that range is accepted.
+- **apho-2006-t1 f.t.** The target is 2.34e-4 K at 5%, up from 2.4e-4 K at 3%. The exact value is 2.34e-4 K, so both the printed 2.4e-4 and a correctly rounded 2.3e-4 pass.
+- **apho-2014-t1 h.** The tolerance is 1%, up from 0.5%. The exact value is 220.6 hPa and the official printed T_C of 195 K gives 221.4 hPa.
+- **apho-2026-t1 B.6.** The alternative without l squared is removed. The official line (1*) keeps l, and its final line (2) drops l squared by mistake, which is dimensionally wrong. Only the l squared form is accepted and the help note says so.
+- **Left alone.** apho-2026-t1 C.1 a, b and c, apho-2012-t2 ii.5 and every other part.
+- **Generated files.** `pnpm run build:arena` rewrote three files in `public/corpus/grading/` and nothing else. Their sizes and hashes are updated in `lib/corpus/import-manifest.json`, and all 1510 manifest entries match their files. No part id changed.
+- **Pinned files.** The activation, runtime-role, authoring-release and authoring-release-production lists pass and list none of these files, so no pin was refreshed.
+- **Tests.** `lib/olympiad-archive-keys-remaining.test.ts` checks the new accepted values, clearly wrong values and the B.6 form without l squared being rejected. The new cases fail against the old keys. Typecheck, lint, `pnpm run test:server` (1833 tests, 1787 pass, 0 fail, 45 skipped) and `pnpm test:ui` (573 tests, 572 pass, 0 fail, 1 skipped).
+
 ## Answer keys for 16 unkeyed APhO and EuPhO problems (11 December 2026)
 
 - **Problem.** APhO 2006 T1 and T3, 2009 T2 and T3, 2011 T1 and T3, 2012 T2, 2013 T2, 2014 T1, 2016 T2, all three APhO 2026 problems and all three EuPhO 2026 problems had no answer key, so their pages showed no answer boxes.

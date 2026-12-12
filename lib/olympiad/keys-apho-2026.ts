@@ -39,8 +39,8 @@ export const aphoKeys2026: Record<string, OlympiadKeyEntry> = {
         { positive: ["m", "m_L", "m_R", "g", "I_1", "I_2", "l"], ranges: robervalRanges }),
       manual("b.5", "B.5", "Which forces can be calculated", "Answer yes or no for each force and write the equations. Compare with the official answer, no for both. This is self-review."),
       // The official final line drops l^2 in the second term, which its own line (1*) and the given angular acceleration keep.
-      expr("b.6", "B.6", "Normal force N", t`(M_T+m_R+m_L)g-(m_L-m_R)^2g l^2/${inertia}`, "M_T m m_L m_R g I_1 I_2 l", "Use M_T, m, m_L, m_R, g, I_1, I_2 and l. The official final line misprints the second term without l^2, and that printed form is also accepted.",
-        { positive: ["M_T", "m", "m_L", "m_R", "g", "I_1", "I_2", "l"], ranges: robervalRanges, alternatives: [t`(M_T+m_R+m_L)g-(m_L-m_R)^2g/${inertia}`] }),
+      expr("b.6", "B.6", "Normal force N", t`(M_T+m_R+m_L)g-(m_L-m_R)^2g l^2/${inertia}`, "M_T m m_L m_R g I_1 I_2 l", "Use M_T, m, m_L, m_R, g, I_1, I_2 and l. The official final line drops l^2 in the second term by mistake, so only the form with l^2 is accepted.",
+        { positive: ["M_T", "m", "m_L", "m_R", "g", "I_1", "I_2", "l"], ranges: robervalRanges }),
       expr("c.1.a", "C.1", "Coefficient A", "I_1+I_2+(m_1+m_2)l^2", "I_1 I_2 m_1 m_2 l", "Use the official scaling, where B is (m_1-m_2)g l. Use I_1, I_2, m_1, m_2 and l.", { positive: ["I_1", "I_2", "m_1", "m_2", "l"] }),
       expr("c.1.b", "C.1", "Coefficient B", "(m_1-m_2)g l", "m_1 m_2 g l", "Use the official scaling, where A is the moment of inertia sum. Use m_1, m_2, g and l.", { positive: ["m_1", "m_2", "g", "l"], ranges: beamRanges }),
       expr("c.1.c", "C.1", "Coefficient C", "-M g d", "M g d", "Use the official scaling, where A is the moment of inertia sum. Use M, g and d.", { positive: ["M", "g", "d"] }),

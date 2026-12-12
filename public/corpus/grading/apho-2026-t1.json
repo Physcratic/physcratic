@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2026-t1",
-  "version": "e549d0a3d68a9d7e62acb56b49d4b2935675befd2e774257fbdcb6a3402a38ec",
+  "version": "51655ed9e570411aff7cbeca9d07525b6b93ddd1980f261d808bbdf65b9680f9",
   "parts": [
     {
       "id": "a.1",
@@ -583,7 +583,7 @@
           ]
         }
       ],
-      "help": "Use M_T, m, m_L, m_R, g, I_1, I_2 and l. The official final line misprints the second term without l^2, and that printed form is also accepted."
+      "help": "Use M_T, m, m_L, m_R, g, I_1, I_2 and l. The official final line drops l^2 in the second term by mistake, so only the form with l^2 is accepted."
     },
     {
       "id": "c.1.a",
