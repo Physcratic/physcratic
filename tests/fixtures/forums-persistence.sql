@@ -385,10 +385,27 @@ BEGIN
  RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id',p.id,'category',p.category,'title',p.title,
   'revision',p.version,'preview',left(p.body,220),'createdAt',p.created_at,'score',p.score,'author',byline(p.author_id))
   ORDER BY p.position_score DESC,p.created_at DESC,p.id DESC),'[]') FROM (
-  SELECT post.*,CASE WHEN sorting='top' THEN score ELSE 0 END AS position_score FROM post
-  WHERE visibility='visible' AND NOT deleted AND (category_value='all' OR category=category_value)
-   AND (after_id IS NULL OR (CASE WHEN sorting='top' THEN score ELSE 0 END,created_at,id)<(coalesce(after_score,0),after_created,after_id))
-  ORDER BY position_score DESC,created_at DESC,id DESC LIMIT page_size
+  -- The four guards are mutually exclusive. A generic plan can seek with the
+  -- matching partial index because it sees the sort columns and seek tuple.
+  (SELECT post.*,score AS position_score FROM post
+   WHERE sorting='top' AND after_id IS NULL AND visibility='visible' AND NOT deleted
+    AND (category_value='all' OR category=category_value)
+   ORDER BY score DESC,created_at DESC,id DESC LIMIT page_size)
+  UNION ALL
+  (SELECT post.*,score FROM post
+   WHERE sorting='top' AND after_id IS NOT NULL AND visibility='visible' AND NOT deleted
+    AND (category_value='all' OR category=category_value) AND (score,created_at,id)<(after_score,after_created,after_id)
+   ORDER BY score DESC,created_at DESC,id DESC LIMIT page_size)
+  UNION ALL
+  (SELECT post.*,0 FROM post
+   WHERE sorting='new' AND after_id IS NULL AND visibility='visible' AND NOT deleted
+    AND (category_value='all' OR category=category_value)
+   ORDER BY created_at DESC,id DESC LIMIT page_size)
+  UNION ALL
+  (SELECT post.*,0 FROM post
+   WHERE sorting='new' AND after_id IS NOT NULL AND visibility='visible' AND NOT deleted
+    AND (category_value='all' OR category=category_value) AND (created_at,id)<(after_created,after_id)
+   ORDER BY created_at DESC,id DESC LIMIT page_size)
  ) p);
 END $$;
 

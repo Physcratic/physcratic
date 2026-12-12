@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Forums Phase 4B and 4C draft review (12 December 2026 UTC)
+
+[Phase 4B draft #498](https://github.com/Physcratic/physcratic/pull/498) qualified the actual loopback App Router, Better Auth, global write hold and restricted runtime at `78e3e77936e90581251183558ef449b8c1097f40`. The 15-test built browser cohort and 27-test fixture, persistence and erasure cohort both passed without skips. All 13 exact-head GitHub workflows passed. The Phase 4C branch stacks directly on that head. Its [qualification](FORUMS.md#phase-4c-scaling-and-race-qualification) records the Top and New index-seek change, local scaling, concurrency and rejected-request findings. Both drafts require architect review. Hosted admission limits, erasure scale and independent recovery qualification remain release prerequisites. The G3 Integration exclusive writer fence is active.
+
 ## Forums Phase 4A accepted (11 December 2026 UTC)
 
 The architect accepted [PR #489](https://github.com/Physcratic/physcratic/pull/489) at `985f8e1c78ae398cf71ea2c59dcfca806856e3af` with all 15 exact-head workflows green. The ordinary merge into `feature/forums` is `d6f92b161fdd02149361b2744ade00e66d8a1e6d`. Its ordered parents are the accepted Phase 3B baseline `d1c3d27c3f212c82c13626685e25491eef5cd112` and the approved PR head. The integrated tree is `09d772a26bf8ab78c1ccc526f92bb61ce4fe9d31` with no candidate diff. Upstream main `f7179261ec6351ec5ba84490e760163c7f8e03e0` remains an ancestor. GitHub and both linked Vercel projects returned no deployment for the merge or branch in the merge window.

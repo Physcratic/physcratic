@@ -143,6 +143,24 @@ A global write hold refuses every mutation before loading the runtime. This cove
 
 The Forum LOGIN is separate from Better Auth and the NOLOGIN routine owner. Startup verifies the exact database and restricted role, routine ownership and entry points, and absence of raw table, column and sequence privileges in the application schemas. The fixture qualification exercises the ordinary and exceptional erasure boundaries separately. Hosted erase and recovery qualification, evidence governance and public release remain separate approvals.
 
+## Phase 4C scaling and race qualification
+
+On disposable PostgreSQL 18.7 the scale test uses catalogues of 250, 2,500 and 10,000 posts, each with equally sized dense and empty-tombstone reply sets, a four-level path with a hidden ancestor, sparse open cases, and fenced owner inventories up to about 40,000 entries. It checks stable cursor separation and demonstrates that live voting can move an unread row above a served Top cursor. Top pagination remains live and a return to the first page can discover moved rows.
+
+The former conditional Top order used a sort in the forced generic plan even with an existing index. At 10,000 posts the direct old query examined 10,002 tuples with 709 shared hits. The indexed seek examined 25 with 18 hits. The corresponding routine median dropped from 6.20 to 1.11 ms and shared hits from 759 to 68. Separate guarded branches for Top and New, with and without a cursor, let PostgreSQL use the existing partial indexes. No new index or ordering rule was needed. Category selectivity still affects work where many tuples must be skipped.
+
+| Local workload | Median at 250 | At 2,500 | At 10,000 | Shared hits at 10,000 | Serialized result |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense reply page | 7.81 ms | 8.48 ms | 12.03 ms | 885 | 6.3 kB |
+| Empty tombstone thread | 0.72 ms | 2.23 ms | 7.51 ms | 1,743 | 16 bytes |
+| Deep hidden path | 0.68 ms | 0.57 ms | 0.61 ms | 17 | 16 bytes |
+| Sparse staff queue | 1.60 ms | 1.25 ms | 1.77 ms | 124 | 8.6 kB |
+| Fenced erasure inventory | 22 ms | 1,150 ms | 4,035 ms | 3,094 | 6.7 MB |
+
+Medians use seven warm local client samples after one warm-up. Buffer counts come from `EXPLAIN (ANALYZE, BUFFERS)` and had zero physical reads in that run. Internal plans can be collected with `FORUM_NESTED_EXPLAIN=true` on the disposable server. A nested empty-tombstone walk visited about 50,000 leaf tuples at the largest size while returning an empty thread. The sparse staff plan visited hundreds to return its bounded page. Inventory approached the five-second runtime deadline even before disposition. The benchmark grants its own transactions a longer deadline to report that work. Hosted latency, safe inventory limits and the impact of a table-wide erasure fence under load remain unqualified. A derived visibility index or a changed erasure graph needs separate architectural review.
+
+The local suite observes real lock waits and checks duplicate writes, desired-state voting, edit/delete revision races, moderation holds, role revocation, account restriction, thread locking and fenced erasure. Losing operations leave independent descendants and evidence intact. Malformed, oversized and tampered-cursor requests fail without Forum writes. Sixteen rejected policy writes rolled back both account and IP counters. A valid retry still replays its receipt or request identity under the existing contract. The transactional quotas therefore bound committed actions. Rejected operations and public reads still need workload-based admission limits before hosted exposure. No new provider or hosted limit policy is part of this qualification.
+
 ## Phase 3B disposable qualification
 
 The architect accepted Phase 3A at `7b2947b8bb71cbe47d43978c32e3cbb80df156da`. The owner squash-integrated [#351](https://github.com/Physcratic/physcratic/pull/351) into `feature/forums` at `8dd14e5274c39e4423c8c5f07b4a99702d62af70`. Both commits have tree `c436cc638d233b4e402103fa18337e4c5fcb151e`. At this batch baseline, `main` was `a87dd4f3a398c2535bf285aa45fb1e95b6100c7d` and contained no Forums code.
