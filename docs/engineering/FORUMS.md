@@ -135,6 +135,19 @@ Phase 3B was accepted and squash-integrated into `feature/forums` as `d1c3d27c3f
 
 The disposable erasure test exercises the canonical predecessor schema through 0029 alongside main's 0031 Arena comment key constraint. The proposed 0030 in draft #344 and the canonical recovery packages keep their separate review scope. Phase 4B and 4C await architect review. The G3 Integration exclusive writer fence and disabled automatic deployments remain in effect. [Phase 3B acceptance and Phase 4 plan](https://github.com/Physcratic/physcratic/pull/373#issuecomment-7619767342)
 
+## Phase 4B and 4C integration (12 December 2026 UTC)
+
+| Phase | Approved head | Merge into `feature/forums` | Verified tree |
+| --- | --- | --- | --- |
+| 4B | `78e3e77936e90581251183558ef449b8c1097f40` | `81248d340562c3a5b1b646006ab4891bfb5c8bdb` | `9fcde3fdc4a44b56656be44aeb9366a288e68393` |
+| 4C | `7482162df102d5a21e1ffd2ab8b85f7087a16466` | `4171c9e5e969df61a7cf7a621e88419872dc646b` | `ca54624d55181d4ba7314c15e0f66a82546c539e` |
+
+Both are ordinary two-parent merges. Phase 4B has the accepted Phase 4A baseline `d6f92b161fdd02149361b2744ade00e66d8a1e6d` and the approved 4B head as parents. Phase 4C has the 4B merge and the approved 4C head as parents. Both integrated trees have empty diffs against their approved candidates. [4B PR and checks](https://github.com/Physcratic/physcratic/pull/498/checks) [4C PR and checks](https://github.com/Physcratic/physcratic/pull/500/checks)
+
+After retargeting 4C, the seven-file incremental patch matched byte-for-byte and a prospective merge produced the approved tree. Reopening #500 queued 13 fresh workflows. All passed on the unchanged 4C head with the verified 4B merge as the target baseline. All 13 applicable 4B workflows passed as well. The authored student and account deletion recovery workflows' path filters did not match. The GitHub deployment records and both linked Vercel projects showed no deployment for either merge. The canonical migration and recovery packages and the automatic deployment setting passed byte comparisons.
+
+The architect accepted 4C as disposable diagnostic qualification. Hosted persistence remains closed. The [Phase 4D plan](../superpowers/plans/2026-12-12-forums-phase-4d.md) is pending independent review. Keep the G3 Integration exclusive writer fence.
+
 ## Phase 4B loopback application
 
 The App Router can serve persistent Forums only from an explicitly bound `next start -H 127.0.0.1 -p PORT` listener. `FORUMS_ENABLED` retains the fixture preview behavior. `FORUMS_PERSISTENT_READS` and `FORUMS_PERSISTENT_WRITES` default off. Both persistence modes require the same loopback origin for Forums and Better Auth, a named disposable database, and separate synthetic auth and Forum credentials. Vercel environments, including Preview, cannot enable persistence. The browser suite provisions the fixture and exercises the supported launcher with no hosted bindings.

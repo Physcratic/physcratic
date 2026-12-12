@@ -1,8 +1,8 @@
 # Agent handoff
 
-## Forums Phase 4B and 4C draft review (12 December 2026 UTC)
+## Forums Phase 4B and 4C accepted (12 December 2026 UTC)
 
-[Phase 4B draft #498](https://github.com/Physcratic/physcratic/pull/498) qualified the actual loopback App Router, Better Auth, global write hold and restricted runtime at `78e3e77936e90581251183558ef449b8c1097f40`. The 15-test built browser cohort and 27-test fixture, persistence and erasure cohort both passed without skips. All 13 exact-head GitHub workflows passed. The Phase 4C branch stacks directly on that head. Its [qualification](FORUMS.md#phase-4c-scaling-and-race-qualification) records the Top and New index-seek change, local scaling, concurrency and rejected-request findings. Both drafts require architect review. Hosted admission limits, erasure scale and independent recovery qualification remain release prerequisites. The G3 Integration exclusive writer fence is active.
+[4B #498](https://github.com/Physcratic/physcratic/pull/498) and [4C #500](https://github.com/Physcratic/physcratic/pull/500) are integrated into `feature/forums` at `81248d340562c3a5b1b646006ab4891bfb5c8bdb` and `4171c9e5e969df61a7cf7a621e88419872dc646b`. The [integration ledger](FORUMS.md#phase-4b-and-4c-integration-12-december-2026-utc) records exact tree equivalence and all 13 green workflows for each integration, including the 4C retarget run. Review the [Phase 4D plan](../superpowers/plans/2026-12-12-forums-phase-4d.md) before implementation. Hosted persistence, privilege qualification and independent recovery remain separate gates. The G3 Integration exclusive writer fence stays in effect.
 
 ## Forums Phase 4A accepted (11 December 2026 UTC)
 
