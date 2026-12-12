@@ -41,3 +41,7 @@ These are the current owner-approved requirements. They supersede conflicting hi
 - **Release workflow.** Use direct code review, focused local tests and standard GitHub Actions. Never invoke Daybreak, external review agents or paid review services. Push reviewed changes through a pull request and merge after CI passes on the exact head. Vercel automatic deployments are disabled. The owner deploys manually. Production database mutations, deployments and purchases require explicit owner approval.
 
 - **Studio creation tools (12 December 2026).** Keep problem creation and contest preparation available from Studio. The downloadable contest sheet is for verified authors. Hosted contest writes remain restricted to authorized organizers. Starting a template or opening publication review does not publish anything.
+
+## Problem Studio navigation and design review
+
+Organizer management belongs on Contests. Problem Studio keeps problem authoring and printable sheets. The [Problem Studio guide](PROBLEM_STUDIO.md) describes three interactive alternatives at `/design/problem-studio`. Draft PR #493 includes the development gallery. Next is owner selection of a design direction.

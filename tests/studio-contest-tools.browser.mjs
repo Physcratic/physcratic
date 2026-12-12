@@ -64,33 +64,13 @@ try {
     assert.equal(file.suggestedFilename(), "Mechanics round.txt");
     assert.match(await readFile(await file.path(), "utf8"), /Problem 1\nFind the period\.\n\nProblem 2\nFind the acceleration\./);
     assert.equal(adminReads, 0);
-    if (organizer) {
-      await page.getByRole("button", { name: "Create or manage online contests" }).click();
-      await page.getByLabel("Contest name", { exact: true }).waitFor();
-      assert.equal(await page.getByLabel("Contest name", { exact: true }).inputValue(), "");
-      await page.getByLabel("Contest name", { exact: true }).fill("Online mechanics");
-      await page.getByRole("button", { name: "Hide online contests" }).click();
-      await page.getByRole("button", { name: "Create or manage online contests" }).click();
-      assert.equal(await page.getByLabel("Contest name", { exact: true }).inputValue(), "Online mechanics");
-      assert.ok(adminReads > 0);
-      await page.getByLabel("Description", { exact: true }).fill("A synthetic mechanics round.");
-      await page.locator("#pick-mechanics").click();
-      await page.getByRole("button", { name: "Save draft", exact: true }).click();
-      await page.getByRole("button", { name: "New draft", exact: true }).waitFor();
-      await page.getByLabel("Contest name", { exact: true }).fill("Edited mechanics round");
-      await page.getByRole("button", { name: "Save draft", exact: true }).click();
-      await page.getByText("Edited mechanics round", { exact: true }).first().waitFor();
-      await page.getByRole("button", { name: /^(Publish|Review and publish)$/ }).first().click();
-      await page.getByRole("button", { name: "Keep draft" }).click();
-    } else {
-      assert.equal(await page.getByRole("button", { name: "Create or manage online contests" }).count(), 0);
-    }
+    assert.equal(await page.getByRole("link", { name: "Manage contests" }).count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     user = "other-account";
     await page.reload();
-    await page.getByRole("button", { name: "Reload Studio" }).waitFor();
+    await page.getByRole("button", { name: "Reload Problem Studio" }).waitFor();
     assert.equal(await page.getByLabel("Contest title").count(), 0);
-    assert.deepEqual(writes, organizer ? [["POST", "/api/contests/admin"], ["PUT", "/api/contests/admin/mock-round"]] : []);
+    assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);
     await page.close();
     console.log(`PASS sheet editing, tab recovery, download, account isolation and organizer access at ${width}px`);

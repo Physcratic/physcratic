@@ -15,8 +15,8 @@ export function StudioLandingColumns({ creation, children }: { creation: ReactNo
     </section>
     <section aria-labelledby="studio-contests" className={ds.layout.section}>
       <h2 id="studio-contests" className={typography.sectionTitle}>Contests</h2>
-      <p className={typography.body}>Make a contest sheet to share, or host an online contest with organizer access.</p>
-      <div><Button asChild variant="outline"><Link href="/dashboard/author?tool=contest">Create a contest</Link></Button></div>
+      <p className={typography.body}>Make a contest sheet to print or share.</p>
+      <div><Button asChild variant="outline"><Link href="/dashboard/author?tool=contest">Create a contest sheet</Link></Button></div>
     </section>
     </div>
     <section aria-label="Your problem library" className={ds.layout.sections}>

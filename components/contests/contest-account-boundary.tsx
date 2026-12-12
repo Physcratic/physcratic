@@ -14,7 +14,7 @@ export function ContestAccountBoundary({ children, expectedUserId }: { children:
     <Button variant="outline" onClick={() => void refetch()}>Retry account</Button>
   </div>;
   if (expectedUserId && (data?.user.id !== expectedUserId || !data.user.emailVerified)) return <div role="alert">
-    Your account changed. <Button variant="outline" onClick={() => location.reload()}>Reload Studio</Button>
+    Your account changed. <Button variant="outline" onClick={() => location.reload()}>Reload Problem Studio</Button>
   </div>;
   return <SWRConfig key={data?.user.id ?? "guest"} value={{ provider: () => new Map() }}>
     {children}

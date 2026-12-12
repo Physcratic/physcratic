@@ -43,7 +43,7 @@ try {
     await search.fill("");
     await page.getByRole("link", { name: /View published problem/ }).waitFor();
     assert.equal(await page.getByRole("link", { name: "Start a three-part problem" }).getAttribute("href"), "/dashboard/author?new=parts");
-    assert.equal(await page.getByRole("link", { name: "Create a contest" }).getAttribute("href"), "/dashboard/author?tool=contest");
+    assert.equal(await page.getByRole("link", { name: "Create a contest sheet" }).getAttribute("href"), "/dashboard/author?tool=contest");
     const create = await page.getByRole("region", { name: "Start a problem" }).boundingBox();
     const library = await page.getByRole("region", { name: "Your problem library" }).boundingBox();
     assert.ok(width < 500 ? library.y >= create.y + create.height - 1 : library.x >= create.x + create.width - 1);
