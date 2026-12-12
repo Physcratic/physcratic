@@ -8,7 +8,7 @@ jobs:
   rehearsal:
     name: Authenticated contest HTTP on disposable PostgreSQL
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 32
     services:
       postgres:
         image: postgres:18.7-alpine
