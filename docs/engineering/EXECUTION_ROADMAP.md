@@ -1,3 +1,7 @@
+## Forums Phase 4B and 4C draft review (12 December 2026 UTC)
+
+[Phase 4B draft #498](https://github.com/Physcratic/physcratic/pull/498) passed the local and exact-head CI gates at `78e3e77936e90581251183558ef449b8c1097f40`. The separate Phase 4C draft uses that exact base. See the [scale and contention results](FORUMS.md#phase-4c-scaling-and-race-qualification) before architect review. Hosted installation, activation and changes to the G3 Integration exclusive writer fence require separate approval.
+
 ## Forums Phase 4B plan (11 December 2026 UTC)
 
 Phase 4A is accepted and integrated into `feature/forums` as `d6f92b161fdd02149361b2744ade00e66d8a1e6d` via [#489](https://github.com/Physcratic/physcratic/pull/489). The [Phase 4B plan](../superpowers/plans/2026-12-11-forums-phase-4b.md) covers application routes and disposable runtime privilege qualification. Wait for architect review before implementation. No numbered migration, hosted work or change to the G3 Integration exclusive writer fence is in scope.

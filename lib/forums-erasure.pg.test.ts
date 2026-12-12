@@ -145,6 +145,11 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
     const first = await seed("forum-first-reviewer", true);
     const second = await seed("forum-second-reviewer", true);
 
+    await t.test("Forum database work scales on disposable catalogue and erasure fixtures", async (benchmark) => {
+      const { qualifyForumScale } = await import("../tests/forums-scale");
+      await qualifyForumScale(benchmark, source, second, reader, first);
+    });
+
     const operator = (pool: Pool, actor: string, action: string, fields: object) => call(pool, "account_deletion_evidence_control", [
       actor, "session-" + actor, "test-proof", action, { accessPurpose: "Synthetic independent review", ...fields },
     ]);
@@ -200,12 +205,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         posting = assert.rejects(post(subject), denied);
         voting = assert.rejects(vote(subject, otherRoot, null), denied);
         reviewing = assert.rejects(moderation(first, { op: "review", postId: root, decision: "hidden" }), { code: "P0409" });
+        const contentionStarted = performance.now();
         let waiting = 0;
         for (let attempt = 0; attempt < 40 && waiting !== 2; attempt++) {
           waiting = (await control.query("SELECT count(*)::int AS count FROM pg_stat_activity WHERE usename=$1 AND wait_event_type='Lock'", [login])).rows[0].count;
           if (waiting !== 2) await delay(25);
         }
         assert.equal(waiting, 2);
+        t.diagnostic(`Two restricted LOGIN writers observed waiting after ${(performance.now() - contentionStarted).toFixed(1)} ms`);
         await eraser.query("COMMIT");
       } finally { await eraser.query("ROLLBACK"); eraser.release(); }
       await Promise.all([posting!, voting!, reviewing!]);

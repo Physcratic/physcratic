@@ -123,9 +123,13 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       call<number>("set_vote", [actor, root, item, desired]);
     const assertCode = (pending: Promise<unknown>, code: string) => assert.rejects(pending, { code });
     const waitForRuntimeLock = async () => {
+      const started = performance.now();
       for (let attempt = 0; attempt < 80; attempt++) {
         const pending = await control.query("SELECT 1 FROM pg_stat_activity WHERE usename=$1 AND wait_event_type='Lock'", [role]);
-        if (pending.rowCount) return;
+        if (pending.rowCount) {
+          t.diagnostic(`Competing Forum lock observed after ${(performance.now() - started).toFixed(1)} ms`);
+          return;
+        }
         await delay(15);
       }
       assert.fail("The runtime mutation did not wait for the competing transaction.");
@@ -369,6 +373,35 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       await assertCode(admin.query("UPDATE forum_fixture.post SET author_id=$1 WHERE id=$2", [carol, root]), "23514");
       await assertCode(post("absent-account"), "42501");
     });
+    await t.test("an edit and a deletion cannot both commit at the same revision", async () => {
+      const target = await post(alice, randomUUID(), "Concurrent edit and deletion");
+      const independent = await reply(target, null, bob);
+      const changed = await Promise.allSettled([
+        call("change_post", [alice, target, 1, "Edited synthetic title", "Edited synthetic body"]),
+        call("change_post", [alice, target, 1, null, null]),
+      ]);
+      assert.equal(changed.filter(result => result.status === "fulfilled").length, 1);
+      assert.equal(changed.find(result => result.status === "rejected")?.reason.code, "P0409");
+      const { rows: [postRow] } = await admin.query("SELECT version,deleted,body FROM forum_fixture.post WHERE id=$1", [target]);
+      assert.deepEqual(postRow, changed[0].status === "fulfilled"
+        ? { version: 2, deleted: false, body: "Edited synthetic body" } : { version: 2, deleted: true, body: null });
+      const { rows } = await admin.query("SELECT author_id,deleted FROM forum_fixture.reply WHERE id=$1", [independent]);
+      assert.deepEqual(rows, [{ author_id: bob, deleted: false }]);
+    });
+    await t.test("repeated policy refusals roll back account and network quota increments", async () => {
+      const buckets = ["account:" + alice, "ip:local"];
+      const quotas = () => admin.query("SELECT bucket,used,window_start FROM forum_fixture.quota WHERE action='post' AND bucket=ANY($1) ORDER BY bucket", [buckets]);
+      const before = (await quotas()).rows;
+      const title = "I will hurt you";
+      const body = "Synthetic rejected request";
+      const review = forumContentReview(title, body);
+      const started = performance.now();
+      for (let index = 0; index < 16; index++) {
+        await assertCode(call("create_post", [alice, randomUUID(), "physics", title, body, review, "local"]), "P0422");
+      }
+      assert.deepEqual((await quotas()).rows, before);
+      t.diagnostic(`16 rejected policy operations in ${(performance.now() - started).toFixed(1)} ms with both quotas unchanged`);
+    });
     await t.test("fixture HTTP contract uses real Better Auth sessions and a separate write gate", async http => {
       const { createForumPersistenceApi, forumAccountMatch } = await import("./forums-persistence-api");
       const auth = betterAuth(authOptions);
@@ -444,6 +477,16 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       await expect(await api(callApi("/api/forums", "POST", submission, unverified)), 403);
       await expect(await api(callApi("/api/forums", "POST", submission, ownerCookie, "https://untrusted.example")), 403);
       await expect(await api(callApi("/api/forums", "POST", { ...submission, actor: carol }, ownerCookie)), 400);
+      await http.test("malformed and oversized request batches do not write or consume SQL quota", async () => {
+        const count = () => admin.query("SELECT (SELECT count(*) FROM forum_fixture.post) AS posts,(SELECT sum(used) FROM forum_fixture.quota) AS quota");
+        const before = (await count()).rows;
+        const valid = callApi("/api/forums", "POST", submission, ownerCookie);
+        for (const [body, code] of [["{", 400], [JSON.stringify({ ...submission, body: "x".repeat(53000) }), 413]] as const)
+          for (let index = 0; index < 8; index++)
+            await expect(await api(new Request(valid.url, { method: "POST", headers: valid.headers, body })), code);
+        await expect(await api(callApi("/api/forums?after=invalid-token")), 400);
+        assert.deepEqual((await count()).rows, before);
+      });
       const created = await expect(await api(callApi("/api/forums", "POST", submission, ownerCookie)), 200);
       assert.deepEqual(await expect(await api(callApi("/api/forums", "POST", submission, ownerCookie)), 200), created);
       const path = "/api/forums/" + created.id;
