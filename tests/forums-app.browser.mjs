@@ -125,14 +125,13 @@ export async function verifyBuiltForums(options) {
         const posted = page.waitForResponse(response => response.url() === origin + "/api/forums" && response.request().method() === "POST");
         await page.getByRole("button", { name: "Post topic" }).click();
         const result = await posted;
-        const created = await result.json();
-        assert.equal(result.status(), 200, JSON.stringify(created));
-        assert.ok(created.id && !created.held);
+        if (result.status() !== 200) assert.fail(`Create returned ${result.status()}: ${await result.text()}`);
         await page.getByRole("heading", { name: draft.title }).waitFor({ timeout: 8000 }).catch(async error => {
           throw new Error(`Thread did not load at ${page.url()}: ${(await page.getByRole("alert").allTextContents()).join(" ")}`, { cause: error });
         });
         postId = new URL(page.url()).pathname.split("/").at(-1);
         const thread = "/" + postId;
+        assert.equal((await api(client, thread, 200)).body, draft.body);
         const reply = await api(b.request, thread + "/replies", 200, {
           method: "POST", account: reporter.token, data: { body: "An independent reply", requestId: randomUUID() },
         });

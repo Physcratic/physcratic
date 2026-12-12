@@ -337,7 +337,7 @@ export async function verifyForumPersistenceBrowser(options) {
         await owner.getByRole("button", { name: "Save edit" }).click();
         assert.equal((await stale).status(), 409);
         await owner.getByRole("alert").filter({ hasText: "Forum content changed" }).waitFor();
-        await owner.getByRole("button", { name: "Cancel", exact: true }).click();
+        await owner.getByRole("button", { name: "Check latest", exact: true }).click();
         await owner.getByRole("heading", { name: title + " newer" }).waitFor();
         await owner.getByRole("button", { name: "Edit post" }).click();
         await owner.getByRole("textbox", { name: "Title" }).fill(title + " revised");
