@@ -1,3 +1,7 @@
+## Archive calculator copy (12 December 2026)
+
+Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
+
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 
 Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
