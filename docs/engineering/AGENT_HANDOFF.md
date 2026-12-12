@@ -1,5 +1,12 @@
 # Agent handoff
 
+## 12 December 2026 competition release candidate
+
+Contest discovery, participation, ratings and rankings have separate release controls. The [release checklist](COMPETITION_RELEASE_CHECKLIST.md) records rehearsal evidence, migration requirements and hosted verification. Production operations require separate owner approval.
+
+The candidate was assembled from main at 6756e291. Frozen installation, type checking, lint with zero warnings, the production build, offline guards and the 15 focused release contracts passed. The component suite had 572 passes and one skip. Synthetic keyboard journeys passed at 390 and 1440 pixels. The production dependency audit reported zero known vulnerabilities. The full server suite on Windows with Node 24 reported 16 failures in media, workflow, fixture, checksum, copy-rule and SEO tests. Exact-head Linux Node 22 CI is still required.
+
+
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 
 Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.

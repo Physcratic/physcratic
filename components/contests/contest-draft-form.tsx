@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Save } from "lucide-react";
+import { ArrowDown, ArrowUp, Save, Send } from "lucide-react";
+import { moveContestProblem } from "@/lib/contest-discovery";
+import { requestFailureMessage } from "@/lib/request-failure";
 import {
-  contestDraftSchema,
+  contestAdminDraftSchema,
   testContestDraft,
   type ContestDraftInput,
   type ContestProblemOption,
@@ -30,10 +32,12 @@ export function ContestDraftForm({
   problems,
   onSaved,
   onCancel,
+  onPublish,
 }: {
   contest?: ContestSummary;
   problems: ContestProblemOption[];
-  onSaved: () => Promise<unknown>;
+  onSaved: (contest: ContestSummary) => Promise<unknown>;
+  onPublish: (contest: ContestSummary) => void;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState<ContestDraftInput>(
@@ -45,9 +49,13 @@ export function ContestDraftForm({
           launchOnPublish: contest.launchOnPublish,
           startsAt: contest.startsAt,
           problemIds: contest.problemIds,
+          ...(contest.rated ? { rated: true } : {}),
         }
-      : { ...testContestDraft },
+      : { name: "", description: "", durationMinutes: 60, launchOnPublish: true, startsAt: null, problemIds: [] },
   );
+  const [savedContest, setSavedContest] = useState(contest);
+  const [savedDraft, setSavedDraft] = useState(contest ? JSON.stringify(draft) : null);
+  const dirty = JSON.stringify(draft) !== savedDraft;
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -58,7 +66,7 @@ export function ContestDraftForm({
     if (busy) return;
     setError("");
     setNotice("");
-    const parsed = contestDraftSchema.safeParse(draft);
+    const parsed = contestAdminDraftSchema.safeParse(draft);
     if (!parsed.success) {
       setInvalidFields(
         parsed.error.issues.map((issue) => String(issue.path[0])),
@@ -69,26 +77,28 @@ export function ContestDraftForm({
     setInvalidFields([]);
     setBusy(true);
     try {
-      await fetchJson(
-        contest ? `/api/contests/admin/${contest.id}` : "/api/contests/admin",
+      const response = await fetchJson<{ contest: ContestSummary }>(
+        savedContest ? `/api/contests/admin/${savedContest.id}` : "/api/contests/admin",
         {
-          method: contest ? "PUT" : "POST",
+          method: savedContest ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(
-            contest
-              ? { version: contest.version, draft: parsed.data }
+            savedContest
+              ? { version: savedContest.version, draft: parsed.data }
               : parsed.data,
           ),
         },
       );
-      setNotice("Draft saved. It is not public until you publish it below.");
-      await onSaved();
+      setSavedContest(response.contest);
+      setSavedDraft(JSON.stringify(parsed.data));
+      setNotice("Draft saved. Review it before publishing.");
+      try { await onSaved(response.contest); } catch { setNotice("Draft saved. The contest list could not refresh."); }
     } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "The draft could not be saved.",
-      );
+      setError(requestFailureMessage(reason, {
+        lead: "Couldn't save the draft.", uncertainLead: "Saving wasn't confirmed.",
+        after: "Your changes are kept in this form.",
+        ifUncertain: "Check your saved contests before trying again.",
+      }));
     } finally {
       setBusy(false);
     }
@@ -96,18 +106,32 @@ export function ContestDraftForm({
   const selected = draft.problemIds
     .map((id) => problems.find((problem) => problem.id === id))
     .filter((problem) => problem !== undefined);
-  const filtered = problems.filter((problem) =>
+  const available = problems.filter((problem) => Boolean(problem.rated) === Boolean(draft.rated));
+  const filtered = available.filter((problem) =>
     `${problem.title} ${problem.topic}`
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
+  function reorderProblem(id: string, direction: -1 | 1) {
+    const reordered = moveContestProblem(draft.problemIds, id, direction);
+    setDraft({ ...draft, problemIds: reordered });
+    const index = reordered.indexOf(id);
+    const focusDirection = direction === -1 && index === 0 ? "down" : direction === 1 && index === reordered.length - 1 ? "up" : direction === -1 ? "up" : "down";
+    window.requestAnimationFrame(() => document.getElementById(`order-${focusDirection}-${id}`)?.focus());
+  }
   const fieldInvalid = (field: string) => invalidFields.includes(field);
   return (
     <form
       onSubmit={save}
-      aria-label={contest ? "Edit contest draft" : "Create contest draft"}
+      aria-label={savedContest ? "Edit contest draft" : "Create contest draft"}
       className="flex flex-col gap-6"
     >
+      {!contest && draft.problemIds.length === 0 && testContestDraft.problemIds.every(id => problems.some(problem => problem.id === id)) && (
+        <div><Button type="button" variant="outline" disabled={busy} onClick={() => {
+          setDraft({ ...draft, durationMinutes: testContestDraft.durationMinutes, problemIds: [...testContestDraft.problemIds], rated: false });
+          setNotice("Seven-day duration and archive problems added. You can edit both.");
+        }}>Use seven-day archive set</Button></div>
+      )}
       <FieldGroup>
         <Field data-invalid={fieldInvalid("name")}>
           <FieldLabel htmlFor="contest-name">Contest name</FieldLabel>
@@ -166,6 +190,14 @@ export function ContestDraftForm({
             time.
           </FieldDescription>
         </Field>
+        {problems.some((problem) => problem.rated) && <Field orientation="horizontal">
+            <Checkbox id="contest-rated" checked={draft.rated === true} disabled={busy}
+              onCheckedChange={(checked) => setDraft({ ...draft, rated: checked === true, problemIds: [] })} />
+            <FieldContent>
+              <FieldLabel htmlFor="contest-rated">Rated alpha contest</FieldLabel>
+              <FieldDescription>Uses fresh alpha problems and changes player Elo.</FieldDescription>
+            </FieldContent>
+        </Field>}
         <Field orientation="horizontal">
           <Checkbox
             id="contest-launch"
@@ -208,14 +240,14 @@ export function ContestDraftForm({
           </Field>
         )}
         <FieldSet>
-          <FieldLegend>Archive problems</FieldLegend>
+          <FieldLegend>{draft.rated ? "Fresh alpha problems" : "Archive problems"}</FieldLegend>
           <FieldDescription>
             Choose up to 12. Selection order is the contest order. Each checked
             answer part is 1 point.
           </FieldDescription>
           <Field>
             <FieldLabel htmlFor="contest-problem-search">
-              Search the archive
+              {draft.rated ? "Search alpha problems" : "Search the archive"}
             </FieldLabel>
             <Input
               id="contest-problem-search"
@@ -267,9 +299,15 @@ export function ContestDraftForm({
             {selected.reduce((total, problem) => total + problem.points, 0)}{" "}
             points
           </p>
-          <ol className="flex list-inside list-decimal flex-col gap-2 text-sm">
-            {selected.map((problem) => (
-              <li key={problem.id}>{problem.title}</li>
+          <ol aria-label="Contest problem order" className="flex flex-col divide-y divide-border rounded-md border text-sm">
+            {selected.map((problem, index) => (
+              <li key={problem.id} className="flex items-center justify-between gap-3 px-3 py-1">
+                <span className="min-w-0">{index + 1}. {problem.title}</span>
+                <div className="flex shrink-0 gap-1">
+                  <Button id={`order-up-${problem.id}`} type="button" variant="ghost" size="icon" disabled={busy || index === 0} aria-label={`Move ${problem.title} up`} onClick={() => reorderProblem(problem.id, -1)}><ArrowUp aria-hidden="true" /></Button>
+                  <Button id={`order-down-${problem.id}`} type="button" variant="ghost" size="icon" disabled={busy || index === selected.length - 1} aria-label={`Move ${problem.title} down`} onClick={() => reorderProblem(problem.id, 1)}><ArrowDown aria-hidden="true" /></Button>
+                </div>
+              </li>
             ))}
           </ol>
         </FieldSet>
@@ -285,7 +323,8 @@ export function ContestDraftForm({
           <Save aria-hidden="true" data-icon="inline-start" />
           {busy ? "Saving draft…" : "Save draft"}
         </Button>
-        {contest && (
+        {savedContest && <Button type="button" disabled={busy || dirty} onClick={() => onPublish(savedContest)}><Send aria-hidden="true" data-icon="inline-start" />Review and publish</Button>}
+        {savedContest && (
           <Button
             type="button"
             variant="outline"
@@ -296,6 +335,7 @@ export function ContestDraftForm({
           </Button>
         )}
       </div>
+      {savedContest && dirty && <p className="text-sm text-muted-foreground">Save your changes before publishing.</p>}
     </form>
   );
 }

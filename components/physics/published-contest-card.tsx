@@ -1,5 +1,9 @@
 "use client";
 
+import { spacing } from "@/lib/spacing";
+
+import { typography } from "@/lib/typography";
+
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -30,15 +34,19 @@ import { solveTokens } from "./solve-ui";
 export function PublishedContestCard({
   contest,
   featured = false,
+  compact = false,
 }: {
   contest: PublishedContest;
   featured?: boolean;
+  compact?: boolean;
 }) {
   const { data, mutate } = useDashboard();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const status = contestStatus(contest);
+  const Heading = compact || featured ? "h3" : "h2";
+  const Label = featured ? "h2" : "span";
   const registrationOpen = contest.registrationOpen && status === "upcoming";
 
   async function register() {
@@ -74,15 +82,11 @@ export function PublishedContestCard({
 
   return (
     <Card
-      className={
-        featured
-          ? `featured-contest-card flex min-w-0 flex-col shadow-none ${solveTokens}`
-          : `flex min-w-0 flex-col shadow-none ${solveTokens}`
-      }
+      className={`flex min-w-0 flex-col shadow-none ${solveTokens}`}
     >
-      <CardHeader className="gap-3">
+      <CardHeader className={compact ? `${spacing.related} ${spacing.cardHeader}` : "gap-3"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="flex items-center gap-2 text-sm font-medium text-accent-foreground">
+          <Label className={`flex items-center gap-2 ${compact ? typography.sectionTitle : "text-sm font-medium"} ${featured ? "text-foreground" : "text-accent-foreground"}`}>
             <Trophy className="size-4" aria-hidden="true" />
             {featured
               ? "Featured contest"
@@ -91,23 +95,31 @@ export function PublishedContestCard({
                 : status === "live"
                   ? "In progress"
                   : "Past contest"}
-          </span>
-          <Badge variant="outline">{contest.rated ? "Rated" : "Unrated"}</Badge>
+          </Label>
+          <Badge variant="outline">{featured ? status === "upcoming" ? "Upcoming" : status === "live" ? "Live" : "Ended" : contest.rated ? "Rated" : "Unrated"}</Badge>
         </div>
+        <div className={featured ? "flex min-w-0 items-start gap-3" : undefined}>
+        {featured && <div aria-hidden="true" className="flex min-w-14 shrink-0 flex-col items-center rounded-md border bg-muted/40 px-2 py-2">
+          <span className="text-xs font-normal text-muted-foreground">{new Date(contest.startsAt).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}</span>
+          <span className="text-2xl font-medium leading-tight tracking-tight tabular-nums">{new Date(contest.startsAt).getUTCDate()}</span>
+        </div>}
+        <div className="min-w-0 space-y-1.5">
         <CardTitle>
-          <h2 className="text-balance text-2xl font-medium tracking-tight">
+          <Heading className={compact ? `text-balance ${typography.itemTitle}` : "text-balance text-2xl font-medium tracking-tight"}>
             {contest.name}
-          </h2>
+          </Heading>
         </CardTitle>
-        <CardDescription>{contest.description}</CardDescription>
-        {contest.creators.length > 0 && (
+        <CardDescription className={compact ? `line-clamp-3 ${typography.body}` : undefined}>{contest.description}</CardDescription>
+        {(!compact || featured) && contest.creators.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Created by {contest.creators.join(", ")}
           </p>
         )}
+        </div>
+        </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4">
-        <div className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">
+      <CardContent className={compact ? `flex flex-1 flex-col ${spacing.group} ${spacing.cardBody}` : "flex flex-1 flex-col gap-4"}>
+        <div className={featured ? "flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground" : "flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"}>
           <span className="flex items-center gap-2">
             <CalendarDays className="size-4" aria-hidden="true" />
             {new Date(contest.startsAt).toLocaleString("en-US", {
@@ -128,6 +140,7 @@ export function PublishedContestCard({
             <Users className="size-4" aria-hidden="true" />
             {contest.participants} registered
           </span>
+          {featured && <span>{contest.rated ? "Rated" : "Unrated"}</span>}
         </div>
         {status === "upcoming" && (
           <ContestCountdown
@@ -155,8 +168,8 @@ export function PublishedContestCard({
           </details>
         )}
       </CardContent>
-      <CardFooter className="flex-col items-start gap-3">
-        {contest.interactive && <Button asChild variant="outline"><Link href={`/dashboard/contests/${encodeURIComponent(contest.id)}`}>{status === "live" ? "Open live contest" : status === "past" ? "View saved contest answers" : "Contest details"}</Link></Button>}
+      <CardFooter className={featured && compact ? `flex-wrap items-center justify-between ${spacing.related} ${spacing.cardFooter}` : featured ? "flex-wrap items-center justify-between gap-2 px-4 pb-4" : compact ? `flex-col items-start ${spacing.inline} ${spacing.cardFooter}` : "flex-col items-start gap-3"}>
+        {contest.interactive && <Button asChild variant={compact && status === "live" ? "default" : "outline"}><Link href={`/dashboard/contests/${encodeURIComponent(contest.id)}`}>{compact ? status === "live" ? contest.registered ? "Continue contest" : "Join contest" : status === "past" && contest.registered ? "Review your result" : "View contest" : status === "live" ? "Open live contest" : status === "past" ? "View saved contest answers" : "Contest details"}</Link></Button>}
         {registrationOpen ? (
           data?.user ? (
             <Button
@@ -170,7 +183,7 @@ export function PublishedContestCard({
               ) : contest.registered ? (
                 <Check data-icon="inline-start" />
               ) : null}
-              {contest.registered ? "Cancel registration" : "Sign up"}
+              {contest.registered ? "Cancel registration" : "Join contest"}
             </Button>
           ) : (
             <Button className="min-h-11" asChild>

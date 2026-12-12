@@ -1,4 +1,6 @@
 "use client";
+
+import { ContestManagementLink } from "./contest-management-link";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, FilePlus2, FileText } from "lucide-react";
@@ -449,6 +451,7 @@ function WorkspaceBody({
             Load more drafts
           </Button>
         )}
+        <ContestManagementLink />
       </main>
     </div>
   );

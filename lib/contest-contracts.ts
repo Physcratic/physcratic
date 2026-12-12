@@ -36,14 +36,16 @@ export const contestDraftSchema = z
         message: "Choose each problem once.",
       });
   });
+export const contestAdminDraftSchema = contestDraftSchema.safeExtend({ rated: z.boolean().optional() });
 export const contestEditSchema = z.strictObject({
   version: z.number().int().positive(),
-  draft: contestDraftSchema,
+  draft: contestAdminDraftSchema,
 });
 export const contestPublishSchema = z.strictObject({
   version: z.number().int().positive(),
   confirmed: z.literal(true),
 });
+export const contestCancelSchema = z.strictObject({ version: z.number().int().positive(), confirmed: z.literal(true) });
 export const contestSubmissionSchema = z.strictObject({
   problemId: contestIdSchema,
   version: z.string().regex(/^[a-f0-9]{64}$/),
@@ -58,7 +60,7 @@ export const contestSubmissionSchema = z.strictObject({
     .min(1)
     .max(64),
 });
-export type ContestDraftInput = z.infer<typeof contestDraftSchema>;
+export type ContestDraftInput = z.infer<typeof contestAdminDraftSchema>;
 export type ContestSubmissionInput = z.infer<typeof contestSubmissionSchema>;
 export type ContestPhase = "upcoming" | "live" | "ended";
 export function contestPhase(
@@ -93,8 +95,11 @@ export type ContestProblemOption = {
   title: string;
   topic: string;
   points: number;
+  rated?: boolean;
 };
 export type ContestSummary = {
+  cancelledAt?: string | null;
+  cancellationAvailable?: boolean;
   id: string;
   name: string;
   description: string;
@@ -104,6 +109,7 @@ export type ContestSummary = {
   published: boolean;
   version: number;
   problemIds: string[];
+  rated?: boolean;
 };
 export type ContestProblemView = {
   id: string;
@@ -128,12 +134,16 @@ export type ContestRoomData = {
   emailVerified: boolean;
   registered: boolean;
   canJoin: boolean;
+  participationPaused?: boolean;
   problems: ContestProblemView[];
   attempts: ContestAttemptView[];
   earnedParts: string[];
   submissionCount: number;
   score: number;
   maxScore: number;
+  arenaRating?: { rating: number; change: number };
+  arenaStandings?: { participants: number; rank: number | null; places: { rank: number; marks: number; you: boolean }[] };
+  alphaEloExcluded?: boolean;
 };
 export type ContestAdminData = {
   contests: ContestSummary[];
@@ -141,9 +151,9 @@ export type ContestAdminData = {
 };
 
 export function formatContestDuration(minutes: number) {
-  if (minutes % 1440 === 0) return `${minutes / 1440} days`;
-  if (minutes % 60 === 0) return `${minutes / 60} hours`;
-  return `${minutes} minutes`;
+  if (minutes % 1440 === 0) return `${minutes / 1440} ${minutes === 1440 ? "day" : "days"}`;
+  if (minutes % 60 === 0) return `${minutes / 60} ${minutes === 60 ? "hour" : "hours"}`;
+  return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
 }
 export const testContestProblemIds = [
   "incline",

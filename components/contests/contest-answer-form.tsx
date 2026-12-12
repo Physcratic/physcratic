@@ -44,10 +44,23 @@ export function ContestAnswerForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const pending = useRef<{ payload: string; key: string } | null>(null);
+  async function refreshScore() {
+    setRefreshing(true);
+    try {
+      await onSaved();
+      setRefreshFailed(false);
+    } catch {
+      setRefreshFailed(true);
+    } finally {
+      setRefreshing(false);
+    }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || disabled) return;
+    if (busy || refreshing || disabled) return;
     const input = {
       problemId: problem.id,
       version: problem.metadata.version,
@@ -67,6 +80,7 @@ export function ContestAnswerForm({
     setBusy(true);
     setError("");
     setNotice("");
+    setRefreshFailed(false);
     try {
       const response = await fetchJson<{ attempt: ContestAttemptView }>(
         `/api/contests/${contestId}/submissions`,
@@ -84,7 +98,8 @@ export function ContestAnswerForm({
       setNotice(
         "Answers saved. Your best correct result for each part counts towards your score.",
       );
-      await onSaved();
+      setBusy(false);
+      await refreshScore();
     } catch (reason) {
       setError(
         reason instanceof Error
@@ -165,8 +180,16 @@ export function ContestAnswerForm({
           {notice}
         </p>
       )}
+      {refreshFailed && (
+        <div role="status" className="flex flex-wrap items-center gap-3 text-sm">
+          <p>Your answers are saved. Your score could not be refreshed.</p>
+          <Button type="button" variant="outline" disabled={refreshing || busy} onClick={() => void refreshScore()}>
+            {refreshing ? "Refreshing score…" : "Refresh score"}
+          </Button>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={disabled || busy}>
+        <Button type="submit" disabled={disabled || busy || refreshing}>
           <Send aria-hidden="true" data-icon="inline-start" />
           {busy
             ? "Checking and saving…"
