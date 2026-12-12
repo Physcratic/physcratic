@@ -1,3 +1,10 @@
+## Two coaches added to the coaching page (11 December 2026)
+
+- **Change.** `lib/coaching/medallists.ts` adds Bruno Feltran (Brazil, IPhO 2026 gold, EuPhO 2024 silver) after the other gold medallists and Fahim Farbin (Bangladesh, IPhO 2026 silver) after the other silver medallists with no second medal. Both use `photo: false`, so they show the silhouette like Nima and Yota and have no portrait or cutout file. The existing `Medal`, `Achievement` and `EuPhO` values cover both records.
+- **Flags.** `countryFlagCodes` gains `Bangladesh: 'bd'` and `Brazil: 'br'`. No flag package is in the repo or node_modules and `public/flags/` has no bd or br, so `public/coaching/flags/bd.png` (640x384) and `br.png` (640x448) were drawn as SVG from the official construction and converted to 4-bit palette PNGs with the sharp copy Next already installs. Same width, aspect ratio rule and format as the existing flags. The Brazil flag has the rhombus, disc and white band but no stars or motto.
+- **Counts.** The page now shows 21 coaches from 14 countries. Every count in the page, meta, OG image, glance list and FAQ is computed from the list. The meta description, JSON-LD and llms-full.txt carry no count. Only `lib/coaching-content.test.ts` changed: the pinned 19 and 12 became 21 and 14, "See all 21 coaches", the hero facts, and the photo-less list now has bruno-feltran and fahim-farbin.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already fails on main, so it is not refreshed.
+
 ## Answer keys for 16 unkeyed APhO and EuPhO problems (11 December 2026)
 
 - **Problem.** APhO 2006 T1 and T3, 2009 T2 and T3, 2011 T1 and T3, 2012 T2, 2013 T2, 2014 T1, 2016 T2, all three APhO 2026 problems and all three EuPhO 2026 problems had no answer key, so their pages showed no answer boxes.

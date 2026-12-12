@@ -97,11 +97,11 @@ test("the definition sentence is exact and reused", () => {
 test("counts are computed from the medallists", () => {
   assert.equal(coachCount, medallists.length);
   assert.equal(countryCount, new Set(medallists.map((m) => m.country)).size);
-  assert.equal(coachCount, 19);
-  assert.equal(countryCount, 12);
+  assert.equal(coachCount, 21);
+  assert.equal(countryCount, 14);
   assert.deepEqual(content.hero.facts[0], { value: `${medallists.length}`, label: "coaches" });
   assert.deepEqual(content.hero.facts[1], { value: `${new Set(medallists.map((m) => m.country)).size}`, label: "countries" });
-  assert.equal(content.hero.seeAll, "See all 19 coaches");
+  assert.equal(content.hero.seeAll, "See all 21 coaches");
   assert.equal(content.coaches.seeAll, content.hero.seeAll);
   const fake: Medallist[] = [
     { name: "A", slug: "a", country: "X", achievements: [] },
@@ -149,7 +149,7 @@ test("every country has a flag file and every photo-less coach has no image on d
     if (m.photo === false) assert.ok(!portrait("webp") && !portrait("png") && !portrait("webp", "-cutout"), `${m.slug} should have no image`);
     else assert.ok(portrait(m.photo ?? "webp"), `${m.slug} portrait`);
   }
-  assert.deepEqual(medallists.filter((m) => m.photo === false).map((m) => m.slug), ["nima", "yota"]);
+  assert.deepEqual(medallists.filter((m) => m.photo === false).map((m) => m.slug), ["bruno-feltran", "nima", "yota", "fahim-farbin"]);
 });
 
 test("Ignat has a card photo and its cutout under 150 KB, a custom alt text, and the original stays out of public", () => {
@@ -176,7 +176,7 @@ test("hero headline and controls copy", () => {
   assert.equal(content.hero.titleMain, "Train with Physics Olympiad winners.");
   assert.equal(content.hero.titleSub, "Live online classes taught by IPhO, APhO and EuPhO medallists");
   assert.equal(content.hero.highlight, "IPhO, APhO and EuPhO medallists");
-  assert.deepEqual(content.hero.facts.map((f) => `${f.value} ${f.label}`), ["19 coaches", "12 countries", "6 students max per class", "2 hours per live class"]);
+  assert.deepEqual(content.hero.facts.map((f) => `${f.value} ${f.label}`), ["21 coaches", "14 countries", "6 students max per class", "2 hours per live class"]);
   assert.equal(content.coaches.previous, "Previous coaches");
   assert.equal(content.coaches.next, "Next coaches");
   assert.equal(content.coaches.backToSlider, "Back to the slider");
