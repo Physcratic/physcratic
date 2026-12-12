@@ -3,7 +3,7 @@ import axeSettle from "./axe-settle.cjs";
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
-import { mkdtemp, readFile, rm, mkdir } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -11,13 +11,9 @@ import { olympiadDefinitions } from '../lib/olympiad/keys.ts';
 import { handleArchiveGrade } from '../lib/archive-grading-request.ts';
 import { importedProblemSchema } from '../lib/imported-corpus-schema.ts';
 const require = createRequire(import.meta.url);
-const tools = createRequire(join(process.env.AUTHORING_BROWSER_TOOLS || '/tmp/physcratic-editor-test','package.json'));
-const { chromium } = tools('playwright');
-const { default: AxeBuilder } = tools('@axe-core/playwright');
-axeSettle.settleAxeBuilder(AxeBuilder);
 const { build } = createRequire(require.resolve('tsx'))('esbuild');
 import { nativeOlympiadContent } from '../lib/olympiad/native-content.ts';
-import { fixedSample, selectKeyedProblems } from './native-olympiad-selection.mjs';
+import { fixedSample, planSweep, selectKeyedProblems, shardIds } from './native-olympiad-selection.mjs';
 const index = JSON.parse(await readFile('lib/corpus/import-index.json','utf8'));
 // NATIVE_BROWSER_SAMPLE=all opens every keyed problem. With NATIVE_BROWSER_BASE the rules in native-olympiad-selection.mjs
 // apply to the files changed against it, and an unreadable diff opens every problem. Without a base, the fixed sample runs.
@@ -27,8 +23,30 @@ function changedFiles() {
   try { return execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).split('\n').filter(Boolean); }
   catch (e) { console.log('Could not diff against '+base+'. '+e.message); return null; }
 }
-const { selected, reason } = selectKeyedProblems({ files: changedFiles(), definitions: olympiadDefinitions, nativeIds: new Set(Object.keys(nativeOlympiadContent)), all: process.env.NATIVE_BROWSER_SAMPLE === 'all' });
 assert.ok(fixedSample.every(id => olympiadDefinitions.some(d => d.problemId === id)), 'every sampled problem is keyed');
+// CI first runs this file with NATIVE_BROWSER_PLAN, a path. It applies the rules once, splits the selection into shards, writes the
+// plan there and stops before any browser starts. Each shard job then passes the plan back in NATIVE_SWEEP_PLAN with its number in
+// NATIVE_BROWSER_SHARD and opens only that shard's problems. With NATIVE_BROWSER_RESULT, a path, a passing run records what it opened.
+const shard = process.env.NATIVE_BROWSER_SHARD ? Number(process.env.NATIVE_BROWSER_SHARD) : null;
+let selected, reason;
+if (shard !== null) {
+  const ids = shardIds(JSON.parse(process.env.NATIVE_SWEEP_PLAN || 'null'), shard);
+  selected = ids.map(id => olympiadDefinitions.find(d => d.problemId === id) ?? assert.fail(id + ' in the sweep plan is not keyed'));
+  reason = 'shard '+shard+' of the sweep plan';
+} else {
+  ({ selected, reason } = selectKeyedProblems({ files: changedFiles(), definitions: olympiadDefinitions, nativeIds: new Set(Object.keys(nativeOlympiadContent)), all: process.env.NATIVE_BROWSER_SAMPLE === 'all' }));
+}
+if (process.env.NATIVE_BROWSER_PLAN) {
+  const plan = planSweep(selected.map(d => d.problemId), reason);
+  await writeFile(process.env.NATIVE_BROWSER_PLAN, JSON.stringify(plan));
+  console.log('Planned '+plan.ids.length+' of '+olympiadDefinitions.length+' keyed problems in '+plan.total+' shards, '+reason+'.');
+  for (const s of plan.shards) console.log('Shard '+s.shard+': '+s.ids.join(' '));
+  process.exit(0);
+}
+const tools = createRequire(join(process.env.AUTHORING_BROWSER_TOOLS || '/tmp/physcratic-editor-test','package.json'));
+const { chromium } = tools('playwright');
+const { default: AxeBuilder } = tools('@axe-core/playwright');
+axeSettle.settleAxeBuilder(AxeBuilder);
 console.log('Opening '+selected.length+' of '+olympiadDefinitions.length+' keyed problems, '+reason+'.');
 const records = new Map(await Promise.all(selected.map(async d => [d.problemId,importedProblemSchema.parse(JSON.parse(await readFile('public'+index.problems.find(p=>p.id===d.problemId).path,'utf8')))])));
 const temp = await mkdtemp(join(tmpdir(),'physcratic-native-'));
@@ -67,6 +85,7 @@ try {
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+  await mkdir('work',{recursive:true});
   await mkdir('work',{recursive:true});
   for(const definition of selected)for(const width of [375,1440])for(const theme of ['light','dark']){
     const context=await browser.newContext({viewport:{width,height:1000}});
@@ -110,4 +129,5 @@ try {
   assert.equal(persistentPosts,0,'signed-in native checks must not reach a persistence/provider endpoint');checks++;
   assert.equal(statelessPosts,selected.length*4);assert.deepEqual(errors,[]);
   console.log('PASS '+checks+' '+(process.env.NATIVE_BROWSER_SESSION === 'guest' ? 'guest' : 'verified')+' native reader, stateless grading, keyboard/axe and account-isolation checks in '+selected.length*4+' width/theme/problem combinations, '+selected.length+' of '+olympiadDefinitions.length+' keyed problems.');
+  if(process.env.NATIVE_BROWSER_RESULT)await writeFile(process.env.NATIVE_BROWSER_RESULT,JSON.stringify({shard,session:process.env.NATIVE_BROWSER_SESSION === 'guest' ? 'guest' : 'verified',ids:selected.map(d=>d.problemId),checks}));
 }finally{await browser?.close();if(server)await new Promise(r=>server.close(r));await rm(temp,{recursive:true,force:true});}
