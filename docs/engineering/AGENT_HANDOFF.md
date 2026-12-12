@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Forums Phase 4A accepted (11 December 2026 UTC)
+
+The architect accepted [PR #489](https://github.com/Physcratic/physcratic/pull/489) at `985f8e1c78ae398cf71ea2c59dcfca806856e3af` with all 15 exact-head workflows green. The ordinary merge into `feature/forums` is `d6f92b161fdd02149361b2744ade00e66d8a1e6d`. Its ordered parents are the accepted Phase 3B baseline `d1c3d27c3f212c82c13626685e25491eef5cd112` and the approved PR head. The integrated tree is `09d772a26bf8ab78c1ccc526f92bb61ce4fe9d31` with no candidate diff. Upstream main `f7179261ec6351ec5ba84490e760163c7f8e03e0` remains an ancestor. GitHub and both linked Vercel projects returned no deployment for the merge or branch in the merge window.
+
+Newer Arena content and APhO corrections are deferred. Keep the G3 Integration exclusive writer fence and disabled automatic deployments. Phase 4B is a planning checkpoint pending architect approval. Use the [persistent routes and runtime privilege plan](../superpowers/plans/2026-12-11-forums-phase-4b.md). Phase 4C, numbered SQL, hosted persistence and public activation need separate approval.
+
 ## Forums Phase 3B handoff (5 December 2026)
 
 Phase 3A is integrated only into `feature/forums` at `8dd14e5274c39e4423c8c5f07b4a99702d62af70`, with the accepted tree. The [Phase 3B qualification](FORUMS.md#phase-3b-disposable-qualification) records the canonical ordinary and exceptional tests, the exact Forum dispositions, and the fenced checkpoint rehearsal. Hosted recovery, evidence governance and runtime installation require separate review.
