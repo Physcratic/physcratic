@@ -871,7 +871,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         GRANT CONNECT ON DATABASE ${name} TO ${role}, ${authRole};
         GRANT SELECT ON public."user", public."account", public.community_restriction TO ${authRole};
         GRANT SELECT, INSERT, UPDATE, DELETE ON public."session" TO ${authRole};
-        GRANT SELECT, INSERT, UPDATE ON public."rateLimit" TO ${authRole}`);
+        GRANT SELECT, INSERT, UPDATE, DELETE ON public."rateLimit" TO ${authRole}`);
       await assertCode(app.query('SELECT * FROM public."rateLimit"'), "42501");
       const authUrl = new URL(login.href);
       authUrl.username = authRole;

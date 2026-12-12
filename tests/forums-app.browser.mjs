@@ -183,7 +183,7 @@ export async function verifyBuiltForums(options) {
         await staffPage.getByRole("button", { name: "Staff queue" }).click();
         const card = staffPage.getByRole("article").filter({ hasText: report.reason });
         await card.getByText("Hide reported content", { exact: true }).click();
-        await card.getByLabel("Reason", { exact: true }).fill("Synthetic staff decision");
+        await card.locator("details[open]").getByLabel("Reason", { exact: true }).fill("Synthetic staff decision");
         await card.getByRole("button", { name: "Submit hide reported content" }).click();
         await staffPage.getByRole("heading", { name: draft.title }).waitFor();
         await api(client, thread, 404);
