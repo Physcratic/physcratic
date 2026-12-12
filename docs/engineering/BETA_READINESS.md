@@ -33,6 +33,10 @@
 - **Tests.** `lib/olympiad-key-alternatives.test.ts` gains seven two-value cases, three widened-band cases, the n_ion form and the note-only parts keeping no alternative. Typecheck, lint, `pnpm run test:server` (1670 pass, 0 fail) and `pnpm test:ui` (566 pass, 0 fail).
 
 
+## Google sign-in release reconciliation (11 December 2026)
+
+Draft PR #357 retains the main email verification success and failed-link recovery notices alongside the default-off Google controls. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) records the owner-side approvals, accepted installer and verifier pins, independent postflight, default-off deployment and individual Gmail activation. Keep the 3/10 limits, all 19 holds and the Integration fence. GitHub checks are authoritative for the final draft head.
+
 ## Olympiad keys accept the second official value (11 December 2026)
 
 - **Problem.** Some official solutions print two variants, or print a value with an error, so the key accepted only one of two right answers. Numeric parts can read `alternatives` since the numeric alternatives change, but the local helpers in three key files did not pass them through.

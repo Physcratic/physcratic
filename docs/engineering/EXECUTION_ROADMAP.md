@@ -1,3 +1,7 @@
+## Google sign-in individual release (11 December 2026)
+
+Follow the [Production execution runbook](GOOGLE_SIGN_IN_RELEASE.md) after exact-head CI and separate owner approvals. Use the accepted 0019 v3 installer and final G5.2 v2 verifier. Keep Google off through the serving smoke and privacy publication. Retain the individual-user rate policy and defer classroom admission.
+
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 
 Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
@@ -39,6 +43,20 @@ Restore the homepage contest status and card-based Coming soon states in the Con
 ## Controlled prelaunch persistence (1 December 2026)
 
 Independent review accepted the [shortened Integration checkpoint](CONTROLLED_PERSISTENCE_HOSTED.md#accepted-hosted-checkpoint-1-december-2026). Firewall v8 restored all-path Deny. Carry forward the accepted Integration and Production evidence within its recorded scope. The [prelaunch policy](PRACTICE_PROGRESS.md#controlled-prelaunch-testing-1-december-2026) keeps both Production persistence flags OFF pending separate activation approval. Unrestricted public persistence still requires qualified erasure and recovery.
+
+## Google sign-in (4 December 2026)
+
+G5.1 reconciles current main in draft PR #357 and limits new Google enrollment to verified personal Gmail. The [candidate and shared-network review](GOOGLE_SIGN_IN_G5_1.md) records measured cohort capacity, unresolved abuse controls and the proposed read-only Production preflight.
+
+Review the default-off Google sign-in draft. Qualify an isolated protected Preview with designated accounts before seeking activation approval. See [Google configuration and protected acceptance](GOOGLE_SIGN_IN.md).
+
+### G2 closing batch
+
+G2 prepares the [privacy disclosure and protected acceptance checklist](GOOGLE_SIGN_IN.md) in draft PR #357. Review the exact head and approve the disclosure and effective date before protected real-Google acceptance. Production activation requires separate approval.
+
+### G3 protected email isolation
+
+Draft [PR #357](https://github.com/Physcratic/physcratic/pull/357) adds the recipient and link guard for the exact Integration Preview. Qualify the database and verify the branch-scoped mail bindings before the separately approved deployment and firewall window. [Owner setup](GOOGLE_SIGN_IN.md#owner-setup-after-separate-approval)
 
 ## Account deletion operational qualification (1 December 2026)
 
