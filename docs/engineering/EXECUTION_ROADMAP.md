@@ -1,3 +1,7 @@
+## Forums Phase 4B plan (11 December 2026 UTC)
+
+Phase 4A is accepted and integrated into `feature/forums` as `d6f92b161fdd02149361b2744ade00e66d8a1e6d` via [#489](https://github.com/Physcratic/physcratic/pull/489). The [Phase 4B plan](../superpowers/plans/2026-12-11-forums-phase-4b.md) covers application routes and disposable runtime privilege qualification. Wait for architect review before implementation. No numbered migration, hosted work or change to the G3 Integration exclusive writer fence is in scope.
+
 ## Forums Phase 3B qualification (5 December 2026)
 
 Phase 3A is integrated only into `feature/forums` at `8dd14e5274c39e4423c8c5f07b4a99702d62af70`, with the accepted tree. The [Phase 3B qualification](FORUMS.md#phase-3b-disposable-qualification) records the canonical ordinary and exceptional tests, the exact Forum dispositions, and the fenced checkpoint rehearsal. Hosted recovery, evidence governance and runtime installation require separate review.

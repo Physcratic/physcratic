@@ -54,6 +54,7 @@
   "/api/csp-report",
   "/api/dashboard",
   "/api/favourites",
+  "/api/forums/[[...path]]",
   "/api/health",
   "/api/individual-rating",
   "/api/personal-completions",

@@ -78,13 +78,39 @@ test("forum math treats prose literally and limits expressions and total work", 
   assert.equal(long.at(-1)?.kind, "truncated");
 });
 
-test("forum route source keeps the dashboard parser and persistence outside the slice", () => {
+test("forum route source gates dynamic bindings and keeps the dashboard parser separate", () => {
   for (const file of ["app/forums/page.tsx", "app/forums/[postId]/page.tsx"]) {
     assert.ok(existsSync(file), "add both dedicated routes");
     const source = readFileSync(file, "utf8");
     assert.match(source, /loadForum\(\(\) => import\(/);
     assert.doesNotMatch(source, /@\/lib\/(?:db|auth)|"use server"/);
   }
-  assert.equal(existsSync("app/api/forums"), false);
+  const route = readFileSync("app/api/forums/[[...path]]/route.ts", "utf8");
+  assert.doesNotMatch(route, /from "@\/lib\/(?:auth|db|forums-local-server)/);
+  assert.ok(route.indexOf("if (!config") < route.indexOf('import("@/lib/forums-local-server")'));
+  assert.ok(route.indexOf("!config.writes") < route.indexOf('import("@/lib/forums-local-server")'));
   assert.doesNotMatch(readFileSync("lib/dashboard-route.ts", "utf8"), /forums/i);
+});
+
+test("persistent Forums require all local bindings and the exact loopback listener", async () => {
+  const { forumsLocalConfig, forumsLocalRequest } = await import("./forums-gate");
+  const db = "forum_fixture_0123456789abcdef0123456789abcdef";
+  const origin = "http://127.0.0.1:3198";
+  const env = { FORUMS_ENABLED: "true", FORUMS_PERSISTENT_READS: "true", FORUMS_PERSISTENT_WRITES: "true",
+    FORUMS_LOCAL_ORIGIN: origin, BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: "local-only".repeat(4),
+    DATABASE_URL: `postgresql://${db}_auth:fixture@127.0.0.1:5432/${db}`,
+    FORUMS_LOCAL_DATABASE_URL: `postgresql://${db}_app:fixture@127.0.0.1:5432/${db}` };
+  const cli = ["node", "/local/node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3198"];
+  assert.equal(forumsLocalConfig(env, cli)?.writes, true);
+  assert.equal(forumsLocalConfig({ ...env, FORUMS_PERSISTENT_WRITES: undefined }, cli)?.writes, false);
+  for (const overrides of [
+    { FORUMS_ENABLED: undefined }, { FORUMS_PERSISTENT_READS: undefined }, { VERCEL_ENV: "preview" },
+    { VERCEL_TARGET_ENV: "production" }, { VERCEL_URL: "project.example.invalid" }, { VERCEL: "1" },
+    { DATABASE_URL: env.FORUMS_LOCAL_DATABASE_URL }, { BETTER_AUTH_URL: "http://localhost:3198" },
+    { FORUMS_LOCAL_DATABASE_URL: env.FORUMS_LOCAL_DATABASE_URL + "?host=external.example.invalid" },
+  ]) assert.equal(forumsLocalConfig({ ...env, ...overrides }, cli), null);
+  assert.equal(forumsLocalConfig(env, cli.map(arg => arg === "127.0.0.1" ? "0.0.0.0" : arg)), null);
+  assert.equal(forumsLocalConfig(env, [...cli, "-H", "0.0.0.0"]), null);
+  assert.ok(forumsLocalRequest(new Headers({ host: "127.0.0.1:3198" }), "127.0.0.1:3198"));
+  assert.equal(forumsLocalRequest(new Headers({ host: "127.0.0.1:3198", "x-forwarded-host": "outside.example.invalid" }), "127.0.0.1:3198"), false);
 });

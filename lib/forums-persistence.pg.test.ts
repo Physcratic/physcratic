@@ -36,25 +36,22 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
   const name = "forum_fixture_" + randomUUID().replaceAll("-", "");
   const role = name + "_app";
   const ownerRole = name + "_owner";
+  const authRole = name + "_auth";
   const url = disposableTarget(target!);
   url.pathname = "/" + name;
-  let created = false, roleCreated = false, ownerCreated = false, closing = false;
+  let created = false, roleCreated = false, ownerCreated = false, authCreated = false, closing = false;
   const poolErrors: Error[] = [];
   const onPoolError = (error: Error) => { if (!closing) poolErrors.push(error); };
   control.on("error", onPoolError);
   let owner: Pool | undefined, runtime: Pool | undefined;
   const credentials = "fixture-" + randomUUID();
-  const ownerPassword = "fixture-" + randomUUID();
   const alice = "synthetic-forum-alice", bob = "synthetic-forum-bob", carol = "synthetic-forum-carol";
   try {
-    await control.query(`CREATE ROLE ${ownerRole} LOGIN NOINHERIT PASSWORD '${ownerPassword}'`);
+    await control.query(`CREATE ROLE ${ownerRole} NOLOGIN NOINHERIT`);
     ownerCreated = true;
     await control.query(`CREATE DATABASE ${name} OWNER ${ownerRole}`);
     created = true;
-    const setup = new URL(url);
-    setup.username = ownerRole;
-    setup.password = ownerPassword;
-    owner = new Pool({ connectionString: setup.href, max: 4 });
+    owner = new Pool({ connectionString: url.href, options: `-c role=${ownerRole}`, max: 4 });
     owner.on("error", onPoolError);
     assert.equal((await owner.query("SELECT current_database() AS name")).rows[0].name, name);
     const authOptions = { database: owner, emailAndPassword: { enabled: true }, secret: "synthetic-forums-auth-secret-for-local-tests", baseURL: "http://127.0.0.1:3198" };
@@ -149,13 +146,24 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       for (const sql of [
         "SELECT * FROM forum_fixture.post",
         "SELECT * FROM forum_fixture.post_vote",
+        "SELECT title,body FROM forum_fixture.moderation_evidence",
+        "SELECT * FROM forum_fixture.moderation_case",
+        'SELECT token FROM public."session"',
+        'SELECT password FROM public."account"',
         "UPDATE forum_fixture.reply SET visibility='visible'",
+        "DELETE FROM forum_fixture.moderation_evidence",
+        "CREATE TABLE forum_fixture.runtime_injection(id text)",
+        `SET ROLE ${ownerRole}`,
         'SELECT email FROM public."user"',
         "SELECT forum_fixture.lock_actor('synthetic-forum-alice')",
       ]) await assertCode(app.query(sql), "42501");
       assert.deepEqual((await app.query("SELECT session_user AS name, rolsuper, rolcreaterole, rolbypassrls FROM pg_roles WHERE rolname=session_user")).rows[0],
         { name: role, rolsuper: false, rolcreaterole: false, rolbypassrls: false });
       assert.equal((await app.query("SELECT pg_has_role(session_user,$1,'MEMBER') AS member", [ownerRole])).rows[0].member, false);
+      const privileges = await app.query(`SELECT proname FROM pg_proc JOIN pg_namespace n ON n.oid=pronamespace
+        WHERE nspname='forum_fixture' AND has_function_privilege(session_user,pg_proc.oid,'EXECUTE') ORDER BY proname`);
+      assert.deepEqual(privileges.rows.map(row => row.proname), ["change_post", "change_reply", "create_post", "create_reply",
+        "feed", "moderation_read", "moderation_write", "replies", "set_vote", "thread", "viewer"]);
     });
 
     const request = randomUUID();
@@ -563,12 +571,11 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         await expect(await api(callApi(targetPath, "PATCH", { title: "New title", body: "New body", version: 1 }, ownerCookie)), 409);
 
         const report = { op: "report", target, revision: 1, requestId: randomUUID(), reason: "Private report details" };
-        const safetyOnly = createForumPersistenceApi(deps);
-        await safety(report, ownerCookie, 403, safetyOnly);
-        await safety({ ...report, revision: 2 }, otherCookie, 409, safetyOnly);
-        const reported = await safety(report, otherCookie, 200, safetyOnly);
-        assert.deepEqual(await safety(report, otherCookie, 200, safetyOnly), reported);
-        await safety({ ...report, requestId: randomUUID() }, otherCookie, 409, safetyOnly);
+        await safety(report, ownerCookie, 403);
+        await safety({ ...report, revision: 2 }, otherCookie, 409);
+        const reported = await safety(report, otherCookie, 200);
+        assert.deepEqual(await safety(report, otherCookie, 200), reported);
+        await safety({ ...report, requestId: randomUUID() }, otherCookie, 409);
         const unrelated = { ...report, requestId: randomUUID(), target: { kind: "reply", postId: target.postId, replyId: first } };
         await safety(unrelated, otherCookie, 404);
         await safety({ ...lock, reviewVersion: 1, decision: "open" }, moderator, 403);
@@ -599,7 +606,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         await expect(blockedEdit, 422);
         assert.equal((await expect(await api(callApi(targetPath)), 200)).revision, 1);
         await safety({ ...lock, reviewVersion: 2 }, moderator, 200);
-        await expect(await safetyOnly(callApi(targetPath, "DELETE", { version: 1 }, ownerCookie)), 200);
+        await expect(await api(callApi(targetPath, "DELETE", { version: 1 }, ownerCookie)), 200);
         await safety({ ...review, revision: 2, reviewVersion: 5 }, firstAdmin, 409);
 
         const replyRoot = (await expect(await api(callApi("/api/forums", "POST", {
@@ -846,6 +853,41 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         });
       });
     });
+    if (process.env.FORUM_APP_BROWSER_TOOLS) await t.test("built App Router uses actual Better Auth and the restricted runtime LOGIN", async () => {
+      const { hashPassword } = await import("better-auth/crypto");
+      const { verifyBuiltForums } = await import("../tests/forums-app.browser.mjs");
+      await admin.query("TRUNCATE forum_fixture.post, forum_fixture.quota CASCADE");
+      await admin.query(await readFile(new URL("../migrations/20261031_auth_rate_limit.sql", import.meta.url), "utf8"));
+      await admin.query('ALTER TABLE public."user" ADD COLUMN "termsAcceptedVersion" text, ADD COLUMN "termsAcceptedAt" timestamptz');
+      const password = "local-synthetic-forums-app-only";
+      const hashed = await hashPassword(password);
+      for (const id of [alice, bob, carol, "unverified"]) await admin.query(`INSERT INTO public."account"
+        (id,"accountId","providerId","userId",password,"createdAt","updatedAt") VALUES ($1,$2,'credential',$2,$3,now(),now())`,
+        [randomUUID(), id, hashed]);
+      await admin.query("INSERT INTO public.community_staff(user_id,role) VALUES ($1,'admin') ON CONFLICT (user_id) DO UPDATE SET role='admin'", [carol]);
+      await control.query(`CREATE ROLE ${authRole} LOGIN NOINHERIT PASSWORD '${credentials}'`);
+      authCreated = true;
+      await admin.query(`REVOKE CONNECT, TEMP ON DATABASE ${name} FROM PUBLIC;
+        GRANT CONNECT ON DATABASE ${name} TO ${role}, ${authRole};
+        GRANT SELECT ON public."user", public."account", public.community_restriction TO ${authRole};
+        GRANT SELECT, INSERT, UPDATE, DELETE ON public."session" TO ${authRole};
+        GRANT SELECT, INSERT, UPDATE, DELETE ON public."rateLimit" TO ${authRole}`);
+      await assertCode(app.query('SELECT * FROM public."rateLimit"'), "42501");
+      const authUrl = new URL(login.href);
+      authUrl.username = authRole;
+      await verifyBuiltForums({ authUrl: authUrl.href, forumUrl: login.href, password, alice, bob, carol,
+        rawEvidenceGrant: (grant: boolean) => admin.query(`${grant ? "GRANT" : "REVOKE"} SELECT (body) ON forum_fixture.moderation_evidence ${grant ? "TO" : "FROM"} ${role}`),
+        expireSignInWindow: () => admin.query(`UPDATE public."rateLimit" SET "lastRequest"=0 WHERE "key" LIKE '%|/sign-in/email'`),
+        verify: (id: string, verified: boolean) => admin.query('UPDATE public."user" SET "emailVerified"=$2 WHERE id=$1', [id, verified]),
+        restrictOwner: () => admin.query("INSERT INTO public.community_restriction(kind,user_id,restricted) VALUES ('user',$1,true) ON CONFLICT (kind,user_id) DO UPDATE SET restricted=true", [alice]),
+        checkRemoval: async (rootId: string, replyId: string) => {
+          const { rows } = await admin.query(`SELECT p.deleted,p.visibility,p.body,r.deleted AS "replyDeleted",
+            r.author_id AS "replyOwner", EXISTS(SELECT FROM forum_fixture.moderation_evidence e WHERE e.post_id=p.id) AS "evidenceRetained"
+            FROM forum_fixture.post p JOIN forum_fixture.reply r ON r.post_id=p.id WHERE p.id=$1 AND r.id=$2`, [rootId, replyId]);
+          assert.deepEqual(rows, [{ deleted: true, visibility: "hidden", body: null, replyDeleted: false, replyOwner: bob, evidenceRetained: true }]);
+        },
+      });
+    });
     assert.deepEqual(poolErrors, []);
   } finally {
     closing = true;
@@ -853,6 +895,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     await owner?.end();
     if (created) await control.query(`DROP DATABASE ${name} WITH (FORCE)`);
     if (roleCreated) await control.query(`DROP ROLE ${role}`);
+    if (authCreated) await control.query(`DROP ROLE ${authRole}`);
     if (ownerCreated) await control.query(`DROP ROLE ${ownerRole}`);
     await control.end();
   }

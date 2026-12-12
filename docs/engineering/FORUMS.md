@@ -135,6 +135,14 @@ Phase 3B was accepted and squash-integrated into `feature/forums` as `d1c3d27c3f
 
 The disposable erasure test exercises the canonical predecessor schema through 0029 alongside main's 0031 Arena comment key constraint. The proposed 0030 in draft #344 and the canonical recovery packages keep their separate review scope. Phase 4B and 4C await architect review. The G3 Integration exclusive writer fence and disabled automatic deployments remain in effect. [Phase 3B acceptance and Phase 4 plan](https://github.com/Physcratic/physcratic/pull/373#issuecomment-7619767342)
 
+## Phase 4B loopback application
+
+The App Router can serve persistent Forums only from an explicitly bound `next start -H 127.0.0.1 -p PORT` listener. `FORUMS_ENABLED` retains the fixture preview behavior. `FORUMS_PERSISTENT_READS` and `FORUMS_PERSISTENT_WRITES` default off. Both persistence modes require the same loopback origin for Forums and Better Auth, a named disposable database, and separate synthetic auth and Forum credentials. Vercel environments, including Preview, cannot enable persistence. The browser suite provisions the fixture and exercises the supported launcher with no hosted bindings.
+
+A global write hold refuses every mutation before loading the runtime. This covers ordinary participation, owner removal and all staff actions. During normal operation the verified owner can still remove their own restricted content at the exact content and review revisions. Better Auth session revocation and existing community restrictions apply. Forum requests use an opaque session-bound account match. Staff evidence stays in the authorized private queue and private responses use `no-store`.
+
+The Forum LOGIN is separate from Better Auth and the NOLOGIN routine owner. Startup verifies the exact database and restricted role, routine ownership and entry points, and absence of raw table, column and sequence privileges in the application schemas. The fixture qualification exercises the ordinary and exceptional erasure boundaries separately. Hosted erase and recovery qualification, evidence governance and public release remain separate approvals.
+
 ## Phase 3B disposable qualification
 
 The architect accepted Phase 3A at `7b2947b8bb71cbe47d43978c32e3cbb80df156da`. The owner squash-integrated [#351](https://github.com/Physcratic/physcratic/pull/351) into `feature/forums` at `8dd14e5274c39e4423c8c5f07b4a99702d62af70`. Both commits have tree `c436cc638d233b4e402103fa18337e4c5fcb151e`. At this batch baseline, `main` was `a87dd4f3a398c2535bf285aa45fb1e95b6100c7d` and contained no Forums code.

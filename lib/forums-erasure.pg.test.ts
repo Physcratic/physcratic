@@ -88,6 +88,9 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
     `);
     const call = async (pool: Pool, routine: string, args: unknown[]) =>
       (await pool.query(`SELECT ${routine}(${args.map((_, i) => "$" + (i + 1)).join(",")}) AS value`, args)).rows[0].value;
+    await assert.rejects(app.query(execute, [{}, "synthetic", "synthetic", "synthetic"]), { code: "42501" });
+    await assert.rejects(call(app, "forum_fixture.erase_reviewed_rows", ["synthetic", [], []]), { code: "42501" });
+    await assert.rejects(app.query("SELECT * FROM forum_fixture.erasure_evidence_hold"), { code: "42501" });
     const seed = async (id: string, staff = false) => {
       await source.query(`INSERT INTO "user"(id,name,email,"emailVerified","createdAt","updatedAt") VALUES($1,$1,$2,true,now(),now())`, [id, id + "@example.invalid"]);
       await source.query(`INSERT INTO account(id,"accountId","providerId","userId",password,"createdAt","updatedAt")
