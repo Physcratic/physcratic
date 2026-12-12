@@ -10,12 +10,12 @@ test('new static, dynamic, admin and source-only pages cannot silently pass',()=
  const b=base();b.pages.push('/learn/new');b.sourcePages.push('/learn/new');b.prerender.routes['/learn/new']={dataRoute:'/learn/new.rsc'};assert.throws(()=>assertQualified(classifyInventory(b)),/Unclassified HTML/);
  const c=base();c.sourcePages.push('/missing');assert.throws(()=>assertQualified(classifyInventory(c)),/mismatch/);
 });
-test('the forum feed and thread are dynamic documents in the isolated CSP harness',async()=>{
+test('the forum feed, thread and moderation are dynamic documents in the isolated CSP harness',async()=>{
  const {NONCE_MATCHERS}=await import('../scripts/csp/policy-artifact.mjs');
  const b=base();
  b.matchers=NONCE_MATCHERS;
- b.pages.push('/forums','/forums/[postId]');
- b.sourcePages.push('/forums','/forums/[postId]');
+ b.pages.push('/forums','/forums/[postId]','/forums/moderation');
+ b.sourcePages.push('/forums','/forums/[postId]','/forums/moderation');
  const inventory=classifyInventory(b);
  assertQualified(inventory);
  assert.ok(inventory.documents.filter(d=>d.route.startsWith('/forums')).every(d=>d.strategy==='request-nonce'&&d.rendering==='dynamic'));

@@ -60,12 +60,25 @@ function boundedText(limit: number) {
   return z.string().trim().min(1).refine(value => value.isWellFormed() && !value.includes("\0") && Array.from(value).length <= limit);
 }
 
-type Query = "feed" | "thread" | "replies" | "viewer" | "create_post" | "create_reply" | "change_post" | "change_reply" | "set_vote" | "moderation_read" | "moderation_write";
+export const forumRuntimeRoutines = {
+  feed: "text,text,integer,integer,timestamptz,uuid",
+  thread: "uuid",
+  replies: "uuid,uuid,integer,timestamptz,uuid",
+  viewer: "text,uuid,uuid",
+  create_post: "text,uuid,text,text,text,jsonb,text",
+  create_reply: "text,uuid,uuid,uuid,text,jsonb,text",
+  change_post: "text,uuid,integer,text,text,jsonb,text,integer",
+  change_reply: "text,uuid,uuid,integer,text,jsonb,text,integer",
+  set_vote: "text,uuid,uuid,boolean,text",
+  moderation_read: "text,boolean,uuid,uuid,uuid",
+  moderation_write: "text,text,jsonb",
+} as const;
+type Query = keyof typeof forumRuntimeRoutines;
 type FeedRow = { id: string; createdAt: string; score: number };
 type ReplyRow = { id: string; positionCreatedAt: string; createdAt: string | null };
 type Options = {
   pool: Pick<Pool, "query">;
-  user: (request: Request) => Promise<{ id: string; emailVerified?: boolean } | null | undefined>;
+  user: (request: Request) => Promise<{ id: string; emailVerified?: boolean; sessionId?: string } | null | undefined>;
   origin: string;
   cursorSecret: string;
   writes?: boolean;
@@ -97,12 +110,12 @@ function unavailable(): never {
 const route = /^\/api\/forums(?:\/([0-9a-f-]{36})(?:\/(replies)(?:\/([0-9a-f-]{36}))?)?(?:\/(viewer|vote))?)?$/;
 
 // This opaque match value identifies the account the page was opened under.
-export function forumAccountMatch(secret: string, userId: string) {
-  return createHmac("sha256", secret).update("forums-fixture-account:").update(userId).digest("base64url");
+export function forumAccountMatch(secret: string, userId: string, sessionId?: string) {
+  return createHmac("sha256", secret).update("forums-account:")
+    .update(JSON.stringify([userId, sessionId ?? null])).digest("base64url");
 }
 
-// Only the loopback fixture harness supplies the isolated LOGIN and session binding.
-// This factory has no App Router route or environment-controlled installation path.
+// The built loopback App Router and fixture harness supply the restricted LOGIN and session binding.
 export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp }: Options) {
   const query = async <Result>(operation: Query, args: unknown[]): Promise<Result> => {
     const parameters = args.map((_, index) => "$" + (index + 1)).join(",");
@@ -114,7 +127,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
   const session = async (request: Request) => {
     const viewer = await user(request);
     if (!viewer) throw new ForumResponseError(401, "Sign in to continue.");
-    if (request.headers.get("x-community-account") !== forumAccountMatch(cursorSecret, viewer.id))
+    if (request.headers.get("x-community-account") !== forumAccountMatch(cursorSecret, viewer.id, viewer.sessionId))
       throw new ForumResponseError(409, "Your account changed. Reload before continuing.");
     return viewer;
   };
@@ -123,6 +136,12 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
     try {
       if (request.url.length > 2048) throw new ForumResponseError(400, "Invalid forum request.");
       const url = new URL(request.url);
+      if (url.pathname === "/api/forums/session" && request.method === "GET" && !url.search) {
+        const viewer = await user(request);
+        if (!viewer?.sessionId || viewer.sessionId !== request.headers.get("x-forum-session"))
+          throw new ForumResponseError(409, "Your account changed. Reload before continuing.");
+        return response({ accountMatch: viewer.emailVerified ? forumAccountMatch(cursorSecret, viewer.id, viewer.sessionId) : null });
+      }
       const moderation = url.pathname === "/api/forums/moderation";
       const match = route.exec(url.pathname);
       if (!match && !moderation) return unavailable();
@@ -189,7 +208,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       const change = (method === "PATCH" || method === "DELETE") && !action && root && (!replies || item);
       const voting = method === "PUT" && action === "vote";
       if (!create && !change && !voting && !caseAction) throw new ForumResponseError(405, "Method not allowed.");
-      if (!writes && !caseAction && method !== "DELETE") throw new ForumResponseError(503, "Forum writes are unavailable.");
+      if (!writes) throw new ForumResponseError(503, "Forum writes are unavailable.");
       if (url.search) throw new ForumResponseError(400, "Invalid forum request.");
       if (!isAllowedSubmissionOrigin(request, [origin])) throw new ForumResponseError(403, "Request not permitted.");
       const actor = await session(request);

@@ -1,8 +1,17 @@
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { ForumBack, ForumPage, ForumThreadView } from "@/components/forums/forum-page";
-import { loadForum } from "@/lib/forums-gate";
+import { PersistentForum } from "@/components/forums/forum-persistent";
+import { forumsLocalConfig, forumsLocalRequest, loadForum } from "@/lib/forums-gate";
 
 export default async function ForumThreadPage({ params }: { params: Promise<{ postId: string }> }) {
+  const { postId } = await params;
+  const local = forumsLocalConfig();
+  if (local) {
+    if (!forumsLocalRequest(await headers(), local.host) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(postId)) notFound();
+    return <ForumPage><PersistentForum key={postId} page={{ postId }} writes={local.writes} /></ForumPage>;
+  }
   const forum = await loadForum(() => import("@/lib/forums-fixtures"));
   if (forum.state === "disabled") notFound();
 
@@ -16,7 +25,6 @@ export default async function ForumThreadPage({ params }: { params: Promise<{ po
     );
   }
 
-  const { postId } = await params;
   const thread = forum.data.forumThread(postId);
   if (!thread) notFound();
   return <ForumPage><ForumThreadView thread={thread} /></ForumPage>;
