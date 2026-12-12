@@ -30,8 +30,8 @@ test("a readable expression shows its result", async () => {
 });
 
 test("archive calculators use the shorter copy while other calculators retain their existing help", () => {
-  const archive = renderToStaticMarkup(React.createElement(PlainMathCheck, { archiveCopy: true, neutral: true }));
-  const ordinary = renderToStaticMarkup(React.createElement(PlainMathCheck, { neutral: true }));
+  const archive = renderToStaticMarkup(React.createElement<NonNullable<Parameters<typeof PlainMathCheck>[0]>>(PlainMathCheck, { archiveCopy: true, neutral: true }));
+  const ordinary = renderToStaticMarkup(React.createElement<NonNullable<Parameters<typeof PlainMathCheck>[0]>>(PlainMathCheck, { neutral: true }));
   assert.match(archive, /One value per line\. The angles are in radians/);
   assert.doesNotMatch(archive, /Optional, one value per line|Leave blank to preview|Keep units separate|Calculator only\.|Results do not check your physics|Parentheses control grouping/);
   assert.match(archive, /Supported notation/);
