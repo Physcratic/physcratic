@@ -1,0 +1,45 @@
+name: Authenticated unrated contest rehearsal
+on:
+  push:
+    branches: [codex/contest-http-rehearsal]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    name: Authenticated contest HTTP on disposable PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports:
+          - 127.0.0.1:55434:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ARENA_ELO_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:55434/physcratic_authoring_test
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare disposable authentication and contest schema
+        run: node --require ./tests/server-only-register.cjs --import tsx tests/fixtures/prepare-competition-release.ts
+      - name: Build review candidate
+        env:
+          BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+          BETTER_AUTH_URL: http://localhost:3000
+        run: pnpm build
+      - name: Sign in, register, submit concurrently, retry across closing and verify private results
+        run: |
+          set -euo pipefail
+          node --require ./tests/server-only-register.cjs --import tsx tests/fixtures/competition-http-rehearsal.ts | tee "$RUNNER_TEMP/competition-http.log"
+          grep '^HTTP_REHEARSAL ' "$RUNNER_TEMP/competition-http.log" >> "$GITHUB_STEP_SUMMARY"
