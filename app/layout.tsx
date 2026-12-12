@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { MaintenanceNotice } from "@/components/maintenance-notice";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE, baseOpenGraph, siteUrl } from "@/lib/site";
 
@@ -109,6 +110,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          <MaintenanceNotice />
         </ThemeProvider>
         <Analytics />
       </body>
