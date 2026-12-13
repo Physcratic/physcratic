@@ -1,3 +1,7 @@
+## Forums Phase 4D review (13 December 2026 UTC)
+
+The [4D candidate](FORUMS.md#phase-4d-operational-hardening) qualifies shared admission, indexed and derived visibility, and fenced erasure inventory on disposable PostgreSQL. Review the trusted actor boundary, oversized-scope procedure and genuine writer fence separately before planning any installable persistence. No release is authorized by these local results.
+
 ## Forums Phase 4D plan (12 December 2026 UTC)
 
 Phase 4B and 4C are accepted and integrated only into `feature/forums`, which ends at `4171c9e5e969df61a7cf7a621e88419872dc646b`. The [integration ledger](FORUMS.md#phase-4b-and-4c-integration-12-december-2026-utc) records verified trees and CI. The [Phase 4D plan](../superpowers/plans/2026-12-12-forums-phase-4d.md) covers admission, visibility and queue work, erasure scale and hosted trust boundaries. Wait for architect review before implementing it. Hosted installation, activation and changes to the G3 Integration exclusive writer fence require separate approval.

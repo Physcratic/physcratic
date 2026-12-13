@@ -33,39 +33,54 @@ BEGIN
   moderation_evidence,erasure_evidence_hold,erasure_evidence_retention,erasure_evidence_subject,
   forum_admission.window,forum_admission.bucket
   IN SHARE ROW EXCLUSIVE MODE NOWAIT;
- WITH owned AS MATERIALIZED (
-  SELECT id AS post_id,NULL::uuid AS reply_id FROM post WHERE author_id=subject
-  UNION ALL SELECT post_id,id FROM reply WHERE author_id=subject
+ -- Collect distinct IDs through indexable equality joins. The root branch
+ -- always requires reply_id IS NULL, even if a post and reply share a UUID.
+ WITH owned_posts AS MATERIALIZED (
+  SELECT id AS post_id FROM post WHERE author_id=subject
+ ), owned_replies AS MATERIALIZED (
+  SELECT post_id,id AS reply_id FROM reply WHERE author_id=subject
+ ), case_ids AS MATERIALIZED (
+  SELECT c.id FROM moderation_case c WHERE subject IN (c.actor_id,c.original_reviewer,c.resolver_id)
+  UNION SELECT c.id FROM moderation_case c JOIN owned_posts o USING(post_id) WHERE c.reply_id IS NULL
+  UNION SELECT c.id FROM moderation_case c JOIN owned_replies o USING(post_id,reply_id)
+  UNION SELECT v.case_id FROM moderation_event v WHERE v.actor_id=subject AND v.case_id IS NOT NULL
  ), cases AS MATERIALIZED (
-  SELECT c.* FROM moderation_case c
-  WHERE subject IN (c.actor_id,c.original_reviewer,c.resolver_id)
-   OR EXISTS (SELECT FROM owned o WHERE o.post_id=c.post_id AND o.reply_id IS NOT DISTINCT FROM c.reply_id)
-   OR EXISTS (SELECT FROM moderation_event v WHERE v.case_id=c.id AND v.actor_id=subject)
+  SELECT c.* FROM case_ids k JOIN moderation_case c USING(id)
+ ), event_ids AS (
+  SELECT v.id FROM moderation_event v WHERE v.actor_id=subject
+  UNION SELECT v.id FROM moderation_event v JOIN case_ids c ON v.case_id=c.id
+  UNION SELECT v.id FROM moderation_event v JOIN owned_posts o USING(post_id) WHERE v.reply_id IS NULL
+  UNION SELECT v.id FROM moderation_event v JOIN owned_replies o USING(post_id,reply_id)
  ), events AS MATERIALIZED (
-  SELECT v.* FROM moderation_event v
-  WHERE v.actor_id=subject OR v.case_id IN (SELECT id FROM cases)
-   OR EXISTS (SELECT FROM owned o WHERE o.post_id=v.post_id AND o.reply_id IS NOT DISTINCT FROM v.reply_id)
+  SELECT v.* FROM event_ids k JOIN moderation_event v USING(id)
+ ), affected_revisions AS MATERIALIZED (
+  SELECT post_id,reply_id,content_version FROM cases
+  UNION SELECT post_id,reply_id,content_version FROM events
+ ), authored_evidence AS MATERIALIZED (
+  SELECT e.id FROM moderation_evidence e JOIN owned_posts o USING(post_id) WHERE e.reply_id IS NULL
+  UNION ALL SELECT e.id FROM moderation_evidence e JOIN owned_replies o USING(post_id,reply_id)
+ ), evidence_ids AS (
+  SELECT id FROM authored_evidence
+  UNION SELECT s.evidence_id FROM erasure_evidence_subject s WHERE s.subject_id=subject
+  UNION SELECT e.id FROM moderation_evidence e JOIN affected_revisions r USING(post_id,content_version)
+   WHERE e.reply_id IS NULL AND r.reply_id IS NULL
+  UNION SELECT e.id FROM moderation_evidence e JOIN affected_revisions r USING(post_id,reply_id,content_version)
  ), evidence AS MATERIALIZED (
-  SELECT e.*,EXISTS (SELECT FROM owned o WHERE o.post_id=e.post_id
-    AND o.reply_id IS NOT DISTINCT FROM e.reply_id) AS subject_authored
-  FROM moderation_evidence e
-  WHERE EXISTS (SELECT FROM owned o WHERE o.post_id=e.post_id AND o.reply_id IS NOT DISTINCT FROM e.reply_id)
-   OR EXISTS (SELECT FROM erasure_evidence_subject s WHERE s.evidence_id=e.id AND s.subject_id=subject)
-   OR EXISTS (SELECT FROM cases c WHERE c.post_id=e.post_id AND c.reply_id IS NOT DISTINCT FROM e.reply_id
-     AND c.content_version=e.content_version)
-   OR EXISTS (SELECT FROM events v WHERE v.post_id=e.post_id AND v.reply_id IS NOT DISTINCT FROM e.reply_id
-     AND v.content_version=e.content_version)
+  SELECT e.*,a.id IS NOT NULL AS subject_authored
+  FROM evidence_ids k JOIN moderation_evidence e USING(id) LEFT JOIN authored_evidence a USING(id)
  ), case_edges AS (
-  -- Post and reply IDs identify different targets. A review-version change
-  -- never changes the immutable content revision that owns the snapshot.
+  -- Include independent cases and all case-linked events, even if the case
+  -- or event itself is outside the subject's affected rows.
   SELECT e.id AS evidence_id,c.id AS case_id,NULL::bigint AS event_id,NULL::jsonb AS event
-  FROM evidence e JOIN moderation_case c ON c.post_id=e.post_id
-   AND c.reply_id IS NOT DISTINCT FROM e.reply_id AND c.content_version=e.content_version
+  FROM evidence e JOIN moderation_case c USING(post_id,content_version) WHERE e.reply_id IS NULL AND c.reply_id IS NULL
   UNION ALL
-  SELECT e.id,v.case_id,v.id,to_jsonb(v)
-  FROM evidence e JOIN moderation_event v ON v.post_id=e.post_id
-   AND v.reply_id IS NOT DISTINCT FROM e.reply_id AND v.content_version=e.content_version
-  WHERE v.case_id IS NOT NULL
+  SELECT e.id,c.id,NULL::bigint,NULL::jsonb FROM evidence e JOIN moderation_case c USING(post_id,reply_id,content_version)
+  UNION ALL
+  SELECT e.id,v.case_id,v.id,to_jsonb(v) FROM evidence e JOIN moderation_event v USING(post_id,content_version)
+   WHERE v.case_id IS NOT NULL AND e.reply_id IS NULL AND v.reply_id IS NULL
+  UNION ALL
+  SELECT e.id,v.case_id,v.id,to_jsonb(v) FROM evidence e JOIN moderation_event v USING(post_id,reply_id,content_version)
+   WHERE v.case_id IS NOT NULL
  ), case_links AS (
   SELECT evidence_id,case_id,jsonb_agg(event ORDER BY event_id) FILTER (WHERE event_id IS NOT NULL) AS events
   FROM case_edges GROUP BY evidence_id,case_id

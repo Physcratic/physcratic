@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Forums Phase 4D review (13 December 2026 UTC)
+
+The Phase 4D review branch is based on accepted integration `4171c9e5e969df61a7cf7a621e88419872dc646b`. Admission is in `1ddbe81b3db968e61d39a1beb6124eac8f35c8c6`. Visibility is in `419d0996f9203d7e800b5459e152c8084232b374`. The next commit adds the full erasure optimization, exact reference comparisons and hosted threat model. Use the [qualification record](FORUMS.md#phase-4d-operational-hardening) to review the local evidence and outstanding hosted decisions. The G3 Integration exclusive writer fence stays active. Installable persistence, privilege changes and hosted recovery require separate approval.
+
 ## Forums Phase 4B and 4C accepted (12 December 2026 UTC)
 
 [4B #498](https://github.com/Physcratic/physcratic/pull/498) and [4C #500](https://github.com/Physcratic/physcratic/pull/500) are integrated into `feature/forums` at `81248d340562c3a5b1b646006ab4891bfb5c8bdb` and `4171c9e5e969df61a7cf7a621e88419872dc646b`. The [integration ledger](FORUMS.md#phase-4b-and-4c-integration-12-december-2026-utc) records exact tree equivalence and all 13 green workflows for each integration, including the 4C retarget run. Review the [Phase 4D plan](../superpowers/plans/2026-12-12-forums-phase-4d.md) before implementation. Hosted persistence, privilege qualification and independent recovery remain separate gates. The G3 Integration exclusive writer fence stays in effect.

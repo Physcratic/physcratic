@@ -139,7 +139,38 @@ export async function qualifyForumScale(t: TestContext, source: Pool, owner: str
         await measure(t, client, size, "empty tombstone thread", thread, [wide]);
         await measure(t, client, size, "deep hidden path", replies, [dense, chain[3]]);
         await measure(t, client, size, "sparse staff queue", "SELECT forum_fixture.moderation_read($1,true,NULL,NULL,NULL) AS value", [staff]);
-        await measure(t, client, size, "fenced erasure inventory", "SELECT forum_fixture.erasure_inventory($1) AS value", [owner]);
+        const referenceInventory = "SELECT forum_fixture.erasure_inventory_reference($1) AS value";
+        const revisedInventory = "SELECT forum_fixture.erasure_inventory($1) AS value";
+        const referenceBytes = await query<string>("SELECT forum_fixture.erasure_inventory_reference($1)::text AS value", [owner]);
+        const revisedBytes = await query<string>("SELECT forum_fixture.erasure_inventory($1)::text AS value", [owner]);
+        assert.ok(referenceBytes === revisedBytes, `full serialized inventory changed at scale ${size}`);
+        t.diagnostic(`Equal ordered inventory at scale ${size}, ${Buffer.byteLength(referenceBytes)} PostgreSQL text bytes`);
+        await measure(t, client, size, "reference fenced erasure inventory", referenceInventory, [owner]);
+        await measure(t, client, size, "revised fenced erasure inventory", revisedInventory, [owner]);
+        if (size === 10000 && process.env.FORUM_NESTED_EXPLAIN === "true") {
+          await client.query("SAVEPOINT disposal_probe");
+          try {
+            // Exact synthetic approval on a separate hold-free view of the fixture.
+            await client.query("UPDATE forum_fixture.moderation_case SET state='dismissed' WHERE state='open'");
+            const scope = await query<string>("SELECT forum_fixture.erasure_inventory_reference($1)::text AS value", [owner]);
+            assert.ok(!/"action": "(?:held|conflicting)-evidence"/.test(scope));
+            await client.query("SET LOCAL statement_timeout='5s'");
+            const started = performance.now();
+            try {
+              await client.query(`SELECT forum_fixture.erase_reviewed_rows($1,$2::jsonb,
+                coalesce((SELECT jsonb_agg(entry ORDER BY ordinal) FROM jsonb_array_elements($2::jsonb)
+                  WITH ORDINALITY AS rows(entry,ordinal) WHERE entry->>'action' LIKE 'review-%'),'[]'))`, [owner,scope]);
+              t.diagnostic(`Largest hold-free Forum disposition body completed in ${(performance.now() - started).toFixed(1)} ms`);
+              assert.equal(await query<boolean>("SELECT EXISTS(SELECT FROM forum_fixture.post WHERE author_id=$1) AS value", [owner]), false);
+            } catch (failure) {
+              if ((failure as {code?: string})?.code !== "57014") throw failure;
+              t.diagnostic("Largest hold-free Forum disposition exceeded the existing five-second statement budget and was rolled back");
+            }
+          } finally {
+            await client.query("ROLLBACK TO SAVEPOINT disposal_probe");
+          }
+          assert.ok(revisedBytes === await query<string>("SELECT forum_fixture.erasure_inventory($1)::text AS value", [owner]));
+        }
         const category = "SELECT forum_fixture.feed('general','top',25,NULL,NULL,NULL) AS value";
         const categoryRows = await query<{id: string}[]>(category, []);
         assert.deepEqual(categoryRows.map(row => row.id), (await client.query(`SELECT id FROM forum_fixture.post
