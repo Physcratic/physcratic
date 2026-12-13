@@ -1,3 +1,7 @@
+## Archive calculator copy (12 December 2026)
+
+Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
+
 ## Google sign-in individual release (11 December 2026)
 
 Follow the [Production execution runbook](GOOGLE_SIGN_IN_RELEASE.md) after exact-head CI and separate owner approvals. Use the accepted 0019 v3 installer and final G5.2 v2 verifier. Keep Google off through the serving smoke and privacy publication. Retain the individual-user rate policy and defer classroom admission.

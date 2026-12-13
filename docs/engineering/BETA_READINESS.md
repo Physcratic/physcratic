@@ -1,3 +1,7 @@
+## Archive calculator copy (12 December 2026)
+
+Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
+
 ## Answer keys for 16 unkeyed APhO and EuPhO problems (11 December 2026)
 
 - **Problem.** APhO 2006 T1 and T3, 2009 T2 and T3, 2011 T1 and T3, 2012 T2, 2013 T2, 2014 T1, 2016 T2, all three APhO 2026 problems and all three EuPhO 2026 problems had no answer key, so their pages showed no answer boxes.

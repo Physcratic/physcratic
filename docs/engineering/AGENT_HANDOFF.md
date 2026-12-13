@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Archive calculator copy (12 December 2026)
+
+Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
+
 ## Google sign-in Production handoff (11 December 2026)
 
 Draft PR #357 carries the reviewed individual Gmail launch and unchanged 3/10 limits. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) assembles the accepted 0019 v3 and G5.2 final v2 packages, the witnessed public writer fence, the no-restore boundary and the default-off serving release before activation. Managed Auth may continue under the accepted Neon support evidence. Keep the Integration fence and all 19 upload holds. The exact PR head and workflow results are recorded on GitHub.
