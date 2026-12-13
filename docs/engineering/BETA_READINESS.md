@@ -1,3 +1,7 @@
+## Forums Phase 4D acceptance (13 December 2026 UTC)
+
+The architect accepted [PR #505](https://github.com/Physcratic/physcratic/pull/505) at `78fcf9d1665ee6a5fde05c0e1bbd53969c5bfacc` after 13 workflows and 17 jobs passed. The ordinary merge into `feature/forums` is `46f8c66820caa9a78f78deb7abbc9cb11d689568`, with the exact accepted tree `980b8b2337e55079c14eee159ca31a9acb4d4b07`. GitHub and Vercel reported zero deployments for the merge. Shared admission, visibility and erasure inventory are qualified on disposable data. Hosted release remains blocked on the [Phase 5 architecture and acceptance criteria](FORUMS_PHASE_5.md).
+
 ## Forums Phase 3A closing review (4 December 2026)
 
 Draft [#351](https://github.com/Physcratic/physcratic/pull/351) adds independent closure for superseded cases, bounded moderation queues and confirmed owner removal in the disposable workspace. Review the [closing lifecycle and release obligations](FORUMS.md#closing-lifecycle-and-queues) before Phase 3B.

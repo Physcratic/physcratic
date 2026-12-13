@@ -1,6 +1,6 @@
-## Forums Phase 4D review (13 December 2026 UTC)
+## Forums Phase 5 architecture review (13 December 2026 UTC)
 
-The [4D candidate](FORUMS.md#phase-4d-operational-hardening) qualifies shared admission, indexed and derived visibility, and fenced erasure inventory on disposable PostgreSQL. Review the trusted actor boundary, oversized-scope procedure and genuine writer fence separately before planning any installable persistence. No release is authorized by these local results.
+[Phase 4D](FORUMS.md#phase-4d-operational-hardening) is accepted and integrated into `feature/forums` at `46f8c66820caa9a78f78deb7abbc9cb11d689568`. Review the [Phase 5 architecture](FORUMS_PHASE_5.md) for runtime proofs, an installable persistence package, whole-scope erasure, recovery and hosted qualification. Phase 5 is pending architect approval. No numbered migration has been reserved.
 
 ## Forums Phase 4D plan (12 December 2026 UTC)
 
