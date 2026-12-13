@@ -29,6 +29,7 @@ CREATE TABLE post (
  locked boolean NOT NULL DEFAULT false,
  lock_version integer NOT NULL DEFAULT 0 CHECK (lock_version>=0),
  deleted boolean NOT NULL DEFAULT false,
+ public_children integer NOT NULL DEFAULT 0 CHECK (public_children>=0),
  score integer NOT NULL DEFAULT 0 CHECK (score>=0),
  UNIQUE(author_id,request_id),
  CHECK ((deleted AND title IS NULL AND body IS NULL) OR
@@ -53,6 +54,7 @@ CREATE TABLE reply (
  reviewer_id text REFERENCES public."user"(id) ON DELETE RESTRICT,
  visibility text NOT NULL DEFAULT 'held' CHECK (visibility IN ('visible','hidden','held')),
  deleted boolean NOT NULL DEFAULT false,
+ public_children integer NOT NULL DEFAULT 0 CHECK (public_children>=0),
  score integer NOT NULL DEFAULT 0 CHECK (score>=0),
  UNIQUE(author_id,request_id),
  UNIQUE(post_id,id,depth),
@@ -78,6 +80,12 @@ CREATE TABLE reply_vote (
 
 CREATE INDEX post_new ON post(created_at DESC,id DESC) WHERE visibility='visible' AND NOT deleted;
 CREATE INDEX post_top ON post(score DESC,created_at DESC,id DESC) WHERE visibility='visible' AND NOT deleted;
+CREATE INDEX post_new_category ON post(category,created_at DESC,id DESC) WHERE visibility='visible' AND NOT deleted;
+CREATE INDEX post_top_category ON post(category,score DESC,created_at DESC,id DESC) WHERE visibility='visible' AND NOT deleted;
+CREATE INDEX post_restricted_owner ON post(author_id,id) WHERE visibility IN ('held','hidden') AND NOT deleted;
+CREATE INDEX reply_restricted_owner ON reply(author_id,post_id,id) WHERE visibility IN ('held','hidden') AND NOT deleted;
+CREATE INDEX reply_public_page ON reply(post_id,parent_id,created_at,id)
+ WHERE visibility='visible' AND (NOT deleted OR public_children>0);
 CREATE INDEX post_restricted ON post(id) WHERE visibility IN ('held','hidden') AND NOT deleted;
 CREATE INDEX reply_restricted ON reply(post_id,id) WHERE visibility IN ('held','hidden') AND NOT deleted;
 CREATE INDEX reply_siblings ON reply(post_id,parent_id,created_at,id) WHERE visibility='visible';
@@ -159,6 +167,40 @@ END $$;
 CREATE TRIGGER post_identity BEFORE UPDATE ON post FOR EACH ROW EXECUTE FUNCTION immutable_content();
 CREATE TRIGGER reply_identity BEFORE UPDATE ON reply FOR EACH ROW EXECUTE FUNCTION immutable_content();
 
+-- Count direct children whose local contribution survives. Ancestor authorization
+-- is still evaluated separately. Routines lock the thread before reply writes,
+-- and erasure locks the complete graph before its bulk tombstone updates.
+CREATE FUNCTION sync_public_children() RETURNS trigger
+LANGUAGE plpgsql SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+DECLARE change record; contributions text;
+BEGIN
+ -- Aggregate a bulk statement before touching any parent. Most ordinary row
+ -- updates change no contribution. Only fixed transition relations are used.
+ contributions:=CASE TG_OP
+  WHEN 'INSERT' THEN 'SELECT post_id,parent_id,1 AS delta FROM added WHERE visibility=''visible'' AND (NOT deleted OR public_children>0)'
+  WHEN 'DELETE' THEN 'SELECT post_id,parent_id,-1 AS delta FROM removed WHERE visibility=''visible'' AND (NOT deleted OR public_children>0)'
+  ELSE 'SELECT post_id,parent_id,1 AS delta FROM added WHERE visibility=''visible'' AND (NOT deleted OR public_children>0)
+        UNION ALL SELECT post_id,parent_id,-1 FROM removed WHERE visibility=''visible'' AND (NOT deleted OR public_children>0)'
+ END;
+ FOR change IN EXECUTE format(
+  'SELECT post_id,parent_id,sum(delta)::int AS delta FROM (%s) affected
+   GROUP BY post_id,parent_id HAVING sum(delta)<>0 ORDER BY post_id,parent_id NULLS FIRST',contributions)
+ LOOP
+  IF change.parent_id IS NULL THEN
+   UPDATE post SET public_children=public_children+change.delta WHERE id=change.post_id;
+  ELSE
+   UPDATE reply SET public_children=public_children+change.delta WHERE post_id=change.post_id AND id=change.parent_id;
+  END IF;
+ END LOOP;
+ RETURN NULL;
+END $$;
+CREATE TRIGGER sync_public_children_insert AFTER INSERT ON reply REFERENCING NEW TABLE AS added
+ FOR EACH STATEMENT EXECUTE FUNCTION sync_public_children();
+CREATE TRIGGER sync_public_children_update AFTER UPDATE ON reply REFERENCING NEW TABLE AS added OLD TABLE AS removed
+ FOR EACH STATEMENT EXECUTE FUNCTION sync_public_children();
+CREATE TRIGGER sync_public_children_delete AFTER DELETE ON reply REFERENCING OLD TABLE AS removed
+ FOR EACH STATEMENT EXECUTE FUNCTION sync_public_children();
+
 -- Same live-account row lock as the canonical eraser and user restriction routine.
 -- Every mutation takes this lock before any forum row lock.
 CREATE FUNCTION lock_account(actor text) RETURNS void
@@ -199,13 +241,17 @@ END $$;
 
 -- All ancestors are in the same thread and depth decreases at every step.
 CREATE FUNCTION reply_path_visible(root_id uuid, item_id uuid) RETURNS boolean
-LANGUAGE sql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
- WITH RECURSIVE path AS (
-  SELECT id,parent_id,visibility FROM reply WHERE post_id=root_id AND id=item_id
-  UNION ALL
-  SELECT r.id,r.parent_id,r.visibility FROM reply r JOIN path p ON r.id=p.parent_id WHERE r.post_id=root_id
- )
- SELECT coalesce(bool_and(visibility='visible'),false) FROM path
+LANGUAGE plpgsql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+DECLARE path_id uuid:=item_id; parent_key uuid; state_value text;
+BEGIN
+ FOR ancestor IN 1..4 LOOP
+  SELECT parent_id,visibility INTO parent_key,state_value FROM reply WHERE post_id=root_id AND id=path_id;
+  IF NOT FOUND OR state_value<>'visible' THEN RETURN false; END IF;
+  IF parent_key IS NULL THEN RETURN true; END IF;
+  path_id:=parent_key;
+ END LOOP;
+ RETURN false;
+END
 $$;
 
 CREATE FUNCTION create_post(actor text, request_key uuid, category_value text, title_value text, body_value text, review jsonb, ip text)
@@ -373,6 +419,7 @@ $$;
 -- SQL projections enumerate every public field. No ownership data goes to the read role.
 CREATE FUNCTION feed(category_value text, sorting text, page_size integer, after_score integer, after_created timestamptz, after_id uuid)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+DECLARE selected jsonb;
 BEGIN
  IF page_size IS NULL OR page_size NOT BETWEEN 1 AND 50
  OR category_value IS NULL OR category_value NOT IN ('all','physics','olympiad','general')
@@ -382,31 +429,20 @@ BEGIN
  OR after_score<0 THEN
   RAISE EXCEPTION 'Invalid feed position' USING ERRCODE='23514';
  END IF;
- RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id',p.id,'category',p.category,'title',p.title,
-  'revision',p.version,'preview',left(p.body,220),'createdAt',p.created_at,'score',p.score,'author',byline(p.author_id))
-  ORDER BY p.position_score DESC,p.created_at DESC,p.id DESC),'[]') FROM (
-  -- The four guards are mutually exclusive. A generic plan can seek with the
-  -- matching partial index because it sees the sort columns and seek tuple.
-  (SELECT post.*,score AS position_score FROM post
-   WHERE sorting='top' AND after_id IS NULL AND visibility='visible' AND NOT deleted
-    AND (category_value='all' OR category=category_value)
-   ORDER BY score DESC,created_at DESC,id DESC LIMIT page_size)
-  UNION ALL
-  (SELECT post.*,score FROM post
-   WHERE sorting='top' AND after_id IS NOT NULL AND visibility='visible' AND NOT deleted
-    AND (category_value='all' OR category=category_value) AND (score,created_at,id)<(after_score,after_created,after_id)
-   ORDER BY score DESC,created_at DESC,id DESC LIMIT page_size)
-  UNION ALL
-  (SELECT post.*,0 FROM post
-   WHERE sorting='new' AND after_id IS NULL AND visibility='visible' AND NOT deleted
-    AND (category_value='all' OR category=category_value)
-   ORDER BY created_at DESC,id DESC LIMIT page_size)
-  UNION ALL
-  (SELECT post.*,0 FROM post
-   WHERE sorting='new' AND after_id IS NOT NULL AND visibility='visible' AND NOT deleted
-    AND (category_value='all' OR category=category_value) AND (created_at,id)<(after_created,after_id)
-   ORDER BY created_at DESC,id DESC LIMIT page_size)
- ) p);
+ -- SQL fragments are fixed strings. Bind all cursor and filter values.
+ EXECUTE format($query$
+  SELECT coalesce(jsonb_agg(jsonb_build_object('id',p.id,'category',p.category,'title',p.title,
+   'revision',p.version,'preview',left(p.body,220),'createdAt',p.created_at,'score',p.score,'author',byline(p.author_id))
+   ORDER BY %1$s),'[]') FROM (
+   SELECT * FROM post WHERE visibility='visible' AND NOT deleted %2$s %3$s ORDER BY %1$s LIMIT $2
+  ) p
+ $query$,
+  CASE WHEN sorting='top' THEN 'score DESC,created_at DESC,id DESC' ELSE 'created_at DESC,id DESC' END,
+  CASE WHEN category_value='all' THEN '' ELSE 'AND category=$1' END,
+  CASE WHEN after_id IS NULL THEN '' WHEN sorting='top' THEN 'AND (score,created_at,id)<($3,$4,$5)'
+   ELSE 'AND (created_at,id)<($4,$5)' END)
+ INTO selected USING category_value,page_size,after_score,after_created,after_id;
+ RETURN selected;
 END $$;
 
 -- A tombstone is a path to surviving visible text. Hidden and held branches stay pruned.
@@ -430,7 +466,7 @@ CREATE FUNCTION reply_is_public(root_id uuid, item_id uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
  SELECT reply_path_visible(root_id,item_id) AND EXISTS(
   SELECT FROM reply WHERE post_id=root_id AND id=item_id
-  AND (NOT deleted OR has_visible_contributions(root_id,item_id))
+  AND (NOT deleted OR public_children>0)
  )
 $$;
 
@@ -440,26 +476,29 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, forum_fixture
   'createdAt',CASE WHEN deleted THEN NULL ELSE created_at END,'score',CASE WHEN deleted THEN NULL ELSE score END,
   'deleted',deleted,'revision',CASE WHEN NOT deleted THEN version END,'locked',locked OR deleted,'author',CASE WHEN NOT deleted THEN byline(author_id) END)
  FROM post WHERE id=root_id AND visibility='visible' AND
- (NOT deleted OR has_visible_contributions(root_id,NULL))
+ (NOT deleted OR public_children>0)
 $$;
 
 CREATE FUNCTION replies(root_id uuid, parent_key uuid, page_size integer, after_created timestamptz, after_id uuid)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, forum_fixture, pg_temp AS $$
+DECLARE selected jsonb;
 BEGIN
  IF page_size IS NULL OR page_size NOT BETWEEN 1 AND 50 OR (after_created IS NULL)<>(after_id IS NULL) THEN
   RAISE EXCEPTION 'Invalid reply position' USING ERRCODE='23514';
  END IF;
  IF thread(root_id) IS NULL OR (parent_key IS NOT NULL AND NOT reply_is_public(root_id,parent_key)) THEN RETURN NULL; END IF;
- RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id',r.id,'depth',r.depth,'body',r.body,'deleted',r.deleted,
+ EXECUTE format($query$
+  SELECT coalesce(jsonb_agg(jsonb_build_object('id',r.id,'depth',r.depth,'body',r.body,'deleted',r.deleted,
    'createdAt',CASE WHEN r.deleted THEN NULL ELSE r.created_at END,'score',CASE WHEN r.deleted THEN NULL ELSE r.score END,
-   'revision',CASE WHEN NOT r.deleted THEN r.version END,'hasChildren',CASE WHEN r.deleted THEN true ELSE has_visible_contributions(root_id,r.id) END,
+   'revision',CASE WHEN NOT r.deleted THEN r.version END,'hasChildren',r.public_children>0,
    'positionCreatedAt',r.created_at,'author',CASE WHEN NOT r.deleted THEN byline(r.author_id) END) ORDER BY r.created_at,r.id),'[]')
- FROM (SELECT id,depth,body,deleted,created_at,score,author_id,version FROM reply
-  WHERE post_id=root_id AND (parent_id=parent_key OR (parent_key IS NULL AND parent_id IS NULL)) AND visibility='visible'
-   AND (NOT deleted OR has_visible_contributions(root_id,reply.id))
-   AND (after_id IS NULL OR (created_at,id)>(after_created,after_id))
-  ORDER BY created_at,id LIMIT page_size
- ) r);
+  FROM (SELECT id,depth,body,deleted,created_at,score,author_id,version,public_children FROM reply
+   WHERE post_id=$1 AND %s AND visibility='visible' AND (NOT deleted OR public_children>0) %s
+   ORDER BY parent_id,created_at,id LIMIT $3) r
+ $query$,CASE WHEN parent_key IS NULL THEN 'parent_id IS NULL' ELSE 'parent_id=$2' END,
+  CASE WHEN after_id IS NULL THEN '' ELSE 'AND (created_at,id)>($4,$5)' END)
+ INTO selected USING root_id,parent_key,page_size,after_created,after_id;
+ RETURN selected;
 END $$;
 
 CREATE FUNCTION viewer(actor text, root_id uuid, item_id uuid) RETURNS jsonb

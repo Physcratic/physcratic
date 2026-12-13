@@ -141,6 +141,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         OR EXISTS(SELECT FROM community_staff WHERE user_id=$1)
         OR EXISTS(SELECT FROM forum_fixture.quota WHERE bucket='account:'||$1) AS present`, [subject])).rows[0].present, false);
     };
+    const visibilityMatches = async (pool: Pool) => {
+      const { rows } = await pool.query(`SELECT NOT EXISTS (
+        SELECT FROM forum_fixture.post WHERE (public_children>0)<>forum_fixture.has_visible_contributions(id,NULL)
+        UNION ALL
+        SELECT FROM forum_fixture.reply WHERE (public_children>0)<>forum_fixture.has_visible_contributions(post_id,id)
+      ) AS valid`);
+      assert.equal(rows[0].valid, true);
+    };
 
     const reader = await seed("forum-independent-reader");
     const first = await seed("forum-first-reviewer", true);
@@ -241,6 +249,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       assert.equal(thread[0].id, survivor);
       assert.equal((await source.query("SELECT score FROM forum_fixture.post WHERE id=$1", [otherRoot])).rows[0].score, 1);
       assert.equal((await source.query("SELECT score FROM forum_fixture.reply WHERE id=$1", [independent])).rows[0].score, 0);
+      await visibilityMatches(source);
     });
 
     await t.test("ordinary erasure preserves a surviving reporter's exact snapshot and reviews disposal for the last reporter", async () => {
@@ -430,6 +439,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         [{ reviewer_id: principal, visibility: "hidden", body: "Independent descendant" }]);
       assert.equal(await call(app, "forum_fixture.replies", [root, branch, 12, null, null]), null);
       assert.equal(await call(app, "forum_fixture.thread", [hiddenRoot]), null);
+      await visibilityMatches(source);
       assert.deepEqual((await source.query("SELECT author_id,deleted,visibility FROM forum_fixture.post WHERE id=$1", [hiddenRoot])).rows,
         [{ author_id: principal, deleted: true, visibility: "hidden" }]);
       assert.equal((await source.query("SELECT body FROM forum_fixture.reply WHERE id=$1", [hiddenSurvivor])).rows[0].body, "Independent descendant");
@@ -527,6 +537,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         const recovered = await apply(checkpoint, reconciled);
         assert.deepEqual(await apply(checkpoint, reconciled), recovered);
         await absent(checkpoint, subject);
+        await visibilityMatches(checkpoint);
         assert.equal((await checkpoint.query("SELECT score FROM forum_fixture.post WHERE id=$1", [otherRoot])).rows[0].score, 0);
         const rootRow = (await checkpoint.query("SELECT author_id,body FROM forum_fixture.post WHERE id=$1", [root])).rows[0];
         assert.deepEqual(rootRow, { author_id: principal, body: null });

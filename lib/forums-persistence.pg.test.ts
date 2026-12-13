@@ -352,6 +352,68 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       assert.equal(await call("thread", [emptyRoot]), null, "a deleted root survives only for visible contributions");
     });
 
+    await t.test("visibility summaries follow both moderation directions and roll back with content", async () => {
+      const scope = await post(alice, randomUUID(), "Visibility summary transitions");
+      const parent = await reply(scope, null, bob);
+      const leaf = await reply(scope, parent, bob);
+      await admin.query("INSERT INTO public.community_staff VALUES($1,'admin'),($2,'moderator')", [carol, alice]);
+      const review = (actor: string, decision: string, version: number) => call<{ reviewVersion: number }>("moderation_write", [actor, "local", {
+        op: "review", postId: scope, replyId: leaf, revision: 1, reviewVersion: version, reason: "Synthetic review", decision,
+      }]);
+      const verify = async (visible: boolean) => {
+        const result = await admin.query(`SELECT public_children,
+          forum_fixture.has_visible_contributions(id,NULL) AS reference FROM forum_fixture.post WHERE id=$1`, [scope]);
+        assert.deepEqual(result.rows[0], { public_children: Number(visible), reference: visible });
+        assert.deepEqual((await call<{id: string}[]>("replies", [scope, null, 10, null, null])).map(row => row.id), visible ? [parent] : []);
+      };
+      try {
+        await call("change_reply", [bob, scope, parent, 1, null]);
+        await verify(true);
+        let version = (await review(alice, "held", 1)).reviewVersion;
+        await verify(false);
+        version = (await review(carol, "visible", version)).reviewVersion;
+        await verify(true);
+        version = (await review(alice, "hidden", version)).reviewVersion;
+        await verify(false);
+        version = (await review(carol, "visible", version)).reviewVersion;
+        await verify(true);
+        const tx = await admin.connect();
+        try {
+          await tx.query("BEGIN");
+          await tx.query("UPDATE forum_fixture.reply SET visibility='hidden' WHERE id=$1", [leaf]);
+          assert.equal((await tx.query("SELECT public_children FROM forum_fixture.post WHERE id=$1", [scope])).rows[0].public_children, 0);
+        } finally {
+          await tx.query("ROLLBACK");
+          tx.release();
+        }
+        await verify(true);
+        const decisions = await Promise.allSettled([review(alice, "hidden", version), review(carol, "held", version)]);
+        assert.equal(decisions.filter(result => result.status === "fulfilled").length, 1);
+        assert.equal(decisions.find(result => result.status === "rejected")?.reason.code, "P0409");
+        await verify(false);
+        await admin.query("UPDATE forum_fixture.reply SET visibility='visible' WHERE id=$1", [leaf]);
+        await verify(true);
+        await call("change_reply", [bob, scope, leaf, 1, null]);
+        await verify(false);
+      } finally {
+        await admin.query("DELETE FROM public.community_staff WHERE user_id IN ($1,$2)", [carol, alice]);
+      }
+      const blocker = await admin.connect();
+      const limited = new Pool({ connectionString: login.href, statement_timeout: 100 });
+      try {
+        const { createForumPersistenceApi } = await import("./forums-persistence-api");
+        const read = createForumPersistenceApi({ pool: limited, origin: "http://127.0.0.1", cursorSecret: "local-fixture",
+          user: async () => null });
+        await blocker.query("BEGIN; LOCK TABLE forum_fixture.reply IN ACCESS EXCLUSIVE MODE");
+        const response = await read(new Request("http://127.0.0.1/api/forums/" + scope + "/replies"));
+        assert.equal(response.status, 503, "a work deadline never looks like a hidden or missing thread");
+      } finally {
+        await blocker.query("ROLLBACK");
+        blocker.release();
+        await limited.end();
+      }
+    });
+
     await t.test("large thread prunes hidden and empty branches before paging", async t => {
       const large = await post(alice);
       const parentSeed = await admin.query(`INSERT INTO forum_fixture.reply(post_id,depth,author_id,request_id,original_digest,body,deleted,visibility,policy)

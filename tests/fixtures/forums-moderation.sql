@@ -264,7 +264,9 @@ BEGIN
   'evidence',CASE WHEN staff THEN (SELECT jsonb_build_object('title',e.title,'body',e.body) FROM moderation_evidence e
    WHERE e.post_id=c.post_id AND e.reply_id IS NOT DISTINCT FROM c.reply_id AND e.content_version=c.content_version) END
  ) ORDER BY c.id),'[]') INTO cases
- FROM selected c JOIN post p ON p.id=c.post_id LEFT JOIN reply r ON r.id=c.reply_id AND r.post_id=c.post_id
+ FROM selected c
+ JOIN LATERAL (SELECT * FROM post WHERE id=c.post_id LIMIT 1) p ON true
+ LEFT JOIN LATERAL (SELECT * FROM reply WHERE id=c.reply_id AND post_id=c.post_id LIMIT 1) r ON true
  CROSS JOIN LATERAL (SELECT coalesce(r.deleted,p.deleted) AS deleted,coalesce(r.version,p.version) AS cv,
                             coalesce(r.review_version,p.review_version) AS rv) t;
 
@@ -274,11 +276,19 @@ BEGIN
   'title',q.title,'body',CASE WHEN staff THEN q.body ELSE left(q.body,160) END
  ) ORDER BY q.post_id,q.reply_id NULLS FIRST),'[]') INTO held FROM (
   (SELECT id AS post_id,NULL::uuid AS reply_id,version AS cv,review_version AS rv,visibility,title,body
-   FROM post WHERE (staff OR author_id=actor) AND visibility IN ('held','hidden') AND NOT deleted
+   FROM post WHERE staff AND visibility IN ('held','hidden') AND NOT deleted
+     AND id>lower_post ORDER BY id LIMIT 25)
+  UNION ALL
+  (SELECT id AS post_id,NULL::uuid AS reply_id,version AS cv,review_version AS rv,visibility,title,body
+   FROM post WHERE NOT staff AND author_id=actor AND visibility IN ('held','hidden') AND NOT deleted
      AND id>lower_post ORDER BY id LIMIT 25)
   UNION ALL
   (SELECT post_id,id,version,review_version,visibility,NULL,body
-   FROM reply WHERE (staff OR author_id=actor) AND visibility IN ('held','hidden') AND NOT deleted
+   FROM reply WHERE staff AND visibility IN ('held','hidden') AND NOT deleted
+     AND (post_id,id)>(lower_post,lower_reply) ORDER BY post_id,id LIMIT 25)
+  UNION ALL
+  (SELECT post_id,id,version,review_version,visibility,NULL,body
+   FROM reply WHERE NOT staff AND author_id=actor AND visibility IN ('held','hidden') AND NOT deleted
      AND (post_id,id)>(lower_post,lower_reply) ORDER BY post_id,id LIMIT 25)
   ORDER BY post_id,reply_id NULLS FIRST LIMIT 25
  ) q;

@@ -97,10 +97,10 @@ BEGIN
    FROM erasure_evidence_subject s WHERE s.evidence_id=e.id
   ) mixed
  ), rows AS (
-  SELECT 'post' AS relation,jsonb_build_array(p.id) AS key,to_jsonb(p) AS data,
+  SELECT 'post' AS relation,jsonb_build_array(p.id) AS key,to_jsonb(p)-'public_children' AS data,
    CASE WHEN p.author_id=subject THEN 'tombstone' ELSE 'unlink-reviewer' END AS action
   FROM post p WHERE subject IN (p.author_id,p.reviewer_id)
-  UNION ALL SELECT 'reply',jsonb_build_array(r.id),to_jsonb(r),
+  UNION ALL SELECT 'reply',jsonb_build_array(r.id),to_jsonb(r)-'public_children',
    CASE WHEN r.author_id=subject THEN 'tombstone' ELSE 'unlink-reviewer' END
    FROM reply r WHERE subject IN (r.author_id,r.reviewer_id)
   UNION ALL SELECT 'post_vote',jsonb_build_array(v.post_id),to_jsonb(v),'remove-vote'
