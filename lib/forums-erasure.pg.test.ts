@@ -70,6 +70,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         const sql = await readFile("migrations/" + file, "utf8");
         await bootstrap.query(/^BEGIN;/m.test(sql) ? sql : "BEGIN;\n" + sql + "\nCOMMIT;");
       }
+      await bootstrap.query(await readFile("tests/fixtures/forums-admission.sql", "utf8"));
       const sql = await readFile("tests/fixtures/forums-persistence.sql", "utf8");
       const moderation = await readFile("tests/fixtures/forums-moderation.sql", "utf8");
       const erasure = await readFile("tests/fixtures/forums-erasure.sql", "utf8");
@@ -178,8 +179,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       await vote(subject, otherRoot, null);
       await vote(subject, root, independent);
       await vote(first, otherRoot, null);
+      const reserve = (actor: string) => call(source, "forum_admission.reserve", ["mutation", null, actor]);
+      await reserve(subject);
+      await reserve(reader);
       const opened = await ordinary(source, subject);
       let permit = await arm(source, subject, opened.id, opened.proof, "ordinary");
+      assert.ok(permit.plan.inventory.some(row => row.relation === "admission_bucket" && row.action === "remove-admission"));
+      await reserve(subject);
+      await assert.rejects(apply(source, permit), stale);
       await assert.rejects(apply(app, permit), denied);
       await assert.rejects(app.query("SELECT * FROM forum_fixture.moderation_evidence"), denied);
       await assert.rejects(app.query("SELECT forum_fixture.erasure_inventory($1)", [subject]), denied);
@@ -222,6 +229,8 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       await assert.rejects(apply(source, { ...permit, proof: [null, null, hash(randomUUID())] }), unarmed);
       assert.equal((await source.query("SELECT count(*)::int AS count FROM account_deletion_receipt_store WHERE id=$1", [opened.id])).rows[0].count, 1);
       await absent(source, subject);
+      assert.deepEqual((await source.query("SELECT account_id FROM forum_admission.bucket WHERE account_id IN ($1,$2)",
+        [subject, reader])).rows, [{ account_id: reader }]);
       const tombstones = (await source.query(`SELECT author_id,body,visibility,created_at,encode(original_digest,'hex') AS digest
         FROM forum_fixture.post WHERE id=ANY($1) ORDER BY visibility`, [[root, heldRoot]])).rows;
       assert.deepEqual(tombstones.map(row => [row.author_id,row.body,row.visibility,row.created_at.toISOString(),row.digest]),

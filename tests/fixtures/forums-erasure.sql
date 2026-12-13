@@ -30,7 +30,8 @@ BEGIN
  -- Match the canonical NOWAIT fence. A blocked writer cannot create a missing
  -- row after the snapshot, and erasure releases the locks on any refusal.
  LOCK TABLE post,reply,post_vote,reply_vote,quota,moderation_case,moderation_event,
-  moderation_evidence,erasure_evidence_hold,erasure_evidence_retention,erasure_evidence_subject
+  moderation_evidence,erasure_evidence_hold,erasure_evidence_retention,erasure_evidence_subject,
+  forum_admission.window,forum_admission.bucket
   IN SHARE ROW EXCLUSIVE MODE NOWAIT;
  WITH owned AS MATERIALIZED (
   SELECT id AS post_id,NULL::uuid AS reply_id FROM post WHERE author_id=subject
@@ -108,6 +109,8 @@ BEGIN
    FROM reply_vote v WHERE v.voter_id=subject
   UNION ALL SELECT 'quota',jsonb_build_array(q.action),to_jsonb(q),'remove-quota'
    FROM quota q WHERE q.bucket='account:'||subject
+  UNION ALL SELECT 'admission_bucket',jsonb_build_array(b.lane),jsonb_build_array(to_jsonb(b),w.started),'remove-admission'
+   FROM forum_admission.bucket b JOIN forum_admission.window w USING(lane) WHERE b.account_id=subject
   UNION ALL SELECT 'moderation_case',jsonb_build_array(c.id),to_jsonb(c),'review-case' FROM cases c
   UNION ALL SELECT 'moderation_event',jsonb_build_array(v.id),to_jsonb(v),'review-event' FROM events v
   UNION ALL SELECT 'moderation_evidence',jsonb_build_array(e.id),e.data,e.action FROM evidence_scope e
@@ -162,6 +165,7 @@ BEGIN
  WITH removed AS (DELETE FROM reply_vote WHERE voter_id=subject RETURNING reply_id)
  UPDATE reply r SET score=r.score-1 FROM removed v WHERE r.id=v.reply_id;
  DELETE FROM quota WHERE bucket='account:'||subject;
+ DELETE FROM forum_admission.bucket WHERE account_id=subject;
 
  UPDATE post SET author_id=neutral,title=NULL,body=NULL,policy=NULL,request_id=gen_random_uuid(),
   original_digest=decode(repeat('00',32),'hex'),created_at='epoch',deleted=true,version=version+1,

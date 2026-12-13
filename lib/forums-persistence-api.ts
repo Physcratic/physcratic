@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import type { Pool } from "pg";
+import { ForumOverload, type ForumWork } from "./forums-admission";
 import { z } from "zod";
 import { forumBodyLimit, forumTitleLimit } from "./forums";
 import { openCompletionCursor, sealCompletionCursor } from "./opaque-completion-cursor";
@@ -83,6 +84,8 @@ type Options = {
   cursorSecret: string;
   writes?: boolean;
   ip?: (request: Request) => string;
+  admit?: (kind: ForumWork, network: string | null, actor: string | null) => Promise<void>;
+  work?: <T>(kind: ForumWork, query: (client: Pick<Pool, "query">) => Promise<T>) => Promise<T>;
 };
 
 class ForumResponseError extends Error {
@@ -116,11 +119,14 @@ export function forumAccountMatch(secret: string, userId: string, sessionId?: st
 }
 
 // The built loopback App Router and fixture harness supply the restricted LOGIN and session binding.
-export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp }: Options) {
+export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp, admit, work }: Options) {
   const query = async <Result>(operation: Query, args: unknown[]): Promise<Result> => {
     const parameters = args.map((_, index) => "$" + (index + 1)).join(",");
     const config = { text: `SELECT forum_fixture.${operation}(${parameters}) AS value`, values: args, query_timeout: 6000 };
-    const result = await pool.query<{ value: Result }>(config);
+    const kind: ForumWork = operation === "viewer" || operation === "moderation_read" ? "private"
+      : operation === "feed" || operation === "thread" || operation === "replies" ? "public" : "mutation";
+    const execute = (db: Pick<Pool, "query">) => db.query<{ value: Result }>(config);
+    const result = await (work ? work(kind, execute) : execute(pool));
     return result.rows[0].value;
   };
   const cursor = (scope: string[], value: z.infer<typeof position>) => sealCompletionCursor(cursorSecret, "pc2", scope, value);
@@ -134,12 +140,15 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
 
   return async (request: Request) => {
     try {
+      if (request.method !== "GET" && !writes) throw new ForumResponseError(503, "Forum writes are unavailable.");
       if (request.url.length > 2048) throw new ForumResponseError(400, "Invalid forum request.");
       const url = new URL(request.url);
       if (url.pathname === "/api/forums/session" && request.method === "GET" && !url.search) {
+        await admit?.("private", ip(request), null);
         const viewer = await user(request);
         if (!viewer?.sessionId || viewer.sessionId !== request.headers.get("x-forum-session"))
           throw new ForumResponseError(409, "Your account changed. Reload before continuing.");
+        if (viewer.emailVerified) await admit?.("private", null, viewer.id);
         return response({ accountMatch: viewer.emailVerified ? forumAccountMatch(cursorSecret, viewer.id, viewer.sessionId) : null });
       }
       const moderation = url.pathname === "/api/forums/moderation";
@@ -155,10 +164,12 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       const { method } = request;
 
       if (method === "GET") {
+        await admit?.(moderation || action === "viewer" ? "private" : "public", ip(request), null);
         if (moderation) {
           const { scope, caseAfter, restrictedAfter } = moderationFilters.parse(queryArgs);
           const actor = await session(request);
           if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
+          await admit?.("private", null, actor.id);
           const caseScope = ["forums-test-moderation-cases", actor.id, scope];
           const restrictedScope = ["forums-test-moderation-restricted", actor.id, scope];
           const casePosition = caseAfter ? uuid.parse(openCompletionCursor(cursorSecret, "pc2", caseScope, caseAfter)) : null;
@@ -193,6 +204,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
         if (url.search) throw new ForumResponseError(400, "Invalid forum request.");
         if (action === "viewer") {
           const viewer = await session(request);
+          if (viewer.emailVerified) await admit?.("private", null, viewer.id);
           const row = await query("viewer", [viewer.id, root, item]);
           return row ? response(row) : unavailable();
         }
@@ -208,16 +220,17 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       const change = (method === "PATCH" || method === "DELETE") && !action && root && (!replies || item);
       const voting = method === "PUT" && action === "vote";
       if (!create && !change && !voting && !caseAction) throw new ForumResponseError(405, "Method not allowed.");
-      if (!writes) throw new ForumResponseError(503, "Forum writes are unavailable.");
       if (url.search) throw new ForumResponseError(400, "Invalid forum request.");
       if (!isAllowedSubmissionOrigin(request, [origin])) throw new ForumResponseError(403, "Request not permitted.");
+      const address = ip(request);
+      await admit?.("mutation", address, null);
       const actor = await session(request);
       if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
+      await admit?.("mutation", null, actor.id);
       if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
         throw new ForumResponseError(415, "Send JSON.");
       const bytes = await readRequestBytes(request, 52000, 5000);
       const input: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-      const address = ip(request);
       if (caseAction) {
         const { target, ...data } = moderationInput.parse(input);
         if (data.op === "lock" && target.kind !== "post") throw new ForumResponseError(400, "Select a thread.");
@@ -252,6 +265,12 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       const data = postEdit.parse(input);
       return response({ version: await query("change_post", [actor.id, root, data.version, data.title, data.body, forumContentReview(data.title, data.body), address]) });
     } catch (error) {
+      if (error instanceof ForumOverload) {
+        if (error.retryAfter === undefined) return response({ error: "Forums are temporarily unavailable." }, 503);
+        const limited = response({ error: "Too many forum requests. Try again shortly." }, 429);
+        limited.headers.set("Retry-After", String(error.retryAfter));
+        return limited;
+      }
       if (error instanceof ForumResponseError) return response({ error: error.message }, error.status);
       if (error instanceof RangeError) return response({ error: "Forum request is too large." }, 413);
       if (error instanceof RequestBodyTimeoutError) return response({ error: "Forum request timed out." }, 408);

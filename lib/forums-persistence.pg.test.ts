@@ -37,9 +37,10 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
   const role = name + "_app";
   const ownerRole = name + "_owner";
   const authRole = name + "_auth";
+  const admissionRole = name + "_admit";
   const url = disposableTarget(target!);
   url.pathname = "/" + name;
-  let created = false, roleCreated = false, ownerCreated = false, authCreated = false, closing = false;
+  let created = false, roleCreated = false, ownerCreated = false, authCreated = false, admissionCreated = false, closing = false;
   const poolErrors: Error[] = [];
   const onPoolError = (error: Error) => { if (!closing) poolErrors.push(error); };
   control.on("error", onPoolError);
@@ -83,6 +84,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       WHERE b.user_id=subject ORDER BY choice.position LIMIT 2
     ) selected),'[]'::jsonb)`;
     const moderationSql = await readFile(new URL("../tests/fixtures/forums-moderation.sql", import.meta.url), "utf8");
+    await owner.query(await readFile(new URL("../tests/fixtures/forums-admission.sql", import.meta.url), "utf8"));
     const sql = await readFile(new URL("../tests/fixtures/forums-persistence.sql", import.meta.url), "utf8");
     await owner.query(sql.replace("/* PROFILE_NAME */ cp.handle", publicProfileDisplayName("cp"))
       .replace("/* PROFILE_ELIGIBLE */ false", publicProfileEligible("cp").replace('FROM "user"', 'FROM public."user"')).replace("/* PUBLIC_MEDALS */ '[]'::jsonb", () => medals).replace("/* FORUM_MODERATION */", () => moderationSql));
@@ -104,7 +106,71 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     runtime = new Pool({ connectionString: login.href, max: 8, connectionTimeoutMillis: 3000 });
     runtime.on("error", onPoolError);
     const app = runtime;
+    await control.query(`CREATE ROLE ${admissionRole} LOGIN NOINHERIT PASSWORD '${credentials}'`);
+    admissionCreated = true;
+    const admissionLogin = new URL(login.href);
+    admissionLogin.username = admissionRole;
+    await owner.query(`GRANT USAGE ON SCHEMA forum_admission TO ${admissionRole};
+      GRANT EXECUTE ON FUNCTION forum_admission.reserve(text,text,text) TO ${admissionRole}`);
     const admin = owner;
+    await t.test("admission LOGIN, shared budgets, expiration and work slots", async () => {
+      const { forumAdmission, withForumWork } = await import("./forums-admission");
+      const admission = new Pool({ connectionString: admissionLogin.href, max: 4, statement_timeout: 5000 });
+      try {
+        const reserve = forumAdmission(admission);
+        for (const sql of ["SELECT * FROM forum_admission.bucket", "SELECT forum_admission.prune_expired()", "SELECT forum_fixture.thread(NULL)"]) {
+          await assert.rejects(admission.query(sql), { code: "42501" });
+        }
+        await assert.rejects(app.query("SELECT forum_admission.reserve('public','local',NULL)"), { code: "42501" });
+        await assert.rejects(reserve("public", "arbitrary-counter", null), { message: "Forum work could not be admitted." });
+        await assert.rejects(reserve("private", null, "missing-account"), { message: "Forum work could not be admitted." });
+        await reserve("mutation", "local", null);
+        await reserve("mutation", null, alice);
+        await reserve("mutation", null, bob);
+        await admin.query("UPDATE forum_admission.bucket SET used=100 WHERE lane='mutation:account' AND account_id=$1", [alice]);
+        await assert.rejects(reserve("mutation", null, alice), (error: unknown) => (error as { retryAfter?: number }).retryAfter! > 0);
+        await reserve("mutation", null, bob);
+        await admin.query("UPDATE forum_admission.window SET started=now()-interval '2 minute'");
+        await reserve("mutation", null, alice);
+        const { rows } = await admin.query("SELECT account_id,used FROM forum_admission.bucket WHERE lane='mutation:account'");
+        assert.deepEqual(rows, [{ account_id: alice, used: 1 }]);
+        assert.equal((await admin.query("SELECT forum_admission.prune_expired() AS deleted")).rows[0].deleted, 1);
+        await assert.rejects(admin.query('DELETE FROM public."user" WHERE id=$1', [alice]), /bucket_account_id_fkey/);
+
+        const blocked = await admin.connect();
+        try {
+          await blocked.query("BEGIN; LOCK TABLE forum_admission.window IN ACCESS EXCLUSIVE MODE");
+          await admission.query("SET lock_timeout='100ms'");
+          await assert.rejects(reserve("public", "local", null), { message: "Forum work could not be admitted." });
+        } finally {
+          await blocked.query("ROLLBACK");
+          blocked.release();
+        }
+        let release!: () => void;
+        const unblock = new Promise<void>(resolve => { release = resolve; });
+        let ready!: () => void;
+        const bothActive = new Promise<void>(resolve => { ready = resolve; });
+        let concurrent = 0;
+        const contenders = [0, 1].map(() => withForumWork(app, "private", async () => {
+          if (++concurrent === 2) ready();
+          await unblock;
+          throw new Error("Fixture rollback");
+        }));
+        const completed = Promise.allSettled(contenders);
+        try {
+          await Promise.race([bothActive, Promise.any(contenders), delay(2000).then(() => assert.fail("Work slots did not acquire"))]);
+          await assert.rejects(withForumWork(app, "private", async () => assert.fail("Busy work ran")), { retryAfter: 1 });
+        } finally {
+          release();
+          await completed;
+        }
+        assert.equal(await withForumWork(app, "private", async () => "released"), "released");
+      } finally {
+        await admission.end();
+        await admin.query("TRUNCATE forum_admission.window, forum_admission.bucket");
+      }
+    });
+
     const call = async <T>(functionName: string, raw: unknown[]): Promise<T> => {
       const args = [...raw];
       if (["create_post", "create_reply", "change_post", "change_reply"].includes(functionName) && args.length === 5) {
@@ -899,7 +965,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     if (process.env.FORUM_APP_BROWSER_TOOLS) await t.test("built App Router uses actual Better Auth and the restricted runtime LOGIN", async () => {
       const { hashPassword } = await import("better-auth/crypto");
       const { verifyBuiltForums } = await import("../tests/forums-app.browser.mjs");
-      await admin.query("TRUNCATE forum_fixture.post, forum_fixture.quota CASCADE");
+      await admin.query("TRUNCATE forum_fixture.post, forum_fixture.quota CASCADE; TRUNCATE forum_admission.window, forum_admission.bucket");
       await admin.query(await readFile(new URL("../migrations/20261031_auth_rate_limit.sql", import.meta.url), "utf8"));
       await admin.query('ALTER TABLE public."user" ADD COLUMN "termsAcceptedVersion" text, ADD COLUMN "termsAcceptedAt" timestamptz');
       const password = "local-synthetic-forums-app-only";
@@ -911,14 +977,22 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       await control.query(`CREATE ROLE ${authRole} LOGIN NOINHERIT PASSWORD '${credentials}'`);
       authCreated = true;
       await admin.query(`REVOKE CONNECT, TEMP ON DATABASE ${name} FROM PUBLIC;
-        GRANT CONNECT ON DATABASE ${name} TO ${role}, ${authRole};
+        GRANT CONNECT ON DATABASE ${name} TO ${role}, ${authRole}, ${admissionRole};
         GRANT SELECT ON public."user", public."account", public.community_restriction TO ${authRole};
         GRANT SELECT, INSERT, UPDATE, DELETE ON public."session" TO ${authRole};
         GRANT SELECT, INSERT, UPDATE, DELETE ON public."rateLimit" TO ${authRole}`);
       await assertCode(app.query('SELECT * FROM public."rateLimit"'), "42501");
       const authUrl = new URL(login.href);
       authUrl.username = authRole;
-      await verifyBuiltForums({ authUrl: authUrl.href, forumUrl: login.href, password, alice, bob, carol,
+      await verifyBuiltForums({ authUrl: authUrl.href, forumUrl: login.href, admissionUrl: admissionLogin.href, password, alice, bob, carol,
+        admissionLimit: async (mode: string) => {
+          if (mode === "nearly-full") await admin.query(`UPDATE forum_admission.window
+            SET used=3596,started=date_trunc('minute',now())+interval '1 minute' WHERE lane='public:network'`);
+          else await admin.query("UPDATE forum_admission.window SET started=now()-interval '2 minute' WHERE lane='public:network'");
+        },
+        admissionCount: async () => (await admin.query("SELECT used FROM forum_admission.window WHERE lane='public:network'")).rows[0].used,
+        mutationCount: async (id: string) => (await admin.query("SELECT used FROM forum_admission.bucket WHERE lane='mutation:account' AND account_id=$1", [id])).rows[0]?.used ?? 0,
+        reserveAvailable: (present: boolean) => admin.query(`${present ? "GRANT" : "REVOKE"} EXECUTE ON FUNCTION forum_admission.reserve(text,text,text) ${present ? "TO" : "FROM"} ${admissionRole}`),
         rawEvidenceGrant: (grant: boolean) => admin.query(`${grant ? "GRANT" : "REVOKE"} SELECT (body) ON forum_fixture.moderation_evidence ${grant ? "TO" : "FROM"} ${role}`),
         expireSignInWindow: () => admin.query(`UPDATE public."rateLimit" SET "lastRequest"=0 WHERE "key" LIKE '%|/sign-in/email'`),
         verify: (id: string, verified: boolean) => admin.query('UPDATE public."user" SET "emailVerified"=$2 WHERE id=$1', [id, verified]),
@@ -938,6 +1012,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     await owner?.end();
     if (created) await control.query(`DROP DATABASE ${name} WITH (FORCE)`);
     if (roleCreated) await control.query(`DROP ROLE ${role}`);
+    if (admissionCreated) await control.query(`DROP ROLE ${admissionRole}`);
     if (authCreated) await control.query(`DROP ROLE ${authRole}`);
     if (ownerCreated) await control.query(`DROP ROLE ${ownerRole}`);
     await control.end();
