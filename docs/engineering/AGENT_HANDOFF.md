@@ -1,3 +1,7 @@
+## Organic discovery Phase 2B.2 (13 December 2026)
+
+The local candidate on `feature/organic-discovery-surfaces` shares Phase 2B.1 eligibility across community sitemap shards, AI documents and server-rendered links. The accepted reader checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`. Review the Git-generated candidate patch and restricted-role evidence before any separate installation or activation decision. Genuine crawler access and the exact hosted restore and migration composition remain release gates. [Runtime and discovery design](ORGANIC_DISCOVERY_PHASE_2B.md)
+
 # Agent handoff
 
 ## Archive calculator copy (12 December 2026)

@@ -9,7 +9,8 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { Pool, type QueryConfig } from "pg";
 import { authoredSeoEnabled } from "../lib/authored-discovery.ts";
-import { readAuthoredDiscovery } from "../lib/authored-discovery-server.ts";
+import { communityBatchSize, readAuthoredDiscovery, readCommunityBoundaries, readCommunityPage } from "../lib/authored-discovery-server.ts";
+import { openDiscoveryCursor, sealDiscoveryCursor } from "../lib/seo/discovery-cursor.ts";
 import { publicSolutionPolicy } from "../lib/authored-solution-policy.ts";
 import { createProblemAuthoringApi } from "../lib/problem-authoring-api.ts";
 import type { AuthoredDocument, PrivatePart } from "../lib/problem-authoring.ts";
@@ -196,7 +197,7 @@ async function chromiumDocuments() {
       const library = `${origin}/problems?collection=authored&q=${encodeURIComponent(title)}`;
       const pathOf = (url: string) => new URL(url).pathname;
       const isFlight = response => pathOf(response.url()) === path && response.request().headers().rsc === "1";
-      const linkOn = page => page.locator(`a[href="${path}"]`);
+      const linkOn = tab => tab.getByRole("link", { name: `Open problem: Community, ${title}`, exact: true });
       const browserFetch = (tab, url: string, headers: Record<string, string> = {}) =>
         tab.evaluate(async ({ url, headers }) => {
           const response = await fetch(url, { headers, cache: "no-store" });
@@ -225,6 +226,11 @@ async function chromiumDocuments() {
         await tab.goto(library);
         await linkOn(tab).scrollIntoViewIfNeeded();
         await linkOn(tab).hover();
+        const directoryLink = tab.getByRole("link", { name: title, exact: true });
+        if (await directoryLink.isVisible()) {
+          await directoryLink.scrollIntoViewIfNeeded();
+          await directoryLink.hover();
+        }
         await pause(700);
         ok(prefetches === 0, "authored card did not prefetch on mount or hover");
       }
@@ -286,7 +292,22 @@ async function chromiumDocuments() {
       await context.close();
     }
   };
-  return { visit, transitions };
+  const noJavaScriptLinks = async (id: string) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      await context.route("**/*", route =>
+        new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      const page = await context.newPage();
+      for (const path of ["/problems", "/problems/topics/mechanics", "/dashboard/problems/arena-cat-on-a-plank"]) {
+        assert.equal((await page.goto(origin + path))?.status(), 200);
+        ok(await page.locator(`a[href="/dashboard/authored/${id}"]`).first().isVisible(), "community reader link is visible without JavaScript");
+      }
+      browserEvidence.push({ scenario: "JavaScript disabled in library, topic and related pages", visibleLinks: 3 });
+    } finally {
+      await context.close();
+    }
+  };
+  return { visit, transitions, noJavaScriptLinks };
 
 }
 async function count() {
@@ -297,6 +318,7 @@ async function count() {
 }
 
 const screeningEvidence: object[] = [];
+const surfaceEvidence: object[] = [];
 const targetText = "A body rolls down an inclined plane.";
 const fixtureId = (n: number) => `00000000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
 async function seed(id: string, content: AuthoredDocument, publishedAt: string | null = null) {
@@ -412,6 +434,136 @@ async function explain(problemId: string, scenario: string, expectIndexable: boo
   }
 }
 
+async function explainCommunity(scenario: string) {
+  const client = await runtime.connect();
+  try {
+    await client.query("BEGIN READ ONLY; SET LOCAL statement_timeout='5s'");
+    const queries: QueryConfig[] = [];
+    let returnedBytes = 0;
+    const query = async (statement: QueryConfig) => {
+      queries.push(statement);
+      const result = await client.query(statement);
+      returnedBytes += Buffer.byteLength(JSON.stringify(result.rows));
+      return result;
+    };
+    const result = await readCommunityPage({ query: query as typeof runtime.query }, {
+      after: "e0000000-0000-4000-8000-000000000000",
+    });
+    assert.equal(result.kind, "page");
+    assert.equal(queries.length, 1);
+    const { rows } = await client.query(`EXPLAIN (ANALYZE, BUFFERS, SERIALIZE TEXT, FORMAT JSON) ${queries[0].text}`, queries[0].values);
+    const [plan] = rows[0]["QUERY PLAN"];
+    const serialized = JSON.stringify(plan.Plan);
+    assert.match(serialized, /authored_revision_statement_v1_idx/);
+    assert.match(serialized, /authored_problem_pkey/);
+    assert.doesNotMatch(serialized, /authored_revision_problem_id_key/);
+    assert.ok(result.inspected <= communityBatchSize && returnedBytes <= 1024 * 1024);
+    screeningEvidence.push({ scenario, roundTrips: queries.length, returnedBytes, inspected: result.inspected, eligible: result.entries.length,
+      executionMs: plan["Execution Time"], serialization: plan.Serialization,
+      sharedHits: plan.Plan["Shared Hit Blocks"], sharedReads: plan.Plan["Shared Read Blocks"], explainPlan: plan.Plan });
+  } finally {
+    await client.query("ROLLBACK").finally(() => client.release());
+  }
+}
+
+async function discoverySurface(path: string, agent = bots[0]) {
+  const started = performance.now();
+  const response = await fetch(origin + path, { headers: { "user-agent": agent }, redirect: "manual" });
+  const body = await response.text();
+  surfaceEvidence.push({ path: path.split("?", 1)[0], agent: agent === bots[0] ? "browser" : "crawler",
+    status: response.status, elapsedMs: performance.now() - started, bytes: Buffer.byteLength(body) });
+  for (const value of privateValues) ok(!body.includes(value), "discovery surface excludes private data");
+  return { status: response.status, body, cache: response.headers.get("cache-control") ?? "" };
+}
+
+const locations = (xml: string) =>
+  [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1].replaceAll("&amp;", "&")));
+
+async function discoverySurfaces(representative: string, other: string) {
+  const path = `/dashboard/authored/${representative}`;
+  for (const agent of bots) {
+    const index = await discoverySurface("/sitemap.xml", agent);
+    ok(index.status === 200 && index.body.includes("<sitemapindex "), "submitted sitemap is an index when enabled");
+    const [official, community] = locations(index.body);
+    assert.equal(official.pathname, "/sitemap-static.xml");
+    assert.equal(official.origin, "http://localhost:3100");
+    const staticXml = await discoverySurface(official.pathname, agent);
+    ok(staticXml.status === 200 && locations(staticXml.body).length > 190 && !staticXml.body.includes("/dashboard/authored/"),
+      "official sitemap is complete and independent");
+    const shard = await discoverySurface(community.pathname + community.search, agent);
+    ok(shard.status === 200 && shard.cache.includes("no-store") && locations(shard.body).some(url => url.pathname === path),
+      "public representative is in the community sitemap");
+    assert.match(shard.body, /<lastmod>\d{4}-\d{2}-\d{2}T[^<]+Z<\/lastmod>/);
+    assert.ok(!shard.body.includes(other));
+    for (const aiPath of ["/llms.txt", "/llms-full.txt", "/llms-community.txt"]) {
+      const ai = await discoverySurface(aiPath, agent);
+      ok(ai.status === 200 && ai.cache.includes("no-store") && ai.body.includes(path) && !ai.body.includes(other), "AI document lists eligible canonical links");
+      if (aiPath === "/llms.txt") assert.ok(Buffer.byteLength(ai.body) <= 5120);
+    }
+    for (const htmlPath of ["/problems", "/problems/topics/mechanics", "/dashboard/problems/arena-cat-on-a-plank"]) {
+      const html = await discoverySurface(htmlPath, agent);
+      ok(html.status === 200 && html.body.includes(`href="${path}"`) && !html.body.includes(`href="/dashboard/authored/${other}"`),
+        "server HTML links to the live representative");
+    }
+  }
+  const guarded = await discoverySurface("/sitemap-community.xml?after=invalid");
+  assert.equal(guarded.status, 400);
+
+  await admin.query("ALTER TABLE community_restriction RENAME TO fixture_restriction");
+  try {
+    for (const agent of bots) {
+      const index = await discoverySurface("/sitemap.xml", agent);
+      ok(index.status === 200 && locations(index.body)[0].pathname === "/sitemap-static.xml", "static sitemap remains advertised on outage");
+      ok((await discoverySurface("/sitemap-static.xml", agent)).status === 200, "static sitemap survives outage");
+      const child = await discoverySurface("/sitemap-community.xml", agent);
+      ok(child.status === 503 && !child.body.includes(path), "failed community sitemap is explicit");
+      const staticAI = await discoverySurface("/llms-full.txt", agent);
+      ok(staticAI.status === 200 && staticAI.body.includes("Olympiad archive") && staticAI.body.includes("temporarily unavailable") &&
+        !staticAI.body.includes(path), "official AI discovery survives outage");
+      ok((await discoverySurface("/llms-community.txt", agent)).status === 503, "community AI failure is explicit");
+      const html = await discoverySurface("/problems/topics/mechanics", agent);
+      ok(html.status === 200 && !html.body.includes(`href="${path}"`), "official topic survives outage without a stale link");
+    }
+  } finally {
+    await admin.query("ALTER TABLE fixture_restriction RENAME TO community_restriction");
+  }
+}
+
+async function crossBoundaryRepresentative() {
+  await archive();
+  const first = fixtureId(20);
+  const second = fixtureId(50);
+  const doc = document("Shared statement", targetText);
+  await seed(first, { ...doc, topicTags: ["Mechanics"] });
+  await seed(second, { ...doc, topicTags: ["Electromagnetism"] });
+  await admin.query(`INSERT INTO authored_problem(id,slug,owner_id)
+    SELECT format('00000000-0000-4000-8000-%s',lpad(to_hex(n),12,'0'))::uuid, 'empty-'||n,$1
+    FROM generate_series(21,49) n`, [owner]);
+  const earlier = await readCommunityPage(runtime, { after: first, through: second });
+  assert.equal(earlier.kind, "page");
+  assert.equal(earlier.entries.length, 0);
+  assert.equal(earlier.next, fixtureId(44));
+  const later = await readCommunityPage(runtime, { after: earlier.next, through: second });
+  assert.equal(later.kind, "page");
+  assert.equal(later.entries.length, 0);
+  assert.equal(later.next, null);
+  const topic = await discoverySurface("/problems/topics/electromagnetism");
+  ok(topic.status === 200 && !topic.body.includes(`href="/dashboard/authored/${second}"`), "topic filter cannot promote a duplicate outside the representative's topic");
+  await admin.query("UPDATE authored_problem SET state='archived' WHERE id=$1", [first]);
+  const withdrawn = await readCommunityPage(runtime, { after: earlier.next, through: second });
+  assert.equal(withdrawn.kind, "page");
+  assert.deepEqual(withdrawn.entries.map(entry => entry.id), [second]);
+  const after = sealDiscoveryCursor(secret, earlier.next);
+  const through = sealDiscoveryCursor(secret, second);
+  assert.equal(after, sealDiscoveryCursor(secret, earlier.next));
+  assert.ok(!after.includes(earlier.next));
+  assert.equal(openDiscoveryCursor(secret, after), earlier.next);
+  const forged = `${after.slice(0, 8)}${after[8] === "A" ? "B" : "A"}${after.slice(9)}`;
+  assert.equal((await discoverySurface(`/sitemap-community.xml?after=${forged}`)).status, 400);
+  const shard = await discoverySurface(`/sitemap-community.xml?after=${after}&through=${through}`);
+  assert.deepEqual(locations(shard.body).map(url => url.pathname), [`/dashboard/authored/${second}`]);
+}
+
 async function screeningRegression() {
   await archive();
   const title = "Screening target";
@@ -486,7 +638,22 @@ async function screeningRegression() {
     await bulk(filler, from, to);
     await admin.query("ANALYZE authored_problem; ANALYZE authored_revision");
     await explain(focalId, `${to + 2} current, 3000 historical matches, one distinct historical problem`, true);
+    await explainCommunity(`bulk page at ${to + 2} current`);
   }
+  const boundaries = await readCommunityBoundaries(runtime);
+  assert.ok(boundaries && boundaries.length > 1);
+  const index = locations((await discoverySurface("/sitemap.xml")).body);
+  assert.equal(index.length, boundaries.length + 2);
+  for (const [i, boundary] of boundaries.entries()) {
+    const token = index[i + 1].searchParams.get("through");
+    assert.ok(token && !index[i + 1].href.includes(boundary));
+    assert.equal(openDiscoveryCursor(secret, token), boundary);
+  }
+  const range = index[2];
+  const shard = await discoverySurface(range.pathname + range.search);
+  const urls = locations(shard.body);
+  assert.equal(shard.status, 200);
+  assert.ok(urls.length <= 256 && new Set(urls.map(url => url.href)).size === urls.length);
   checkPublic(await get(focalId), title, targetText, true, focalId);
   await explain(history, "requested problem with 3000 historical revisions", true);
   const noMatch = fixtureId(9);
@@ -531,6 +698,37 @@ async function screeningByteBudget() {
   doc.provenance.rightsDeclaration += ".";
   await seed(oversized, doc);
   checkPublic(await get(oversized), title, targetText, false, oversized);
+  const sentinel = fixtureId(301);
+  await seed(sentinel, document("After the byte limit", "A roller moves along a curved track."));
+  const client = await runtime.connect();
+  const started = performance.now();
+  let roundTrips = 0;
+  let peakReturnedBytes = 0;
+  try {
+    // Exercise the production query deadline for this deliberately dense byte fixture.
+    await client.query("BEGIN READ ONLY; SET LOCAL statement_timeout='5s'");
+    const query = async (statement: QueryConfig) => {
+      roundTrips++;
+      const result = await client.query(statement);
+      peakReturnedBytes = Math.max(peakReturnedBytes, Buffer.byteLength(JSON.stringify(result.rows)));
+      return result;
+    };
+    let after = fixtureId(199);
+    let found = false;
+    for (let i = 0; i < 18; i++) {
+      const page = await readCommunityPage({ query: query as typeof runtime.query }, { after, through: sentinel });
+      assert.equal(page.kind, "page");
+      if (i === 0) assert.ok(page.next && page.inspected < 19, "byte truncation yields a continuation before the end");
+      found ||= page.entries.some(entry => entry.id === sentinel);
+      if (!page.next) break;
+      assert.ok(page.next > after);
+      after = page.next;
+    }
+    ok(found && peakReturnedBytes <= 1024 * 1024, "the byte-bounded traversal reached the unprocessed eligible URL");
+  } finally {
+    await client.query("ROLLBACK").finally(() => client.release());
+  }
+  screeningEvidence.push({ scenario: "byte-bounded traversal", roundTrips, peakReturnedBytes, elapsedMs: performance.now() - started });
 }
 
 async function indexLockRebuild() {
@@ -577,6 +775,9 @@ async function forcedDigestCollision() {
       text: query.text.replaceAll("pg_catalog.sha256(", "public.synthetic_digest(") });
     const result = await readAuthoredDiscovery({ query: colliding as typeof runtime.query }, target);
     ok(result.kind === "public" && !!result.seo, "different canonical bytes cannot suppress with a forced digest match");
+    const page = await readCommunityPage({ query: colliding as typeof runtime.query }, { after: other, through: target });
+    assert.equal(page.kind, "page");
+    assert.deepEqual(page.entries.map(entry => entry.id), [target]);
   } finally {
     await admin.query(`DROP INDEX ${indexName}; DROP FUNCTION public.synthetic_digest(bytea)`);
     const index = (await migrationUp()).split("CREATE INDEX")[1];
@@ -641,7 +842,14 @@ try {
   ok((await get(unknown)).status === 200, "OFF preserves the existing absent shell");
   ok(await count() === 0, "OFF executed zero discovery statements");
   await admin.query("ALTER TABLE fixture_restriction RENAME TO community_restriction");
+  for (const route of ["/sitemap.xml", "/llms.txt", "/llms-full.txt", "/problems", "/problems/topics/mechanics"]) {
+    const surface = await discoverySurface(route);
+    ok(surface.status === 200 && !surface.body.includes("/dashboard/authored/") && !surface.body.includes("temporarily unavailable"),
+      "OFF surfaces work with discovery schema absent");
+  }
+  assert.equal(await count(), 0, "OFF surfaces executed no authored discovery SQL");
   await start(true);
+  assert.equal((await discoverySurface("/sitemap-community.xml")).status, 503);
   async function failuresWithCalls(label: string, action: () => Promise<void>) {
     const { rows: [prior] } = await admin.query(`SELECT coalesce(sum(calls),0)::int AS calls FROM pg_stat_statements
       WHERE userid=(SELECT oid FROM pg_roles WHERE rolname=$1) AND query LIKE '%SELECT * FROM target%'`, [login]);
@@ -655,8 +863,10 @@ try {
     checkPublic(await get(current.id), titleA, textA, false, current.id));
   await admin.query(await migrationUp());
 
+  await discoverySurfaces(orderedDuplicates[0], orderedDuplicates[1]);
   const browser = await chromiumDocuments();
   if (browser) {
+    await browser.noJavaScriptLinks(orderedDuplicates[0]);
     await browser.visit(shortProblem.id, 200);
     await browser.visit(shortProblem.id, 200, cookie);
     await browser.visit(draft.id, 404);
@@ -774,10 +984,12 @@ try {
     await admin.query(`REVOKE SELECT ON author_media,author_revision_media FROM ${login}`);
   }
   await admin.query(`REVOKE EXECUTE ON FUNCTION public.authored_statement_v1(jsonb,integer) FROM PUBLIC`);
+  assert.equal((await discoverySurface("/sitemap-community.xml")).status, 503);
   await failuresWithCalls("function privilege absent, fresh fallback", async () =>
     checkPublic(await get(current.id), titleA, textA, false, current.id));
   await admin.query("GRANT EXECUTE ON FUNCTION public.authored_statement_v1(jsonb,integer) TO PUBLIC");
   await admin.query(`ALTER INDEX ${indexName} RENAME TO fixture_statement_index`);
+  assert.equal((await discoverySurface("/sitemap-community.xml")).status, 503);
   const beforeMissingIndex = await count();
   checkPublic(await get(current.id), titleA, textA, false, current.id);
   ok(await count() - beforeMissingIndex === 1, "missing index degrades in one statement");
@@ -792,14 +1004,18 @@ try {
   const fallbackResult = await readAuthoredDiscovery({ query: fallback as typeof runtime.query }, current.id);
   ok(fallbackResult.kind === "public" && fallbackResult.seo === null && fallbackCalls.length === 2 &&
     !fallbackCalls[1].includes("authored_statement_v1"), "optional error reads current publication exactly once");
+  await crossBoundaryRepresentative();
   await screeningRegression();
   await indexLockRebuild();
   await admin.query("ANALYZE authored_revision");
   await explain(focalId, "large digest group after rebuilding v1", false);
   await forcedDigestCollision();
+  const unresolved = await readCommunityPage(runtime, { after: "efffffff-ffff-4fff-8fff-ffffffffffff" });
+  assert.equal(unresolved.kind, "page");
+  assert.ok(unresolved.unresolved >= 1);
   await screeningByteBudget();
   if (process.env.AUTHORED_DISCOVERY_EVIDENCE === "true") {
-    console.log(JSON.stringify({ documents: observations, chromium: browserEvidence, screening: screeningEvidence }, null, 2));
+    console.log(JSON.stringify({ documents: observations, chromium: browserEvidence, screening: screeningEvidence, surfaces: surfaceEvidence }, null, 2));
   }
   console.log(`authored-discovery.live: ${checks} checks passed. Real restricted LOGIN, 1 query per eligible document, 8 parallel requests / 8 statements, 0 disabled discovery queries. Browser and Googlebot document 200/404/500, private/no-store.`);
 } finally {

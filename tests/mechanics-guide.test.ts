@@ -45,7 +45,7 @@ test("an unpublished article is excluded during fresh registry initialization", 
     const { publishedArticles, findArticle } = require("./lib/learn/articles.ts");
     const { publicRoutes } = require("./lib/seo/public-routes.ts");
     const { llmsIndex, llmsFull } = require("./lib/seo/llms.ts");
-    const sitemap = require("./app/sitemap.ts").default;
+    const sitemap = require("./lib/seo/static-sitemap.ts").default;
     const Hub = require("./app/learn/page.tsx").default;
     const { default: Page, generateStaticParams, generateMetadata } = require("./app/learn/[slug]/page.tsx");
     (async () => {

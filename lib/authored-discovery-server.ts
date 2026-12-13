@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Pool } from "pg";
-import { authoredDiscoveryFields, type AuthoredDiscoveryFields } from "./authored-discovery";
+import { authoredDiscoveryFields, authoredPath, type AuthoredDiscoveryFields } from "./authored-discovery";
 import { revisionSolutionColumns } from "./authored-solution-policy";
 import { publicStudentRevision, type PublicRevision } from "./authored-student";
 
@@ -13,7 +13,7 @@ const currentRevision = `
   OFFSET 0
 `;
 
-const publication = `
+const publication = (id: "$1::uuid" | "k.id") => `
   WITH RECURSIVE target AS MATERIALIZED (
     SELECT p.id AS "targetId", p.owner_id = '__physcratic_deleted_principal_v1__' OR EXISTS (
       SELECT 1 FROM public.community_restriction c
@@ -24,7 +24,7 @@ const publication = `
     LEFT JOIN LATERAL (
       ${currentRevision}
     ) r ON r.problem_id = p.id
-    WHERE p.id = $1::uuid AND p.state = 'published' AND NOT EXISTS (
+    WHERE p.id = ${id} AND p.state = 'published' AND NOT EXISTS (
       SELECT 1 FROM public.community_restriction c
       WHERE c.kind = 'problem' AND c.problem_id = p.id AND c.restricted
     )
@@ -41,14 +41,16 @@ const matchingDigest = `
     AND history.problem_id < d."targetId"
 `;
 
-const discoveryQuery = publication + `
+const indexReady = `EXISTS (SELECT FROM pg_catalog.pg_index i
+  WHERE i.indexrelid = pg_catalog.to_regclass('public.authored_revision_statement_v1_idx')
+    AND i.indrelid = 'public.authored_revision'::regclass
+    AND i.indisvalid AND i.indisready AND i.indislive)`;
+
+const discoveryQuery = (id: "$1::uuid" | "k.id") => publication(id) + `
   , screening AS MATERIALIZED (
     SELECT t."targetId", octet_length(t.content::text) AS bytes,
       t.content->'attachments' <> '[]'::jsonb AS has_media,
-      EXISTS (SELECT FROM pg_catalog.pg_index i
-        WHERE i.indexrelid = pg_catalog.to_regclass('public.authored_revision_statement_v1_idx')
-          AND i.indrelid = 'public.authored_revision'::regclass
-          AND i.indisvalid AND i.indisready AND i.indislive) AS index_ready,
+      ${indexReady} AS index_ready,
       t.content, t."schemaVersion"
     FROM target t WHERE t.id IS NOT NULL AND NOT t.ineligible
   ), canonical AS MATERIALIZED (
@@ -103,7 +105,7 @@ export type AuthoredDiscoveryResult =
   | { kind: "public"; revision: PublicRevision; seo: AuthoredDiscoveryFields | null };
 
 type Candidate = { problemId: string; publishedAtMs: number };
-type DiscoveryRow = { id: string | null; ineligible: boolean; candidates?: Candidate[] | null };
+type DiscoveryRow = { id: string | null; ineligible: boolean; candidates?: Candidate[] | null; publishedAt?: string | Date };
 
 function screeningRevision(row: Candidate) {
   try {
@@ -122,7 +124,7 @@ function readPublication(row: DiscoveryRow | undefined, problemId: string): Publ
 export async function readAuthoredPublication(pool: Pick<Pool, "query">, problemId: string): Promise<PublicationResult> {
   try {
     const query = {
-      text: publication + " SELECT * FROM target", values: [problemId], query_timeout: 5000,
+      text: publication("$1::uuid") + " SELECT * FROM target", values: [problemId], query_timeout: 5000,
     };
     const { rows: [row] } = await pool.query<DiscoveryRow>(query);
     return readPublication(row, problemId);
@@ -134,7 +136,7 @@ export async function readAuthoredPublication(pool: Pick<Pool, "query">, problem
 export async function readAuthoredDiscovery(pool: Pick<Pool, "query">, problemId: string): Promise<AuthoredDiscoveryResult> {
   let row: DiscoveryRow | undefined;
   try {
-    const query = { text: discoveryQuery, values: [problemId], query_timeout: 5000 };
+    const query = { text: discoveryQuery("$1::uuid"), values: [problemId], query_timeout: 5000 };
     ({ rows: [row] } = await pool.query<DiscoveryRow>(query));
   } catch {
     // A screening statement can fail before yielding the target. Make one fresh
@@ -151,18 +153,164 @@ export async function readAuthoredDiscovery(pool: Pick<Pool, "query">, problemId
     return { kind: "unavailable" };
   }
   if (result.kind !== "public") return result;
-  const noindex = { ...result, seo: null };
-  if (row?.ineligible || !row?.candidates) return noindex;
+  const eligibility: Eligibility = row ? classify(row, result.revision) : { kind: "unresolved" };
+  return { ...result, seo: eligibility.kind === "eligible" ? eligibility.seo : null };
+}
 
+type Eligibility =
+  | { kind: "eligible"; seo: AuthoredDiscoveryFields }
+  | { kind: "ineligible" | "unresolved" };
+
+function classify(row: DiscoveryRow, revision: PublicRevision): Eligibility {
   try {
-    const seo = authoredDiscoveryFields(result.revision.content);
-    if (!seo) return noindex;
+    if (row.ineligible) return { kind: "ineligible" };
+    const seo = authoredDiscoveryFields(revision.content);
+    if (!seo) return { kind: "ineligible" };
+    if (!row.candidates) return { kind: "unresolved" };
     for (const input of row.candidates) {
       const candidate = screeningRevision(input);
-      if (candidate && authoredDiscoveryFields(candidate.content)) return noindex;
+      if (candidate && authoredDiscoveryFields(candidate.content)) return { kind: "ineligible" };
     }
-    return { ...result, seo };
+    return { kind: "eligible", seo };
   } catch {
-    return noindex;
+    return { kind: "unresolved" };
+  }
+}
+
+export type CommunityEntry = {
+  id: string;
+  revisionId: string;
+  path: string;
+  title: string;
+  topics: string[];
+  lastmod: string;
+};
+
+export type CommunityPage = {
+  kind: "page";
+  entries: CommunityEntry[];
+  next: string | null;
+  inspected: number;
+  ineligible: number;
+  unresolved: number;
+  requiredFailures: number;
+} | { kind: "unavailable" };
+
+export const communityBatchSize = 24;
+const pageBytes = 1024 * 1024;
+const minimumUuid = "'00000000-0000-0000-0000-000000000000'::uuid";
+const maximumUuid = "'ffffffff-ffff-ffff-ffff-ffffffffffff'::uuid";
+const endOfRange = `id <= coalesce($2::uuid, ${maximumUuid})`;
+const cursorPredicate = (cursor: string) =>
+  `id >= coalesce(${cursor}, ${minimumUuid}) AND (${cursor} IS NULL OR id <> ${cursor})`;
+
+// One bounded keyset and one correlated SQL projection, under the same statement snapshot.
+// Enumerating all identities by the primary key makes sparse publication ranges bounded too.
+const communityQuery = `
+  WITH readiness AS MATERIALIZED (
+    SELECT ${indexReady}
+      AND pg_catalog.has_function_privilege(pg_catalog.to_regprocedure('public.authored_statement_v1(jsonb,integer)'), 'EXECUTE')
+      AND pg_catalog.has_function_privilege(pg_catalog.to_regprocedure('public.authored_statement_blocks_v1(jsonb)'), 'EXECUTE')
+      AS ready
+  ), keys AS MATERIALIZED (
+    SELECT id FROM public.authored_problem
+    WHERE (SELECT ready FROM readiness) AND ${cursorPredicate("$1::uuid")} AND ${endOfRange}
+    ORDER BY id LIMIT ${communityBatchSize + 1}
+  ), projected AS MATERIALIZED (
+    SELECT k.id, CASE WHEN t.content IS NOT NULL AND octet_length(t.content::text) > 32768
+      THEN '{"oversized":true}'::jsonb ELSE to_jsonb(t) END AS payload
+    FROM (SELECT id FROM keys ORDER BY id LIMIT ${communityBatchSize}) k
+    LEFT JOIN LATERAL (
+      ${discoveryQuery("k.id")}
+    ) t ON true
+  ), sized AS (
+    SELECT id, payload, sum(coalesce(octet_length(payload::text), 0) + 128) OVER (ORDER BY id) AS bytes
+    FROM projected
+  )
+  SELECT ready, (SELECT count(*)::int FROM keys) AS available, page.id, page.payload
+  FROM readiness LEFT JOIN LATERAL (
+    SELECT id, payload FROM sized WHERE bytes <= ${pageBytes}
+  ) page ON true ORDER BY page.id
+`;
+
+type CommunityRow = {
+  ready: boolean;
+  available: number;
+  id: string | null;
+  payload: (DiscoveryRow & { publishedAt: string }) | { oversized: true } | null;
+};
+
+export async function readCommunityPage(
+  pool: Pick<Pool, "query">,
+  { after = null, through = null }: { after?: string | null; through?: string | null } = {},
+): Promise<CommunityPage> {
+  try {
+    const query = { text: communityQuery, values: [after, through], query_timeout: 5000 };
+    const { rows } = await pool.query<CommunityRow>(query);
+    if (!rows[0]?.ready) return { kind: "unavailable" };
+    const entries: CommunityEntry[] = [];
+    let ineligible = 0;
+    let unresolved = 0;
+    let requiredFailures = 0;
+    let inspected = 0;
+    let last = null;
+    for (const { id, payload } of rows) {
+      if (!id) continue;
+      last = id;
+      inspected++;
+      if (!payload || "oversized" in payload) {
+        ineligible++;
+        continue;
+      }
+      try {
+        const result = readPublication({ ...payload, publishedAt: new Date(payload.publishedAt) }, id);
+        if (result.kind !== "public") {
+          requiredFailures++;
+          continue;
+        }
+        const verdict = classify(payload, result.revision);
+        if (verdict.kind === "eligible") {
+          const { title, topics } = verdict.seo;
+          entries.push({ id, revisionId: result.revision.id, path: authoredPath(id), title, topics, lastmod: result.revision.publishedAt });
+        } else if (verdict.kind === "ineligible") ineligible++;
+        else unresolved++;
+      } catch {
+        requiredFailures++;
+      }
+    }
+    if (rows[0].available > 0 && !last) return { kind: "unavailable" };
+    return { kind: "page", entries, inspected, ineligible, unresolved, requiredFailures,
+      next: rows[0].available > inspected ? last : null };
+  } catch {
+    return { kind: "unavailable" };
+  }
+}
+
+// Route addresses are ranges, not persisted publication state. A later shard read
+// revalidates every identity. Headroom absorbs ordinary insertions between reads.
+export const communityShardSize = 256;
+export const maxCommunityShards = 256;
+const boundaryQuery = `
+  WITH RECURSIVE boundaries(id, position) AS (
+    SELECT NULL::uuid, 0
+    UNION ALL
+    SELECT next.id, b.position + 1
+    FROM boundaries b CROSS JOIN LATERAL (
+      SELECT id FROM public.authored_problem
+      WHERE ${cursorPredicate("b.id")}
+      ORDER BY id LIMIT 1 OFFSET ${communityShardSize - 1}
+    ) next
+    WHERE b.position < ${maxCommunityShards}
+  )
+  SELECT id FROM boundaries WHERE position > 0 ORDER BY position
+`;
+
+export async function readCommunityBoundaries(pool: Pick<Pool, "query">): Promise<string[] | null> {
+  try {
+    const query = { text: boundaryQuery, query_timeout: 5000 };
+    const { rows } = await pool.query<{ id: string }>(query);
+    return rows.length < maxCommunityShards ? rows.map(({ id }) => id) : null;
+  } catch {
+    return null;
   }
 }
