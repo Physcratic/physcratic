@@ -1,7 +1,6 @@
 import "server-only";
 
-import { z } from "zod";
-import { authoredDocumentSchema } from "./problem-authoring";
+import type { AuthoredDocument } from "./problem-authoring";
 import { physicsTagLabels } from "./physics-taxonomy";
 
 export const authoredSeoEnabled = (env: Record<string, string | undefined> = process.env) =>
@@ -9,17 +8,7 @@ export const authoredSeoEnabled = (env: Record<string, string | undefined> = pro
 
 export const authoredPath = (problemId: string) => `/dashboard/authored/${problemId.toLowerCase()}`;
 
-const inputSchema = z.object({
-  title: authoredDocumentSchema.shape.title,
-  topicTags: authoredDocumentSchema.shape.topicTags,
-  context: authoredDocumentSchema.shape.context,
-  sections: authoredDocumentSchema.shape.sections,
-  provenanceKind: z.enum(["original", "authorized"]),
-  rightsDeclared: z.literal(true),
-  sourceForValidation: z.string().max(2000).nullable(),
-});
-
-type Block = z.infer<typeof authoredDocumentSchema.shape.context>[number];
+type Block = AuthoredDocument["context"][number];
 
 const normalize = (text: string) => text.normalize("NFKC").replace(/\s+/gu, " ").trim();
 const unsafeText = /<\/?[a-z][^>]*>|[\u0000-\u0008\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/iu;
@@ -29,15 +18,21 @@ const placeholder = /^(?:test|placeholder|draft|todo|untitled|lorem ipsum|coming
 function tokens(blocks: Block[]): [kind: "text" | "math", value: string][] {
   return blocks.flatMap(block => {
     if (block.kind === "image") return [];
-    if (block.kind === "math") return [["math", normalize(block.latex)]];
+    if (block.kind === "math") return [["math", block.latex]];
     return block.spans.map(span => span.kind === "math"
-      ? ["math", normalize(span.latex)]
+      ? ["math", span.latex]
       : ["text", normalize(span.text)]);
-  }).filter((item): item is [kind: "text" | "math", value: string] => !!item[1]);
+  }).filter((item): item is [kind: "text" | "math", value: string] => !!item[1].trim());
 }
 
-function validSource(source: string | null) {
-  const value = source?.trim();
+function tokensByBlock(block: Block) {
+  if (block.kind === "text") return [block.kind, block.spans];
+  if (block.kind === "math") return [block.kind, block.latex];
+  return [block.kind, block.mediaId];
+}
+
+function validSource(source: string) {
+  const value = source.trim();
   if (!value || unsafeText.test(value) || /^(?:javascript|data):/i.test(value)) return false;
   if (!/^(?:https?:|www\.|[a-z][a-z0-9+.-]*:\/\/)/i.test(value)) return true;
   if (!/^(?:https?:\/\/|www\.)\S+$/i.test(value)) return false;
@@ -49,14 +44,13 @@ function validSource(source: string | null) {
   }
 }
 
-export function authoredDiscoveryFields(input: unknown) {
-  const result = inputSchema.safeParse(input);
-  if (!result.success) return null;
-  const { context, sections, provenanceKind, sourceForValidation, topicTags } = result.data;
-  const title = normalize(result.data.title);
+export function authoredDiscoveryFields(doc: AuthoredDocument) {
+  const { context, sections, provenance, topicTags } = doc;
+  const title = normalize(doc.title);
   const topics = physicsTagLabels(topicTags, "topic");
   if (!title || !/\p{L}/u.test(title) || unsafeText.test(title) || placeholder.test(title) || title.match(link) ||
-      !topics.length || (provenanceKind === "authorized" && !validSource(sourceForValidation))) return null;
+      !topics.length || !provenance.rightsDeclaration.trim() ||
+      (provenance.kind === "authorized" && !validSource(provenance.source))) return null;
 
   const lead = tokens(context);
   const groups = sections.map(section => ({
@@ -78,10 +72,17 @@ export function authoredDiscoveryFields(input: unknown) {
   for (const value of prose) occurrences.set(value, (occurrences.get(value) ?? 0) + 1);
   if (prose.length >= 3 && [...occurrences.values()].some(count => count > prose.length / 2)) return null;
 
-  // Use every normalized token for deduplication, even when the description is truncated.
-  // The block order and part boundaries matter, and math remains case-sensitive.
-  const fingerprint = JSON.stringify([lead, groups]);
-  const description = normalize(statement.map(([, value]) => value).join(" ").replace(link, ""));
+  // Keep Unicode and whitespace verbatim in the fingerprint. Even prose can
+  // contain math notation. Media without a verified identity never suppresses a URL.
+  const fingerprint = doc.attachments.length ? null : JSON.stringify([
+    context.map(tokensByBlock),
+    sections.map(section => [
+      section.title,
+      section.blocks.map(tokensByBlock),
+      section.parts.map(part => [part.label, part.blocks.map(tokensByBlock)]),
+    ]),
+  ]);
+  const description = statement.map(([, value]) => value).join(" ").replace(link, "").replace(/\s+/gu, " ").trim();
   if (!description) return null;
   const characters = Array.from(description);
   return {

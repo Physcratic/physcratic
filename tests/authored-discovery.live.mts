@@ -2,10 +2,12 @@
 // AUTHORING_TEST_DATABASE_URL must name the disposable authoring test database.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
-import { Pool } from "pg";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { Pool, type QueryConfig } from "pg";
 import { authoredSeoEnabled } from "../lib/authored-discovery.ts";
 import { readAuthoredDiscovery } from "../lib/authored-discovery-server.ts";
 import { publicSolutionPolicy } from "../lib/authored-solution-policy.ts";
@@ -41,6 +43,9 @@ const bots = ["Mozilla/5.0 (X11; Linux x86_64) Chrome/154.0.0.0", "Googlebot/2.1
 const privateValues = [owner, reader, hidden, "99182.7654321", "ownerId", "community_restriction", "permission denied", loginPassword];
 
 const node = process.execPath;
+const browserTools = process.env.AUTHORED_DISCOVERY_BROWSER_TOOLS;
+const browserEvidence: object[] = [];
+let closeBrowser: (() => Promise<void>) | undefined;
 let server: ReturnType<typeof spawn> | undefined;
 let checks = 0;
 let currentId = "";
@@ -139,11 +144,340 @@ function checkEmpty(result: Awaited<ReturnType<typeof get>>, expected: number) {
   if (!result.rsc) ok(result.status === expected, `document status (${result.agent}) ${result.status}, expected ${expected}`);
   for (const value of [titleA, titleB, textA, textB, "LearningResource", 'rel="canonical"']) ok(!result.body.includes(value), "no problem-specific failure output");
 }
+async function chromiumDocuments() {
+  if (!browserTools) return null;
+  const { chromium } = createRequire(join(browserTools, "package.json"))("playwright");
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+  });
+  closeBrowser = () => browser.close();
+  const visit = async (id: string, status: number, memberCookie?: string) => {
+    const context = await browser.newContext();
+    try {
+      await context.route("**/*", route =>
+        new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      if (memberCookie) {
+        await context.addCookies([{ name: "better-auth.session_token", value: memberCookie.split("=", 2)[1], url: origin }]);
+      }
+      const page = await context.newPage();
+      const response = await page.goto(`${origin}/dashboard/authored/${id}`);
+      ok(response?.status() === status, `Chromium document status ${status}`);
+      const cache = response?.headers()["cache-control"] ?? "";
+      ok(cache.includes("private") && cache.includes("no-store"), "Chromium document private no-store");
+      if (status === 200) {
+        await page.getByText("Find x.", { exact: true }).waitFor();
+        await page.locator("math").first().waitFor({ state: "attached" });
+        await page.getByRole("heading", { name: memberCookie ? "Submit an answer" : "Sign in to practise" }).waitFor();
+        ok((await page.locator('link[rel="canonical"]').getAttribute("href"))?.endsWith(`/${id}`), "Chromium current canonical");
+      } else {
+        const body = await page.locator("body").innerText();
+        ok(![titleA, textA, titleB, textB, ...privateValues].some(value => body.includes(value)), "Chromium error has no private or stale content");
+        ok(await page.locator('link[rel="canonical"], meta[property="og:url"]').count() === 0, "Chromium error has no positive discovery metadata");
+      }
+      browserEvidence.push({ viewer: memberCookie ? "verified" : "guest", status, cache });
+    } finally {
+      await context.close();
+    }
+  };
+  const transitions = async () => {
+    const initial = "A trolley moves east across a marked floor.";
+    const updated = "A trolley moves west across a marked floor.";
+    const title = "Chromium transition fixture";
+    const { id, version } = await create(document(title, initial));
+    const path = `/dashboard/authored/${id}`;
+    const api = `/api/authored-problems/${id}`;
+    const context = await browser.newContext();
+    try {
+      await context.route("**/*", route =>
+        new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      const page = await context.newPage();
+      const second = await context.newPage();
+      const library = `${origin}/problems?collection=authored&q=${encodeURIComponent(title)}`;
+      const pathOf = (url: string) => new URL(url).pathname;
+      const isFlight = response => pathOf(response.url()) === path && response.request().headers().rsc === "1";
+      const linkOn = page => page.locator(`a[href="${path}"]`);
+      const browserFetch = (tab, url: string, headers: Record<string, string> = {}) =>
+        tab.evaluate(async ({ url, headers }) => {
+          const response = await fetch(url, { headers, cache: "no-store" });
+          return { status: response.status, cache: response.headers.get("cache-control") ?? "", body: await response.text() };
+        }, { url, headers });
+      const record = (scenario: string, result: { status: number; cache: string; body: string }, status: number, prohibited: string[]) => {
+        ok(result.status === status && /private.*no-store/.test(result.cache), scenario);
+        ok(![...prohibited, ...privateValues].some(value => result.body.includes(value)), `${scenario}: safe response`);
+        browserEvidence.push({ scenario, status, cache: result.cache });
+        return result.body;
+      };
+      const navigate = async (tab, scenario: string) => {
+        const flight = tab.waitForResponse(isFlight);
+        await linkOn(tab).click();
+        const response = await flight;
+        const cache = response.headers()["cache-control"] ?? "";
+        ok(response.status() === 200 && /private.*no-store/.test(cache) &&
+          response.headers()["content-type"].includes("text/x-component"), `${scenario}: Flight transport`);
+        browserEvidence.push({ scenario, status: response.status(), cache, flight: true });
+      };
+      const focus = () => page.evaluate(() => window.dispatchEvent(new Event("focus")));
+
+      for (const tab of [page, second]) {
+        let prefetches = 0;
+        tab.on("request", request => { if (pathOf(request.url()) === path) prefetches++; });
+        await tab.goto(library);
+        await linkOn(tab).scrollIntoViewIfNeeded();
+        await linkOn(tab).hover();
+        await pause(700);
+        ok(prefetches === 0, "authored card did not prefetch on mount or hover");
+      }
+      await page.evaluate(() => { document.documentElement.dataset.navigationMarker = "present"; });
+      await navigate(page, "client navigation");
+      await page.getByText(initial, { exact: true }).waitFor();
+      ok(await page.evaluate(() => document.documentElement.dataset.navigationMarker) === "present", "same browser document after navigation");
+      browserEvidence.push({ scenario: "authored card viewport and hover", requests: 0 });
+
+      const next = document(title, updated);
+      const saved = await author("update", { version, content: next, privateParts: privateParts(next, hidden) }, 200, id);
+      const published = await author("publish", { version: saved.version }, 200, id);
+      ok(record("republish API", await browserFetch(page, api), 200, [initial]).includes(updated), "fresh API reads new revision");
+      await page.bringToFront();
+      await focus();
+      await page.getByText(/A new revision is published/).waitFor();
+      await page.getByRole("button", { name: "Reload current problem" }).click();
+      await page.getByText(updated, { exact: true }).waitFor();
+      ok((await page.reload())?.status() === 200, "document reload after republish");
+      await page.getByText(updated, { exact: true }).waitFor();
+      ok(await page.getByText(initial, { exact: true }).count() === 0, "reloaded document has only the new statement");
+
+      await admin.query(`REVOKE SELECT (kind, restricted, problem_id, user_id) ON community_restriction FROM ${login}`);
+      try {
+        record("failed recheck API", await browserFetch(page, api), 503, [initial, updated, title]);
+        await focus();
+        await page.getByText(/could not confirm the current publication/).waitFor();
+        ok(await page.getByText(updated, { exact: true }).count() === 0, "open reader hides failed statement");
+        record("failed Flight payload", await browserFetch(second, path, { RSC: "1" }), 200,
+          [initial, updated, title, "LearningResource"]);
+        await navigate(second, "failed client navigation");
+      } finally {
+        await admin.query(`GRANT SELECT (kind, restricted, problem_id, user_id) ON community_restriction TO ${login}`);
+      }
+
+      await second.goto(library);
+      await linkOn(second).waitFor();
+      await page.bringToFront();
+      await page.reload();
+      await page.getByText(updated, { exact: true }).waitFor();
+      const prefetch = () => browserFetch(second, path, { RSC: "1", "Next-Router-Prefetch": "1" });
+      const earlierPrefetch = record("public prefetch", await prefetch(), 200, [initial]);
+      await author("unpublish", { version: published.version }, 200, id);
+      record("withdrawn prefetch", await prefetch(), 200, [initial, updated, title, "LearningResource"]);
+      browserEvidence.push({ scenario: "public prefetch included statement", result: earlierPrefetch.includes(updated) });
+      record("withdrawn recheck API", await browserFetch(page, api), 404, [initial, updated, title]);
+      await focus();
+      await page.getByText(/Its statement is hidden/).waitFor();
+      ok(await page.getByText(updated, { exact: true }).count() === 0, "open reader hides withdrawn statement");
+      record("withdrawn Flight payload", await browserFetch(second, path, { RSC: "1" }), 200,
+        [initial, updated, title, "LearningResource"]);
+      await navigate(second, "withdrawn client navigation");
+      await second.getByRole("heading", { name: "Page not found" }).waitFor();
+      const withdrawnDocument = await page.reload();
+      ok(withdrawnDocument?.status() === 404 && /private.*no-store/.test(withdrawnDocument.headers()["cache-control"] ?? ""),
+        "document reload after withdrawal");
+      ok(await page.getByText(updated, { exact: true }).count() === 0, "withdrawn document has no prior statement");
+    } finally {
+      await context.close();
+    }
+  };
+  return { visit, transitions };
+
+}
 async function count() {
   const { rows } = await admin.query<{ count: number }>(`SELECT coalesce(sum(calls), 0)::int AS count
     FROM pg_stat_statements WHERE userid = (SELECT oid FROM pg_roles WHERE rolname = $1)
       AND query LIKE '%candidate_keys AS MATERIALIZED%'`, [login]);
   return rows[0].count;
+}
+
+const screeningEvidence: object[] = [];
+const targetText = "A body rolls down an inclined plane.";
+const fixtureId = (n: number) => `00000000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
+async function seed(id: string, content: AuthoredDocument, publishedAt: string | null = null) {
+  const revisionId = randomUUID();
+  const client = await admin.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("INSERT INTO authored_problem(id, slug, owner_id) VALUES($1, $2, $3)", [id, id, owner]);
+    for (const v of content.attachments) {
+      await client.query(`INSERT INTO author_media(id, problem_id, purpose, pathname, filename, media_type, bytes, sha256, state)
+        VALUES($1,$2,$3,$4,'diagram.png','image/png',1,$5,'ready')`,
+        [v.id, id, v.purpose, v.id, createHash("sha256").update(v.id).digest("hex")]);
+      await client.query("INSERT INTO author_revision_media(revision_id, problem_id, media_id, purpose) VALUES($1,$2,$3,$4)",
+        [revisionId, id, v.id, v.purpose]);
+    }
+    for (const part of content.sections.flatMap(s => s.parts)) {
+      await client.query("INSERT INTO authored_revision_part(revision_id,part_id,answer_mode) VALUES($1,$2,$3)",
+        [revisionId, part.id, part.answerMode]);
+      await client.query("INSERT INTO authored_revision_private_part(revision_id,part_id,answer_mode,data) VALUES($1,$2,$3,$4)",
+        [revisionId, part.id, part.answerMode, { partId: part.id, key: { kind: part.answerMode }, hints: [], solution: [] }]);
+    }
+    await client.query(`INSERT INTO authored_revision(id,problem_id,number,content,published_at)
+      VALUES($1,$2,1,$3,coalesce($4::timestamptz,now()))`, [revisionId, id, content, publishedAt]);
+    await client.query("UPDATE authored_problem SET state='published', published_revision_id=$2 WHERE id=$1", [id, revisionId]);
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  } finally {
+    client.release();
+  }
+}
+
+async function archive() {
+  await admin.query("UPDATE authored_problem SET state='archived' WHERE state='published'");
+}
+
+async function padded(title: string, bytes: number) {
+  const doc = document(title, targetText);
+  const padding = Array.from({ length: 4 }, () => text(""));
+  doc.context.push(...padding);
+  const { rows: [{ size }] } = await admin.query("SELECT octet_length(($1::jsonb)::text) AS size", [doc]);
+  let remaining = bytes - size;
+  for (const block of padding) {
+    const amount = Math.min(remaining, 11_000);
+    block.spans[0].text = "z".repeat(amount);
+    remaining -= amount;
+  }
+  assert.equal(remaining, 0);
+  return doc;
+}
+
+async function screeningRegression() {
+  await archive();
+  const target = fixtureId(9000);
+  const candidate = (title: string) => document(title, targetText);
+  await seed(target, candidate("Screening target"));
+  const duplicate = fixtureId(1);
+  await seed(duplicate, candidate("Malformed predecessor"));
+  await admin.query("ALTER TABLE authored_revision DISABLE TRIGGER authored_revision_immutable");
+  try {
+    await admin.query(`UPDATE authored_revision SET content=jsonb_set(content,'{methodTags}','false') WHERE problem_id=$1`, [duplicate]);
+  } finally {
+    await admin.query("ALTER TABLE authored_revision ENABLE TRIGGER authored_revision_immutable");
+  }
+  checkPublic(await get(target), "Screening target", targetText, true, target);
+  checkEmpty(await get(duplicate), 500);
+  const invalidDate = fixtureId(9);
+  await seed(invalidDate, candidate("Invalid date predecessor"), "infinity");
+  checkEmpty(await get(invalidDate), 500);
+  checkPublic(await get(target), "Screening target", targetText, true, target);
+
+  const representative = fixtureId(2);
+  await seed(representative, candidate("Exact predecessor"));
+  checkPublic(await get(target), "Screening target", targetText, false, target);
+  await admin.query("UPDATE authored_problem SET state='archived',published_revision_id=NULL WHERE id=$1", [representative]);
+  checkEmpty(await get(representative), 404);
+  checkPublic(await get(target), "Screening target", targetText, true, target);
+
+  for (const n of [3, 4]) {
+    const diagram = candidate(`Diagram fixture ${n}`);
+    const mediaId = randomUUID();
+    diagram.attachments.push({ id: mediaId, purpose: "statement-image" });
+    diagram.context.push({ id: randomUUID(), kind: "image", mediaId, alt: "Inclined plane diagram", caption: "" });
+    await seed(fixtureId(n), diagram);
+    checkPublic(await get(fixtureId(n)), diagram.title, targetText, true, fixtureId(n));
+  }
+  for (const [n, notation] of [[5, "x²=4"], [6, "x2=4"]] as const) {
+    const mathDoc = candidate(`Math fixture ${n}`);
+    mathDoc.context.push(math(notation));
+    await seed(fixtureId(n), mathDoc);
+    checkPublic(await get(fixtureId(n)), mathDoc.title, targetText, true, fixtureId(n));
+  }
+
+  for (const n of [7, 8]) {
+    const doc = candidate(`Part layout fixture ${n}`);
+    const extra = text("Show your working.");
+    const [part] = doc.sections[0].parts;
+    if (n === 7) part.blocks.push(extra);
+    else doc.sections[0].parts.push({ ...part, id: randomUUID(), blocks: [extra] });
+    await seed(fixtureId(n), doc);
+    checkPublic(await get(fixtureId(n)), doc.title, targetText, true, fixtureId(n));
+  }
+
+  await archive();
+  await admin.query("UPDATE authored_problem SET state='published' WHERE id=$1", [target]);
+  for (let i = 100; i <= 166; i++) {
+    const doc = document(`Screened fixture ${i}`, `An unrelated synthetic statement numbered ${i}.`);
+    await seed(fixtureId(i), doc);
+    const count = i - 98;
+    if ([63, 64, 65, 68].includes(count)) {
+      checkPublic(await get(target), "Screening target", targetText, count <= 64, target);
+      screeningEvidence.push({ publishedKeysIncludingTarget: count, documentStatus: 200, indexable: count <= 64 });
+    }
+  }
+  checkPublic(await get(fixtureId(100)), "Screened fixture 100", "An unrelated synthetic statement numbered 100.", true, fixtureId(100));
+
+  const explain = async (problemId: string, scenario: string) => {
+    const client = await runtime.connect();
+    try {
+      await client.query("BEGIN READ ONLY; SET LOCAL statement_timeout='5s'");
+      let statement: QueryConfig | undefined;
+      const inspect = async (query: QueryConfig) => {
+        statement = query;
+        return client.query(query);
+      };
+      const result = await readAuthoredDiscovery({ query: inspect as typeof runtime.query }, problemId);
+      assert.equal(result.kind, "public");
+      assert.match(statement?.text ?? "", /candidate_keys AS MATERIALIZED/);
+      assert.ok(statement);
+      const { rows } = await client.query(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${statement.text}`, statement.values);
+      const [plan] = rows[0]["QUERY PLAN"];
+      type Plan = { "Node Type": string; "Subplan Name"?: string; "Index Name"?: string; "Actual Rows": number; "Actual Loops": number; Plans?: Plan[] };
+      function nodes(p: Plan): Plan[] { return [p, ...(p.Plans ?? []).flatMap(nodes)]; }
+      const steps = nodes(plan.Plan);
+      const limit = steps.find(p => p["Node Type"] === "Limit");
+      ok(!!limit && limit["Actual Rows"] <= 64 && limit["Actual Loops"] === 1, "one bounded published-key window");
+      screeningEvidence.push({
+        scenario, keys: limit?.["Actual Rows"], index: steps.filter(p => p["Index Name"]).map(p => p["Index Name"]),
+        buffers: plan.Plan["Shared Hit Blocks"] + plan.Plan["Shared Read Blocks"], executionMs: plan["Execution Time"],
+        revisionRows: steps.filter(p => p["Index Name"]?.startsWith("authored_revision"))
+          .map(p => ({ perLoop: p["Actual Rows"], loops: p["Actual Loops"] })),
+      });
+    } finally {
+      await client.query("ROLLBACK").finally(() => client.release());
+    }
+  };
+  await admin.query(`INSERT INTO authored_problem(id,slug,owner_id,state)
+    SELECT gen_random_uuid(), 'historical-' || n, $1, 'archived' FROM generate_series(1,10000) n;
+  `.trim(), [owner]);
+  await admin.query("ANALYZE authored_problem; ANALYZE authored_revision; ANALYZE community_restriction");
+  await explain(target, "count overflow with 10000 archived keys");
+
+  await archive();
+  await admin.query("UPDATE authored_problem SET state='published' WHERE id=$1", [target]);
+  const { rows: [{ targetBytes }] } = await admin.query('SELECT octet_length(content::text) AS "targetBytes" FROM authored_revision WHERE problem_id=$1', [target]);
+  for (let i = 200; i < 215; i++) await seed(fixtureId(i), await padded(`Aggregate fixture ${i}`, 32768));
+  for (const [i, delta] of [-1, 0, 1].entries()) {
+    const id = fixtureId(220 + i);
+    await seed(id, await padded(`Aggregate edge ${i}`, 32768 - targetBytes + delta));
+    const { rows: [{ bytes }] } = await admin.query(`SELECT sum(octet_length(r.content::text))::int AS bytes
+      FROM authored_problem p JOIN authored_revision r ON r.id=p.published_revision_id WHERE p.state='published'`);
+    assert.equal(bytes, 524288 + delta);
+    checkPublic(await get(target), "Screening target", targetText, delta <= 0, target);
+    screeningEvidence.push({ bytes, documentStatus: 200, indexable: delta <= 0 });
+    if (delta === 0) await explain(target, "exact aggregate byte cap");
+    await admin.query("UPDATE authored_problem SET state='archived' WHERE id=$1", [id]);
+  }
+  const oversized = fixtureId(250);
+  await seed(oversized, await padded("Oversized predecessor", 32769));
+  checkPublic(await get(target), "Screening target", targetText, true, target);
+  checkPublic(await get(oversized), "Oversized predecessor", targetText, false, oversized);
+
+  // Inject a screening-only failure at the query boundary. Both fallback reads are real restricted LOGIN queries.
+  const fallback = async (query: QueryConfig) => {
+    if (query.text.includes("candidate_keys")) throw new Error("synthetic screening failure");
+    return runtime.query(query);
+  };
+  const publicFallback = await readAuthoredDiscovery({ query: fallback as typeof runtime.query }, target);
+  ok(publicFallback.kind === "public" && publicFallback.seo === null, "fresh required-only fallback after optional failure");
+  assert.deepEqual(await readAuthoredDiscovery({ query: fallback as typeof runtime.query }, unknown), { kind: "absent" });
 }
 
 try {
@@ -205,6 +539,12 @@ try {
   await admin.query("ALTER TABLE fixture_restriction RENAME TO community_restriction");
   await start(true);
 
+  const browser = await chromiumDocuments();
+  if (browser) {
+    await browser.visit(shortProblem.id, 200);
+    await browser.visit(shortProblem.id, 200, cookie);
+    await browser.visit(draft.id, 404);
+  }
   const session = await fetch(origin + "/api/auth/get-session", { headers: { cookie } });
   ok((await session.json())?.user?.id === reader, `real signed fixture session (${session.status}): ${log}`);
   for (const [agent, member] of [[bots[0], cookie], [bots[1], undefined]] as const) {
@@ -231,6 +571,10 @@ try {
   await admin.query("DELETE FROM community_restriction WHERE kind='user'");
   await admin.query("INSERT INTO community_restriction(kind,target_id,problem_id,restricted,version) VALUES('problem',$1::uuid::text,$1::uuid,true,1)", [current.id]);
   for (const agent of bots) checkEmpty(await get(current.id, agent), 404);
+  const restrictedApi = await fetch(`${origin}/api/authored-problems/${current.id}`, { headers: { cookie } });
+  ok(restrictedApi.status === 404 && (restrictedApi.headers.get("cache-control") ?? "").includes("no-store"),
+    "signed-in statement recheck respects a problem restriction");
+  assert.deepEqual(await restrictedApi.json(), { error: "Problem not found." });
   await admin.query("DELETE FROM community_restriction WHERE kind='problem'");
   await admin.query("UPDATE authored_problem SET owner_id=$2 WHERE id=$1", [current.id, deleted]);
   checkPublic(await get(current.id), titleA, textA, false, current.id);
@@ -270,6 +614,7 @@ try {
     REVOKE UPDATE(id) ON authored_problem FROM ${login};`);
 
   await admin.query(`REVOKE SELECT (kind, restricted, problem_id, user_id) ON community_restriction FROM ${login}`);
+  if (browser) await browser.visit(current.id, 500, cookie);
   for (const agent of bots) checkEmpty(await get(current.id, agent), 500);
   checkEmpty(await get(current.id, bots[0], cookie, true), 500);
   await admin.query(`GRANT SELECT (kind, restricted, problem_id, user_id) ON community_restriction TO ${login};
@@ -288,9 +633,25 @@ try {
   }
   const restored = await get(current.id);
   checkPublic(restored, titleA, textA, current.id === orderedDuplicates[0], current.id);
-  if (process.env.AUTHORED_DISCOVERY_EVIDENCE === "true") console.log(JSON.stringify(observations, null, 2));
+  for (const table of ["authored_problem", "authored_revision"]) {
+    await admin.query(`REVOKE SELECT ON ${table} FROM ${login}`);
+    for (const agent of bots) checkEmpty(await get(current.id, agent), 500);
+    await admin.query(`GRANT SELECT ON ${table} TO ${login}`);
+  }
+  if (browser) {
+    // The existing collection also resolves statement media. Keep its fixture
+    // grants separate from the restricted-role reader checks above.
+    await admin.query(`GRANT SELECT ON author_media,author_revision_media TO ${login}`);
+    await browser.transitions();
+    await admin.query(`REVOKE SELECT ON author_media,author_revision_media FROM ${login}`);
+  }
+  await screeningRegression();
+  if (process.env.AUTHORED_DISCOVERY_EVIDENCE === "true") {
+    console.log(JSON.stringify({ documents: observations, chromium: browserEvidence, screening: screeningEvidence }, null, 2));
+  }
   console.log(`authored-discovery.live: ${checks} checks passed. Real restricted LOGIN, 1 query per eligible document, 8 parallel requests / 8 statements, 0 disabled discovery queries. Browser and Googlebot document 200/404/500, private/no-store.`);
 } finally {
+  await closeBrowser?.();
   await stop();
   await runtime.end();
   await admin.end();

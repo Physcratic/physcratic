@@ -5,99 +5,140 @@ import { authoredDiscoveryFields, type AuthoredDiscoveryFields } from "./authore
 import { revisionSolutionColumns } from "./authored-solution-policy";
 import { publicStudentRevision, type PublicRevision } from "./authored-student";
 
-// The outer result separates absence, a broken publication pointer, and a saturated pilot.
-// The target and the bounded deduplication inputs share one PostgreSQL statement snapshot.
-const discoveryQuery = `
+const publication = `
   WITH target AS MATERIALIZED (
-    SELECT p.id, p.published_revision_id,
-      p.owner_id = '__physcratic_deleted_principal_v1__' OR EXISTS (
-        SELECT 1 FROM public.community_restriction c
-        WHERE c.kind = 'user' AND c.user_id = p.owner_id AND c.restricted
-      ) AS ineligible
+    SELECT p.id AS "targetId", p.owner_id = '__physcratic_deleted_principal_v1__' OR EXISTS (
+      SELECT 1 FROM public.community_restriction c
+      WHERE c.kind = 'user' AND c.user_id = p.owner_id AND c.restricted
+    ) AS ineligible, r.id, r.problem_id AS "problemId", r.number, r.schema_version AS "schemaVersion",
+      r.content, r.published_at AS "publishedAt", ${revisionSolutionColumns}
     FROM public.authored_problem p
+    LEFT JOIN public.authored_revision r ON r.id = p.published_revision_id AND r.problem_id = p.id
     WHERE p.id = $1::uuid AND p.state = 'published' AND NOT EXISTS (
       SELECT 1 FROM public.community_restriction c
       WHERE c.kind = 'problem' AND c.problem_id = p.id AND c.restricted
     )
-  ), candidate_keys AS MATERIALIZED (
-    SELECT p.id, p.published_revision_id
-    FROM public.authored_problem p
-    JOIN public.authored_revision r ON r.id = p.published_revision_id AND r.problem_id = p.id
-    WHERE EXISTS (SELECT 1 FROM target WHERE NOT ineligible)
-      AND p.state = 'published' AND p.owner_id <> '__physcratic_deleted_principal_v1__'
-      AND NOT EXISTS (
-        SELECT 1 FROM public.community_restriction c
-        WHERE c.kind = 'problem' AND c.problem_id = p.id AND c.restricted
-      )
-      AND NOT EXISTS (
-        SELECT 1 FROM public.community_restriction c
-        WHERE c.kind = 'user' AND c.user_id = p.owner_id AND c.restricted
-      )
-    ORDER BY p.id
-    LIMIT 65
-  ), inputs AS MATERIALIZED (
-    SELECT k.id, r.id AS revision_id, r.schema_version,
-      jsonb_build_object(
-        'title', r.content->'title', 'topicTags', r.content->'topicTags',
-        'context', r.content->'context', 'sections', r.content->'sections',
-        'provenanceKind', r.content#>'{provenance,kind}',
-        'rightsDeclared', coalesce(btrim(r.content#>>'{provenance,rightsDeclaration}'), '') <> '',
-        'sourceForValidation', CASE WHEN r.content#>>'{provenance,kind}' = 'authorized'
-          THEN r.content#>>'{provenance,source}' END
-      ) AS input
-    FROM candidate_keys k
-    JOIN public.authored_revision r ON r.id = k.published_revision_id AND r.problem_id = k.id
-    WHERE (SELECT count(*) FROM candidate_keys) <= 64
-  ), sized AS MATERIALIZED (
-    SELECT *, octet_length(input::text) AS bytes FROM inputs
   )
-  SELECT t.ineligible, r.id, r.problem_id AS "problemId", r.number, r.schema_version AS "schemaVersion",
-    r.content, r.published_at AS "publishedAt", ${revisionSolutionColumns},
-    CASE WHEN (SELECT count(*) FROM candidate_keys) <= 64
-      AND (SELECT coalesce(sum(bytes), 0) FROM sized WHERE bytes <= 32768) <= 524288
-    THEN (SELECT coalesce(jsonb_agg(jsonb_build_object(
-      'problemId', id, 'revisionId', revision_id, 'schemaVersion', schema_version,
-      'input', CASE WHEN bytes <= 32768 THEN input END
-    ) ORDER BY id), '[]'::jsonb) FROM sized) END AS candidates
-  FROM target t
-  LEFT JOIN public.authored_revision r ON r.id = t.published_revision_id AND r.problem_id = t.id
 `;
 
-type DiscoveryRow = {
-  id: string | null;
-  ineligible: boolean;
-  candidates: Array<{ problemId: string; revisionId: string; schemaVersion: number; input: unknown }> | null;
-};
+// Only lower UUIDs can represent an exact duplicate. Bound published keys before
+// joining revisions or checking their restrictions, even if most keys are ineligible.
+const discoveryQuery = publication + `
+  , candidate_keys AS MATERIALIZED (
+    SELECT k.*
+    FROM target t
+    CROSS JOIN LATERAL (
+      SELECT p.id, p.owner_id, p.published_revision_id
+      FROM public.authored_problem p
+      WHERE p.state = 'published' AND p.id < t."targetId"
+      ORDER BY p.id
+      LIMIT 64
+    ) k
+    WHERE t.id IS NOT NULL AND NOT t.ineligible
+      AND t.content->'attachments' = '[]'::jsonb
+      AND octet_length(t.content::text) <= 32768
+  ), sized AS MATERIALIZED (
+    SELECT r.id, r.problem_id AS "problemId", r.number, r.schema_version AS "schemaVersion", r.content,
+      extract(epoch FROM r.published_at)::double precision * 1000 AS "publishedAtMs",
+      ${revisionSolutionColumns}, octet_length(r.content::text) AS bytes
+    FROM candidate_keys k
+    JOIN public.authored_revision r ON r.id = k.published_revision_id AND r.problem_id = k.id
+    CROSS JOIN target t
+    WHERE (SELECT count(*) FROM candidate_keys) < 64 AND r.schema_version = 1 AND isfinite(r.published_at)
+      AND k.owner_id <> '__physcratic_deleted_principal_v1__'
+      AND r.content->'attachments' = '[]'::jsonb
+      AND (r.content#>'{context,0,kind}', r.content#>'{context,0,spans}', r.content#>'{context,0,latex}')
+        IS NOT DISTINCT FROM
+        (t.content#>'{context,0,kind}', t.content#>'{context,0,spans}', t.content#>'{context,0,latex}')
+      AND NOT EXISTS (
+        SELECT 1 FROM public.community_restriction c
+        WHERE c.kind = 'problem' AND c.problem_id = k.id AND c.restricted
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM public.community_restriction c
+        WHERE c.kind = 'user' AND c.user_id = k.owner_id AND c.restricted
+      )
+  )
+  SELECT t.*, CASE
+    WHEN (SELECT count(*) FROM candidate_keys) < 64
+      AND octet_length(t.content::text) <= 32768
+      AND octet_length(t.content::text) +
+        (SELECT coalesce(sum(bytes), 0) FROM sized WHERE bytes <= 32768) <= 524288
+    THEN (SELECT coalesce(jsonb_agg(to_jsonb(sized) - 'bytes'), '[]'::jsonb) FROM sized WHERE bytes <= 32768)
+  END AS candidates
+  FROM target t
+`;
+
+type PublicationResult = { kind: "absent" } | { kind: "unavailable" } | { kind: "public"; revision: PublicRevision };
 
 export type AuthoredDiscoveryResult =
-  | { kind: "absent" }
-  | { kind: "unavailable" }
+  | Exclude<PublicationResult, { kind: "public" }>
   | { kind: "public"; revision: PublicRevision; seo: AuthoredDiscoveryFields | null };
 
+type Candidate = { problemId: string; publishedAtMs: number };
+type DiscoveryRow = { id: string | null; ineligible: boolean; candidates?: Candidate[] | null };
+
+function screeningRevision(row: Candidate) {
+  try {
+    return publicStudentRevision({ ...row, publishedAt: new Date(row.publishedAtMs) }, row.problemId);
+  } catch {
+    return null;
+  }
+}
+
+function readPublication(row: DiscoveryRow | undefined, problemId: string): PublicationResult {
+  if (!row) return { kind: "absent" };
+  if (!row.id) return { kind: "unavailable" };
+  return { kind: "public", revision: publicStudentRevision(row, problemId) };
+}
+
+export async function readAuthoredPublication(pool: Pick<Pool, "query">, problemId: string): Promise<PublicationResult> {
+  try {
+    const query = {
+      text: publication + " SELECT * FROM target", values: [problemId], query_timeout: 5000,
+    };
+    const { rows: [row] } = await pool.query<DiscoveryRow>(query);
+    return readPublication(row, problemId);
+  } catch {
+    return { kind: "unavailable" };
+  }
+}
+
 export async function readAuthoredDiscovery(pool: Pick<Pool, "query">, problemId: string): Promise<AuthoredDiscoveryResult> {
+  let row: DiscoveryRow | undefined;
   try {
     const query = { text: discoveryQuery, values: [problemId], query_timeout: 5000 };
-    const { rows: [row] } = await pool.query<DiscoveryRow>(query);
-    if (!row) return { kind: "absent" };
-    if (!row.id) return { kind: "unavailable" };
-    const revision = publicStudentRevision(row, problemId);
-    if (row.ineligible) return { kind: "public", revision, seo: null };
-    if (!row.candidates) return { kind: "unavailable" };
-    const target = row.candidates.find(candidate => candidate.problemId === problemId);
-    if (target?.revisionId !== revision.id) return { kind: "unavailable" };
-
-    const fields = authoredDiscoveryFields(target.input);
-    if (!fields) return { kind: "public", revision, seo: null };
-    // SQL orders candidates by UUID. Only an earlier eligible exact match can suppress this URL.
-    for (const candidate of row.candidates) {
-      if (candidate.problemId === problemId) break;
-      if (candidate.schemaVersion === 1 && authoredDiscoveryFields(candidate.input)?.fingerprint === fields.fingerprint)
-        return { kind: "public", revision, seo: null };
-    }
-    const { title, description, topics } = fields;
-    return { kind: "public", revision, seo: { title, description, topics } };
+    ({ rows: [row] } = await pool.query<DiscoveryRow>(query));
   } catch {
-    // Keep connection, SQL, permission and row-validation details out of HTTP and RSC.
+    // A screening statement can fail before yielding the target. Make one fresh
+    // publication-only read, with no positive metadata regardless of its outcome.
+    const result = await readAuthoredPublication(pool, problemId);
+    return result.kind === "public" ? { ...result, seo: null } : result;
+  }
+
+  let result: PublicationResult;
+  try {
+    result = readPublication(row, problemId);
+  } catch {
+    // A required row that failed validation must never reach the reader.
     return { kind: "unavailable" };
+  }
+  if (result.kind !== "public") return result;
+  const noindex = { ...result, seo: null };
+  if (row?.ineligible || !row?.candidates) return noindex;
+
+  try {
+    const fields = authoredDiscoveryFields(result.revision.content);
+    if (!fields) return noindex;
+    const { fingerprint, ...seo } = fields;
+    if (fingerprint !== null) {
+      for (const input of row.candidates) {
+        const candidate = screeningRevision(input);
+        if (candidate && authoredDiscoveryFields(candidate.content)?.fingerprint === fingerprint) return noindex;
+      }
+    }
+    return { ...result, seo };
+  } catch {
+    return noindex;
   }
 }
