@@ -63,11 +63,11 @@ test("a refused memory transport fails closed and never reaches the provider", a
   let calls = 0;
   t.mock.method(globalThis, "fetch", async () => { calls++; return Response.json({}); });
   const message = { to: "a@example.invalid", subject: "s", text: "t", html: "h", idempotencyKey: "k" };
-  await assert.rejects(deliverAuthEmail(message, { AUTH_EMAIL_TRANSPORT: "memory", VERCEL_ENV: "production", RESEND_API_KEY: "x", RESEND_EMAIL_DOMAIN: "example.invalid" }), /misconfigured/);
-  await assert.rejects(deliverAuthEmail(message, { AUTH_EMAIL_TRANSPORT: "memory", NODE_ENV: "production", RESEND_API_KEY: "x", RESEND_EMAIL_DOMAIN: "example.invalid" }), /misconfigured/);
+  await assert.rejects(deliverAuthEmail(message, url, { AUTH_EMAIL_TRANSPORT: "memory", VERCEL_ENV: "production", RESEND_API_KEY: "x", RESEND_EMAIL_DOMAIN: "example.invalid" }), /misconfigured/);
+  await assert.rejects(deliverAuthEmail(message, url, { AUTH_EMAIL_TRANSPORT: "memory", NODE_ENV: "production", RESEND_API_KEY: "x", RESEND_EMAIL_DOMAIN: "example.invalid" }), /misconfigured/);
   assert.equal(calls, 0);
   const before = authEmailOutbox().length;
-  await deliverAuthEmail(message, { AUTH_EMAIL_TRANSPORT: "memory", NODE_ENV: "test" });
+  await deliverAuthEmail(message, url, { AUTH_EMAIL_TRANSPORT: "memory", NODE_ENV: "test" });
   assert.equal(authEmailOutbox().length, before + 1);
   assert.equal(calls, 0);
 });

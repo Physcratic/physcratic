@@ -7,12 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { previewWorking, workingLimit } from "@/lib/latex-working";
 import { PlainMathCheck } from "./plain-math-check";
 
-export function MathWorkingEditor({ id, value, onChange, description, mode = "plain" }: {
+export function MathWorkingEditor({ id, value, onChange, description, mode = "plain", archiveCopy = false }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
   description: string;
   mode?: "plain" | "latex";
+  archiveCopy?: boolean;
 }) {
   const blocks = useMemo(() => previewWorking(value), [value]);
   return <Field>
@@ -33,7 +34,7 @@ export function MathWorkingEditor({ id, value, onChange, description, mode = "pl
         </div>
       </section>
     </div>
-    {mode === "plain" && <PlainMathCheck />}
+    {mode === "plain" && <PlainMathCheck archiveCopy={archiveCopy} />}
     <FieldDescription id={`${id}-help`}>{description}</FieldDescription>
   </Field>;
 }

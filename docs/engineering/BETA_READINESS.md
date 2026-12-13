@@ -1,3 +1,7 @@
+## Archive calculator copy (12 December 2026)
+
+Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
+
 ## Four answer key tolerances (12 December 2026)
 
 - **Problem.** An independent read-only check of the APhO keys against the official PDFs found four rows that reject a correct answer or accept a dimensionally wrong one. Each was confirmed from the official page and recalculated from the problem's own data before any edit. Nothing else was changed.
@@ -44,6 +48,10 @@
 - **Pinned files.** The four lists CI checks pass and list none of these files.
 - **Tests.** `lib/olympiad-key-alternatives.test.ts` gains seven two-value cases, three widened-band cases, the n_ion form and the note-only parts keeping no alternative. Typecheck, lint, `pnpm run test:server` (1670 pass, 0 fail) and `pnpm test:ui` (566 pass, 0 fail).
 
+
+## Google sign-in release reconciliation (11 December 2026)
+
+Draft PR #357 retains the main email verification success and failed-link recovery notices alongside the default-off Google controls. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) records the owner-side approvals, accepted installer and verifier pins, independent postflight, default-off deployment and individual Gmail activation. Keep the 3/10 limits, all 19 holds and the Integration fence. GitHub checks are authoritative for the final draft head.
 
 ## Olympiad keys accept the second official value (11 December 2026)
 
