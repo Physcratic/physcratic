@@ -15,6 +15,7 @@ import { PROFILE_PUBLICATION_POLICY_VERSION, profileHandleSchema } from "@/lib/c
 import { TERMS_VERSION } from "@/lib/terms";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { GoogleSignInButton, googleFeedback } from "@/components/account/google-sign-in";
 import { VerificationNotice } from "@/components/verification-notice";
 
 /** The account name sent at sign-up. With public profiles it is the username, trimmed. Otherwise it is the Name field. */
@@ -33,12 +34,15 @@ export function VerifiedNotice() {
   </div>;
 }
 
-export function AuthForm({ mode, returnTo, verified = false, verificationError, publicProfileSignup = false }: { mode: "sign-in" | "sign-up"; returnTo: string; verified?: boolean; verificationError?: string | null; publicProfileSignup?: boolean }) {
+export function AuthForm({ mode, returnTo, verified = false, verificationError, publicProfileSignup = false, googleEnabled = false, googleStatus }: { mode: "sign-in" | "sign-up"; returnTo: string; verified?: boolean; verificationError?: string | null; publicProfileSignup?: boolean; googleEnabled?: boolean; googleStatus?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [error, setErrorText] = useState("");
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [error, setErrorText] = useState(() => googleFeedback(googleStatus));
   // What the button under an error does: sign in instead, reset a password, jump to the Terms box, or try the same thing again.
-  const [fix, setFix] = useState<AuthFormFix>(null);
+  const [fix, setFix] = useState<AuthFormFix>(
+    () => mode === "sign-up" && googleStatus === "existing-account" ? "sign-in" : null,
+  );
   const setError = (text: string, next: AuthFormFix = null) => { setErrorText(text); setFix(next); };
   const showSignIn = (cause: Exclude<SignInCause, "unverified">) => setError(SIGN_IN_MESSAGES[cause].text, SIGN_IN_MESSAGES[cause].fix);
   const showSignUp = (cause: SignUpCause) => setError(SIGN_UP_MESSAGES[cause].text, SIGN_UP_MESSAGES[cause].fix);
@@ -49,7 +53,7 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError, 
   const linkMessage = linkFailure ? VERIFICATION_LINK_MESSAGES[linkFailure] : null;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || googleBusy) return;
     if (creating && !termsAccepted) {
       setError("The Terms of Service box is not ticked yet. Tick it, then tap Create account again.", "terms");
       return;
@@ -98,6 +102,48 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError, 
       setBusy(false);
     }
   }
+  async function continueWithGoogle() {
+    if (busy || googleBusy) return;
+    const form = document.getElementById("account-form");
+    if (!(form instanceof HTMLFormElement)) return;
+    const data = new FormData(form);
+    const name = signUpName(data, publicProfileSignup);
+    if (creating) {
+      if (!termsAccepted) {
+        setError("Accept the Terms of Service before signing up with Google.", "terms");
+        return;
+      }
+      if (publicProfileSignup ? !profileHandleSchema.safeParse(name).success : !name || name.length > 80) {
+        setError(publicProfileSignup ? "Choose a valid username before continuing." : "Enter your name before continuing.");
+        document.getElementById(publicProfileSignup ? "account-username" : "account-name")?.focus();
+        return;
+      }
+    }
+    setGoogleBusy(true);
+    setError("");
+    try {
+      const token = creating ? await getSignupCaptchaToken() : undefined;
+      const result = await authClient.signIn.social({
+        provider: "google", disableRedirect: true, requestSignUp: creating,
+        additionalData: { returnTo, ...(creating ? {
+          name, termsAccepted, termsVersion: TERMS_VERSION,
+          ...(publicProfileSignup ? { username: name, profileDisclosureVersion: PROFILE_PUBLICATION_POLICY_VERSION } : {}),
+        } : {}) },
+      }, { headers: token ? { "x-captcha-response": token } : undefined });
+      if (result.data?.url) {
+        window.location.assign(result.data.url);
+        return;
+      }
+      if (result.error?.status === 429) setError("Too many attempts. Wait a minute and try again.");
+      else if (result.error?.code === "TERMS_ACCEPTANCE_REQUIRED" || result.error?.code === "PROFILE_SIGNUP_REQUIRED")
+        setError("Reload the page to review the current signup requirements.", "reload");
+      else if (result.error?.code === "GOOGLE_CAPTCHA") setError("Account verification could not be completed. Please try again.");
+      else setError(googleFeedback("error"));
+    } catch {
+      setError(creating ? "We couldn’t start Google sign-up. Check your connection and try again." : googleFeedback("error"));
+    }
+    setGoogleBusy(false);
+  }
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10 font-sans">
       <div className="flex w-full max-w-[30rem] flex-col gap-6">
@@ -108,7 +154,7 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError, 
             <form id="account-form" method="post" onSubmit={submit} onKeyDown={(event) => {
               if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
             }}>
-              <fieldset disabled={busy}><FieldGroup className="gap-6">
+              <fieldset disabled={busy || googleBusy}><FieldGroup className="gap-6">
                 {!creating && verified && !linkMessage && <VerifiedNotice />}
                 {linkMessage && <Alert variant="destructive" role="alert" data-verification-link-error className="rounded-none"><CircleAlert aria-hidden="true" className="size-4" /><AlertTitle>{linkMessage.title}</AlertTitle><AlertDescription>{linkMessage.text}
                   <span className="mt-4 block"><Button type="button" variant="outline" className="min-h-11 bg-background" asChild={linkMessage.fix === "sign-up"} onClick={linkMessage.fix === "resend" ? () => setVerificationEmail("") : undefined}>
@@ -128,7 +174,9 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError, 
                   <Checkbox id="account-terms" className="relative top-3.5" name="termsAccepted" required checked={termsAccepted} onCheckedChange={(checked) => setTermsAccepted(checked === true)} aria-describedby="account-terms-description" />
                   <FieldContent className="gap-0">
                     <FieldLabel htmlFor="account-terms" className="py-3 leading-5">I agree to the Terms of Service.</FieldLabel>
-                    <FieldDescription id="account-terms-description" className="last:-mt-2"><Link href="/terms" target="_blank" rel="noopener noreferrer">Read the Terms of Service<span className="sr-only"> (opens in a new tab)</span></Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">the Privacy Notice<span className="sr-only"> (opens in a new tab)</span></Link>. We record the version and acceptance time with your account.</FieldDescription>
+                    <FieldDescription id="account-terms-description" className="last:-mt-2"><Link href="/terms" target="_blank" rel="noopener noreferrer">Read the Terms of Service<span className="sr-only"> (opens in a new tab)</span></Link> and <Link href="/privacy" target="_blank" rel="noopener noreferrer">the Privacy Notice<span className="sr-only"> (opens in a new tab)</span></Link>. We record the version and acceptance time with your account.
+                      {googleEnabled && publicProfileSignup && <span className="mt-1 block">Your username becomes public when your email is verified, including when you sign up with Google.</span>}
+                    </FieldDescription>
                   </FieldContent>
                 </Field>}
                 {error && <Alert variant="destructive" role="alert"><AlertTitle>Could not continue</AlertTitle><AlertDescription>{error}
@@ -140,9 +188,10 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError, 
             </form>
           </CardContent>
           <CardFooter className="flex flex-col items-stretch gap-4">
-            <Button form="account-form" type="submit" disabled={busy}>{busy && <Loader2 data-icon="inline-start" className="animate-spin" />}{creating ? "Create account" : "Sign in"}</Button>
+            <Button form="account-form" type="submit" disabled={busy || googleBusy}>{busy && <Loader2 data-icon="inline-start" className="animate-spin" />}{creating ? "Create account" : "Sign in"}</Button>
+            {googleEnabled && <GoogleSignInButton creating={creating} busy={googleBusy} disabled={busy} onClick={continueWithGoogle} />}
             <p className="text-center text-sm leading-relaxed text-muted-foreground">{creating ? "Already have an account? " : "New to Physcratic? "}<Link className="text-foreground underline underline-offset-4" href={`/${creating ? "sign-in" : "sign-up"}?returnTo=${encodeURIComponent(returnTo)}`}>{creating ? "Sign in" : "Create an account"}</Link></p>
-            {!creating && <Button type="button" variant="ghost" disabled={busy} onClick={() => setVerificationEmail("")}>Need a verification email?</Button>}
+            {!creating && <Button type="button" variant="ghost" disabled={busy || googleBusy} onClick={() => setVerificationEmail("")}>Need a verification email?</Button>}
             <div className="flex flex-wrap justify-center gap-x-4">
               <Link href="/terms" className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4">Terms of Service</Link>
               <Link href="/privacy" className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4">Privacy Notice</Link>
