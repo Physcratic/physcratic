@@ -1,0 +1,94 @@
+--- a/scripts/account-deletion-restore/reconcile-local.mjs
++++ b/scripts/account-deletion-restore/reconcile-local.mjs
+@@ -17,0 +18 @@
++  'Authored fingerprint restore composition is not reviewed',
+@@ -92,0 +94 @@
++  const fingerprint = a?.version === 3;
+@@ -94 +96,5 @@
+-  requireCondition((legacy ? !intentPath && shape(a, baseKeys) : a?.version === 2 && !!intentPath && !!caseKeyPath && shape(a, targetKeys))
++  requireCondition((legacy ? !intentPath && shape(a, baseKeys)
++    : !!intentPath && !!caseKeyPath && (fingerprint
++      ? shape(a, [...targetKeys, 'targetComposition'])
++        && a.targetComposition === '0028+0034-authored-discovery-v1'
++      : a?.version === 2 && shape(a, targetKeys)))
+@@ -118 +124 @@
+-      && ['0026', '0028'].includes(a.targetRevision)
++      && (fingerprint ? a.targetRevision === '0028' : ['0026', '0028'].includes(a.targetRevision))
+@@ -182 +188,5 @@
+-  const sql = readFileSync(new URL('reconcile-local.sql', import.meta.url), 'utf8');
++  const template = readFileSync(new URL('reconcile-local.sql', import.meta.url), 'utf8');
++  const marker = ' -- AUTHORED_DISCOVERY_COMPOSITION';
++  requireCondition(template.split(marker).length === 2, 'Restore composition template is invalid');
++  const guard = readFileSync(new URL('../authored-discovery-restore/composition.sql', import.meta.url), 'utf8');
++  const sql = template.replace(marker, () => guard);
+--- a/scripts/account-deletion-restore/reconcile-local.sql
++++ b/scripts/account-deletion-restore/reconcile-local.sql
+@@ -44,0 +45 @@
++ fingerprint boolean := approved->>'version'='3';
+@@ -64 +65 @@
+-    OR (approved->>'version'='2' AND (
++    OR (approved->>'version' IN ('2','3') AND (
+@@ -67 +68,2 @@
+-    OR EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id ~ '^00(29|[3-9][0-9])($|_)')
++    OR EXISTS (SELECT FROM public.physcratic_production_migrations WHERE id ~ '^00(29|[3-9][0-9])($|_)'
++        AND NOT (fingerprint AND id='0034_authored_discovery_fingerprint'))
+@@ -70,0 +73,2 @@
++
++ -- AUTHORED_DISCOVERY_COMPOSITION
+@@ -250 +254 @@
+- IF approved->>'version'='2' AND NOT already_reconciled AND EXISTS (
++ IF approved->>'version' IN ('2','3') AND NOT already_reconciled AND EXISTS (
+@@ -357 +361 @@
+- IF approved->>'version'='2' AND EXISTS (
++ IF approved->>'version' IN ('2','3') AND EXISTS (
+--- a/scripts/account-deletion-restore/rehearse-local.sh
++++ b/scripts/account-deletion-restore/rehearse-local.sh
+@@ -9,0 +10,2 @@
++post_0034=false
++install_0034_after=false
+@@ -14,0 +17,2 @@
++    --post-0034) post_0034=true; with_authorization=true ;;
++    --install-0034-after) install_0034_after=true ;;
+@@ -28,0 +33,8 @@
++if [[ "$post_0034" == true || "$install_0034_after" == true ]]; then
++  [[ "$with_authorization" == true && "$with_completions" == true && "${pre_0027_checkpoint:-}" != true &&
++     "${pre_0028_checkpoint:-}" != true && "${definitions:-}" != true ]]
++fi
++if [[ "$install_0034_after" == true ]]; then
++  [[ "$post_0034" == false && "${post_erasure_checkpoint:-}" != true ]]
++fi
++source scripts/authored-discovery-restore/rehearsal.sh
+@@ -91,0 +104,4 @@
++if [[ "$post_0034" == true ]]; then
++  install_fingerprint source_db
++  source_db < scripts/authored-discovery-restore/fingerprint.test.sql
++fi
+@@ -193 +209 @@
+-node --input-type=module - "$container" "$subject" "$rights" "$database_oid" "$target_version" "${source_case:-}" "${intent_hash:-}" "$scenario" "$fenced_epoch" "${scope:-}" > "$scratch/approval.json" <<'JS'
++node --input-type=module - "$container" "$subject" "$rights" "$database_oid" "$target_version" "${source_case:-}" "${intent_hash:-}" "$scenario" "$fenced_epoch" "${scope:-}" "$post_0034" > "$scratch/approval.json" <<'JS'
+@@ -195 +211 @@
+-const [containerId, subjectFingerprint, digest, databaseOid, targetRevision, sourceCase, intentSha256, scenario, epoch, scope] = process.argv.slice(2);
++const [containerId, subjectFingerprint, digest, databaseOid, targetRevision, sourceCase, intentSha256, scenario, epoch, scope, post0034] = process.argv.slice(2);
+@@ -204 +220,3 @@
+-  version: sourceCase ? 2 : 1, caseId: randomUUID(), deletionRecord: 'SYNTHETIC-INDEPENDENT-RECEIPT',
++  version: post0034 === 'true' ? 3 : sourceCase ? 2 : 1,
++  ...(post0034 === 'true' && {targetComposition:'0028+0034-authored-discovery-v1'}),
++  caseId: randomUUID(), deletionRecord: 'SYNTHETIC-INDEPENDENT-RECEIPT',
+@@ -246,0 +265,3 @@
++  case 'original-approval': a.version = 2; delete a.targetComposition; break;
++  case 'premature-composition': a.version = 3; a.targetComposition = '0028+0034-authored-discovery-v1'; break;
++  case 'wrong-composition': a.targetComposition = '0028+other'; break;
+@@ -333,0 +355,5 @@
++if [[ "$post_0034" == true && "$scenario" == confirmed ]]; then fingerprint_refusals; fi
++if [[ "$install_0034_after" == true ]]; then
++  variant premature premature-composition
++  reject_unchanged 'Authored fingerprint restore composition is not reviewed' reconcile premature premature
++fi
+@@ -498,0 +525,7 @@
++if [[ "$install_0034_after" == true ]]; then
++  install_fingerprint target
++  target < scripts/authored-discovery-restore/fingerprint.test.sql
++  reject_unchanged 'Installed erasure revision is not reviewed' reconcile
++  [[ $(outcome target) == t ]]
++  echo 'PASS pre-0034 replay followed by separate local installation and old approval refusal'
++fi
