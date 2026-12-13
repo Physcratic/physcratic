@@ -67,11 +67,18 @@ test("APhO 2006 numbers follow from the statement data", () => {
   const hbar = 1.05e-34, kB = 1.38e-23, m = 3.81e-26, w0 = 2 * Math.PI * 5.08e14, gamma = 2 * Math.PI * 9.8e6, n = 1e20, c = 3e8;
   const tq = hbar ** 2 * n ** (2 / 3) / (kB * m);
   close(tq, 4.52e-7, 0.01);
-  accepts("apho-2006-t1", "c", [String(tq), "1e-6", "1.0e-6"]);
-  rejects("apho-2006-t1", "c", ["1e-5", "1e-7", "2e-6"]);
+  // Part c asks for an order of magnitude. The other valid routes are the thermal wavelength h/sqrt(2 pi m k T)
+  // and hbar/sqrt(3 m k T), and all three are accepted.
+  const tqThermal = 2 * Math.PI * tq, tqRms = tq / 3;
+  close(tqThermal, 2.84e-6, 0.01);
+  close(tqRms, 1.5e-7, 0.01);
+  accepts("apho-2006-t1", "c", [String(tq), "1e-6", "1.0e-6", String(tqThermal), String(tqRms), "2.8e-6", "1.5e-7", "5e-6", "1e-5"]);
+  rejects("apho-2006-t1", "c", ["1e-4", "1e-3", "5e-8", "1e-9", "0", "-1e-6"]);
   accepts("apho-2006-t1", "d", [String((hbar * w0 / c) ** 2), "1e-54"]);
   rejects("apho-2006-t1", "d", ["1e-27", "1e-53", "2.5e-54"]);
-  accepts("apho-2006-t1", "f.t", [String(hbar * gamma / (2 * kB)), "2.4e-4"]);
+  close(hbar * gamma / (2 * kB), 2.34e-4, 0.002);
+  accepts("apho-2006-t1", "f.t", [String(hbar * gamma / (2 * kB)), "2.4e-4", "2.3e-4", "2.34e-4", "2.25e-4", "2.45e-4"]);
+  rejects("apho-2006-t1", "f.t", ["2.2e-4", "2.5e-4", "4.7e-4", "1.2e-4", "2.4e-3"]);
   accepts("apho-2006-t1", "e", [t`-2\delta/\gamma`, t`2|\delta|/\gamma`, t`\gamma/(2|\delta|)`]);
   rejects("apho-2006-t1", "e", [t`\delta/\gamma`, t`2\delta/\gamma`]);
   // Compressible ocean: the exact solution K(exp(g rho_0 H/K)-1) and the official two term series both pass, the incompressible value does not.
@@ -127,14 +134,18 @@ test("APhO 2014 T1 winds, temperature and pressure follow from the statement dat
   close(u(-20), target("apho-2014-t1", "c.r"), 0.01);
   const Tc = (225 / 1020) ** (2 / 7) * 300;
   accepts("apho-2014-t1", "g", [String(Tc), "195"]);
-  accepts("apho-2014-t1", "h", [String(1000 / 1020 * 225), "220"]);
-  rejects("apho-2014-t1", "h", ["225", "735", "750"]);
+  // The exact value is 220.6 and the official printed T_C of 195 K gives 1000 (195/300)^3.5 = 221.4.
+  const pBPrinted = 1000 * (195 / 300) ** 3.5;
+  close(pBPrinted, 221.4, 0.001);
+  accepts("apho-2014-t1", "h", [String(1000 / 1020 * 225), "220", "220.6", String(pBPrinted), "221.4", "221"]);
+  rejects("apho-2014-t1", "h", ["225", "230", "215", "735", "750", "2.2"]);
   accepts("apho-2014-t1", "j", [String(1 - Tc / 300), "0.35"]);
 });
 
 test("APhO 2026 T1 accepts the printed normal force and the form its own line gives, and nothing else", () => {
-  accepts("apho-2026-t1", "b.6", [t`(M_T+m_R+m_L)g-(m_L-m_R)^2gl^2/(I_1+I_2+(2m+m_L+m_R)l^2)`, t`(M_T+m_R+m_L)g-(m_L-m_R)^2g/(I_1+I_2+(2m+m_L+m_R)l^2)`]);
-  rejects("apho-2026-t1", "b.6", [t`(M_T+m_R+m_L)g`, t`(M_T+m_R+m_L)g+(m_L-m_R)^2gl^2/(I_1+I_2+(2m+m_L+m_R)l^2)`]);
+  // The official final line (2) drops l^2 by mistake, so the form without it is dimensionally wrong and is rejected.
+  accepts("apho-2026-t1", "b.6", [t`(M_T+m_R+m_L)g-(m_L-m_R)^2gl^2/(I_1+I_2+(2m+m_L+m_R)l^2)`]);
+  rejects("apho-2026-t1", "b.6", [t`(M_T+m_R+m_L)g-(m_L-m_R)^2g/(I_1+I_2+(2m+m_L+m_R)l^2)`, t`(M_T+m_R+m_L)g`, t`(M_T+m_R+m_L)g+(m_L-m_R)^2gl^2/(I_1+I_2+(2m+m_L+m_R)l^2)`]);
   accepts("apho-2026-t1", "a.1", [t`m_1g(l\cos(\theta)-b\sin(\theta))`, t`m_1g(b\sin(\theta)-l\cos(\theta))`]);
   accepts("apho-2026-t1", "a.3", [t`\arctan(\frac{(m_1-m_2)l}{(m_1+m_2)b})`]);
 });
