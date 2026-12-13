@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { demoFavouritesSchema } from "./problem-stats-contracts";
+import { problemKeySchema } from "../unified-arena";
 import seeds from "./synthetic-favourite-seeds.json";
 
 const registry: Readonly<Record<string, unknown>> = seeds;
@@ -22,10 +23,10 @@ export function productionReviewerFavouritesEnabled(env: Record<string, string |
   return env.VERCEL_ENV === "production" && env.PRODUCTION_DEMO_FAVOURITES_ENABLED === "true";
 }
 
-/** Called only for public statistics rows. Preserve the frozen seeds, then derive a stable reviewer count for new community publications. */
+/** Called only for public statistics rows. Preserve the frozen seeds, then derive a stable reviewer count for new Arena and community publications. */
 export function reviewerFavouriteCountForPublishedProblem(key: string): number | undefined {
   const existing = syntheticFavouriteCount(key);
   if (existing !== undefined) return existing;
-  if (!key.startsWith("authored:")) return undefined;
+  if (!problemKeySchema.safeParse(key).success) return undefined;
   return 5 + createHash("sha256").update(key).digest().readUInt32BE(0) % 6;
 }

@@ -51,7 +51,7 @@ export function CalculatorFeedback({ feedback }: { feedback: CalculatorFeedbackS
  * `neutral` is for a page whose one accent colour belongs to another main action, such as Check answer beside it.
  * Calculate and its icon then stay neutral.
  */
-export function PlainMathCheck({ neutral = false }: { neutral?: boolean } = {}) {
+export function PlainMathCheck({ neutral = false, archiveCopy = false }: { neutral?: boolean; archiveCopy?: boolean } = {}) {
   const id = useId();
   const [expression, setExpression] = useState("");
   const [bindings, setBindings] = useState("");
@@ -105,24 +105,24 @@ export function PlainMathCheck({ neutral = false }: { neutral?: boolean } = {}) 
           <Field>
             <FieldLabel htmlFor={`${id}-values`}>Variable values</FieldLabel>
             <Textarea id={`${id}-values`} rows={3} maxLength={2000} value={bindings} onChange={(event) => { setBindings(event.target.value); clearFeedback(); }} placeholder={"g = 9.81\ntheta = pi/6"} spellCheck={false} aria-describedby={`${id}-values-help`} />
-            <FieldDescription id={`${id}-values-help`}>Optional, one value per line. Leave blank to preview the notation.</FieldDescription>
+            <FieldDescription id={`${id}-values-help`}>{archiveCopy ? "One value per line. The angles are in radians" : "Optional, one value per line. Leave blank to preview the notation."}</FieldDescription>
           </Field>
         </FieldGroup>
         <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
           <Button type="button" variant={neutral ? "outline" : "default"} className="min-h-11" disabled={!expression.trim() || calculating} onClick={calculate}>
             <Calculator data-icon="inline-start" />{calculating ? "Calculating…" : "Calculate"}
           </Button>
-          <p className="text-sm leading-relaxed text-muted-foreground">Angles in <strong className="font-medium text-foreground">radians</strong>. Keep units separate.</p>
+          {!archiveCopy && <p className="text-sm leading-relaxed text-muted-foreground">Angles in <strong className="font-medium text-foreground">radians</strong>. Keep units separate.</p>}
         </div>
         <div aria-live="polite" role="status" aria-busy={calculating}>
           <CalculatorFeedback feedback={feedback} />
         </div>
         <Separator />
         <div className="flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
-          <p><strong className="font-medium text-foreground">Calculator only.</strong> Results do not check your physics or units and are not graded.</p>
+          {!archiveCopy && <p><strong className="font-medium text-foreground">Calculator only.</strong> Results do not check your physics or units and are not graded.</p>}
           <details>
             <summary className="flex min-h-11 cursor-pointer items-center rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Supported notation</summary>
-            <p className="pt-2">Use <code className="font-mono text-foreground">+ - * / ^</code>, sqrt, sin, cos, tan, log / ln, exp, abs, pi and Greek letter names. Parentheses control grouping.</p>
+            <p className="pt-2">Use <code className="font-mono text-foreground">+ - * / ^</code>, sqrt, sin, cos, tan, log / ln, exp, abs, pi and Greek letter names.{!archiveCopy && " Parentheses control grouping."}</p>
           </details>
         </div>
       </div>

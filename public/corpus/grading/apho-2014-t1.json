@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2014-t1",
-  "version": "7b125ea37fdf87386498e44d6a43ce2f64f3fda343609c0e1ccbefffb7f1be1c",
+  "version": "1b45d98dae802b5ac135b6264f6b6b072464aefe0ea37544afb5df7007ee8f65",
   "parts": [
     {
       "id": "a",
@@ -133,7 +133,7 @@
       "unit": "hPa",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter hectopascals."
+      "help": "Enter hectopascals. The exact value is 220.6 and the official printed T_C of 195 K gives 221.4, so both are accepted."
     },
     {
       "id": "i.a",

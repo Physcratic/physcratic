@@ -1,3 +1,19 @@
+## Archive calculator copy (12 December 2026)
+
+Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
+
+## Four answer key tolerances (12 December 2026)
+
+- **Problem.** An independent read-only check of the APhO keys against the official PDFs found four rows that reject a correct answer or accept a dimensionally wrong one. Each was confirmed from the official page and recalculated from the problem's own data before any edit. Nothing else was changed.
+- **apho-2006-t1 c.** The question asks for an order of magnitude and the official marking accepts an uncertainty principle estimate. The band widens from 4e-7 to 1.1e-6 K to 1e-7 to 1e-5 K, so the thermal wavelength route (2.8e-6 K) and the hbar over sqrt(3 m k T) route (1.5e-7 K) pass. The help note says any order of magnitude estimate in that range is accepted.
+- **apho-2006-t1 f.t.** The target is 2.34e-4 K at 5%, up from 2.4e-4 K at 3%. The exact value is 2.34e-4 K, so both the printed 2.4e-4 and a correctly rounded 2.3e-4 pass.
+- **apho-2014-t1 h.** The tolerance is 1%, up from 0.5%. The exact value is 220.6 hPa and the official printed T_C of 195 K gives 221.4 hPa.
+- **apho-2026-t1 B.6.** The alternative without l squared is removed. The official line (1*) keeps l, and its final line (2) drops l squared by mistake, which is dimensionally wrong. Only the l squared form is accepted and the help note says so.
+- **Left alone.** apho-2026-t1 C.1 a, b and c, apho-2012-t2 ii.5 and every other part.
+- **Generated files.** `pnpm run build:arena` rewrote three files in `public/corpus/grading/` and nothing else. Their sizes and hashes are updated in `lib/corpus/import-manifest.json`, and all 1510 manifest entries match their files. No part id changed.
+- **Pinned files.** The activation, runtime-role, authoring-release and authoring-release-production lists pass and list none of these files, so no pin was refreshed.
+- **Tests.** `lib/olympiad-archive-keys-remaining.test.ts` checks the new accepted values, clearly wrong values and the B.6 form without l squared being rejected. The new cases fail against the old keys. Typecheck, lint, `pnpm run test:server` (1833 tests, 1787 pass, 0 fail, 45 skipped) and `pnpm test:ui` (573 tests, 572 pass, 0 fail, 1 skipped).
+
 ## UI follow-ups: tablet top bar, spacing, equation gaps, LaTeX units, inverse names (12 December 2026)
 
 - **Top bar at 768px.** Reproduced in a local production build. The page was 776px wide at 768 (and 732px at 640) on the home page, the library, the archive and a topic page, but only when the session check failed, which a local build without a database always shows. The account area then holds "Account didn't load." and Retry account, 248px wide, beside a right group that cannot shrink. Signed out and signed in fitted at every width. The same squeeze put the breadcrumb under the buttons, by 94px in the failed state and by 39px signed out and 14px signed in at 640. Fix in `components/account-nav.tsx` and `components/kokonutui/top-nav.tsx`, for 640 to 1023px only: in the top bar a failed check wraps its message on two lines and Retry account becomes a 44 by 44 icon button with that name, a failed sign out wraps the same way, and while either message shows the breadcrumb steps aside (the page heading still names the page). Workspace and its arrow in the breadcrumb show from 768px instead of 640px. Header geometry at 375, 390, 1024 and 1440 is identical to main in every account state, and signed out and signed in at 768 and 1023 are unchanged. The sidebar's copy of the account control is unchanged.
@@ -43,6 +59,10 @@
 - **Pinned files.** The four lists CI checks pass and list none of these files.
 - **Tests.** `lib/olympiad-key-alternatives.test.ts` gains seven two-value cases, three widened-band cases, the n_ion form and the note-only parts keeping no alternative. Typecheck, lint, `pnpm run test:server` (1670 pass, 0 fail) and `pnpm test:ui` (566 pass, 0 fail).
 
+
+## Google sign-in release reconciliation (11 December 2026)
+
+Draft PR #357 retains the main email verification success and failed-link recovery notices alongside the default-off Google controls. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) records the owner-side approvals, accepted installer and verifier pins, independent postflight, default-off deployment and individual Gmail activation. Keep the 3/10 limits, all 19 holds and the Integration fence. GitHub checks are authoritative for the final draft head.
 
 ## Olympiad keys accept the second official value (11 December 2026)
 
