@@ -292,7 +292,7 @@ async function chromiumDocuments() {
 async function count() {
   const { rows } = await admin.query<{ count: number }>(`SELECT coalesce(sum(calls), 0)::int AS count
     FROM pg_stat_statements WHERE userid = (SELECT oid FROM pg_roles WHERE rolname = $1)
-      AND query LIKE '%candidate_keys AS MATERIALIZED%'`, [login]);
+      AND query LIKE '%digest_groups(problem_id, position)%'`, [login]);
   return rows[0].count;
 }
 
@@ -307,7 +307,7 @@ async function seed(id: string, content: AuthoredDocument, publishedAt: string |
     await client.query("INSERT INTO authored_problem(id, slug, owner_id) VALUES($1, $2, $3)", [id, id, owner]);
     for (const v of content.attachments) {
       await client.query(`INSERT INTO author_media(id, problem_id, purpose, pathname, filename, media_type, bytes, sha256, state)
-        VALUES($1,$2,$3,$4,'diagram.png','image/png',1,$5,'ready')`,
+        VALUES($1,$2,$3,$4,'fixture',CASE WHEN $3 LIKE '%-pdf' THEN 'application/pdf' ELSE 'image/png' END,1,$5,'ready')`,
         [v.id, id, v.purpose, v.id, createHash("sha256").update(v.id).digest("hex")]);
       await client.query("INSERT INTO author_revision_media(revision_id, problem_id, media_id, purpose) VALUES($1,$2,$3,$4)",
         [revisionId, id, v.id, v.purpose]);
@@ -334,150 +334,254 @@ async function archive() {
   await admin.query("UPDATE authored_problem SET state='archived' WHERE state='published'");
 }
 
-async function padded(title: string, bytes: number) {
-  const doc = document(title, targetText);
-  const padding = Array.from({ length: 4 }, () => text(""));
-  doc.context.push(...padding);
-  const { rows: [{ size }] } = await admin.query("SELECT octet_length(($1::jsonb)::text) AS size", [doc]);
-  let remaining = bytes - size;
-  for (const block of padding) {
-    const amount = Math.min(remaining, 11_000);
-    block.spans[0].text = "z".repeat(amount);
-    remaining -= amount;
+const migrationPath = "migrations/0034_authored_discovery_fingerprint";
+const migrationUp = () => readFile(migrationPath + ".up.sql", "utf8");
+const migrationDown = () => readFile(migrationPath + ".down.sql", "utf8");
+const indexName = "authored_revision_statement_v1_idx";
+const focalId = "f0000000-0000-4000-8000-000000000001";
+
+async function bulk(doc: AuthoredDocument, from: number, to: number, existing?: string, archived = false) {
+  const client = await admin.connect();
+  try {
+    for (let first = from; first <= to; first += 500) {
+      await client.query("BEGIN");
+      await client.query(`CREATE TEMP TABLE bulk_revision ON COMMIT DROP AS
+        SELECT n, coalesce($3::uuid, ('e0000000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid) AS problem,
+          gen_random_uuid() AS revision, gen_random_uuid() AS part
+        FROM generate_series($1::int,$2::int) n`, [first, Math.min(first + 499, to), existing ?? null]);
+      if (!existing) await client.query("INSERT INTO authored_problem(id,slug,owner_id) SELECT problem,problem::text,$1 FROM bulk_revision", [owner]);
+      await client.query("INSERT INTO authored_revision_part SELECT revision,part,'numeric' FROM bulk_revision");
+      await client.query(`INSERT INTO authored_revision_private_part(revision_id,part_id,answer_mode,data)
+        SELECT revision,part,'numeric',jsonb_build_object('partId',part,'key',jsonb_build_object('kind','numeric')) FROM bulk_revision`);
+      await client.query(`INSERT INTO authored_revision(id,problem_id,number,content)
+        SELECT revision,problem,CASE WHEN $2 THEN n+1 ELSE 1 END,
+          jsonb_set(jsonb_set($1::jsonb,'{sections,0,parts,0,id}',to_jsonb(part)),
+            '{title}',CASE WHEN $2 THEN $1::jsonb->'title' ELSE to_jsonb('Unrelated synthetic '||n) END)
+        FROM bulk_revision`, [doc, !!existing]);
+      if (!existing) await client.query("UPDATE authored_problem p SET state=$1,published_revision_id=b.revision FROM bulk_revision b WHERE p.id=b.problem",
+        [archived ? "archived" : "published"]);
+      await client.query("COMMIT");
+    }
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
-  assert.equal(remaining, 0);
-  return doc;
+}
+
+async function explain(problemId: string, scenario: string, expectIndexable: boolean) {
+  const client = await runtime.connect();
+  try {
+    await client.query("BEGIN READ ONLY; SET LOCAL statement_timeout='5s'");
+    const statements: QueryConfig[] = [];
+    let returnedBytes = 0;
+    const inspect = async (query: QueryConfig) => {
+      statements.push(query);
+      const result = await client.query(query);
+      returnedBytes += Buffer.byteLength(JSON.stringify(result.rows));
+      return result;
+    };
+    const result = await readAuthoredDiscovery({ query: inspect as typeof runtime.query }, problemId);
+    ok(result.kind === "public" && !!result.seo === expectIndexable, scenario);
+    assert.equal(statements.length, 1);
+    const [statement] = statements;
+    const { rows } = await client.query(`EXPLAIN (ANALYZE, BUFFERS, SERIALIZE TEXT, FORMAT JSON) ${statement.text}`, statement.values);
+    const [plan] = rows[0]["QUERY PLAN"];
+    type Plan = { "Node Type": string; "Index Name"?: string; "Actual Rows": number; "Actual Loops": number;
+      "Shared Hit Blocks": number; "Shared Read Blocks": number; "Subplan Name"?: string; Plans?: Plan[] };
+    function nodes(p: Plan): Plan[] { return [p, ...(p.Plans ?? []).flatMap(nodes)]; }
+    const steps = nodes(plan.Plan);
+    const index = steps.filter(p => p["Index Name"] === indexName);
+    const groups = steps.find(p => p["Node Type"] === "Recursive Union");
+    ok(index.some(p => p["Actual Loops"] > 0) && !!groups && groups["Actual Rows"] <= 65, "bounded digest index visits");
+    const revisions = steps.filter(p => p["Index Name"]?.startsWith("authored_revision_") && p["Index Name"] !== indexName);
+    ok(revisions.some(p => p["Actual Loops"] > 0) &&
+      revisions.every(p => p["Index Name"] === "authored_revision_pkey" && p["Actual Rows"] <= 1),
+    "required and candidate reads use only bounded revision ID lookups");
+    screeningEvidence.push({
+      scenario, roundTrips: statements.length, returnedBytes, executionMs: plan["Execution Time"],
+      explainPlan: plan.Plan, serialization: plan.Serialization, buffers: plan.Plan["Shared Hit Blocks"] + plan.Plan["Shared Read Blocks"],
+      plan: steps.filter(p => p["Index Name"] || p["Subplan Name"]).map(p => ({
+        node: p["Node Type"], subplan: p["Subplan Name"], index: p["Index Name"],
+        rows: p["Actual Rows"], loops: p["Actual Loops"],
+      })),
+    });
+  } finally {
+    await client.query("ROLLBACK").finally(() => client.release());
+  }
 }
 
 async function screeningRegression() {
   await archive();
-  const target = fixtureId(9000);
-  const candidate = (title: string) => document(title, targetText);
-  await seed(target, candidate("Screening target"));
-  const duplicate = fixtureId(1);
-  await seed(duplicate, candidate("Malformed predecessor"));
-  await admin.query("ALTER TABLE authored_revision DISABLE TRIGGER authored_revision_immutable");
-  try {
-    await admin.query(`UPDATE authored_revision SET content=jsonb_set(content,'{methodTags}','false') WHERE problem_id=$1`, [duplicate]);
-  } finally {
-    await admin.query("ALTER TABLE authored_revision ENABLE TRIGGER authored_revision_immutable");
-  }
-  checkPublic(await get(target), "Screening target", targetText, true, target);
-  checkEmpty(await get(duplicate), 500);
-  const invalidDate = fixtureId(9);
-  await seed(invalidDate, candidate("Invalid date predecessor"), "infinity");
-  checkEmpty(await get(invalidDate), 500);
-  checkPublic(await get(target), "Screening target", targetText, true, target);
-
-  const representative = fixtureId(2);
-  await seed(representative, candidate("Exact predecessor"));
-  checkPublic(await get(target), "Screening target", targetText, false, target);
-  await admin.query("UPDATE authored_problem SET state='archived',published_revision_id=NULL WHERE id=$1", [representative]);
-  checkEmpty(await get(representative), 404);
-  checkPublic(await get(target), "Screening target", targetText, true, target);
-
-  for (const n of [3, 4]) {
-    const diagram = candidate(`Diagram fixture ${n}`);
+  const title = "Screening target";
+  const doc = document(title, targetText);
+  await seed(focalId, doc);
+  for (const [n, purpose] of [[1, "statement-image"], [2, "statement-image"], [3, "solution-pdf"]] as const) {
+    const media = document(title, targetText);
     const mediaId = randomUUID();
-    diagram.attachments.push({ id: mediaId, purpose: "statement-image" });
-    diagram.context.push({ id: randomUUID(), kind: "image", mediaId, alt: "Inclined plane diagram", caption: "" });
-    await seed(fixtureId(n), diagram);
-    checkPublic(await get(fixtureId(n)), diagram.title, targetText, true, fixtureId(n));
+    media.attachments.push({ id: mediaId, purpose });
+    if (purpose === "statement-image") media.context.push({ id: randomUUID(), kind: "image", mediaId, alt: "Distinct diagram", caption: "" });
+    await seed(fixtureId(n), media);
+    const response = await get(fixtureId(n));
+    checkPublic(response, title, targetText, true, fixtureId(n));
+    if (purpose === "solution-pdf") ok(!response.body.includes(mediaId), "private PDF does not escape public serialization");
   }
-  for (const [n, notation] of [[5, "x²=4"], [6, "x2=4"]] as const) {
-    const mathDoc = candidate(`Math fixture ${n}`);
-    mathDoc.context.push(math(notation));
-    await seed(fixtureId(n), mathDoc);
-    checkPublic(await get(fixtureId(n)), mathDoc.title, targetText, true, fixtureId(n));
-  }
+  checkPublic(await get(focalId), title, targetText, true, focalId);
 
-  for (const n of [7, 8]) {
-    const doc = candidate(`Part layout fixture ${n}`);
-    const extra = text("Show your working.");
-    const [part] = doc.sections[0].parts;
-    if (n === 7) part.blocks.push(extra);
-    else doc.sections[0].parts.push({ ...part, id: randomUUID(), blocks: [extra] });
-    await seed(fixtureId(n), doc);
-    checkPublic(await get(fixtureId(n)), doc.title, targetText, true, fixtureId(n));
+  const invalid = fixtureId(4);
+  await seed(invalid, { ...doc, methodTags: false } as unknown as AuthoredDocument);
+  checkEmpty(await get(invalid), 500);
+  const unsupported = fixtureId(5);
+  await seed(unsupported, doc);
+  await admin.query("ALTER TABLE authored_revision DROP CONSTRAINT authored_revision_version_check");
+  try {
+    await admin.query(`ALTER TABLE authored_revision DISABLE TRIGGER authored_revision_immutable;
+      UPDATE authored_revision SET schema_version=2 WHERE problem_id='${unsupported}';
+      ALTER TABLE authored_revision ENABLE TRIGGER authored_revision_immutable`);
+    checkEmpty(await get(unsupported), 500);
+    await admin.query("UPDATE authored_problem SET state='archived' WHERE id=$1", [unsupported]);
+    await bulk(doc, 1, 1, unsupported);
+    await admin.query(`ALTER TABLE authored_revision DISABLE TRIGGER authored_revision_immutable;
+      UPDATE authored_revision SET schema_version=2 WHERE problem_id='${unsupported}';
+      ALTER TABLE authored_revision ENABLE TRIGGER authored_revision_immutable`);
+    checkPublic(await get(focalId), title, targetText, true, focalId);
+  } finally {
+    await admin.query(`ALTER TABLE authored_revision DISABLE TRIGGER authored_revision_immutable;
+      UPDATE authored_revision SET schema_version=1 WHERE problem_id='${unsupported}';
+      ALTER TABLE authored_revision ENABLE TRIGGER authored_revision_immutable;
+      ALTER TABLE authored_revision ADD CONSTRAINT authored_revision_version_check CHECK(number>0 AND schema_version=1)`);
   }
+  const poorRights = fixtureId(6);
+  await seed(poorRights, { ...doc, provenance: { kind: "authorized", source: "https:/broken", rightsDeclaration: "Declared." } });
+  checkPublic(await get(focalId), title, targetText, true, focalId);
 
+  const representative = fixtureId(7);
+  await seed(representative, doc);
+  checkPublic(await get(focalId), title, targetText, false, focalId);
+  await admin.query("INSERT INTO community_restriction(kind,target_id,problem_id,restricted,version) VALUES('problem',$1::uuid::text,$1::uuid,true,1)", [representative]);
+  checkPublic(await get(focalId), title, targetText, true, focalId);
+  await admin.query("DELETE FROM community_restriction WHERE problem_id=$1", [representative]);
+  await admin.query("UPDATE authored_problem SET owner_id=$2 WHERE id=$1", [representative, reader]);
+  await admin.query("INSERT INTO community_restriction(kind,target_id,user_id,restricted,version) VALUES('user',$1,$1,true,1)", [reader]);
+  checkPublic(await get(focalId), title, targetText, true, focalId);
+  await admin.query("DELETE FROM community_restriction WHERE user_id=$1", [reader]);
+  await admin.query("UPDATE authored_problem SET owner_id=$2 WHERE id=$1", [representative, deleted]);
+  checkPublic(await get(focalId), title, targetText, true, focalId);
+  await admin.query("UPDATE authored_problem SET owner_id=$2 WHERE id=$1", [representative, owner]);
+  await admin.query("UPDATE authored_problem SET state='archived' WHERE id=$1", [representative]);
+  checkPublic(await get(focalId), title, targetText, true, focalId);
+  await admin.query("UPDATE authored_problem SET state='published' WHERE id=$1", [representative]);
+  checkPublic(await get(focalId), title, targetText, false, focalId);
+
+  // Start the scale runs with the target and thousands of same-digest historical revisions.
   await archive();
-  await admin.query("UPDATE authored_problem SET state='published' WHERE id=$1", [target]);
-  for (let i = 100; i <= 166; i++) {
-    const doc = document(`Screened fixture ${i}`, `An unrelated synthetic statement numbered ${i}.`);
-    await seed(fixtureId(i), doc);
-    const count = i - 98;
-    if ([63, 64, 65, 68].includes(count)) {
-      checkPublic(await get(target), "Screening target", targetText, count <= 64, target);
-      screeningEvidence.push({ publishedKeysIncludingTarget: count, documentStatus: 200, indexable: count <= 64 });
-    }
+  await admin.query("UPDATE authored_problem SET state='published' WHERE id=$1", [focalId]);
+  const history = fixtureId(8);
+  await seed(history, { ...doc, title: "Newer statement" });
+  await bulk(doc, 1, 3000, history);
+  const filler = document("Unrelated collection", "A synthetic charge travels through a capacitor.");
+  await bulk(filler, 20001, 21000, undefined, true);
+  for (const [from, to] of [[1, 98], [99, 998], [999, 9998]]) {
+    await bulk(filler, from, to);
+    await admin.query("ANALYZE authored_problem; ANALYZE authored_revision");
+    await explain(focalId, `${to + 2} current, 3000 historical matches, one distinct historical problem`, true);
   }
-  checkPublic(await get(fixtureId(100)), "Screened fixture 100", "An unrelated synthetic statement numbered 100.", true, fixtureId(100));
+  checkPublic(await get(focalId), title, targetText, true, focalId);
+  await explain(history, "requested problem with 3000 historical revisions", true);
+  const noMatch = fixtureId(9);
+  await seed(noMatch, document("Digest miss", "A loose wire bends under gravity."));
+  await admin.query("ANALYZE authored_revision");
+  await explain(noMatch, "digest miss", true);
+  await admin.query("UPDATE authored_problem SET state='published' WHERE id=$1", [representative]);
+  await explain(focalId, "one live exact predecessor", false);
 
-  const explain = async (problemId: string, scenario: string) => {
-    const client = await runtime.connect();
-    try {
-      await client.query("BEGIN READ ONLY; SET LOCAL statement_timeout='5s'");
-      let statement: QueryConfig | undefined;
-      const inspect = async (query: QueryConfig) => {
-        statement = query;
-        return client.query(query);
-      };
-      const result = await readAuthoredDiscovery({ query: inspect as typeof runtime.query }, problemId);
-      assert.equal(result.kind, "public");
-      assert.match(statement?.text ?? "", /candidate_keys AS MATERIALIZED/);
-      assert.ok(statement);
-      const { rows } = await client.query(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${statement.text}`, statement.values);
-      const [plan] = rows[0]["QUERY PLAN"];
-      type Plan = { "Node Type": string; "Subplan Name"?: string; "Index Name"?: string; "Actual Rows": number; "Actual Loops": number; Plans?: Plan[] };
-      function nodes(p: Plan): Plan[] { return [p, ...(p.Plans ?? []).flatMap(nodes)]; }
-      const steps = nodes(plan.Plan);
-      const limit = steps.find(p => p["Node Type"] === "Limit");
-      ok(!!limit && limit["Actual Rows"] <= 64 && limit["Actual Loops"] === 1, "one bounded published-key window");
-      screeningEvidence.push({
-        scenario, keys: limit?.["Actual Rows"], index: steps.filter(p => p["Index Name"]).map(p => p["Index Name"]),
-        buffers: plan.Plan["Shared Hit Blocks"] + plan.Plan["Shared Read Blocks"], executionMs: plan["Execution Time"],
-        revisionRows: steps.filter(p => p["Index Name"]?.startsWith("authored_revision"))
-          .map(p => ({ perLoop: p["Actual Rows"], loops: p["Actual Loops"] })),
-      });
-    } finally {
-      await client.query("ROLLBACK").finally(() => client.release());
-    }
-  };
-  await admin.query(`INSERT INTO authored_problem(id,slug,owner_id,state)
-    SELECT gen_random_uuid(), 'historical-' || n, $1, 'archived' FROM generate_series(1,10000) n;
-  `.trim(), [owner]);
-  await admin.query("ANALYZE authored_problem; ANALYZE authored_revision; ANALYZE community_restriction");
-  await explain(target, "count overflow with 10000 archived keys");
+  for (let i = 100; i < 165; i++) await seed(fixtureId(i), doc);
+  await admin.query("ANALYZE authored_problem; ANALYZE authored_revision");
+  await explain(focalId, "large digest group", false);
+  checkPublic(await get(focalId), title, targetText, false, focalId);
+  checkPublic(await get(representative), title, targetText, true, representative);
+}
 
-  await archive();
-  await admin.query("UPDATE authored_problem SET state='published' WHERE id=$1", [target]);
-  const { rows: [{ targetBytes }] } = await admin.query('SELECT octet_length(content::text) AS "targetBytes" FROM authored_revision WHERE problem_id=$1', [target]);
-  for (let i = 200; i < 215; i++) await seed(fixtureId(i), await padded(`Aggregate fixture ${i}`, 32768));
-  for (const [i, delta] of [-1, 0, 1].entries()) {
-    const id = fixtureId(220 + i);
-    await seed(id, await padded(`Aggregate edge ${i}`, 32768 - targetBytes + delta));
-    const { rows: [{ bytes }] } = await admin.query(`SELECT sum(octet_length(r.content::text))::int AS bytes
-      FROM authored_problem p JOIN authored_revision r ON r.id=p.published_revision_id WHERE p.state='published'`);
-    assert.equal(bytes, 524288 + delta);
-    checkPublic(await get(target), "Screening target", targetText, delta <= 0, target);
-    screeningEvidence.push({ bytes, documentStatus: 200, indexable: delta <= 0 });
-    if (delta === 0) await explain(target, "exact aggregate byte cap");
-    await admin.query("UPDATE authored_problem SET state='archived' WHERE id=$1", [id]);
+async function screeningByteBudget() {
+  const title = "Byte budget fixture";
+  const target = fixtureId(299);
+  const doc = document(title, targetText);
+  const padding = Array.from({ length: 4 }, () => text(""));
+  doc.context.push(...padding);
+  const { rows: [{ size }] } = await admin.query("SELECT octet_length(($1::jsonb)::text) AS size", [doc]);
+  let remaining = 32768 - size;
+  for (const [i, block] of padding.entries()) {
+    const amount = Math.min(remaining, 11000);
+    block.spans[0].text = String(i).repeat(amount);
+    remaining -= amount;
   }
-  const oversized = fixtureId(250);
-  await seed(oversized, await padded("Oversized predecessor", 32769));
-  checkPublic(await get(target), "Screening target", targetText, true, target);
-  checkPublic(await get(oversized), "Oversized predecessor", targetText, false, oversized);
+  assert.equal(remaining, 0);
+  await seed(target, doc);
+  const ineligible = { ...doc, provenance: { ...doc.provenance, rightsDeclaration: " ".repeat(doc.provenance.rightsDeclaration.length) } };
+  for (let i = 200; i < 215; i++) await seed(fixtureId(i), ineligible);
+  const { rows: [{ bytes }] } = await admin.query(`SELECT sum(octet_length(content::text))::int AS bytes
+    FROM authored_revision WHERE problem_id=ANY($1::uuid[])`,
+    [[target, ...Array.from({ length: 15 }, (_, i) => fixtureId(200 + i))]]);
+  assert.equal(bytes, 524288);
+  checkPublic(await get(target), title, targetText, true, target);
+  await seed(fixtureId(215), ineligible);
+  checkPublic(await get(target), title, targetText, false, target);
+  const oversized = fixtureId(300);
+  doc.provenance.rightsDeclaration += ".";
+  await seed(oversized, doc);
+  checkPublic(await get(oversized), title, targetText, false, oversized);
+}
 
-  // Inject a screening-only failure at the query boundary. Both fallback reads are real restricted LOGIN queries.
-  const fallback = async (query: QueryConfig) => {
-    if (query.text.includes("candidate_keys")) throw new Error("synthetic screening failure");
-    return runtime.query(query);
-  };
-  const publicFallback = await readAuthoredDiscovery({ query: fallback as typeof runtime.query }, target);
-  ok(publicFallback.kind === "public" && publicFallback.seo === null, "fresh required-only fallback after optional failure");
-  assert.deepEqual(await readAuthoredDiscovery({ query: fallback as typeof runtime.query }, unknown), { kind: "absent" });
+async function indexLockRebuild() {
+  const builder = await admin.connect();
+  const writer = await admin.connect();
+  try {
+    await admin.query(await migrationDown());
+    await builder.query("BEGIN");
+    const started = performance.now();
+    await builder.query(await migrationUp());
+    const buildMs = performance.now() - started;
+    // The ordinary build's SHARE lock remains held until commit.
+    const { rows: [lock] } = await builder.query(`SELECT EXISTS (
+      SELECT FROM pg_locks WHERE pid=pg_backend_pid() AND relation='public.authored_revision'::regclass
+        AND mode='ShareLock' AND granted) AS held`);
+    ok(lock.held, "build holds a SHARE lock on sealed revisions");
+    await writer.query("SET lock_timeout='150ms'");
+    await writer.query("BEGIN");
+    await assert.rejects(writer.query("LOCK TABLE authored_revision IN ROW EXCLUSIVE MODE"), { code: "55P03" });
+    await writer.query("ROLLBACK");
+    await builder.query("COMMIT");
+    screeningEvidence.push({ scenario: "transactional backfill across scale fixture", buildMs, transactionWindowMs: performance.now() - started,
+      revisionCount: Number((await admin.query("SELECT count(*) AS total FROM authored_revision")).rows[0].total),
+      concurrentWriterLockTimeoutMs: 150 });
+  } finally {
+    await writer.query("ROLLBACK; RESET lock_timeout").finally(() => writer.release());
+    await builder.query("ROLLBACK").finally(() => builder.release());
+  }
+}
+
+async function forcedDigestCollision() {
+  const target = fixtureId(10);
+  const other = fixtureId(9);
+  const doc = document("Collision target", "A pulley accelerates a suspended block.");
+  await seed(target, doc);
+  await admin.query("UPDATE authored_problem SET state='archived' WHERE id < $1 AND id <> $2", [target, other]);
+  await admin.query(`DROP INDEX ${indexName};
+    CREATE FUNCTION public.synthetic_digest(bytea) RETURNS bytea LANGUAGE sql IMMUTABLE STRICT AS 'SELECT decode(''ab'',''hex'')';
+    CREATE INDEX ${indexName} ON authored_revision
+      (public.synthetic_digest(public.authored_statement_v1(content,schema_version)), problem_id,id)
+      WHERE public.authored_statement_v1(content,schema_version) IS NOT NULL`);
+  try {
+    const colliding = async (query: QueryConfig) => runtime.query({ ...query,
+      text: query.text.replaceAll("pg_catalog.sha256(", "public.synthetic_digest(") });
+    const result = await readAuthoredDiscovery({ query: colliding as typeof runtime.query }, target);
+    ok(result.kind === "public" && !!result.seo, "different canonical bytes cannot suppress with a forced digest match");
+  } finally {
+    await admin.query(`DROP INDEX ${indexName}; DROP FUNCTION public.synthetic_digest(bytea)`);
+    const index = (await migrationUp()).split("CREATE INDEX")[1];
+    await admin.query("CREATE INDEX" + index);
+  }
 }
 
 try {
@@ -522,7 +626,7 @@ try {
   malformed.provenance = { kind: "authorized", source: "https:/broken", rightsDeclaration: "Permission granted." };
   const malformedProblem = await create(malformed);
   const injection = await create(document("Unsafe </script> fixture", "An input includes </script><script id=injected>ignored</script>."));
-  const duplicate = await create(document("Alternate title", textA));
+  const duplicate = await create(document(titleA, textA));
   const orderedDuplicates = [current.id, duplicate.id].sort();
   ok(authoredSeoEnabled({ VERCEL_ENV: "production" }) === false, "default OFF");
   ok(authoredSeoEnabled({ VERCEL_ENV: "preview", AUTHORED_SEO_ENABLED: "true" }) === false, "preview is excluded");
@@ -538,6 +642,18 @@ try {
   ok(await count() === 0, "OFF executed zero discovery statements");
   await admin.query("ALTER TABLE fixture_restriction RENAME TO community_restriction");
   await start(true);
+  async function failuresWithCalls(label: string, action: () => Promise<void>) {
+    const { rows: [prior] } = await admin.query(`SELECT coalesce(sum(calls),0)::int AS calls FROM pg_stat_statements
+      WHERE userid=(SELECT oid FROM pg_roles WHERE rolname=$1) AND query LIKE '%SELECT * FROM target%'`, [login]);
+    await action();
+    const { rows: [after] } = await admin.query(`SELECT coalesce(sum(calls),0)::int AS calls FROM pg_stat_statements
+      WHERE userid=(SELECT oid FROM pg_roles WHERE rolname=$1) AND query LIKE '%SELECT * FROM target%'`, [login]);
+    assert.equal(after.calls - prior.calls, 1);
+    screeningEvidence.push({ scenario: label, attempts: 2, completedPublicationOnlyStatements: 1 });
+  }
+  await failuresWithCalls("migration absent, fresh fallback", async () =>
+    checkPublic(await get(current.id), titleA, textA, false, current.id));
+  await admin.query(await migrationUp());
 
   const browser = await chromiumDocuments();
   if (browser) {
@@ -557,7 +673,7 @@ try {
     checkEmpty(await get("invalid", agent, member), 404);
     ok(await count() === beforeInvalid, "invalid UUID executed no discovery query");
   }
-  checkPublic(await get(duplicate.id), "Alternate title", textA, duplicate.id === orderedDuplicates[0], duplicate.id);
+  checkPublic(await get(duplicate.id), titleA, textA, duplicate.id === orderedDuplicates[0], duplicate.id);
   checkPublic(await get(shortProblem.id.toUpperCase()), "Short math fixture", "Find x.", true, shortProblem.id);
   checkPublic(await get(authorizedProblem.id), authorized.title, "A capacitor supplies a load through a switch.", true, authorizedProblem.id);
   checkPublic(await get(malformedProblem.id), malformed.title, "A pendulum swings through a small angle.", false, malformedProblem.id);
@@ -605,6 +721,10 @@ try {
   // The optional existing solution feature keeps its own permission and data path.
   await admin.query(`GRANT SELECT ON authored_revision_private_part,author_media,author_revision_media TO ${login};
     GRANT UPDATE(id) ON authored_problem TO ${login};`);
+  // A new revision exercises the real application publisher after installation.
+  const afterInstall = await create(document(titleA, textA));
+  checkPublic(await get(afterInstall.id), titleA, textA, afterInstall.id < orderedDuplicates[0], afterInstall.id);
+  await author("unpublish", { version: afterInstall.version }, 200, afterInstall.id);
   const solutionProblem = await create(document("Circular motion fixture", "A bead moves on a circular track."), "public");
   const withSolution = await get(solutionProblem.id);
   checkPublic(withSolution, "Circular motion fixture", "A bead moves on a circular track.", true, solutionProblem.id);
@@ -614,6 +734,14 @@ try {
     REVOKE UPDATE(id) ON authored_problem FROM ${login};`);
 
   await admin.query(`REVOKE SELECT (kind, restricted, problem_id, user_id) ON community_restriction FROM ${login}`);
+  const requiredCalls: QueryConfig[] = [];
+  const failingRequired = async (query: QueryConfig) => {
+    requiredCalls.push(query);
+    return runtime.query(query);
+  };
+  assert.deepEqual(await readAuthoredDiscovery({ query: failingRequired as typeof runtime.query }, current.id), { kind: "unavailable" });
+  assert.equal(requiredCalls.length, 2);
+  screeningEvidence.push({ scenario: "required moderation privilege absent", attempts: 2, completedPublicationOnlyStatements: 0 });
   if (browser) await browser.visit(current.id, 500, cookie);
   for (const agent of bots) checkEmpty(await get(current.id, agent), 500);
   checkEmpty(await get(current.id, bots[0], cookie, true), 500);
@@ -645,7 +773,31 @@ try {
     await browser.transitions();
     await admin.query(`REVOKE SELECT ON author_media,author_revision_media FROM ${login}`);
   }
+  await admin.query(`REVOKE EXECUTE ON FUNCTION public.authored_statement_v1(jsonb,integer) FROM PUBLIC`);
+  await failuresWithCalls("function privilege absent, fresh fallback", async () =>
+    checkPublic(await get(current.id), titleA, textA, false, current.id));
+  await admin.query("GRANT EXECUTE ON FUNCTION public.authored_statement_v1(jsonb,integer) TO PUBLIC");
+  await admin.query(`ALTER INDEX ${indexName} RENAME TO fixture_statement_index`);
+  const beforeMissingIndex = await count();
+  checkPublic(await get(current.id), titleA, textA, false, current.id);
+  ok(await count() - beforeMissingIndex === 1, "missing index degrades in one statement");
+  await admin.query(`ALTER INDEX fixture_statement_index RENAME TO ${indexName}`);
+
+  const fallbackCalls: string[] = [];
+  const fallback = async (query: QueryConfig) => {
+    fallbackCalls.push(query.text);
+    if (fallbackCalls.length === 1) throw new Error("synthetic optional lookup failure");
+    return runtime.query(query);
+  };
+  const fallbackResult = await readAuthoredDiscovery({ query: fallback as typeof runtime.query }, current.id);
+  ok(fallbackResult.kind === "public" && fallbackResult.seo === null && fallbackCalls.length === 2 &&
+    !fallbackCalls[1].includes("authored_statement_v1"), "optional error reads current publication exactly once");
   await screeningRegression();
+  await indexLockRebuild();
+  await admin.query("ANALYZE authored_revision");
+  await explain(focalId, "large digest group after rebuilding v1", false);
+  await forcedDigestCollision();
+  await screeningByteBudget();
   if (process.env.AUTHORED_DISCOVERY_EVIDENCE === "true") {
     console.log(JSON.stringify({ documents: observations, chromium: browserEvidence, screening: screeningEvidence }, null, 2));
   }

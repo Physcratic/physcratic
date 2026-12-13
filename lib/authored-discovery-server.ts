@@ -5,15 +5,25 @@ import { authoredDiscoveryFields, type AuthoredDiscoveryFields } from "./authore
 import { revisionSolutionColumns } from "./authored-solution-policy";
 import { publicStudentRevision, type PublicRevision } from "./authored-student";
 
+// Materialize the point lookup locally before evaluating any content predicates.
+// This keeps the planner from scanning a problem's revision history for its current row.
+const currentRevision = `
+  SELECT revision.* FROM public.authored_revision revision
+  WHERE revision.id = p.published_revision_id
+  OFFSET 0
+`;
+
 const publication = `
-  WITH target AS MATERIALIZED (
+  WITH RECURSIVE target AS MATERIALIZED (
     SELECT p.id AS "targetId", p.owner_id = '__physcratic_deleted_principal_v1__' OR EXISTS (
       SELECT 1 FROM public.community_restriction c
       WHERE c.kind = 'user' AND c.user_id = p.owner_id AND c.restricted
     ) AS ineligible, r.id, r.problem_id AS "problemId", r.number, r.schema_version AS "schemaVersion",
       r.content, r.published_at AS "publishedAt", ${revisionSolutionColumns}
     FROM public.authored_problem p
-    LEFT JOIN public.authored_revision r ON r.id = p.published_revision_id AND r.problem_id = p.id
+    LEFT JOIN LATERAL (
+      ${currentRevision}
+    ) r ON r.problem_id = p.id
     WHERE p.id = $1::uuid AND p.state = 'published' AND NOT EXISTS (
       SELECT 1 FROM public.community_restriction c
       WHERE c.kind = 'problem' AND c.problem_id = p.id AND c.restricted
@@ -21,52 +31,69 @@ const publication = `
   )
 `;
 
-// Only lower UUIDs can represent an exact duplicate. Bound published keys before
-// joining revisions or checking their restrictions, even if most keys are ineligible.
+// Each index seek yields one problem UUID. Jump to the next UUID even when the
+// previous problem has thousands of revisions with the same digest.
+const matchingDigest = `
+  SELECT history.problem_id
+  FROM public.authored_revision history
+  WHERE public.authored_statement_v1(history.content, history.schema_version) IS NOT NULL
+    AND pg_catalog.sha256(public.authored_statement_v1(history.content, history.schema_version)) = d.digest
+    AND history.problem_id < d."targetId"
+`;
+
 const discoveryQuery = publication + `
-  , candidate_keys AS MATERIALIZED (
-    SELECT k.*
-    FROM target t
-    CROSS JOIN LATERAL (
-      SELECT p.id, p.owner_id, p.published_revision_id
+  , screening AS MATERIALIZED (
+    SELECT t."targetId", octet_length(t.content::text) AS bytes,
+      t.content->'attachments' <> '[]'::jsonb AS has_media,
+      EXISTS (SELECT FROM pg_catalog.pg_index i
+        WHERE i.indexrelid = pg_catalog.to_regclass('public.authored_revision_statement_v1_idx')
+          AND i.indrelid = 'public.authored_revision'::regclass
+          AND i.indisvalid AND i.indisready AND i.indislive) AS index_ready,
+      t.content, t."schemaVersion"
+    FROM target t WHERE t.id IS NOT NULL AND NOT t.ineligible
+  ), canonical AS MATERIALIZED (
+    SELECT s."targetId", public.authored_statement_v1(s.content, s."schemaVersion") AS bytes
+    FROM screening s WHERE s.index_ready AND NOT s.has_media AND s.bytes <= 32768
+  ), digest_target AS MATERIALIZED (
+    SELECT c.*, pg_catalog.sha256(c.bytes) AS digest FROM canonical c WHERE c.bytes IS NOT NULL
+  ), digest_groups(problem_id, position) AS (
+    SELECT hit.problem_id, 1
+    FROM digest_target d CROSS JOIN LATERAL (
+      ${matchingDigest} ORDER BY history.problem_id LIMIT 1
+    ) hit
+    UNION ALL
+    SELECT hit.problem_id, g.position + 1
+    FROM digest_groups g CROSS JOIN digest_target d CROSS JOIN LATERAL (
+      ${matchingDigest} AND history.problem_id > g.problem_id ORDER BY history.problem_id LIMIT 1
+    ) hit WHERE g.position < 65
+  ), current_matches AS MATERIALIZED (
+    SELECT candidate.*
+    FROM digest_groups g CROSS JOIN digest_target d CROSS JOIN LATERAL (
+      SELECT r.id, r.problem_id AS "problemId", r.number, r.schema_version AS "schemaVersion", r.content,
+        extract(epoch FROM r.published_at)::double precision * 1000 AS "publishedAtMs",
+        ${revisionSolutionColumns}, octet_length(r.content::text) AS bytes
       FROM public.authored_problem p
-      WHERE p.state = 'published' AND p.id < t."targetId"
-      ORDER BY p.id
-      LIMIT 64
-    ) k
-    WHERE t.id IS NOT NULL AND NOT t.ineligible
-      AND t.content->'attachments' = '[]'::jsonb
-      AND octet_length(t.content::text) <= 32768
-  ), sized AS MATERIALIZED (
-    SELECT r.id, r.problem_id AS "problemId", r.number, r.schema_version AS "schemaVersion", r.content,
-      extract(epoch FROM r.published_at)::double precision * 1000 AS "publishedAtMs",
-      ${revisionSolutionColumns}, octet_length(r.content::text) AS bytes
-    FROM candidate_keys k
-    JOIN public.authored_revision r ON r.id = k.published_revision_id AND r.problem_id = k.id
-    CROSS JOIN target t
-    WHERE (SELECT count(*) FROM candidate_keys) < 64 AND r.schema_version = 1 AND isfinite(r.published_at)
-      AND k.owner_id <> '__physcratic_deleted_principal_v1__'
-      AND r.content->'attachments' = '[]'::jsonb
-      AND (r.content#>'{context,0,kind}', r.content#>'{context,0,spans}', r.content#>'{context,0,latex}')
-        IS NOT DISTINCT FROM
-        (t.content#>'{context,0,kind}', t.content#>'{context,0,spans}', t.content#>'{context,0,latex}')
-      AND NOT EXISTS (
-        SELECT 1 FROM public.community_restriction c
-        WHERE c.kind = 'problem' AND c.problem_id = k.id AND c.restricted
-      )
-      AND NOT EXISTS (
-        SELECT 1 FROM public.community_restriction c
-        WHERE c.kind = 'user' AND c.user_id = k.owner_id AND c.restricted
-      )
+      JOIN LATERAL (
+        ${currentRevision}
+      ) r ON r.problem_id = p.id
+      WHERE p.id = g.problem_id AND p.state = 'published' AND isfinite(r.published_at)
+        AND p.owner_id <> '__physcratic_deleted_principal_v1__'
+        AND NOT EXISTS (SELECT FROM public.community_restriction c
+          WHERE c.kind = 'problem' AND c.problem_id = p.id AND c.restricted)
+        AND NOT EXISTS (SELECT FROM public.community_restriction c
+          WHERE c.kind = 'user' AND c.user_id = p.owner_id AND c.restricted)
+        AND public.authored_statement_v1(r.content, r.schema_version) = d.bytes
+      OFFSET 0
+    ) candidate
+    WHERE (SELECT count(*) FROM digest_groups) <= 64
   )
   SELECT t.*, CASE
-    WHEN (SELECT count(*) FROM candidate_keys) < 64
-      AND octet_length(t.content::text) <= 32768
-      AND octet_length(t.content::text) +
-        (SELECT coalesce(sum(bytes), 0) FROM sized WHERE bytes <= 32768) <= 524288
-    THEN (SELECT coalesce(jsonb_agg(to_jsonb(sized) - 'bytes'), '[]'::jsonb) FROM sized WHERE bytes <= 32768)
+    WHEN s.index_ready AND s.bytes <= 32768 AND s.has_media THEN '[]'::jsonb
+    WHEN EXISTS (SELECT FROM digest_target) AND (SELECT count(*) FROM digest_groups) <= 64
+      AND s.bytes + (SELECT coalesce(sum(bytes), 0) FROM current_matches) <= 524288
+    THEN (SELECT coalesce(jsonb_agg(to_jsonb(current_matches) - 'bytes'), '[]'::jsonb) FROM current_matches)
   END AS candidates
-  FROM target t
+  FROM target t LEFT JOIN screening s USING ("targetId")
 `;
 
 type PublicationResult = { kind: "absent" } | { kind: "unavailable" } | { kind: "public"; revision: PublicRevision };
@@ -128,14 +155,11 @@ export async function readAuthoredDiscovery(pool: Pick<Pool, "query">, problemId
   if (row?.ineligible || !row?.candidates) return noindex;
 
   try {
-    const fields = authoredDiscoveryFields(result.revision.content);
-    if (!fields) return noindex;
-    const { fingerprint, ...seo } = fields;
-    if (fingerprint !== null) {
-      for (const input of row.candidates) {
-        const candidate = screeningRevision(input);
-        if (candidate && authoredDiscoveryFields(candidate.content)?.fingerprint === fingerprint) return noindex;
-      }
+    const seo = authoredDiscoveryFields(result.revision.content);
+    if (!seo) return noindex;
+    for (const input of row.candidates) {
+      const candidate = screeningRevision(input);
+      if (candidate && authoredDiscoveryFields(candidate.content)) return noindex;
     }
     return { ...result, seo };
   } catch {

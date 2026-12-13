@@ -25,12 +25,6 @@ function tokens(blocks: Block[]): [kind: "text" | "math", value: string][] {
   }).filter((item): item is [kind: "text" | "math", value: string] => !!item[1].trim());
 }
 
-function tokensByBlock(block: Block) {
-  if (block.kind === "text") return [block.kind, block.spans];
-  if (block.kind === "math") return [block.kind, block.latex];
-  return [block.kind, block.mediaId];
-}
-
 function validSource(source: string) {
   const value = source.trim();
   if (!value || unsafeText.test(value) || /^(?:javascript|data):/i.test(value)) return false;
@@ -72,16 +66,6 @@ export function authoredDiscoveryFields(doc: AuthoredDocument) {
   for (const value of prose) occurrences.set(value, (occurrences.get(value) ?? 0) + 1);
   if (prose.length >= 3 && [...occurrences.values()].some(count => count > prose.length / 2)) return null;
 
-  // Keep Unicode and whitespace verbatim in the fingerprint. Even prose can
-  // contain math notation. Media without a verified identity never suppresses a URL.
-  const fingerprint = doc.attachments.length ? null : JSON.stringify([
-    context.map(tokensByBlock),
-    sections.map(section => [
-      section.title,
-      section.blocks.map(tokensByBlock),
-      section.parts.map(part => [part.label, part.blocks.map(tokensByBlock)]),
-    ]),
-  ]);
   const description = statement.map(([, value]) => value).join(" ").replace(link, "").replace(/\s+/gu, " ").trim();
   if (!description) return null;
   const characters = Array.from(description);
@@ -89,8 +73,7 @@ export function authoredDiscoveryFields(doc: AuthoredDocument) {
     title,
     description: characters.length <= 160 ? description : `${characters.slice(0, 157).join("").trimEnd()}…`,
     topics,
-    fingerprint,
   };
 }
 
-export type AuthoredDiscoveryFields = Omit<NonNullable<ReturnType<typeof authoredDiscoveryFields>>, "fingerprint">;
+export type AuthoredDiscoveryFields = NonNullable<ReturnType<typeof authoredDiscoveryFields>>;
