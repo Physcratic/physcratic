@@ -14,11 +14,13 @@ export function forumsLocalConfig(env: Environment = process.env, argv = process
   const pattern = /^postgres(?:ql)?:\/\/([a-z][a-z0-9_]*):([a-zA-Z0-9_-]+)@127\.0\.0\.1:([1-9][0-9]{0,4})\/(forum_fixture_[0-9a-f]{32})$/;
   const forum = env.FORUMS_LOCAL_DATABASE_URL?.match(pattern);
   const auth = env.DATABASE_URL?.match(pattern);
+  const admission = env.FORUMS_LOCAL_ADMISSION_URL?.match(pattern);
   const secret = env.BETTER_AUTH_SECRET;
-  if (!forum || !auth || Number(forum[3]) > 65535 || forum[3] !== auth[3] || forum[4] !== auth[4] ||
+  if (!forum || !auth || !admission || Number(forum[3]) > 65535 || forum[3] !== auth[3] || forum[4] !== auth[4] ||
+    admission[3] !== forum[3] || admission[4] !== forum[4] || admission[1] !== `${forum[4]}_admit` ||
     forum[1] !== `${forum[4]}_app` || auth[1] !== `${forum[4]}_auth` || !secret || secret.length < 32) return null;
   return { origin: origin[0], host: `127.0.0.1:${origin[1]}`, database: forum[4], role: forum[1],
-    connectionString: forum[0], secret, writes: env.FORUMS_PERSISTENT_WRITES === "true" };
+    connectionString: forum[0], admissionConnectionString: admission[0], admissionRole: admission[1], secret, writes: env.FORUMS_PERSISTENT_WRITES === "true" };
 }
 
 export function forumsLocalRequest(headers: Headers, host: string) {

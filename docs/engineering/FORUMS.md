@@ -135,6 +135,19 @@ Phase 3B was accepted and squash-integrated into `feature/forums` as `d1c3d27c3f
 
 The disposable erasure test exercises the canonical predecessor schema through 0029 alongside main's 0031 Arena comment key constraint. The proposed 0030 in draft #344 and the canonical recovery packages keep their separate review scope. Phase 4B and 4C await architect review. The G3 Integration exclusive writer fence and disabled automatic deployments remain in effect. [Phase 3B acceptance and Phase 4 plan](https://github.com/Physcratic/physcratic/pull/373#issuecomment-7619767342)
 
+## Phase 4B and 4C integration (12 December 2026 UTC)
+
+| Phase | Approved head | Merge into `feature/forums` | Verified tree |
+| --- | --- | --- | --- |
+| 4B | `78e3e77936e90581251183558ef449b8c1097f40` | `81248d340562c3a5b1b646006ab4891bfb5c8bdb` | `9fcde3fdc4a44b56656be44aeb9366a288e68393` |
+| 4C | `7482162df102d5a21e1ffd2ab8b85f7087a16466` | `4171c9e5e969df61a7cf7a621e88419872dc646b` | `ca54624d55181d4ba7314c15e0f66a82546c539e` |
+
+Both are ordinary two-parent merges. Phase 4B has the accepted Phase 4A baseline `d6f92b161fdd02149361b2744ade00e66d8a1e6d` and the approved 4B head as parents. Phase 4C has the 4B merge and the approved 4C head as parents. Both integrated trees have empty diffs against their approved candidates. [4B PR and checks](https://github.com/Physcratic/physcratic/pull/498/checks) [4C PR and checks](https://github.com/Physcratic/physcratic/pull/500/checks)
+
+After retargeting 4C, the seven-file incremental patch matched byte-for-byte and a prospective merge produced the approved tree. Reopening #500 queued 13 fresh workflows. All passed on the unchanged 4C head with the verified 4B merge as the target baseline. All 13 applicable 4B workflows passed as well. The authored student and account deletion recovery workflows' path filters did not match. The GitHub deployment records and both linked Vercel projects showed no deployment for either merge. The canonical migration and recovery packages and the automatic deployment setting passed byte comparisons.
+
+The architect accepted 4C as disposable diagnostic qualification. Hosted persistence remains closed. The [Phase 4D plan](../superpowers/plans/2026-12-12-forums-phase-4d.md) is pending independent review. Keep the G3 Integration exclusive writer fence.
+
 ## Phase 4B loopback application
 
 The App Router can serve persistent Forums only from an explicitly bound `next start -H 127.0.0.1 -p PORT` listener. `FORUMS_ENABLED` retains the fixture preview behavior. `FORUMS_PERSISTENT_READS` and `FORUMS_PERSISTENT_WRITES` default off. Both persistence modes require the same loopback origin for Forums and Better Auth, a named disposable database, and separate synthetic auth and Forum credentials. Vercel environments, including Preview, cannot enable persistence. The browser suite provisions the fixture and exercises the supported launcher with no hosted bindings.
@@ -142,6 +155,44 @@ The App Router can serve persistent Forums only from an explicitly bound `next s
 A global write hold refuses every mutation before loading the runtime. This covers ordinary participation, owner removal and all staff actions. During normal operation the verified owner can still remove their own restricted content at the exact content and review revisions. Better Auth session revocation and existing community restrictions apply. Forum requests use an opaque session-bound account match. Staff evidence stays in the authorized private queue and private responses use `no-store`.
 
 The Forum LOGIN is separate from Better Auth and the NOLOGIN routine owner. Startup verifies the exact database and restricted role, routine ownership and entry points, and absence of raw table, column and sequence privileges in the application schemas. The fixture qualification exercises the ordinary and exceptional erasure boundaries separately. Hosted erase and recovery qualification, evidence governance and public release remain separate approvals.
+
+## Phase 4D operational hardening
+
+The disposable App Router uses a third, admission-only LOGIN, bound to the same exact loopback database through `FORUMS_LOCAL_ADMISSION_URL`. Independent committed reservations count eligible attempted work before session lookup, then private work against the verified account after account matching. Inexpensive route and origin denials need no business database work. Malformed payloads and rejected domain transactions retain the reservation once admitted. The existing action quotas still count committed actions. The baseline uses separate public, private and mutation concurrency slots held by short PostgreSQL transactions, with per-process headroom for the pool and auth work.
+
+The disposable counter has five fixed lanes, one-minute windows and at most 9,600 live distinct buckets across their global budgets. The known loopback network shares a larger budget than an unknown network, and individual account caps leave room for shared classrooms. Raw forwarded headers cannot change loopback attribution. The first request in a later window removes expired rows for that lane. An owner-only prune can clear idle expired lanes. Live hosted capacity, retention enforcement, physical storage and proxy or NAT behavior still require separate qualification. The application login cannot read the counters or reserve slots in the admission store. The admission login cannot execute Forum content or erasure routines. Account-linked counters are independently scoped and erased under the same subject lock and inventory fence.
+
+The global application write hold denies every Forum domain mutation before database initialization. Read reservations can still write admission counters. An actual incident fence must separately block and drain app, admission, staff, direct and pooled database writers, background work and privileged routines, and account for pending cleanup. If the admission store is fenced or unavailable, expensive reads and writes fail closed. The deployment and recovery authority for that fence remains an operator decision.
+
+Category and restricted-owner indexes support separate sparse seeks. Replies use an eligible-sibling index, up to four exact ancestor probes and transactionally maintained counts of locally contributing direct children. Statement-level triggers batch counter deltas per parent, including for bulk tombstone changes, and propagate only eligibility changes. The recursive reference remains available to the disposable owner for comparison. Derived counts are excluded from canonical row digests. Held and hidden ancestors, independent descendants and neutral tombstones retain their existing semantics. Local tests exercise both visibility directions, the losing review in a race, rollback, ordinary and exceptional erasure, and isolated restore. A timed-out read returns unavailable.
+
+At 10,000 on PostgreSQL 18.7, dense first and continuation pages each examined 25 candidate tuples in their nested plans. The dense first-page routine used 60 shared hits and took 1.32 ms median, down from about 885 shared hits and roughly 12 ms in the Phase 4C workload. An empty tombstone thread needed one indexed row and three shared hits, down from 1,743 hits. A sparse category seek examined 25 tuples and used 77 shared hits, compared with 2,455 tuples and 2,080 hits for the former candidate query. The sparse owner queue's combined work examined 75 tuples with 103 nested shared hits, compared with 2,296 tuples and 2,307 hits for the former post stream alone. The small staff queue remained bounded in output and its nested plan still visited 465 tuples on this fixture. These are warm local measurements.
+
+### Full erasure inventory equivalence
+
+Set-based discovery separates root and reply joins and deduplicates keys before loading cases, events and evidence. Independent and stale cases still enter through exact content revisions and linked events. Hold, retention, mixed-subject inputs, canonical row order and the disposition executor use the accepted rules. The test reference retains the integrated Phase 4C function. Its loader applies the Phase 4D admission relation and the projection that excludes visibility summaries. The paired calls acquire the same fence in one transaction and compare the entire PostgreSQL JSON serialization. The ordinary, exceptional and restored fixtures arm the reference bytes and consume them with the optimized executor, then replay the exact receipts.
+
+| Synthetic scale | Reference median / maximum | Revised median / maximum | Dominant nested leaf visits, before / after |
+| --- | ---: | ---: | ---: |
+| 250 | 62 / 78 ms | 56 / 82 ms | 32,506 / 3,764 |
+| 2,500 | 2,510 / 3,079 ms | 431 / 575 ms | 3,157,526 / 37,582 |
+| 10,000 | 6,679 / 7,255 ms | 1,658 / 1,875 ms | 50,280,086 / 150,257 |
+
+In that paired run, the largest inventory remained 7,033,580 bytes in PostgreSQL text and 6,713,417 bytes in the serialized driver result. The outer plan used 3,447 shared hits before and 4,691 after, with zero physical reads. Seven warm local samples follow one warm-up. Thirty-three additional fenced scenario comparisons matched. They included identical post and reply UUIDs, linked events across revisions, independent, stale and subject-authored cases, both states of holds and retention and independently annotated subjects. Ordinary execution through commit held the test fence for 205 ms while two writers waited. Ordinary and exceptional isolated reconciliation committed in 74 ms and 83 ms, with exact receipt replay under 3 ms. Those are the small canonical scenarios. The largest hold-free Forum disposition exceeded the existing five-second statement budget and rolled back to the matching complete inventory.
+
+Hosted release still needs a reviewed size, contention and serialization budget. For an oversized or contended case, preserve exact custody and outstanding obligations and use a separately approved isolated maintenance and reconciliation procedure for the complete scope. Scope must be revalidated under the execution fence. A partial inventory or a longer timeout is insufficient qualification.
+
+### Hosted threat model
+
+| Boundary | Authority and containment to review before hosted persistence |
+| --- | --- |
+| Application gates and admission | The gates govern App Router access. Better Auth derives the actor from the current session. Route and origin checks plus committed admission reservations and concurrent-work slots bound work through this path. Verify proxy-overwritten network attribution, capacity across app instances, shared-network users and fail-closed outages. |
+| Forum runtime credential | Permitted SECURITY DEFINER routines trust actor IDs supplied by the authenticated application. They check the current authority of the supplied actor. A compromised runtime LOGIN can bypass application gates and admission and misuse those permitted operations with a supplied identity, including private moderation access if it presents an eligible staff actor. Raw table, unlisted routine and eraser privileges are separately denied in the disposable catalogue. |
+| Admission and auth credentials | The admission role can consume counters, reduce availability and distinguish eligibility for a supplied account identity. Its grants reach only the reservation routine. Better Auth has a separate session authority. Compromise of the app or auth boundary can undermine actor binding. Capture which processes and credentials can supply a trusted actor before issuing any hosted access. |
+| Database owners and operators | Keep NOLOGIN ownership and independent erasure and recovery authority. Qualify a narrowly split public readership and member/staff runtime ACL, isolated secrets, plus a tested credential containment and revocation procedure. Separation alone leaves the trusted actor issue within each permitted role. The architect must explicitly accept that residual risk or separately approve a proof mechanism outside the Forum login's authority. |
+| Actual database and restore fences | Inventory app, direct and pooled logins, counters, staff, background and privileged writers. Prove they are denied, drain existing transactions and independently verify the checkpoint and obligations before reopening. The application write hold cannot create this fence. Prove recovery against the installed graph, routine privileges and operator authority separately. |
+
+These boundaries describe disposable qualification and future release evidence. Restrict diagnostics to aggregate counters, SQL timings and reason codes. Account-linked counters, private evidence and recovery material remain inside their reviewed access and disposal boundaries.
 
 ## Phase 4C scaling and race qualification
 

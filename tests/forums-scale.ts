@@ -19,6 +19,18 @@ function tuples(plan: Plan): number {
   return (plan["Actual Rows"] + (plan["Rows Removed by Filter"] ?? 0)) * plan["Actual Loops"];
 }
 
+async function previousPlan(t: TestContext, db: PoolClient, size: number, name: string, parameters: string, sql: string, args: string) {
+  await db.query(`PREPARE forum_scale_previous(${parameters}) AS ${sql}`);
+  try {
+    const result = await db.query(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) EXECUTE forum_scale_previous(${args})`);
+    const plan = result.rows[0]["QUERY PLAN"][0];
+    t.diagnostic(JSON.stringify({ size, name, leafTuples: tuples(plan.Plan),
+      hit: plan.Plan["Shared Hit Blocks"], read: plan.Plan["Shared Read Blocks"], explainedMs: plan["Execution Time"] }));
+  } finally {
+    await db.query("DEALLOCATE forum_scale_previous");
+  }
+}
+
 async function measure(t: TestContext, db: PoolClient, size: number, name: string, sql: string, values: unknown[]) {
   const series: number[] = [];
   let bytes = 0;
@@ -81,7 +93,7 @@ export async function qualifyForumScale(t: TestContext, source: Pool, owner: str
         await client.query("SET LOCAL statement_timeout='20s'");
         const posts = (await client.query<{ id: string }>(`INSERT INTO forum_fixture.post
           (author_id,request_id,original_digest,category,title,body,created_at,policy,visibility,score)
-          SELECT $1,gen_random_uuid(),sha256('synthetic'::bytea),'physics',$2,$3,
+          SELECT $1,gen_random_uuid(),sha256('synthetic'::bytea),CASE WHEN i%100=0 THEN 'general' ELSE 'physics' END,$2,$3,
             timestamptz '2020-01-01' + i * interval '1 second',$4,'visible',(i % 11)::int
           FROM generate_series(1,$5::int + 2) i RETURNING id`, [owner, title, body, digest, size])).rows;
         const [dense, wide] = posts.slice(-2).map(row => row.id);
@@ -121,10 +133,53 @@ export async function qualifyForumScale(t: TestContext, source: Pool, owner: str
         assert.equal(await query(replies, [dense, chain[3]]), null);
         assert.equal((await query<unknown[]>(replies, [dense, chain[0]])).length, 1);
         await measure(t, client, size, "dense reply page", replies, [dense, null]);
+        const page = await query<{positionCreatedAt: string; id: string}[]>(replies, [dense, null]);
+        await measure(t, client, size, "dense reply continuation", "SELECT forum_fixture.replies($1,NULL,25,$2,$3) AS value",
+          [dense, page.at(-1)!.positionCreatedAt, page.at(-1)!.id]);
         await measure(t, client, size, "empty tombstone thread", thread, [wide]);
         await measure(t, client, size, "deep hidden path", replies, [dense, chain[3]]);
         await measure(t, client, size, "sparse staff queue", "SELECT forum_fixture.moderation_read($1,true,NULL,NULL,NULL) AS value", [staff]);
-        await measure(t, client, size, "fenced erasure inventory", "SELECT forum_fixture.erasure_inventory($1) AS value", [owner]);
+        const referenceInventory = "SELECT forum_fixture.erasure_inventory_reference($1) AS value";
+        const revisedInventory = "SELECT forum_fixture.erasure_inventory($1) AS value";
+        const referenceBytes = await query<string>("SELECT forum_fixture.erasure_inventory_reference($1)::text AS value", [owner]);
+        const revisedBytes = await query<string>("SELECT forum_fixture.erasure_inventory($1)::text AS value", [owner]);
+        assert.ok(referenceBytes === revisedBytes, `full serialized inventory changed at scale ${size}`);
+        t.diagnostic(`Equal ordered inventory at scale ${size}, ${Buffer.byteLength(referenceBytes)} PostgreSQL text bytes`);
+        await measure(t, client, size, "reference fenced erasure inventory", referenceInventory, [owner]);
+        await measure(t, client, size, "revised fenced erasure inventory", revisedInventory, [owner]);
+        if (size === 10000 && process.env.FORUM_NESTED_EXPLAIN === "true") {
+          await client.query("SAVEPOINT disposal_probe");
+          try {
+            // Exact synthetic approval on a separate hold-free view of the fixture.
+            await client.query("UPDATE forum_fixture.moderation_case SET state='dismissed' WHERE state='open'");
+            const scope = await query<string>("SELECT forum_fixture.erasure_inventory_reference($1)::text AS value", [owner]);
+            assert.ok(!/"action": "(?:held|conflicting)-evidence"/.test(scope));
+            await client.query("SET LOCAL statement_timeout='5s'");
+            const started = performance.now();
+            try {
+              await client.query(`SELECT forum_fixture.erase_reviewed_rows($1,$2::jsonb,
+                coalesce((SELECT jsonb_agg(entry ORDER BY ordinal) FROM jsonb_array_elements($2::jsonb)
+                  WITH ORDINALITY AS rows(entry,ordinal) WHERE entry->>'action' LIKE 'review-%'),'[]'))`, [owner,scope]);
+              t.diagnostic(`Largest hold-free Forum disposition body completed in ${(performance.now() - started).toFixed(1)} ms`);
+              assert.equal(await query<boolean>("SELECT EXISTS(SELECT FROM forum_fixture.post WHERE author_id=$1) AS value", [owner]), false);
+            } catch (failure) {
+              if ((failure as {code?: string})?.code !== "57014") throw failure;
+              t.diagnostic("Largest hold-free Forum disposition exceeded the existing five-second statement budget and was rolled back");
+            }
+          } finally {
+            await client.query("ROLLBACK TO SAVEPOINT disposal_probe");
+          }
+          assert.ok(revisedBytes === await query<string>("SELECT forum_fixture.erasure_inventory($1)::text AS value", [owner]));
+        }
+        const category = "SELECT forum_fixture.feed('general','top',25,NULL,NULL,NULL) AS value";
+        const categoryRows = await query<{id: string}[]>(category, []);
+        assert.deepEqual(categoryRows.map(row => row.id), (await client.query(`SELECT id FROM forum_fixture.post
+          WHERE category='general' AND visibility='visible' AND NOT deleted ORDER BY score DESC,created_at DESC,id DESC LIMIT 25`)).rows.map(row => row.id));
+        await measure(t, client, size, "sparse category page", category, []);
+        await client.query("SET LOCAL plan_cache_mode=force_generic_plan");
+        await previousPlan(t, client, size, "previous category candidate query", "text", `SELECT id FROM forum_fixture.post
+          WHERE visibility='visible' AND NOT deleted AND ($1='all' OR category=$1)
+          ORDER BY score DESC,created_at DESC,id DESC LIMIT 25`, "'general'");
 
         const feed = "SELECT forum_fixture.feed('all','top',25,$1,$2,$3) AS value";
         const before = await query<Array<{ id: string; score: number; createdAt: string }>>(feed, [null, null, null]);
@@ -159,6 +214,20 @@ export async function qualifyForumScale(t: TestContext, source: Pool, owner: str
         t.diagnostic(JSON.stringify({ size, name: "generic Top seek plan", leafTuples: tuples(seek.Plan),
           hit: seek.Plan["Shared Hit Blocks"], read: seek.Plan["Shared Read Blocks"], explainedMs: seek["Execution Time"] }));
         await client.query("DEALLOCATE forum_scale_seek");
+
+        await client.query(`INSERT INTO forum_fixture.post(author_id,request_id,original_digest,category,title,body,policy,visibility)
+          SELECT CASE WHEN i%100=0 THEN $1 ELSE $2 END,gen_random_uuid(),sha256('restricted scale fixture'),
+           'physics',$3,$4,$5,'held' FROM generate_series(1,$6::int) i`, [reader, owner, title, body, digest, size]);
+        await client.query("ANALYZE forum_fixture.post");
+        const queue = "SELECT forum_fixture.moderation_read($1,false,NULL,NULL,NULL) AS value";
+        const ownedQueue = await query<{held: {postId: string; replyId: string | null}[]}>(queue, [reader]);
+        assert.deepEqual(ownedQueue.held.map(({postId,replyId}) => ({postId,replyId})), (await client.query(`
+          SELECT id AS "postId",NULL::uuid AS "replyId" FROM forum_fixture.post WHERE author_id=$1 AND visibility IN ('held','hidden') AND NOT deleted
+          UNION ALL SELECT post_id,id FROM forum_fixture.reply WHERE author_id=$1 AND visibility IN ('held','hidden') AND NOT deleted
+          ORDER BY "postId","replyId" NULLS FIRST LIMIT 25`, [reader])).rows);
+        await measure(t, client, size, "sparse owner queue", queue, [reader]);
+        await previousPlan(t, client, size, "previous owner post queue query", "boolean,text", `SELECT id FROM forum_fixture.post
+          WHERE ($1 OR author_id=$2) AND visibility IN ('held','hidden') AND NOT deleted ORDER BY id LIMIT 25`, `false,'${reader}'`);
       } finally {
         await client.query("ROLLBACK");
       }

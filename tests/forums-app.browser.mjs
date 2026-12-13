@@ -9,13 +9,14 @@ import { setTimeout as delay } from "node:timers/promises";
 const port = Number(process.env.FORUM_APP_TEST_PORT ?? 3199);
 const origin = `http://127.0.0.1:${port}`;
 
-async function withNext({ authUrl, forumUrl }, overrides, test) {
-  const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port)], {
+async function withNext({ authUrl, forumUrl, admissionUrl }, overrides, test, listenPort = port) {
+  const listenOrigin = `http://127.0.0.1:${listenPort}`;
+  const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(listenPort)], {
     env: {
       PATH: process.env.PATH, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
       FORUMS_ENABLED: "true", FORUMS_PERSISTENT_READS: "true", FORUMS_PERSISTENT_WRITES: "true",
-      FORUMS_LOCAL_ORIGIN: origin, FORUMS_LOCAL_DATABASE_URL: forumUrl,
-      DATABASE_URL: authUrl, BETTER_AUTH_URL: origin,
+      FORUMS_LOCAL_ORIGIN: listenOrigin, FORUMS_LOCAL_DATABASE_URL: forumUrl, FORUMS_LOCAL_ADMISSION_URL: admissionUrl,
+      DATABASE_URL: authUrl, BETTER_AUTH_URL: listenOrigin,
       BETTER_AUTH_SECRET: "ci-runtime-only-physcratic-synthetic-secret-0000000000000000000000",
       ...overrides,
     },
@@ -117,6 +118,9 @@ export async function verifyBuiltForums(options) {
         await api(a.request, "", 403, { method: "POST", account: owner.token, from: "https://outside.example.invalid", data: draft });
         await api(b.request, "/session", 409, { extra: { "X-Forum-Session": owner.session } });
         await api(b.request, "", 409, { method: "POST", account: owner.token, data: draft });
+        const charged = await options.mutationCount(alice);
+        await api(a.request, "", 422, { method: "POST", account: owner.token, data: { ...draft, title: "I will hurt you" } });
+        assert.equal(await options.mutationCount(alice), charged + 1, "a rejected domain transaction retains its admission charge");
         const page = await a.newPage();
         await page.goto(origin + "/forums");
         await page.getByText("Write a post", { exact: true }).click();
@@ -211,8 +215,33 @@ export async function verifyBuiltForums(options) {
         await browser.close();
       }
     });
+    const second = `http://127.0.0.1:${port + 1}`;
+    await withNext(options, {}, async () => {
+      await withNext(options, {}, async () => {
+        await api(client, "", 200);
+        assert.equal((await fetch(second + "/api/forums")).status, 200);
+        await options.admissionLimit("nearly-full");
+        const attempts = await Promise.all(Array.from({ length: 16 }, (_, i) =>
+          fetch((i % 2 ? origin : second) + "/api/forums", {
+            headers: { "x-vercel-forwarded-for": `192.0.2.${i + 10}`, Connection: "close" },
+          })));
+        assert.deepEqual(attempts.map(item => item.status).sort(), [...Array(4).fill(200), ...Array(12).fill(429)]);
+        assert.equal(await options.admissionCount(), 3600);
+      }, port + 1);
+    });
+    await withNext(options, {}, async () => {
+      await api(client, "", 429);
+      await options.admissionLimit("expire");
+      await api(client, "", 200);
+      assert.equal(await options.admissionCount(), 1);
+      await options.reserveAvailable(false);
+      try { await api(client, "", 503); }
+      finally { await options.reserveAvailable(true); }
+      await api(client, "", 200);
+    });
     await withNext(options, { FORUMS_PERSISTENT_WRITES: "" }, async () => {
       const owner = await signIn(client, alice, password);
+      const charged = await options.mutationCount(alice);
       const thread = "/" + postId;
       const reply = thread + "/replies/" + randomUUID();
       const target = { kind: "post", postId };
@@ -226,6 +255,7 @@ export async function verifyBuiltForums(options) {
         ["resolve-appeal", "rejected"], ["close-stale"], ["lock", "locked"], ["lock", "open"],
       ]) writes.push({ method: "POST", route: "/moderation", data: { op, target, decision } });
       for (const { method, route, data } of writes) await api(client, route, 503, { method, account: owner.token, data });
+      assert.equal(await options.mutationCount(alice), charged);
       await api(client, "", 200);
       await api(client, "/moderation?scope=mine", 200, { account: owner.token });
     });

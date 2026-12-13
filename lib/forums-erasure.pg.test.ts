@@ -23,6 +23,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
   assert.equal(target.hostname, "127.0.0.1");
   assert.equal(target.pathname, "/physcratic_authoring_test");
   assert.equal(target.search + target.hash, "");
+  let equivalentInventories = 0;
   const suffix = randomUUID().replaceAll("-", "");
   const name = "forum_fixture_" + suffix;
   const recovery = "forum_fixture_" + randomUUID().replaceAll("-", "");
@@ -70,10 +71,27 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         const sql = await readFile("migrations/" + file, "utf8");
         await bootstrap.query(/^BEGIN;/m.test(sql) ? sql : "BEGIN;\n" + sql + "\nCOMMIT;");
       }
+      await bootstrap.query(await readFile("tests/fixtures/forums-admission.sql", "utf8"));
       const sql = await readFile("tests/fixtures/forums-persistence.sql", "utf8");
       const moderation = await readFile("tests/fixtures/forums-moderation.sql", "utf8");
       const erasure = await readFile("tests/fixtures/forums-erasure.sql", "utf8");
       await bootstrap.query(sql.replace("/* FORUM_MODERATION */", () => moderation).replace("/* FORUM_ERASURE */", () => erasure));
+      // Preserve the accepted discovery algorithm. Apply only the orthogonal
+      // admission scope and the projection that omits derived visibility counts.
+      const accepted = await readFile("tests/fixtures/forums-erasure-reference.sql", "utf8");
+      const reference = accepted
+        .replace("CREATE FUNCTION erasure_inventory(", "CREATE FUNCTION forum_fixture.erasure_inventory_reference(")
+        .replace("erasure_evidence_hold,erasure_evidence_retention,erasure_evidence_subject\n  IN",
+          "erasure_evidence_hold,erasure_evidence_retention,erasure_evidence_subject,forum_admission.window,forum_admission.bucket\n  IN")
+        .replace("to_jsonb(p) AS data", "to_jsonb(p)-'public_children' AS data")
+        .replace("jsonb_build_array(r.id),to_jsonb(r),", "jsonb_build_array(r.id),to_jsonb(r)-'public_children',")
+        .replace("  UNION ALL SELECT 'moderation_case'",
+          "  UNION ALL SELECT 'admission_bucket',jsonb_build_array(b.lane),jsonb_build_array(to_jsonb(b),w.started),'remove-admission'\n" +
+          "   FROM forum_admission.bucket b JOIN forum_admission.window w USING(lane) WHERE b.account_id=subject\n" +
+          "  UNION ALL SELECT 'moderation_case'");
+      await bootstrap.query(reference);
+      await bootstrap.query("REVOKE ALL ON FUNCTION forum_fixture.erasure_inventory_reference(text) FROM PUBLIC");
+
     } finally { bootstrap.release(); }
 
     await source.query(`
@@ -91,6 +109,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
     await assert.rejects(app.query(execute, [{}, "synthetic", "synthetic", "synthetic"]), { code: "42501" });
     await assert.rejects(call(app, "forum_fixture.erase_reviewed_rows", ["synthetic", [], []]), { code: "42501" });
     await assert.rejects(app.query("SELECT * FROM forum_fixture.erasure_evidence_hold"), { code: "42501" });
+    await assert.rejects(call(app, "forum_fixture.erasure_inventory_reference", ["synthetic"]), { code: "42501" });
     const seed = async (id: string, staff = false) => {
       await source.query(`INSERT INTO "user"(id,name,email,"emailVerified","createdAt","updatedAt") VALUES($1,$1,$2,true,now(),now())`, [id, id + "@example.invalid"]);
       await source.query(`INSERT INTO account(id,"accountId","providerId","userId",password,"createdAt","updatedAt")
@@ -108,7 +127,23 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
     const moderation = (actor: string, fields: object) => call(app, "forum_fixture.moderation_write", [actor, "local", {
       revision: 1, reviewVersion: 1, reason: "Synthetic private reason " + actor, ...fields,
     }]);
-    const inventory = (pool: Pool, subject: string): Promise<Entry[]> => call(pool, "forum_fixture.erasure_inventory", [subject]);
+    const inventory = async (pool: Pool, subject: string): Promise<Entry[]> => {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const { rows: [pair] } = await client.query<{ approved: string; candidate: string }>(`
+          SELECT forum_fixture.erasure_inventory_reference($1)::text AS approved,
+                 forum_fixture.erasure_inventory($1)::text AS candidate`, [subject]);
+        assert.ok(pair.approved === pair.candidate, "the complete ordered scope and digests differ from the accepted reference");
+        equivalentInventories++;
+        // Arm the accepted bytes. Optimized execution has to consume the same
+        // exact scope and independent review to produce a replayable receipt.
+        return JSON.parse(pair.approved);
+      } finally {
+        await client.query("ROLLBACK");
+        client.release();
+      }
+    };
     const ordinary = async (pool: Pool, subject: string, nonce = hash(randomUUID())) => {
       const proof = ["session-" + subject, "test-proof", nonce];
       const result = await call(pool, "account_deletion_open_request", [subject, ...proof]);
@@ -139,6 +174,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         OR EXISTS(SELECT FROM session WHERE "userId"=$1) OR EXISTS(SELECT FROM account WHERE "userId"=$1)
         OR EXISTS(SELECT FROM community_staff WHERE user_id=$1)
         OR EXISTS(SELECT FROM forum_fixture.quota WHERE bucket='account:'||$1) AS present`, [subject])).rows[0].present, false);
+    };
+    const visibilityMatches = async (pool: Pool) => {
+      const { rows } = await pool.query(`SELECT NOT EXISTS (
+        SELECT FROM forum_fixture.post WHERE (public_children>0)<>forum_fixture.has_visible_contributions(id,NULL)
+        UNION ALL
+        SELECT FROM forum_fixture.reply WHERE (public_children>0)<>forum_fixture.has_visible_contributions(post_id,id)
+      ) AS valid`);
+      assert.equal(rows[0].valid, true);
     };
 
     const reader = await seed("forum-independent-reader");
@@ -178,8 +221,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       await vote(subject, otherRoot, null);
       await vote(subject, root, independent);
       await vote(first, otherRoot, null);
+      const reserve = (actor: string) => call(source, "forum_admission.reserve", ["mutation", null, actor]);
+      await reserve(subject);
+      await reserve(reader);
       const opened = await ordinary(source, subject);
       let permit = await arm(source, subject, opened.id, opened.proof, "ordinary");
+      assert.ok(permit.plan.inventory.some(row => row.relation === "admission_bucket" && row.action === "remove-admission"));
+      await reserve(subject);
+      await assert.rejects(apply(source, permit), stale);
       await assert.rejects(apply(app, permit), denied);
       await assert.rejects(app.query("SELECT * FROM forum_fixture.moderation_evidence"), denied);
       await assert.rejects(app.query("SELECT forum_fixture.erasure_inventory($1)", [subject]), denied);
@@ -200,8 +249,10 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       const eraser = await source.connect();
       let posting: Promise<unknown>, voting: Promise<unknown>, reviewing: Promise<unknown>;
       try {
+        const fenceStarted = performance.now();
         await eraser.query("BEGIN");
         await eraser.query(execute, [permit.plan, ...permit.proof]); // discard the response
+        t.diagnostic(`Ordinary erasure under fence completed its statement in ${(performance.now() - fenceStarted).toFixed(1)} ms`);
         posting = assert.rejects(post(subject), denied);
         voting = assert.rejects(vote(subject, otherRoot, null), denied);
         reviewing = assert.rejects(moderation(first, { op: "review", postId: root, decision: "hidden" }), { code: "P0409" });
@@ -214,6 +265,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         assert.equal(waiting, 2);
         t.diagnostic(`Two restricted LOGIN writers observed waiting after ${(performance.now() - contentionStarted).toFixed(1)} ms`);
         await eraser.query("COMMIT");
+        t.diagnostic(`Ordinary erasure fence held through commit for ${(performance.now() - fenceStarted).toFixed(1)} ms`);
       } finally { await eraser.query("ROLLBACK"); eraser.release(); }
       await Promise.all([posting!, voting!, reviewing!]);
 
@@ -222,6 +274,8 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       await assert.rejects(apply(source, { ...permit, proof: [null, null, hash(randomUUID())] }), unarmed);
       assert.equal((await source.query("SELECT count(*)::int AS count FROM account_deletion_receipt_store WHERE id=$1", [opened.id])).rows[0].count, 1);
       await absent(source, subject);
+      assert.deepEqual((await source.query("SELECT account_id FROM forum_admission.bucket WHERE account_id IN ($1,$2)",
+        [subject, reader])).rows, [{ account_id: reader }]);
       const tombstones = (await source.query(`SELECT author_id,body,visibility,created_at,encode(original_digest,'hex') AS digest
         FROM forum_fixture.post WHERE id=ANY($1) ORDER BY visibility`, [[root, heldRoot]])).rows;
       assert.deepEqual(tombstones.map(row => [row.author_id,row.body,row.visibility,row.created_at.toISOString(),row.digest]),
@@ -232,6 +286,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       assert.equal(thread[0].id, survivor);
       assert.equal((await source.query("SELECT score FROM forum_fixture.post WHERE id=$1", [otherRoot])).rows[0].score, 1);
       assert.equal((await source.query("SELECT score FROM forum_fixture.reply WHERE id=$1", [independent])).rows[0].score, 0);
+      await visibilityMatches(source);
     });
 
     await t.test("ordinary erasure preserves a surviving reporter's exact snapshot and reviews disposal for the last reporter", async () => {
@@ -331,7 +386,11 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
     await t.test("exact typed revisions and independently identified mixed subjects determine preservation", async () => {
       const subject = await seed("forum-mixed-snapshot-subject");
       const root = await post(reader);
-      const item = await reply(reader, root, null);
+      const item = root;
+      // Post and reply UUIDs can coincide. Their typed targets must remain distinct.
+      const text = "Independent synthetic reply";
+      await source.query(`INSERT INTO forum_fixture.reply(id,post_id,depth,author_id,request_id,original_digest,body,visibility,policy)
+        VALUES($1,$1,1,$2,gen_random_uuid(),sha256('synthetic same uuid'),$3,'visible',$4)`, [root,reader,text,forumContentReview(null,text)]);
       // Both independently surviving reports concern other typed revisions.
       await moderation(second, { op:"report", postId:root, replyId:item, requestId:randomUUID() });
       const oldReport = await moderation(second, { op:"report", postId:root, requestId:randomUUID() });
@@ -365,6 +424,19 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
       await absent(source, subject);
       const surviving = (await source.query("SELECT reply_id,content_version FROM forum_fixture.moderation_evidence WHERE post_id=$1 ORDER BY reply_id NULLS FIRST", [root])).rows;
       assert.deepEqual(surviving, [{reply_id:null,content_version:1}, {reply_id:item,content_version:1}]);
+    });
+
+    await t.test("an independently identified subject can enter the evidence graph without owning a case", async () => {
+      const subject = await seed("forum-identified-evidence-subject");
+      const root = await post(reader);
+      await moderation(first, { op: "review", postId: root, decision: "held" });
+      const { rows: [{ id }] } = await source.query("SELECT id FROM forum_fixture.moderation_evidence WHERE post_id=$1", [root]);
+      assert.deepEqual(await inventory(source, subject), []);
+      await source.query("INSERT INTO forum_fixture.erasure_evidence_subject VALUES($1,$2)", [id,subject]);
+      await source.query("INSERT INTO forum_fixture.erasure_evidence_retention VALUES($1,$2,'Reviewed synthetic obligation')", [id,randomUUID()]);
+      assert.deepEqual((await inventory(source, subject)).map(row => [row.relation,row.action]), [["moderation_evidence","conflicting-evidence"]]);
+      await source.query("UPDATE forum_fixture.erasure_evidence_retention SET active=false WHERE evidence_id=$1", [id]);
+      assert.deepEqual((await inventory(source, subject)).map(row => [row.relation,row.action]), [["moderation_evidence","review-dispose-evidence"]]);
     });
 
     await t.test("exceptional erasure requires two live approvals and exact mixed records, and preserves structural decisions", async () => {
@@ -421,6 +493,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         [{ reviewer_id: principal, visibility: "hidden", body: "Independent descendant" }]);
       assert.equal(await call(app, "forum_fixture.replies", [root, branch, 12, null, null]), null);
       assert.equal(await call(app, "forum_fixture.thread", [hiddenRoot]), null);
+      await visibilityMatches(source);
       assert.deepEqual((await source.query("SELECT author_id,deleted,visibility FROM forum_fixture.post WHERE id=$1", [hiddenRoot])).rows,
         [{ author_id: principal, deleted: true, visibility: "hidden" }]);
       assert.equal((await source.query("SELECT body FROM forum_fixture.reply WHERE id=$1", [hiddenSurvivor])).rows[0].body, "Independent descendant");
@@ -515,9 +588,13 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
           await assert.rejects(apply(checkpoint, reconciled), denied);
           await approve(checkpoint, reconciled);
         }
+        const recoveryStarted = performance.now();
         const recovered = await apply(checkpoint, reconciled);
+        const firstCommit = performance.now() - recoveryStarted;
         assert.deepEqual(await apply(checkpoint, reconciled), recovered);
+        t.diagnostic(`${kind} isolated reconcile committed in ${firstCommit.toFixed(1)} ms with exact replay in ${(performance.now() - recoveryStarted - firstCommit).toFixed(1)} ms`);
         await absent(checkpoint, subject);
+        await visibilityMatches(checkpoint);
         assert.equal((await checkpoint.query("SELECT score FROM forum_fixture.post WHERE id=$1", [otherRoot])).rows[0].score, 0);
         const rootRow = (await checkpoint.query("SELECT author_id,body FROM forum_fixture.post WHERE id=$1", [root])).rows[0];
         assert.deepEqual(rootRow, { author_id: principal, body: null });
@@ -535,4 +612,5 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
     await control.end();
   }
   assert.deepEqual(errors, []);
+  t.diagnostic(`Compared ${equivalentInventories} complete fenced inventories against the accepted reference`);
 });
