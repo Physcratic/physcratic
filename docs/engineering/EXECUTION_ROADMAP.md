@@ -1,3 +1,7 @@
+## Contest submission feedback (14 December 2026)
+
+Implemented in `a2536d50`. Review the contest-room interaction and concurrency checks on the PR head. Reconcile this main-based change with the separate contest release candidate before a hosted rehearsal. No migration or provider setup is required for this change.
+
 ## Archive calculator copy (12 December 2026)
 
 Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { ArrowLeft, Clock3 } from "lucide-react";
-import { fetchJson } from "@/lib/api-client";
+import { ApiRequestError, fetchJson, shouldRetryApiRead } from "@/lib/api-client";
 import { requestFailureMessage } from "@/lib/request-failure";
 import { failureCopy } from "@/lib/request-failure-copy";
 import {
@@ -57,6 +57,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
   );
   const [now, setNow] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sendingProblems, setSendingProblems] = useState<Set<string>>(() => new Set());
   const [joinError, setJoinError] = useState("");
   const serverNow = data?.serverNow;
   const serverPhase = data?.phase;
@@ -99,6 +100,9 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
       setBusy(false);
     }
   }
+  // Only transient failures may retain the last private room snapshot.
+  const stale = Boolean(data && (shouldRetryApiRead(error) ||
+    (error instanceof ApiRequestError && error.status === 429)));
   const earned = new Set(data?.earnedParts ?? []);
   return (
     <div className="flex flex-col gap-7">
@@ -112,7 +116,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
       </div>
       {isLoading ? (
         <p role="status">Loading contest…</p>
-      ) : error ? (
+      ) : error && !stale ? (
         <Alert variant="destructive">
           <AlertTitle>Contest unavailable</AlertTitle>
           <AlertDescription>
@@ -124,6 +128,12 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
         </Alert>
       ) : data ? (
         <>
+          {stale && <Alert role="status">
+            <AlertTitle>Showing the last loaded contest</AlertTitle>
+            <AlertDescription>
+              <Button variant="outline" onClick={() => void mutate()}>Refresh contest</Button>
+            </AlertDescription>
+          </Alert>}
           <header className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={phase === "live" ? "default" : "outline"}>
@@ -306,9 +316,26 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
                   latest={data.attempts.find(
                     (attempt) => attempt.problemId === problem.id,
                   )}
-                  disabled={phase !== "live" || !data.emailVerified}
+                  disabled={!data.emailVerified || phase === "upcoming"}
+                  closed={phase === "ended"}
                   earned={earned}
-                  onSaved={() => mutate()}
+                  onSending={sending => setSendingProblems(current => {
+                    const next = new Set(current);
+                    if (sending) next.add(problem.id);
+                    else next.delete(problem.id);
+                    return next;
+                  })}
+                  onSaved={attempt => mutate(room => {
+                    if (!room || room.attempts.some(item => item.id === attempt.id)) return room;
+                    // A replay outside the loaded history may already be in the total.
+                    if (attempt.replayed && room.attempts.length < room.submissionCount) return room;
+                    return {
+                      ...room,
+                      attempts: [...room.attempts, attempt].sort((a, b) =>
+                        Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id)),
+                      submissionCount: room.submissionCount + 1,
+                    };
+                  })}
                 />
               </CardContent>
             </Card>
@@ -316,9 +343,12 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
           {data.registered && (
             <details className="rounded-lg border border-border p-5">
               <summary className="cursor-pointer text-sm font-medium">
-                Saved submissions ({data.submissionCount})
+                Submissions ({data.submissionCount} saved{sendingProblems.size > 0 && `, ${sendingProblems.size} sending`})
               </summary>
               <ol className="flex flex-col gap-3 pt-4">
+                {data.problems.filter(problem => sendingProblems.has(problem.id)).map(problem => (
+                  <li key={problem.id}>{problem.title}: sending answers…</li>
+                ))}
                 {data.attempts.slice(0, 50).map((attempt) => (
                   <li
                     key={attempt.id}
@@ -339,7 +369,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
                     </span>
                   </li>
                 ))}
-                {!data.attempts.length && (
+                {!data.attempts.length && !sendingProblems.size && (
                   <li className="text-sm text-muted-foreground">
                     No answers submitted yet.
                   </li>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { Send } from "lucide-react";
-import { fetchJson } from "@/lib/api-client";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, Send } from "lucide-react";
+import { ApiRequestError, fetchJson, shouldRetryApiRead } from "@/lib/api-client";
 import { displayUnit } from "@/lib/unit-display";
 import type {
   ContestAttemptView,
+  ContestSubmissionInput,
   ContestProblemView,
 } from "@/lib/contest-contracts";
 import { Button } from "@/components/ui/button";
@@ -26,15 +27,19 @@ export function ContestAnswerForm({
   problem,
   latest,
   disabled,
+  closed,
   earned,
+  onSending,
   onSaved,
 }: {
   contestId: string;
   problem: ContestProblemView;
   latest?: ContestAttemptView;
   disabled: boolean;
+  closed: boolean;
   earned: Set<string>;
-  onSaved: () => Promise<unknown>;
+  onSending: (sending: boolean) => void;
+  onSaved: (attempt: ContestAttemptView & { replayed: boolean }) => Promise<unknown>;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>(() =>
     Object.fromEntries(
@@ -44,57 +49,114 @@ export function ContestAnswerForm({
   const [saved, setSaved] = useState<ContestAttemptView | undefined>(latest);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const pending = useRef<{ payload: string; key: string } | null>(null);
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy || disabled) return;
-    const input = {
-      problemId: problem.id,
-      version: problem.metadata.version,
-      answers: problem.metadata.parts.flatMap((part) =>
-        answers[part.id]?.trim()
-          ? [{ partId: part.id, latex: answers[part.id] }]
-          : [],
-      ),
-    };
-    if (!input.answers.length) {
-      setError("Enter at least one answer before submitting.");
-      return;
-    }
-    const payload = JSON.stringify(input);
-    if (!pending.current || pending.current.payload !== payload)
-      pending.current = { payload, key: crypto.randomUUID() };
+  const [confirmed, setConfirmed] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState<ContestSubmissionInput | null>(null);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [holdingReceipt, setHoldingReceipt] = useState(false);
+  const [pressArmed, setPressArmed] = useState(false);
+  const pressUntil = useRef(0);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const receiptTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const sending = useRef(false);
+  const [editingRetry, setEditingRetry] = useState(false);
+  const retry = closed || !editingRetry ? unconfirmed : null;
+
+  useEffect(() => () => {
+    clearTimeout(pressTimer.current);
+    clearTimeout(receiptTimer.current);
+  }, []);
+
+  function releasePress() {
+    clearTimeout(pressTimer.current);
+    pressUntil.current = 0;
+    setPressArmed(false);
+  }
+
+  function armPress() {
+    if (closed || disabled) return;
+    // Let a press begun just before the local countdown ends finish its click.
+    // The server checks its own clock after locking and again before saving.
+    pressUntil.current = performance.now() + 250;
+    setPressArmed(true);
+    clearTimeout(pressTimer.current);
+    pressTimer.current = setTimeout(releasePress, 250);
+  }
+
+  async function send(input: ContestSubmissionInput) {
+    if (sending.current || disabled) return;
+    sending.current = true;
     setBusy(true);
+    setEditingRetry(false);
     setError("");
-    setNotice("");
+    setConfirmed(false);
+    setPendingCount(input.answers.length);
+    onSending(true);
     try {
-      const response = await fetchJson<{ attempt: ContestAttemptView }>(
+      const response = await fetchJson<{ attempt: ContestAttemptView & { replayed: boolean } }>(
         `/api/contests/${contestId}/submissions`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...input,
-            idempotencyKey: pending.current.key,
-          }),
+          body: JSON.stringify(input),
         },
       );
-      setSaved(response.attempt);
-      pending.current = null;
-      setNotice(
-        "Answers saved. Your best correct result for each part counts towards your score.",
-      );
-      await onSaved();
+      const attempt = response?.attempt;
+      if (!attempt?.id || attempt.problemId !== problem.id ||
+          !Array.isArray(attempt.answers) || !Array.isArray(attempt.results)) {
+        throw new ApiRequestError("Missing submission receipt.", "invalid-response");
+      }
+      setSaved(attempt);
+      setUnconfirmed(null);
+      setConfirmed(true);
+      // Hold the confirmation on the submit control only. Typing stays available.
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setHoldingReceipt(true);
+        clearTimeout(receiptTimer.current);
+        receiptTimer.current = setTimeout(() => setHoldingReceipt(false), 150);
+      }
+      void onSaved(attempt).catch(() => {
+        // The room owns refresh errors. The returned receipt is already durable.
+      });
     } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : "Answers could not be saved. Please retry.",
-      );
+      if (shouldRetryApiRead(reason) ||
+          (reason instanceof ApiRequestError && reason.kind === "invalid-response")) {
+        setUnconfirmed(input);
+        setError("The server did not confirm this submission. You can retry the same answers.");
+      } else {
+        setUnconfirmed(null);
+        setError(reason instanceof Error ? reason.message : "Could not submit answers.");
+      }
     } finally {
+      onSending(false);
+      sending.current = false;
       setBusy(false);
     }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (disabled || sending.current || holdingReceipt) return;
+    if (retry) {
+      void send(retry);
+      return;
+    }
+    if (closed && performance.now() >= pressUntil.current) return;
+    releasePress();
+    const entries = problem.metadata.parts.flatMap((part) =>
+      answers[part.id]?.trim() ? [{ partId: part.id, latex: answers[part.id] }] : [],
+    );
+    if (!entries.length) {
+      setError("Enter at least one answer before submitting.");
+      return;
+    }
+    const previous = unconfirmed;
+    const sameAnswers = previous && JSON.stringify(previous.answers) === JSON.stringify(entries);
+    void send(sameAnswers ? previous : {
+      problemId: problem.id,
+      version: problem.metadata.version,
+      answers: entries,
+      idempotencyKey: crypto.randomUUID(),
+    });
   }
   return (
     <form
@@ -102,15 +164,14 @@ export function ContestAnswerForm({
       className="flex flex-col gap-5"
       aria-label={`Answers for ${problem.title}`}
     >
-      <FieldSet disabled={disabled || busy}>
+      <FieldSet disabled={disabled || closed || busy || Boolean(retry)}>
         <FieldLegend>Final answers</FieldLegend>
         <FieldDescription>
-          Use LaTeX or a number in the displayed unit. Your derivation is not
-          graded. An inconclusive check earns no point but is not marked
-          incorrect.
+          Use LaTeX or a number in the displayed unit.
         </FieldDescription>
         <FieldGroup>
           {problem.metadata.parts.map((part) => {
+            const savedAnswer = saved?.answers.find(answer => answer.partId === part.id);
             const result = saved?.results.find(
               (item) => item.partId === part.id,
             );
@@ -141,12 +202,14 @@ export function ContestAnswerForm({
                   maxLength={1024}
                   autoComplete="off"
                   spellCheck={false}
-                  onChange={(event) =>
-                    setAnswers({ ...answers, [part.id]: event.target.value })
-                  }
+                  onChange={(event) => {
+                    setConfirmed(false);
+                    setError("");
+                    setAnswers({ ...answers, [part.id]: event.target.value });
+                  }}
                 />
                 <LatexAnswerPreview value={answers[part.id] ?? ""} />
-                {result && (
+                {result && savedAnswer?.latex === answers[part.id] && (
                   <p role="status" className="text-sm text-muted-foreground">
                     {result.message}
                   </p>
@@ -161,24 +224,37 @@ export function ContestAnswerForm({
           {error}
         </p>
       )}
-      {notice && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {notice}
-        </p>
-      )}
+      <p role="status" aria-atomic="true" hidden={!busy && !confirmed}>
+        {busy ? `Sending ${pendingCount} ${pendingCount === 1 ? "answer" : "answers"}…` :
+          confirmed ? "Answers saved." : ""}
+      </p>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={disabled || busy}>
-          <Send aria-hidden="true" data-icon="inline-start" />
-          {busy
-            ? "Checking and saving…"
-            : disabled
-              ? "Submissions closed"
-              : "Submit answers"}
+        <Button type="submit"
+          onPointerDown={armPress}
+          onKeyDown={event => { if (!event.repeat && (event.key === " " || event.key === "Enter")) armPress(); }}
+          onBlur={releasePress}
+          onPointerCancel={releasePress}
+          disabled={disabled || busy || holdingReceipt || (closed && !pressArmed && !retry)}>
+          {confirmed ? <Check aria-hidden="true" /> : <Send aria-hidden="true" />}
+          {busy ? "Submitting…" : retry ? "Retry same submission" :
+            closed ? "Submissions closed" : "Submit answers"}
         </Button>
-        <p className="text-sm text-muted-foreground">
-          Answers are saved only when submitted.
-        </p>
+        {retry && !closed && !disabled && !busy && (
+          <Button type="button" variant="outline" onClick={() => {
+            setEditingRetry(true);
+            setError("");
+          }}>Edit answers</Button>
+        )}
       </div>
+      <details>
+        <Button asChild variant="link">
+          <summary>How contest answers are scored</summary>
+        </Button>
+        <FieldDescription>
+          Your best correct result for each part counts. Derivations are ungraded.
+          An inconclusive check earns no point. You can retry while the contest is live.
+        </FieldDescription>
+      </details>
     </form>
   );
 }
