@@ -1,3 +1,7 @@
+## Google sign-in ingress diagnostic (14 December 2026)
+
+Prepare the [operator-only ingress diagnostic](GOOGLE_INGRESS_DIAGNOSTIC.md) on a separate draft after Vercel telemetry could not expose the effective forwarded headers. Reuse the existing G5.2 database and hostname evidence. Keep Google off while the bounded hosted window remains subject to separate approval.
+
 ## Archive calculator copy (12 December 2026)
 
 Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
