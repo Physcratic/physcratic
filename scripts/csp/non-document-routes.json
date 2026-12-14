@@ -56,7 +56,6 @@
   "/api/favourites",
   "/api/health",
   "/api/individual-rating",
-  "/api/operator/google-ingress",
   "/api/personal-completions",
   "/api/practice-checks",
   "/api/practice-progress",
