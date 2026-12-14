@@ -53,3 +53,20 @@ test("dangling LaTeX escapes and bare punctuation are invalid", () => {
     assert.equal(checkArchivePart(key, value).status, "invalid", value);
   }
 });
+
+test("the exact path never reads an inverse function as a shorter function times a letter", () => {
+  // This path reads no inverse function at all, so asinh can never become asin times h here. Every spelling is refused as
+  // invalid, which is never marked incorrect, even when every letter of the name is a declared symbol.
+  const key = expression("r", "Result", "x", "x a s i n h c o t", "Real x");
+  const refused = [
+    String.raw`\operatorname{asinh}(x)`, String.raw`\operatorname{\mathrm{asinh}}\left(x\right)`, String.raw`\mathrm{arsinh}(x)`,
+    String.raw`\operatorname{acosh}(x)`, String.raw`\operatorname{atanh}(x)`, String.raw`\sinh^{-1}(x)`, String.raw`\tanh^{-1}x`,
+    String.raw`\operatorname{asin}(x)`, String.raw`\sin^{-1}(x)`, String.raw`\arcsin(x)`,
+  ];
+  for (const answer of refused) assert.equal(checkArchivePart(key, answer).status, "invalid", answer);
+  // sinh itself is still a function of x, not s times i times n times h.
+  const sinh = expression("s", "Result", String.raw`\sinh(x)`, "x s i n h", "Real x");
+  assert.equal(checkArchivePart(sinh, String.raw`\sinh(x)`).status, "correct");
+  assert.equal(checkArchivePart(sinh, String.raw`\operatorname{sinh}(x)`).status, "correct");
+  assert.notEqual(checkArchivePart(sinh, "s i n h x").status, "correct");
+});

@@ -29,7 +29,7 @@ export function signUpName(form: FormData, publicProfileSignup: boolean): string
  */
 export function VerifiedNotice() {
   return <div role="status" data-verified-notice className="flex items-start gap-2 rounded-none border border-success bg-success-tint p-4 text-sm leading-relaxed text-foreground">
-    <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success-ink" />
+    <CircleCheck aria-hidden="true" className="mt-1 size-4 shrink-0 text-success-ink" />
     <p>{EMAIL_VERIFIED_MESSAGE}</p>
   </div>;
 }

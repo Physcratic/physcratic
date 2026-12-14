@@ -29,3 +29,18 @@ test("a declared symbol stays a symbol, except a Greek name, which is its own le
   assert.equal(table.sin, "\\sin");
   assert.ok(Object.keys(typingShortcuts).length > 40);
 });
+
+test("the short inverse names turn into one function, not a letter and a function", () => {
+  // MathLive matched sin inside asin and sinh inside asinh, so they became a\sin and a\sinh, which read as a times sin.
+  const table = shortcutsFor(defaults, []);
+  assert.equal(table.asinh, "\\operatorname{asinh}");
+  assert.equal(table.acosh, "\\operatorname{acosh}");
+  assert.equal(table.atanh, "\\operatorname{atanh}");
+  assert.equal(table.asin, "\\arcsin");
+  assert.equal(table.acos, "\\arccos");
+  assert.equal(table.atan, "\\arctan");
+  assert.equal(table.sinh, "\\sinh", "sinh is unchanged");
+  assert.equal(table.arcsinh, "\\operatorname{arcsinh}", "the long names are unchanged");
+  // A problem with a symbol called asin keeps the letters, like any other declared name.
+  assert.equal(shortcutsFor(defaults, ["asin"]).asin, undefined);
+});

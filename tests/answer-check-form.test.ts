@@ -236,3 +236,12 @@ test("the Check button is the one tour target for the check step, in every state
     assert.match(out, /<button[^>]*type="submit"[^>]*data-tour="check-button"|<button[^>]*data-tour="check-button"[^>]*type="submit"/);
   }
 });
+
+test("a unit written in LaTeX shows its symbol beside the box and in the label", () => {
+  // arena-the-loading-voltmeter part b writes its unit as k\Omega. It used to show as that raw text.
+  const out = render({ parts: [part("a", "numeric", { unit: String.raw`k\Omega` }), part("b", "expression", { unit: String.raw`\mu m` })] });
+  assert.match(card(out, "a"), /<span aria-hidden="true"[^>]*>kΩ<\/span>/);
+  assert.match(card(out, "a"), /Part a label<span[^>]*> \(kΩ\)<\/span>/);
+  assert.match(card(out, "b"), /Part b label<span[^>]*> \(μm\)<\/span>/);
+  assert.doesNotMatch(out, /\\Omega|\\mu/);
+});
