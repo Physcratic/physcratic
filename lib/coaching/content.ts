@@ -17,6 +17,13 @@ const timeRange = (from: number, to: number) => `${hour(from)} to ${hour(to)}`;
 
 type FaqItem = { question: string; answer: string; link?: { label: string; href: string } };
 
+/**
+ * The public practice page. Links to it skip Next prefetch, so the coaching page never loads the problem
+ * library bundle, whose eval would add CSP reports to every /coaching visit.
+ */
+export const practiceHref = "/problems";
+export const prefetchFor = (href: string) => (href === practiceHref ? false : undefined);
+
 export const coachAnchorId = (slug: string) => `coach-${slug}`;
 export const coachImageAlt = (name: string, country: string) => `${name}, physics coach from ${country}`;
 export const programHref = (pathway: CoachingPathway) => `/coaching?goal=${encodeURIComponent(pathway)}#hero-cta`;
@@ -69,7 +76,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       { href: "#tutors", label: "Coaches" },
       { href: "#how-it-works", label: "How it works" },
       { href: "#faq", label: "FAQ" },
-      { href: "/problems", label: "Free practice" },
+      { href: practiceHref, label: "Free practice" },
       { href: "/learn", label: "Guides" },
     ],
     hero: {
@@ -321,7 +328,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       links: [
         { href: "/coaching/consultation", label: "Get a consultation" },
         { href: "/coaching/become-a-tutor", label: "Tutor with Physcratic" },
-        { href: "/problems", label: "Free practice" },
+        { href: practiceHref, label: "Free practice" },
         { href: "/learn", label: "Free guides" },
         { href: "/terms", label: "Terms and privacy" },
       ],

@@ -9,6 +9,8 @@ import {
   content,
   countryCount,
   definition,
+  practiceHref,
+  prefetchFor,
   programHref,
 } from "./coaching/content";
 import { coachingPathways, isCoachingPathway } from "./coaching/consultation";
@@ -273,7 +275,7 @@ test("no coaching link or FAQ answer points at the signed-in app", () => {
   assert.ok(content.nav.some((l) => l.href === "/problems" && l.label === "Free practice"));
   assert.ok(content.footer.links.some((l) => l.href === "/problems" && l.label === "Free practice"));
   const cta = readFileSync(new URL("../components/coaching/coaching-final-cta.tsx", import.meta.url), "utf8");
-  assert.ok(cta.includes('href="/problems"') && !cta.includes("/dashboard"));
+  assert.ok(cta.includes("href={practiceHref} prefetch={false}") && !cta.includes("/dashboard"));
 });
 
 test("the guides intro is true for every published guide", () => {
@@ -313,4 +315,16 @@ test("Kanishk and Askar each have IPhO entries for 2026 and 2025, newest first, 
   }
   assert.equal(coachCount, 21);
   assert.equal(countryCount, 14);
+});
+
+test("links to the practice page skip prefetch, so /coaching never loads the problem library bundle", () => {
+  assert.equal(practiceHref, "/problems");
+  assert.equal(prefetchFor(practiceHref), false);
+  assert.equal(prefetchFor("/learn"), undefined);
+  for (const file of ["coaching-sections.tsx", "coaching-mobile-menu.tsx"]) {
+    const source = readFileSync(new URL(`../components/coaching/${file}`, import.meta.url), "utf8");
+    const links = source.match(/<Link [^>]*href=\{link\.href\}[^>]*>/g) ?? [];
+    assert.ok(links.length > 0, file);
+    for (const link of links) assert.ok(link.includes("prefetch={prefetchFor(link.href)}"), `${file}: ${link}`);
+  }
 });
