@@ -173,3 +173,14 @@ test("a lone equation in the block editor hides the mark in its field and offers
   assert.ok(areas.includes("x=1"), "the field shows the equation without the mark");
   assert.match(button(html, "Keep with the text"), /aria-pressed="true"/);
 });
+
+test("a lone equation has the same 24px gap between blocks as inside one block", () => {
+  // The equation box adds 8px above and below (py-2). Inside a block the lines are 16px apart (gap-4), and blocks are 16px
+  // apart too (space-y-4), so the gap to the text is 24px either way. Blocks were 20px apart, which made it 28.
+  const html = renderToStaticMarkup(createElement(AuthoredBlocks, { blocks: [lone, block([m("F=ma")]), { id: id(), kind: "math", latex: "p=mv" }, sentence], problemId: id(), revisionId: id() }));
+  const root = html.match(/^<div class="([^"]*)"/)?.[1] ?? "";
+  assert.match(root, /(^| )space-y-4( |$)/, "16px between blocks");
+  assert.doesNotMatch(root, /space-y-5/);
+  assert.match(html, /data-text-block="" class="flex min-w-0 flex-col gap-4"/, "16px between the lines of one block");
+  assert.equal(html.match(/class="math-formula community-display block max-w-full overflow-x-auto py-2 /g)?.length, 3, "each display equation box has 8px above and below");
+});

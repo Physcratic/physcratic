@@ -250,6 +250,24 @@ test("inverse hyperbolic functions are read in every spelling, and sinh, cosh an
   assert.ok(near(readExpression("asinh(x)", table("x"), { angleUnit: "degrees" }).evaluate([x]), Math.asinh(x)));
 });
 
+test("the LaTeX the maths field writes for asinh, acosh, atanh and asin is read as the inverse function", () => {
+  // Typing asinh in the field now gives \operatorname{asinh}, wrapped in \mathrm by MathLive, and asin gives \arcsin. Every
+  // letter of the names is declared here, so a split into a times sinh would still read, and would give the wrong value.
+  const letters = ["x", "a", "s", "i", "n", "h", "c", "o", "t"];
+  const at = [0.6, 2, 3, 5, 7, 11, 13, 17, 19];
+  const cases: [string, number][] = [
+    [String.raw`\operatorname{\mathrm{asinh}}\left(x\right)`, Math.asinh(0.6)],
+    [String.raw`\operatorname{\mathrm{atanh}}\left(x\right)`, Math.atanh(0.6)],
+    [String.raw`\arcsin\left(x\right)`, Math.asin(0.6)],
+    [String.raw`\arccos\left(x\right)`, Math.acos(0.6)],
+    [String.raw`\arctan\left(x\right)`, Math.atan(0.6)],
+  ];
+  for (const [text, expected] of cases) assert.ok(near(value(text, letters, at), expected), text);
+  assert.ok(near(value(String.raw`\operatorname{\mathrm{acosh}}\left(x\right)`, letters, [1.7, ...at.slice(1)]), Math.acosh(1.7)));
+  // What the field wrote before for asinh. The reader is right to read it as a times sinh, so the field had to change.
+  assert.ok(near(value(String.raw`a\sinh\left(x\right)`, letters, at), 2 * Math.sinh(0.6)));
+});
+
 test("inverse hyperbolic functions outside their domain are not finite", () => {
   assert.ok(Number.isNaN(value("acosh(x)", ["x"], [0.5])));
   assert.ok(!Number.isFinite(value("atanh(x)", ["x"], [1])));

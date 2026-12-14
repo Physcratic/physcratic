@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import { createProblemStatsApi } from "./community/problem-stats-api";
 import { demoFavouritesSchema, reviewerFavouritesSchema, problemStatSchema } from "./community/problem-stats-contracts";
 import registry from "./community/synthetic-favourite-seeds.json";
+import arena from "./arena/index.json";
 import { syntheticFavouriteCount, syntheticFavouriteCountsEnabled, productionReviewerFavouritesEnabled, reviewerFavouriteCountForPublishedProblem } from "./community/synthetic-favourites";
 import { problemKeySchema } from "./unified-arena";
 import { applyFavouriteOverride, applyReviewerFavourites } from "./favourite-toggle";
@@ -196,4 +197,50 @@ test("reviewer fallback is limited to successful published-row reads with review
   reviewer = true;
   published = false;
   assert.deepEqual(await read(), { problems: [] });
+});
+
+test("every current Arena problem has its frozen seed or a stable reviewer-only count from 5 to 10", () => {
+  const newKey = "arena:arena-crate-on-a-braking-truck";
+  assert.equal(syntheticFavouriteCount(newKey), undefined);
+  assert.ok(arena.problems.some(problem => `arena:${problem.id}` === newKey));
+  for (const problem of arena.problems) {
+    const key = `arena:${problem.id}`;
+    const stored = syntheticFavouriteCount(key);
+    const reviewer = reviewerFavouriteCountForPublishedProblem(key);
+    if (stored !== undefined) {
+      assert.equal(reviewer, stored);
+    } else {
+      assert.ok(reviewer !== undefined && Number.isInteger(reviewer) && reviewer >= 5 && reviewer <= 10);
+      assert.equal(reviewerFavouriteCountForPublishedProblem(key), reviewer);
+    }
+  }
+  assert.equal(reviewerFavouriteCountForPublishedProblem("arena:later"), undefined);
+  assert.equal(reviewerFavouriteCountForPublishedProblem("authored:invalid"), undefined);
+});
+
+test("a newly catalogued Arena problem gets a reviewer count only in reviewer mode", async () => {
+  const key = "arena:arena-crate-on-a-braking-truck";
+  let reviewer = true, preview = false;
+  const real = { key, favourites: 2, favourite: false, solves: null };
+  const client = {
+    async query(statement: string | { values: unknown[] }) {
+      if (typeof statement === "string") return;
+      assert.deepEqual(statement.values, [[key], [], null]);
+      return { rows: [{ ...real, favourites: "2" }] };
+    },
+    release() {},
+  };
+  const api = createProblemStatsApi({
+    pool: { connect: async () => client } as unknown as Pool,
+    user: async () => null,
+    origin: () => true,
+  }, () => preview, () => reviewer);
+  const read = async () => (await api(new Request("https://test/api/community/problem-stats?" + new URLSearchParams({ keys: JSON.stringify([key]) })))).json();
+  const expected = { problems: [{ ...real, reviewerFavourites: reviewerFavouriteCountForPublishedProblem(key) }] };
+  assert.deepEqual(await read(), expected);
+  assert.deepEqual(await read(), expected);
+  reviewer = false;
+  assert.deepEqual(await read(), { problems: [real] });
+  preview = true;
+  assert.deepEqual(await read(), { problems: [real] });
 });

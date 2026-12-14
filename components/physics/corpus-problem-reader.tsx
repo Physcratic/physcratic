@@ -206,6 +206,7 @@ export function CorpusProblemReader({
               {signedIn ? (
                 <fieldset disabled={disabled} className="min-w-0">
                   <MathWorkingEditor
+                    archiveCopy
                     key={`${taskKey}:working`}
                     id="corpus-working"
                     value={notes[taskKey] ?? ""}
@@ -218,7 +219,7 @@ export function CorpusProblemReader({
               ) : (
                 <>
                   <p className="text-sm leading-relaxed text-muted-foreground">Sign in to keep working notes. You can read the problem and open the official solution without an account.</p>
-                  <PlainMathCheck />
+                  <PlainMathCheck archiveCopy />
                 </>
               )}
               <StepHeading step={3}>Check</StepHeading>

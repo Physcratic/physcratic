@@ -70,6 +70,10 @@ jobs:
         env:
           BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
         run: node tests/library-tags.browser.mjs
+      - name: Top bar at tablet widths in every account state, calculator spacing, LaTeX units and inverse function typing
+        env:
+          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
+        run: node tests/header-tablet.browser.mjs
       - name: Checkbox size and radius
         run: node --import tsx tests/checkbox-radius.browser.mjs
       - name: Contest session

@@ -6,7 +6,10 @@ type Shortcut = string | { after?: string; value: string };
 
 const plain = ["sin", "cos", "tan", "sec", "csc", "cot", "sinh", "cosh", "tanh", "coth", "arcsin", "arccos", "arctan", "ln", "log", "exp"];
 // No LaTeX command for these, so they are written as operator names.
-const named = ["sech", "csch", "arccot", "arcsec", "arccsc", "arsinh", "arcosh", "artanh", "arcsinh", "arccosh", "arctanh"];
+const named = ["sech", "csch", "arccot", "arcsec", "arccsc", "arsinh", "arcosh", "artanh", "arcsinh", "arccosh", "arctanh", "asinh", "acosh", "atanh"];
+// The short inverse names. Without these, asin typed letter by letter became a\sin and asinh became a\sinh, which the reader
+// reads as a times sin or a times sinh. The reader reads asin as arcsin and asinh as the inverse sinh.
+const inverse: Record<string, string> = { asin: "\\arcsin", acos: "\\arccos", atan: "\\arctan" };
 const greekLower = [
   "alpha", "beta", "gamma", "delta", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "rho", "sigma", "tau", "upsilon", "chi", "psi", "omega",
 ];
@@ -16,6 +19,7 @@ const greekUpper = ["Gamma", "Delta", "Theta", "Lambda", "Xi", "Pi", "Sigma", "U
 export const typingShortcuts: Record<string, string> = {
   ...Object.fromEntries(plain.map((name) => [name, `\\${name}`])),
   ...Object.fromEntries(named.map((name) => [name, `\\operatorname{${name}}`])),
+  ...inverse,
   ...Object.fromEntries([...greekLower, ...greekUpper].map((name) => [name, `\\${name}`])),
   epsilon: "\\varepsilon",
   phi: "\\varphi",

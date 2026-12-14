@@ -21,7 +21,7 @@ export function AuthoredBlocks({
   revisionId: string;
 }) {
   return (
-    <div className="min-w-0 space-y-5">
+    <div className="min-w-0 space-y-4">
       {blocks.map((block) =>
         block.kind === "text" ? (
           <MathTextBlock key={block.id} spans={block.spans} className="whitespace-pre-wrap break-words leading-8" keyboardScrollable />

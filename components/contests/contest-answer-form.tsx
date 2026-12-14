@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 import { fetchJson } from "@/lib/api-client";
+import { displayUnit } from "@/lib/unit-display";
 import type {
   ContestAttemptView,
   ContestProblemView,
@@ -121,7 +122,7 @@ export function ContestAnswerForm({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <FieldLabel htmlFor={`${problem.id}-${part.id}`}>
                     {part.label}
-                    {part.unit ? ` (${part.unit})` : ""}
+                    {part.unit ? ` (${displayUnit(part.unit)})` : ""}
                   </FieldLabel>
                   {hasPoint && (
                     <Badge variant="secondary">1 point earned</Badge>

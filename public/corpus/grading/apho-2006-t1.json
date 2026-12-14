@@ -1,6 +1,6 @@
 {
   "problemId": "apho-2006-t1",
-  "version": "e03962645b75aa92ed25fa85eaaec0f9536d501867cb0e529f002a32a1e10134",
+  "version": "9ec1ceda2afe9e5d6278a5dc99863fb5a9f0b96f49e28011cc298b9150769c17",
   "parts": [
     {
       "id": "a",
@@ -164,7 +164,7 @@
       "unit": "K",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter kelvin. The official estimate prints about 1e-6 K, and its own formula hbar^2 n^(2/3)/(k_B m) gives 4.5e-7 K with the given data. Any value from 4e-7 to 1.1e-6 K is accepted."
+      "help": "Enter kelvin. The question asks for an order of magnitude estimate and the official marking accepts an estimate from the uncertainty principle, which prints about 1e-6 K. Any order of magnitude estimate from 1e-7 to 1e-5 K is accepted."
     },
     {
       "id": "d",
@@ -210,7 +210,7 @@
       "unit": "K",
       "symbols": [],
       "symbolConditions": [],
-      "help": "Enter kelvin. The official value is hbar gamma/(2 k_B), printed as 2.4e-4 K."
+      "help": "Enter kelvin. The official value is hbar gamma/(2 k_B), which is 2.34e-4 K with the given data and is printed as 2.4e-4 K. Both the printed and the correctly rounded values are accepted."
     },
     {
       "id": "f.ratio",

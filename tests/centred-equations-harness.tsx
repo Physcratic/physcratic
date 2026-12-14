@@ -55,6 +55,12 @@ function readerContent() {
     { id: id(), kind: "text" as const, spans: [t("A uniform plank of length L rests on a pivot at L/3, so the lever arm is\n"), m("\\frac L2-\\frac L3=\\frac L6"), t("\nfrom the centre.")] },
     { id: id(), kind: "text" as const, spans: [t("A long expansion follows.\n"), m(long)] },
     { id: id(), kind: "text" as const, spans: [t("The energy is "), m("E=\\frac12 mv^2"), t(" in a sentence.")] },
+    // A text block that is only a lone equation, then an equation block, each with a block of text after it. Their gap comes
+    // from the block spacing, not the paragraph spacing inside one block.
+    { id: id(), kind: "text" as const, spans: [m("F=ma")] },
+    { id: id(), kind: "text" as const, spans: [t("Newton's second law, then the momentum.")] },
+    { id: id(), kind: "math" as const, latex: "p=mv" },
+    { id: id(), kind: "text" as const, spans: [t("The two agree when the mass is constant.")] },
   ];
   const partId = id();
   const solution = {

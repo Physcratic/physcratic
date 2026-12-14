@@ -79,8 +79,17 @@ try {
         const box = el.getBoundingClientRect();
         const math = el.querySelector(".katex-display > .katex > .katex-html") ?? el.querySelector(".katex");
         const m = math.getBoundingClientRect();
-        const prev = el.previousElementSibling?.getBoundingClientRect();
-        const next = el.nextElementSibling?.getBoundingClientRect();
+        // The text next to the equation, in its own block or in the block before or after, but never outside the blocks.
+        const root = (el.closest("[data-text-block]") ?? el).parentElement;
+        const near = (dir) => {
+          for (let n = el; n && n !== root; n = n.parentElement) {
+            const s = dir < 0 ? n.previousElementSibling : n.nextElementSibling;
+            if (s) return s.getBoundingClientRect();
+          }
+          return undefined;
+        };
+        const prev = near(-1);
+        const next = near(1);
         return {
           overflows: el.scrollWidth > el.clientWidth + 1,
           offset: Math.abs((m.left + m.right) / 2 - (box.left + box.right) / 2),
@@ -92,6 +101,7 @@ try {
       }),
     );
 
+  const gaps = [];
   for (const width of [375, 1440]) {
     for (const theme of ["dark", "light"]) {
       const where = `${width} ${theme}`;
@@ -105,8 +115,11 @@ try {
           assert.ok(shapes.length >= 1, `${where} ${scope}: a display equation`);
           for (const s of shapes) {
             if (!s.overflows) assert.ok(s.offset <= 2, `${where} ${scope}: the equation is centred (${s.offset}px off)`);
-            if (s.above !== null) assert.ok(s.above >= 16, `${where} ${scope}: a clear gap above (${s.above})`);
-            if (s.below !== null) assert.ok(s.below >= 16, `${where} ${scope}: a clear gap below (${s.below})`);
+            // 24px from the text above and below, inside one block and between blocks alike (16 between blocks or lines,
+            // plus the equation box's 8px padding). It was 28 between blocks.
+            if (s.above !== null) assert.ok(Math.abs(s.above - 24) <= 0.5, `${where} ${scope}: a 24px gap above (${s.above})`);
+            if (s.below !== null) assert.ok(Math.abs(s.below - 24) <= 0.5, `${where} ${scope}: a 24px gap below (${s.below})`);
+            gaps.push(s.above, s.below);
             assert.ok(s.size >= s.body * 1.2 - 0.1, `${where}: the equation is larger than the text, like the originals`);
           }
         }
@@ -239,7 +252,7 @@ try {
     }
   }
   assert.deepEqual(errors, [], "no page errors");
-  console.log(`centred equations: ${checks} views checked at 375 and 1440, light and dark`);
+  console.log(`centred equations: ${checks} views checked at 375 and 1440, light and dark. Gaps around display equations: ${Math.min(...gaps.filter((g) => g !== null))} to ${Math.max(...gaps.filter((g) => g !== null))}px`);
 } finally {
   await browser?.close();
   server?.close();
