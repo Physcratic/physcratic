@@ -65,5 +65,87 @@ try{
   registered=false;user='B';await page.goto(origin);await page.getByRole('button',{name:/Join contest/}).waitFor();
   const readsBefore=dashboardReads;await page.getByRole('button',{name:/Join contest/}).click();await answer().waitFor();
   assert.ok(dashboardReads>readsBefore,'Joining must still invalidate the outer dashboard cache');checks.push('join refreshes dashboard outside private cache');
+  // Use a controllable clock to put a keyboard press on either side of zero.
+  await page.clock.install({time: new Date(now)});
+  await page.clock.pauseAt(new Date(Date.parse(now)+10000));
+  let nearClose = true, failRefresh = false;
+  const requests = [];
+  let firstResponse;
+  await page.route('**/api/contests/fixture', async route => {
+    if (failRefresh) return route.fulfill({status:503,json:{error:'Temporary room outage'}});
+    const room = await (await route.fetch()).json();
+    const time = Date.parse(now) + (nearClose ? 0 : 1000);
+    room.serverNow = new Date(time).toISOString();
+    room.endsAt = new Date(Date.parse(now)+1000).toISOString();
+    room.contest.startsAt = new Date(Date.parse(room.endsAt)-120*60000).toISOString();
+    room.phase = nearClose ? 'live' : 'ended';
+    await route.fulfill({json:room});
+  });
+  await page.route('**/api/contests/fixture/submissions', async route => {
+    const body = route.request().postDataJSON();
+    requests.push(body);
+    if (requests.length === 1) {
+      await new Promise(resolve => { firstResponse = resolve; });
+      return route.fulfill({status:503,json:{error:'Missing receipt'}});
+    }
+    failRefresh = true;
+    await route.fulfill({json:{attempt:{id:'saved',problemId:'incline',createdAt:now,
+      answers:body.answers,results:[{partId:'a',status:'correct',message:'Correct answer.'}]}}});
+  });
+  await page.goto(origin);
+  await answer().waitFor();
+  const submit = page.getByRole('button',{name:'Submit answers',exact:true});
+  await submit.click();
+  await page.getByText('Enter at least one answer before submitting.').waitFor();
+  assert.equal(requests.length,0);
+  await answer().fill('4.9');
+  await page.getByText('How contest answers are scored').click();
+  await page.getByText(/Derivations are ungraded/).waitFor();
+  await submit.focus();
+  await page.clock.runFor(900);
+  await page.keyboard.down('Space');
+  nearClose = false;
+  await page.clock.runFor(100);
+  await page.getByText('Contest ended',{exact:true}).waitFor();
+  await page.keyboard.up('Space');
+  await page.getByText('Sending 1 answer…',{exact:true}).waitFor();
+  await page.getByText(/1 sending/).click();
+  await page.getByText('Fixture problem: sending answers…').waitFor();
+  await page.waitForFunction(() => document.querySelector('button[type="submit"]')?.disabled);
+  assert.equal(requests.length,1);
+  firstResponse();
+  await page.getByRole('button',{name:'Retry same submission'}).click();
+  await page.getByText('Answers saved.',{exact:true}).waitFor();
+  await page.getByText('Showing the last loaded contest').waitFor();
+  await page.getByText('Submissions (1 saved)',{exact:true}).waitFor();
+  assert.deepEqual(requests[1],requests[0]);
+  await page.clock.runFor(300);
+  assert.ok(await page.getByRole('button',{name:'Submissions closed'}).isDisabled());
+  assert.equal(await answer().inputValue(),'4.9');
+  await page.getByText('Correct answer.',{exact:true}).waitFor();
+  checks.push('empty submit, cutoff key release, pending history, exact receipt retry and failed score refresh');
+  // Keep the submit control still for one confirmation beat. The rest of the
+  // form remains usable. Reduced motion acknowledges immediately.
+  await page.unroute('**/api/contests/fixture');
+  await page.unroute('**/api/contests/fixture/submissions');
+  await page.route('**/api/contests/fixture/submissions', async route => {
+    const body = route.request().postDataJSON();
+    await route.fulfill({json:{attempt:{id:'receipt',problemId:'incline',createdAt:now,
+      answers:body.answers,results:[],replayed:false}}});
+  });
+  for (const reducedMotion of ['no-preference','reduce']) {
+    await page.clock.resume();
+    await page.emulateMedia({reducedMotion});
+    await page.reload();
+    await answer().fill('4.9');
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    await submit.click();
+    await page.getByText('Answers saved.',{exact:true}).waitFor();
+    assert.equal(await submit.isDisabled(),reducedMotion === 'no-preference');
+    assert.ok(await answer().isEditable());
+    await page.clock.runFor(150);
+    assert.ok(await submit.isEnabled());
+  }
+  checks.push('confirmation beat releases independently of refresh and respects reduced motion');
   assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'PASS',browser:'chromium',checks},null,2));
 }finally{releaseRead?.();await browser?.close();await new Promise(r=>server.close(r));}

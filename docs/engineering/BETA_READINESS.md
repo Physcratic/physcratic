@@ -1,3 +1,7 @@
+## Contest submission feedback (14 December 2026)
+
+Verified `a2536d50` against disposable PostgreSQL and isolated Chromium. All 21 focused server checks and 12 browser scenarios passed. The local production build, typecheck, lint and offline safety checks passed. The broad Windows run reported 16 server and two component failures. Public release and the hosted contest rehearsal are separate.
+
 ## Archive calculator copy (12 December 2026)
 
 Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.

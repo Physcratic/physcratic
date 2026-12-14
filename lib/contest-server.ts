@@ -379,14 +379,23 @@ export function createContestService(database: typeof db) {
           0,
         ),
       };
-    });
+    }, { isolationLevel: "repeatable read", accessMode: "read only" });
   }
+
+  // Both participant mutations acquire the contest before the registration.
+  // A round touches one participant per transaction, so there is no reverse edge.
+  // Bound waits on other database work and let the HTTP caller retry.
+  async function boundParticipantLockWait(transaction: Transaction) {
+    await transaction.execute(sql`set local lock_timeout = '3s'`);
+  }
+
   async function setContestRegistration(
     userId: string,
     id: string,
     registered: boolean,
   ) {
     return database.transaction(async (transaction) => {
+      await boundParticipantLockWait(transaction);
       const [row] = await transaction
         .select({
           startsAt: contests.startsAt,
@@ -440,6 +449,7 @@ export function createContestService(database: typeof db) {
     input: ContestSubmissionInput,
   ) {
     return database.transaction(async (transaction) => {
+      await boundParticipantLockWait(transaction);
       const [contest] = await transaction
         .select({
           startsAt: contests.startsAt,
@@ -544,7 +554,8 @@ export function createContestService(database: typeof db) {
           (answer) =>
             !problem.definition.parts.some((part) => part.id === answer.partId),
         ) ||
-        !input.answers.some((answer) => answer.latex.trim())
+        // An empty list also has no nonblank answer (every is true for []).
+        input.answers.every((answer) => !answer.latex.trim())
       )
         throw new ContestError(
           "Send at least one nonempty answer with unique, valid part IDs.",

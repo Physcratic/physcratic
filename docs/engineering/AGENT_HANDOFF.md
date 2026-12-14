@@ -1,3 +1,9 @@
+## Contest answer recovery (14 December 2026)
+
+Commit `a2536d50` on `codex/contest-answer-feedback` adds a provisional submission history row, exact-payload receipt retry across closure, a 250 ms input grace for a press already underway and a 150 ms confirmation hold with reduced-motion support. The database clock enforces the deadline. Room reads use a single snapshot and participant writes take contest then registration locks, with a three-second lock wait limit. Empty answer lists are rejected.
+
+The focused Chrome fixture covers mobile and desktop account changes, keyboard submission across close, a lost acknowledgment, a failed refresh and reduced motion. Disposable PostgreSQL tests verify a single receipt for concurrent identical submissions, recovery after lock contention and consistent room reads across a concurrent commit. Full local Windows suites reported failures outside these focused paths. Review Linux CI before merge.
+
 # Agent handoff
 
 ## Archive calculator copy (12 December 2026)
