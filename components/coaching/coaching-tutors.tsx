@@ -195,8 +195,7 @@ export function CoachingTutors() {
         </dl>
         {!grid && <button type="button" aria-controls="coaching-tutor-gallery" aria-pressed={paused} onClick={() => setPaused(!paused)} className="coaching-gallery-toggle inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-        <span>{paused ? "Play" : "Pause"}</span>
-          {paused ? coaches.play : coaches.pause}
+          <span>{paused ? coaches.play : coaches.pause}</span>
         </button>}
       </div>
       <div id="coaching-tutor-gallery" className="min-w-0">

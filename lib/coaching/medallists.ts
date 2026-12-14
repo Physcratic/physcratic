@@ -45,7 +45,7 @@ export const countryFlagCodes: Record<string, string> = {
 // <slug>-cutout.webp for the slideshow. photo: false shows a silhouette until a photo is added.
 export const medallists: Medallist[] = [
   { name: 'Rishit Garg', slug: 'rishit-garg', country: 'India', achievements: [{ contest: 'IPhO', year: '2026', medal: 'gold' }, { contest: 'APhO', year: '2025', medal: 'bronze' }] },
-  { name: 'Kanishk', slug: 'kanishk', country: 'India', achievements: [{ contest: 'IPhO', year: '2025/2026', medal: 'gold' }, { contest: 'APhO', year: '2025', medal: 'silver' }] },
+  { name: 'Kanishk', slug: 'kanishk', country: 'India', achievements: [{ contest: 'IPhO', year: '2026', medal: 'gold' }, { contest: 'IPhO', year: '2025', medal: 'gold' }, { contest: 'APhO', year: '2025', medal: 'silver' }] },
   { name: 'Bruno Feltran', slug: 'bruno-feltran', country: 'Brazil', achievements: [{ contest: 'IPhO', year: '2026', medal: 'gold' }, { contest: 'EuPhO', year: '2024', medal: 'silver' }], photo: false },
   { name: 'Abhika', slug: 'abhika-atmaja', country: 'Indonesia', achievements: [{ contest: 'IPhO', year: '2026', medal: 'silver' }, { contest: 'APhO', year: '2026', medal: 'bronze' }] },
   { name: 'Ackhava', slug: 'ackhava-malonda', country: 'Indonesia', achievements: [{ contest: 'IPhO', year: '2026', medal: 'silver' }, { contest: 'APhO', year: '2026', medal: 'gold' }] },
@@ -57,7 +57,7 @@ export const medallists: Medallist[] = [
   { name: 'Fahim Farbin', slug: 'fahim-farbin', country: 'Bangladesh', achievements: [{ contest: 'IPhO', year: '2026', medal: 'silver' }], photo: false },
   { name: 'Arrow', slug: 'arrow-kristian', country: 'Indonesia', achievements: [{ contest: 'IPhO', year: '2026', medal: 'bronze' }] },
   { name: 'Juan', slug: 'juan-richie', country: 'Indonesia', achievements: [{ contest: 'IPhO', year: '2026', medal: 'bronze' }, { contest: 'APhO', year: '2026', medal: 'bronze' }] },
-  { name: 'Askar', slug: 'askar-abdiev', country: 'Kyrgyzstan', achievements: [{ contest: 'IPhO', year: '2025/2026', medal: 'bronze' }, { contest: 'APhO', year: '2025', medal: 'bronze' }, { contest: 'EuPhO', year: '2026', medal: 'bronze' }] },
+  { name: 'Askar', slug: 'askar-abdiev', country: 'Kyrgyzstan', achievements: [{ contest: 'IPhO', year: '2026', medal: 'bronze' }, { contest: 'IPhO', year: '2025', medal: 'bronze' }, { contest: 'APhO', year: '2025', medal: 'bronze' }, { contest: 'EuPhO', year: '2026', medal: 'bronze' }] },
   { name: 'Ahmed', slug: 'ahmed-abylaev', country: 'Kyrgyzstan', achievements: [{ contest: 'IPhO', year: '2026', medal: 'bronze' }] },
   { name: 'Ali Hamdaan', slug: 'ali-hamdaan', country: 'Pakistan', achievements: [{ contest: 'IPhO', year: '2026', medal: 'bronze' }] },
   { name: 'Mohammed', slug: 'mohammed-alramil', country: 'Saudi Arabia', achievements: [{ contest: 'IPhO', year: '2026', medal: 'bronze' }, { contest: 'APhO', year: '2026', medal: 'hm' }] },

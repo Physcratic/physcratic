@@ -10,7 +10,7 @@ export function CoachingFinalCta() {
       <p className="leading-relaxed text-muted-foreground">{finalCta.text}</p>
       <div className="flex flex-wrap justify-center gap-3">
         <a href="#hero-cta" className="coaching-button">{finalCta.primary}</a>
-        <Link href="/dashboard?view=problems" className="coaching-button coaching-button-secondary">{finalCta.secondary}</Link>
+        <Link href="/problems" className="coaching-button coaching-button-secondary">{finalCta.secondary}</Link>
       </div>
     </div>
   </section>;
