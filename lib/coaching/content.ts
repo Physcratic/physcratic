@@ -17,6 +17,13 @@ const timeRange = (from: number, to: number) => `${hour(from)} to ${hour(to)}`;
 
 type FaqItem = { question: string; answer: string; link?: { label: string; href: string } };
 
+/**
+ * The public practice page. Links to it skip Next prefetch, so the coaching page never loads the problem
+ * library bundle, whose eval would add CSP reports to every /coaching visit.
+ */
+export const practiceHref = "/problems";
+export const prefetchFor = (href: string) => (href === practiceHref ? false : undefined);
+
 export const coachAnchorId = (slug: string) => `coach-${slug}`;
 export const coachImageAlt = (name: string, country: string) => `${name}, physics coach from ${country}`;
 export const programHref = (pathway: CoachingPathway) => `/coaching?goal=${encodeURIComponent(pathway)}#hero-cta`;
@@ -43,13 +50,13 @@ export function buildCoachingContent(list: readonly Medallist[]) {
   return {
     meta: {
       // The root layout's title template adds " | Physcratic".
-      title: "Physics Olympiad Coaching by IPhO Medallists",
+      title: "Physics Olympiad Coaching by Medallists and HMs",
       description: `Live online Physics Olympiad classes taught by IPhO, APhO and EuPhO medallists. Up to ${maxStudents} students, matched by level and schedule. Also IB and A-Level physics.`,
     },
     // Copy for the link preview image (app/coaching/opengraph-image.tsx) and the structured data.
     og: {
-      tagline: "Physics Olympiad coaching from IPhO, APhO and EuPhO medallists",
-      stats: `${coachCount} medallist coaches from ${countryCount} countries`,
+      tagline: "Physics Olympiad coaching from medallists and honourable mentions",
+      stats: counts,
     },
     seo: {
       breadcrumb: "Coaching",
@@ -69,7 +76,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       { href: "#tutors", label: "Coaches" },
       { href: "#how-it-works", label: "How it works" },
       { href: "#faq", label: "FAQ" },
-      { href: "/dashboard", label: "Free practice" },
+      { href: practiceHref, label: "Free practice" },
       { href: "/learn", label: "Guides" },
     ],
     hero: {
@@ -113,7 +120,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       play: "Play coach slider",
       previous: "Previous coaches",
       next: "Next coaches",
-      seeAll: `See all ${coachCount} coaches`,
+      seeAll: `Show all ${coachCount} coaches in a grid`,
       backToSlider: "Back to the slider",
     },
     programs: {
@@ -171,7 +178,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       points: [
         `Up to ${maxStudents} students at your level, with similar goals`,
         `${classHours} hours a week, live online, with a coach matched to your level and language`,
-        "Olympiad problem-solving, not school physics",
+        "Olympiad levels focus on olympiad problem-solving, not school physics",
         "Recordings, notes, homework and worked solutions for every class",
         "A WhatsApp group with your coach for questions between classes",
         "Personal feedback after every 4 sessions",
@@ -250,7 +257,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
     },
     guides: {
       title: "Free guides",
-      intro: "Plain guides to physics olympiads, with cited sources.",
+      intro: "Plain guides to physics olympiads and to using Physcratic.",
       minutes: "min read",
       seeAll: "See all guides",
       listLabel: "Free guides",
@@ -283,7 +290,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
         { question: "Which languages are classes taught in?", answer: "Classes are taught mainly in English. Other languages open when enough students share one, so the consultation form asks which languages you are comfortable with." },
         { question: "Can I get one-to-one classes?", answer: "The standard format is a small group. If you need a private arrangement, mention it when our admin contacts you and we will see what is possible." },
         { question: "Can parents send the inquiry?", answer: "Yes. Choose Parent in the form and we will keep you in the loop." },
-        { question: "Is Physcratic free?", answer: "The practice platform is free: olympiad problems, contests and ratings at physcratic.com/dashboard. Our live classes are the paid part." },
+        { question: "Is Physcratic free?", answer: "Practice on Physcratic is free: Physcratic Arena problems and the Olympiad archive at physcratic.com/problems, plus the guides at physcratic.com/learn. Our live classes are the paid part." },
         { question: "I am a medallist. Can I coach with Physcratic?", answer: "If you won a medal or an honourable mention at IPhO, APhO or EuPhO, you can apply through our application page. You can also send us a message on Instagram (@physcratic).", link: { label: "Tutor with Physcratic", href: "/coaching/become-a-tutor" } },
       ],
     },
@@ -321,7 +328,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       links: [
         { href: "/coaching/consultation", label: "Get a consultation" },
         { href: "/coaching/become-a-tutor", label: "Tutor with Physcratic" },
-        { href: "/dashboard", label: "Free practice" },
+        { href: practiceHref, label: "Free practice" },
         { href: "/learn", label: "Free guides" },
         { href: "/terms", label: "Terms and privacy" },
       ],
