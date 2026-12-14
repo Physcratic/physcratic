@@ -1,5 +1,7 @@
 ## Organic discovery Phase 3A (14 December 2026)
 
+Review the revised Indonesia guide for its OSN Fisika title, 2026 qualification pathway and preparation sequence. Review the US guide separately. Keep both publication flags disabled pending editorial and release approval. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
 Two national selection guides are registered as unpublished Learn drafts for owner editorial and independent architect review. The Indonesia guide uses the revised 2026 OSN rules and the US guide uses AAPT's published 2027 arrangements. Publish only after editorial approval and separate release authorization. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
 
 ## Archive calculator copy (12 December 2026)

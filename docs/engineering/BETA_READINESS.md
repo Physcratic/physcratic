@@ -2302,3 +2302,6 @@ A3 adds Jumper, Hysteresis and Dry ice hockey through the existing shared PDF re
 All 11 source pages rendered with readable prose, equations and figures. The statement and solution Git blobs match the [pinned EuPhO upload](https://github.com/Physcratic/operator-downloads/tree/8c201a1d79961c0731bb72d70b2ca30fe29cdb40/EuPhO). The public HaslaLab index lists the same titles, organizer URLs and exact byte counts, and identifies Gothenburg, Sweden. Direct organizer downloads were inaccessible from the workspace, so an independent organizer byte comparison remains unverified. [Public index](https://github.com/HaslaEdu/haslalab.github.io/blob/001c36b98cfc8df3e695fd99832a3bb03d905d8b/tools/theory/eupho.json)
 
 The draft PR records exact owner ratings, catalogue preservation, local reader verification and exact-head CI.
+## Phase 3A Indonesia editorial revision (14 December 2026)
+
+The OSN Fisika draft now covers the verified 2026 stage limits, the April 2026 training report, the July delegation announcement and a practice progression from OSN-K to international papers. Both national guides remain unpublished. All 118 focused Learn, discovery and sitemap checks passed. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)

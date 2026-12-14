@@ -1,5 +1,7 @@
 ## Organic discovery Phase 3A (14 December 2026)
 
+The Indonesia editorial follow-up starts from `c4f9d1167324b2f399b2069f4930faa06c2888e9` on local branch `feature/organic-discovery-indonesia-editorial`. It adds documented 2026 selection and training details and a stage-specific study sequence. The US draft is ready for separate editorial review. Both drafts still require architect and owner review and separate release authorization. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
 Two national selection guides are registered as unpublished Learn drafts for owner editorial and independent architect review. The Indonesia guide uses the revised 2026 OSN rules and the US guide uses AAPT's published 2027 arrangements. Publish only after editorial approval and separate release authorization. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
 
 # Agent handoff
