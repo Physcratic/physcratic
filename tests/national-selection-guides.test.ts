@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+import { generateMetadata, generateStaticParams } from "../app/learn/[slug]/page";
+import sitemap from "../app/sitemap";
+import { articles, findArticle, learnPath } from "../lib/learn/articles";
+import { practiceProblemIds } from "../lib/learn/practice-links";
+import { llmsFull, llmsIndex } from "../lib/seo/llms";
+import { findProblemPage } from "../lib/seo/problem-pages";
+import { indexableRoutes } from "../lib/seo/public-routes";
+
+const slugs = ["osn-physics-indonesia-ipho", "f-ma-usapho-us-ipho"];
+
+test("national guides stay unpublished across public discovery and keep valid practice links", async () => {
+  for (const slug of slugs) {
+    const article = articles.find(candidate => candidate.slug === slug);
+    assert.ok(article);
+    assert.equal(article.published, false);
+    assert.equal(article.reviewedBy, null);
+    assert.equal(findArticle(slug), null);
+    assert.ok(!generateStaticParams().some(param => param.slug === slug));
+    assert.deepEqual(await generateMetadata({ params: Promise.resolve({ slug }) }), {});
+    assert.ok(!indexableRoutes.some(route => route.path === learnPath(slug)));
+    assert.ok(!sitemap().some(route => new URL(route.url).pathname === learnPath(slug)));
+    for (const llms of [llmsIndex, llmsFull]) assert.ok(!llms("https://physcratic.com").includes(slug));
+    assert.ok(practiceProblemIds[slug].length >= 2);
+    for (const id of practiceProblemIds[slug]) assert.ok(findProblemPage(id)?.indexable, id);
+    for (const block of article.body) {
+      if (block.type === "guideLink") assert.ok(findArticle(block.slug), block.slug);
+      if (block.type === "siteLink") assert.ok(indexableRoutes.some(route => route.path === block.href), block.href);
+    }
+  }
+});
+
+test("the existing renderer and discovery registry accept both guides after in-memory approval", () => {
+  const child = spawnSync(process.execPath, ["--require", "./tests/server-only-register.cjs", "--import", "tsx", "-e", `
+    const assert = require("node:assert/strict");
+    globalThis.React = require("react");
+    const { renderToStaticMarkup } = require("react-dom/server");
+    const { osnPhysicsIndonesia } = require("./lib/learn/guides/osn-physics-indonesia-ipho.ts");
+    const { usPhysicsSelection } = require("./lib/learn/guides/f-ma-usapho-us-ipho.ts");
+    const drafts = [osnPhysicsIndonesia, usPhysicsSelection];
+    for (const draft of drafts) draft.published = true;
+    const { default: Page, generateStaticParams, generateMetadata } = require("./app/learn/[slug]/page.tsx");
+    const { indexableRoutes } = require("./lib/seo/public-routes.ts");
+    const { llmsIndex, llmsFull } = require("./lib/seo/llms.ts");
+    const sitemap = require("./app/sitemap.ts").default;
+    (async () => {
+      for (const draft of drafts) {
+        const path = "/learn/" + draft.slug;
+        const props = { params: Promise.resolve({ slug: draft.slug }) };
+        const metadata = await generateMetadata(props);
+        assert.equal(metadata.title, draft.title);
+        assert.equal(metadata.description, draft.description);
+        assert.equal(metadata.alternates.canonical, path);
+        assert.ok(generateStaticParams().some(param => param.slug === draft.slug));
+        assert.ok(indexableRoutes.some(route => route.path === path));
+        assert.ok(sitemap().some(route => new URL(route.url).pathname === path));
+        for (const llms of [llmsIndex, llmsFull]) assert.ok(llms("https://physcratic.com").includes(path));
+        const html = renderToStaticMarkup(await Page(props));
+        assert.match(html, /"@type":"Article"/);
+        assert.match(html, /"@type":"BreadcrumbList"/);
+        assert.doesNotMatch(html, /Tips reviewed by an IPhO medallist/);
+        for (const source of draft.sources) assert.ok(html.includes(source.url));
+      }
+    })().catch(error => { console.error(error); process.exitCode = 1; });
+  `], { cwd: process.cwd(), encoding: "utf8", timeout: 30000 });
+  assert.equal(child.status, 0, child.stderr || child.stdout || String(child.error));
+});

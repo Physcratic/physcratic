@@ -1,3 +1,7 @@
+## Organic discovery Phase 3A (14 December 2026)
+
+Two national selection guides are registered as unpublished Learn drafts for owner editorial and independent architect review. The Indonesia guide uses the revised 2026 OSN rules and the US guide uses AAPT's published 2027 arrangements. Publish only after editorial approval and separate release authorization. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
 ## Archive calculator copy (12 December 2026)
 
 Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.

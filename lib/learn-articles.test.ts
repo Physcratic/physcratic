@@ -18,15 +18,15 @@ const citedIds = (a: Article): string[] => {
 };
 
 describe("learn articles", () => {
-  it("has unique slugs, seven published guides", () => {
+  it("has unique slugs, seven published guides and two country drafts", () => {
     const slugs = articles.map((a) => a.slug);
     assert.equal(new Set(slugs).size, slugs.length);
-    assert.equal(articles.length, 7);
+    assert.deepEqual(articles.filter(a => !a.published).map(a => a.slug), ["osn-physics-indonesia-ipho", "f-ma-usapho-us-ipho"]);
     assert.equal(publishedArticles.length, 7);
     assert.deepEqual(articles.filter(a => a.reviewedBy).map(a => a.slug), [
       "start-preparing-physics-olympiad", "ipho-apho-eupho-differences", "physics-olympiad-books-and-resources",
     ]);
-    assert.deepEqual(articles.filter(a => a.kind !== "product" && !a.reviewedBy).map(a => a.slug), ["how-olympiad-solutions-are-marked", "mechanics-olympiad-problem-solving"]);
+    assert.deepEqual(publishedArticles.filter(a => a.kind !== "product" && !a.reviewedBy).map(a => a.slug), ["how-olympiad-solutions-are-marked", "mechanics-olympiad-problem-solving"]);
   });
   for (const a of articles) {
     describe(a.slug, () => {
