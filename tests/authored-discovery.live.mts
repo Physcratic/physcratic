@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { Pool, type QueryConfig } from "pg";
 import { authoredSeoEnabled } from "../lib/authored-discovery.ts";
 import { communityBatchSize, readAuthoredDiscovery, readCommunityBoundaries, readCommunityPage } from "../lib/authored-discovery-server.ts";
+import { allProblemPages } from "../lib/seo/problem-pages.ts";
 import { openDiscoveryCursor, sealDiscoveryCursor } from "../lib/seo/discovery-cursor.ts";
 import { publicSolutionPolicy } from "../lib/authored-solution-policy.ts";
 import { createProblemAuthoringApi } from "../lib/problem-authoring-api.ts";
@@ -91,11 +92,11 @@ async function stop() {
   server.kill("SIGTERM");
   await ended;
 }
-async function start(enabled: boolean) {
+async function start(enabled: boolean, database = runtimeUrl.href, cursorSecret = secret) {
   await stop();
   log = "";
   server = spawn(node, ["node_modules/next/dist/bin/next", "start", "-p", String(port), "-H", "127.0.0.1"], {
-    env: { ...process.env, DATABASE_URL: runtimeUrl.href, BETTER_AUTH_SECRET: secret, BETTER_AUTH_URL: origin,
+    env: { ...process.env, DATABASE_URL: database, BETTER_AUTH_SECRET: cursorSecret, BETTER_AUTH_URL: origin,
       NEXT_PUBLIC_SITE_URL: "http://localhost:3100", VERCEL_ENV: "production", NODE_ENV: "production",
       AUTHORED_SEO_ENABLED: enabled ? "true" : "false", AUTHORED_PUBLIC_SOLUTIONS_ENABLED: "true",
     },
@@ -298,11 +299,11 @@ async function chromiumDocuments() {
       await context.route("**/*", route =>
         new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       const page = await context.newPage();
-      for (const path of ["/problems", "/problems/topics/mechanics", "/dashboard/problems/arena-cat-on-a-plank"]) {
+      for (const path of ["/problems", "/problems/topics/mechanics"]) {
         assert.equal((await page.goto(origin + path))?.status(), 200);
         ok(await page.locator(`a[href="/dashboard/authored/${id}"]`).first().isVisible(), "community reader link is visible without JavaScript");
       }
-      browserEvidence.push({ scenario: "JavaScript disabled in library, topic and related pages", visibleLinks: 3 });
+      browserEvidence.push({ scenario: "JavaScript disabled in library and topic pages", visibleLinks: 2 });
     } finally {
       await context.close();
     }
@@ -500,7 +501,7 @@ async function discoverySurfaces(representative: string, other: string) {
       ok(ai.status === 200 && ai.cache.includes("no-store") && ai.body.includes(path) && !ai.body.includes(other), "AI document lists eligible canonical links");
       if (aiPath === "/llms.txt") assert.ok(Buffer.byteLength(ai.body) <= 5120);
     }
-    for (const htmlPath of ["/problems", "/problems/topics/mechanics", "/dashboard/problems/arena-cat-on-a-plank"]) {
+    for (const htmlPath of ["/problems", "/problems/topics/mechanics"]) {
       const html = await discoverySurface(htmlPath, agent);
       ok(html.status === 200 && html.body.includes(`href="${path}"`) && !html.body.includes(`href="/dashboard/authored/${other}"`),
         "server HTML links to the live representative");
@@ -526,6 +527,133 @@ async function discoverySurfaces(representative: string, other: string) {
     }
   } finally {
     await admin.query("ALTER TABLE fixture_restriction RENAME TO community_restriction");
+  }
+}
+
+const officialDocuments = ["/dashboard/problems/arena-cat-on-a-plank", "/dashboard/problems/ipho-2025-t2"];
+
+async function officialPrerenderEvidence() {
+  const manifest = JSON.parse(await readFile(".next/prerender-manifest.json", "utf8"));
+  const official = allProblemPages().filter(page => page.kind !== "practice");
+  assert.ok(official.length > 190);
+  for (const page of official) assert.equal(manifest.routes[page.path]?.initialRevalidateSeconds, false, page.path);
+  for (const path of ["/problems", "/problems/topics/mechanics"]) assert.ok(!manifest.routes[path], path);
+  const calls = async () => (await admin.query(`SELECT coalesce(sum(calls),0)::int AS calls FROM pg_stat_statements
+    WHERE userid=(SELECT oid FROM pg_roles WHERE rolname=$1)`, [login])).rows[0].calls;
+  const before = await calls();
+  const healthy = await Promise.all(officialDocuments.map(path => discoverySurface(path)));
+  for (const doc of healthy) {
+    assert.equal(doc.status, 200);
+    assert.ok(!doc.body.includes('href="/dashboard/authored/'));
+  }
+  assert.equal(await calls(), before, "official document requests execute zero SQL on the discovery role");
+  const disconnected = new URL(runtimeUrl);
+  disconnected.port = "1";
+  await start(true, disconnected.href);
+  try {
+    const root = await discoverySurface("/sitemap.xml");
+    assert.equal(root.status, 200);
+    assert.deepEqual(locations(root.body).map(url => url.pathname), ["/sitemap-static.xml", "/sitemap-community.xml"]);
+    assert.ok(root.cache.includes("no-store"));
+    assert.equal((await discoverySurface("/sitemap-static.xml")).status, 200);
+    assert.equal((await discoverySurface("/sitemap-community.xml")).status, 503);
+    for (const [i, path] of officialDocuments.entries()) {
+      const doc = await discoverySurface(path);
+      assert.equal(doc.status, 200);
+      assert.equal(doc.body, healthy[i].body);
+    }
+  } finally {
+    await start(true);
+  }
+  screeningEvidence.push({ scenario: "official prerender and complete disconnect", prerendered: official.length,
+    officialRequests: healthy.length, discoveryCalls: 0, disconnectedRoot: 200, disconnectedStaticChild: 200,
+    disconnectedCommunityChild: 503 });
+}
+
+async function sitemapRangeLifecycle() {
+  const boundary = fixtureId(40255);
+  const right = fixtureId(40257);
+  const inserted = fixtureId(40256);
+  await admin.query(`INSERT INTO authored_problem(id,slug,owner_id)
+    SELECT format('00000000-0000-4000-8000-%s',lpad(to_hex(n),12,'0'))::uuid, 'closeout-draft-'||n,$1
+    FROM generate_series(40000,40254) n`, [owner]);
+  await seed(boundary, document("Boundary roller", "A roller moves on a track."));
+  await seed(right, document("Boundary spring", "A spring lifts a block."));
+  const root = await discoverySurface("/sitemap.xml");
+  assert.equal((await discoverySurface("/sitemap.xml")).body, root.body);
+  const [, leftShard, rightShard] = locations(root.body);
+  assert.equal(leftShard.searchParams.get("through"), rightShard.searchParams.get("after"));
+  assert.equal(openDiscoveryCursor(secret, leftShard.searchParams.get("through")!), boundary);
+  assert.equal(leftShard.searchParams.has("after"), false);
+  assert.equal(rightShard.searchParams.has("through"), false);
+  const shard = (url: URL) => discoverySurface(url.pathname + url.search);
+  const readBoth = async () => Promise.all([leftShard, rightShard].map(async url => {
+    const result = await shard(url);
+    assert.equal(result.status, 200);
+    return locations(result.body).map(loc => loc.pathname.split("/").at(-1));
+  }));
+  const [leftBefore, rightBefore] = await readBoth();
+  assert.ok(leftBefore.includes(boundary) && rightBefore.includes(right));
+  assert.deepEqual(leftBefore.filter(id => rightBefore.includes(id)), []);
+  await seed(inserted, document("Boundary insertion", "Two masses pull a string."));
+  await admin.query("UPDATE authored_problem SET state='archived' WHERE id=$1", [boundary]);
+  const [leftAfter, rightAfter] = await readBoth();
+  assert.ok(!leftAfter.includes(boundary) && !rightAfter.includes(boundary));
+  assert.ok(!leftAfter.includes(inserted) && rightAfter.includes(inserted));
+  assert.deepEqual(leftAfter.filter(id => rightAfter.includes(id)), []);
+  await start(true, runtimeUrl.href, randomBytes(32).toString("hex"));
+  try {
+    assert.equal((await shard(leftShard)).status, 400);
+    const replacement = locations((await discoverySurface("/sitemap.xml")).body)[1];
+    assert.notEqual(replacement.href, leftShard.href);
+    assert.equal((await shard(replacement)).status, 200);
+  } finally {
+    await start(true);
+  }
+  await admin.query("UPDATE authored_problem SET state='archived' WHERE id=ANY($1::uuid[])", [[right, inserted]]);
+  await admin.query("DELETE FROM authored_problem WHERE slug LIKE 'closeout-draft-%'");
+  screeningEvidence.push({ scenario: "stable adjacent ranges, insertion, withdrawal and rotation", stableIndex: true, oldToken: 400, replacement: 200 });
+}
+
+async function sitemapCapacityAndTimeout() {
+  await admin.query(`INSERT INTO authored_problem(id,slug,owner_id)
+    SELECT gen_random_uuid(), 'closeout-cap-'||n,$1 FROM generate_series(1,65536) n`, [owner]);
+  try {
+    const index = await discoverySurface("/sitemap.xml");
+    assert.equal(index.status, 200);
+    assert.deepEqual(locations(index.body).map(url => url.pathname), ["/sitemap-static.xml", "/sitemap-community.xml"]);
+    assert.equal((await discoverySurface("/sitemap-static.xml")).status, 200);
+    const shard = await discoverySurface("/sitemap-community.xml");
+    assert.equal(shard.status, 503);
+    assert.ok(!shard.body.includes("<urlset"));
+  } finally {
+    await admin.query("DELETE FROM authored_problem WHERE slug LIKE 'closeout-cap-%'");
+  }
+  const blocker = await admin.connect();
+  try {
+    await blocker.query("BEGIN; LOCK TABLE authored_problem IN ACCESS EXCLUSIVE MODE");
+    const started = performance.now();
+    const pending = discoverySurface("/sitemap-community.xml");
+    const active = async () => (await admin.query(`SELECT EXISTS (SELECT FROM pg_stat_activity
+      WHERE usename=$1 AND state='active' AND wait_event_type='Lock' AND query LIKE '%WITH readiness AS MATERIALIZED%') AS active`, [login])).rows[0].active;
+    let observed = false;
+    for (let attempt = 0; attempt < 40 && !observed; attempt++) {
+      observed = await active();
+      if (!observed) await pause(50);
+    }
+    const result = await pending;
+    const httpMs = performance.now() - started;
+    assert.ok(observed, "the app query was blocked on a real PostgreSQL lock");
+    assert.equal(result.status, 503);
+    assert.ok(httpMs < 8000);
+    while (await active()) {
+      assert.ok(performance.now() - started < 13000, "PostgreSQL statement deadline must end the still-blocked statement");
+      await pause(100);
+    }
+    screeningEvidence.push({ scenario: "sitemap capacity and deployed query timeout under lock",
+      syntheticDrafts: 65536, overflow: 503, httpMs, backendStoppedMs: performance.now() - started });
+  } finally {
+    await blocker.query("ROLLBACK").finally(() => blocker.release());
   }
 }
 
@@ -863,7 +991,10 @@ try {
     checkPublic(await get(current.id), titleA, textA, false, current.id));
   await admin.query(await migrationUp());
 
+  await officialPrerenderEvidence();
   await discoverySurfaces(orderedDuplicates[0], orderedDuplicates[1]);
+  await sitemapRangeLifecycle();
+  await sitemapCapacityAndTimeout();
   const browser = await chromiumDocuments();
   if (browser) {
     await browser.noJavaScriptLinks(orderedDuplicates[0]);

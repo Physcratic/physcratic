@@ -1,7 +1,8 @@
 import "server-only";
 import { authoredSeoEnabled } from "../authored-discovery";
-import { readCommunityPage, type CommunityEntry } from "../authored-discovery-server";
+import { communityShardSize, readCommunityPage, type CommunityEntry } from "../authored-discovery-server";
 import { openDiscoveryCursor, sealDiscoveryCursor } from "./discovery-cursor";
+import { sitemapXml } from "./discovery-xml";
 
 export const liveDiscoveryHeaders = { "Cache-Control": "private, no-store" };
 export const unavailableMessage = "Community discovery is temporarily unavailable.\n";
@@ -27,7 +28,8 @@ export async function communityPage(range: { after?: string | null; through?: st
   }
 }
 
-export async function communityLinks(topic?: string, limit = 6): Promise<CommunityEntry[]> {
+export async function communityLinks(topic?: string): Promise<CommunityEntry[]> {
+  const limit = 6;
   if (!authoredSeoEnabled()) return [];
   const entries: CommunityEntry[] = [];
   let after: string | null = null;
@@ -78,4 +80,31 @@ export async function withCommunityText(staticText: string, base: string, totalB
   if (!authoredSeoEnabled()) return textResponse(staticText, 200, false);
   const community = await communityText(base, null, totalBytes - Buffer.byteLength(staticText), count);
   return textResponse(staticText + (community ?? `\n${unavailableMessage}Retry at ${base}/llms-community.txt\n`));
+}
+
+export async function communitySitemap(
+  base: string,
+  { after, through }: { after: string | null; through: string | null },
+  readPage = communityPage,
+  now = Date.now,
+) {
+  const entries: { url: string; lastModified: string }[] = [];
+  const deadline = now() + 8000;
+  let inspected = 0;
+  for (let round = 0; round < 32 && now() < deadline; round++) {
+    const page = await readPage({ after, through });
+    if (page.kind !== "page" || page.requiredFailures) break;
+    inspected += page.inspected;
+    if (inspected > communityShardSize + 64) break;
+    for (const entry of page.entries) entries.push({ url: base + entry.path, lastModified: entry.lastmod });
+    if (!page.next) {
+      const body = sitemapXml(entries);
+      if (Buffer.byteLength(body) > 256 * 1024) break;
+      return new Response(body, {
+        headers: { "Content-Type": "application/xml", ...liveDiscoveryHeaders },
+      });
+    }
+    after = page.next;
+  }
+  return textResponse(unavailableMessage, 503);
 }

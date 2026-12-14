@@ -9,7 +9,6 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import type { Crumb } from "@/lib/seo/json-ld";
-import { CommunityProblemLinks } from "./community-problem-links";
 import type { ProblemPage } from "@/lib/seo/problem-pages";
 
 const linkClass =
@@ -71,7 +70,6 @@ export function RelatedProblems({ page, related }: { page: ProblemPage; related:
             </Link>
           </li>
         ))}
-        {page.indexable && <CommunityProblemLinks topic={page.topic} related />}
       </ul>
       <p className="text-sm text-muted-foreground">
         More on this topic:{" "}
