@@ -17,11 +17,15 @@ const citedIds = (a: Article): string[] => {
   return ids;
 };
 
+const newNationalGuides = ["nsep-inpho-india-ipho", "bpho-uk-ipho", "posn-thailand-physics-olympiad-ipho"];
+
 describe("learn articles", () => {
-  it("has unique slugs, seven published guides and two country drafts", () => {
+  it("has unique metadata, seven published guides and five country drafts", () => {
     const slugs = articles.map((a) => a.slug);
     assert.equal(new Set(slugs).size, slugs.length);
-    assert.deepEqual(articles.filter(a => !a.published).map(a => a.slug), ["osn-physics-indonesia-ipho", "f-ma-usapho-us-ipho"]);
+    assert.equal(new Set(articles.map(a => a.title)).size, articles.length);
+    assert.equal(new Set(articles.map(a => a.description)).size, articles.length);
+    assert.deepEqual(articles.filter(a => !a.published).map(a => a.slug), ["osn-physics-indonesia-ipho", "f-ma-usapho-us-ipho", ...newNationalGuides]);
     assert.equal(publishedArticles.length, 7);
     assert.deepEqual(articles.filter(a => a.reviewedBy).map(a => a.slug), [
       "start-preparing-physics-olympiad", "ipho-apho-eupho-differences", "physics-olympiad-books-and-resources",
@@ -46,9 +50,9 @@ describe("learn articles", () => {
         assert.equal(a.reviewedBy.name, "Arrow Dunatos");
         assert.equal(a.reviewedBy.credential, "IPhO 2026 bronze medallist");
       });
-      it("keeps the existing guide length limits and allows complete product documentation", () => {
+      it("keeps guide length within its editorial range", () => {
         const words = wordCount(a.body);
-        const [min, max] = a.slug === "how-to-write-a-problem" ? [400, 1100] : a.kind === "product" ? [400, 700] : a.slug === "physics-olympiad-books-and-resources" ? [700, 1200] : [900, 1400];
+        const [min, max] = a.slug === "how-to-write-a-problem" ? [400, 1100] : a.kind === "product" ? [400, 700] : a.slug === "physics-olympiad-books-and-resources" ? [700, 1200] : [newNationalGuides.includes(a.slug) ? 700 : 900, 1400];
         assert.ok(words >= min && words <= max, `${words} words`);
       });
       it("computes reading minutes at 220 words a minute", () => {

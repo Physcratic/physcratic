@@ -7,6 +7,9 @@ import { howToWriteAProblem } from "./guides/how-to-write-a-problem";
 import { mechanicsProblemSolving } from "./guides/mechanics-problem-solving";
 import { osnPhysicsIndonesia } from "./guides/osn-physics-indonesia-ipho";
 import { usPhysicsSelection } from "./guides/f-ma-usapho-us-ipho";
+import { indiaPhysicsSelection } from "./guides/nsep-inpho-india-ipho";
+import { ukPhysicsSelection } from "./guides/bpho-uk-ipho";
+import { thailandPhysicsSelection } from "./guides/posn-thailand-physics-olympiad-ipho";
 import { withReadingMinutes } from "./reading";
 import type { Article } from "./types";
 
@@ -24,6 +27,9 @@ export const articles: Article[] = [
   mechanicsProblemSolving,
   osnPhysicsIndonesia,
   usPhysicsSelection,
+  indiaPhysicsSelection,
+  ukPhysicsSelection,
+  thailandPhysicsSelection,
 ].map(withReadingMinutes);
 
 export const publishedArticles: Article[] = articles.filter((a) => a.published);

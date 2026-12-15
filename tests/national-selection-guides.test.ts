@@ -9,7 +9,13 @@ import { llmsFull, llmsIndex } from "../lib/seo/llms";
 import { findProblemPage } from "../lib/seo/problem-pages";
 import { indexableRoutes } from "../lib/seo/public-routes";
 
-const slugs = ["osn-physics-indonesia-ipho", "f-ma-usapho-us-ipho"];
+const slugs = [
+  "osn-physics-indonesia-ipho",
+  "f-ma-usapho-us-ipho",
+  "nsep-inpho-india-ipho",
+  "bpho-uk-ipho",
+  "posn-thailand-physics-olympiad-ipho",
+];
 
 test("national guides stay unpublished across public discovery and keep valid practice links", async () => {
   for (const slug of slugs) {
@@ -32,14 +38,17 @@ test("national guides stay unpublished across public discovery and keep valid pr
   }
 });
 
-test("the existing renderer and discovery registry accept both guides after in-memory approval", () => {
+test("the existing renderer and discovery registry accept all five guides after in-memory approval", () => {
   const child = spawnSync(process.execPath, ["--require", "./tests/server-only-register.cjs", "--import", "tsx", "-e", `
     const assert = require("node:assert/strict");
     globalThis.React = require("react");
     const { renderToStaticMarkup } = require("react-dom/server");
     const { osnPhysicsIndonesia } = require("./lib/learn/guides/osn-physics-indonesia-ipho.ts");
     const { usPhysicsSelection } = require("./lib/learn/guides/f-ma-usapho-us-ipho.ts");
-    const drafts = [osnPhysicsIndonesia, usPhysicsSelection];
+    const { indiaPhysicsSelection } = require("./lib/learn/guides/nsep-inpho-india-ipho.ts");
+    const { ukPhysicsSelection } = require("./lib/learn/guides/bpho-uk-ipho.ts");
+    const { thailandPhysicsSelection } = require("./lib/learn/guides/posn-thailand-physics-olympiad-ipho.ts");
+    const drafts = [osnPhysicsIndonesia, usPhysicsSelection, indiaPhysicsSelection, ukPhysicsSelection, thailandPhysicsSelection];
     for (const draft of drafts) draft.published = true;
     const { default: Page, generateStaticParams, generateMetadata } = require("./app/learn/[slug]/page.tsx");
     const { indexableRoutes } = require("./lib/seo/public-routes.ts");
