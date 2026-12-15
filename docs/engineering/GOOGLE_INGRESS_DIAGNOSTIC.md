@@ -1,5 +1,7 @@
 # Temporary Google sign-in ingress diagnostic
 
+The diagnostic is retired from the application source at this revision. The procedure below is the historical record for the authorized diagnostic build at `cf4a322533336866d4b3eb6e3d5142510e18e9de`. Keep the separate G5.2 acceptance record with that build and its serving host bindings.
+
 This draft covers the remaining G5.2 trusted-ingress check. The nine canonical health responses, five hostname observations and accepted database qualification carry forward. Vercel traces and runtime telemetry did not provide the effective headers. The public alternate that must be accounted for is `financial-dashboard-woad-one.vercel.app`. [Accepted G5.2 ingress criteria](https://github.com/Physcratic/operator-downloads/blob/edd043d550250ba2235822bf98ce01903fb38770/g52-production-readonly-v2/INGRESS.md)
 
 ## Runtime boundary
