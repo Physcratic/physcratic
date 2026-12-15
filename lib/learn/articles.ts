@@ -34,8 +34,8 @@ export function findArticle(slug: string): Article | null {
 
 /** The muted line at the end of every guide that points readers to the coaching page. */
 export const COACHING_LINE = {
-  lead: "Want a coach who has sat these exams?",
-  linkLabel: "Meet our medallist coaches.",
+  lead: "Looking for help with your preparation?",
+  linkLabel: "Meet our Physics Olympiad medallist coaches.",
   href: "/coaching",
 } as const;
 
