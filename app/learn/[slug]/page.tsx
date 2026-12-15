@@ -98,9 +98,6 @@ export default async function LearnArticlePage({ params }: Props) {
           <h2 id="sources-heading" className="text-2xl font-semibold tracking-tight">
             Sources
           </h2>
-          <p className="mt-3 max-w-prose text-sm text-muted-foreground">
-            The numbers in square brackets in the text match this list.
-          </p>
           <ol className="mt-4 max-w-prose list-decimal space-y-4 pl-6">
             {article.sources.map((source, i) => (
               <li key={source.id} id={`source-${i + 1}`} className="scroll-mt-6 pl-1">
