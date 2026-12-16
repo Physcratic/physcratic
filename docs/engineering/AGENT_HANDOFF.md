@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Forums Phase 5 disposable review
+
+The disposable candidate on `codex/forums-phase-5-disposable` adds the approved proof boundary, whole-scope maintenance and recovery qualification, and unnumbered fixture installation. Review the [qualification and hosted operator checklist](FORUMS_PHASE_5_QUALIFICATION.md). Keep the G3 Integration fence and disabled deployments. Migration numbering and hosted execution require separate approval.
+
 ## Forums Phase 4D accepted and Phase 5 architecture (13 December 2026 UTC)
 
 The architect accepted [PR #505](https://github.com/Physcratic/physcratic/pull/505) with all 13 exact-head workflows and 17 jobs green. The ordinary merge into `feature/forums` is `46f8c66820caa9a78f78deb7abbc9cb11d689568`. Its ordered parents are `4171c9e5e969df61a7cf7a621e88419872dc646b` and `78fcf9d1665ee6a5fde05c0e1bbd53969c5bfacc`. The merged and reviewed trees are `980b8b2337e55079c14eee159ca31a9acb4d4b07`. GitHub and both linked Vercel projects reported zero deployments for the merge.

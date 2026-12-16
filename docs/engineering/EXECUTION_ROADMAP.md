@@ -1,3 +1,7 @@
+## Forums Phase 5 disposable review
+
+The disposable candidate on `codex/forums-phase-5-disposable` adds the approved proof boundary, whole-scope maintenance and recovery qualification, and unnumbered fixture installation. Review the [qualification and hosted operator checklist](FORUMS_PHASE_5_QUALIFICATION.md). Keep the G3 Integration fence and disabled deployments. Migration numbering and hosted execution require separate approval.
+
 ## Forums Phase 5 architecture review (13 December 2026 UTC)
 
 [Phase 4D](FORUMS.md#phase-4d-operational-hardening) is accepted and integrated into `feature/forums` at `46f8c66820caa9a78f78deb7abbc9cb11d689568`. Review the [Phase 5 architecture](FORUMS_PHASE_5.md) for runtime proofs, an installable persistence package, whole-scope erasure, recovery and hosted qualification. Phase 5 is pending architect approval. No numbered migration has been reserved.
