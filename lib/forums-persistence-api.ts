@@ -75,11 +75,14 @@ export const forumRuntimeRoutines = {
   moderation_write: "text,text,jsonb",
 } as const;
 type Query = keyof typeof forumRuntimeRoutines;
+export type ForumSession = { id: string; emailVerified?: boolean; sessionId?: string; sessionToken?: string };
+export type ForumAuthorizedQuery = (operation: Query, args: unknown[], session: ForumSession) => Promise<unknown>;
 type FeedRow = { id: string; createdAt: string; score: number };
 type ReplyRow = { id: string; positionCreatedAt: string; createdAt: string | null };
 type Options = {
   pool: Pick<Pool, "query">;
-  user: (request: Request) => Promise<{ id: string; emailVerified?: boolean; sessionId?: string } | null | undefined>;
+  user: (request: Request) => Promise<ForumSession | null | undefined>;
+  authorize?: ForumAuthorizedQuery;
   origin: string;
   cursorSecret: string;
   writes?: boolean;
@@ -119,8 +122,10 @@ export function forumAccountMatch(secret: string, userId: string, sessionId?: st
 }
 
 // The built loopback App Router and fixture harness supply the restricted LOGIN and session binding.
-export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp, admit, work }: Options) {
-  const query = async <Result>(operation: Query, args: unknown[]): Promise<Result> => {
+export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp, admit, work, authorize }: Options) {
+  const query = async <Result>(operation: Query, args: unknown[], actor?: ForumSession): Promise<Result> => {
+    if (actor && authorize) return await authorize(operation, args, actor) as Result;
+    if (actor) args = [actor.id, ...args];
     const parameters = args.map((_, index) => "$" + (index + 1)).join(",");
     const config = { text: `SELECT forum_fixture.${operation}(${parameters}) AS value`, values: args, query_timeout: 6000 };
     const kind: ForumWork = operation === "viewer" || operation === "moderation_read" ? "private"
@@ -148,7 +153,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
         const viewer = await user(request);
         if (!viewer?.sessionId || viewer.sessionId !== request.headers.get("x-forum-session"))
           throw new ForumResponseError(409, "Your account changed. Reload before continuing.");
-        if (viewer.emailVerified) await admit?.("private", null, viewer.id);
+        if (!authorize && viewer.emailVerified) await admit?.("private", null, viewer.id);
         return response({ accountMatch: viewer.emailVerified ? forumAccountMatch(cursorSecret, viewer.id, viewer.sessionId) : null });
       }
       const moderation = url.pathname === "/api/forums/moderation";
@@ -169,7 +174,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
           const { scope, caseAfter, restrictedAfter } = moderationFilters.parse(queryArgs);
           const actor = await session(request);
           if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
-          await admit?.("private", null, actor.id);
+          if (!authorize) await admit?.("private", null, actor.id);
           const caseScope = ["forums-test-moderation-cases", actor.id, scope];
           const restrictedScope = ["forums-test-moderation-restricted", actor.id, scope];
           const casePosition = caseAfter ? uuid.parse(openCompletionCursor(cursorSecret, "pc2", caseScope, caseAfter)) : null;
@@ -177,7 +182,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
             ? restrictedPosition.parse(openCompletionCursor(cursorSecret, "pc2", restrictedScope, restrictedAfter))
             : [null, null];
           const result = await query<{ role: string | null; cases: { id: string }[]; held: { postId: string; replyId: string | null }[] }>(
-            "moderation_read", [actor.id, scope === "staff", casePosition, postPosition, replyPosition]);
+            "moderation_read", [scope === "staff", casePosition, postPosition, replyPosition], actor);
           const cases = page(result.cases, moderationPageSize, row => sealCompletionCursor(cursorSecret, "pc2", caseScope, row.id), row => row);
           const restricted = page(result.held, moderationPageSize,
             row => sealCompletionCursor(cursorSecret, "pc2", restrictedScope, [row.postId, row.replyId]), row => row);
@@ -204,8 +209,8 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
         if (url.search) throw new ForumResponseError(400, "Invalid forum request.");
         if (action === "viewer") {
           const viewer = await session(request);
-          if (viewer.emailVerified) await admit?.("private", null, viewer.id);
-          const row = await query("viewer", [viewer.id, root, item]);
+          if (!authorize && viewer.emailVerified) await admit?.("private", null, viewer.id);
+          const row = await query("viewer", [root, item], viewer);
           return row ? response(row) : unavailable();
         }
         if (!action && !item) {
@@ -226,7 +231,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       await admit?.("mutation", address, null);
       const actor = await session(request);
       if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
-      await admit?.("mutation", null, actor.id);
+      if (!authorize) await admit?.("mutation", null, actor.id);
       if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
         throw new ForumResponseError(415, "Send JSON.");
       const bytes = await readRequestBytes(request, 52000, 5000);
@@ -234,36 +239,36 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       if (caseAction) {
         const { target, ...data } = moderationInput.parse(input);
         if (data.op === "lock" && target.kind !== "post") throw new ForumResponseError(400, "Select a thread.");
-        return response(await query("moderation_write", [actor.id, address, { ...data, ...target }]));
+        return response(await query("moderation_write", [address, { ...data, ...target }], actor));
       }
       if (create && !root) {
         const data = postCreate.parse(input);
         const review = forumContentReview(data.title, data.body);
-        return response({ id: await query("create_post", [actor.id, data.requestId, data.category, data.title, data.body, review, address]),
+        return response({ id: await query("create_post", [data.requestId, data.category, data.title, data.body, review, address], actor),
           ...(review.state === "held" && { held: true }) });
       }
       if (create) {
         const data = replyCreate.parse(input);
         const review = forumContentReview(null, data.body);
-        return response({ id: await query("create_reply", [actor.id, data.requestId, root, data.parent ?? null, data.body, review, address]),
+        return response({ id: await query("create_reply", [data.requestId, root, data.parent ?? null, data.body, review, address], actor),
           ...(review.state === "held" && { held: true }) });
       }
       if (voting) {
         const data = vote.parse(input);
-        return response({ score: await query("set_vote", [actor.id, root, item, data.desired, address]) });
+        return response({ score: await query("set_vote", [root, item, data.desired, address], actor) });
       }
       if (method === "DELETE") {
         const data = deleteInput.parse(input);
         return response({ version: item
-          ? await query("change_reply", [actor.id, root, item, data.version, null, null, address, data.reviewVersion ?? null])
-          : await query("change_post", [actor.id, root, data.version, null, null, null, address, data.reviewVersion ?? null]) });
+          ? await query("change_reply", [root, item, data.version, null, null, address, data.reviewVersion ?? null], actor)
+          : await query("change_post", [root, data.version, null, null, null, address, data.reviewVersion ?? null], actor) });
       }
       if (item) {
         const data = replyEdit.parse(input);
-        return response({ version: await query("change_reply", [actor.id, root, item, data.version, data.body, forumContentReview(null, data.body), address]) });
+        return response({ version: await query("change_reply", [root, item, data.version, data.body, forumContentReview(null, data.body), address], actor) });
       }
       const data = postEdit.parse(input);
-      return response({ version: await query("change_post", [actor.id, root, data.version, data.title, data.body, forumContentReview(data.title, data.body), address]) });
+      return response({ version: await query("change_post", [root, data.version, data.title, data.body, forumContentReview(data.title, data.body), address], actor) });
     } catch (error) {
       if (error instanceof ForumOverload) {
         if (error.retryAfter === undefined) return response({ error: "Forums are temporarily unavailable." }, 503);

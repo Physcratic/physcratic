@@ -9,13 +9,14 @@ import { setTimeout as delay } from "node:timers/promises";
 const port = Number(process.env.FORUM_APP_TEST_PORT ?? 3199);
 const origin = `http://127.0.0.1:${port}`;
 
-async function withNext({ authUrl, forumUrl, admissionUrl }, overrides, test, listenPort = port) {
+async function withNext({ authUrl, forumUrl, admissionUrl, issuerUrl, memberUrl, staffUrl }, overrides, test, listenPort = port) {
   const listenOrigin = `http://127.0.0.1:${listenPort}`;
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(listenPort)], {
     env: {
       PATH: process.env.PATH, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
       FORUMS_ENABLED: "true", FORUMS_PERSISTENT_READS: "true", FORUMS_PERSISTENT_WRITES: "true",
       FORUMS_LOCAL_ORIGIN: listenOrigin, FORUMS_LOCAL_DATABASE_URL: forumUrl, FORUMS_LOCAL_ADMISSION_URL: admissionUrl,
+      FORUMS_LOCAL_ISSUER_URL: issuerUrl, FORUMS_LOCAL_MEMBER_URL: memberUrl, FORUMS_LOCAL_STAFF_URL: staffUrl,
       DATABASE_URL: authUrl, BETTER_AUTH_URL: listenOrigin,
       BETTER_AUTH_SECRET: "ci-runtime-only-physcratic-synthetic-secret-0000000000000000000000",
       ...overrides,

@@ -9,11 +9,13 @@ export class ForumOverload extends Error {
   }
 }
 
-export function forumAdmission(pool: Pool) {
+export function forumAdmission(pool: Pool, networkOnly = false) {
   return async (kind: ForumWork, network: string | null, actor: string | null) => {
     let wait: number;
     try {
-      const result = await pool.query<{ wait: number }>("SELECT forum_admission.reserve($1,$2,$3) AS wait", [kind, network, actor]);
+      const result = networkOnly
+        ? await pool.query<{ wait: number }>("SELECT forum_admission.reserve_network($1,$2) AS wait", [kind, network])
+        : await pool.query<{ wait: number }>("SELECT forum_admission.reserve($1,$2,$3) AS wait", [kind, network, actor]);
       wait = result.rows[0].wait;
     } catch {
       throw new ForumOverload();
@@ -25,14 +27,20 @@ export function forumAdmission(pool: Pool) {
 const slots = { public: [1, 3], private: [4, 5], mutation: [6, 7] } as const;
 
 export async function withForumWork<T>(pool: Pool, kind: ForumWork, work: (client: PoolClient) => Promise<T>) {
-  const client = await pool.connect();
-  let releaseError: Error | undefined;
-  try {
-    await client.query("BEGIN");
+  return withForumTransaction(pool, async client => {
     const { rowCount } = await client.query(`
       SELECT 1 FROM generate_series($1::int,$2::int) slot
       WHERE pg_try_advisory_xact_lock(75322141,slot) LIMIT 1`, [...slots[kind]]);
     if (rowCount !== 1) throw new ForumOverload(1);
+    return work(client);
+  });
+}
+
+export async function withForumTransaction<T>(pool: Pool, work: (client: PoolClient) => Promise<T>) {
+  const client = await pool.connect();
+  let releaseError: Error | undefined;
+  try {
+    await client.query("BEGIN");
     const result = await work(client);
     await client.query("COMMIT");
     return result;

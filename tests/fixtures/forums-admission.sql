@@ -66,6 +66,12 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION forum_admission.reserve(text,text,text) FROM PUBLIC;
 
+CREATE FUNCTION forum_admission.reserve_network(kind text, network text) RETURNS integer
+LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog, forum_admission, pg_temp AS $$
+ SELECT forum_admission.reserve(kind,network,NULL)
+$$;
+REVOKE ALL ON FUNCTION forum_admission.reserve_network(text,text) FROM PUBLIC;
+
 -- Only the disposable owner can prune an idle lane. Skip active reservations.
 CREATE FUNCTION forum_admission.prune_expired() RETURNS integer
 LANGUAGE sql SET search_path=pg_catalog, forum_admission, pg_temp AS $$

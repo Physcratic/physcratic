@@ -45,6 +45,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
   const onPoolError = (error: Error) => { if (!closing) poolErrors.push(error); };
   control.on("error", onPoolError);
   let owner: Pool | undefined, runtime: Pool | undefined;
+  const proofRoles: string[] = [];
   const credentials = "fixture-" + randomUUID();
   const alice = "synthetic-forum-alice", bob = "synthetic-forum-bob", carol = "synthetic-forum-carol";
   try {
@@ -86,8 +87,9 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     const moderationSql = await readFile(new URL("../tests/fixtures/forums-moderation.sql", import.meta.url), "utf8");
     await owner.query(await readFile(new URL("../tests/fixtures/forums-admission.sql", import.meta.url), "utf8"));
     const sql = await readFile(new URL("../tests/fixtures/forums-persistence.sql", import.meta.url), "utf8");
+    const proofs = await readFile(new URL("../tests/fixtures/forums-proofs.sql", import.meta.url), "utf8");
     await owner.query(sql.replace("/* PROFILE_NAME */ cp.handle", publicProfileDisplayName("cp"))
-      .replace("/* PROFILE_ELIGIBLE */ false", publicProfileEligible("cp").replace('FROM "user"', 'FROM public."user"')).replace("/* PUBLIC_MEDALS */ '[]'::jsonb", () => medals).replace("/* FORUM_MODERATION */", () => moderationSql));
+      .replace("/* PROFILE_ELIGIBLE */ false", publicProfileEligible("cp").replace('FROM "user"', 'FROM public."user"')).replace("/* PUBLIC_MEDALS */ '[]'::jsonb", () => medals).replace("/* FORUM_MODERATION */", () => moderationSql).replace("/* FORUM_PROOFS */", () => proofs));
     await control.query(`CREATE ROLE ${role} LOGIN NOINHERIT PASSWORD '${credentials}'`);
     roleCreated = true;
     await control.query(`ALTER ROLE ${role} IN DATABASE ${name} SET statement_timeout='5s'`);
@@ -1024,6 +1026,39 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         });
       });
     });
+    // Earlier regression cases use the legacy fixture identity. Remove its
+    // actor-taking surface before qualifying the proposed App Router wiring.
+    await admin.query(`REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA forum_fixture FROM ${role};
+      REVOKE USAGE ON SCHEMA forum_fixture FROM ${role}`);
+    const setupProofRole = async (suffix: string, signature: string) => {
+      const loginRole = `${name}_${suffix}`;
+      const password = randomUUID();
+      await control.query(`CREATE ROLE ${loginRole} LOGIN NOINHERIT PASSWORD '${password}' CONNECTION LIMIT 8`);
+      proofRoles.push(loginRole);
+      await owner!.query(`GRANT CONNECT ON DATABASE ${name} TO ${loginRole};
+        GRANT USAGE ON SCHEMA forum_fixture TO ${loginRole};
+        GRANT EXECUTE ON FUNCTION ${signature} TO ${loginRole}`);
+      const target = new URL(login.href);
+      target.username = loginRole;
+      target.password = password;
+      return target.href;
+    };
+    const consume = "forum_fixture.use_forum_proof(bytea,text,jsonb)";
+    const readerUrl = await setupProofRole("read", "forum_fixture.feed(text,text,integer,integer,timestamptz,uuid), forum_fixture.thread(uuid), forum_fixture.replies(uuid,uuid,integer,timestamptz,uuid)");
+    const memberUrl = await setupProofRole("member", consume);
+    const staffUrl = await setupProofRole("staff", consume);
+    const issuerUrl = await setupProofRole("issuer", "forum_fixture.issue_forum_proof(text,bytea,bytea,integer,xid8,text,jsonb)");
+    await admin.query(`REVOKE EXECUTE ON FUNCTION forum_admission.reserve(text,text,text) FROM ${admissionRole};
+      GRANT EXECUTE ON FUNCTION forum_admission.reserve_network(text,text) TO ${admissionRole}`);
+    await t.test("live session and transaction-bound proof qualification", async subtest => {
+      const { qualifyForumAuthority } = await import("../tests/forums-authority.pg");
+      const pools = [issuerUrl, memberUrl, staffUrl, readerUrl, admissionLogin.href].map(connectionString =>
+        new Pool({ connectionString, max: 3, statement_timeout: 5000 }));
+      try {
+        await qualifyForumAuthority(subtest, admin, pools[0], pools[1], pools[2], pools[3], pools[4], { alice, bob, carol });
+      } finally { await Promise.all(pools.map(pool => pool.end())); }
+    });
+
     if (process.env.FORUM_APP_BROWSER_TOOLS) await t.test("built App Router uses actual Better Auth and the restricted runtime LOGIN", async () => {
       const { hashPassword } = await import("better-auth/crypto");
       const { verifyBuiltForums } = await import("../tests/forums-app.browser.mjs");
@@ -1046,7 +1081,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       await assertCode(app.query('SELECT * FROM public."rateLimit"'), "42501");
       const authUrl = new URL(login.href);
       authUrl.username = authRole;
-      await verifyBuiltForums({ authUrl: authUrl.href, forumUrl: login.href, admissionUrl: admissionLogin.href, password, alice, bob, carol,
+      await verifyBuiltForums({ authUrl: authUrl.href, forumUrl: readerUrl, issuerUrl, memberUrl, staffUrl, admissionUrl: admissionLogin.href, password, alice, bob, carol,
         admissionLimit: async (mode: string) => {
           if (mode === "nearly-full") await admin.query(`UPDATE forum_admission.window
             SET used=3596,started=date_trunc('minute',now())+interval '1 minute' WHERE lane='public:network'`);
@@ -1054,8 +1089,8 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         },
         admissionCount: async () => (await admin.query("SELECT used FROM forum_admission.window WHERE lane='public:network'")).rows[0].used,
         mutationCount: async (id: string) => (await admin.query("SELECT used FROM forum_admission.bucket WHERE lane='mutation:account' AND account_id=$1", [id])).rows[0]?.used ?? 0,
-        reserveAvailable: (present: boolean) => admin.query(`${present ? "GRANT" : "REVOKE"} EXECUTE ON FUNCTION forum_admission.reserve(text,text,text) ${present ? "TO" : "FROM"} ${admissionRole}`),
-        rawEvidenceGrant: (grant: boolean) => admin.query(`${grant ? "GRANT" : "REVOKE"} SELECT (body) ON forum_fixture.moderation_evidence ${grant ? "TO" : "FROM"} ${role}`),
+        reserveAvailable: (present: boolean) => admin.query(`${present ? "GRANT" : "REVOKE"} EXECUTE ON FUNCTION forum_admission.reserve_network(text,text) ${present ? "TO" : "FROM"} ${admissionRole}`),
+        rawEvidenceGrant: (grant: boolean) => admin.query(`${grant ? "GRANT" : "REVOKE"} SELECT (body) ON forum_fixture.moderation_evidence ${grant ? "TO" : "FROM"} ${name}_read`),
         expireSignInWindow: () => admin.query(`UPDATE public."rateLimit" SET "lastRequest"=0 WHERE "key" LIKE '%|/sign-in/email'`),
         verify: (id: string, verified: boolean) => admin.query('UPDATE public."user" SET "emailVerified"=$2 WHERE id=$1', [id, verified]),
         restrictOwner: () => admin.query("INSERT INTO public.community_restriction(kind,user_id,restricted) VALUES ('user',$1,true) ON CONFLICT (kind,user_id) DO UPDATE SET restricted=true", [alice]),
@@ -1073,6 +1108,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     await runtime?.end();
     await owner?.end();
     if (created) await control.query(`DROP DATABASE ${name} WITH (FORCE)`);
+    for (const loginRole of proofRoles) await control.query(`DROP ROLE ${loginRole}`);
     if (roleCreated) await control.query(`DROP ROLE ${role}`);
     if (admissionCreated) await control.query(`DROP ROLE ${admissionRole}`);
     if (authCreated) await control.query(`DROP ROLE ${authRole}`);

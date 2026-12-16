@@ -1,11 +1,13 @@
 import "server-only";
 import { Pool } from "pg";
 import { forumAdmission, withForumWork } from "./forums-admission";
+import { forumAuthorization } from "./forums-authority";
 import { createForumPersistenceApi, forumRuntimeRoutines } from "./forums-persistence-api";
 import type { forumsLocalConfig } from "./forums-gate";
 
 type Config = NonNullable<ReturnType<typeof forumsLocalConfig>>;
-const routines = Object.entries(forumRuntimeRoutines).map(([name, args]) => `forum_fixture.${name}(${args})`);
+const reads = (["feed", "thread", "replies"] as const).map(name => `forum_fixture.${name}(${forumRuntimeRoutines[name]})`);
+const consume = ["forum_fixture.use_forum_proof(bytea,text,jsonb)"];
 
 async function attest(pool: Pool, database: string, role: string, schema: string, entryPoints: string[]) {
   const { rows: [result] } = await pool.query<{ qualified: boolean }>(`
@@ -42,29 +44,41 @@ async function attest(pool: Pool, database: string, role: string, schema: string
 }
 
 async function qualify(config: Config) {
-  const pool = new Pool({ connectionString: config.connectionString, max: 5,
+  const runtimePool = (url: string, max: number) => new Pool({ connectionString: url, max,
     connectionTimeoutMillis: 3000, statement_timeout: 5000,
     idle_in_transaction_session_timeout: 5000, query_timeout: 6000 });
-  const admission = new Pool({ connectionString: config.admissionConnectionString, max: 4,
+  const pool = runtimePool(config.reader.url, 3);
+  const member = runtimePool(config.member.url, 2);
+  const staff = runtimePool(config.staff.url, 2);
+  const issuer = new Pool({ connectionString: config.issuer.url, max: 3,
+    connectionTimeoutMillis: 250, statement_timeout: 350, lock_timeout: 150, query_timeout: 500 });
+  const admission = new Pool({ connectionString: config.admission.url, max: 4,
     connectionTimeoutMillis: 250, statement_timeout: 200, lock_timeout: 150, query_timeout: 250 });
+  const pools = [pool, member, staff, issuer, admission];
   // Socket failures surface as unavailable requests without recording connection details.
-  pool.on("error", () => {});
-  admission.on("error", () => {});
+  for (const entry of pools) entry.on("error", () => {});
   try {
-    await attest(pool, config.database, config.role, "forum_fixture", routines);
-    await attest(admission, config.database, config.admissionRole, "forum_admission", ["forum_admission.reserve(text,text,text)"]);
+    await Promise.all([
+      attest(pool, config.database, config.reader.role, "forum_fixture", reads),
+      attest(member, config.database, config.member.role, "forum_fixture", consume),
+      attest(staff, config.database, config.staff.role, "forum_fixture", consume),
+      attest(issuer, config.database, config.issuer.role, "forum_fixture",
+        ["forum_fixture.issue_forum_proof(text,bytea,bytea,integer,xid8,text,jsonb)"]),
+      attest(admission, config.database, config.admission.role, "forum_admission", ["forum_admission.reserve_network(text,text)"]),
+    ]);
     return createForumPersistenceApi({ pool, origin: config.origin, cursorSecret: config.secret, writes: config.writes,
       ip: () => "local",
-      admit: forumAdmission(admission),
+      admit: forumAdmission(admission, true),
       work: (kind, query) => withForumWork(pool, kind, query),
+      authorize: forumAuthorization(issuer, member, staff),
       user: async request => {
         const { auth } = await import("./auth");
         const session = await auth.api.getSession({ headers: request.headers, query: { disableCookieCache: true, disableRefresh: true } });
-        return session && { id: session.user.id, emailVerified: session.user.emailVerified, sessionId: session.session.id };
+        return session && { id: session.user.id, emailVerified: session.user.emailVerified, sessionId: session.session.id, sessionToken: session.session.token };
       },
     });
   } catch (error) {
-    await Promise.all([pool.end(), admission.end()]);
+    await Promise.all(pools.map(entry => entry.end()));
     throw error;
   }
 }

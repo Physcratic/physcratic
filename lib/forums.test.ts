@@ -99,8 +99,11 @@ test("persistent Forums require all local bindings and the exact loopback listen
   const env = { FORUMS_ENABLED: "true", FORUMS_PERSISTENT_READS: "true", FORUMS_PERSISTENT_WRITES: "true",
     FORUMS_LOCAL_ORIGIN: origin, BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: "local-only".repeat(4),
     DATABASE_URL: `postgresql://${db}_auth:fixture@127.0.0.1:5432/${db}`,
-    FORUMS_LOCAL_DATABASE_URL: `postgresql://${db}_app:fixture@127.0.0.1:5432/${db}`,
-    FORUMS_LOCAL_ADMISSION_URL: `postgresql://${db}_admit:fixture@127.0.0.1:5432/${db}` };
+    FORUMS_LOCAL_DATABASE_URL: `postgresql://${db}_read:fixture@127.0.0.1:5432/${db}`,
+    FORUMS_LOCAL_ADMISSION_URL: `postgresql://${db}_admit:fixture@127.0.0.1:5432/${db}`,
+    FORUMS_LOCAL_ISSUER_URL: `postgresql://${db}_issuer:fixture@127.0.0.1:5432/${db}`,
+    FORUMS_LOCAL_MEMBER_URL: `postgresql://${db}_member:fixture@127.0.0.1:5432/${db}`,
+    FORUMS_LOCAL_STAFF_URL: `postgresql://${db}_staff:fixture@127.0.0.1:5432/${db}` };
   const cli = ["node", "/local/node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3198"];
   assert.equal(forumsLocalConfig(env, cli)?.writes, true);
   assert.equal(forumsLocalConfig({ ...env, FORUMS_PERSISTENT_WRITES: undefined }, cli)?.writes, false);
