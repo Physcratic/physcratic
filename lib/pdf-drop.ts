@@ -12,7 +12,7 @@ export const DROP_MESSAGES = {
   none: "Drop a PDF, or choose one.",
   tooMany: "Drop one or two PDFs.",
   wrongType: (name: string) => `${name} is not a PDF. Drop a PDF file.`,
-  tooBig: (name: string) => `${name} is over 3 MiB. Drop a PDF up to 3 MiB.`,
+  tooBig: (name: string) => `${name} is over 3 MB. Drop a PDF up to 3 MB.`,
   empty: (name: string) => `${name} is empty. Drop a PDF with pages in it.`,
   notPdf: (name: string) => `${name} does not open as a PDF. Save it as a PDF again and drop that file.`,
 } as const;

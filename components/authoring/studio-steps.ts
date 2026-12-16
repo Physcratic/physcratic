@@ -31,6 +31,8 @@ const PROBLEM_FIELD_STEP: Record<string, StudioStep> = {
   parts: "question",
   statement: "question",
   "picture:main": "question",
+  // The card only picture is in the problem's More options, on Details.
+  "picture:card": "details",
   title: "details",
   source: "details",
   rights: "details",

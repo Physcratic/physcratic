@@ -59,10 +59,13 @@ function partOfPath(p: Payload, path: readonly PropertyKey[]): string | undefine
   return undefined;
 }
 
-/** Where an image is edited: the main question's picture box, a part's question, its hints or worked solution, or the problem's More options. */
-type Where = "main" | "part" | "solution" | "problem";
-type Image = { block: Extract<EditorBlock, { kind: "image" }>; partId?: string; where: Where };
+/** Where an image is edited: the main question's picture box, a part's question, its hints or worked solution, the problem's More options, or the card only picture in More options. */
+type Where = "main" | "part" | "solution" | "problem" | "card";
+type Image = { block: { id: string; alt: string }; partId?: string; where: Where };
+/** The blockId a blocker about the card only picture carries. It is not a block, so it has a fixed name no block ID can take. */
+export const CARD_IMAGE_BLOCK = "card-image";
 function imagesOf(p: Payload): Image[] {
+  const card = p.content.cardImage;
   const pick = (blocks: readonly EditorBlock[], partId: string | undefined, where: Where) =>
     blocks.flatMap((block) => (block.kind === "image" ? [{ block, partId, where }] : []));
   // Only the main question's first picture has its own box. Any other shared setup image is in the problem's More options.
@@ -72,9 +75,11 @@ function imagesOf(p: Payload): Image[] {
     ...context,
     ...p.content.sections.flatMap((s) => [...pick(s.blocks, undefined, "problem"), ...s.parts.flatMap((part) => pick(part.blocks, part.id, "part"))]),
     ...p.privateParts.flatMap((e) => [...pick(e.hints, e.partId, "solution"), ...pick(e.solution, e.partId, "solution")]),
+    // The card only picture is not a block. This stands for it, and setting its alt describes the picture in the probe.
+    ...(card ? [{ block: { id: CARD_IMAGE_BLOCK, get alt() { return card.alt; }, set alt(value: string) { card.alt = value; } }, where: "card" as const }] : []),
   ];
 }
-const STEP_OF_WHERE: Record<Where, PublishStep> = { main: "question", part: "question", solution: "worked-solution", problem: "details" };
+const STEP_OF_WHERE: Record<Where, PublishStep> = { main: "question", part: "question", solution: "worked-solution", problem: "details", card: "details" };
 
 /** Each part the key rule is about: the schema is asked about a draft that holds only that part. */
 function partsNeedingKey(p: Payload): string[] {
@@ -157,6 +162,8 @@ export function blockerField(b: PublishBlocker, d: EditorDraft): string {
       return first ? `question:${first.id}` : "parts";
     }
     case "image-needs-alt": {
+      // The card only picture has its own field in the problem's More options.
+      if (b.blockId === CARD_IMAGE_BLOCK) return "picture:card";
       // The main question's first picture has its own box. Every other shared setup or section image is in the problem's More options.
       if (!b.partId) return d.content.context.find((x) => x.kind === "image")?.id === b.blockId ? "picture:main" : "options:problem";
       const entry = d.privateParts.find((x) => x.partId === b.partId);

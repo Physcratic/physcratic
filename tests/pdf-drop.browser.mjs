@@ -60,7 +60,7 @@ export async function runPdfDropBrowser({ browser, origin, pool, AxeBuilder, sto
     const refusals = [
       [[file("a.pdf"), file("b.pdf"), file("c.pdf")], "Drop one or two PDFs."],
       [[file("diagram.png", png, "image/png")], "diagram.png is not a PDF. Drop a PDF file."],
-      [[file("big.pdf", Buffer.concat([pdfBytes, Buffer.alloc(3 * 1024 * 1024)]))], "big.pdf is over 3 MiB. Drop a PDF up to 3 MiB."],
+      [[file("big.pdf", Buffer.concat([pdfBytes, Buffer.alloc(3 * 1024 * 1024)]))], "big.pdf is over 3 MB. Drop a PDF up to 3 MB."],
       [[file("renamed.pdf", png)], "renamed.pdf does not open as a PDF. Save it as a PDF again and drop that file."],
     ];
     for (const [list, message] of refusals) {
@@ -291,5 +291,5 @@ export async function runPdfDropBrowser({ browser, origin, pool, AxeBuilder, sto
     assert.equal(now.media.filter((m) => m.state === "ready").length, 2, "its two files stay ready, for Delete old uploads");
     await context.close();
   }
-  console.log("PASS PDF drop: one PDF, two with the statement chosen, Cancel, more than two, wrong type, over 3 MiB, no %PDF-, failed save leaves nothing, keyboard, editor drop replaces the statement, role sheet when a statement exists, Uploading 1 of 2, missed drops kept in Studio, Delete old uploads after 24 hours, rollback on failed upload, failed delete and write limit, 375 and 1440 light and dark, axe.");
+  console.log("PASS PDF drop: one PDF, two with the statement chosen, Cancel, more than two, wrong type, over 3 MB, no %PDF-, failed save leaves nothing, keyboard, editor drop replaces the statement, role sheet when a statement exists, Uploading 1 of 2, missed drops kept in Studio, Delete old uploads after 24 hours, rollback on failed upload, failed delete and write limit, 375 and 1440 light and dark, axe.");
 }

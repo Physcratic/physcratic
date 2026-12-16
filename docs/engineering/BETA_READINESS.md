@@ -84,10 +84,30 @@ Owner requests shorter variable-value help and removal of three redundant calcul
 - **Pinned files.** The four lists CI checks pass and list none of these files.
 - **Tests.** `lib/olympiad-key-alternatives.test.ts` gains seven two-value cases, three widened-band cases, the n_ion form and the note-only parts keeping no alternative. Typecheck, lint, `pnpm run test:server` (1670 pass, 0 fail) and `pnpm test:ui` (566 pass, 0 fail).
 
-
 ## Google sign-in release reconciliation (11 December 2026)
 
 Draft PR #357 retains the main email verification success and failed-link recovery notices alongside the default-off Google controls. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) records the owner-side approvals, accepted installer and verifier pins, independent postflight, default-off deployment and individual Gmail activation. Keep the 3/10 limits, all 19 holds and the Integration fence. GitHub checks are authoritative for the final draft head.
+
+## Picture for the card only, review fixes (16 December 2026)
+
+- **Review.** An independent review of the draft PR came back as merge after small fixes, with no blockers.
+- **Size wording.** Every picture limit line in More options and the server refusal now read one shared string, `pictureLimitsText` in `lib/author-media.ts`, "PNG, JPEG or WebP, at most 3 MB." The Problem Studio PDF line and the PDF drop messages (`lib/pdf-drop.ts`) also say 3 MB now, like the server upload messages already did. The limit itself is unchanged at 3 x 1024 x 1024 bytes. Student submission and medal uploads have their own limits and keep their wording.
+- **Stale messages.** The Removed note and an old upload error now clear whenever the draft's card picture changes, by a reload of the server copy, a conflict choice or an upload, not only on a new upload (`removedNoteAfter` in `simple-more-options.tsx`).
+- **Buttons agree.** Choose a different picture is disabled while the draft is locked or provisional, like the upload button.
+- **Comments.** `lib/authored-library-api.ts` and `lib/authored-card-image-api.ts` say why a card only picture whose file is gone or not ready leaves the card empty.
+- **Tests.** New `lib/authored-card-only-image-db.test.ts` runs on real PostgreSQL and checks that a card picture file from another problem, another user, a private solution image or no file at all is refused on save and on publish, with nothing written. `tests/card-only-picture.browser.mjs` gains the stale message checks (282 checks).
+- **Sweep.** `SWEEP=1 node tests/solve-contrast.browser.mjs` passed against a local production build and a throwaway PostgreSQL with every migration, as a guest and signed in, with 0 failures. The sweep does not open More options, so the new control is checked by its own browser suite with axe instead.
+- **Open Graph, sitemap and exports.** None of them read authored content, so none use or leak the card picture.
+- **Pinned files.** No change to the four lists CI checks, and all four pass.
+
+## Picture for the card only in Problem Studio (11 December 2026)
+
+- **Problem.** The Card picture control in More options sets the first picture of the shared context, which the problem also shows at the top. An author could not give the card its own picture without adding it to the statement.
+- **Change.** More options now has "Picture for the card only" next to Card picture. The author can upload one, replace it, remove it and go back to the default. It is stored as the optional `cardImage` field (`mediaId`, `alt`) of the problem content, never as a block, so the statement, hints, worked solution, Student preview and PDFs cannot show it. Its file is a normal `statement-image` upload with the same size and type limits, storage, daily limit, moderation and revision sealing. The card route (`lib/authored-card-image-api.ts`) and the library query (`lib/authored-library-api.ts`, which also feeds the Lobby) prefer it and otherwise pick the first image as before (`cardImageBlock` in `lib/authored-first-image.ts`). Publish needs its description. The server checks the reference on every save and its type (PNG, JPEG, WebP) and size (3 MB) again in `replaceDraftMedia`.
+- **Existing problems.** A document without `cardImage` parses and picks its card picture exactly as before. No migration, schema, flag, environment variable or dependency change. The existing revision media trigger accepts the field through the attachments list, which the database test shows.
+- **Tests.** New `lib/authored-card-only-image.test.ts` (data shape, validation, media collection, server type and size recheck), new `tests/card-only-picture.test.ts` (model, publish blockers, view states, card render), new `tests/card-only-picture.browser.mjs` (268 checks at 375 and 1440 in light and dark, steps and PDF mode, with axe), four new route and library parity cases in `lib/authored-card-image-api.test.ts`, and a card only segment in `tests/problem-authoring.browser.mjs` (Student preview, sealed binding, library response, student page). Typecheck, lint, `pnpm run test:server` and `pnpm test:ui` pass locally.
+- **Pinned files.** The four lists CI checks list no file this change touches, and all four pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` is historical, no workflow checks it, and it already fails on main. It pins `lib/problem-authoring.ts`, which this change edits, so that line now fails too. It is not refreshed.
+- **Not checked.** The contrast sweep, which needs a production build and a signed-in database. Rolling back to a build without this change while a published problem has a card only picture would make the older reader refuse that revision.
 
 ## Olympiad keys accept the second official value (11 December 2026)
 

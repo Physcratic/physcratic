@@ -20,6 +20,8 @@ export type AuthorMediaInfo = {
   createdAt?: string;
 };
 export const authorMediaMaxBytes = 3 * 1024 * 1024;
+/** The picture limits a Studio picture control shows. The limit is 3 x 1024 x 1024 bytes, said as 3 MB like every upload message. */
+export const pictureLimitsText = "PNG, JPEG or WebP, at most 3 MB.";
 /** Shown by Studio before upload and by the server for the same check. */
 export const authorMediaSizeMessage = "That file is empty or over 3 MB. Choose another.";
 export function authorMediaPath(
@@ -49,6 +51,8 @@ export function collectAuthorMedia(
   ].forEach((b) => {
     if (b.kind === "image") add(b.mediaId, "statement-image");
   });
+  // The card only picture is public like every statement image, and it is sealed with the revision the same way.
+  if (content.cardImage) add(content.cardImage.mediaId, "statement-image");
   privateParts
     .flatMap((p) => [...p.hints, ...p.solution])
     .forEach((b) => {
@@ -57,7 +61,8 @@ export function collectAuthorMedia(
   return [...refs].map(([id, purpose]) => ({ id, purpose }));
 }
 // Only statement images enter the public document's attachment index. Private
-// image IDs remain exclusively in private hint/solution rows.
+// image IDs remain exclusively in private hint/solution rows. The card only
+// picture is a statement image too, so it keeps its reference here.
 export function normalizeStatementImages(content: AuthoredDocument) {
   const ids = new Set(
     [
@@ -68,7 +73,8 @@ export function normalizeStatementImages(content: AuthoredDocument) {
       ]),
     ]
       .filter((b) => b.kind === "image")
-      .map((b) => b.mediaId),
+      .map((b) => b.mediaId)
+      .concat(content.cardImage ? [content.cardImage.mediaId] : []),
   );
   content.attachments = [
     ...content.attachments.filter((a) => a.purpose !== "statement-image"),

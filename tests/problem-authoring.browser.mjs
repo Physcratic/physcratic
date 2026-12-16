@@ -793,6 +793,23 @@ try {
     "1",
     "dimensionless author label survives autosave, recovery, publication and readback",
   );
+  // The picture for the card only: uploaded in More options next to Card picture, described, kept out of the Student
+  // preview, then sealed with the revision and shown on the library card in place of the first picture.
+  if (!(await problemOptions.evaluate((el) => el.parentElement.open))) await problemOptions.click();
+  const cardOnly = page.locator('section[data-tour="studio-card-only-picture"]');
+  await cardOnly.getByLabel("Picture for the card only, file", { exact: true }).setInputFiles(uploadFile("card-only.png"));
+  await cardOnly.getByLabel("Describe the card picture (required)", { exact: true }).fill("Card only cover");
+  const readDraft = async () => (await api("read", new Request(`${origin}/api/authored-problems/drafts/${id}`), id)).json();
+  await until(async () => (await readDraft()).content.cardImage?.alt === "Card only cover", "card only picture autosave");
+  const withCardOnly = (await readDraft()).content;
+  assert.ok(withCardOnly.attachments.some((a) => a.id === withCardOnly.cardImage.mediaId && a.purpose === "statement-image"), "the card only picture is a public statement image");
+  assert.ok(!JSON.stringify([withCardOnly.context, withCardOnly.sections]).includes(withCardOnly.cardImage.mediaId), "no statement block holds it");
+  await page.getByRole("button", { name: "Student preview", exact: true }).click();
+  await page.getByRole("article", { name: "Student-facing preview" }).waitFor();
+  assert.equal(await shown(page.getByAltText("Card only cover", { exact: true })), 0, "the card only picture is not in the Student preview");
+  assert.equal(await shown(page.getByAltText("Pendulum diagram", { exact: true })), 1, "the statement picture still is");
+  assert.equal(await page.locator(`img[src*="${withCardOnly.cardImage.mediaId}"]`).evaluateAll((els) => els.filter((el) => el.getClientRects().length > 0).length), 0);
+  await page.getByRole("button", { name: "Write", exact: true }).click();
   // Phase8A: carry this exact editor-created multipart/media problem through the
   // library, verified student work, explicit solution authorization and revocation.
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -818,6 +835,10 @@ try {
         .rows[0].state === "published",
     "workflow publication",
   );
+  // The published revision carries the card only picture, bound as a statement image like every other picture.
+  const sealed = (await pool.query("SELECT r.id,r.content FROM authored_problem p JOIN authored_revision r ON r.id=p.published_revision_id WHERE p.id=$1", [id])).rows[0];
+  assert.equal(sealed.content.cardImage.alt, "Card only cover");
+  assert.deepEqual((await pool.query("SELECT purpose FROM author_revision_media WHERE revision_id=$1 AND media_id=$2", [sealed.id, sealed.content.cardImage.mediaId])).rows, [{ purpose: "statement-image" }]);
   await page
     .getByRole("button", {
       name: "Load current published solution controls",
@@ -848,7 +869,13 @@ try {
   const cardLinks = learner.locator(`a[href="/dashboard/authored/${id}"]`);
   await cardLinks.first().waitFor();
   assert.equal(await cardLinks.count(), 1);
+  // The library card picture is the card only picture, not the first picture of the problem.
+  const listed = await learner.evaluate(async (problem) => (await (await fetch("/api/arena/collection?source=authored")).json()).problems.find((p) => p.id === problem), id);
+  assert.equal(listed?.image?.alt, "Card only cover", "the card shows the card only picture");
   await cardLinks.click();
+  await learner.getByLabel(/Numerical answer$/).waitFor();
+  assert.equal(await learner.getByAltText("Card only cover", { exact: true }).count(), 0, "the published statement never shows the card only picture");
+  assert.ok((await learner.getByAltText("Pendulum diagram", { exact: true }).count()) >= 1, "the statement picture is still there");
   await learner.getByLabel(/Numerical answer$/).fill("-0.5");
   await learner.getByLabel("Units", { exact: true }).fill("1");
   await learner

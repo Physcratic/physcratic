@@ -31,9 +31,9 @@ test("a wrong file type is refused by name", () => {
   assert.deepEqual(checkPdfDrop([pdf("scan.txt", { type: "" })]), { ok: false, message: DROP_MESSAGES.wrongType("scan.txt") });
 });
 
-test("a file over 3 MiB, or an empty one, is refused before anything is made", () => {
-  assert.deepEqual(checkPdfDrop([pdf("big.pdf", { size: authorMediaMaxBytes + 1 })]), { ok: false, message: "big.pdf is over 3 MiB. Drop a PDF up to 3 MiB." });
-  assert.deepEqual(checkPdfDrop([pdf("edge.pdf", { size: authorMediaMaxBytes })]), { ok: true, count: 1 }, "exactly 3 MiB is allowed, as on the server");
+test("a file over 3 MB, or an empty one, is refused before anything is made", () => {
+  assert.deepEqual(checkPdfDrop([pdf("big.pdf", { size: authorMediaMaxBytes + 1 })]), { ok: false, message: "big.pdf is over 3 MB. Drop a PDF up to 3 MB." });
+  assert.deepEqual(checkPdfDrop([pdf("edge.pdf", { size: authorMediaMaxBytes })]), { ok: true, count: 1 }, "exactly 3 MB is allowed, as on the server");
   assert.deepEqual(checkPdfDrop([pdf("empty.pdf", { size: 0 })]), { ok: false, message: DROP_MESSAGES.empty("empty.pdf") });
   // The second file is judged too.
   assert.deepEqual(checkPdfDrop([pdf("a.pdf"), pdf("b.pdf", { size: authorMediaMaxBytes + 1 })]), { ok: false, message: DROP_MESSAGES.tooBig("b.pdf") });
