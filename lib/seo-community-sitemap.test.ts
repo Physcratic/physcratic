@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { CommunityEntry, CommunityPage } from "./authored-discovery-server";
-import { communitySitemap, unavailableMessage } from "./seo/community-discovery";
+import { communitySitemap, textResponse, unavailableMessage } from "./seo/community-discovery";
 
 const base = "https://physcratic.com";
 const range = { after: null, through: null };
@@ -15,8 +15,16 @@ function page(inspected: number, next: string | null, entries: CommunityEntry[] 
 async function checkFailure(result: Response) {
   assert.equal(result.status, 503);
   assert.equal(result.headers.get("cache-control"), "private, no-store");
+  assert.equal(result.headers.get("retry-after"), "60");
   assert.equal(await result.text(), unavailableMessage);
 }
+
+test("the community text continuation sets a fixed retry delay only on 503", async () => {
+  await checkFailure(textResponse(unavailableMessage, 503));
+  for (const status of [200, 400, 404]) {
+    assert.equal(textResponse("Fixture", status).headers.get("retry-after"), null);
+  }
+});
 
 test("a complete shard can inspect 320 identities, and the 321st discards partial XML", async () => {
   for (const total of [320, 321]) {
@@ -30,6 +38,7 @@ test("a complete shard can inspect 320 identities, and the 321st discards partia
     assert.equal(returned, total);
     if (total === 320) {
       assert.equal(result.status, 200);
+      assert.equal(result.headers.get("retry-after"), null);
       assert.match(await result.text(), /<loc>https:\/\/physcratic\.com\/dashboard\/authored\/id<\/loc>/);
     } else await checkFailure(result);
   }

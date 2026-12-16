@@ -45,7 +45,11 @@ export async function communityLinks(topic?: string): Promise<CommunityEntry[]> 
 
 export const textResponse = (body: string, status = 200, live = true) => new Response(body, {
   status,
-  headers: { "Content-Type": "text/plain; charset=utf-8", ...(live ? liveDiscoveryHeaders : {}) },
+  headers: {
+    "Content-Type": "text/plain; charset=utf-8",
+    ...(live ? liveDiscoveryHeaders : {}),
+    ...(status === 503 ? { "Retry-After": "60" } : {}),
+  },
 });
 
 function markdownLabel(title: string) {

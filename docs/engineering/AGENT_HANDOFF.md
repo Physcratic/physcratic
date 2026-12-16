@@ -1,3 +1,7 @@
+## Organic Discovery Phase 5B (16 December 2026)
+
+Review the local `feature/organic-discovery-phase-5b` candidate and its private operator ZIP. The [qualification plan](ORGANIC_DISCOVERY_PHASE_5B.md) records the pinned 0034 transaction and the hosted approvals and evidence still required.
+
 ## Organic discovery Phase 2B.2 corrective closeout (14 December 2026)
 
 The local `feature/organic-discovery-closeout` candidate restores official problem prerendering and retains live discovery in the public library and topic directories. Review the exact candidate, prerender manifest, and focused sitemap evidence before any separate release decision. [Corrective closeout limits](ORGANIC_DISCOVERY_PHASE_2B.md#corrective-closeout-limits)

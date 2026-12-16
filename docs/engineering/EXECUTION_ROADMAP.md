@@ -1,3 +1,7 @@
+## Organic Discovery Phase 5B (16 December 2026)
+
+Independent review of the [operator plan](ORGANIC_DISCOVERY_PHASE_5B.md) precedes the deployed-ledger review, signed recovery composition and protected hosted qualification. Public discovery activation, national guide publication and recording release retain separate gates.
+
 ## Google sign-in ingress diagnostic (14 December 2026)
 
 Prepare the [operator-only ingress diagnostic](GOOGLE_INGRESS_DIAGNOSTIC.md) on a separate draft after Vercel telemetry could not expose the effective forwarded headers. Reuse the existing G5.2 database and hostname evidence. Keep Google off while the bounded hosted window remains subject to separate approval.

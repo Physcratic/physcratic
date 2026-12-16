@@ -132,6 +132,8 @@ The local integration carries the accepted [Phase 2B.2 implementation and recove
 
 ## Baseline and release procedure
 
+The [Phase 5B operator qualification plan](ORGANIC_DISCOVERY_PHASE_5B.md) pins the 0034 artifacts, sets out the required ledger and recovery review, and defines the protected hosted and crawler checks. Both community feed 503s return a fixed `Retry-After: 60` with private, no-store caching.
+
 ### Reproduce Phase 1
 
 Use a clean worktree, Node 22 and pnpm 10.34.9 with frozen lockfile and synthetic auth settings. Start local production builds with a loopback port and check static versus dynamic route classifications. Run `lib/seo*.test.ts`, `lib/public-discovery.test.ts`, the authoring/library/moderation/media/solution tests, `lib/learn-articles.test.ts`, `tests/seo-nojs-render.test.ts`, `tests/seo-nojs.live.mts`, `scripts/check-seo.mjs`, and the isolated OG trace check. Use `scripts/test-problem-authoring.sh` for the PostgreSQL tests and `tests/authored-ssr.live.mts` only against its disposable loopback database. Build with a localhost site URL to match the no-JS harness canonical expectation. Track the existing native MathML assertion failure in the Phase 1 report.

@@ -1,3 +1,7 @@
+## Organic Discovery Phase 5B (16 December 2026)
+
+Local production-mode build, 19 focused tests and 90 HTTP probes passed for the fixed 60-second community feed retry header. Reuse the accepted Phase 5A application evidence and review the [remaining operator qualification](ORGANIC_DISCOVERY_PHASE_5B.md).
+
 ## Coaching page audit fixes (14 December 2026)
 
 - **Checked first.** All eight items reproduced on main before any edit.
