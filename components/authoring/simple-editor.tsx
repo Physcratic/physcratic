@@ -415,7 +415,7 @@ export function SimpleEditor(props: SimpleProps) {
 
       <div className="space-y-4">
       {titleField}
-      <p className="text-sm text-muted-foreground">Upload a statement PDF or add images to the parts. Files must be at most 3 MiB.</p>
+      <p className="text-sm text-muted-foreground">Upload a statement PDF or add images to the parts. Files must be at most 3 MB.</p>
       <fieldset disabled={provisional} className="min-w-0" data-simple-field="statement" data-tour="studio-pdf"><legend className="sr-only">PDF attachments</legend><MediaAttachments draft={draft} edit={edit} /></fieldset>
       </div>
       {metadata}

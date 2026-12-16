@@ -91,7 +91,7 @@ Draft PR #357 retains the main email verification success and failed-link recove
 ## Picture for the card only, review fixes (16 December 2026)
 
 - **Review.** An independent review of the draft PR came back as merge after small fixes, with no blockers.
-- **Size wording.** Every picture limit line in More options and the server refusal now read one shared string, `pictureLimitsText` in `lib/author-media.ts`, "PNG, JPEG or WebP, at most 3 MB." The limit itself is unchanged at 3 x 1024 x 1024 bytes.
+- **Size wording.** Every picture limit line in More options and the server refusal now read one shared string, `pictureLimitsText` in `lib/author-media.ts`, "PNG, JPEG or WebP, at most 3 MB." The Problem Studio PDF line and the PDF drop messages (`lib/pdf-drop.ts`) also say 3 MB now, like the server upload messages already did. The limit itself is unchanged at 3 x 1024 x 1024 bytes. Student submission and medal uploads have their own limits and keep their wording.
 - **Stale messages.** The Removed note and an old upload error now clear whenever the draft's card picture changes, by a reload of the server copy, a conflict choice or an upload, not only on a new upload (`removedNoteAfter` in `simple-more-options.tsx`).
 - **Buttons agree.** Choose a different picture is disabled while the draft is locked or provisional, like the upload button.
 - **Comments.** `lib/authored-library-api.ts` and `lib/authored-card-image-api.ts` say why a card only picture whose file is gone or not ready leaves the card empty.
