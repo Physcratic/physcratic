@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import nextConfig from "../next.config";
@@ -37,5 +38,44 @@ describe("home page audience", () => {
       const cache = rule.headers.find((h) => h.key.toLowerCase() === "cache-control");
       assert.equal(cache, undefined, `no Cache-Control override for ${rule.source}`);
     }
+  });
+  it("renders the guest landing only for guests and keeps the member Lobby props", () => {
+    execFileSync(process.execPath, ["--require", "./tests/server-only-register.cjs", "--import", "tsx", "-e", `
+      const assert = require("node:assert/strict");
+      const { Module, registerHooks } = require("node:module");
+      globalThis.React = require("react");
+      const Dashboard = () => null;
+      const HomeLanding = () => null;
+      let cookie = "";
+      const original = Module._load;
+      Module._load = function (id, ...args) {
+        if (id === "next/headers") return { headers: () => new Headers({ cookie }) };
+        if (id === "@/components/kokonutui/dashboard") return { __esModule: true, default: Dashboard };
+        if (id === "@/components/home/landing") return { HomeLanding };
+        return original.call(this, id, ...args);
+      };
+      globalThis.sessionFixture = async ({ headers }) => {
+        assert.equal(headers.get("cookie"), "better-auth.session_token=fixture");
+        return { user: { id: "fixture" } };
+      };
+      registerHooks({
+        resolve(id, context, next) {
+          if (id === "@/lib/auth") return {
+            url: "data:text/javascript,export const auth = { api: { getSession: globalThis.sessionFixture } };",
+            shortCircuit: true,
+          };
+          return next(id, context);
+        },
+      });
+      const { default: Home } = require("./app/page.tsx");
+      (async () => {
+        const guest = await Home();
+        assert.equal(guest.props.children[1].type, HomeLanding);
+        cookie = "better-auth.session_token=fixture";
+        const member = await Home();
+        assert.equal(member.type, Dashboard);
+        assert.deepEqual(member.props, { view: "overview" });
+      })().catch(error => { console.error(error); process.exitCode = 1; });
+    `], { encoding: "utf8", timeout: 10000 });
   });
 });

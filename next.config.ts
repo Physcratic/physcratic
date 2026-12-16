@@ -3,10 +3,11 @@ import { legacyPracticeRedirects } from "./lib/legacy-practice";
 import { buildCsp } from "./lib/security/csp";
 
 // Report-only: nothing is blocked. 'unsafe-eval' is added in development only (see lib/security/csp.ts).
-const contentSecurityPolicy = buildCsp({
+const cspOptions = {
   development: process.env.NODE_ENV !== "production",
   vercelPreview: process.env.VERCEL_ENV === "preview",
-});
+};
+const contentSecurityPolicy = buildCsp(cspOptions);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -47,6 +48,13 @@ const nextConfig: NextConfig = {
             value: "camera=(), microphone=(), geolocation=()",
           },
         ],
+      },
+      {
+        source: "/",
+        headers: [{
+          key: "Content-Security-Policy-Report-Only",
+          value: buildCsp({ ...cspOptions, homeClassPreview: true }),
+        }],
       },
     ];
   },

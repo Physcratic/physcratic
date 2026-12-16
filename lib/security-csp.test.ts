@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import nextConfig from "../next.config";
+import { homeClassRecording } from "./home-class-recording";
 import { CSP_REPORT_PATH, buildCsp, cspDirectives } from "./security/csp";
 
 const directive = (policy: string, name: string) => policy.split("; ").find((part) => part.startsWith(`${name} `) || part === name);
@@ -34,6 +36,17 @@ describe("buildCsp", () => {
   it("allows reCAPTCHA for the sign-up captcha but no other third party", () => {
     const origins = new Set(Object.values(cspDirectives()).flat().filter((value) => value.startsWith("https://")));
     assert.deepEqual([...origins].sort(), ["https://recaptcha.google.com/recaptcha/", "https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"]);
+  });
+
+  it("adds only the class preview path to the root report-only frame policy", async () => {
+    const rules = await nextConfig.headers!();
+    const reportOnly = (source: string) => rules.find(rule => rule.source === source)?.headers
+      .find(header => header.key === "Content-Security-Policy-Report-Only")?.value ?? "";
+    const sitewide = reportOnly("/:path*");
+    const homepage = reportOnly("/");
+    assert.ok(!sitewide.includes("drive.google.com"));
+    assert.equal(homepage.replace(` ${homeClassRecording.previewUrl}`, ""), sitewide);
+    assert.ok(directive(homepage, "frame-src")?.endsWith(` ${homeClassRecording.previewUrl}`));
   });
 
   it("never allows unsafe-eval in production, only in development", () => {

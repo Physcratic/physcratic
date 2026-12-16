@@ -6,6 +6,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright")
 const arena = JSON.parse(await readFile(new URL("../lib/arena/index.json", import.meta.url), "utf8")).problems;
 const selected = arena[1];
 const origin = process.env.BROWSER_TEST_ORIGIN ?? "http://127.0.0.1:3122";
+const recording = "https://drive.google.com/file/d/1jCJyWVvp6RqnqZfCZGQo3SsDUVfd5Rnn";
+const isPlayerRequest = url => /(^|\.)(drive\.google\.com|googleusercontent\.com|googlevideo\.com|gstatic\.com)$/.test(new URL(url).hostname);
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
 const evidence = process.env.HOME_EVIDENCE_DIR ?? "work/p2/screenshots";
 await mkdir(evidence, { recursive: true });
@@ -21,6 +23,11 @@ try {
   ok(!/<meta name="robots" content="[^"]*noindex/.test(html), "root indexable");
   ok(html.includes(`href="/dashboard/problems/${arena[0].id}"`), "server-rendered Arena reader link");
   ok(html.includes('"@type":"WebSite"') && html.includes('"@type":"Organization"'), "home structured data");
+  const framePolicy = response.headers.get("content-security-policy-report-only")?.split("; ").find(part => part.startsWith("frame-src "));
+  ok(framePolicy?.split(" ").includes(`${recording}/preview`), "root report-only CSP permits the exact recording preview");
+  ok(!framePolicy?.split(" ").includes("https://drive.google.com"), "Drive origin is not broadly allowed");
+  ok(!response.headers.get("content-security-policy"), "CSP remains report-only");
+  ok(!/<iframe\b/.test(html), "guest server HTML contains no player iframe");
   const visible = body => body.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   const crawler = await fetch(origin, { headers: { "user-agent": "Googlebot" } });
   ok(visible(await crawler.text()) === visible(html), "crawler and anonymous person receive same public content");
@@ -36,6 +43,10 @@ try {
       // Synthetic healthy guest data exercises the normal empty Lobby. Session isolation uses real local sessions separately.
       await context.route("**/api/auth/get-session*", route => route.fulfill({ json: null }));
       await context.route("**/api/dashboard", route => route.fulfill({ json: { user: null, savedAttempts: 0, practiceAttempts: null, solvedProblems: null, archiveReviewed: 0, ratings: [], contests: [] } }));
+      const playerRequests = [];
+      context.on("request", request => { if (isPlayerRequest(request.url())) playerRequests.push(request.url()); });
+      // Stub the remote frame so these tests verify our integration without delivering the class recording.
+      await context.route(`${recording}/preview`, route => route.fulfill({ contentType: "text/html", body: "<p>Drive player fixture</p>" }));
       const page = await context.newPage();
       const hydrationErrors = [];
       page.on("console", message => { if (/hydration|did not match|server rendered HTML/i.test(message.text())) hydrationErrors.push(message.text()); });
@@ -77,13 +88,15 @@ try {
       await practice.focus();
       ok(await practice.evaluate(el => { const s = getComputedStyle(el); return s.boxShadow !== "none" || s.outlineStyle !== "none"; }), "visible practice focus");
       await page.screenshot({ path: `${evidence}/home-${width}-${theme}.png`, fullPage: true });
-      const lobbyHeadings = await page.locator("main h2").allTextContents();
-      const cardGeometry = await page.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
+      const lobbyHeadings = await page.locator("main h2:not(#home-coaching-title)").allTextContents();
+      const cardGeometry = await page.locator('main .bg-card:not(section[aria-labelledby="home-coaching-title"] .bg-card)').evaluateAll(cards => cards.map(card => {
         const rect = card.getBoundingClientRect();
         return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
       }));
       const reference = await context.newPage();
-      await reference.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+      const dashboardResponse = await reference.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+      ok(!dashboardResponse.headers()["content-security-policy-report-only"]?.includes(recording), "dashboard CSP does not allow the homepage preview");
+      ok(await reference.getByRole("region", { name: "Physics Olympiad coaching" }).count() === 0, "the dashboard does not show the guest section");
       ok(JSON.stringify(await reference.locator("main h2").allTextContents()) === JSON.stringify(lobbyHeadings), "same Lobby sections and order as dashboard");
       const referenceGeometry = await reference.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
         const rect = card.getBoundingClientRect();
@@ -99,6 +112,40 @@ try {
       ok(cardGeometry.every((card, index) => ["x", "width", ...(cardRowRandom[index] || referenceRowRandom[index] ? [] : ["height"])].every(key => Math.abs(card[key] - referenceGeometry[index][key]) < 1)), "original Lobby card widths, heights and columns preserved");
       await reference.screenshot({ path: `${evidence}/dashboard-${width}-${theme}.png`, fullPage: true });
       await reference.close();
+      const coaching = page.getByRole("region", { name: "Physics Olympiad coaching" });
+      const load = coaching.getByRole("button", { name: "Load recording" });
+      const fallback = coaching.getByRole("link", { name: "Open recording in Google Drive" });
+      const frame = coaching.locator("iframe");
+      ok(await coaching.isVisible() && await frame.count() === 0, "guest coaching shows a local placeholder");
+      ok(await coaching.getByRole("link", { name: "View coaching" }).getAttribute("href") === "/coaching", "coaching link uses the existing page");
+      ok(await fallback.getAttribute("href") === `${recording}/view`, "direct recording link is available before activation");
+      ok(await coaching.evaluate(el => {
+        const topics = document.querySelector('nav[aria-label="Problems by topic"]');
+        return topics && Boolean(topics.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }), "coaching follows the practice and topic links");
+      await load.hover();
+      ok(playerRequests.length === 0, "no third-party player requests before activation, including on hover");
+      if (width === 375 || width === 1440) {
+        await coaching.screenshot({ path: `${evidence}/coaching-${width}-${theme}.png`, animations: "disabled" });
+      }
+      const player = coaching.locator("figure > div");
+      const size = () => player.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return { width: rect.width, height: rect.height, top: rect.top + scrollY };
+      });
+      const before = await size();
+      await coaching.getByRole("link", { name: "View coaching" }).focus();
+      await page.keyboard.press("Tab");
+      ok(await load.evaluate(el => el.matches(":focus-visible")), "load control has visible keyboard focus");
+      await load.press(width === 375 ? "Space" : "Enter");
+      await coaching.frameLocator("iframe").getByText("Drive player fixture").waitFor();
+      ok(playerRequests.length === 1 && playerRequests[0] === `${recording}/preview`, "activation requests only the expected preview URL");
+      ok(await frame.getAttribute("title") === "Session 8: Wave Equations", "frame has a descriptive accessible title");
+      ok(await frame.getAttribute("allow") === "autoplay 'none'" && await frame.evaluate(el => el.allowFullscreen), "autoplay is denied and fullscreen is supported");
+      ok(await frame.getAttribute("referrerpolicy") === "no-referrer", "iframe sends no referrer");
+      ok(await frame.evaluate(el => document.activeElement === el), "keyboard focus moves to the loaded frame");
+      ok(JSON.stringify(await size()) === JSON.stringify(before), "the player keeps its reserved layout on activation");
+      ok(await fallback.isVisible() && await fallback.getAttribute("href") === `${recording}/view`, "fallback remains visible after loading");
       await practice.click();
       await page.waitForURL(`${origin}${chosenHref}`);
       ok(await page.locator("h1").textContent() === chosen.title, "guest practice opens actual reader");
@@ -145,12 +192,20 @@ try {
   }
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 900 } });
   await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  await context.route(`${recording}/view`, route => route.fulfill({ contentType: "text/html", body: "<p>Direct recording fixture</p>" }));
   const page = await context.newPage();
   await page.goto(origin);
   ok(await page.getByRole("link", { name: "Solve problem", exact: true }).isVisible(), "no-JS practice link");
   ok(await page.getByRole("link", { name: "Solve problem", exact: true }).getAttribute("href") === `/dashboard/problems/${arena[0].id}`, "stable Arena recommendation in HTML");
   ok(await page.locator('main a[href^="/problems/topics/"]').count() === 6, "six no-JS topic links");
   ok(await page.getByRole("navigation", { name: "Problems by topic", exact: true }).getByRole("link").count() === 6, "secondary topic anchors remain available without JavaScript");
+  const fallback = page.getByRole("link", { name: "Open recording in Google Drive" });
+  ok(await fallback.isVisible() && await fallback.getAttribute("href") === `${recording}/view`, "direct recording link works without JavaScript");
+  ok(await page.locator("iframe").count() === 0, "no iframe is loaded without JavaScript");
+  const [direct] = await Promise.all([page.waitForEvent("popup"), fallback.click()]);
+  await direct.getByText("Direct recording fixture").waitFor();
+  ok(direct.url() === `${recording}/view`, "fallback opens the direct recording in a new tab without JavaScript");
+  await direct.close();
   await page.getByRole("link", { name: "Solve problem", exact: true }).click();
   ok(page.url() === `${origin}/dashboard/problems/${arena[0].id}`, "no-JS practice navigation");
   await context.close();
