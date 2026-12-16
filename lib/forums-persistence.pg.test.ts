@@ -1053,7 +1053,7 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     await t.test("live session and transaction-bound proof qualification", async subtest => {
       const { qualifyForumAuthority } = await import("../tests/forums-authority.pg");
       const pools = [issuerUrl, memberUrl, staffUrl, readerUrl, admissionLogin.href].map(connectionString =>
-        new Pool({ connectionString, max: 3, statement_timeout: 5000 }));
+        new Pool({ connectionString, max: 3, statement_timeout: 5000 }).on("error", onPoolError));
       try {
         await qualifyForumAuthority(subtest, admin, pools[0], pools[1], pools[2], pools[3], pools[4], { alice, bob, carol });
       } finally { await Promise.all(pools.map(pool => pool.end())); }
@@ -1108,12 +1108,24 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         },
       });
     });
-    assert.deepEqual(poolErrors, []);
   } finally {
     closing = true;
     await runtime?.end();
     await owner?.end();
-    if (created) await control.query(`DROP DATABASE ${name} WITH (FORCE)`);
+    if (created) {
+      // pg.Pool.end() may resolve before its clients have finished disconnecting.
+      const until = Date.now() + 3000;
+      for (;;) {
+        const { rowCount } = await control.query("SELECT 1 FROM pg_stat_activity WHERE datname=$1 AND backend_type='client backend' LIMIT 1", [name]);
+        if (!rowCount) break;
+        if (Date.now() >= until) {
+          poolErrors.push(new Error("Forum fixture clients did not drain before cleanup"));
+          break;
+        }
+        await delay(25);
+      }
+      await control.query(`DROP DATABASE ${name} WITH (FORCE)`);
+    }
     for (const loginRole of proofRoles) await control.query(`DROP ROLE ${loginRole}`);
     if (roleCreated) await control.query(`DROP ROLE ${role}`);
     if (admissionCreated) await control.query(`DROP ROLE ${admissionRole}`);
@@ -1121,4 +1133,5 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
     if (ownerCreated) await control.query(`DROP ROLE ${ownerRole}`);
     await control.end();
   }
+  assert.deepEqual(poolErrors, []);
 });
