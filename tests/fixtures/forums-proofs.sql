@@ -76,14 +76,14 @@ BEGIN
  -- Never wait on an executor's account lock. The executor has only reserved its xid.
  SELECT s."userId" INTO actor FROM public."session" s
   WHERE s.id=session_key AND s."expiresAt">clock_timestamp() AT TIME ZONE 'UTC'
-   AND sha256(proof_digest||convert_to(s.token,'UTF8'))=binding;
+   AND sha256(proof_digest||convert_to(executor_pid::text||':'||executor_xid::text||':'||operation||':'||s.token,'UTF8'))=binding;
  IF NOT FOUND THEN RAISE EXCEPTION 'Current session required' USING ERRCODE='42501'; END IF;
  PERFORM 1 FROM public."user" WHERE id=actor AND "emailVerified" AND id<>'__physcratic_deleted_principal_v1__'
   FOR KEY SHARE NOWAIT;
  IF NOT FOUND THEN RAISE EXCEPTION 'Verified account required' USING ERRCODE='42501'; END IF;
  SELECT s."expiresAt" AT TIME ZONE 'UTC' INTO valid_until FROM public."session" s
  WHERE s.id=session_key AND s."userId"=actor AND s."expiresAt">clock_timestamp() AT TIME ZONE 'UTC'
-  AND sha256(proof_digest||convert_to(s.token,'UTF8'))=binding;
+  AND sha256(proof_digest||convert_to(executor_pid::text||':'||executor_xid::text||':'||operation||':'||s.token,'UTF8'))=binding;
  IF NOT FOUND THEN RAISE EXCEPTION 'Current session required' USING ERRCODE='42501'; END IF;
  IF suffix='_staff' AND (NOT EXISTS(SELECT FROM public.community_staff WHERE user_id=actor AND role IN ('moderator','admin'))
   OR EXISTS(SELECT FROM public.community_restriction WHERE kind='user' AND user_id=actor AND restricted)) THEN
@@ -147,7 +147,7 @@ BEGIN
  PERFORM lock_account(actor);
  PERFORM 1 FROM public."session" s
   WHERE s.id=proof.session_id AND s."userId"=actor AND s."expiresAt">clock_timestamp() AT TIME ZONE 'UTC'
-   AND sha256(proof_digest||convert_to(s.token,'UTF8'))=proof.session_binding FOR SHARE;
+   AND sha256(proof_digest||convert_to(proof.backend_pid::text||':'||proof.transaction_id::text||':'||operation||':'||s.token,'UTF8'))=proof.session_binding FOR SHARE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Current session required' USING ERRCODE='42501'; END IF;
  IF suffix='_staff' THEN PERFORM staff_role(actor); END IF;
  -- The owner-removal and own-queue routines retain their existing narrower

@@ -21,7 +21,7 @@ export async function qualifyForumAuthority(t: TestContext, owner: Pool, issuer:
     const { rows: [identity] } = await executor.query("SELECT pg_backend_pid() AS pid, pg_current_xact_id()::text AS xid");
     const proof = randomBytes(32);
     const digest = createHash("sha256").update(proof).digest();
-    const binding = createHash("sha256").update(digest).update(bearer).digest();
+    const binding = createHash("sha256").update(digest).update(`${identity.pid}:${identity.xid}:${operation}:${bearer}`).digest();
     const canonical = JSON.stringify(args);
     const result = await issuer.query(issueSql, [session, binding, digest, identity.pid, identity.xid, operation, canonical]);
     assert.equal(result.rows[0].retry, 0);

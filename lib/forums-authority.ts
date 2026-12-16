@@ -19,7 +19,7 @@ export function forumAuthorization(issuer: Pool, member: Pool, staff: Pool): For
       const proof = randomBytes(32);
       const digest = createHash("sha256").update(proof).digest();
       // Use an issue-specific binding so the Better Auth bearer never reaches either SQL connection.
-      const binding = createHash("sha256").update(digest).update(sessionToken).digest();
+      const binding = createHash("sha256").update(digest).update(`${target.pid}:${target.xid}:${operation}:${sessionToken}`).digest();
       const canonical = JSON.stringify(args);
       const { rows: [issue] } = await issuer.query<{ retry: number }>(
         "SELECT forum_fixture.issue_forum_proof($1,$2,$3,$4,$5,$6,$7) AS retry",
