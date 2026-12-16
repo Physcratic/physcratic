@@ -38,7 +38,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
   const maintenanceRole = name + "_maint";
   const erasureRole = name + "_erase";
   const errors: Error[] = [];
-  const tracked = (pool: HarnessDatabase) => {
+  const tracked = (pool: Pool) => {
     pool.on("error", error => errors.push(error));
     return pool;
   };
