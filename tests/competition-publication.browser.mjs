@@ -5,7 +5,9 @@ import { resolve } from "node:path";
 
 const require = createRequire(import.meta.url);
 const browserTools = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(resolve(process.env.AUTHORING_BROWSER_TOOLS, "package.json")) : require;
-const { chromium } = browserTools("playwright-core");
+// Use the package whose CLI installed Chromium. The axe dependency can
+// bring a different playwright-core revision to the top-level tools folder.
+const { chromium } = browserTools("playwright");
 const bundle = await createRequire(require.resolve("tsx"))("esbuild").build({
   entryPoints: ["tests/competition-publication-harness.tsx"], bundle: true, write: false, outfile: "bundle.js", format: "esm",
   platform: "browser", jsx: "automatic", alias: { "@": process.cwd() },
