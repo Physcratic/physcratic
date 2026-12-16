@@ -7,6 +7,8 @@ BEGIN
  END IF;
 END $$;
 
+/* FORUM_ADMISSION */
+
 CREATE SCHEMA forum_fixture;
 REVOKE ALL ON SCHEMA forum_fixture FROM PUBLIC;
 SET LOCAL search_path = forum_fixture, pg_catalog, pg_temp;
@@ -154,10 +156,10 @@ BEGIN
       AND current_user=pg_get_userbyid((SELECT nspowner FROM pg_namespace WHERE nspname='forum_fixture'))) THEN
   RAISE EXCEPTION 'Forum content identity is immutable' USING ERRCODE='23514';
  END IF;
- IF TG_TABLE_NAME='reply' AND
-    (to_jsonb(NEW)->'post_id',to_jsonb(NEW)->'parent_id',to_jsonb(NEW)->'depth')
-    IS DISTINCT FROM (to_jsonb(OLD)->'post_id',to_jsonb(OLD)->'parent_id',to_jsonb(OLD)->'depth') THEN
-  RAISE EXCEPTION 'Forum reply ancestry is immutable' USING ERRCODE='23514';
+ IF TG_TABLE_NAME='reply' THEN
+  IF (NEW.post_id,NEW.parent_id,NEW.depth) IS DISTINCT FROM (OLD.post_id,OLD.parent_id,OLD.depth) THEN
+   RAISE EXCEPTION 'Forum reply ancestry is immutable' USING ERRCODE='23514';
+  END IF;
  END IF;
  IF OLD.deleted AND NOT NEW.deleted THEN
   RAISE EXCEPTION 'Forum deletion cannot be reversed' USING ERRCODE='23514';
