@@ -1,0 +1,183 @@
+{
+  "problemId": "apho-2012-t2",
+  "version": "51b896979f6db399eec235086379d4c90891ce9c17c9b0bac91be4be6c6cf195",
+  "parts": [
+    {
+      "id": "ii.1",
+      "sourcePart": "II.1",
+      "label": "Gravitational self energy E_G",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "G",
+        "M",
+        "R"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use G, M and R."
+    },
+    {
+      "id": "ii.2",
+      "sourcePart": "II.2",
+      "label": "White dwarf radius R_wd",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "G",
+        "m_e",
+        "N_e",
+        "M"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, G, m_e, N_e and M."
+    },
+    {
+      "id": "ii.3",
+      "sourcePart": "II.3",
+      "label": "White dwarf radius R_wd",
+      "kind": "numeric",
+      "unit": "km",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kilometres."
+    },
+    {
+      "id": "ii.4",
+      "sourcePart": "II.4",
+      "label": "Electron separation r_sep",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres."
+    },
+    {
+      "id": "ii.5",
+      "sourcePart": "II.5",
+      "label": "Electron speed v",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter metres per second. The official solution prints 1.08e8 m/s, and 1.06e8 m/s with relativistic momentum, but its own formulas give 1.71e8 and 1.48e8 m/s with r_sep = 2.13e-12 m. All four are accepted."
+    },
+    {
+      "id": "ii.6",
+      "sourcePart": "II.6",
+      "label": "Critical mass M_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\hbar",
+        "h",
+        "c",
+        "G",
+        "m_p"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\hbar",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "h",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "G",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m_p",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use hbar, c, G and m_p. The same result with h/(2 pi) for hbar is also accepted."
+    },
+    {
+      "id": "ii.7",
+      "sourcePart": "II.7",
+      "label": "Expand or contract",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Tick expand or contract for M above M_c and compare with the official answer, contract. This is self-review."
+    },
+    {
+      "id": "ii.8",
+      "sourcePart": "II.8",
+      "label": "Critical mass in solar masses",
+      "kind": "numeric",
+      "unit": "M_S",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter M_c in units of the solar mass. The official value is 1.36e31 kg, or 6.8 M_S."
+    }
+  ]
+}

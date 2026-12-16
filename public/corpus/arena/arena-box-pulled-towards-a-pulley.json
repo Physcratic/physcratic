@@ -1,0 +1,32 @@
+{
+  "id": "arena-box-pulled-towards-a-pulley",
+  "title": "Box Pulled Towards a Pulley",
+  "topic": "Mechanics",
+  "tags": [
+    "Friction",
+    "Energy conservation",
+    "Newton’s laws"
+  ],
+  "summary": "A rope over a high pulley drags a box across a rough floor. The friction changes as the rope steepens. Find the final speed.",
+  "statement": "A small box of mass $$m$$ rests on a rough horizontal floor. The coefficient of friction between the box and the floor is $$\\mu$$, for both static and sliding friction. A light rope is tied to the box. It runs up to a small smooth pulley fixed a height $$h$$ above the floor, then down to Jeff, who pulls it with a constant tension $$T$$. Treat the box as a point on the floor. At the start the box is at rest a horizontal distance $$x_0$$ from the point on the floor directly below the pulley. Take $$T<mg$$, so the box never lifts off the floor, and assume the box slides all the way to the point below the pulley. The free-fall acceleration is $$g$$.\n\n## (a)\n\nFind the work done by the rope on the box as the box moves to the point below the pulley. Give it in terms of $$T$$, $$x_0$$ and $$h$$.\n\n## (b)\n\nFind the work done against friction over the same trip. Give it in terms of $$\\mu$$, $$m$$, $$g$$, $$T$$, $$x_0$$ and $$h$$, and write it using the natural logarithm ln.\n\n## (c)\n\nTake $$m=4.0\\ \\mathrm{kg}$$, $$\\mu=0.50$$, $$h=1.2\\ \\mathrm m$$, $$x_0=3.0\\ \\mathrm m$$, $$T=30\\ \\mathrm N$$ and $$g=9.8\\ \\mathrm{m/s^2}$$. Find the speed of the box when it reaches the point below the pulley.",
+  "solution": "## (a)\n\nThe rope pulls the box with force $$T$$ along the rope, towards the pulley. The rope is light and the pulley is smooth, so the work the rope does on the box equals $$T$$ times the length of rope that passes over the pulley. That length is how much shorter the straight piece from the pulley to the box becomes:\n\n$$\\sqrt{x_0^2+h^2}-h.$$\n\n$$\\boxed{W_{\\text{rope}}=T\\left(\\sqrt{x_0^2+h^2}-h\\right).}$$\n\nYou get the same result by adding up the horizontal pull, $$\\int_0^{x_0}\\frac{Tx}{\\sqrt{x^2+h^2}}\\,dx$$.\n\n## (b)\n\nWhen the box is a distance $$x$$ from the point below the pulley, the rope pulls up on it with $$T\\sin\\phi=Th/\\sqrt{x^2+h^2}$$. So the floor pushes up with\n\n$$N=mg-\\frac{Th}{\\sqrt{x^2+h^2}},$$\n\nwhich is positive because $$T<mg$$. Sliding friction is $$\\mu N$$, and it gets smaller as the rope gets steeper. The work against it is\n\n$$W_f=\\mu\\int_0^{x_0}\\left(mg-\\frac{Th}{\\sqrt{x^2+h^2}}\\right)dx.$$\n\nWith $$\\int\\frac{dx}{\\sqrt{x^2+h^2}}=\\ln\\left(x+\\sqrt{x^2+h^2}\\right)$$,\n\n$$\\boxed{W_f=\\mu\\left(mgx_0-Th\\ln\\frac{x_0+\\sqrt{x_0^2+h^2}}{h}\\right).}$$\n\n## (c)\n\nFirst check that the box starts. At $$x_0=3.0\\ \\mathrm m$$ the rope is at $$\\tan\\phi=0.40$$ to the floor. The horizontal pull is $$27.9\\ \\mathrm N$$ and the most static friction can give is $$0.50\\times(39.2-11.1)\\ \\mathrm N=14.0\\ \\mathrm N$$, so the box moves. With $$\\sqrt{x_0^2+h^2}=3.23\\ \\mathrm m$$,\n\n$$W_{\\text{rope}}=30\\times(3.23-1.2)\\ \\mathrm J=60.9\\ \\mathrm J,$$\n\n$$W_f=0.50\\left(39.2\\times3.0-30\\times1.2\\times\\ln\\frac{3.0+3.23}{1.2}\\right)\\ \\mathrm J=0.50\\times(117.6-59.3)\\ \\mathrm J=29.1\\ \\mathrm J.$$\n\nThe kinetic energy at the end is $$60.9-29.1=31.8\\ \\mathrm J$$, so\n\n$$v=\\sqrt{\\frac{2\\times31.8}{4.0}}\\ \\mathrm{m/s}.$$\n\n$$\\boxed{v\\approx4.0\\ \\mathrm{m/s}.}$$\n\nNear the end the box slows down, because the horizontal pull goes to zero while friction does not. Its kinetic energy is least at the end, and that is still positive, so it does get there.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "The tension is the same all along the rope. Think about how much rope Jeff pulls in, not about the changing angle.",
+      "The work done by the rope on the box is $$T$$ times the length of rope that passes over the pulley.",
+      "That length is the starting length of the slanted piece, $$\\sqrt{x_0^2+h^2}$$, minus the final length $$h$$."
+    ],
+    "b": [
+      "The rope lifts a little on the box, so the floor pushes up with less than $$mg$$. How does this change along the way?",
+      "At distance $$x$$ the normal force is $$mg-Th/\\sqrt{x^2+h^2}$$. Friction is $$\\mu$$ times that, so integrate it from $$0$$ to $$x_0$$.",
+      "Use $$\\int dx/\\sqrt{x^2+h^2}=\\ln(x+\\sqrt{x^2+h^2})$$. Write ln for the natural logarithm in your answer."
+    ],
+    "c": [
+      "Use the work energy theorem. The kinetic energy at the end is the rope’s work minus the work against friction.",
+      "With the numbers, $$\\sqrt{x_0^2+h^2}=3.23\\ \\mathrm m$$, so the rope does about $$61\\ \\mathrm J$$ of work.",
+      "Friction takes about $$29\\ \\mathrm J$$. Set $$\\tfrac12mv^2$$ equal to what is left and solve for $$v$$."
+    ]
+  }
+}

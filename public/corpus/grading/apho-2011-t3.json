@@ -1,0 +1,329 @@
+{
+  "problemId": "apho-2011-t3",
+  "version": "90dcad3d21741c696e661b73490da8d70f8ca093c89bb7c1c9d97840dad482c9",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "Ratio sigma_L/sigma_t",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio of longitudinal to transverse surface tension."
+    },
+    {
+      "id": "b.p",
+      "sourcePart": "b",
+      "label": "Pressure P(V)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "k",
+        "r_0",
+        "L_0",
+        "V"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, k, r_0, L_0 and V."
+    },
+    {
+      "id": "b.sketch",
+      "sourcePart": "b",
+      "label": "Sketch of P - P_0 against V",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the curve rising from zero towards k/r_0. This graph is self-review."
+    },
+    {
+      "id": "b.max",
+      "sourcePart": "b",
+      "label": "Maximal pressure P_max",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "k",
+        "r_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, k and r_0."
+    },
+    {
+      "id": "c.sketch",
+      "sourcePart": "c",
+      "label": "Sketch of P - P_0 for a realistic balloon",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the rise, fall and second rise and mark the extrema. This graph is self-review."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "c",
+      "label": "P - P_0 at r = 1 cm",
+      "kind": "numeric",
+      "unit": "Pa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter pascals. The statement asks for 10% accuracy."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "c",
+      "label": "P - P_0 at r = 2.5 cm",
+      "kind": "numeric",
+      "unit": "Pa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter pascals. The statement asks for 10% accuracy."
+    },
+    {
+      "id": "d.pc",
+      "sourcePart": "d",
+      "label": "Transition pressure P_c",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "P_0",
+        "a",
+        "c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "P_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use P_0, a and c."
+    },
+    {
+      "id": "d.v1",
+      "sourcePart": "d",
+      "label": "Volume V_1 before the jump",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 4
+        }
+      ],
+      "help": "Use u and b."
+    },
+    {
+      "id": "d.v2",
+      "sourcePart": "d",
+      "label": "Volume V_2 after the jump",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u",
+        "b"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "b",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 4
+        }
+      ],
+      "help": "Use u and b."
+    },
+    {
+      "id": "e",
+      "sourcePart": "e",
+      "label": "Sketch with the split",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Sketch the plateau at P_c between V_1 and V_2. This graph is self-review."
+    },
+    {
+      "id": "f",
+      "sourcePart": "f",
+      "label": "Length L_thin of the thin domain",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "V_1",
+        "V_2",
+        "V",
+        "r_1"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "V_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "V_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 4,
+          "max": 5
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 4
+        },
+        {
+          "symbol": "r_1",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use V_1, V_2, V and r_1."
+    },
+    {
+      "id": "g",
+      "sourcePart": "g",
+      "label": "Latent work per unit length",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "r_1",
+        "P_c",
+        "V_1",
+        "V_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "r_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_c",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V_1",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "V_2",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 4,
+          "max": 5
+        }
+      ],
+      "help": "Use r_1, P_c, V_1 and V_2."
+    }
+  ]
+}

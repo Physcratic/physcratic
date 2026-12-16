@@ -9,10 +9,13 @@ import {
   content,
   countryCount,
   definition,
+  practiceHref,
+  prefetchFor,
   programHref,
 } from "./coaching/content";
 import { coachingPathways, isCoachingPathway } from "./coaching/consultation";
 import { isShortPhrase, splitHighlight } from "./coaching/highlight";
+import { publishedArticles } from "./learn/articles";
 import { countryFlagCodes, medallists, medalLabel, type Medallist } from "./coaching/medallists";
 
 function strings(value: unknown, path = "content"): [string, string][] {
@@ -97,12 +100,12 @@ test("the definition sentence is exact and reused", () => {
 test("counts are computed from the medallists", () => {
   assert.equal(coachCount, medallists.length);
   assert.equal(countryCount, new Set(medallists.map((m) => m.country)).size);
-  assert.equal(coachCount, 19);
-  assert.equal(countryCount, 12);
+  assert.equal(coachCount, 21);
+  assert.equal(countryCount, 14);
   assert.deepEqual(content.hero.facts[0], { value: `${medallists.length}`, label: "coaches" });
   assert.deepEqual(content.hero.facts[1], { value: `${new Set(medallists.map((m) => m.country)).size}`, label: "countries" });
-  assert.equal(content.hero.seeAll, "See all 19 coaches");
-  assert.equal(content.coaches.seeAll, content.hero.seeAll);
+  assert.equal(content.hero.seeAll, "See all 21 coaches");
+  assert.equal(content.coaches.seeAll, "Show all 21 coaches in a grid");
   const fake: Medallist[] = [
     { name: "A", slug: "a", country: "X", achievements: [] },
     { name: "B", slug: "b", country: "X", achievements: [] },
@@ -110,7 +113,8 @@ test("counts are computed from the medallists", () => {
   ];
   const built = buildCoachingContent(fake);
   assert.deepEqual(built.hero.facts.slice(0, 2).map((f) => `${f.value} ${f.label}`), ["3 coaches", "2 countries"]);
-  assert.equal(built.coaches.seeAll, "See all 3 coaches");
+  assert.equal(built.hero.seeAll, "See all 3 coaches");
+  assert.equal(built.coaches.seeAll, "Show all 3 coaches in a grid");
   assert.ok(built.coaches.text.includes("3 coaches from 2 countries"));
   assert.ok(built.glance.items.find((i) => i.term === "Coaches")?.detail.includes("3 IPhO, APhO and EuPhO medallists and honourable mentions from 2 countries"));
   assert.ok(built.faq.items[1].answer.includes("There are 3 coaches from 2 countries."));
@@ -149,7 +153,7 @@ test("every country has a flag file and every photo-less coach has no image on d
     if (m.photo === false) assert.ok(!portrait("webp") && !portrait("png") && !portrait("webp", "-cutout"), `${m.slug} should have no image`);
     else assert.ok(portrait(m.photo ?? "webp"), `${m.slug} portrait`);
   }
-  assert.deepEqual(medallists.filter((m) => m.photo === false).map((m) => m.slug), ["nima", "yota"]);
+  assert.deepEqual(medallists.filter((m) => m.photo === false).map((m) => m.slug), ["bruno-feltran", "nima", "yota", "fahim-farbin"]);
 });
 
 test("Ignat has a card photo and its cutout under 150 KB, a custom alt text, and the original stays out of public", () => {
@@ -176,7 +180,7 @@ test("hero headline and controls copy", () => {
   assert.equal(content.hero.titleMain, "Train with Physics Olympiad winners.");
   assert.equal(content.hero.titleSub, "Live online classes taught by IPhO, APhO and EuPhO medallists");
   assert.equal(content.hero.highlight, "IPhO, APhO and EuPhO medallists");
-  assert.deepEqual(content.hero.facts.map((f) => `${f.value} ${f.label}`), ["19 coaches", "12 countries", "6 students max per class", "2 hours per live class"]);
+  assert.deepEqual(content.hero.facts.map((f) => `${f.value} ${f.label}`), ["21 coaches", "14 countries", "6 students max per class", "2 hours per live class"]);
   assert.equal(content.coaches.previous, "Previous coaches");
   assert.equal(content.coaches.next, "Next coaches");
   assert.equal(content.coaches.backToSlider, "Back to the slider");
@@ -211,7 +215,7 @@ test("the review drops Kak and links the first Arrow", () => {
 });
 
 test("in-page nav links are plain fragments so the browser scrolls smoothly", () => {
-  for (const link of content.nav) assert.ok(link.href.startsWith("#") || link.href === "/dashboard" || link.href === "/learn", link.href);
+  for (const link of content.nav) assert.ok(link.href.startsWith("#") || link.href === "/problems" || link.href === "/learn", link.href);
 });
 
 test("the Phase 2d copy: programs intro, class tiles, guides labels and the new links", () => {
@@ -222,7 +226,7 @@ test("the Phase 2d copy: programs intro, class tiles, guides labels and the new 
   assert.deepEqual(content.classFormat.points, [
     "Up to 6 students at your level, with similar goals",
     "2 hours a week, live online, with a coach matched to your level and language",
-    "Olympiad problem-solving, not school physics",
+    "Olympiad levels focus on olympiad problem-solving, not school physics",
     "Recordings, notes, homework and worked solutions for every class",
     "A WhatsApp group with your coach for questions between classes",
     "Personal feedback after every 4 sessions",
@@ -242,4 +246,85 @@ test("every program has topic chips, and the IB track is the only non-olympiad o
 test("packages show sessions and hours, with no price and no popular or recommended label", () => {
   const text = JSON.stringify(content.packages);
   assert.ok(!/[$€£]|\bpopular\b|\brecommended\b|\bbest value\b/i.test(text));
+});
+
+test("the coach gallery toggle shows one label, Pause or Play coach slider, and nothing else", () => {
+  const source = readFileSync(new URL("../components/coaching/coaching-tutors.tsx", import.meta.url), "utf8");
+  const toggle = source.match(/className="coaching-gallery-toggle[\s\S]*?<\/button>/)?.[0] ?? "";
+  assert.ok(toggle, "toggle found");
+  assert.equal((toggle.match(/coaches\.play : coaches\.pause/g) ?? []).length, 1);
+  assert.ok(!/"(Play|Pause)"/.test(toggle), "no second hard-coded label");
+  assert.ok(!/aria-label=/.test(toggle), "the visible label is the accessible name");
+  assert.deepEqual([content.coaches.pause, content.coaches.play], ["Pause coach slider", "Play coach slider"]);
+});
+
+test("the free FAQ lists only live features and no signed-in app link", () => {
+  const free = content.faq.items.find((i) => i.question === "Is Physcratic free?");
+  assert.ok(free);
+  const text = `${free.answer} ${free.link?.href ?? ""}`;
+  assert.ok(!/ratings?|contests?|rankings?/i.test(text), text);
+  assert.ok(!text.includes("dashboard"), text);
+  assert.ok(text.includes("Physcratic Arena") && text.includes("Olympiad archive") && text.includes("guides"));
+  assert.ok(text.includes("physcratic.com/problems"));
+  assert.ok(/live classes are the paid part/.test(text));
+});
+
+test("no coaching link or FAQ answer points at the signed-in app", () => {
+  const hits = all.filter(([, s]) => s.includes("/dashboard")).map(([p, s]) => `${p}: ${s}`);
+  assert.deepEqual(hits, []);
+  assert.ok(content.nav.some((l) => l.href === "/problems" && l.label === "Free practice"));
+  assert.ok(content.footer.links.some((l) => l.href === "/problems" && l.label === "Free practice"));
+  const cta = readFileSync(new URL("../components/coaching/coaching-final-cta.tsx", import.meta.url), "utf8");
+  assert.ok(cta.includes("href={practiceHref} prefetch={false}") && !cta.includes("/dashboard"));
+});
+
+test("the guides intro is true for every published guide", () => {
+  const { intro } = content.guides;
+  if (publishedArticles.some((a) => a.sources.length === 0)) assert.ok(!/source|cited/i.test(intro), intro);
+  assert.equal(intro, "Plain guides to physics olympiads and to using Physcratic.");
+});
+
+test("the school physics line only speaks for the olympiad levels", () => {
+  const line = content.classFormat.points.find((p) => p.includes("school physics"));
+  assert.ok(line?.startsWith("Olympiad levels"), line);
+});
+
+test("titles and the link preview say medallists and honourable mentions, not IPhO medallists", () => {
+  // The title has to fit 60 characters with " | Physcratic" (lib/seo-metadata-guard.test.ts), so it says HMs.
+  assert.equal(content.meta.title, "Physics Olympiad Coaching by Medallists and HMs");
+  assert.ok(`${content.meta.title} | Physcratic`.length <= 60);
+  assert.equal(content.og.tagline, "Physics Olympiad coaching from medallists and honourable mentions");
+  assert.equal(content.og.stats, "21 coaches from 14 countries");
+  assert.ok(!all.some(([, s]) => /IPhO Medallists|medallist coaches/.test(s)));
+});
+
+test("the hero link and the gallery toggle have distinct accessible names", () => {
+  assert.equal(content.hero.seeAll, "See all 21 coaches");
+  assert.notEqual(content.hero.seeAll, content.coaches.seeAll);
+  assert.notEqual(content.hero.seeAll.toLowerCase(), content.coaches.seeAll.toLowerCase());
+});
+
+test("Kanishk and Askar each have IPhO entries for 2026 and 2025, newest first, and keep their other medals", () => {
+  const records = (slug: string) => medallists.find((m) => m.slug === slug)?.achievements.map((a) => `${a.contest} ${a.year} ${a.medal}`);
+  assert.deepEqual(records("kanishk"), ["IPhO 2026 gold", "IPhO 2025 gold", "APhO 2025 silver"]);
+  assert.deepEqual(records("askar-abdiev"), ["IPhO 2026 bronze", "IPhO 2025 bronze", "APhO 2025 bronze", "EuPhO 2026 bronze"]);
+  assert.ok(!medallists.some((m) => m.achievements.some((a) => a.year.includes("/"))), "no combined years left");
+  for (const m of medallists) {
+    const keys = m.achievements.map((a) => `${a.contest}-${a.year}`);
+    assert.equal(new Set(keys).size, keys.length, `${m.slug} chip keys are unique`);
+  }
+  assert.equal(coachCount, 21);
+  assert.equal(countryCount, 14);
+});
+
+test("links to the practice page skip prefetch, so /coaching never loads the problem library bundle", () => {
+  assert.equal(practiceHref, "/problems");
+  assert.equal(prefetchFor(practiceHref), false);
+  assert.equal(prefetchFor("/learn"), undefined);
+  for (const file of ["coaching-sections.tsx", "coaching-mobile-menu.tsx"]) {
+    const source = readFileSync(new URL(`../components/coaching/${file}`, import.meta.url), "utf8");
+    const links = source.match(/<Link [^>]*href=\{link\.href\}[^>]*>/g) ?? [];
+    assert.ok(links.length > 0, file);
+    for (const link of links) assert.ok(link.includes("prefetch={prefetchFor(link.href)}"), `${file}: ${link}`);
+  }
 });

@@ -1,0 +1,37 @@
+{
+  "id": "arena-lens-mirror-and-pool",
+  "title": "Lens, Mirror and Pool",
+  "topic": "Optics",
+  "tags": [
+    "Image formation",
+    "Refraction",
+    "Reflection"
+  ],
+  "summary": "Four short questions on a half covered lens, a lens under water, a moving mirror image and a pool seen from above.",
+  "statement": "Bob spends an afternoon trying simple experiments with light. Answer each part by choosing one of the numbered options. Exactly one option is correct in each part. Give its number.\n\n## (a)\n\nA thin converging lens forms a sharp, upside down image of a candle flame on a screen. Bob covers the top half of the lens with a piece of card. The candle, lens and screen stay where they are. What does he see on the screen?\n\n(1) The top half of the image disappears.\n\n(2) The whole image is still there, but it is dimmer.\n\n(3) The bottom half of the image disappears.\n\n(4) The image becomes blurred, because only half of the lens is left to bring the light to a focus.\n\n## (b)\n\nA thin glass lens has a focal length of $$10\\ \\mathrm{cm}$$ in air. The glass has refractive index $$1.5$$. Bob holds the lens under water, which has refractive index $$1.33$$. What is its focal length now?\n\n(1) Still $$10\\ \\mathrm{cm}$$, because the focal length is set by the shape of the lens and the glass it is made of.\n\n(2) Shorter than $$10\\ \\mathrm{cm}$$.\n\n(3) The lens now spreads light out, so it acts as a diverging lens.\n\n(4) Longer than $$10\\ \\mathrm{cm}$$, and the lens still converges.\n\n## (c)\n\nBob stands $$3.0\\ \\mathrm m$$ in front of a large flat mirror on a wall and walks straight towards it at $$0.60\\ \\mathrm{m/s}$$. At what speed does his image approach him?\n\n(1) $$1.2\\ \\mathrm{m/s}$$\n\n(2) $$0.60\\ \\mathrm{m/s}$$, the same speed as his own walking\n\n(3) $$0.30\\ \\mathrm{m/s}$$, half his walking speed\n\n(4) Zero, because an image in a flat mirror always stays the same size and does not move\n\n## (d)\n\nA swimming pool is $$2.0\\ \\mathrm m$$ deep and full of still water of refractive index $$4/3$$. Bob looks straight down at a coin on the bottom. How deep does the coin seem to be?\n\n(1) About $$2.7\\ \\mathrm m$$, deeper than it really is\n\n(2) $$2.0\\ \\mathrm m$$, because light that leaves the water straight up is not bent\n\n(3) $$1.5\\ \\mathrm m$$\n\n(4) About $$1.0\\ \\mathrm m$$, half the real depth",
+  "solution": "## (a)\n\nEvery point of the flame sends light to the whole lens. The rays that pass through the lower half of the lens still meet at the same image point as before, so every point of the image is still formed. Only half as much light reaches each image point.\n\n$$\\boxed{2}$$\n\nOptions (1) and (3) treat each half of the lens as if it made its own half of the image. It does not, so no part of the image goes missing, whichever half is covered. Option (4) is wrong because the rays that are left still meet at the same point on the screen. A smaller opening does not move the focus, so the image stays sharp.\n\n## (b)\n\nThe bending at each surface depends on the ratio of the refractive indices on its two sides. For a thin lens with surfaces of radii $$R_1$$ and $$R_2$$ in a medium of index $$n_m$$,\n\n$$\\frac1f=\\left(\\frac{n}{n_m}-1\\right)\\left(\\frac1{R_1}-\\frac1{R_2}\\right).$$\n\nThe bracket with the radii is the same in air and in water. So\n\n$$\\frac{f_{\\text{water}}}{f_{\\text{air}}}=\\frac{1.5-1}{1.5/1.33-1}=\\frac{0.5}{0.128}=3.9,\\qquad f_{\\text{water}}\\approx39\\ \\mathrm{cm}.$$\n\n$$\\boxed{4}$$\n\nOption (1) forgets that the surroundings matter as well as the glass. Option (2) has the effect the wrong way round: the glass and the water are closer in index, so the light bends less, not more. Option (3) would need the lens to have a lower index than the water around it, and $$1.5$$ is still above $$1.33$$.\n\n## (c)\n\nThe image is as far behind the mirror as Bob is in front of it. If Bob is a distance $$x$$ from the mirror, the image is $$2x$$ from him. Bob’s distance falls at $$0.60\\ \\mathrm{m/s}$$, so\n\n$$\\frac{d(2x)}{dt}=2\\frac{dx}{dt}=2(0.60\\ \\mathrm{m/s})=1.2\\ \\mathrm{m/s}.$$\n\n$$\\boxed{1}$$\n\nOption (2) is the speed of the image relative to the mirror, not relative to Bob. Option (3) halves where it should double. Option (4) mixes up the size of the image, which does stay the same, with its position, which does not.\n\n## (d)\n\nLook at a ray that leaves the coin at a small angle $$\\theta$$ to the vertical. It meets the surface a sideways distance $$d\\tan\\theta$$ from the point above the coin, with $$d=2.0\\ \\mathrm m$$. In air it travels at a larger angle $$\\phi$$, with $$\\sin\\phi=n\\sin\\theta$$. Traced back, it seems to come from a depth $$d'$$ with $$d'\\tan\\phi=d\\tan\\theta$$. For small angles\n\n$$d'=\\frac{d\\tan\\theta}{\\tan\\phi}\\approx\\frac{d\\theta}{n\\theta}=\\frac dn=\\frac{2.0\\ \\mathrm m}{4/3}=1.5\\ \\mathrm m.$$\n\n$$\\boxed{3}$$\n\nOption (1) multiplies by $$n$$ where it should divide, and so makes the pool look deeper. Option (2) is right that the one ray going straight up is not bent, but a single ray does not show depth. The eye judges depth from a narrow bundle of rays, and the rays at small angles are bent away from the vertical. Option (4) halves the depth, which would need a refractive index of $$2$$, well above the $$4/3$$ of water.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "Think about which parts of the lens the light from a single point of the flame passes through.",
+      "Light from one point of the flame spreads over the whole lens, and the lens brings all of it to one point of the image.",
+      "Covering half the lens removes half the rays to every image point. Ask what that does to the brightness and to the position of each point."
+    ],
+    "b": [
+      "A lens bends light because the light changes speed at each surface. What sets how much it changes speed?",
+      "In the thin lens formula the refractive index appears as the ratio of the glass index to the index of the medium around it.",
+      "Compare $$n/n_m-1$$ in air, $$0.5$$, with its value in water, $$1.5/1.33-1$$. The focal length goes as one over this number."
+    ],
+    "c": [
+      "Where is the image of an object in a flat mirror, compared with the object itself?",
+      "If Bob is a distance $$x$$ from the mirror, his image is $$x$$ behind it. Write the distance from Bob to his image in terms of $$x$$.",
+      "That distance is $$2x$$. Take its rate of change, knowing that $$x$$ falls at $$0.60\\ \\mathrm{m/s}$$."
+    ],
+    "d": [
+      "Light from the coin bends as it leaves the water. Does it bend towards the vertical or away from it?",
+      "Follow a ray at a small angle to the vertical, use Snell’s law at the surface and trace the ray in air back down until it meets the vertical line through the coin.",
+      "For small angles the apparent depth is the real depth divided by the refractive index of the water."
+    ]
+  }
+}

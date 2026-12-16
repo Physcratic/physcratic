@@ -1,3 +1,78 @@
+## Coaching page audit fixes (14 December 2026)
+
+- **Checked first.** All eight items reproduced on main before any edit.
+- **Gallery toggle.** `components/coaching/coaching-tutors.tsx` rendered a hard-coded Play or Pause span and the content label, so it read "Pause Pause coach slider". It now shows one label, "Pause coach slider" or "Play coach slider", which is also its accessible name. The hero slideshow button was already fine and is unchanged.
+- **Free FAQ.** "Is Physcratic free?" no longer promises contests or ratings, which still show Coming soon. It names Physcratic Arena problems and the Olympiad archive at physcratic.com/problems and the guides at physcratic.com/learn, and keeps live classes as the paid part.
+- **Links.** Free practice in the nav and footer and the final call to action now go to the public /problems page instead of the noindex /dashboard app. These links skip Next prefetch (`practiceHref` and `prefetchFor` in `lib/coaching/content.ts`). With prefetch on, the header link loaded the problem library bundle on every /coaching visit, and its eval added 12 CSP reports per Firefox and Chromium report-mode run. That pushed the Local CSP harness past its 100 report cap, so the negative-control report was dropped and the Firefox check failed three times on the first head while main passed. With prefetch off, /coaching requests nothing from /problems until a click, at 375, 1280 and 1440.
+- **Guides intro.** "with cited sources" was untrue for How to use Physcratic and How to write a problem in Problem Studio, which have no sources. It now reads "Plain guides to physics olympiads and to using Physcratic."
+- **Class format.** The school physics line now starts "Olympiad levels focus on", so it no longer contradicts the IB and A-Level track.
+- **Title.** "by IPhO Medallists" was wrong for Bagas (APhO only) and Santiago (IPhO honourable mention). The meta title is now "Physics Olympiad Coaching by Medallists and HMs". `lib/seo-metadata-guard.test.ts` caps titles at 60 characters with " | Physcratic", and the full "and Honourable Mentions" would be 76, so the title abbreviates. llms.txt, llms-full.txt and the sitemap route list read the same title. The OG image says "Physics Olympiad coaching from medallists and honourable mentions" and "21 coaches from 14 countries".
+- **Two controls.** The hero link stays "See all 21 coaches" and the grid toggle is now "Show all 21 coaches in a grid".
+- **Kanishk and Askar.** Each combined "2025/2026" IPhO entry is now two entries, 2026 then 2025, with the existing medal colour for both (gold for Kanishk, bronze for Askar). The colour for the added year is assumed and needs the owner's check. Other achievements are unchanged and stay in the existing contest order. Counts stay 21 coaches from 14 countries and the best chip is still the IPhO 2026 entry.
+- **Tests.** `lib/coaching-content.test.ts` covers one toggle label, the free FAQ (no ratings, contests or /dashboard), no /dashboard link anywhere in the coaching copy, the guides intro, the olympiad-only line, the titles, distinct names for the two controls, both coaches' year entries and the practice links skipping prefetch.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already fails on main and no workflow checks it, so it is not refreshed.
+- **Checked.** Offline safety guard, typecheck, zero-warning lint, server tests (1854 tests, 1807 pass, 0 fail, 46 skipped), the focused CSP tests (42 pass), UI tests (578 tests, 577 pass, 0 fail, 1 skipped), a production build and the Open Graph build check. On a local production build, /coaching at 375 and 1440 has no sideways scroll, the toggle reads Pause coach slider then Play coach slider and is 44px tall, no link points at /dashboard, and both coaches show the new chips.
+- **Not checked.** The signed-in and guest sweeps, real devices, and how search engines display the new title.
+
+## Archive calculator copy (12 December 2026)
+
+Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
+
+## Four answer key tolerances (12 December 2026)
+
+- **Problem.** An independent read-only check of the APhO keys against the official PDFs found four rows that reject a correct answer or accept a dimensionally wrong one. Each was confirmed from the official page and recalculated from the problem's own data before any edit. Nothing else was changed.
+- **apho-2006-t1 c.** The question asks for an order of magnitude and the official marking accepts an uncertainty principle estimate. The band widens from 4e-7 to 1.1e-6 K to 1e-7 to 1e-5 K, so the thermal wavelength route (2.8e-6 K) and the hbar over sqrt(3 m k T) route (1.5e-7 K) pass. The help note says any order of magnitude estimate in that range is accepted.
+- **apho-2006-t1 f.t.** The target is 2.34e-4 K at 5%, up from 2.4e-4 K at 3%. The exact value is 2.34e-4 K, so both the printed 2.4e-4 and a correctly rounded 2.3e-4 pass.
+- **apho-2014-t1 h.** The tolerance is 1%, up from 0.5%. The exact value is 220.6 hPa and the official printed T_C of 195 K gives 221.4 hPa.
+- **apho-2026-t1 B.6.** The alternative without l squared is removed. The official line (1*) keeps l, and its final line (2) drops l squared by mistake, which is dimensionally wrong. Only the l squared form is accepted and the help note says so.
+- **Left alone.** apho-2026-t1 C.1 a, b and c, apho-2012-t2 ii.5 and every other part.
+- **Generated files.** `pnpm run build:arena` rewrote three files in `public/corpus/grading/` and nothing else. Their sizes and hashes are updated in `lib/corpus/import-manifest.json`, and all 1510 manifest entries match their files. No part id changed.
+- **Pinned files.** The activation, runtime-role, authoring-release and authoring-release-production lists pass and list none of these files, so no pin was refreshed.
+- **Tests.** `lib/olympiad-archive-keys-remaining.test.ts` checks the new accepted values, clearly wrong values and the B.6 form without l squared being rejected. The new cases fail against the old keys. Typecheck, lint, `pnpm run test:server` (1833 tests, 1787 pass, 0 fail, 45 skipped) and `pnpm test:ui` (573 tests, 572 pass, 0 fail, 1 skipped).
+
+## UI follow-ups: tablet top bar, spacing, equation gaps, LaTeX units, inverse names (12 December 2026)
+
+- **Top bar at 768px.** Reproduced in a local production build. The page was 776px wide at 768 (and 732px at 640) on the home page, the library, the archive and a topic page, but only when the session check failed, which a local build without a database always shows. The account area then holds "Account didn't load." and Retry account, 248px wide, beside a right group that cannot shrink. Signed out and signed in fitted at every width. The same squeeze put the breadcrumb under the buttons, by 94px in the failed state and by 39px signed out and 14px signed in at 640. Fix in `components/account-nav.tsx` and `components/kokonutui/top-nav.tsx`, for 640 to 1023px only: in the top bar a failed check wraps its message on two lines and Retry account becomes a 44 by 44 icon button with that name, a failed sign out wraps the same way, and while either message shows the breadcrumb steps aside (the page heading still names the page). Workspace and its arrow in the breadcrumb show from 768px instead of 640px. Header geometry at 375, 390, 1024 and 1440 is identical to main in every account state, and signed out and signed in at 768 and 1023 are unchanged. The sidebar's copy of the account control is unchanged.
+- **Off scale spacing.** `components/physics/plain-math-check.tsx` had gap-3 twice in the calculator summary, now gap-4 (12 to 16px). It has no p-3. The green Email verified icon in `components/auth-form.tsx` goes from mt-0.5 to mt-1, which puts it 0.63px off the first line's centre instead of 1.37px. The summary stays 83px tall (106 at 375) and Calculate stays 44px.
+- **Gap around a lone equation.** Reproduced. Inside one text block the gap was already 24px (16 between lines plus the equation box's 8px padding). Between blocks it was 28px, because `components/authored/authored-blocks.tsx` spaced blocks 20px apart (space-y-5). Now space-y-4, so it is 24px everywhere, and blocks of plain text are 16px apart instead of 20. The Studio preview (`ReaderBlocks` in `components/authoring/editor-fields.tsx`) has its own space-y-5 and was left alone, because Problem Studio files are being edited in other open PRs. So the preview still shows 28px between blocks until that file changes.
+- **Units in LaTeX.** Reproduced. `arena-the-loading-voltmeter` part b has the unit `k\Omega`, shown as that raw text beside the box and in the label. New `lib/unit-display.ts` turns known LaTeX commands into their symbols (Greek letters, degree, angstrom, spacing) and drops braces and font wrappers. An unknown command stays as written. Used in `components/physics/answer-check-form.tsx` and `components/contests/contest-answer-form.tsx`. The key itself is unchanged, so no grading version or manifest changes. It is the only LaTeX unit in the Arena and Olympiad keys.
+- **Inverse hyperbolic names.** The typed answer reader (`lib/answer-reader.ts`) already reads asinh, acosh and atanh since #428. The exact path (`lib/exact-latex-answer.ts`, there is no `lib/reader/` folder) reads no inverse function at all, so asinh can never become asin times h there. Every spelling is refused as invalid, never marked incorrect, and no route uses that path today. The remaining place was the answer box itself: typing asinh became `a\sinh` and asin became `a\sin` because the typing shortcuts in `components/physics/math-typing.ts` matched the shorter name, and the reader then read a times sinh. asinh, acosh and atanh now become `\operatorname{asinh}` and so on, and asin, acos and atan become `\arcsin`, `\arccos` and `\arctan`.
+- **Tests.** New `tests/header-tablet.browser.mjs` in `ui-regressions-browser.yml` (top bar at 375, 640, 768, 1023 and 1440, light and dark, signed out, signed in and failed, on four pages, plus calculator spacing at 375, 768 and 1440, the voltmeter unit and typing asinh and asin). `tests/verified-notice.browser.mjs` adds 768 and the icon position. `tests/centred-equations.browser.mjs` adds a lone equation block and an equation block and now requires 24px exactly. New `lib/unit-display.test.ts`, and new cases in `tests/centred-equations.test.ts`, `tests/answer-check-form.test.ts`, `tests/math-typing.test.ts`, `lib/answer-reader.test.ts` and `lib/archive-exact-grading.test.ts`. The checks for each fix fail on main. The reader and exact path cases are regression tests and pass on main too.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already fails on main and no workflow checks it, so it is not refreshed.
+- **Not checked.** The signed-in sweep (needs the throwaway PostgreSQL). Real devices. The nested radius of the calculator's accent icon box (rounded-md inside 16px padding), which the owner rule would make square, was noticed and left as it is.
+
+## Two coaches added to the coaching page (11 December 2026)
+
+- **Change.** `lib/coaching/medallists.ts` adds Bruno Feltran (Brazil, IPhO 2026 gold, EuPhO 2024 silver) after the other gold medallists and Fahim Farbin (Bangladesh, IPhO 2026 silver) after the other silver medallists with no second medal. Both use `photo: false`, so they show the silhouette like Nima and Yota and have no portrait or cutout file. The existing `Medal`, `Achievement` and `EuPhO` values cover both records.
+- **Flags.** `countryFlagCodes` gains `Bangladesh: 'bd'` and `Brazil: 'br'`. No flag package is in the repo or node_modules and `public/flags/` has no bd or br, so `public/coaching/flags/bd.png` (640x384) and `br.png` (640x448) were drawn as SVG from the official construction and converted to 4-bit palette PNGs with the sharp copy Next already installs. Same width, aspect ratio rule and format as the existing flags. The Brazil flag has the rhombus, disc and white band but no stars or motto.
+- **Counts.** The page now shows 21 coaches from 14 countries. Every count in the page, meta, OG image, glance list and FAQ is computed from the list. The meta description, JSON-LD and llms-full.txt carry no count. Only `lib/coaching-content.test.ts` changed: the pinned 19 and 12 became 21 and 14, "See all 21 coaches", the hero facts, and the photo-less list now has bruno-feltran and fahim-farbin.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already fails on main, so it is not refreshed.
+- **Checked.** Typecheck, zero-warning lint, the offline safety guard, server tests (1785 pass) and UI tests (566 pass), a production build and the Open Graph build check. On a local production build, /coaching at 375 and 1440 with the light and dark site theme has no sideways scroll, both cards show the silhouette, both flags load as backdrop and chip, and the achievements wrap inside the card. The coaching page pins its own dark palette, so the light theme renders the same. The guest sweep reports 7 failures (Arena grading stages need auth and a database, and home, library, archive and topic overflow by 8 px at 768) and the same 7 on a build of main, none on the coaching pages.
+- **Not checked.** The signed-in sweep, which needs a session and a database.
+
+## Answer keys for 16 unkeyed APhO and EuPhO problems (11 December 2026)
+
+- **Problem.** APhO 2006 T1 and T3, 2009 T2 and T3, 2011 T1 and T3, 2012 T2, 2013 T2, 2014 T1, 2016 T2, all three APhO 2026 problems and all three EuPhO 2026 problems had no answer key, so their pages showed no answer boxes.
+- **Change.** Three new key files, each registered in `lib/olympiad/keys.ts`: `keys-apho-2006-2016-remaining.ts` (the ten older APhO problems), `keys-apho-2026.ts` and `keys-eupho-2026.ts`. No existing key file changed. 133 parts are keyed and 27 are self-review (proofs, sketches, choices, vector or complex answers). Every key follows the official solution PDF, and every numeric value was recomputed from the statement's own data.
+- **Official errors and variants.** APhO 2012 T2 II.5 prints 1.08e8 m/s and 1.06e8 m/s, but its own formulas give 1.71e8 and 1.48e8 m/s with its r_sep, so all four are accepted. APhO 2026 T1 B.6 drops l^2 in its final line, so the form from its own line (1*) and the printed form are both accepted. APhO 2006 T1 c and d, and EuPhO 2026 T3 a and b, are estimates keyed as bands that cover the printed value, the value of the official formula and, for EuPhO, the printed accepted range. Each help text says so.
+- **Tests.** New `lib/olympiad-archive-keys-remaining.test.ts`: every key form and alternative is accepted and every default wrong form is not, the published metadata matches and carries no key, numeric targets are recomputed from the statement data, wrong values near each printed error are rejected, and two keys are checked against a direct numerical integration. `lib/olympiad-key-only.test.ts` now lists the three new files.
+- **Generated files.** `public/corpus/grading/` for the 16 problems, `lib/olympiad/answer-field-ids.json`, `docs/engineering/native-archive-inventory.json` and the 16 new hashes in `lib/corpus/import-manifest.json`, from `scripts/build-native-olympiads.ts`. Every manifest hash matches its file.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already fails on main, so it is not refreshed.
+- **Not checked.** The new answer boxes in a browser beyond the keyed sweep CI runs.
+
+## Native keyed sweep in its own sharded jobs (11 December 2026)
+
+- **Problem.** The `browser` job in `.github/workflows/public-library-browser.yml` ran the native keyed sweep inline. A full sweep opens every keyed problem as a verified and a guest session, about 20 seconds a problem. With 127 keyed problems it took 61 minutes on one PR against a 75 minute limit, and 16 more keys are coming.
+- **Change.** The sweep left the `browser` job and now runs in three jobs in the same workflow. `native-sweep-plan` ("Native keyed sweep plan") applies the same rules once and writes a plan. `native-sweep-shard` ("Native keyed sweep shard N") is a matrix with one job per shard. `native-sweep` ("Native keyed sweep") fails unless the plan and every shard passed and every planned problem passed exactly once in each session.
+- **Selection unchanged.** `selectKeyedProblems` and `fullRunPaths` in `tests/native-olympiad-selection.mjs` are untouched. A PR still gets the fixed sample, the first key only problem and its changed problems, or every keyed problem when grading code, the grade route, the answer UI or the sweep's own files changed, or when the base diff cannot be read.
+- **Sharding.** The plan deals the selected problems round robin by index into `ceil(selected / 36)` shards, at least 1 and at most 8. A sample run stays in one shard. 127 problems make 4 shards of 31 or 32, and 143 still make 4. The cap covers 288 problems before shards grow past about 36. Shards use standard `ubuntu-24.04` runners and the repository is public.
+- **Limits.** `browser` goes from 75 to 30 minutes. The plan job has 15, each shard 40, the final check 10.
+- **Check names.** `browser` keeps its id and name. The new checks are "Native keyed sweep plan", "Native keyed sweep shard 1" and up, and "Native keyed sweep". The main ruleset requires status checks with an empty list today, so no required check changes. If the owner wants the sweep required, "Native keyed sweep" is the stable name. Shard names depend on the shard count.
+- **Artifacts.** `native-archive-screenshots` becomes `native-archive-screenshots-N`, one per shard. Each shard also uploads `native-sweep-result-N` for the final check.
+- **Tests.** `tests/native-olympiad-selection.test.ts` adds sharding tests: every count from 1 to 328 puts each problem in exactly one shard with sizes at most one apart, the shard count rule, round robin order, plan lookup, the final check failing on a missing shard or session, a duplicate, a changed shard or an extra result, and planned ids equal to the selected ids. The existing selection tests are unchanged and pass.
+- **Pinned files.** The four lists CI checks list no file this change touches, and all four pass. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins the workflow and this document but is historical and already fails 28 lines on main, so it was not refreshed.
+- **Not done.** No nightly or post merge full sweep. It is described in the PR as an option only.
+
 ## APhO 2018 to 2025 keys accept the value behind official errors (11 December 2026)
 
 - **Problem.** Several keys in `lib/olympiad/keys-apho-2018-2025.ts` copied an official error as printed, with no note, so a correct answer was rejected. Each row was re-derived from the problem's own data on the cited page before any edit.
@@ -8,6 +83,22 @@
 - **Generated files.** `pnpm run build:arena` rewrote six files in `public/corpus/grading/`. Their sizes and hashes are updated in `lib/corpus/import-manifest.json`. No part id changed.
 - **Pinned files.** The four lists CI checks pass and list none of these files.
 - **Tests.** `lib/olympiad-key-alternatives.test.ts` gains seven two-value cases, three widened-band cases, the n_ion form and the note-only parts keeping no alternative. Typecheck, lint, `pnpm run test:server` (1670 pass, 0 fail) and `pnpm test:ui` (566 pass, 0 fail).
+
+## Google sign-in release reconciliation (11 December 2026)
+
+Draft PR #357 retains the main email verification success and failed-link recovery notices alongside the default-off Google controls. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) records the owner-side approvals, accepted installer and verifier pins, independent postflight, default-off deployment and individual Gmail activation. Keep the 3/10 limits, all 19 holds and the Integration fence. GitHub checks are authoritative for the final draft head.
+
+## Picture for the card only, review fixes (16 December 2026)
+
+- **Review.** An independent review of the draft PR came back as merge after small fixes, with no blockers.
+- **Size wording.** Every picture limit line in More options and the server refusal now read one shared string, `pictureLimitsText` in `lib/author-media.ts`, "PNG, JPEG or WebP, at most 3 MB." The limit itself is unchanged at 3 x 1024 x 1024 bytes.
+- **Stale messages.** The Removed note and an old upload error now clear whenever the draft's card picture changes, by a reload of the server copy, a conflict choice or an upload, not only on a new upload (`removedNoteAfter` in `simple-more-options.tsx`).
+- **Buttons agree.** Choose a different picture is disabled while the draft is locked or provisional, like the upload button.
+- **Comments.** `lib/authored-library-api.ts` and `lib/authored-card-image-api.ts` say why a card only picture whose file is gone or not ready leaves the card empty.
+- **Tests.** New `lib/authored-card-only-image-db.test.ts` runs on real PostgreSQL and checks that a card picture file from another problem, another user, a private solution image or no file at all is refused on save and on publish, with nothing written. `tests/card-only-picture.browser.mjs` gains the stale message checks (282 checks).
+- **Sweep.** `SWEEP=1 node tests/solve-contrast.browser.mjs` passed against a local production build and a throwaway PostgreSQL with every migration, as a guest and signed in, with 0 failures. The sweep does not open More options, so the new control is checked by its own browser suite with axe instead.
+- **Open Graph, sitemap and exports.** None of them read authored content, so none use or leak the card picture.
+- **Pinned files.** No change to the four lists CI checks, and all four pass.
 
 ## Picture for the card only in Problem Studio (11 December 2026)
 
@@ -136,6 +227,21 @@ CI at `7fb71cd` passed 17 of 18 checks. The public library workflow reached its 
 - **Tests.** `tests/answer-palette.test.ts` typesets every chip with the app's KaTeX settings and checks each name against the shown text the way axe compares them. `tests/answer-palette-names.browser.mjs` runs axe on every pad tab with Show more open, in light and dark at 375 and 1440, checks the 44 by 44 targets and that chips insert the same LaTeX. It runs in `answer-check-form-browser.yml`. `tests/solve-polish.test.ts` now expects "mA, m subscript A" in place of the old "m_A symbol". Both new tests fail on the old names.
 - **Verified.** `tests/pdf-accessibility.browser.mjs` against a local build with the K1 key files checked out into a scratch worktree (not pushed): 7 cases pass, and ipho-2009-t1 pads show the new names. The same run with the old `answer-palette.ts` fails on `label-content-name-mismatch`. Typecheck, lint, server and UI unit suites, native archive manifest and package checks. The signed-in sweep on a throwaway local PostgreSQL has 0 failures. The guest sweep has 4, all sideways scroll at 768 (html 776px) on home, library, archive and topic pages, caused by the site header's button row, which this change does not touch.
 - **Not checked.** A real screen reader. ipho-2016-t1 has no answer fields on this base, so its g_E, R_E and omega_ss chips were checked through the unit and harness tests only.
+
+## Arena set F2, 20 original problems (9 December 2026)
+
+PR #429 adds 20 original Arena problems from four author batches (`lib/arena/source-09.ts` to `source-12.ts`, keys in `lib/archive-grading/source-09.ts` to `source-12.ts`), all imported on 8 December 2026. Four are sets of short questions with numbered options. None has a figure. The owner set the ratings on 7 December 2026, in `f2OwnerRatings` in `lib/owner-ratings.ts`. Originals are rated 500 to 1300 in steps of 25. Every other problem keeps steps of 50 and imported problems keep the 800 floor.
+
+- Mechanics: Crate on a Braking Truck 600, Jeff on a Swing 600 (options), Buoy in Still Water 725, Water Jet on a Cart 925, Box Pulled Towards a Pulley 1100, Parcel from a Rising Drone 550, Coin on a Speeding Turntable 975.
+- Electromagnetism: Heater on a Long Lead 550, A Magnet and a Ring 700 (options), Sliding Rod and Capacitor 1050.
+- Modern physics: Electron and Photon Wavelengths 650, Photon Hits a Free Electron 900.
+- Thermodynamics: Cork in a Warm Bottle 550, Insulating a Shed Wall 700, Pumping Up a Tyre 1150.
+- Waves: Pulses on a Stretched Cord 650 (options), Driving Towards a Cliff 875, Light and Heavy Strings Joined 1250.
+- Optics: Lens, Mirror and Pool 700 (options), Light Through a Lens Twice 800.
+
+Test changes. `lib/problem-archive.test.ts` allows steps of 25 for originals only and pins the 20 ratings against the ids of the four source files. `lib/arena.test.ts` lets a statement skip mathematics only when the problem is an original and every key part is a numbered option, which today is only Pulses on a Stretched Cord, and every solution still needs mathematics. `lib/archive-grading.test.ts` gains the 20 coverage entries. Two browser tests now page past the larger catalogue, because the list is sorted by rating and 19 of the new problems sit below the 1200 rated authored fixtures: `tests/unified-arena.browser.mjs` finds the authored cards through its fixture search, and `tests/arena-personalization.browser.mjs` pages forward until the completed problem shows. The archive check snapshot only gained 80 lines.
+
+Deploy gate. Migration 0031 from #418 was applied in Production on 11 December 2026, so comments on the 20 new problem ids are accepted and this no longer waits for it. On 11 December 2026 the branch was brought up to date with main, keeping both the F2 ratings and main's APhO A2 and EuPhO A3 owner ratings.
 
 ## Error copy, hints, lead-in parts, solution PDFs, Android delete, CI suites and archive keys (9 December 2026)
 
@@ -435,7 +541,6 @@ The Classic editor is removed and the Simple editor is the only one. Gone: `adva
 The long suite `tests/problem-authoring.browser.mjs` (its Advanced section, skipped by CI) now builds its problem in the one editor and keeps every later check. It passed before and after with the same three PASS lines. Porting it showed what the Classic only suite had hidden: after moving a section with the keyboard focus is not put back on the section, replacing a picture clears its description and gives the block a new id, an equation typed inside the question text is a chip that axe reports as label-content-name-mismatch, and the hidden editor stays in the page while the student preview is shown. These are noted in the suite and were not fixed here. `tests/studio-mode.test.ts`, `studio-landing`, `solve-contrast` and `simple-options` no longer mention Classic. `tests/tours.browser.mjs` needs a running app and was not run. The guest contrast sweep was not run here.
 
 
-
 ## Private personal completions, Phase 4 (24 November 2026)
 
 The independent review reproduced the candidate from its cumulative patch, then reconciled the merged Attempted indicators and external medal verification. Personal completions reserves 0025 because external medals uses 0024. Both completion migration SQL files have the same contents as the candidate. Local qualification covered opaque account-scoped cursors, delayed responses across account switches, ordered pagination, real restricted logins, and the unchanged 0018 erasure transaction. Exact-head GitHub checks and an independent owner review remain prerequisites for merging with the feature off. Production activation requires operator evidence for the ledger, privileges, erasure and restore. [Owner release runbook](../../scripts/personal-completions/RELEASE.md).
@@ -647,7 +752,6 @@ Current authority: [Phase B report](PHASE_B_OWNER_REPORT.md) and
 Permission reconciliation still requires separate exact-artifact approvals.
 No Production operation is authorized or performed by this engineering task.
 
-
 ## Historical PR #204 instrumentation removal (19 November 2026)
 
 PR #204 was gated on accepted Production evidence and owner removal approval.
@@ -663,7 +767,6 @@ approves the cleanup release. This branch performs no provider operation.
 See [owner release checklist](PHASE_C_B1_RELEASE_CHECKLIST.md). Historical sections
 below describe the instrumentation source before removal, not an active mechanism
 after this cleanup is released. Local test results are recorded in the delivery.
-
 
 ## Arena card redesign (19 November 2026)
 
@@ -698,7 +801,6 @@ requires a future observation window, existing Function time budget, scoped
 sampling and independently usable restricted-binding rollback/removal. Runtime
 assertion code is unchanged by this review. PR199 integration/CI and provider
 metadata remain separate gates; GitHub API access is Forbidden here.
-
 
 ## Phase C runtime audit correction (18 November 2026)
 
@@ -832,16 +934,13 @@ A reproduced stalled MathLive import now has an authored-only 10-second fallback
 
 Stacked locally on batch four `234ed8a`, this user-requested batch adds EuPhO 2023 T2-T3, all 2024/2025 T1-T3, IPhO 2010 T2 and APhO 2014 T2. **35 native, 77 PDFs remain** out of 112. Every EuPhO archive problem is now native. Adds 41 original crops, 36 automatic fields and 11 self-review fields. The previous ten conversions and all other 102 collection records are preserved. [Source conventions, corrections, QA and publication boundary](NATIVE_ARCHIVE_BATCH_5.md). Focused91, server986 pass/31 skip/one TODO and components204 pass, typecheck/lint/offline guards/final build pass. Browser/DB/Actions results remain unverified. Public push remains blocked by automatic approval review pending explicit user publication approval. Local implementation `9c717a6` on `codex/archive-next-10`. No PR, merge, deployment or live-data operation.
 
-
 ## Native archive ten-problem conversion (15 November 2026)
 
 Following merged #179 at `81d9cc5`, this batch converts exactly EuPhO 2017 T1-T3, 2021 T1-T3, 2022 T1-T3 and 2023 T1. The archive has 112 records: **25 native, 87 PDFs remaining**. Adds complete native statements and worked alternatives, 25 original crops, 28 automatic fields and seven self-review fields. The other 102 records, identities, ratings, original PDFs and account-persistence catalogue are preserved. [Source conventions, corrections and QA](NATIVE_ARCHIVE_BATCH_4.md) and batch-four ledgers bind the sources. Local server954 pass/31 skip/one TODO, components204 pass, focused59 pass, typecheck/lint/offline guards/build pass. Chromium is blocked before page load by the environment's Unix-socket policy. Exact-head build/browser/database CI evidence belongs to the delivery PR. Local implementation `3918b5e` on `codex/archive-next-10`. Automatic approval review blocked public push pending explicit user approval, so no PR or GitHub CI result yet. No merge or deployment.
 
-
 ## Native archive EuPhO 2020 conversion (15 November 2026)
 
 Continuation of #178 at `6884fb3` adds EuPhO 2020 T1/T2/T3 with native LaTeX, nine original crops, worked alternatives and six automatic fields plus one graph self-review field. Archive: 112 records, 15 native, **97 PDFs remaining**. Earlier nine conversions, identities, ratings, original PDFs and account persistence are preserved. [Source conventions, checks and environment limits](NATIVE_ARCHIVE_BATCH_3.md) and third-batch ledgers record the evidence. Six local production-reader/sampled-checker physics and source tests pass. Full schema/type/build/integration CI and browser results must be taken from the follow-up PR, not inferred from local execution. No merge or deployment.
-
 
 ## Native olympiad archive, batch 2 (15 November 2026)
 
@@ -1463,7 +1562,6 @@ Retained main's new codex Preview smoke exclusion unchanged. Manual smoke checks
 - **How it works:** a link to `/learn/how-to-write-a-problem` in the Studio header (list and editor) and in the empty state. The guide may not exist yet.
 - **Not changed:** what authoring saves, validates or grades. The Playwright browser harness strings were updated for the renamed "Answer key, hints and solution" summary (not run here, it needs Postgres).
 
-
 ## 2026-11-02 - Phase C offline acceptance reconciled with current main
 
 - Baseline `bbcfe194b76a974b9587a8e11c3fc57668d7a530`. Adapted only the independent offline runner/transport guard. Reused the released API, PostgreSQL and fixture coverage instead of copying a second workflow framework.
@@ -1482,7 +1580,6 @@ Retained main's new codex Preview smoke exclusion unchanged. Manual smoke checks
 - **Wordmark:** the brand is "Physcratic". A search of `app/`, `components/` and `lib/` (header, sidebar, coaching header and footer, the OG images, titles, `SITE.name`) found no trailing full stop in any wordmark, so nothing needed changing. The only "Physcratic." matches are sentence endings in prose.
 - **Coaching fixes:** the fixed "Get a consultation" bar now hides while the hero call to action or the footer is on screen, and the footer keeps 4rem (the bar plus its margin) of room under it on small screens. Every footer link and the Instagram link is at least 44px tall on touch screens (`pointer: coarse`), and the desktop footer is unchanged. Both are marked fixed in `docs/engineering/coaching-review.md`.
 - **Problem descriptions:** first-law, heat, incline, projectile and spring now have 70 to 160 character descriptions in `lib/problem-meta.ts`, used by `app/dashboard/problems/[id]/page.tsx` (metadata only). The known-offenders list in `lib/seo-metadata-guard.test.ts` is removed.
-
 
 ## 2026-11-03 - P1: defer the equation calculator engine
 
@@ -1577,7 +1674,6 @@ Retained main's new codex Preview smoke exclusion unchanged. Manual smoke checks
 - Additive 0014 and exact least-privilege grants are in COMMUNITY_STATUS.md. Existing production discussion lock is preserved; moderation/staff gates default OFF. No production SQL, deployment, provider changes or feature enablement.
 - Disposable PostgreSQL security/race/migration tests, full regressions, Chromium permission/XSS/accessibility, typecheck/lint/build and disabled-schema/production-lock smoke pass locally. [PR #109](https://github.com/Physcratic/physcratic/pull/109) merged as `a9bff60a1ad7ab408875d3e06b432d5a1cf21925` after exact-head standard CI #190 and browser #3 passed. Details in COMMUNITY_STATUS.md.
 
-
 ## 2026-11-04 - Community Batch 5B moderation UI and launch readiness
 
 - Added responsive private moderation queues/evidence/audit/actions, user report controls, private report/appeal history and restricted-comment appeals. Existing role-locked 5A authorization remains authoritative. UI defaults OFF and production discussion lock remains intact.
@@ -1587,7 +1683,6 @@ Retained main's new codex Preview smoke exclusion unchanged. Manual smoke checks
 ## 4 November 2026: Batch 5B completion verification
 
 Reconciled the independently merged PR #112. Added explicit staff-action confirmation/cancellation and numeric private-audit pagination, plus reader withdrawal, ambiguous retry, rejected appeal, account-switch and limiter-concurrency regressions. Full disposable verification: 697 server pass plus one inherited TODO, 43 component pass. Exact-head checks are recorded in the [completion PR #115](https://github.com/Physcratic/physcratic/pull/115). No production launch, SQL, migrations, grants, provider changes or CSP change. Launch remains NO-GO pending the runbook prerequisites and explicit operator/user approval.
-
 
 ## 2026-11-04 - Community Security S1 remediation
 
@@ -1757,7 +1852,6 @@ Reconciled the independently merged PR #112. Added explicit staff-action confirm
 - **Extra 2, the signed-in sweep stages nobody had checked:** submissions, settings (with the new Tours card) and the authored student page of a problem published through Simple, with every Studio stage and both tours open, at 375, 390, 768 and 1440 in light and dark: 0 failures, lowest text 4.81:1, lowest border 3.41:1. The guest sweep ends at 0 failures for everything but the Guided reader (fixed above) and the unreproduced `/coaching` axe flake recorded under Phase 4c.
 - **Left for the owner:** `components/authored/library-collection.tsx` is dead code. `GET /api/progress` has a caller, but `recordResult` was its only writer, so `practice_attempt` now has no writer anywhere. `lib/ipho-archive.ts` still lists `symbolicTaskId` for three subparts.
 
-
 ## 2026-11-06 - Phase 7a: Math Pad and tour fixes
 
 - **Math Pad:** the one-row palette is now a pad with tabs Problem, Operations, Relations, Greek, Trig and Other (`components/physics/math-pad.tsx`, data in `answer-palette.ts`). Problem comes first, only when the problem has symbols, in the accent orange. Greek shows lowercase first and "Show more" for capitals. One pad is used in answer fields, Studio's final answer and the Try an answer box, Studio's equation editor and the Advanced equation field. The equation editor behind Studio's question and solution text shows every button (`padMode="full"`), and so does the Advanced field. The final answer is an answer field, so it hides what the checker cannot read. Answer fields show only what the checker reads, so Relations, `!`, `∞`, `∂`, `∇`, degrees and the vector buttons are hidden there. The Arena part that accepts `∞` still gets it.
@@ -1897,7 +1991,6 @@ PR #133 now gates all private practice endpoints on exact server `PRACTICE_CHECK
 
 The owner authorizes a code-only squash merge after applicable QA, including the stated exception only for genuinely unexecuted Actions. This does not authorize installation, Production/shared data or grant changes, environment/flag activation, manual deployment, billing or CSP changes. Migration 0017 is unchanged. Activation remains blocked on verified account deletion, actual provider backup facts and separate operator approval. B2B PR #134 is next and must reconcile the final B2A merge while preserving OFF/guest behavior.
 
-
 ## Friday B2B checkpoint (10 November 2026)
 
 Branch `codex/friday-b2b-progress-ui` explicitly depends on unmerged B2A PR #133, base `6c4da5862a205719a7749a4f0a2337568c020ca3`. Its separate draft PR records the final head. See [progress contract](PRACTICE_PROGRESS.md). B1 PR #132 remains independent. No additional migration or grant is introduced by B2B.
@@ -1907,7 +2000,6 @@ Verified practice/Arena checks save through the trusted ledger. Guest/unverified
 PASS: Node 22 frozen install, Next typegen/TypeScript, zero-warning lint, offline guards and guarded production build. Server 802 pass, 25 DB skips, one inherited TODO. Components 136 pass. Disposable PG18.6 ledger 20 pass. Actual component/API/PG Chromium browser passes 375/1440 light/dark axe, lost committed receipt/reload/exact retry, newer-draft feedback, account switching, initial numeric/MathLive focus, existing-draft choice, version changes, provider/storage failure and links. Existing built guest reader functional/contrast suite passes 40 combinations, minimum text 4.64:1 and border 3.70:1, zero failures. Existing assertions are unchanged. One DB startup exited before assertions and passed after build-cache cleanup, cause not independently established.
 
 BLOCKED: Actions usage and missing Firefox/WebKit executables. NOT RUN: full signed-in global sweep, physical devices/OS keyboards, live Better Auth/providers/Preview. Browser sessions and surrounding dashboard data are synthetic. Confirmed receipt feedback now says saved instead of retaining the stateless Nothing is saved sentence. The public summary signature and correctness flags are unchanged. Reset synchronization runs before paint, preserving its existing immediate browser assertion without weakening it. Old unscoped drafts remain untouched and are not automatically attributed to accounts/versions. Review legacy-draft communication/recovery policy, independent review and B2A retention/installation/grants before rollout. No merge, deployment, shared SQL, settings, billing, workflow, flag or CSP enforcement change. Next is B3 attribution/header work, then scoped B4 layout.
-
 
 ## 11 November 2026: unified solving and dashboard history
 
@@ -2221,7 +2313,6 @@ Owner decision: for now the archive does not show the "Your solution" written so
 - **Untouched:** `components/solution-submission-form.tsx`, `/api/submissions`, `/api/solution-evidence`, the written-work recovery harness and workflow, the archive grader, the practice save flag, schema and migrations.
 - **Tests:** `tests/archive-written-solution.test.ts` renders the reader for a checked and an unchecked problem and fails if the form, the calculator, the full working block or the old region appears, and checks the constant. `tests/problem-room.browser.mjs` adds a checked archive kind with the rail, tab and axe checks and asserts the unchecked kind has no answer column. Flipping the constant to true fails three unit tests and the room browser test.
 - **Pre-existing, not from this change:** on unchanged main, `tests/dashboard-loading.browser.mjs` stops at the retired `/dashboard/problems/incline` page and `tests/first-time-user.browser.mjs` stops at "part chip keeps its letter". Neither suite runs in CI.
-
 
 ## 2026-12-07 - Inverse hyperbolic functions in the answer reader
 

@@ -1,0 +1,250 @@
+{
+  "problemId": "apho-2006-t3",
+  "version": "ef023b404b95ac53fe3155af20e7727883bf3e8c21d90a801fc6664ce4bfcafe",
+  "parts": [
+    {
+      "id": "a1",
+      "sourcePart": "A1",
+      "label": "Density rho(x)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "P",
+        "K"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "K",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_0, P for the pressure P(x) and K."
+    },
+    {
+      "id": "a2",
+      "sourcePart": "A2",
+      "label": "Pressure at the bottom P(H)",
+      "kind": "numeric",
+      "unit": "Pa",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter pascals."
+    },
+    {
+      "id": "b1",
+      "sourcePart": "B1",
+      "label": "Final temperature T",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter kelvin."
+    },
+    {
+      "id": "b2",
+      "sourcePart": "B2",
+      "label": "Pressure ratio P_f/P_i",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio of final to initial pressure."
+    },
+    {
+      "id": "b3",
+      "sourcePart": "B3",
+      "label": "Heat transferred Q",
+      "kind": "numeric",
+      "unit": "J",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter joules transferred from oxygen to hydrogen."
+    },
+    {
+      "id": "c1",
+      "sourcePart": "C1",
+      "label": "Field E_1 on the plate gamma",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "q",
+        "\\epsilon_0",
+        "S"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, q, epsilon_0 and S."
+    },
+    {
+      "id": "c2.beta",
+      "sourcePart": "C2",
+      "label": "Charge Q_beta after the collision",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "q"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        }
+      ],
+      "help": "Use Q and q."
+    },
+    {
+      "id": "c2.gamma",
+      "sourcePart": "C2",
+      "label": "Charge Q_gamma after the collision",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "q"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use q."
+    },
+    {
+      "id": "c3",
+      "sourcePart": "C3",
+      "label": "Speed v at distance d",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q",
+        "q",
+        "d",
+        "m",
+        "\\epsilon_0",
+        "S"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 5
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 2
+        },
+        {
+          "symbol": "d",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "m",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\epsilon_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "S",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q, q, d, m, epsilon_0 and S."
+    },
+    {
+      "id": "d1",
+      "sourcePart": "D1",
+      "label": "Types of the lenses",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Mark each lens as + or - and compare with the official answer, both converging. This is self-review."
+    },
+    {
+      "id": "d2",
+      "sourcePart": "D2",
+      "label": "Difference of powers D_1 - D_2",
+      "kind": "numeric",
+      "unit": "diopters",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter diopters."
+    }
+  ]
+}

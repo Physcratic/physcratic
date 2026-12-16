@@ -1,0 +1,32 @@
+{
+  "id": "arena-coin-on-a-speeding-turntable",
+  "title": "Coin on a Speeding Turntable",
+  "topic": "Mechanics",
+  "tags": [
+    "Circular motion",
+    "Friction",
+    "Newton’s laws"
+  ],
+  "summary": "A coin rides on a turntable that spins up from rest. Find when friction can no longer hold it and how gently to start.",
+  "statement": "A small coin lies on a flat horizontal turntable, a distance $$r$$ from the axis. The turntable starts from rest and speeds up with a constant angular acceleration $$\\alpha$$. The coefficient of static friction between the coin and the turntable is $$\\mu$$, and $$g$$ is the acceleration due to gravity. Treat the coin as a point and ignore air resistance. Assume $$\\alpha$$ is small enough that the coin does not slip at the start.\n\n## (a)\n\nFind the time after the start at which the coin begins to slip, in terms of $$\\mu$$, $$g$$, $$r$$ and $$\\alpha$$.\n\n## (b)\n\nTake $$r=0.20\\ \\mathrm m$$, $$\\mu=0.25$$, $$\\alpha=8.0\\ \\mathrm{rad/s^2}$$ and $$g=9.8\\ \\mathrm{m/s^2}$$. Find that time in seconds.\n\n## (c)\n\nBob wants the coin to stay put until the turntable reaches an angular speed $$\\omega_0$$. Assume $$\\omega_0$$ is low enough that the coin could stay put at that speed on a turntable turning steadily. Find the largest angular acceleration he can use, in terms of $$\\mu$$, $$g$$, $$r$$ and $$\\omega_0$$.",
+  "solution": "## (a)\n\nUntil it slips, the coin moves on a circle of radius $$r$$ with the turntable. After a time $$t$$ the angular speed is $$\\omega=\\alpha t$$. The coin’s acceleration has two parts at right angles:\n\n$$a_{\\text{tangential}}=r\\alpha,\\qquad a_{\\text{radial}}=r\\omega^2=r\\alpha^2t^2.$$\n\nFriction is the only horizontal force, so it has to supply both. Static friction can give at most $$\\mu mg$$. The coin starts to slip when\n\n$$m\\sqrt{(r\\alpha)^2+(r\\alpha^2t^2)^2}=\\mu mg.$$\n\nSquare both sides and solve for $$t^4$$:\n\n$$r^2\\alpha^4t^4=\\mu^2g^2-r^2\\alpha^2,\\qquad t^4=\\frac{1}{\\alpha^4}\\left(\\frac{\\mu^2g^2}{r^2}-\\alpha^2\\right).$$\n\n$$\\boxed{t=\\frac{1}{\\alpha}\\left(\\frac{\\mu^2g^2}{r^2}-\\alpha^2\\right)^{1/4}.}$$\n\nIf $$\\alpha\\ge\\mu g/r$$ the bracket is zero or negative and the coin slips at once, which is why the statement rules that out.\n\n## (b)\n\n$$\\frac{\\mu g}{r}=\\frac{(0.25)(9.8)}{0.20}=12.25\\ \\mathrm{s^{-2}},\\qquad \\left(12.25^2-8.0^2\\right)^{1/4}=(86.06)^{1/4}=3.046\\ \\mathrm{s^{-1}}.$$\n\n$$t=\\frac{3.046}{8.0}\\ \\mathrm s=0.381\\ \\mathrm s.$$\n\n$$\\boxed{t=0.38\\ \\mathrm s.}$$\n\nLeaving out the tangential part would give $$\\sqrt{12.25}/8.0=0.44\\ \\mathrm s$$, which is too late. With a quick start the tangential part matters.\n\n## (c)\n\nThe coin is about to slip just as $$\\omega$$ reaches $$\\omega_0$$. At that moment the radial part is $$r\\omega_0^2$$ and the tangential part is still $$r\\alpha$$:\n\n$$r^2\\alpha^2+r^2\\omega_0^4=\\mu^2g^2.$$\n\n$$\\boxed{\\alpha_{\\max}=\\sqrt{\\frac{\\mu^2g^2}{r^2}-\\omega_0^4}.}$$\n\nA smaller $$\\alpha$$ leaves friction to spare at $$\\omega_0$$. The square root is real because the statement assumes the coin could stay put at $$\\omega_0$$ on a turntable turning steadily, which means $$r\\omega_0^2<\\mu g$$.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "The coin speeds up along its circle and also needs a pull towards the axis. Friction has to do both jobs at once.",
+      "Write the two parts of the acceleration, $$r\\alpha$$ along the circle and $$r\\omega^2$$ towards the axis, with $$\\omega=\\alpha t$$. They are at right angles.",
+      "The coin slips when $$\\sqrt{(r\\alpha)^2+(r\\alpha^2t^2)^2}=\\mu g$$. Square it and solve for $$t^4$$."
+    ],
+    "b": [
+      "Use your formula from part (a). Work out $$\\mu g/r$$ first, in $$\\mathrm{s^{-2}}$$.",
+      "Subtract $$\\alpha^2=64\\ \\mathrm{s^{-4}}$$ from $$(\\mu g/r)^2$$ and take the fourth root of what is left.",
+      "Divide that fourth root by $$\\alpha=8.0\\ \\mathrm{rad/s^2}$$ to get the time in seconds."
+    ],
+    "c": [
+      "This is part (a) turned round. Now the angular speed at the moment of slipping is given and $$\\alpha$$ is unknown.",
+      "At the limit, the radial part of the acceleration is $$r\\omega_0^2$$ and the tangential part is $$r\\alpha$$. Their combined size equals $$\\mu g$$.",
+      "Solve $$r^2\\alpha^2+r^2\\omega_0^4=\\mu^2g^2$$ for $$\\alpha$$ and take the positive root."
+    ]
+  }
+}

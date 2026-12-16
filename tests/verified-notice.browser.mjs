@@ -1,4 +1,4 @@
-// The sign-in page after a verification link, in real Chromium at 375 and 1440, light and dark, in every colour theme:
+// The sign-in page after a verification link, in real Chromium at 375, 768 and 1440, light and dark, in every colour theme:
 // (links inside a sentence are left to the sweep) the green notice has an icon, its text and role=status, text contrast is at least 4.5:1, it sits on the form's left edge
 // with 24px below it, nothing scrolls sideways, axe is clean, and the sign-in form still submits. A failed link shows its
 // own message and its button opens the verification email form. Auth replies are faked with page.route. No database or provider.
@@ -60,12 +60,15 @@ function measure() {
     padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft].map(parseFloat), radius: parseFloat(style.borderTopLeftRadius),
     sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     inputFont: parseFloat(getComputedStyle(document.getElementById("account-email")).fontSize),
+    // The icon sits 4px down (mt-1, on the 4px scale), so its centre is within 1px of the first line's centre.
+    iconTop: icon.getBoundingClientRect().top - text.getBoundingClientRect().top,
+    iconOffset: (icon.getBoundingClientRect().top + icon.getBoundingClientRect().height / 2) - (text.getBoundingClientRect().top + parseFloat(getComputedStyle(text).lineHeight) / 2),
     targets: [...document.querySelectorAll("main a, main button, main input")].filter((e) => e.offsetParent && !e.closest("p")).map((e) => ({ name: e.textContent.trim() || e.id, h: e.getBoundingClientRect().height })),
   };
 }
 const rows = [];
 try {
-  for (const width of [375, 1440]) for (const theme of ["light", "dark"]) {
+  for (const width of [375, 768, 1440]) for (const theme of ["light", "dark"]) {
     const tag = `${width} ${theme}`;
     // The parameter is the only thing that shows the notice.
     { const { context, page } = await open("/sign-in", { width, theme }); assert.equal(await page.locator("[data-verified-notice]").count(), 0, `${tag}: no notice without verified=1`); await context.close(); }
@@ -80,6 +83,8 @@ try {
     assert.ok(Math.abs(m.leftEdge) <= 0.5 && Math.abs(m.rightEdge) <= 0.5, `${tag}: notice on the form's edges`);
     assert.ok(Math.abs(m.below - 24) <= 1, `${tag}: 24px below the notice, got ${m.below}`);
     assert.ok(m.padding.every((p) => p === 16), `${tag}: 16px padding`);
+    assert.equal(m.iconTop, 4, `${tag}: the icon is 4px below the top of the text`);
+    assert.ok(Math.abs(m.iconOffset) <= 1, `${tag}: the icon is centred on the first line (${m.iconOffset.toFixed(2)}px off)`);
     assert.equal(m.radius, 0, `${tag}: card radius 12 minus padding 24 is below 0, so 0`);
     assert.equal(m.sideways, 0, `${tag}: nothing scrolls sideways`);
     assert.equal(m.inputFont, 16, `${tag}: inputs stay 16px`);
@@ -98,7 +103,7 @@ try {
     assert.equal(sent.password, "correct horse battery");
     assert.equal(sent.callbackURL, "/sign-in?verified=1&returnTo=%2Fdashboard");
     assert.deepEqual(errors, []);
-    rows.push(`${tag}: text ${m.text.toFixed(2)}:1 icon ${m.icon.toFixed(2)}:1 below ${m.below} padding ${m.padding.join("/")} radius ${m.radius} sideways ${m.sideways}`);
+    rows.push(`${tag}: text ${m.text.toFixed(2)}:1 icon ${m.icon.toFixed(2)}:1 below ${m.below} padding ${m.padding.join("/")} radius ${m.radius} sideways ${m.sideways} icon top ${m.iconTop} off centre ${m.iconOffset.toFixed(2)}`);
     await context.close();
 
     // A failed link: its own words in an alert with an icon, no success notice, and the button opens the resend form.
@@ -129,7 +134,7 @@ try {
     await context.close();
   }
   console.log(rows.join("\n"));
-  console.log("PASS verified notice: exact text with an icon and role=status, 4.5:1 text in every theme, 24px below, form edge, no sideways scroll, 44px targets, 16px inputs, axe clean, the form still submits, each failed link has its own message and next step, at 375 and 1440 in light and dark.");
+  console.log("PASS verified notice: exact text with an icon and role=status, 4.5:1 text in every theme, 24px below, form edge, no sideways scroll, 44px targets, 16px inputs, axe clean, the form still submits, each failed link has its own message and next step, the icon 4px down and centred on the first line, at 375, 768 and 1440 in light and dark.");
 } finally {
   await browser.close();
   server.close();

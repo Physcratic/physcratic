@@ -1,0 +1,46 @@
+{
+  "problemId": "arena-jeff-on-a-swing",
+  "version": "93fa00cbc73f75768562c148a8b3c8bdd57775a09711406b81761fb8bff51de4",
+  "parts": [
+    {
+      "id": "a.option",
+      "sourcePart": "a",
+      "label": "Direction of the acceleration at the lowest point",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the correct option, such as 1."
+    },
+    {
+      "id": "b.option",
+      "sourcePart": "b",
+      "label": "Direction of the acceleration at the end of the arc",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the correct option, such as 1."
+    },
+    {
+      "id": "c.option",
+      "sourcePart": "c",
+      "label": "Rope pull compared with the weight at the lowest point",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the correct option, such as 1."
+    },
+    {
+      "id": "d.option",
+      "sourcePart": "d",
+      "label": "Path of the dropped ball",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the correct option, such as 1."
+    }
+  ]
+}

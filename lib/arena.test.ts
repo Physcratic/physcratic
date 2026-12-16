@@ -7,6 +7,7 @@ import { arenaProblemSchema, filterArena, type ArenaCatalogEntry } from "./arena
 import catalog from "./arena/index.json";
 import { getEstimatedProblemElo } from "./problem-archive";
 import { arenaSeeds } from "./arena/sources";
+import { arenaKeys } from "./archive-grading/sources";
 
 
 const entries = catalog.problems as ArenaCatalogEntry[];
@@ -14,6 +15,12 @@ const seedCount = arenaSeeds.length;
 /** How many Arena problems have a rating from min up to, but not including, max. */
 const rated = (min: number, max: number) => entries.filter((entry) => getEstimatedProblemElo(entry.id) >= min && getEstimatedProblemElo(entry.id) < max).length;
 const problems = entries.map((entry) => arenaProblemSchema.parse(JSON.parse(readFileSync(join(process.cwd(), "public", entry.path), "utf8"))));
+/** True when every answer box of the problem is a numbered option: a numeric "<part>.option" key that accepts one whole number exactly. */
+const optionsOnly = (id: string) => {
+  const parts = arenaKeys[id] ?? [];
+  return parts.length > 0 && parts.every((part) => part.kind === "numeric" && part.id.endsWith(".option")
+    && Number.isInteger(part.target) && part.target >= 1 && part.absTol === 0 && part.relTol === 0);
+};
 
 test("every problem/solution pair in the catalogue has native content and unique source identities", () => {
   // Counts come from the catalogue and the source files, so a new problem needs no edit here.
@@ -30,13 +37,26 @@ test("every problem/solution pair in the catalogue has native content and unique
     assert.doesNotMatch(JSON.stringify(problem) + JSON.stringify(entries.find((item) => item.id === problem.id)), /\.pdf/i, problem.id);
   }
   for (const problem of problems) {
-    assert.ok(problem.statement.includes("$$"), problem.id);
+    // Only an original problem whose every key part is a numbered option may have a statement with no mathematics.
+    // Every solution, original or imported, still has mathematics.
+    if (!problem.original || !optionsOnly(problem.id)) assert.ok(problem.statement.includes("$$"), problem.id);
     assert.ok(problem.solution.includes("$$"), problem.id);
     assert.doesNotMatch(problem.statement + problem.solution, /<iframe|<embed|\.pdf[)#]|data:application\/pdf|\.webp/i);
     const entry = entries.find((item) => item.id === problem.id)!;
     assert.equal(entry.title, problem.title);
     assert.equal(entry.topic, problem.topic);
   }
+});
+
+test("the statement exemption from mathematics covers only originals whose answers are all numbered options", () => {
+  assert.equal(optionsOnly("arena-pulses-on-a-stretched-cord"), true);
+  assert.equal(optionsOnly("arena-jeff-on-a-swing"), true);
+  // An original with a numeric or expression answer, and an unknown id, are not exempt.
+  assert.equal(optionsOnly("arena-cat-on-a-plank"), false);
+  assert.equal(optionsOnly("arena-crate-on-a-braking-truck"), false);
+  assert.equal(optionsOnly("arena-no-such-problem"), false);
+  // Today exactly one problem uses the exemption.
+  assert.deepEqual(problems.filter((problem) => !problem.statement.includes("$$")).map((problem) => problem.id), ["arena-pulses-on-a-stretched-cord"]);
 });
 
 test("every expression renders as valid KaTeX and all delimiters are paired", () => {

@@ -1,0 +1,31 @@
+{
+  "id": "arena-pumping-up-a-tyre",
+  "title": "Pumping Up a Tyre",
+  "topic": "Thermodynamics",
+  "tags": [
+    "Ideal gas",
+    "Pressure"
+  ],
+  "summary": "A hand pump with a little dead space inflates a tyre. Find the highest pressure it can reach and the strokes needed.",
+  "statement": "Bob inflates a bicycle tyre with a hand pump. The tyre has a fixed volume $$V$$ and starts full of air at the outside pressure $$p_0$$. The pump is a cylinder with a piston. At the start of each stroke the piston is pulled fully out and the pump holds a volume $$v+v_c$$ of air. Bob then pushes the piston fully in, which leaves a small gap of volume $$v_c$$ that the piston cannot empty. The pump has two one-way valves. The inlet valve lets outside air in whenever the pressure in the pump is below $$p_0$$. The outlet valve lets air from the pump into the tyre whenever the pressure in the pump is above the pressure in the tyre. Bob works slowly, so all the air stays at the outside temperature. Treat the air as an ideal gas and ignore the volume of the hose.\n\n## (a)\n\nSuppose first that the pump has no gap, so $$v_c=0$$. Find the pressure in the tyre after $$n$$ full strokes, in terms of $$p_0$$, $$n$$, $$v$$ and $$V$$.\n\n## (b)\n\nNow $$v_c$$ is not zero. However many strokes Bob makes, the pressure in the tyre stays below a certain limit. Find that limit in terms of $$p_0$$, $$v$$ and $$v_c$$.\n\n## (c)\n\nTake $$V=2.0\\ \\mathrm L$$, $$v=0.20\\ \\mathrm L$$, $$v_c=0.020\\ \\mathrm L$$ and $$p_0=1.0\\times10^5\\ \\mathrm{Pa}$$. What is the smallest number of full strokes after which the absolute pressure in the tyre is at least $$4.0\\times10^5\\ \\mathrm{Pa}$$?",
+  "solution": "## (a)\n\nWith no gap, every stroke draws in a volume $$v$$ of outside air and pushes all of it into the tyre. At a fixed temperature the amount of air is proportional to $$pV$$, so after $$n$$ strokes\n\n$$pV=p_0V+n\\,p_0v.$$\n\n$$\\boxed{p=p_0\\left(1+\\frac{nv}{V}\\right).}$$\n\n## (b)\n\nAt the start of a stroke the pump holds outside air, $$v+v_c$$ of it at $$p_0$$. Pushed fully in, on its own, that air would reach\n\n$$p^*=p_0\\,\\frac{v+v_c}{v_c}.$$\n\nThe outlet valve opens only if the pump pressure gets above the tyre pressure. Once the tyre reaches $$p^*$$, the pump can never get above it, so nothing more goes in.\n\nTo see that the tyre creeps up towards $$p^*$$, follow one stroke with the tyre at $$p_k$$ below $$p^*$$. The outlet valve opens part way in, and at the end of the stroke the gap and the tyre share one pressure $$p_{k+1}$$. Counting the air,\n\n$$p_{k+1}(V+v_c)=p_0(v+v_c)+p_kV.$$\n\nSubtract $$p^*(V+v_c)$$ from both sides and use $$p^*v_c=p_0(v+v_c)$$:\n\n$$p^*-p_{k+1}=\\frac{V}{V+v_c}\\,(p^*-p_k).$$\n\nOn the way back out, the air left in the gap expands, and the inlet opens once it is below $$p_0$$, so each stroke again starts with $$v+v_c$$ at $$p_0$$. The gap to $$p^*$$ shrinks by the same factor every stroke and never reaches zero.\n\n$$\\boxed{p_{\\max}=p_0\\left(1+\\frac{v}{v_c}\\right).}$$\n\n## (c)\n\nHere $$p^*=11\\,p_0=1.1\\times10^6\\ \\mathrm{Pa}$$, and from part (b), starting at $$p_0$$,\n\n$$p^*-p_n=(p^*-p_0)\\left(\\frac{V}{V+v_c}\\right)^n=(10\\,p_0)\\left(\\frac{2.0}{2.02}\\right)^n.$$\n\nThe tyre reaches $$4.0\\,p_0$$ when $$p^*-p_n\\le7.0\\,p_0$$:\n\n$$\\left(\\frac{2.0}{2.02}\\right)^n\\le0.70,\\qquad n\\ge\\frac{\\ln0.70}{\\ln(2.0/2.02)}=35.9.$$\n\nAfter 35 strokes the tyre is at $$3.94\\times10^5\\ \\mathrm{Pa}$$, and after 36 at $$4.01\\times10^5\\ \\mathrm{Pa}$$.\n\n$$\\boxed{36\\ \\text{strokes}}$$\n\nThe pump with no gap of part (a) would need only 30. The small gap costs 6 strokes here, because every stroke leaves a little compressed air behind and that air then takes up room that fresh air would otherwise fill.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "At a fixed temperature, the amount of air in a container is proportional to its pressure times its volume.",
+      "Each stroke adds the air from a volume $$v$$ at $$p_0$$ to the tyre, so $$pV$$ grows by $$p_0v$$ every stroke.",
+      "Write $$pV=p_0V+np_0v$$ and divide by $$V$$."
+    ],
+    "b": [
+      "Ask when the outlet valve can open at all. How high can the pump’s own air be squeezed?",
+      "The pump starts each stroke with $$v+v_c$$ of air at $$p_0$$. Pushed fully in, it is squeezed into $$v_c$$.",
+      "Once the tyre is at $$p_0(v+v_c)/v_c$$, the pump can never get above it, and the valve stays shut."
+    ],
+    "c": [
+      "Count the air for one stroke. At the end, the gap and the tyre are at one shared pressure.",
+      "The balance $$p_{k+1}(V+v_c)=p_0(v+v_c)+p_kV$$ shows that $$p^*-p_k$$ shrinks by the factor $$V/(V+v_c)$$ every stroke.",
+      "Solve $$10\\,p_0\\,(2.0/2.02)^n\\le7.0\\,p_0$$ for $$n$$ with logarithms and round up to a whole stroke."
+    ]
+  }
+}

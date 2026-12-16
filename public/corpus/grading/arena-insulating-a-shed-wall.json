@@ -1,0 +1,80 @@
+{
+  "problemId": "arena-insulating-a-shed-wall",
+  "version": "a53fb4cf1f4a911ebfbe776129b331d536d86186eeb5d3eb3b2b422be9389ae2",
+  "parts": [
+    {
+      "id": "a.flux",
+      "sourcePart": "a",
+      "label": "Heat flow through the wall per unit area",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_i",
+        "T_o",
+        "d_1",
+        "d_2",
+        "k_1",
+        "k_2"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_i",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "T_o",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "d_2",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "k_2",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use T_i and T_o for the inside and outside face temperatures. All six are positive and T_i is greater than T_o."
+    },
+    {
+      "id": "b.temperature",
+      "sourcePart": "b",
+      "label": "Temperature where the foam meets the wood",
+      "kind": "numeric",
+      "unit": "°C",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the temperature in degrees Celsius. It can be negative."
+    },
+    {
+      "id": "c.thickness",
+      "sourcePart": "c",
+      "label": "Foam thickness for one tenth of the bare wall’s heat flow",
+      "kind": "numeric",
+      "unit": "cm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

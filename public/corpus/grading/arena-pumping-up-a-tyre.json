@@ -1,0 +1,89 @@
+{
+  "problemId": "arena-pumping-up-a-tyre",
+  "version": "289c1d25110d0d3ff8ebd04df4ab7c5057cd3c0326833d92796935aa176f00d6",
+  "parts": [
+    {
+      "id": "a.pressure",
+      "sourcePart": "a",
+      "label": "Tyre pressure after n strokes with no gap",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "n",
+        "v",
+        "V"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "n",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "V",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use p_0 for the outside pressure, v for the pump’s stroke volume and V for the tyre. All four are positive."
+    },
+    {
+      "id": "b.pressure",
+      "sourcePart": "b",
+      "label": "Highest tyre pressure the pump can approach",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "p_0",
+        "v",
+        "v_c"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "v_c",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v_c for the gap the piston cannot empty. p_0, v and v_c are positive."
+    },
+    {
+      "id": "c.strokes",
+      "sourcePart": "c",
+      "label": "Smallest number of strokes to reach 4.0 × 10⁵ Pa",
+      "kind": "numeric",
+      "unit": "1",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a whole number."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "problemId": "arena-a-magnet-and-a-ring",
+  "version": "fa699160bd681bb72ad4d450621722688ced8561b3993bdb52d376cc90c7b16f",
+  "parts": [
+    {
+      "id": "a.option",
+      "sourcePart": "a",
+      "label": "Option number for the current while the magnet falls towards the ring",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the option you choose, from 1 to 4."
+    },
+    {
+      "id": "b.option",
+      "sourcePart": "b",
+      "label": "Option number for the acceleration below the ring",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the option you choose, from 1 to 4."
+    },
+    {
+      "id": "c.option",
+      "sourcePart": "c",
+      "label": "Option number for when the hand exerts a horizontal force",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the option you choose, from 1 to 4."
+    },
+    {
+      "id": "d.option",
+      "sourcePart": "d",
+      "label": "Option number for the force with the thicker ring",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the number of the option you choose, from 1 to 4."
+    }
+  ]
+}

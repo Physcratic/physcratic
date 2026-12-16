@@ -1,0 +1,157 @@
+{
+  "problemId": "eupho-2026-t2",
+  "version": "bbd2595d71dc7174f1990c911143945687bd922ad8a3b36d5e7ae0aae412a522",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "a",
+      "label": "Drop in maximum current after one oscillation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\ell",
+        "H_0",
+        "M_0",
+        "N",
+        "I_i"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "H_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "M_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 10,
+          "max": 20
+        },
+        {
+          "symbol": "I_i",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Enter I_i minus the new maximum, using ell, H_0, M_0, N and I_i. The official working prints I_2 - I_i, so the negative is also accepted, and so is the unapproximated form I_i - sqrt(I_i^2 - 8 ell^2 H_0 M_0/N^2)."
+    },
+    {
+      "id": "b",
+      "sourcePart": "b",
+      "label": "Maximum current after many oscillations",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "H_0",
+        "\\ell",
+        "N"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "H_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use H_0, ell and N."
+    },
+    {
+      "id": "c",
+      "sourcePart": "c",
+      "label": "Longest phase B interval",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "N",
+        "R",
+        "\\mu_0",
+        "C",
+        "M_0",
+        "\\ell",
+        "H_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "C",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "M_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "H_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use N, R, mu_0, C, M_0, ell and H_0."
+    }
+  ]
+}

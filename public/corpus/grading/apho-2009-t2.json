@@ -1,0 +1,357 @@
+{
+  "problemId": "apho-2009-t2",
+  "version": "39e4fa1d4d906329ed6a84ea4fe2629ba4413346dd77950c6c245d27babda846",
+  "parts": [
+    {
+      "id": "2.1",
+      "sourcePart": "2.1",
+      "label": "Induced emf in the circuit equation",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "L",
+        "j",
+        "R",
+        "i"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the emf E from L di/dt + R i = E. Use j for di/dt."
+    },
+    {
+      "id": "2.2",
+      "sourcePart": "2.2",
+      "label": "Magnetic flux density B",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "N",
+        "i",
+        "\\ell"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "i",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, N, i and ell for the solenoid length."
+    },
+    {
+      "id": "2.3",
+      "sourcePart": "2.3",
+      "label": "Induced emf E",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_0",
+        "N",
+        "i",
+        "\\omega",
+        "a",
+        "\\ell"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "i",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use mu_0, N, i, omega, a and ell."
+    },
+    {
+      "id": "2.4",
+      "sourcePart": "2.4",
+      "label": "Current i(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "i_0",
+        "\\mu_0",
+        "N",
+        "a",
+        "\\omega",
+        "\\ell",
+        "R",
+        "t",
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "i_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use i_0 for i(0)."
+    },
+    {
+      "id": "2.5",
+      "sourcePart": "2.5",
+      "label": "Minimum angular velocity",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\ell",
+        "R",
+        "\\mu_0",
+        "N",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use ell, R, mu_0, N and a."
+    },
+    {
+      "id": "2.6",
+      "sourcePart": "2.6",
+      "label": "Applied torque magnitude",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "i_0",
+        "\\mu_0",
+        "N",
+        "a",
+        "\\omega",
+        "\\ell",
+        "R",
+        "t",
+        "L"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "i_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "N",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\omega",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "\\ell",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        },
+        {
+          "symbol": "R",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "t",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "L",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "Use i_0 for i(0). Enter the magnitude."
+    }
+  ]
+}

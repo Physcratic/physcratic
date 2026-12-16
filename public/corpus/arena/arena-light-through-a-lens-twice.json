@@ -1,0 +1,32 @@
+{
+  "id": "arena-light-through-a-lens-twice",
+  "title": "Light Through a Lens Twice",
+  "topic": "Optics",
+  "tags": [
+    "Image formation",
+    "Geometric optics",
+    "Reflection"
+  ],
+  "summary": "Light goes through a lens, bounces off a flat mirror and comes back through the lens. Find the final image.",
+  "statement": "A thin converging lens of focal length $$f=20\\ \\mathrm{cm}$$ stands upright on an optical bench. A small upright object is $$30\\ \\mathrm{cm}$$ in front of the lens, on its axis. A large flat mirror faces the lens, at right angles to the axis, $$50\\ \\mathrm{cm}$$ behind the lens. Light from the object passes through the lens, reflects off the mirror and passes back through the lens. Ignore any light reflected by the lens surfaces and use the thin lens equation with small angles.\n\n## (a)\n\nFind the distance from the lens to the final image formed after the light has come back through the lens, in centimetres.\n\n## (b)\n\nFind the height of the final image divided by the height of the object. Make it positive if the final image is upright and negative if it is upside down.\n\n## (c)\n\nBob moves the mirror so that the final image lands exactly on the object. Find the distance from the lens to the mirror now, for a general object distance $$u$$ in front of the lens with $$u>f$$. Give it in terms of $$u$$ and $$f$$.",
+  "solution": "## (a)\n\nUse $$\\frac1u+\\frac1v=\\frac1f$$ with real distances positive. The first pass through the lens has $$u_1=30\\ \\mathrm{cm}$$:\n\n$$\\frac1{v_1}=\\frac1{20}-\\frac1{30}=\\frac1{60},\\qquad v_1=60\\ \\mathrm{cm}.$$\n\nThis image would form $$60\\ \\mathrm{cm}$$ behind the lens, but the mirror is in the way at $$50\\ \\mathrm{cm}$$. The light converging towards a point $$10\\ \\mathrm{cm}$$ behind the mirror is reflected and meets instead at the mirror image of that point, $$10\\ \\mathrm{cm}$$ in front of the mirror. That is $$40\\ \\mathrm{cm}$$ from the lens, on the mirror side.\n\nThe light then spreads out from this point and reaches the lens again. For the second pass it is a real object at $$u_3=40\\ \\mathrm{cm}$$:\n\n$$\\frac1{v_3}=\\frac1{20}-\\frac1{40}=\\frac1{40},\\qquad v_3=40\\ \\mathrm{cm}.$$\n\nThe final image is a real image on the same side as the original object, $$10\\ \\mathrm{cm}$$ beyond it.\n\n$$\\boxed{40\\ \\mathrm{cm}}$$\n\n## (b)\n\nMultiply the magnifications of the three steps. The first pass gives $$-v_1/u_1=-2$$, the flat mirror gives $$+1$$ and the second pass gives $$-v_3/u_3=-1$$:\n\n$$m=(-2)(+1)(-1)=+2.$$\n\n$$\\boxed{2}$$\n\nThe image is upright and twice the size of the object. Each pass through the lens turns the image upside down, and there are two of them.\n\n## (c)\n\nThe light retraces its path if, after the mirror, it is heading for the very point it came from on the first pass. That happens when the first image falls on the mirror itself, because a point on the mirror is its own mirror image. On the way back the lens then images that point onto the object, by the reversibility of light. So the mirror must be at the first image distance:\n\n$$\\frac1d=\\frac1f-\\frac1u.$$\n\n$$\\boxed{d=\\frac{uf}{u-f}}$$\n\nWith $$u=30\\ \\mathrm{cm}$$ and $$f=20\\ \\mathrm{cm}$$ this is $$60\\ \\mathrm{cm}$$. Any other mirror position puts the returning point at $$2d-v_1$$ from the lens, which differs from $$v_1$$, so the final image misses the object.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "Take it one step at a time: the lens, then the mirror, then the lens again. Each image is the object for the next step.",
+      "The first image is at $$60\\ \\mathrm{cm}$$, which is behind the mirror. The mirror reflects the converging light to the mirror image of that point.",
+      "The mirror sends the light to a point $$10\\ \\mathrm{cm}$$ in front of the mirror. Find how far that point is from the lens and use it as a real object for the second pass."
+    ],
+    "b": [
+      "The total magnification is the product of the magnifications of the three steps.",
+      "For a thin lens the magnification is $$-v/u$$. A flat mirror gives $$+1$$ for an object in front of it or behind it.",
+      "Multiply $$-60/30$$, then $$+1$$, then $$-40/40$$, and keep the sign."
+    ],
+    "c": [
+      "Light that retraces its own path comes back to the point it started from. When does a flat mirror send light straight back on itself?",
+      "A point on the surface of a flat mirror is its own mirror image. So put the mirror where the first image forms.",
+      "The mirror distance equals the first image distance, which you get from $$1/d=1/f-1/u$$."
+    ]
+  }
+}

@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { apho2017OwnerRatings, aphoA2OwnerRatings, archiveA1RatingUpdates, beginnerOwnerRatings, beginnerOwnerRatingSource, euphoA3OwnerRatings, iphoA1OwnerRatings, ownerRatings, ownerRatingSource } from "./owner-ratings";
+import { apho2017OwnerRatings, aphoA2OwnerRatings, archiveA1RatingUpdates, beginnerOwnerRatings, beginnerOwnerRatingSource, euphoA3OwnerRatings, f2OwnerRatings, f2OwnerRatingSource, iphoA1OwnerRatings, ownerRatings, ownerRatingSource } from "./owner-ratings";
 import { readFileSync } from "node:fs";
 import { beginnerOwnerRatingSource as beginnerSource, getArchiveStats, getEstimatedProblemElo, matchesEstimatedDifficulty } from "./problem-archive";
 import arena from "./arena/index.json";
+import { source09 } from "./arena/source-09";
+import { source10 } from "./arena/source-10";
+import { source11 } from "./arena/source-11";
+import { source12 } from "./arena/source-12";
 import { catalogProblems } from "./corpus-catalog";
 import { corpusProblems } from "./corpus-pilot";
 import { problems, topics, viewTitles } from "./physics";
@@ -63,9 +67,11 @@ test("every Arena, archive and guided problem has an explicit editorial difficul
     // An original Arena problem is rated 500 to 1300. Every imported or older problem is 800 or more.
     if (originalSet.has(problem.id)) assert.ok(Number.isInteger(elo) && elo >= originalMin && elo <= originalMax, problem.id);
     else assert.ok(Number.isInteger(elo) && elo >= 800 && elo <= maxRating, problem.id);
+    // Originals may use steps of 25 (owner decision, 7 December 2026). The exact owner ratings for archive problems
+    // (IPhO A1, archive A1 updates, APhO A2, EuPhO A3) are checked exactly. Every other problem keeps steps of 50.
     const exactArchiveOwnerRating = iphoA1OwnerRatings[problem.id] ?? archiveA1RatingUpdates[problem.id] ?? aphoA2OwnerRatings[problem.id] ?? euphoA3OwnerRatings[problem.id];
-    if (exactArchiveOwnerRating === undefined) assert.equal(elo % 50, 0, problem.id);
-    else assert.equal(elo, exactArchiveOwnerRating, problem.id);
+    if (exactArchiveOwnerRating !== undefined) assert.equal(elo, exactArchiveOwnerRating, problem.id);
+    else assert.equal(elo % (originalSet.has(problem.id) ? 25 : 50), 0, problem.id);
     assert.ok(matchesEstimatedDifficulty(problem.id, ratingBand(elo).id));
     assert.ok(matchesEstimatedDifficulty(problem.id, "all"));
     assert.equal(matchesEstimatedDifficulty(problem.id, "unrated"), false);
@@ -195,8 +201,8 @@ test("owner-set ratings are exactly the owner's file, with their source, and cha
     "arena-the-cosmic-kitchen": 2200, "arena-the-five-fold-collision": 1650, "arena-the-gas-with-elbows": 2100,
     "arena-the-quantum-escape-room": 1950, "arena-the-string-that-answered-back": 1750, "arena-the-three-way-wave-split": 1550,
   }
-  assert.deepEqual(ownerRatings, { ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...aphoA2OwnerRatings, ...euphoA3OwnerRatings })
-  for (const [id, rating] of Object.entries({ ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...aphoA2OwnerRatings, ...euphoA3OwnerRatings })) assert.equal(getEstimatedProblemElo(id), rating, id)
+  assert.deepEqual(ownerRatings, { ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...f2OwnerRatings, ...aphoA2OwnerRatings, ...euphoA3OwnerRatings })
+  for (const [id, rating] of Object.entries({ ...file.ratings, ...arenaRatings, ...beginnerOwnerRatings, ...apho2017OwnerRatings, ...iphoA1OwnerRatings, ...archiveA1RatingUpdates, ...f2OwnerRatings, ...aphoA2OwnerRatings, ...euphoA3OwnerRatings })) assert.equal(getEstimatedProblemElo(id), rating, id)
   assert.equal(Object.keys(arenaRatings).filter((id) => !arena.problems.some((problem) => problem.id === id)).length, 0)
   const reviewed = new Map(difficultyReview.problems.map((problem) => [problem.id, problem.proposed]))
   for (const problem of [...arena.problems, ...catalogProblems].filter((entry) => !(entry.id in ownerRatings))) {
@@ -294,6 +300,39 @@ test("the owner’s A1 updates apply the exact ratings to the 40 existing archiv
     assert.ok(!(id in iphoA1OwnerRatings), id)
     assert.equal(getEstimatedProblemElo(id), rating, id)
   }
+})
+
+// The 20 originals of set F2, batches 09 to 12, imported on 8 December 2026. The owner set these ratings, so each is
+// fixed here, in the original range and in steps of 25.
+const f2Ratings: Readonly<Record<string, number>> = {
+  "arena-crate-on-a-braking-truck": 600, "arena-jeff-on-a-swing": 600, "arena-buoy-in-still-water": 725,
+  "arena-water-jet-on-a-cart": 925, "arena-box-pulled-towards-a-pulley": 1100,
+  "arena-heater-on-a-long-lead": 550, "arena-electron-and-photon-wavelengths": 650, "arena-a-magnet-and-a-ring": 700,
+  "arena-photon-hits-a-free-electron": 900, "arena-sliding-rod-and-capacitor": 1050,
+  "arena-cork-in-a-warm-bottle": 550, "arena-pulses-on-a-stretched-cord": 650, "arena-insulating-a-shed-wall": 700,
+  "arena-driving-towards-a-cliff": 875, "arena-pumping-up-a-tyre": 1150,
+  "arena-parcel-from-a-rising-drone": 550, "arena-lens-mirror-and-pool": 700, "arena-light-through-a-lens-twice": 800,
+  "arena-coin-on-a-speeding-turntable": 975, "arena-light-and-heavy-strings-joined": 1250,
+}
+
+test("the owner's ratings for the 20 originals of set F2 are exact and cover exactly that set", () => {
+  assert.equal(f2OwnerRatingSource, "owner-set, 7 December 2026")
+  assert.deepEqual(f2OwnerRatings, f2Ratings)
+  // The F2 set is exactly the seeds of source files 09 to 12, each an original in the catalogue dated 8 December 2026.
+  const f2Ids = [source09, source10, source11, source12].flat().map((seed) => seed.id)
+  assert.equal(f2Ids.length, 20)
+  for (const id of f2Ids) {
+    const entry = arena.problems.find((problem) => problem.id === id)
+    assert.ok(entry && "original" in entry && entry.original, id)
+    assert.equal(entry.importedOn, "2026-12-08", id)
+  }
+  assert.deepEqual(Object.keys(f2OwnerRatings).sort(), [...f2Ids].sort())
+  for (const [id, rating] of Object.entries(f2OwnerRatings)) {
+    assert.ok(originalSet.has(id), id)
+    assert.equal(getEstimatedProblemElo(id), rating, id)
+    assert.ok(rating >= originalMin && rating <= originalMax && rating % 25 === 0, id)
+  }
+  assert.ok(Object.keys(f2OwnerRatings).every((id) => !readFileSync("lib/problem-archive.ts", "utf8").includes(`"${id}"`)))
 })
 
 test("the APhO A2 expansion adds 13 problems at the exact owner ratings", () => {

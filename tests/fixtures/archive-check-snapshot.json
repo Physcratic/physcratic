@@ -131,6 +131,86 @@
   "cases": 38,
   "digest": "bda0294005bf98b5c1a1a62bef897a48d7a5e1def67a50b5e3552a1cfe37e6de"
  },
+ "arena-crate-on-a-braking-truck": {
+  "cases": 43,
+  "digest": "5bdd6fcd64ca45131c656480f6ab36d1ae16bad7cb6c01d2b370654dc5cff0ea"
+ },
+ "arena-jeff-on-a-swing": {
+  "cases": 44,
+  "digest": "ace306d95397e431b8333b46d5be48ee15aff49cf05b53d027989f02ba1b0cb7"
+ },
+ "arena-buoy-in-still-water": {
+  "cases": 38,
+  "digest": "9acb2f029273a157d22f5fe61b33ad53ccd84e0fcefaa77eb0bf929eb2b241fb"
+ },
+ "arena-water-jet-on-a-cart": {
+  "cases": 43,
+  "digest": "c8b161e90f32981685ed61f31beafced973a0e8a4902d7f06d450ca2da7126e3"
+ },
+ "arena-box-pulled-towards-a-pulley": {
+  "cases": 43,
+  "digest": "2bc983a10c55732bd55cc18a099424bb35b065f3e9a70ef2d63296874a42559c"
+ },
+ "arena-heater-on-a-long-lead": {
+  "cases": 38,
+  "digest": "3e764680a0b40aba657cce7f8c18ead551d6290c5749809e4d301d5e6a2ef0a8"
+ },
+ "arena-a-magnet-and-a-ring": {
+  "cases": 44,
+  "digest": "5b875ce4b1383de6cba3942ca8de4a2d96264b990c61f5b24f6bd058ece00f78"
+ },
+ "arena-sliding-rod-and-capacitor": {
+  "cases": 43,
+  "digest": "9182e6f3ad20ddab809247e72ea1a84550cf7e55833898d0d1d072330479a443"
+ },
+ "arena-electron-and-photon-wavelengths": {
+  "cases": 38,
+  "digest": "9d316077844c3be661e60188d8af78d6ce7f27a26bc181c5bc77588a6a86b572"
+ },
+ "arena-photon-hits-a-free-electron": {
+  "cases": 38,
+  "digest": "45cac6508f0594b062f4109cdd052bf77a1fd54c90c30c89b7bb3a9b11d5c510"
+ },
+ "arena-cork-in-a-warm-bottle": {
+  "cases": 38,
+  "digest": "00ee4e51b873547284ba6d10154e6037185516169c3e43b867f4ed41a1a2f25f"
+ },
+ "arena-pulses-on-a-stretched-cord": {
+  "cases": 44,
+  "digest": "ace306d95397e431b8333b46d5be48ee15aff49cf05b53d027989f02ba1b0cb7"
+ },
+ "arena-insulating-a-shed-wall": {
+  "cases": 38,
+  "digest": "1a5973b848da6cb59b640771ca4a195661479eb2241cf673d7822e94d07d7e5a"
+ },
+ "arena-driving-towards-a-cliff": {
+  "cases": 43,
+  "digest": "2d58ca9a300bc2208e0837582b8241f3da4b61fe5efdb9acae1c86e6c84fcfa4"
+ },
+ "arena-pumping-up-a-tyre": {
+  "cases": 43,
+  "digest": "58b4977a47c434121a6293f97ba9e41c08db42add278692689de2a77cbfebea9"
+ },
+ "arena-parcel-from-a-rising-drone": {
+  "cases": 38,
+  "digest": "f2c90e558b0983d9423e0cb6c0fbe0a87f121aebe8a4263831bde40520f031b7"
+ },
+ "arena-coin-on-a-speeding-turntable": {
+  "cases": 43,
+  "digest": "d713def4773d46b43a21cbe697c8d44fe8fff570677078eb46a2660f7f82af5e"
+ },
+ "arena-lens-mirror-and-pool": {
+  "cases": 44,
+  "digest": "ace306d95397e431b8333b46d5be48ee15aff49cf05b53d027989f02ba1b0cb7"
+ },
+ "arena-light-through-a-lens-twice": {
+  "cases": 38,
+  "digest": "72ec2456a810525a7b537a98465d27c8fdbd343576038bcf7898b81a7e601f17"
+ },
+ "arena-light-and-heavy-strings-joined": {
+  "cases": 38,
+  "digest": "f7201774715de71e04bb45e4a4dc34a0e8be9b0266d2248ba28d71cf8b7d6ff6"
+ },
  "incline": {
   "cases": 11,
   "digest": "b5c864fe18e7b398c72905427c8f71ee25ece6758ec1da3e796a9f8f1f8c646f"

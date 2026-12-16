@@ -1,0 +1,79 @@
+{
+  "problemId": "arena-water-jet-on-a-cart",
+  "version": "993198ec46b4171b8bacc4397f4672805cecad0532c77a324ce8025cccf41174",
+  "parts": [
+    {
+      "id": "a.force",
+      "sourcePart": "a",
+      "label": "Force of the water on the plate",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho",
+        "A",
+        "u",
+        "v"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        },
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.1,
+          "max": 1
+        }
+      ],
+      "help": "Write rho for ρ. ρ, A, u and v are positive, and v is less than u."
+    },
+    {
+      "id": "b.speed",
+      "sourcePart": "b",
+      "label": "Cart speed for the greatest power",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Give the speed in terms of u, which is positive."
+    },
+    {
+      "id": "c.speed",
+      "sourcePart": "c",
+      "label": "Speed the cart approaches",
+      "kind": "numeric",
+      "unit": "m/s",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "arena-photon-hits-a-free-electron",
+  "title": "Photon Hits a Free Electron",
+  "topic": "Modern physics",
+  "tags": [
+    "Relativistic kinematics",
+    "Momentum conservation",
+    "Energy conservation"
+  ],
+  "summary": "An X-ray photon bounces straight back off a free electron. Find its new wavelength and the share the electron takes.",
+  "statement": "An X-ray photon of wavelength $$\\lambda$$ hits a free electron that is at rest. The photon bounces straight back along its line of approach, and the electron moves off forward along the same line. The electron can end up fast, so use relativistic energy and momentum for it. The electron’s mass is $$m$$, the Planck constant is $$h$$ and the speed of light is $$c$$. For numbers use $$h=6.63\\times10^{-34}\\ \\mathrm{J\\,s}$$, $$m=9.11\\times10^{-31}\\ \\mathrm{kg}$$, $$c=3.00\\times10^8\\ \\mathrm{m/s}$$ and $$e=1.60\\times10^{-19}\\ \\mathrm C$$.\n\n## (a)\n\nFind the wavelength $$\\lambda'$$ of the photon after it bounces back, in terms of $$\\lambda$$, $$h$$, $$m$$ and $$c$$.\n\n## (b)\n\nTake $$\\lambda=50\\ \\mathrm{pm}$$. Find the kinetic energy of the electron afterwards, in keV.\n\n## (c)\n\nFor what incident wavelength $$\\lambda$$ does the electron take one third of the incoming photon’s energy? Give $$\\lambda$$ in picometres.",
+  "solution": "## (a)\n\nLet $$E=hc/\\lambda$$ and $$E'=hc/\\lambda'$$ be the photon energies before and after, and $$p$$ the electron’s momentum afterwards. Take forward as positive. The photon’s momentum goes from $$E/c$$ to $$-E'/c$$, so momentum conservation gives\n\n$$pc=E+E'.$$\n\nEnergy conservation, with the electron’s energy $$\\sqrt{p^2c^2+m^2c^4}$$, gives\n\n$$E+mc^2=E'+\\sqrt{p^2c^2+m^2c^4}.$$\n\nMove $$E'$$ to the left, square, and put in $$p^2c^2=(E+E')^2$$:\n\n$$(E-E')^2+2mc^2(E-E')+m^2c^4=(E+E')^2+m^2c^4,$$\n\n$$2mc^2(E-E')=4EE',\\qquad \\frac1{E'}-\\frac1E=\\frac2{mc^2}.$$\n\nMultiply by $$hc$$:\n\n$$\\boxed{\\lambda'=\\lambda+\\frac{2h}{mc}.}$$\n\n## (b)\n\nWith the given constants $$h/(mc)=2.43\\ \\mathrm{pm}$$, so $$\\lambda'=50+4.85=54.85\\ \\mathrm{pm}$$. The electron’s kinetic energy is what the photon lost:\n\n$$K=hc\\left(\\frac1\\lambda-\\frac1{\\lambda'}\\right)=(1.989\\times10^{-25}\\ \\mathrm{J\\,m})\\left(\\frac1{50\\times10^{-12}}-\\frac1{54.85\\times10^{-12}}\\right)=3.52\\times10^{-16}\\ \\mathrm J.$$\n\nDivide by $$e$$ to get electronvolts.\n\n$$\\boxed{K\\approx2.2\\ \\mathrm{keV}.}$$\n\n## (c)\n\nThe electron’s share of the incoming photon’s energy $$E$$ is\n\n$$\\frac{E-E'}{E}=1-\\frac{\\lambda}{\\lambda'}=\\frac{2h/(mc)}{\\lambda+2h/(mc)}.$$\n\nSet this equal to $$\\tfrac13$$. Then $$\\lambda+2h/(mc)=6h/(mc)$$, so $$\\lambda=4h/(mc)$$.\n\nA longer wavelength gives the electron a smaller share. For visible light near $$500\\ \\mathrm{nm}$$ the share is below one part in $$10^5$$. For the one third share the answer is\n\n$$\\boxed{\\lambda=\\frac{4h}{mc}\\approx9.7\\ \\mathrm{pm}.}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "Use conservation of both momentum and energy, with the electron treated relativistically. The photon reverses, so watch the sign of its momentum.",
+      "Momentum gives $$pc=E+E'$$. Energy gives $$E+mc^2=E'+\\sqrt{p^2c^2+m^2c^4}$$. Eliminate $$p$$.",
+      "After squaring you reach $$2mc^2(E-E')=4EE'$$. Divide by $$2mc^2EE'$$ and use $$E=hc/\\lambda$$."
+    ],
+    "b": [
+      "The electron’s kinetic energy is the energy the photon lost in the bounce.",
+      "Find $$\\lambda'$$ from part (a) with $$h/(mc)\\approx2.43\\ \\mathrm{pm}$$. Then compare the two photon energies.",
+      "Work out $$hc(1/\\lambda-1/\\lambda')$$ in joules and divide by $$1.60\\times10^{-19}$$ and then by 1000."
+    ],
+    "c": [
+      "Write the electron’s share of the incoming photon’s energy as a ratio of the wavelengths before and after.",
+      "The share of the incoming energy is $$1-\\lambda/\\lambda'$$, and $$\\lambda'-\\lambda=2h/(mc)$$ from part (a).",
+      "Set $$(2h/mc)/(\\lambda+2h/mc)=1/3$$ and solve for $$\\lambda$$. Then put in $$h/(mc)$$ in picometres."
+    ]
+  }
+}

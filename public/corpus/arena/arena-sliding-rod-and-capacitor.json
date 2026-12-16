@@ -1,0 +1,32 @@
+{
+  "id": "arena-sliding-rod-and-capacitor",
+  "title": "Sliding Rod and Capacitor",
+  "topic": "Electromagnetism",
+  "tags": [
+    "Induction",
+    "Capacitance",
+    "Magnetic braking"
+  ],
+  "summary": "A rod slides on rails and charges a capacitor through a resistor. Find its final speed, the heat and the best capacitor.",
+  "statement": "Two long straight rails lie parallel in a horizontal plane, a distance $$L$$ apart. A uniform magnetic field $$B$$ points vertically through the plane of the rails. At one end the rails are joined through a resistor of resistance $$R$$ in series with a capacitor of capacitance $$C$$, which starts uncharged. A metal rod of mass $$m$$ lies across the rails at right angles to them. The rod is given a speed $$v_0$$ along the rails, away from the resistor end, and is then left to itself. It slides without friction and stays at right angles to the rails. The rails and the rod have no resistance, and the self-inductance of the circuit can be ignored.\n\n## (a)\n\nFind the speed of the rod after a long time. Give it in terms of the quantities defined above.\n\n## (b)\n\nFind the total heat produced in the resistor. Give it in terms of the quantities defined above.\n\n## (c)\n\nTake $$m=0.20\\ \\mathrm{kg}$$, $$B=0.50\\ \\mathrm T$$ and $$L=0.40\\ \\mathrm m$$. Bob may pick any capacitor. Which capacitance $$C$$ makes the energy stored in the capacitor at the end as large as possible? Give $$C$$ in farads.",
+  "solution": "## (a)\n\nThe moving rod has an emf $$BLv$$. A current $$I$$ flows round the circuit and charges the capacitor, and the field pushes on the rod with a force $$BIL$$ against its motion. Newton’s second law for the rod is\n\n$$m\\frac{\\mathrm dv}{\\mathrm dt}=-BLI=-BL\\frac{\\mathrm dq}{\\mathrm dt},$$\n\nwhere $$q$$ is the charge on the capacitor. Integrate from the start to the end:\n\n$$m(v_0-v_f)=BLq_f.$$\n\nThe current stops when the capacitor’s voltage equals the emf, $$q_f/C=BLv_f$$. After that there is no current and no force, so the rod never stops but keeps a steady speed $$v_f$$. Put $$q_f=CBLv_f$$ into the line above:\n\n$$\\boxed{v_f=\\frac{mv_0}{m+CB^2L^2}.}$$\n\n## (b)\n\nAll the energy that is neither kinetic energy of the rod nor stored in the capacitor has become heat in the resistor. Write $$k=CB^2L^2$$, so that $$v_f=mv_0/(m+k)$$. The capacitor stores\n\n$$\\frac{q_f^2}{2C}=\\frac12CB^2L^2v_f^2=\\frac12k\\,v_f^2.$$\n\nSo\n\n$$Q=\\frac12mv_0^2-\\frac12mv_f^2-\\frac12kv_f^2=\\frac12mv_0^2-\\frac12(m+k)\\frac{m^2v_0^2}{(m+k)^2}=\\frac12mv_0^2\\,\\frac{k}{m+k}.$$\n\nThe resistance does not appear. A larger $$R$$ makes the current smaller but makes it last longer, and the total heat comes out the same. Putting back $$k=CB^2L^2$$,\n\n$$\\boxed{Q=\\frac{mv_0^2CB^2L^2}{2(m+CB^2L^2)}.}$$\n\n## (c)\n\nThe energy stored at the end is\n\n$$U=\\frac12k\\,v_f^2=\\frac12\\,\\frac{k\\,m^2v_0^2}{(m+k)^2}.$$\n\nAs a function of $$k$$ this is zero at $$k=0$$ and goes to zero again for large $$k$$, so it has a largest value in between. Setting $$\\mathrm dU/\\mathrm dk=0$$ gives $$(m+k)-2k=0$$, so $$k=m$$, which means\n\n$$C=\\frac{m}{B^2L^2}=\\frac{0.20}{(0.50)^2(0.40)^2}\\ \\mathrm F.$$\n\nWith this choice the capacitor ends up with a quarter of the starting kinetic energy, the rod keeps a quarter, and half becomes heat.\n\n$$\\boxed{C=5.0\\ \\mathrm F.}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "The current stops for good once nothing drives it. When does the capacitor’s voltage cancel the rod’s emf?",
+      "The force on the rod is $$BIL$$ and $$I=\\mathrm dq/\\mathrm dt$$. Integrate Newton’s second law over the whole motion to link the speed lost to the charge that flowed.",
+      "You have $$m(v_0-v_f)=BLq_f$$ and $$q_f=CBLv_f$$. Solve these two for $$v_f$$."
+    ],
+    "b": [
+      "Energy is conserved overall. The heat is the starting kinetic energy minus everything that is left at the end.",
+      "At the end the rod has $$\\tfrac12mv_f^2$$ and the capacitor holds $$q_f^2/(2C)=\\tfrac12CB^2L^2v_f^2$$.",
+      "Subtract both from $$\\tfrac12mv_0^2$$ using $$v_f$$ from part (a). Check whether $$R$$ is left in your answer."
+    ],
+    "c": [
+      "Write the final energy in the capacitor as a function of $$C$$ and look at what happens for very small and very large $$C$$.",
+      "With $$k=CB^2L^2$$ the stored energy is $$\\tfrac12km^2v_0^2/(m+k)^2$$. Find the $$k$$ that makes it largest.",
+      "The best choice is $$k=m$$, so $$C=m/(B^2L^2)$$. Put in the numbers."
+    ]
+  }
+}

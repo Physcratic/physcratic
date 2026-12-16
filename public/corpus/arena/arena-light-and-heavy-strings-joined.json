@@ -1,0 +1,32 @@
+{
+  "id": "arena-light-and-heavy-strings-joined",
+  "title": "Light and Heavy Strings Joined",
+  "topic": "Waves",
+  "tags": [
+    "Standing waves",
+    "String waves",
+    "Boundary conditions"
+  ],
+  "summary": "A string is light on one half and four times heavier on the other. Find its lowest note and the shape of that mode.",
+  "statement": "A string of length $$L$$ is fixed at both ends and held at tension $$T$$. Its left half has mass per unit length $$\\mu$$ and its right half has mass per unit length $$4\\mu$$. The two halves are joined at the middle with a knot of negligible mass. The string vibrates in a plane with small transverse displacements, and gravity and damping can be ignored.\n\n## (a)\n\nSome standing waves on this string have the knot at rest at all times. Find the lowest frequency of such a standing wave, in terms of $$T$$, $$\\mu$$ and $$L$$.\n\n## (b)\n\nTake $$L=1.2\\ \\mathrm m$$, $$T=50\\ \\mathrm N$$ and $$\\mu=2.0\\ \\mathrm{g/m}$$. Find the fundamental frequency of the string, the lowest frequency at which it can vibrate in a standing wave, in hertz.\n\n## (c)\n\nIn the fundamental mode, find the largest displacement anywhere on the light half divided by the largest displacement anywhere on the heavy half.",
+  "solution": "## (a)\n\nThe wave speeds are\n\n$$v_1=\\sqrt{\\frac T\\mu}\\ \\text{on the light half},\\qquad v_2=\\sqrt{\\frac{T}{4\\mu}}=\\frac{v_1}2\\ \\text{on the heavy half}.$$\n\nIf the knot does not move, each half is a string of length $$L/2$$ fixed at both ends, and each must fit a whole number of half wavelengths. The light half allows $$f=n_1v_1/L$$ and the heavy half allows $$f=n_2v_2/L=n_2v_1/(2L)$$. Both are needed at once, so $$n_2=2n_1$$. The lowest is $$n_1=1$$, $$n_2=2$$.\n\n$$\\boxed{f=\\frac1L\\sqrt{\\frac T\\mu}}$$\n\n## (b)\n\nIn the fundamental the knot moves. Measure $$x$$ from the left end. Take wavenumbers $$k_1=\\omega/v_1$$ and $$k_2=\\omega/v_2=2k_1$$. Displacements that vanish at the fixed ends are\n\n$$y_1=A\\sin(k_1x),\\qquad y_2=B\\sin\\big(k_2(L-x)\\big).$$\n\nAt the knot the string is continuous, and since the knot has no mass the net force on it is zero. Equal tension on both sides then means equal slopes:\n\n$$A\\sin\\theta=B\\sin2\\theta,\\qquad Ak_1\\cos\\theta=-Bk_2\\cos2\\theta,\\qquad\\text{with }\\theta=\\frac{k_1L}2.$$\n\nDivide the second by the first and use $$k_2=2k_1$$:\n\n$$\\cot\\theta=-2\\cot2\\theta=-\\frac{\\cot^2\\theta-1}{\\cot\\theta},\\qquad\\cot^2\\theta=\\frac12.$$\n\nThe smallest positive root is $$\\tan\\theta=\\sqrt2$$, so $$\\theta=0.9553$$. Then\n\n$$f=\\frac{k_1v_1}{2\\pi}=\\frac{\\theta v_1}{\\pi L}=\\frac{\\arctan\\sqrt2}{\\pi L}\\sqrt{\\frac T\\mu}.$$\n\nWith $$v_1=\\sqrt{50/0.0020}\\ \\mathrm{m/s}=158\\ \\mathrm{m/s}$$,\n\n$$f=\\frac{(0.9553)(158.1)}{\\pi(1.2)}\\ \\mathrm{Hz}=40\\ \\mathrm{Hz}.$$\n\n$$\\boxed{f=40\\ \\mathrm{Hz}}$$\n\nThis sits between $$v_2/(2L)=33\\ \\mathrm{Hz}$$, the fundamental of a string that is heavy all along, and $$v_1/(2L)=66\\ \\mathrm{Hz}$$, that of a light string. It is well below the $$132\\ \\mathrm{Hz}$$ of part (a).\n\n## (c)\n\nOn the light half, $$k_1x$$ runs from $$0$$ to $$\\theta=0.955$$, which is less than $$\\pi/2$$. So the largest displacement there is at the knot, $$|A|\\sin\\theta$$.\n\nOn the heavy half, $$k_2(L-x)$$ runs from $$0$$ to $$2\\theta=1.91$$, which passes $$\\pi/2$$. So the heavy half holds the antinode, where the displacement is $$|B|$$.\n\nFrom $$\\tan\\theta=\\sqrt2$$ we get $$\\sin\\theta=\\sqrt{2/3}$$ and $$\\cos\\theta=1/\\sqrt3$$. The first matching condition gives $$|B|=|A|\\sin\\theta/\\sin2\\theta$$, so\n\n$$\\frac{|A|\\sin\\theta}{|B|}=\\sin2\\theta=2\\sin\\theta\\cos\\theta=2\\sqrt{\\frac23}\\,\\frac1{\\sqrt3}=\\frac{2\\sqrt2}3.$$\n\n$$\\boxed{\\frac{2\\sqrt2}{3}\\approx0.94}$$\n\nThe heavy half swings slightly more than the light half, with its antinode at a distance $$\\pi/(2k_2)=0.41L$$ from the right end.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "If the knot never moves, each half behaves like a separate string of length $$L/2$$ fixed at both ends.",
+      "The wave speed on the heavy half is half that on the light half. Write the allowed frequencies of each half.",
+      "You need $$n_1v_1/L=n_2v_2/L$$ with whole numbers $$n_1$$ and $$n_2$$. Take the smallest pair that works."
+    ],
+    "b": [
+      "In the fundamental the knot is not at rest. Write a separate sine wave on each half that is zero at its own fixed end.",
+      "At the knot the two waves must have the same displacement and the same slope, because the massless knot can carry no net force.",
+      "With $$\\theta=k_1L/2$$ and $$k_2=2k_1$$ the conditions give $$\\cot\\theta=-2\\cot2\\theta$$. Solve for $$\\tan\\theta$$, then use $$f=\\theta v_1/(\\pi L)$$."
+    ],
+    "c": [
+      "Check whether each half contains an antinode, a point where its sine reaches $$\\pm1$$, or whether its largest displacement is at the knot.",
+      "The phase runs up to $$\\theta=0.955$$ on the light half and up to $$2\\theta=1.91$$ on the heavy half. Compare each with $$\\pi/2$$.",
+      "The light half peaks at the knot, $$A\\sin\\theta$$, and the heavy half peaks at $$B$$. Use $$A\\sin\\theta=B\\sin2\\theta$$ for the ratio."
+    ]
+  }
+}

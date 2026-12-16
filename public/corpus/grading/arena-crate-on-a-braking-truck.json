@@ -1,0 +1,82 @@
+{
+  "problemId": "arena-crate-on-a-braking-truck",
+  "version": "8066721854138a131bdb13329d20432a3f4c40d70228348119f339b6acbcbac7",
+  "parts": [
+    {
+      "id": "a.deceleration",
+      "sourcePart": "a",
+      "label": "Largest deceleration without sliding",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\mu_s",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\mu_s",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write mu_s for μ_s. μ_s and g are positive."
+    },
+    {
+      "id": "b.distance",
+      "sourcePart": "b",
+      "label": "Distance the crate slides along the bed",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v_0",
+        "a",
+        "\\mu_k",
+        "g"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\mu_k",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "g",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Write mu_k for μ_k. The deceleration a is more than μ_k g. All four are positive."
+    },
+    {
+      "id": "c.distance",
+      "sourcePart": "c",
+      "label": "Distance for the given values",
+      "kind": "numeric",
+      "unit": "m",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    }
+  ]
+}

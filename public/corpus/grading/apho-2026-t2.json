@@ -1,0 +1,218 @@
+{
+  "problemId": "apho-2026-t2",
+  "version": "8975775e0f434c0976312c21b7da9631cf50f21412c8dfc15711b296e4e9c5c5",
+  "parts": [
+    {
+      "id": "a.1",
+      "sourcePart": "A.1",
+      "label": "Path difference",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write Delta L_out and compare with the official r dot k_f/k_f. This vector answer is self-review."
+    },
+    {
+      "id": "a.2",
+      "sourcePart": "A.2",
+      "label": "Phase difference",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write Delta phi and compare with the official q dot r. This vector answer is self-review."
+    },
+    {
+      "id": "a.3",
+      "sourcePart": "A.3",
+      "label": "Complex amplitude",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the total complex amplitude and compare with the official f_0(1 + exp(i q dot r)). This complex answer is self-review."
+    },
+    {
+      "id": "a.4",
+      "sourcePart": "A.4",
+      "label": "Intensity of the two electrons",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "f_0",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "f_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use f_0 and x for the dot product q dot r."
+    },
+    {
+      "id": "b.1",
+      "sourcePart": "B.1",
+      "label": "Time averaged intensity in the coherence window",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0",
+        "\\lambda_0",
+        "L_0",
+        "x"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\lambda_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 0.5,
+          "max": 1
+        },
+        {
+          "symbol": "L_0",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 2,
+          "max": 5
+        },
+        {
+          "symbol": "x",
+          "assumptions": [],
+          "min": -5,
+          "max": 5
+        }
+      ],
+      "help": "Use I_0, lambda_0, L_0 and x for q dot r, with |x| at most 2 pi L_0/lambda_0."
+    },
+    {
+      "id": "b.1.out",
+      "sourcePart": "B.1",
+      "label": "Time averaged intensity outside the window",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "I_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "I_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter the intensity for |q dot r| above 2 pi L_0/lambda_0. Use I_0."
+    },
+    {
+      "id": "c.1",
+      "sourcePart": "C.1",
+      "label": "Total charge Q_0",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "R_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Enter Q_0 in terms of rho_0 and R_0."
+    },
+    {
+      "id": "c.2",
+      "sourcePart": "C.2",
+      "label": "Amplitude A_2(q)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "Q_0",
+        "q",
+        "R_0"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "Q_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "q",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "R_0",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use Q_0, q and R_0."
+    },
+    {
+      "id": "c.3",
+      "sourcePart": "C.3",
+      "label": "Intensity ratio I_2/I_1",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio at q = 2/R_0. The official value is e^-2, about 0.14."
+    },
+    {
+      "id": "d.1.a",
+      "sourcePart": "D.1",
+      "label": "Intensity ratio at q_z = pi/(2d)",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio. The official value is about 0.84."
+    },
+    {
+      "id": "d.1.b",
+      "sourcePart": "D.1",
+      "label": "Intensity ratio at q_z = 2 pi/d",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio, taking the limit."
+    },
+    {
+      "id": "e.1",
+      "sourcePart": "E.1",
+      "label": "Intensity ratio I(0.8 t_0)/I(3.6 t_0)",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the ratio."
+    }
+  ]
+}

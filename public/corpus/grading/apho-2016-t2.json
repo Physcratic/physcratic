@@ -1,0 +1,189 @@
+{
+  "problemId": "apho-2016-t2",
+  "version": "ebb2e3f52201d6ba7ef31625b24ac3753f71805d9213e8b8316f723532c7d6d2",
+  "parts": [
+    {
+      "id": "a",
+      "sourcePart": "A",
+      "label": "Matter density rho_m(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "a_0",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_0 for rho_m(t_0), a_0 for a(t_0) and a for a(t)."
+    },
+    {
+      "id": "b",
+      "sourcePart": "B",
+      "label": "Radiation density rho_r(t)",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "\\rho_0",
+        "a_0",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "\\rho_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use rho_0 for rho_r(t_0), a_0 for a(t_0) and a for a(t)."
+    },
+    {
+      "id": "c",
+      "sourcePart": "C",
+      "label": "Exponent gamma",
+      "kind": "numeric",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter gamma in T proportional to a^gamma."
+    },
+    {
+      "id": "d",
+      "sourcePart": "D",
+      "label": "Rate d rho_X/dt",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "v",
+        "\\rho",
+        "p",
+        "a"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "v",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "\\rho",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use v for da/dt, a for a(t), rho for rho_X and p for p_X."
+    },
+    {
+      "id": "e",
+      "sourcePart": "E",
+      "label": "Received power P_r",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "A",
+        "a_e",
+        "P_e",
+        "a_0",
+        "r"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "P_e",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "a_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "r",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use A, P_e, r, a_e for a(t_e) and a_0 for a(t_0)."
+    },
+    {
+      "id": "f",
+      "sourcePart": "F",
+      "label": "Relation for da/dt",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Write the energy relation for the shell and compare with the official form with its integration constant. This is self-review."
+    },
+    {
+      "id": "g",
+      "sourcePart": "G",
+      "label": "Accelerating or decelerating",
+      "kind": "self-review",
+      "unit": "",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Choose (a) or (b) and compare with the official answer, (b) decelerating. This is self-review."
+    }
+  ]
+}

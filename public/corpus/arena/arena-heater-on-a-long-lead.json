@@ -1,0 +1,32 @@
+{
+  "id": "arena-heater-on-a-long-lead",
+  "title": "Heater on a Long Lead",
+  "topic": "Electromagnetism",
+  "tags": [
+    "Electrical power",
+    "Ohm’s law",
+    "Series circuits"
+  ],
+  "summary": "A heater runs through a long extension lead. Find the power it still gets and the lead resistance that cuts it to 64 percent.",
+  "statement": "Bob has an electric heater that gives $$2.3\\ \\mathrm{kW}$$ when it is connected straight to a $$230\\ \\mathrm V$$ supply. He plugs it into the same supply through a long extension lead. The two wires of the lead together have resistance $$r$$. Treat the supply as a steady voltage $$V_0$$ with no internal resistance, and treat the heater as a fixed resistance $$R$$. Ignore any change of resistance with temperature.\n\n## (a)\n\nFind the power delivered to the heater when it runs through the lead. Give it in terms of $$V_0$$, $$R$$ and $$r$$.\n\n## (b)\n\nTake $$V_0=230\\ \\mathrm V$$ and $$r=1.0\\ \\Omega$$. Find the power delivered to the heater, in kilowatts.\n\n## (c)\n\nBob swaps the lead for a longer one. For what value of $$r$$ does the heater give only 64 percent of the power it gives when connected straight to the supply? Give $$r$$ in ohms.",
+  "solution": "## (a)\n\nThe heater and the lead are in series, so the same current flows through both:\n\n$$I=\\frac{V_0}{R+r}.$$\n\nThe power delivered to the heater is $$I^2R$$. Setting $$r=0$$ has to give back $$V_0^2/R$$, the power with no lead, and the result below does.\n\n$$\\boxed{P=\\frac{V_0^2R}{(R+r)^2}.}$$\n\n## (b)\n\nFirst find the heater’s resistance from its power on the bare supply:\n\n$$R=\\frac{V_0^2}{P_0}=\\frac{(230\\ \\mathrm V)^2}{2300\\ \\mathrm W}=23\\ \\Omega.$$\n\nThen\n\n$$P=\\frac{(230\\ \\mathrm V)^2(23\\ \\Omega)}{(24\\ \\Omega)^2}=2112\\ \\mathrm W.$$\n\nFor comparison, the lead itself takes $$I^2r=(9.6\\ \\mathrm A)^2(1.0\\ \\Omega)\\approx92\\ \\mathrm W$$, and the supply gives less in total than before because the total resistance went up.\n\n$$\\boxed{P\\approx2.1\\ \\mathrm{kW}.}$$\n\n## (c)\n\nDivide the result of part (a) by $$V_0^2/R$$:\n\n$$\\frac{P}{P_0}=\\left(\\frac{R}{R+r}\\right)^2=0.64.$$\n\nSo $$R/(R+r)=0.80$$, which gives $$r=R/4$$.\n\nThe power goes as the square of the current, so 64 percent of the power means 80 percent of the current, not 64 percent of it. With $$R=23\\ \\Omega$$ this gives\n\n$$\\boxed{r=\\frac{23\\ \\Omega}{4}\\approx5.8\\ \\Omega.}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "The heater and the two wires of the lead carry the same current. What kind of connection is that?",
+      "The total resistance is $$R+r$$, so the current is $$V_0/(R+r)$$. Only the heater’s share of the power is wanted.",
+      "The power in the heater is $$I^2R$$ with $$I=V_0/(R+r)$$. Square the current and multiply by $$R$$."
+    ],
+    "b": [
+      "You need the heater’s resistance first. Use the power it gives on the bare supply.",
+      "On the bare supply $$P_0=V_0^2/R$$, so $$R=V_0^2/P_0=23\\ \\Omega$$.",
+      "Put $$R=23\\ \\Omega$$ and $$r=1.0\\ \\Omega$$ into $$V_0^2R/(R+r)^2$$ and convert watts to kilowatts."
+    ],
+    "c": [
+      "Compare the power through the lead with the power on the bare supply. Many factors cancel in the ratio.",
+      "The ratio is $$\\left(R/(R+r)\\right)^2$$. Set it equal to 0.64 and take the square root first.",
+      "From $$R/(R+r)=0.80$$ you get $$r=R/4$$. Use $$R=23\\ \\Omega$$."
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "problemId": "arena-driving-towards-a-cliff",
+  "version": "8cfcb23154d97b6100bb1a70a4c82c6c097b4a8572fcac2854536c153d027cf6",
+  "parts": [
+    {
+      "id": "a.frequency",
+      "sourcePart": "a",
+      "label": "Frequency of the echo in still air",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "f",
+        "c",
+        "u"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 300,
+          "max": 400
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 60
+        }
+      ],
+      "help": "u is less than c. f, c and u are positive."
+    },
+    {
+      "id": "b.beat",
+      "sourcePart": "b",
+      "label": "Beat frequency between the horn and its echo",
+      "kind": "numeric",
+      "unit": "Hz",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "c.frequency",
+      "sourcePart": "c",
+      "label": "Frequency of the echo with the wind",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "f",
+        "c",
+        "u",
+        "w"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "c",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 300,
+          "max": 400
+        },
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 60
+        },
+        {
+          "symbol": "w",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 40
+        }
+      ],
+      "help": "The wind blows from the cliff towards the car, and u + w is less than c. f, c, u and w are positive."
+    }
+  ]
+}

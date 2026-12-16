@@ -1,0 +1,56 @@
+{
+  "problemId": "arena-light-through-a-lens-twice",
+  "version": "597e31f461386d47e48d3a0f22dd05a55eeb1af4376d868e6102d22b1e342c2d",
+  "parts": [
+    {
+      "id": "a.distance",
+      "sourcePart": "a",
+      "label": "Distance from the lens to the final image",
+      "kind": "numeric",
+      "unit": "cm",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "b.magnification",
+      "sourcePart": "b",
+      "label": "Final image height divided by object height",
+      "kind": "numeric",
+      "unit": "1",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number, positive for an upright image and negative for an upside down one."
+    },
+    {
+      "id": "c.distance",
+      "sourcePart": "c",
+      "label": "Lens to mirror distance that puts the image on the object",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "u",
+        "f"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "u",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 3,
+          "max": 6
+        },
+        {
+          "symbol": "f",
+          "assumptions": [
+            "positive"
+          ],
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "help": "u is the object distance and f the focal length, with u greater than f. Both are positive."
+    }
+  ]
+}

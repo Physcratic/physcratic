@@ -1,0 +1,37 @@
+{
+  "id": "arena-a-magnet-and-a-ring",
+  "title": "A Magnet and a Ring",
+  "topic": "Electromagnetism",
+  "tags": [
+    "Induction",
+    "Magnetic forces",
+    "Eddy currents"
+  ],
+  "summary": "Four short questions on a magnet falling through a copper ring and a loop pulled across a field strip.",
+  "statement": "Each part below has numbered options. Answer with the number of the option you choose.\n\nA thin copper ring is fixed in a horizontal plane. A bar magnet is held vertically above the centre of the ring, with its north pole pointing down, and is then released. It falls along the axis of the ring, passes through the ring and carries on below it. It never touches the ring. Ignore air resistance and the self-inductance of the ring. Clockwise and anticlockwise are as seen from above.\n\n## (a)\n\nWhile the magnet is above the ring and falling towards it, the current induced in the ring is\n\n1. clockwise.\n2. zero, because the magnet has not reached the ring yet.\n3. anticlockwise.\n4. anticlockwise, and it is largest at the moment the middle of the magnet is level with the ring.\n\n## (b)\n\nThe magnet has passed through the ring and is below it, moving away. Its acceleration is\n\n1. equal to $$g$$, because the current stops once the magnet is through the ring.\n2. less than $$g$$, because the current in the ring now pulls the magnet back up.\n3. greater than $$g$$, because the ring pushes the magnet away as it did on the way in.\n4. greater than $$g$$, because the current in the ring has reversed, so the force on the magnet has reversed too.\n\n## (c)\n\nNow leave the magnet and ring aside. A square loop of wire lies flat on a horizontal table. Over a strip of the table, wider than the loop, there is a uniform vertical magnetic field, and there is no field anywhere else. A hand pulls the loop at a constant speed straight across the strip, at right angles to its edges, from the field-free table into the strip, across it and out the other side. There is no friction. The hand has to exert a horizontal force on the loop\n\n1. at no time, because the speed does not change.\n2. only while the loop is entirely inside the strip, where the flux through it is largest.\n3. forward while the loop goes in, and backward while it comes out.\n4. only while part of the loop is in the strip and part is out.\n\n## (d)\n\nBack to the falling magnet. The ring is replaced by a copper ring of the same diameter made from wire with twice the cross-sectional area. Compare the two rings at the same moment of the fall, with the magnet at the same point above the ring and moving at the same speed. With the thicker ring, the upward magnetic force on the magnet is\n\n1. twice as big, because the current in the ring doubles.\n2. the same, because the emf induced around the ring is the same.\n3. four times as big, because the heating in the ring goes as the current squared.\n4. half as big, because a ring with less resistance has a smaller emf.",
+  "solution": "## (a)\n\nBelow the north pole the magnet’s field points down, away from the pole. As the magnet comes closer, the downward flux through the ring grows. The induced current opposes that change, so it makes an upward field inside the ring. A current that makes an upward field runs anticlockwise as seen from above.\n\nOption 1 has the direction backwards. It comes from making the current’s field point the same way as the magnet’s field, instead of against the change. Option 2 forgets that the flux through the ring changes as soon as the magnet moves, with no contact needed. Option 4 has the right direction but the wrong timing. When the middle of the magnet is level with the ring the flux is at its largest and, for a moment, not changing, so the current is zero there.\n\n$$\\boxed{3}$$\n\n## (b)\n\nBelow the ring the magnet’s field at the ring still points down, but the magnet is moving away, so the downward flux is shrinking. The induced current now runs clockwise and makes a downward field, as if the ring were trying to hold on to the magnet. The ring pulls the magnet back up, and the magnet’s acceleration is less than $$g$$.\n\nThe current has indeed reversed, but the motion relative to the ring has reversed as well. In both halves the force opposes the relative motion, so it points up both times. That is why option 4 fails. Option 3 treats the ring as if it always repels the magnet, and option 1 forgets that the flux keeps changing after the magnet is through.\n\n$$\\boxed{2}$$\n\n## (c)\n\nWhile the loop is wholly outside the strip, or wholly inside it, the flux through it does not change, so there is no emf and no current. The hand needs no horizontal force then. While the loop is going in, the flux grows, and the current in the leading edge, which is in the field, gives a force against the motion. While the loop comes out, the flux shrinks, the current reverses, and now it is the trailing edge that is in the field. The force is again against the motion. So the hand pulls forward both while the loop goes in and while it comes out.\n\nOption 1 forgets the magnetic drag, which the hand has to balance to keep the speed constant. Option 2 confuses a large flux with a changing flux. Option 3 makes the same sign mistake as option 4 of part (b).\n\n$$\\boxed{4}$$\n\n## (d)\n\nThe emf around the ring depends only on how fast the flux changes, which is the same at the matching moment. Twice the cross-sectional area halves the resistance of the ring, so the current doubles. The force between the magnet and the ring is proportional to the current in the ring, so it doubles.\n\nOption 2 forgets that the current, not the emf, sets the force. Option 3 mixes up force with heating power. The heating does double here, since $$\\mathcal E^2/R$$ doubles, but the force is linear in the current. Option 4 has the resistance changing the emf, but the emf is set by the moving magnet alone.\n\n$$\\boxed{1}$$",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "The induced current always opposes the change in flux through the ring, not the flux itself.",
+      "Find which way the magnet’s field points at the ring and whether the flux is growing or shrinking as the magnet falls.",
+      "The downward flux grows, so the ring makes an upward field. Use the right-hand rule to turn that into a direction seen from above."
+    ],
+    "b": [
+      "Ask which way the relative motion of the magnet and the ring goes once the magnet is below the ring.",
+      "The downward flux through the ring is now shrinking. The current reverses, so think about what it does to the magnet.",
+      "In both halves of the fall the force opposes the relative motion. Below the ring the magnet moves away, so the ring pulls it back."
+    ],
+    "c": [
+      "A current flows in the loop only while the flux through the loop changes. When does that happen?",
+      "Split the crossing into stages: going in, wholly inside, coming out. Check the flux change in each.",
+      "The magnetic force always opposes the motion of the loop, so the hand pulls forward in each stage where there is a current."
+    ],
+    "d": [
+      "Separate what depends on the moving magnet, the emf, from what depends on the ring, its resistance.",
+      "A wire with twice the cross-sectional area and the same length has half the resistance.",
+      "The emf is the same, the current doubles, and the force on the magnet is proportional to the current in the ring."
+    ]
+  }
+}

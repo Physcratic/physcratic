@@ -1,0 +1,32 @@
+{
+  "id": "arena-driving-towards-a-cliff",
+  "title": "Driving Towards a Cliff",
+  "topic": "Waves",
+  "tags": [
+    "Doppler effect",
+    "Acoustics",
+    "Sound propagation"
+  ],
+  "summary": "A driver sounds the horn while heading for a cliff face and hears beats with the echo, first in still air and then in wind.",
+  "statement": "Jeff drives at a constant speed $$u$$ straight towards a large flat cliff face, along a road at right angles to it. He holds down his horn, which sounds at frequency $$f$$ in the frame of the car. The speed of sound in still air is $$c$$, and $$u<c$$. Jeff hears the horn directly and also its echo from the cliff. Treat the cliff as a perfect fixed reflector.\n\n## (a)\n\nThe air is still. Find the frequency of the echo that Jeff hears, in terms of $$f$$, $$c$$ and $$u$$.\n\n## (b)\n\nTake $$u=20\\ \\mathrm{m\\,s^{-1}}$$, $$f=400\\ \\mathrm{Hz}$$ and $$c=340\\ \\mathrm{m\\,s^{-1}}$$. Jeff hears beats between the horn and its echo. Find the beat frequency in hertz.\n\n## (c)\n\nOn another day a steady wind blows at speed $$w$$ from the cliff towards the car, along the road, with $$u+w<c$$. The speed of sound relative to the air is still $$c$$. Find the frequency of the echo that Jeff hears now, in terms of $$f$$, $$c$$, $$u$$ and $$w$$.",
+  "solution": "## (a)\n\nTreat it as two steps. First the cliff is a still listener and the car is a moving source. The car follows its own sound, so the crests heading for the cliff are only $$(c-u)/f$$ apart, and the cliff receives\n\n$$f_1=\\frac{fc}{c-u}.$$\n\nThen the cliff sends this frequency back as a still source, and Jeff is a listener moving towards it at $$u$$. He meets crests at the rate $$(c+u)$$ divided by the spacing $$c/f_1$$:\n\n$$\\boxed{f_2=f\\,\\frac{c+u}{c-u}.}$$\n\n## (b)\n\nJeff moves with his horn, so he hears it directly at $$f$$. The echo is at\n\n$$f_2=400\\times\\frac{360}{320}=450\\ \\mathrm{Hz}.$$\n\nThe beat frequency is the difference:\n\n$$\\boxed{f_2-f=50\\ \\mathrm{Hz}.}$$\n\nThe common shortcut $$2fu/c$$ gives $$47\\ \\mathrm{Hz}$$. It only holds when $$u$$ is much less than $$c$$, and here $$u/c$$ is about 6 percent.\n\n## (c)\n\nWork in the frame of the ground. Towards the cliff the sound moves against the wind, at $$c-w$$. Back towards the car it moves with the wind, at $$c+w$$.\n\nThe car sends crests every $$1/f$$ and moves $$u/f$$ between them, so the crests going out are $$(c-w-u)/f$$ apart. They reach the still cliff at speed $$c-w$$, so\n\n$$f_1=f\\,\\frac{c-w}{c-w-u}.$$\n\nThe reflected crests leave the cliff at this rate and travel at $$c+w$$, so they are $$(c+w)/f_1$$ apart. The car runs into them at the closing speed $$c+w+u$$:\n\n$$\\boxed{f_2=f\\,\\frac{(c-w)(c+w+u)}{(c-w-u)(c+w)}.}$$\n\nWith $$w=0$$ this goes back to part (a). For the numbers of part (b) and a wind of $$10\\ \\mathrm{m\\,s^{-1}}$$ it gives $$450.1\\ \\mathrm{Hz}$$. The wind slows the sound one way and speeds it up the other, and to first order in $$w$$ the two effects cancel.",
+  "original": true,
+  "importedOn": "2026-12-08",
+  "hints": {
+    "a": [
+      "Split the echo into two Doppler shifts: one with the cliff as a listener, then one with the cliff as a source.",
+      "On the way out the car chases its own sound, so the crests are $$(c-u)/f$$ apart. On the way back Jeff runs into the crests at $$c+u$$.",
+      "The cliff hears $$fc/(c-u)$$. Multiply that by $$(c+u)/c$$ for a listener moving towards a still source."
+    ],
+    "b": [
+      "Which frequency does Jeff hear straight from the horn? He and the horn move together.",
+      "He hears the horn at $$f$$ and the echo at the result of part (a). Beats come at the difference of the two.",
+      "Work out $$400\\times360/320$$ and subtract $$400\\ \\mathrm{Hz}$$. Do not use the small speed shortcut here."
+    ],
+    "c": [
+      "Work in the ground frame. The wind changes how fast the sound moves over the ground, and the change is different each way.",
+      "Out to the cliff the sound moves at $$c-w$$ and the crests are $$(c-w-u)/f$$ apart. Back to the car it moves at $$c+w$$.",
+      "The cliff hears $$f(c-w)/(c-w-u)$$. The car meets the returning crests at closing speed $$c+w+u$$, with spacing $$(c+w)/f_1$$."
+    ]
+  }
+}

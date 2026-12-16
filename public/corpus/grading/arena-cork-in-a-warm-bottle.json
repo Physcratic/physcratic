@@ -1,0 +1,66 @@
+{
+  "problemId": "arena-cork-in-a-warm-bottle",
+  "version": "cb689b85ba322499f41539ce9ff9bce9a034c0025c46569419ff1f259c932305",
+  "parts": [
+    {
+      "id": "a.temperature",
+      "sourcePart": "a",
+      "label": "Temperature at which the cork starts to move",
+      "kind": "expression",
+      "unit": "",
+      "symbols": [
+        "T_1",
+        "F",
+        "p_0",
+        "A"
+      ],
+      "symbolConditions": [
+        {
+          "symbol": "T_1",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "F",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "p_0",
+          "assumptions": [
+            "positive"
+          ]
+        },
+        {
+          "symbol": "A",
+          "assumptions": [
+            "positive"
+          ]
+        }
+      ],
+      "help": "Use T_1 for the starting temperature and p_0 for the outside pressure. All four are positive."
+    },
+    {
+      "id": "b.temperature",
+      "sourcePart": "b",
+      "label": "Temperature for the given values",
+      "kind": "numeric",
+      "unit": "K",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter the result in the displayed unit, without a unit suffix."
+    },
+    {
+      "id": "c.fraction",
+      "sourcePart": "c",
+      "label": "Fraction of the molecules that leave",
+      "kind": "numeric",
+      "unit": "1",
+      "symbols": [],
+      "symbolConditions": [],
+      "help": "Enter a number between 0 and 1, as a decimal or a fraction."
+    }
+  ]
+}
