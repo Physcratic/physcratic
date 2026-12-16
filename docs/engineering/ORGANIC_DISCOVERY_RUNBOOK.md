@@ -127,7 +127,7 @@ The local integration carries the accepted [Phase 2B.2 implementation and recove
 3. Verify effective Production serving-role privileges, including the moderation check and fingerprint lookup. Exercise fail-closed reads with the actual serving binding in a separately approved qualification environment.
 4. Qualify hosted concurrency, cold-query latency, timeouts, connection queues and resource consumption for sitemap planning and shard reads, AI discovery, browse and the authored reader.
 5. Verify CDN cache headers, withdrawal and moderation propagation, actual HTTP status, metadata and Flight responses on the serving path. Verify genuine Google and Bing crawler access, including the official sitemap during community outages.
-6. Obtain separate owner authorization for discovery activation. IndexNow remains a later phase. Publishing any of the five guides requires a separate editorial release decision.
+6. Obtain separate owner authorization for discovery activation. Qualify both the build and serving configuration because the flag determines whether the library and topic directories prerender. IndexNow remains a later phase. Publishing any of the five guides requires a separate editorial release decision.
 7. Keep the homepage recording behind `homeClassRecordingReleaseApproved = false`. The release requires owner permission to show the recording and any required participant permissions, verified anonymous embedded playback, and owner editorial approval. The logged-out request reached a Drive large-file warning. Playback still needs a real logged-out browser check. A separately reviewed source change is required to expose the section and its scoped frame permission.
 
 ## Baseline and release procedure

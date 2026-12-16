@@ -165,8 +165,12 @@ try {
   ok(await page.locator('main a[href^="/problems/topics/"]').count() === 6, "six no-JS topic links");
   ok(await page.getByRole("navigation", { name: "Problems by topic", exact: true }).getByRole("link").count() === 6, "secondary topic anchors remain available without JavaScript");
   ok(await page.locator(`a[href^="${recording}"], iframe[src^="${recording}"]`).count() === 0, "recording stays hidden without JavaScript");
-  await page.getByRole("link", { name: "Solve problem", exact: true }).click();
-  ok(page.url() === `${origin}/dashboard/problems/${arena[0].id}`, "no-JS practice navigation");
+  const practiceUrl = `${origin}/dashboard/problems/${arena[0].id}`;
+  await Promise.all([
+    page.waitForURL(practiceUrl),
+    page.getByRole("link", { name: "Solve problem", exact: true }).press("Enter"),
+  ]);
+  ok(page.url() === practiceUrl, "no-JS keyboard practice navigation");
   await context.close();
   const defaultContext = await browser.newContext();
   await defaultContext.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
