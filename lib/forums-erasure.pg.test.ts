@@ -717,14 +717,18 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         db = runtime = undefined;
         await control.query(`CREATE DATABASE ${recovery} WITH TEMPLATE ${name} OWNER ${ownerRole} ALLOW_CONNECTIONS false`);
         await control.query(`REVOKE CONNECT ON DATABASE ${recovery} FROM PUBLIC`);
+        const { rows: [isolatedCatalogue] } = await control.query(`
+          SELECT NOT datallowconn AS fenced, NOT has_database_privilege($1,oid,'CONNECT') AS denied
+          FROM pg_database WHERE datname=$2`,[login,recovery]);
+        assert.deepEqual(isolatedCatalogue,{ fenced:true,denied:true });
         await control.query(`ALTER DATABASE ${recovery} ALLOW_CONNECTIONS true`);
+        await assertCheckpointFenced();
         const currentSource = owned(name);
         db = currentSource;
         restored = owned(recovery);
         const isolated = checkpointClient = await restored.connect();
         const query = isolated.query.bind(isolated);
         const checkpoint: HarnessDatabase = { query, connect:async () => ({ query, release() {} }) };
-        await assertCheckpointFenced();
         const checkpointIdentity = await identifyForumDatabase(checkpoint);
         const checkpointSha256 = hash(JSON.stringify({ identity:checkpointIdentity, source:sourceIdentity,
           scopes:originals.map(item=>item.original.intent) }));
