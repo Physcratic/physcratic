@@ -1,3 +1,15 @@
+## Contest integration verification (17 December 2026)
+
+Local commit `05cbab26` combines #495 and #512. Frozen install, offline safety, type generation, type checking, zero-warning lint, production build, five Open Graph probes and all four release configurations passed on Node 22.24. The build without database settings logged Better Auth schema warnings. The HTTP matrix ran against a disposable loopback database.
+
+All 43 focused contracts, eight component tests and six PostgreSQL checks passed. The 50-player burst preserved 51 receipts including one recovered write and rejected all eight queued late attempts. The two-second close window exercises the deadline before the three-second lock timeout. A separate contention test exercises the timeout. The rated fixture recovered the same receipt while finalization ran, counted four marks once and changed Elo from 1200 to 1232 exactly once. Chromium covered pauses, cancellation, receipt recovery, reduced motion, account isolation and keyboard publication and withdrawal on desktop and phone widths.
+
+The broad Windows suites reported 15 server failures and one component failure, including path, shell and file-byte checks. The separate Desktop spacing and typography baselines report differences against this checkout outside the two integrated contest components. No baselines changed. Verify Linux CI and resolve outstanding failures before merge. No live rollout.
+
+## Contest submission feedback (14 December 2026)
+
+Verified `a2536d50` against disposable PostgreSQL and isolated Chromium. All 21 focused server checks and 12 browser scenarios passed. The local production build, typecheck, lint and offline safety checks passed. The broad Windows run reported 16 server and two component failures. Public release and the hosted contest rehearsal are separate.
+
 ## Coaching page audit fixes (14 December 2026)
 
 - **Checked first.** All eight items reproduced on main before any edit.

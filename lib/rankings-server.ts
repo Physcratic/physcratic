@@ -9,7 +9,7 @@ import {
   type RankingsResponse,
 } from "./rankings";
 
-export function createRankingsService(database: typeof db) {
+export function createRankingsService(database: typeof db, source: "local-fixture" | "publication" = "publication") {
   return async function getRankings({
     search,
     page,
@@ -18,7 +18,8 @@ export function createRankingsService(database: typeof db) {
       database
         .selectDistinctOn([contestRatings.userId], {
           userId: contestRatings.userId,
-          handle: contestRatings.publicHandle,
+          handle: (source === "publication" ? sql<string | null>`(select p.handle from contest_ranking_publication p
+            where p.user_id = ${contestRatings.userId} and p.consent_version = 1)` : sql<string | null>`${contestRatings.publicHandle}`).as("published_handle"),
           rating: contestRatings.rating,
           change: contestRatings.change,
           updatedAt: contestRatings.createdAt,
@@ -29,7 +30,10 @@ export function createRankingsService(database: typeof db) {
         })
         .from(contestRatings)
         .innerJoin(contests, eq(contests.id, contestRatings.contestId))
-        .where(and(eq(contests.published, true), eq(contests.rated, true)))
+        .where(and(eq(contests.published, true), eq(contests.rated, true),
+          source === "publication" ? sql`jsonb_array_length(${contests.problemIds}) > 0 and not exists (
+            select 1 from jsonb_array_elements_text(${contests.problemIds}) as problems(id)
+            where id is null or id not like 'arena-rated-%')` : undefined))
         .orderBy(
           asc(contestRatings.userId),
           desc(contestRatings.createdAt),

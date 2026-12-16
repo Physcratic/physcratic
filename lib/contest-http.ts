@@ -41,10 +41,8 @@ export async function contestHandler(
         { error: "The request timed out. Please retry." },
         408,
       );
-    console.error(
-      "Contest operation failed",
-      error instanceof Error ? error.message : "Unknown database error",
-    );
+    // Driver messages can include SQL parameters such as private submissions.
+    console.error("Contest operation failed");
     return contestReply(
       { error: "Contests are temporarily unavailable. Please retry." },
       503,

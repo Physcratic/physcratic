@@ -1,3 +1,11 @@
+## Contest release integration (17 December 2026)
+
+Review the combined #495 and #512 changes from local commit `05cbab26`. The disposable database rehearsal now races receipt recovery against scheduled Elo finalization. Recheck Linux CI before any merge. Follow the [competition release checklist](COMPETITION_RELEASE_CHECKLIST.md) for isolated hosted rehearsal, runtime grants, scheduled job and failure notification, approved rated content, and independent release decisions. No rollout is authorized.
+
+## Contest submission feedback (14 December 2026)
+
+Implemented in `a2536d50`. Review the contest-room interaction and concurrency checks on the PR head. Reconcile this main-based change with the separate contest release candidate before a hosted rehearsal. No migration or provider setup is required for this change.
+
 ## Google sign-in ingress diagnostic (14 December 2026)
 
 Prepare the [operator-only ingress diagnostic](GOOGLE_INGRESS_DIAGNOSTIC.md) on a separate draft after Vercel telemetry could not expose the effective forwarded headers. Reuse the existing G5.2 database and hostname evidence. Keep Google off while the bounded hosted window remains subject to separate approval.
@@ -11,6 +19,10 @@ Owner requests shorter variable-value help and removal of three redundant calcul
 Follow the [Production execution runbook](GOOGLE_SIGN_IN_RELEASE.md) after exact-head CI and separate owner approvals. Use the accepted 0019 v3 installer and final G5.2 v2 verifier. Keep Google off through the serving smoke and privacy publication. Retain the individual-user rate policy and defer classroom admission.
 
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
+
+## 12 December 2026 competition release candidate
+
+Contest discovery, participation, ratings and rankings have separate release controls. The [release checklist](COMPETITION_RELEASE_CHECKLIST.md) records rehearsal evidence, migration requirements and hosted verification. Production operations require separate owner approval.
 
 Keep the 45 frozen registry entries unchanged. When the existing reviewer demonstration flag is enabled, derive a stable integer from 5 to 10 from the canonical problem ID for a published authored problem missing from the registry. Apply only after the existing publication-qualified statistics read. No database writes, no changes to actual totals, no changes to Preview/local seed behaviour or flags. Widen the reviewer response schema only, and test stable range, registry precedence, publication gating and OFF state. Branch `chatgpt/reviewer-favourites-new-publications` from `9fc2a1a`. Updated active API checksum and dependent manifest. Local execution unavailable, exact-head CI required before merge. No hosted changes.
 

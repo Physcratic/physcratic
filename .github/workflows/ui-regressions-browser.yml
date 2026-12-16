@@ -80,6 +80,8 @@ jobs:
         run: node --import tsx tests/checkbox-radius.browser.mjs
       - name: Contest session
         run: node --import tsx tests/contest-session.browser.mjs
+      - name: Ranking consent and scheduled contest cancellation
+        run: node tests/competition-publication.browser.mjs
       - name: Olympiad host flags
         env:
           BROWSER_SCREENSHOTS: ${{ runner.temp }}/olympiad-host-flags

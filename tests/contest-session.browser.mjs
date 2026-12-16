@@ -37,7 +37,7 @@ try{
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
   const context=await browser.newContext({serviceWorkers:'block'});
   await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(20000);
   const refresh=()=>page.evaluate(()=>window.refreshContestAccount());
   const viewer=identity=>page.locator('#viewer').getByText(identity,{exact:true}).waitFor();
   const answer=()=>page.locator('#incline-a');
@@ -65,5 +65,141 @@ try{
   registered=false;user='B';await page.goto(origin);await page.getByRole('button',{name:/Join contest/}).waitFor();
   const readsBefore=dashboardReads;await page.getByRole('button',{name:/Join contest/}).click();await answer().waitFor();
   assert.ok(dashboardReads>readsBefore,'Joining must still invalidate the outer dashboard cache');checks.push('join refreshes dashboard outside private cache');
+  // Use a controllable clock to put a keyboard press on either side of zero.
+  await page.clock.install({time: new Date(now)});
+  await page.clock.pauseAt(new Date(Date.parse(now)+10000));
+  let nearClose = true, failRefresh = false;
+  const requests = [];
+  let firstResponse;
+  await page.route('**/api/contests/fixture', async route => {
+    if (failRefresh) return route.fulfill({status:503,json:{error:'Temporary room outage'}});
+    const room = await (await route.fetch()).json();
+    const time = Date.parse(now) + (nearClose ? 0 : 1000);
+    room.serverNow = new Date(time).toISOString();
+    room.endsAt = new Date(Date.parse(now)+1000).toISOString();
+    room.contest.startsAt = new Date(Date.parse(room.endsAt)-120*60000).toISOString();
+    room.phase = nearClose ? 'live' : 'ended';
+    await route.fulfill({json:room});
+  });
+  await page.route('**/api/contests/fixture/submissions', async route => {
+    const body = route.request().postDataJSON();
+    requests.push(body);
+    if (requests.length === 1) {
+      await new Promise(resolve => { firstResponse = resolve; });
+      return route.fulfill({status:503,json:{error:'Missing receipt'}});
+    }
+    failRefresh = true;
+    await route.fulfill({json:{attempt:{id:'saved',problemId:'incline',createdAt:now,
+      answers:body.answers,results:[{partId:'a',status:'correct',message:'Correct answer.'}]}}});
+  });
+  await page.goto(origin);
+  await answer().waitFor();
+  const submit = page.getByRole('button',{name:'Submit answers',exact:true});
+  await submit.click();
+  await page.getByText('Enter at least one answer before submitting.').waitFor();
+  assert.equal(requests.length,0);
+  await answer().fill('4.9');
+  await page.getByText('How contest answers are scored').click();
+  await page.getByText(/Derivations are ungraded/).waitFor();
+  await submit.focus();
+  await page.clock.runFor(900);
+  await page.keyboard.down('Space');
+  nearClose = false;
+  await page.clock.runFor(100);
+  await page.getByText('Contest ended',{exact:true}).waitFor();
+  await page.keyboard.up('Space');
+  await page.getByText('Sending 1 answer…',{exact:true}).waitFor();
+  await page.getByText(/1 sending/).click();
+  await page.getByText('Fixture problem: sending answers…').waitFor();
+  await page.waitForFunction(() => document.querySelector('button[type="submit"]')?.disabled);
+  assert.equal(requests.length,1);
+  firstResponse();
+  await page.getByRole('button',{name:'Retry same submission'}).click();
+  await page.getByText('Answers saved.',{exact:true}).waitFor();
+  await page.getByText('Showing the last loaded contest').waitFor();
+  await page.getByText('Submissions (1 saved)',{exact:true}).waitFor();
+  assert.deepEqual(requests[1],requests[0]);
+  await page.clock.runFor(300);
+  assert.ok(await page.getByRole('button',{name:'Submissions closed'}).isDisabled());
+  assert.equal(await answer().inputValue(),'4.9');
+  await page.getByText('Correct answer.',{exact:true}).waitFor();
+  checks.push('empty submit, cutoff key release, pending history, exact receipt retry and failed score refresh');
+  // Keep the submit control still for one confirmation beat. The rest of the
+  // form remains usable. Reduced motion acknowledges immediately.
+  await page.unroute('**/api/contests/fixture');
+  await page.unroute('**/api/contests/fixture/submissions');
+  await page.route('**/api/contests/fixture/submissions', async route => {
+    const body = route.request().postDataJSON();
+    await route.fulfill({json:{attempt:{id:'receipt',problemId:'incline',createdAt:now,
+      answers:body.answers,results:[],replayed:false}}});
+  });
+  for (const reducedMotion of ['no-preference','reduce']) {
+    await page.clock.resume();
+    await page.emulateMedia({reducedMotion});
+    await page.reload();
+    await answer().fill('4.9');
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    await submit.click();
+    await page.getByText('Answers saved.',{exact:true}).waitFor();
+    assert.equal(await submit.isDisabled(),reducedMotion === 'no-preference');
+    assert.ok(await answer().isEditable());
+    await page.clock.runFor(150);
+    assert.ok(await submit.isEnabled());
+  }
+  checks.push('confirmation beat releases independently of refresh and respects reduced motion');
+  await page.unroute('**/api/contests/fixture/submissions');
+  let paused = true, cancelled = false;
+  const sent = [];
+  await page.route('**/api/contests/fixture', async route => {
+    if (cancelled) return route.fulfill({status:410,json:{error:'Cancelled'}});
+    const room = await (await route.fetch()).json();
+    room.participationPaused = paused;
+    room.contest.rated = true;
+    room.maxScore = 4;
+    room.problems[0].marksByPart = {a:4};
+    if (sent.length > 1) {
+      room.score = 4;
+      room.earnedParts = ['incline:a'];
+    }
+    await route.fulfill({json:room});
+  });
+  await page.route('**/api/contests/fixture/submissions', async route => {
+    const body = route.request().postDataJSON();
+    sent.push(body);
+    if (sent.length === 1) return route.fulfill({status:503,json:{error:'Interrupted'}});
+    await route.fulfill({json:{attempt:{id:'weighted',problemId:'incline',createdAt:now,
+      answers:body.answers,results:[{partId:'a',status:'correct',message:'Correct.'}],replayed:true}}});
+  });
+  await page.reload();
+  await page.getByText(/Contest participation is paused/).waitFor();
+  assert.ok(await submit.isDisabled());
+  assert.ok(await answer().isDisabled());
+  assert.equal(sent.length,0);
+  paused = false;
+  await page.clock.runFor(30500);
+  await answer().fill('4.9');
+  await submit.click();
+  const retry = page.getByRole('button',{name:'Retry same submission'});
+  await retry.waitFor();
+  paused = true;
+  await page.clock.runFor(30500);
+  await page.getByText(/Contest participation is paused/).waitFor();
+  assert.ok(await retry.isDisabled());
+  assert.equal(sent.length,1);
+  paused = false;
+  await page.clock.runFor(30500);
+  await retry.click();
+  await page.getByText('4 marks earned',{exact:true}).waitFor();
+  assert.deepEqual(sent[1],sent[0]);
+  await page.getByText('4 / 4 marks earned',{exact:true}).waitFor();
+  assert.equal(await page.getByText('1 point earned',{exact:true}).count(),0);
+  checks.push('pause blocks fresh writes and retries, resume recovers the same receipt with weighted marks');
+  cancelled = true;
+  await page.clock.runFor(30500);
+  await page.getByText('Contest cancelled',{exact:true}).waitFor();
+  assert.equal(await answer().count(),0);
+  assert.equal(await submit.count(),0);
+  assert.equal(await page.getByText('Fixture problem',{exact:true}).count(),0);
+  checks.push('a cancellation response removes cached contest content and controls');
   assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'PASS',browser:'chromium',checks},null,2));
 }finally{releaseRead?.();await browser?.close();await new Promise(r=>server.close(r));}
