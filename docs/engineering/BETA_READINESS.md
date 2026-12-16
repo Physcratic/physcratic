@@ -2322,3 +2322,7 @@ The draft PR records exact owner ratings, catalogue preservation, local reader v
 ## Organic discovery Phase 2B.1 closeout (13 December 2026)
 
 The Phase 2B.1 source checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`, tree `6d0fe7063c12abec5e55b5fa6aed8b33c7e951ad`. All 48 pinned recovery inputs verify from committed blobs. An extra character in the exported checksum line reproduces both reported export mismatches. The Git-generated patch and recorded qualification evidence match the accepted checkpoint. Phase 2B.2 continues on a separate local branch. [Discovery design and release gates](ORGANIC_DISCOVERY_PHASE_2B.md)
+
+## Phase 3A Indonesia editorial revision (14 December 2026)
+
+The OSN Fisika draft now covers the verified 2026 stage limits, the April 2026 training report, the July delegation announcement and a practice progression from OSN-K to international papers. Both national guides remain unpublished. All 118 focused Learn, discovery and sitemap checks passed. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)

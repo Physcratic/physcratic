@@ -5,6 +5,11 @@ import { startPreparing } from "./guides/start-preparing";
 import { howToUsePhyscratic } from "./guides/how-to-use-physcratic";
 import { howToWriteAProblem } from "./guides/how-to-write-a-problem";
 import { mechanicsProblemSolving } from "./guides/mechanics-problem-solving";
+import { osnPhysicsIndonesia } from "./guides/osn-physics-indonesia-ipho";
+import { usPhysicsSelection } from "./guides/f-ma-usapho-us-ipho";
+import { indiaPhysicsSelection } from "./guides/nsep-inpho-india-ipho";
+import { ukPhysicsSelection } from "./guides/bpho-uk-ipho";
+import { thailandPhysicsSelection } from "./guides/posn-thailand-physics-olympiad-ipho";
 import { withReadingMinutes } from "./reading";
 import type { Article } from "./types";
 
@@ -20,6 +25,11 @@ export const articles: Article[] = [
   howToUsePhyscratic,
   howToWriteAProblem,
   mechanicsProblemSolving,
+  osnPhysicsIndonesia,
+  usPhysicsSelection,
+  indiaPhysicsSelection,
+  ukPhysicsSelection,
+  thailandPhysicsSelection,
 ].map(withReadingMinutes);
 
 export const publishedArticles: Article[] = articles.filter((a) => a.published);
@@ -30,8 +40,8 @@ export function findArticle(slug: string): Article | null {
 
 /** The muted line at the end of every guide that points readers to the coaching page. */
 export const COACHING_LINE = {
-  lead: "Want a coach who has sat these exams?",
-  linkLabel: "Meet our medallist coaches.",
+  lead: "Looking for help with your preparation?",
+  linkLabel: "Meet our Physics Olympiad medallist coaches.",
   href: "/coaching",
 } as const;
 
