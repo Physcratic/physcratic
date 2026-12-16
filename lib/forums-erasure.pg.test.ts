@@ -4,9 +4,9 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import test from "node:test";
 import { join } from "node:path";
 import { installForumFixture, forumFixtureGrant } from "../scripts/forums-persistence/disposable";
-import { executeForumRecovery, identifyForumDatabase, persistForumIntent, verifyForumRecovery, type ForumPlan } from "../scripts/forums-recovery/disposable";
+import { ForumRecoveryConnection, identifyForumDatabase, persistForumIntent, type ForumPlan, type VerifiedForumRecovery } from "../scripts/forums-recovery/disposable";
 import { setTimeout as delay } from "node:timers/promises";
-import { Client, Pool, type PoolClient } from "pg";
+import { Client, Pool, type QueryResult, type QueryResultRow } from "pg";
 import { forumContentReview } from "./forums-moderation-policy";
 
 const connection = process.env.AUTHORING_TEST_DATABASE_URL;
@@ -19,7 +19,8 @@ const unarmed = { code: "P0027" };
 type Entry = { relation: string; action: string; digest: string; key: (string | number)[] };
 type Plan = ForumPlan;
 type Permit = { plan: Plan; intent: string; proof: (string | null)[] };
-type HarnessDatabase = Pick<Pool,"query"> & { connect: () => Promise<Pick<PoolClient,"query"|"release">> };
+type HarnessQuery = <Row extends QueryResultRow = QueryResultRow>(sql: string, values?: unknown[]) => Promise<QueryResult<Row>>;
+type HarnessDatabase = { query: HarnessQuery; connect: () => Promise<{ query: HarnessQuery; release: () => void }> };
 
 test("canonical 0029 and Forums erasure compose only in a disposable database", { skip: !connection }, async t => {
   const target = new URL(connection!);
@@ -60,7 +61,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
     try { await assert.rejects(client.connect(), expected); }
     finally { await client.end(); }
   };
-  let db: Pool | undefined, runtime: Pool | undefined, restored: Pool | undefined;
+  let db: Pool | undefined, runtime: Pool | undefined;
   try {
     await control.query(`CREATE ROLE ${ownerRole} NOLOGIN; CREATE ROLE ${login} LOGIN NOINHERIT PASSWORD '${password}'`);
     await control.query(`CREATE DATABASE ${name} OWNER ${ownerRole}`);
@@ -160,7 +161,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         subject, scope.subjectFingerprint, scope.emailSha256, hash(randomUUID()), new Date(Date.now() - 1000),
       ]);
     };
-    const arm = async (pool: HarnessDatabase, subject: string, id: string, proof: (string | null)[], kind: Plan["kind"],
+    const preparePermit = async (pool: HarnessDatabase, subject: string, id: string, proof: (string | null)[], kind: Plan["kind"],
       approval: boolean | Pick<Plan, "inventory" | "reviewedRows"> = false,
       custody?: (plan: Plan) => Promise<string>, compareReference = true): Promise<Permit> => {
       const scope = await call(pool, "account_deletion_arm_scope", [id]);
@@ -172,9 +173,14 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         canonicalScope: scope.scopeSha256 };
       if (custody) plan.custodySha256 = await custody(plan);
       const intent = (await pool.query("SELECT encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') AS digest", [plan])).rows[0].digest;
-      await call(pool, "account_deletion_arm", [id, subject, scope.scopeSha256, intent, new Date(Date.now() + 180_000)]);
       return { plan, intent, proof };
     };
+    const armPrepared = async (pool: HarnessDatabase, permit: Permit) => {
+      const { plan, intent } = permit;
+      await call(pool, "account_deletion_arm", [plan.caseId, plan.subject, plan.canonicalScope, intent, new Date(Date.now() + 180_000)]);
+      return permit;
+    };
+    const arm = async (...args: Parameters<typeof preparePermit>) => armPrepared(args[0], await preparePermit(...args));
     const apply = async (pool: HarnessDatabase, permit: Permit) => (await pool.query(execute, [permit.plan, ...permit.proof])).rows[0].value;
     const absent = async (pool: HarnessDatabase, subject: string) => {
       assert.equal((await pool.query(`SELECT EXISTS(SELECT FROM "user" WHERE id=$1)
@@ -645,7 +651,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
     await t.test("a pre-erasure checkpoint stays fenced through ordinary and exceptional reconciliation", async () => {
       await mkdir(join(process.cwd(),"work"),{ recursive:true });
       const custodyDir = await mkdtemp(join(process.cwd(),"work/forums-custody-"));
-      let checkpointClient: PoolClient | undefined;
+      let recoveryConnection: ForumRecoveryConnection | undefined;
       try {
         const originals = [];
         const sourceIdentity = await identifyForumDatabase(source);
@@ -725,8 +731,10 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         await assertCheckpointFenced();
         const currentSource = owned(name);
         db = currentSource;
-        restored = owned(recovery);
-        const isolated = checkpointClient = await restored.connect();
+        assert.throws(() => Reflect.construct(ForumRecoveryConnection, [control, ownerRole]));
+        const recoveryUrl = new URL(target);
+        recoveryUrl.pathname = "/" + recovery;
+        const isolated = recoveryConnection = await ForumRecoveryConnection.connect(recoveryUrl.href, ownerRole);
         const query = isolated.query.bind(isolated);
         const checkpoint: HarnessDatabase = { query, connect:async () => ({ query, release() {} }) };
         const checkpointIdentity = await identifyForumDatabase(checkpoint);
@@ -746,6 +754,7 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
         const { privateKey, publicKey } = generateKeyPairSync("ed25519");
 
         const reviewerSha256 = createHash("sha256").update(publicKey.export({type:"spki",format:"der"})).digest("hex");
+        let previous: { reviewed: VerifiedForumRecovery; permit: Permit } | undefined;
         for (const { original, root, independent, otherRoot, soleRoot, sharedReport, sharedSnapshot, addPath, heldPath, seal } of originals) {
           const { subject, caseId, kind } = original.plan;
           const late = await addPath(currentSource,false);
@@ -774,8 +783,18 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
             FROM account_deletion_outbox j LEFT JOIN account_deletion_pending_upload h USING(provider,pathname)
             WHERE j.deletion_id=$1 ORDER BY j.pathname`,[caseId])).rows;
           assert.deepEqual(sourcePaths.map(path=>path.pathname).sort(),[heldPath,late].sort());
-          const approval = { version:1, target:await identifyForumDatabase(checkpoint), checkpointSha256,
+          await call(checkpoint, "account_deletion_disarm", [caseId, original.intent]);
+          const prior = (await checkpoint.query("SELECT reason FROM forum_fixture.moderation_case WHERE id=$1", [sharedReport.id])).rows[0];
+          await checkpoint.query("UPDATE forum_fixture.moderation_case SET reason='Changed synthetic review' WHERE id=$1", [sharedReport.id]);
+          await assert.rejects(preparePermit(checkpoint, subject, caseId, original.proof, kind, committed.plan), { code:"ERR_ASSERTION" });
+          await checkpoint.query("UPDATE forum_fixture.moderation_case SET reason=$2 WHERE id=$1", [sharedReport.id,prior.reason]);
+          const reconciled = await preparePermit(checkpoint, subject, caseId, original.proof, kind, committed.plan, seal(checkpoint,"restore"));
+          assert.notEqual(reconciled.plan.canonicalScope, original.plan.canonicalScope);
+          assert.notEqual(reconciled.intent, original.intent);
+
+          const approval = { version:2, target:await identifyForumDatabase(checkpoint), checkpointSha256,
             sourceIntent:sourceProof, sourceReceipt,custodySha256:committed.plan.custodySha256,
+            successorIntent:reconciled.intent, successorCanonicalScope:reconciled.plan.canonicalScope,
             sourcePaths:sourcePaths.map(path=>({ ...path, disposition:path.held ? "held" : "external-pending",
               reference:path.held ? "synthetic held generation" : "independently tracked synthetic cleanup" })),
             tallyReferences:[], expiresAt:new Date(Date.now()+60_000).toISOString() };
@@ -785,31 +804,58 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
           // Recovery uses only the independently read-back backup.
           await rm(join(custodyDir,`${kind}-source.enc`));
           const verifyOptions = { approval:bytes,signature,reviewer:publicKey,reviewerSha256,checkpointSha256,backup };
-          await assert.rejects(verifyForumRecovery(checkpoint,{ ...verifyOptions, approval:Buffer.from(JSON.stringify({ ...approval, sourcePaths:[] })) }));
-          await assert.rejects(verifyForumRecovery(checkpoint,{ ...verifyOptions, checkpointSha256:hash("different checkpoint") }));
-          const reviewed = await verifyForumRecovery(checkpoint,verifyOptions);
-          await call(checkpoint, "account_deletion_disarm", [caseId, original.intent]);
-          const shared = (await checkpoint.query("SELECT reason FROM forum_fixture.moderation_case WHERE id=$1", [sharedReport.id])).rows[0];
-          await checkpoint.query("UPDATE forum_fixture.moderation_case SET reason='Changed synthetic review' WHERE id=$1", [sharedReport.id]);
-          await assert.rejects(arm(checkpoint, subject, caseId, original.proof, kind, reviewed.plan, seal(checkpoint,"restore")), { code:"ERR_ASSERTION" });
-          await checkpoint.query("UPDATE forum_fixture.moderation_case SET reason=$2 WHERE id=$1", [sharedReport.id,shared.reason]);
-          const reconciled = await arm(checkpoint, subject, caseId, original.proof, kind, reviewed.plan, seal(checkpoint,"restore"));
-          assert.notEqual(reconciled.plan.canonicalScope, original.plan.canonicalScope);
-          assert.notEqual(reconciled.intent, original.intent);
+          await assert.rejects(isolated.verify({ ...verifyOptions, approval:Buffer.from(JSON.stringify({ ...approval, sourcePaths:[] })) }));
+          await assert.rejects(isolated.verify({ ...verifyOptions, checkpointSha256:hash("different checkpoint") }));
+          const wrongScope = Buffer.from(JSON.stringify({ ...approval, successorCanonicalScope:hash("different successor scope") }));
+          await assert.rejects(isolated.verify({ ...verifyOptions, approval:wrongScope, signature:sign(null,wrongScope,privateKey) }),
+            /Approved successor scope differs/);
+          const reviewed = await isolated.verify(verifyOptions);
+          await assert.rejects(isolated.execute({} as VerifiedForumRecovery,reconciled.plan,reconciled.proof), /was not verified/);
+          await checkpoint.query("BEGIN");
+          await assert.rejects(isolated.execute(reviewed,reconciled.plan,reconciled.proof), /requires an idle connection/);
+          await checkpoint.query("ROLLBACK");
+          await armPrepared(checkpoint, reconciled);
           if (kind === "exceptional") {
-            await assert.rejects(apply(checkpoint, reconciled), denied);
+            await assert.rejects(isolated.execute(reviewed,reconciled.plan,reconciled.proof), denied);
             await approve(checkpoint, reconciled);
           }
+          await assert.rejects(isolated.execute(reviewed,{ ...reconciled.plan, custodySha256:hash("different successor custody") },reconciled.proof),
+            /Approved successor intent differs/);
+          await assert.rejects(isolated.execute(reviewed,{ ...reconciled.plan, canonicalScope:hash("different successor scope") },reconciled.proof),
+            /Approved successor scope differs/);
+          if (kind === "ordinary") {
+            // Inject an unexpected obligation after the canonical executor has
+            // written to the outbox, then check that the entire mutation rolls back.
+            await checkpoint.query(`
+              CREATE FUNCTION forum_fixture.synthetic_extra_cleanup() RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+               IF pg_trigger_depth()=1 THEN
+                INSERT INTO public.account_deletion_outbox(deletion_id,provider,pathname)
+                VALUES(NEW.deletion_id,NEW.provider,NEW.pathname||'.unexpected');
+               END IF;
+               RETURN NEW;
+              END $$;
+              CREATE TRIGGER synthetic_extra_cleanup AFTER INSERT ON public.account_deletion_outbox
+                FOR EACH ROW EXECUTE FUNCTION forum_fixture.synthetic_extra_cleanup()
+            `);
+            await assert.rejects(isolated.execute(reviewed,reconciled.plan,reconciled.proof), { code:"ERR_ASSERTION" });
+            assert.equal((await checkpoint.query('SELECT count(*)::int AS count FROM public."user" WHERE id=$1',[subject])).rows[0].count,1);
+            assert.equal((await checkpoint.query("SELECT count(*)::int AS count FROM public.account_deletion_outbox WHERE deletion_id=$1",[caseId])).rows[0].count,0);
+            await checkpoint.query("DROP TRIGGER synthetic_extra_cleanup ON public.account_deletion_outbox; DROP FUNCTION forum_fixture.synthetic_extra_cleanup()");
+          }
           const recoveryStarted = performance.now();
-          const recovered = await executeForumRecovery(checkpoint,reviewed,reconciled.plan,reconciled.proof);
+          const executing = isolated.execute(reviewed,reconciled.plan,reconciled.proof);
+          await assert.rejects(isolated.execute(reviewed,reconciled.plan,reconciled.proof), /already in use/);
+          const recovered = await executing;
+          previous = { reviewed, permit:reconciled };
           const firstCommit = performance.now() - recoveryStarted;
-          assert.deepEqual(await executeForumRecovery(checkpoint,reviewed,reconciled.plan,reconciled.proof), recovered);
+          assert.deepEqual(await isolated.execute(reviewed,reconciled.plan,reconciled.proof), recovered);
           t.diagnostic(`${kind} isolated reconcile committed in ${firstCommit.toFixed(1)} ms with exact replay in ${(performance.now() - recoveryStarted - firstCommit).toFixed(1)} ms`);
           await absent(checkpoint, subject);
           assert.equal((await checkpoint.query("SELECT count(*)::int AS count FROM account_deletion_pending_upload WHERE pathname=$1",[heldPath])).rows[0].count,1);
           assert.deepEqual((await checkpoint.query("SELECT pathname,state FROM account_deletion_outbox WHERE deletion_id=$1",[recovered.deletionId])).rows,
             [{pathname:heldPath,state:"pending"}]);
-          assert.equal(reviewed.approval.sourcePaths.find(path=>path.pathname===late)?.disposition,"external-pending");
+          assert.equal(approval.sourcePaths.find(path=>path.pathname===late)?.disposition,"external-pending");
           assert.equal(await call(checkpoint,"forum_fixture.verify_forum_visibility",[]),true);
           assert.equal((await checkpoint.query("SELECT score FROM forum_fixture.post WHERE id=$1", [otherRoot])).rows[0].score, 0);
           const rootRow = (await checkpoint.query("SELECT author_id,body FROM forum_fixture.post WHERE id=$1", [root])).rows[0];
@@ -820,13 +866,21 @@ test("canonical 0029 and Forums erasure compose only in a disposable database", 
           assert.equal((await checkpoint.query("SELECT state FROM forum_fixture.moderation_case WHERE id=$1", [sharedReport.id])).rows[0].state, "open");
         }
         await assertCheckpointFenced({ code:"55000" });
+        assert.ok(previous);
+        const { rows: [{ pid }] } = await checkpoint.query("SELECT pg_backend_pid() AS pid");
+        await checkpoint.query("BEGIN");
+        const interrupted = assert.rejects(checkpoint.query("SELECT pg_sleep(5)"));
+        await control.query("SELECT pg_terminate_backend($1,5000)", [pid]);
+        await interrupted;
+        await assert.rejects(isolated.execute(previous.reviewed,previous.permit.plan,previous.permit.proof), /connection was lost/);
+        await assertCheckpointFenced({ code:"55000" });
       } finally {
-        checkpointClient?.release();
+        await recoveryConnection?.close();
         await rm(custodyDir,{ recursive:true,force:true });
       }
     });
   } finally {
-    await Promise.all([db?.end(), runtime?.end(), restored?.end()]);
+    await Promise.all([db?.end(), runtime?.end()]);
     for (const database of [recovery, name]) await control.query(`DROP DATABASE IF EXISTS ${database}`);
     for (const role of [erasureRole, maintenanceRole, login, ownerRole]) await control.query(`DROP ROLE IF EXISTS ${role}`);
     await control.end();

@@ -17,16 +17,26 @@ export async function qualifyForumAuthority(t: TestContext, owner: Pool, issuer:
   await owner.query('INSERT INTO public."session"(id,"userId",token,"expiresAt","createdAt","updatedAt") VALUES($1,$2,$3,now()+interval \'1 hour\',now(),now())',
     [session, carol, token]);
   await owner.query("INSERT INTO public.community_staff(user_id,role) VALUES($1,'admin') ON CONFLICT (user_id) DO UPDATE SET role='admin'", [carol]);
-  const issue = async (executor: PoolClient, operation: string, args: unknown[], bearer: string = token) => {
-    const { rows: [identity] } = await executor.query("SELECT pg_backend_pid() AS pid, pg_current_xact_id()::text AS xid");
+  const challenge = async (executor: PoolClient, operation: string, args: unknown[], bearer: string = token) => {
+    const canonical = JSON.stringify(args);
+    const { rows: [identity] } = await executor.query<{ pid: number; xid: string; binding_context: Buffer }>(
+      "SELECT * FROM forum_fixture.forum_proof_context($1,$2)", [operation, canonical],
+    );
     const proof = randomBytes(32);
     const digest = createHash("sha256").update(proof).digest();
-    const binding = createHash("sha256").update(digest).update(`${identity.pid}:${identity.xid}:${operation}:${bearer}`).digest();
-    const canonical = JSON.stringify(args);
-    const result = await issuer.query(issueSql, [session, binding, digest, identity.pid, identity.xid, operation, canonical]);
-    assert.equal(result.rows[0].retry, 0);
-    return { proof, digest, args: [proof, operation, canonical] };
+    const binding = createHash("sha256").update(digest).update(identity.binding_context).update(bearer).digest();
+    return { proof, digest, args: [proof, operation, canonical],
+      issue: [session, binding, digest, identity.pid, identity.xid, operation, canonical] };
   };
+  const issue = async (executor: PoolClient, operation: string, args: unknown[], bearer: string = token) => {
+    const proof = await challenge(executor, operation, args, bearer);
+    const result = await issuer.query(issueSql, proof.issue);
+    assert.equal(result.rows[0].retry, 0);
+    return proof;
+  };
+  const reservations = async () => (await owner.query(
+    "SELECT coalesce(sum(used),0)::int AS count FROM forum_admission.bucket WHERE account_id=$1",[carol],
+  )).rows[0].count;
 
   await t.test("restricted LOGINs deny actor-only, cross-role and raw access", async () => {
     for (const role of [member, staff, issuer, reader, admission]) {
@@ -37,16 +47,49 @@ export async function qualifyForumAuthority(t: TestContext, owner: Pool, issuer:
       await assert.rejects(role.query("SELECT body FROM forum_fixture.moderation_evidence"), denied);
       await assert.rejects(role.query("SELECT forum_admission.reserve('private',NULL,$1)", [bob]), denied);
     }
+    for (const role of [member, staff, issuer, reader]) {
+      await assert.rejects(role.query("SELECT forum_admission.reserve_account('private',$1,$2)",[session,randomBytes(32)]),denied);
+    }
     await assert.rejects(member.query(issueSql, [session, randomBytes(32), randomBytes(32), 1, "1", "viewer", '[]']), denied);
     await assert.rejects(issuer.query(consumeSql, [randomBytes(32), "viewer", JSON.stringify([target, null])]), denied);
     await assert.rejects(staff.query(consumeSql, [randomBytes(32), "viewer", JSON.stringify([target, null])]), denied);
     assert.ok(Array.isArray((await reader.query("SELECT forum_fixture.feed('all','new',1,NULL,NULL,NULL) AS value")).rows[0].value));
   });
 
+  await t.test("account admission verifies session possession and commits one reservation independently", async () => {
+    const connection = await admission.connect();
+    const reserve = "SELECT forum_admission.reserve_account($1,$2,$3) AS wait";
+    const original = await reservations();
+    try {
+      await connection.query("BEGIN");
+      const { rows:[context] } = await connection.query("SELECT current_database() AS database, pg_current_xact_id()::text AS xid");
+      const binding = createHash("sha256").update(`forum-admission-v1:${context.database}:${context.xid}:mutation:${token}`).digest();
+      for (const args of [["mutation", bob, binding], ["private", session, binding], ["mutation", session,randomBytes(32)]]) {
+        await connection.query("SAVEPOINT invalid");
+        await assert.rejects(connection.query(reserve,args), denied);
+        await connection.query("ROLLBACK TO SAVEPOINT invalid");
+      }
+      assert.equal((await connection.query(reserve,["mutation",session,binding])).rows[0].wait,0);
+      assert.equal(await reservations(),original);
+      await connection.query("SAVEPOINT duplicate");
+      await assert.rejects(connection.query(reserve,["mutation",session,binding]), denied);
+      await connection.query("ROLLBACK TO SAVEPOINT duplicate");
+      await connection.query("COMMIT");
+      assert.equal(await reservations(),original+1);
+      await connection.query("BEGIN");
+      await connection.query("SELECT pg_current_xact_id()");
+      await assert.rejects(connection.query(reserve,["mutation",session,binding]), denied);
+    } finally {
+      await connection.query("ROLLBACK");
+      connection.release();
+    }
+  });
+
   await t.test("mutation rollback restores consumption and a new transaction requires a fresh proof", async () => {
     const writer = await member.connect();
     const request = randomUUID(), title = "Synthetic proof-bound post", body = "Synthetic content";
     const args = [request, "physics", title, body, forumContentReview(title, body), "local"];
+    const charges = await reservations();
     try {
       await writer.query("BEGIN");
       const first = await issue(writer, "create_post", args);
@@ -66,6 +109,7 @@ export async function qualifyForumAuthority(t: TestContext, owner: Pool, issuer:
         [request, carol])).rows[0].count, 1);
       assert.equal((await owner.query("SELECT count(*)::int AS count FROM forum_fixture.authorization_proof WHERE digest=ANY($1)",
         [[first.digest, next.digest]])).rows[0].count, 0);
+      assert.equal(await reservations(),charges,"proof issuance and execution never reserve account admission");
     } finally {
       await writer.query("ROLLBACK");
       writer.release();
@@ -79,6 +123,7 @@ export async function qualifyForumAuthority(t: TestContext, owner: Pool, issuer:
       const proof = await issue(executor, "moderation_read", [true, null, null, null]);
       assert.equal((await owner.query("SELECT count(*)::int AS count FROM forum_fixture.authorization_proof WHERE digest=$1", [proof.digest])).rows[0].count, 1);
       await assert.rejects(staff.query(consumeSql, proof.args), denied);
+      await assert.rejects(member.query(consumeSql, proof.args), denied);
       for (const changed of [JSON.stringify([true, target, null, null]), JSON.stringify([false, null, null, null])]) {
         await executor.query("SAVEPOINT changed");
         await assert.rejects(executor.query(consumeSql, [proof.proof, "moderation_read", changed]), denied);
@@ -91,6 +136,36 @@ export async function qualifyForumAuthority(t: TestContext, owner: Pool, issuer:
       await executor.query("COMMIT");
       assert.equal((await owner.query("SELECT count(*)::int AS count FROM forum_fixture.authorization_proof WHERE digest=$1", [proof.digest])).rows[0].count, 0);
       await assert.rejects(executor.query(consumeSql, proof.args), denied);
+    });
+
+    await t.test("the issuer rejects argument, audience and generation substitution before creating a proof", async () => {
+      await executor.query("BEGIN");
+      try {
+        const ticket = await challenge(executor, "moderation_read", [true,null,null,null]);
+        for (const args of [[true,target,null,null], [false,null,null,null]]) {
+          await assert.rejects(issuer.query(issueSql,[...ticket.issue.slice(0,6),JSON.stringify(args)]),denied);
+        }
+        const { rows:[wrong] } = await owner.query<{ context: Buffer }>(`
+          SELECT forum_fixture.proof_context_digest(d.oid,g.generation,(current_database()||'_member')::name,
+            $1,$2,'moderation_read',sha256(convert_to($3::jsonb::text,'UTF8'))) AS context
+          FROM pg_database d CROSS JOIN forum_fixture.proof_generation g WHERE d.datname=current_database()`,
+        [ticket.issue[3],ticket.issue[4],ticket.issue[6]]);
+        const wrongAudience = [...ticket.issue];
+        wrongAudience[1] = createHash("sha256").update(ticket.digest).update(wrong.context).update(token).digest();
+        await assert.rejects(issuer.query(issueSql,wrongAudience),denied);
+        await assert.rejects(issuer.query(issueSql,[...ticket.issue.slice(0,5),"set_vote",ticket.issue[6]]),denied);
+        const { rows:[generation] } = await owner.query("SELECT generation FROM forum_fixture.proof_generation");
+        await owner.query("UPDATE forum_fixture.proof_generation SET generation=gen_random_uuid()");
+        await assert.rejects(issuer.query(issueSql,ticket.issue),denied);
+        await owner.query("UPDATE forum_fixture.proof_generation SET generation=$1",[generation.generation]);
+        assert.equal((await owner.query("SELECT count(*)::int AS count FROM forum_fixture.authorization_proof WHERE digest=$1",
+          [ticket.digest])).rows[0].count,0);
+        assert.equal((await issuer.query(issueSql,ticket.issue)).rows[0].retry,0);
+        assert.equal((await executor.query(consumeSql,ticket.args)).rows[0].value.role,"admin");
+        await executor.query("COMMIT");
+      } finally {
+        await executor.query("ROLLBACK");
+      }
     });
 
     await t.test("issuer refuses a caller that already holds its account lock", async () => {

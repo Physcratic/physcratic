@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { createCipheriv, createDecipheriv, createHash, randomBytes, verify, type KeyObject } from "node:crypto";
 import { closeSync, fsyncSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import type { Pool, PoolClient } from "pg";
+import { Client, type QueryResult, type QueryResultRow } from "pg";
 
 const header = Buffer.from("Physcratic disposable Forums intent v1\n");
 const maxBytes = 64 * 1024 * 1024;
 const checksum = (value: Buffer) => createHash("sha256").update(value).digest("hex");
-type Database = Pick<Pool | PoolClient, "query">;
+type Database = {
+  query<Row extends QueryResultRow = QueryResultRow>(sql: string, values?: unknown[]): Promise<QueryResult<Row>>;
+};
 export type ForumEntry = { relation: string; key: (number | string)[]; action: string; digest: string };
 export type ForumPlan = {
   subject: string;
@@ -99,10 +101,12 @@ export async function identifyForumDatabase(db: Database): Promise<DatabaseIdent
 }
 
 type Reconciliation = {
-  version: 1;
+  version: 2;
   target: DatabaseIdentity;
   checkpointSha256: string;
   sourceIntent: string;
+  successorIntent: string;
+  successorCanonicalScope: string;
   custodySha256: string;
   sourceReceipt: { deletionId: string };
   sourcePaths: Array<SourcePath & { disposition: "restore-outbox" | "held" | "external-pending"; reference: string }>;
@@ -110,7 +114,7 @@ type Reconciliation = {
   expiresAt: string;
 };
 
-export async function verifyForumRecovery(db: Database, input: {
+async function verifyForumRecovery(db: Client, input: {
   approval: Buffer; signature: Buffer; reviewer: KeyObject; reviewerSha256: string;
   checkpointSha256: string; backup: Copies["backup"];
 }) {
@@ -118,7 +122,9 @@ export async function verifyForumRecovery(db: Database, input: {
   assert.equal(checksum(input.reviewer.export({ type: "spki", format: "der" })), input.reviewerSha256);
   assert.ok(verify(null, input.approval, input.reviewer, input.signature), "Independent Forum approval is invalid");
   const approval = JSON.parse(input.approval.toString("utf8")) as Reconciliation;
-  assert.equal(approval.version, 1);
+  assert.equal(approval.version, 2);
+  assert.match(approval.successorIntent, /^[a-f0-9]{64}$/);
+  assert.match(approval.successorCanonicalScope, /^[a-f0-9]{64}$/);
   assert.ok(Number.isFinite(Date.parse(approval.expiresAt)) && Date.parse(approval.expiresAt) > Date.now(), "Recovery approval expired");
   assert.match(input.checkpointSha256, /^[a-f0-9]{64}$/);
   assert.equal(approval.checkpointSha256, input.checkpointSha256);
@@ -134,6 +140,9 @@ export async function verifyForumRecovery(db: Database, input: {
     SELECT encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') AS digest
   `, [plan]);
   assert.equal(source.digest, approval.sourceIntent);
+  const { rows: [target] } = await db.query("SELECT public.account_deletion_arm_scope($1) AS scope", [intent.plan.caseId]);
+  assert.equal(target.scope.subject, intent.plan.subject);
+  assert.equal(target.scope.scopeSha256, approval.successorCanonicalScope, "Approved successor scope differs");
   const { rows: [row] } = await db.query("SELECT public.account_deletion_scope($1) AS scope", [intent.plan.subject]);
   assert.equal(row.scope.subjectFingerprint, intent.subjectFingerprint);
   assert.deepEqual(row.scope.tallyReferences, intent.tallyReferences);
@@ -168,9 +177,13 @@ export async function verifyForumRecovery(db: Database, input: {
 // A trusted disposable operator has already rearmed the verified plan with the
 // new permit epoch and acquired any current exceptional approvals. Keep the
 // connection pinned across fence check, disposition and commit.
-export async function executeForumRecovery(db: Database, reviewed: Awaited<ReturnType<typeof verifyForumRecovery>>,
+async function executeForumRecovery(db: Client, reviewed: Awaited<ReturnType<typeof verifyForumRecovery>>,
   restoredPlan: ForumPlan, proof: (string | null)[]) {
   const { plan, approval } = reviewed;
+  const encodedPlan = JSON.stringify(restoredPlan);
+  const credentials = [...proof];
+  // Hash and execute the same immutable input, even if the caller reuses its plan object.
+  restoredPlan = JSON.parse(encodedPlan) as ForumPlan;
   assert.equal(restoredPlan.subject, plan.subject);
   assert.equal(restoredPlan.caseId, plan.caseId);
   assert.equal(restoredPlan.kind, plan.kind);
@@ -182,7 +195,13 @@ export async function executeForumRecovery(db: Database, reviewed: Awaited<Retur
     await db.query("BEGIN");
     await db.query("SELECT forum_fixture.assert_forum_fence()");
     assert.deepEqual(await identifyForumDatabase(db), approval.target);
-    const { rows: [row] } = await db.query("SELECT forum_fixture.erase_account($1,$2,$3,$4) AS receipt", [restoredPlan,...proof]);
+    assert.equal(restoredPlan.canonicalScope, approval.successorCanonicalScope, "Approved successor scope differs");
+    const { rows: [successor] } = await db.query(
+      "SELECT encode(sha256(convert_to($1::jsonb::text,'UTF8')),'hex') AS digest", [encodedPlan],
+    );
+    assert.equal(successor.digest, approval.successorIntent, "Approved successor intent differs");
+    assert.ok(Date.parse(approval.expiresAt) > Date.now(), "Recovery approval expired");
+    const { rows: [row] } = await db.query("SELECT forum_fixture.erase_account($1,$2,$3,$4) AS receipt", [encodedPlan,...credentials]);
     assert.equal(row.receipt.deletionId, approval.sourceReceipt.deletionId);
     const { rows: obligations } = await db.query(`
       SELECT j.provider,j.pathname,h.provider IS NOT NULL AS held,j.state,
@@ -198,10 +217,94 @@ export async function executeForumRecovery(db: Database, reviewed: Awaited<Retur
       assert.equal(item.held, source.held);
       assert.equal(item.hold_sha256, source.hold_sha256);
     }
+    assert.ok(Date.parse(approval.expiresAt) > Date.now(), "Recovery approval expired");
     await db.query("COMMIT");
     return row.receipt;
   } catch(error) {
-    await db.query("ROLLBACK");
+    await db.query("ROLLBACK").catch(() => {});
     throw error;
+  }
+}
+
+const verifiedRecovery = Symbol("verifiedForumRecovery");
+export type VerifiedForumRecovery = { readonly [verifiedRecovery]: true };
+
+// Own one direct client. Neither pool checkout nor reconnect can substitute
+// another backend for a verified context, including after a lost commit response.
+export class ForumRecoveryConnection {
+  readonly #client: Client;
+  readonly #verified = new WeakMap<VerifiedForumRecovery, Awaited<ReturnType<typeof verifyForumRecovery>>>();
+  #busy = false;
+  #lost = false;
+
+  private constructor(connectionString: string, ownerRole: string) {
+    const url = new URL(connectionString);
+    assert.match(url.protocol, /^postgres(?:ql)?:$/);
+    assert.equal(url.hostname, "127.0.0.1");
+    assert.match(url.pathname, /^\/forum_fixture_[0-9a-f]{32}$/);
+    assert.equal(url.search + url.hash, "");
+    assert.match(ownerRole, /^forum_owner_[0-9a-f]{32}$/);
+    this.#client = new Client({ connectionString, options: "-c role=" + ownerRole,
+      statement_timeout: 5000, connectionTimeoutMillis: 3000 });
+    this.#client.on("error", () => { this.#lost = true; });
+    this.#client.on("end", () => { this.#lost = true; });
+  }
+
+  static async connect(connectionString: string, ownerRole: string) {
+    const connection = new ForumRecoveryConnection(connectionString, ownerRole);
+    try {
+      await connection.#client.connect();
+      return connection;
+    } catch (error) {
+      await connection.#client.end();
+      throw error;
+    }
+  }
+
+  async #exclusive<T>(work: () => Promise<T>): Promise<T> {
+    assert.ok(!this.#lost, "Forum recovery connection was lost or closed");
+    assert.ok(!this.#busy, "Forum recovery connection is already in use");
+    this.#busy = true;
+    try {
+      return await work();
+    } finally {
+      this.#busy = false;
+    }
+  }
+
+  query<Row extends QueryResultRow = QueryResultRow>(sql: string, values?: unknown[]) {
+    return this.#exclusive(() => this.#client.query<Row>(sql, values));
+  }
+
+  verify(input: Parameters<typeof verifyForumRecovery>[1]) {
+    return this.#exclusive(async () => {
+      assert.equal(this.#client.getTransactionStatus(), "I", "Forum recovery requires an idle connection");
+      await this.#client.query("BEGIN");
+      try {
+        const reviewed = await verifyForumRecovery(this.#client, input);
+        await this.#client.query("COMMIT");
+        const context: VerifiedForumRecovery = Object.freeze({ [verifiedRecovery]: true });
+        this.#verified.set(context, reviewed);
+        return context;
+      } catch (error) {
+        await this.#client.query("ROLLBACK").catch(() => {});
+        throw error;
+      }
+    });
+  }
+
+  execute(context: VerifiedForumRecovery, plan: ForumPlan, proof: (string | null)[]) {
+    return this.#exclusive(() => {
+      assert.equal(this.#client.getTransactionStatus(), "I", "Forum recovery requires an idle connection");
+      const reviewed = this.#verified.get(context);
+      assert.ok(reviewed, "Forum recovery context was not verified on this connection");
+      return executeForumRecovery(this.#client, reviewed, plan, proof);
+    });
+  }
+
+  async close() {
+    assert.ok(!this.#busy, "Forum recovery connection is already in use");
+    this.#lost = true;
+    await this.#client.end();
   }
 }

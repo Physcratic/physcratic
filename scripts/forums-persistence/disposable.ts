@@ -6,10 +6,10 @@ const fixture = (name: string) => new URL(`../../tests/fixtures/forums-${name}.s
 export const forumFixtureRoutines = {
   read: ["forum_fixture.feed(text,text,integer,integer,timestamptz,uuid)", "forum_fixture.thread(uuid)",
     "forum_fixture.replies(uuid,uuid,integer,timestamptz,uuid)"],
-  member: ["forum_fixture.use_forum_proof(bytea,text,jsonb)"],
-  staff: ["forum_fixture.use_forum_proof(bytea,text,jsonb)"],
+  member: ["forum_fixture.use_forum_proof(bytea,text,jsonb)", "forum_fixture.forum_proof_context(text,jsonb)"],
+  staff: ["forum_fixture.use_forum_proof(bytea,text,jsonb)", "forum_fixture.forum_proof_context(text,jsonb)"],
   issuer: ["forum_fixture.issue_forum_proof(text,bytea,bytea,integer,xid8,text,jsonb)"],
-  admit: ["forum_admission.reserve_network(text,text)"],
+  admit: ["forum_admission.reserve_network(text,text)", "forum_admission.reserve_account(text,text,bytea)"],
   erase: ["forum_fixture.erase_forum_standard(jsonb,text,text,text)"],
   maint: ["forum_fixture.erase_forum_maintenance(jsonb,text,text,text)"],
 } as const;

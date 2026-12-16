@@ -13,14 +13,14 @@ export function forumAuthorization(issuer: Pool, member: Pool, staff: Pool): For
     const staffOperation = operation === "moderation_read" && args[0] === true ||
       operation === "moderation_write" && !["report", "appeal"].includes((args[1] as { op: string }).op);
     return withForumTransaction(staffOperation ? staff : member, async executor => {
-      const { rows: [target] } = await executor.query<{ pid: number; xid: string }>(
-        "SELECT pg_backend_pid() AS pid, pg_current_xact_id()::text AS xid",
+      const canonical = JSON.stringify(args);
+      const { rows: [target] } = await executor.query<{ pid: number; xid: string; binding_context: Buffer }>(
+        "SELECT * FROM forum_fixture.forum_proof_context($1,$2)", [operation, canonical],
       );
       const proof = randomBytes(32);
       const digest = createHash("sha256").update(proof).digest();
       // Use an issue-specific binding so the Better Auth bearer never reaches either SQL connection.
-      const binding = createHash("sha256").update(digest).update(`${target.pid}:${target.xid}:${operation}:${sessionToken}`).digest();
-      const canonical = JSON.stringify(args);
+      const binding = createHash("sha256").update(digest).update(target.binding_context).update(sessionToken).digest();
       const { rows: [issue] } = await issuer.query<{ retry: number }>(
         "SELECT forum_fixture.issue_forum_proof($1,$2,$3,$4,$5,$6,$7) AS retry",
         [sessionId, binding, digest, target.pid, target.xid, operation, canonical],

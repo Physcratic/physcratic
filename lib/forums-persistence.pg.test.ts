@@ -1043,13 +1043,13 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       target.password = password;
       return target.href;
     };
-    const consume = "forum_fixture.use_forum_proof(bytea,text,jsonb)";
+    const consume = "forum_fixture.use_forum_proof(bytea,text,jsonb), forum_fixture.forum_proof_context(text,jsonb)";
     const readerUrl = await setupProofRole("read", "forum_fixture.feed(text,text,integer,integer,timestamptz,uuid), forum_fixture.thread(uuid), forum_fixture.replies(uuid,uuid,integer,timestamptz,uuid)");
     const memberUrl = await setupProofRole("member", consume);
     const staffUrl = await setupProofRole("staff", consume);
     const issuerUrl = await setupProofRole("issuer", "forum_fixture.issue_forum_proof(text,bytea,bytea,integer,xid8,text,jsonb)");
     await admin.query(`REVOKE EXECUTE ON FUNCTION forum_admission.reserve(text,text,text) FROM ${admissionRole};
-      GRANT EXECUTE ON FUNCTION forum_admission.reserve_network(text,text) TO ${admissionRole}`);
+      GRANT EXECUTE ON FUNCTION forum_admission.reserve_network(text,text), forum_admission.reserve_account(text,text,bytea) TO ${admissionRole}`);
     await t.test("live session and transaction-bound proof qualification", async subtest => {
       const { qualifyForumAuthority } = await import("../tests/forums-authority.pg");
       const pools = [issuerUrl, memberUrl, staffUrl, readerUrl, admissionLogin.href].map(connectionString =>
@@ -1089,6 +1089,12 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
         },
         admissionCount: async () => (await admin.query("SELECT used FROM forum_admission.window WHERE lane='public:network'")).rows[0].used,
         mutationCount: async (id: string) => (await admin.query("SELECT used FROM forum_admission.bucket WHERE lane='mutation:account' AND account_id=$1", [id])).rows[0]?.used ?? 0,
+        privateCount: async (id: string) => (await admin.query("SELECT used FROM forum_admission.bucket WHERE lane='private:account' AND account_id=$1", [id])).rows[0]?.used ?? 0,
+        privateNearLimit: async (id: string) => {
+          await admin.query("UPDATE forum_admission.window SET used=176,started=date_trunc('minute',now())+interval '1 minute' WHERE lane='private:account'");
+          await admin.query("UPDATE forum_admission.bucket SET used=176 WHERE lane='private:account' AND account_id=$1",[id]);
+        },
+        expirePrivateWindow: () => admin.query("UPDATE forum_admission.window SET started=now()-interval '2 minute' WHERE lane='private:account'"),
         reserveAvailable: (present: boolean) => admin.query(`${present ? "GRANT" : "REVOKE"} EXECUTE ON FUNCTION forum_admission.reserve_network(text,text) ${present ? "TO" : "FROM"} ${admissionRole}`),
         rawEvidenceGrant: (grant: boolean) => admin.query(`${grant ? "GRANT" : "REVOKE"} SELECT (body) ON forum_fixture.moderation_evidence ${grant ? "TO" : "FROM"} ${name}_read`),
         expireSignInWindow: () => admin.query(`UPDATE public."rateLimit" SET "lastRequest"=0 WHERE "key" LIKE '%|/sign-in/email'`),

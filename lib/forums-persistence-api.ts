@@ -82,14 +82,16 @@ type ReplyRow = { id: string; positionCreatedAt: string; createdAt: string | nul
 type Options = {
   pool: Pick<Pool, "query">;
   user: (request: Request) => Promise<ForumSession | null | undefined>;
-  authorize?: ForumAuthorizedQuery;
   origin: string;
   cursorSecret: string;
   writes?: boolean;
   ip?: (request: Request) => string;
   admit?: (kind: ForumWork, network: string | null, actor: string | null) => Promise<void>;
   work?: <T>(kind: ForumWork, query: (client: Pick<Pool, "query">) => Promise<T>) => Promise<T>;
-};
+} & (
+  | { authorize: ForumAuthorizedQuery; admitAccount: (kind: "private" | "mutation", session: ForumSession) => Promise<void> }
+  | { authorize?: undefined; admitAccount?: undefined }
+);
 
 class ForumResponseError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
@@ -122,7 +124,7 @@ export function forumAccountMatch(secret: string, userId: string, sessionId?: st
 }
 
 // The built loopback App Router and fixture harness supply the restricted LOGIN and session binding.
-export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp, admit, work, authorize }: Options) {
+export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp, admit, work, authorize, admitAccount }: Options) {
   const query = async <Result>(operation: Query, args: unknown[], actor?: ForumSession): Promise<Result> => {
     if (actor && authorize) return await authorize(operation, args, actor) as Result;
     if (actor) args = [actor.id, ...args];
@@ -134,6 +136,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
     const result = await (work ? work(kind, execute) : execute(pool));
     return result.rows[0].value;
   };
+  const accountAdmission = admitAccount ?? ((kind, actor) => admit?.(kind, null, actor.id));
   const cursor = (scope: string[], value: z.infer<typeof position>) => sealCompletionCursor(cursorSecret, "pc2", scope, value);
   const session = async (request: Request) => {
     const viewer = await user(request);
@@ -153,7 +156,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
         const viewer = await user(request);
         if (!viewer?.sessionId || viewer.sessionId !== request.headers.get("x-forum-session"))
           throw new ForumResponseError(409, "Your account changed. Reload before continuing.");
-        if (!authorize && viewer.emailVerified) await admit?.("private", null, viewer.id);
+        if (viewer.emailVerified) await accountAdmission("private", viewer);
         return response({ accountMatch: viewer.emailVerified ? forumAccountMatch(cursorSecret, viewer.id, viewer.sessionId) : null });
       }
       const moderation = url.pathname === "/api/forums/moderation";
@@ -174,7 +177,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
           const { scope, caseAfter, restrictedAfter } = moderationFilters.parse(queryArgs);
           const actor = await session(request);
           if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
-          if (!authorize) await admit?.("private", null, actor.id);
+          await accountAdmission("private", actor);
           const caseScope = ["forums-test-moderation-cases", actor.id, scope];
           const restrictedScope = ["forums-test-moderation-restricted", actor.id, scope];
           const casePosition = caseAfter ? uuid.parse(openCompletionCursor(cursorSecret, "pc2", caseScope, caseAfter)) : null;
@@ -209,7 +212,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
         if (url.search) throw new ForumResponseError(400, "Invalid forum request.");
         if (action === "viewer") {
           const viewer = await session(request);
-          if (!authorize && viewer.emailVerified) await admit?.("private", null, viewer.id);
+          if (viewer.emailVerified) await accountAdmission("private", viewer);
           const row = await query("viewer", [root, item], viewer);
           return row ? response(row) : unavailable();
         }
@@ -231,7 +234,7 @@ export function createForumPersistenceApi({ pool, user, origin, cursorSecret, wr
       await admit?.("mutation", address, null);
       const actor = await session(request);
       if (!actor.emailVerified) throw new ForumResponseError(403, "Verify your email to continue.");
-      if (!authorize) await admit?.("mutation", null, actor.id);
+      await accountAdmission("mutation", actor);
       if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
         throw new ForumResponseError(415, "Send JSON.");
       const bytes = await readRequestBytes(request, 52000, 5000);

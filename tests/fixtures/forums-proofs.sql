@@ -58,13 +58,36 @@ BEGIN
  RETURN CASE WHEN staff THEN '_staff' ELSE '_member' END;
 END $$;
 
+-- PostgreSQL canonicalizes the arguments for both ends of the exchange.
+-- The application sees only the context digest and its own transaction identity.
+CREATE FUNCTION proof_context_digest(database_oid oid, generation uuid, audience name, executor_pid integer,
+ executor_xid xid8, operation text, arguments_digest bytea) RETURNS bytea
+LANGUAGE sql IMMUTABLE SET search_path=pg_catalog, forum_fixture, pg_temp AS $$
+ SELECT sha256(convert_to(jsonb_build_array('forum-proof-v2', database_oid::text,generation,audience,
+  executor_pid,executor_xid::text,operation,encode(arguments_digest,'hex'))::text,'UTF8'))
+$$;
+
+CREATE FUNCTION forum_proof_context(operation text, args jsonb) RETURNS TABLE(pid integer, xid text, binding_context bytea)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog, forum_fixture, pg_temp AS $$
+DECLARE executor_xid xid8; audience name:=current_database()||proof_audience(operation,args);
+BEGIN
+ IF session_user<>audience OR current_setting('transaction_isolation')<>'read committed' THEN
+  RAISE EXCEPTION 'Forum executor required' USING ERRCODE='42501';
+ END IF;
+ executor_xid:=pg_current_xact_id();
+ RETURN QUERY SELECT pg_backend_pid(),executor_xid::text,
+  proof_context_digest(d.oid,g.generation,audience,pg_backend_pid(),executor_xid,operation,sha256(convert_to(args::text,'UTF8')))
+ FROM pg_database d CROSS JOIN proof_generation g WHERE d.datname=current_database();
+END $$;
+
 CREATE FUNCTION issue_forum_proof(session_key text, binding bytea, proof_digest bytea, executor_pid integer,
  executor_xid xid8, operation text, args jsonb) RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog, forum_fixture, pg_temp
  SET lock_timeout='150ms' AS $$
 DECLARE
- suffix text:=proof_audience(operation,args); actor text; valid_until timestamptz; retry integer;
- current_generation uuid;
+ suffix text:=proof_audience(operation,args); actor text; valid_until timestamptz;
+ current_generation uuid; target_database oid; audience name:=current_database()||suffix;
+ arguments_digest bytea:=sha256(convert_to(args::text,'UTF8')); context_digest bytea;
 BEGIN
  IF current_setting('transaction_isolation')<>'read committed' OR
     octet_length(binding) IS DISTINCT FROM 32 OR octet_length(proof_digest) IS DISTINCT FROM 32 OR
@@ -72,30 +95,30 @@ BEGIN
     session_key IS NULL OR octet_length(session_key)>200 THEN
   RAISE EXCEPTION 'Invalid Forum proof request' USING ERRCODE='42501';
  END IF;
+ SELECT generation INTO STRICT current_generation FROM proof_generation;
+ SELECT oid INTO STRICT target_database FROM pg_database WHERE datname=current_database();
+ context_digest:=proof_context_digest(target_database,current_generation,audience,executor_pid,executor_xid,operation,arguments_digest);
  -- Read the indexed session first, then take the same subject lock order as erasure.
  -- Never wait on an executor's account lock. The executor has only reserved its xid.
  SELECT s."userId" INTO actor FROM public."session" s
   WHERE s.id=session_key AND s."expiresAt">clock_timestamp() AT TIME ZONE 'UTC'
-   AND sha256(proof_digest||convert_to(executor_pid::text||':'||executor_xid::text||':'||operation||':'||s.token,'UTF8'))=binding;
+   AND sha256(proof_digest||context_digest||convert_to(s.token,'UTF8'))=binding;
  IF NOT FOUND THEN RAISE EXCEPTION 'Current session required' USING ERRCODE='42501'; END IF;
  PERFORM 1 FROM public."user" WHERE id=actor AND "emailVerified" AND id<>'__physcratic_deleted_principal_v1__'
   FOR KEY SHARE NOWAIT;
  IF NOT FOUND THEN RAISE EXCEPTION 'Verified account required' USING ERRCODE='42501'; END IF;
  SELECT s."expiresAt" AT TIME ZONE 'UTC' INTO valid_until FROM public."session" s
  WHERE s.id=session_key AND s."userId"=actor AND s."expiresAt">clock_timestamp() AT TIME ZONE 'UTC'
-  AND sha256(proof_digest||convert_to(executor_pid::text||':'||executor_xid::text||':'||operation||':'||s.token,'UTF8'))=binding;
+  AND sha256(proof_digest||context_digest||convert_to(s.token,'UTF8'))=binding;
  IF NOT FOUND THEN RAISE EXCEPTION 'Current session required' USING ERRCODE='42501'; END IF;
  IF suffix='_staff' AND (NOT EXISTS(SELECT FROM public.community_staff WHERE user_id=actor AND role IN ('moderator','admin'))
   OR EXISTS(SELECT FROM public.community_restriction WHERE kind='user' AND user_id=actor AND restricted)) THEN
   RAISE EXCEPTION 'Current staff authority required' USING ERRCODE='42501';
  END IF;
 
- SELECT generation INTO STRICT current_generation FROM proof_generation FOR SHARE;
- retry:=forum_admission.reserve(CASE WHEN operation IN ('viewer','moderation_read') THEN 'private' ELSE 'mutation' END,NULL,actor);
- IF retry<>0 THEN RETURN retry; END IF;
- -- Bound physical rows even if no scheduled maintenance is running. Each class's
- -- independent reservation serializes this short insertion; use one cap lock
- -- across both classes. Any denied issuance retains the committed reservation.
+ PERFORM 1 FROM proof_generation WHERE generation=current_generation FOR SHARE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Forum proof generation changed' USING ERRCODE='42501'; END IF;
+ -- Bound the proof store independently of request admission.
  PERFORM pg_advisory_xact_lock(75322141,8);
  DELETE FROM authorization_proof
   WHERE digest IN (SELECT digest FROM authorization_proof WHERE expires_at<=clock_timestamp()
@@ -105,8 +128,7 @@ BEGIN
   RAISE EXCEPTION 'Current session required' USING ERRCODE='42501';
  END IF;
  INSERT INTO authorization_proof VALUES (proof_digest,actor,session_key,binding,operation,
-  sha256(convert_to(args::text,'UTF8')),current_database()||suffix,
-  (SELECT oid FROM pg_database WHERE datname=current_database()),executor_pid,executor_xid,
+  arguments_digest,audience,target_database,executor_pid,executor_xid,
   current_generation,least(valid_until,clock_timestamp()+interval '15 seconds'));
  RETURN 0;
 END $$;
@@ -147,7 +169,8 @@ BEGIN
  PERFORM lock_account(actor);
  PERFORM 1 FROM public."session" s
   WHERE s.id=proof.session_id AND s."userId"=actor AND s."expiresAt">clock_timestamp() AT TIME ZONE 'UTC'
-   AND sha256(proof_digest||convert_to(proof.backend_pid::text||':'||proof.transaction_id::text||':'||operation||':'||s.token,'UTF8'))=proof.session_binding FOR SHARE;
+   AND sha256(proof_digest||proof_context_digest(proof.database_oid,proof.generation,proof.audience,
+     proof.backend_pid,proof.transaction_id,operation,proof.arguments_digest)||convert_to(s.token,'UTF8'))=proof.session_binding FOR SHARE;
  IF NOT FOUND THEN RAISE EXCEPTION 'Current session required' USING ERRCODE='42501'; END IF;
  IF suffix='_staff' THEN PERFORM staff_role(actor); END IF;
  -- The owner-removal and own-queue routines retain their existing narrower

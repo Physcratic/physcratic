@@ -1,4 +1,6 @@
 import "server-only";
+import { createHash } from "node:crypto";
+import type { ForumSession } from "./forums-persistence-api";
 import type { Pool, PoolClient } from "pg";
 
 export type ForumWork = "public" | "private" | "mutation";
@@ -20,6 +22,24 @@ export function forumAdmission(pool: Pool, networkOnly = false) {
     } catch {
       throw new ForumOverload();
     }
+    if (wait) throw new ForumOverload(wait);
+  };
+}
+
+export function forumAccountAdmission(pool: Pool) {
+  return async (kind: "private" | "mutation", { sessionId, sessionToken }: ForumSession) => {
+    if (!sessionId || !sessionToken) throw new ForumOverload();
+    const wait = await withForumTransaction(pool, async connection => {
+      const { rows: [context] } = await connection.query<{ database: string; xid: string }>(
+        "SELECT current_database() AS database, pg_current_xact_id()::text AS xid",
+      );
+      const binding = createHash("sha256")
+        .update(`forum-admission-v1:${context.database}:${context.xid}:${kind}:${sessionToken}`).digest();
+      const { rows: [reservation] } = await connection.query<{ wait: number }>(
+        "SELECT forum_admission.reserve_account($1,$2,$3) AS wait", [kind, sessionId, binding],
+      );
+      return reservation.wait;
+    });
     if (wait) throw new ForumOverload(wait);
   };
 }

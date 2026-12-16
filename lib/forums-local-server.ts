@@ -1,13 +1,13 @@
 import "server-only";
 import { Pool } from "pg";
-import { forumAdmission, withForumWork } from "./forums-admission";
+import { forumAccountAdmission, forumAdmission, withForumWork } from "./forums-admission";
 import { forumAuthorization } from "./forums-authority";
 import { createForumPersistenceApi, forumRuntimeRoutines } from "./forums-persistence-api";
 import type { forumsLocalConfig } from "./forums-gate";
 
 type Config = NonNullable<ReturnType<typeof forumsLocalConfig>>;
 const reads = (["feed", "thread", "replies"] as const).map(name => `forum_fixture.${name}(${forumRuntimeRoutines[name]})`);
-const consume = ["forum_fixture.use_forum_proof(bytea,text,jsonb)"];
+const consume = ["forum_fixture.use_forum_proof(bytea,text,jsonb)", "forum_fixture.forum_proof_context(text,jsonb)"];
 
 async function attest(pool: Pool, database: string, role: string, schema: string, entryPoints: string[]) {
   const { rows: [result] } = await pool.query<{ qualified: boolean }>(`
@@ -64,11 +64,12 @@ async function qualify(config: Config) {
       attest(staff, config.database, config.staff.role, "forum_fixture", consume),
       attest(issuer, config.database, config.issuer.role, "forum_fixture",
         ["forum_fixture.issue_forum_proof(text,bytea,bytea,integer,xid8,text,jsonb)"]),
-      attest(admission, config.database, config.admission.role, "forum_admission", ["forum_admission.reserve_network(text,text)"]),
+      attest(admission, config.database, config.admission.role, "forum_admission", ["forum_admission.reserve_network(text,text)", "forum_admission.reserve_account(text,text,bytea)"]),
     ]);
     return createForumPersistenceApi({ pool, origin: config.origin, cursorSecret: config.secret, writes: config.writes,
       ip: () => "local",
       admit: forumAdmission(admission, true),
+      admitAccount: forumAccountAdmission(admission),
       work: (kind, query) => withForumWork(pool, kind, query),
       authorize: forumAuthorization(issuer, member, staff),
       user: async request => {
