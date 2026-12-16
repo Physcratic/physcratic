@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { generateMetadata, generateStaticParams } from "../app/learn/[slug]/page";
-import sitemap from "../app/sitemap";
 import { articles, findArticle, learnPath } from "../lib/learn/articles";
 import { practiceProblemIds } from "../lib/learn/practice-links";
 import { llmsFull, llmsIndex } from "../lib/seo/llms";
 import { findProblemPage } from "../lib/seo/problem-pages";
 import { indexableRoutes } from "../lib/seo/public-routes";
+import sitemap from "../lib/seo/static-sitemap";
 
 const slugs = [
   "osn-physics-indonesia-ipho",
@@ -53,7 +53,7 @@ test("the existing renderer and discovery registry accept all five guides after 
     const { default: Page, generateStaticParams, generateMetadata } = require("./app/learn/[slug]/page.tsx");
     const { indexableRoutes } = require("./lib/seo/public-routes.ts");
     const { llmsIndex, llmsFull } = require("./lib/seo/llms.ts");
-    const sitemap = require("./app/sitemap.ts").default;
+    const sitemap = require("./lib/seo/static-sitemap.ts").default;
     (async () => {
       for (const draft of drafts) {
         const path = "/learn/" + draft.slug;

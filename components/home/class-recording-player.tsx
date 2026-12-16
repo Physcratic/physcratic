@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { homeClassRecording } from "@/lib/home-class-recording";
-
-export function ClassRecordingPlayer() {
+export function ClassRecordingPlayer({ previewUrl, title }: { previewUrl: string; title: string }) {
   const [activated, setActivated] = useState(false);
 
   return (
@@ -13,8 +11,8 @@ export function ClassRecordingPlayer() {
       {activated ? (
         <iframe
           className="absolute inset-0 size-full rounded-md border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          src={homeClassRecording.previewUrl}
-          title={homeClassRecording.title}
+          src={previewUrl}
+          title={title}
           allow="autoplay 'none'"
           allowFullScreen
           referrerPolicy="no-referrer"

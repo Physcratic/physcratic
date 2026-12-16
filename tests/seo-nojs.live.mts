@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import arena from "../lib/arena/index.json";
 import { parseArenaDocument } from "../lib/arena-document";
-import { publishedArticles } from "../lib/learn/articles";
+import { articles, publishedArticles } from "../lib/learn/articles";
 import { practiceProblemIds } from "../lib/learn/practice-links";
 import { problems } from "../lib/physics";
 import { allProblemPages, archiveStatementView, arenaStatementText, relatedProblems, topicsWithProblems } from "../lib/seo/problem-pages";
@@ -39,6 +39,11 @@ async function get(path: string, userAgent = PLAIN_UA) {
   const response = await fetch(origin + path, { headers: { "user-agent": userAgent, accept: "text/html,application/xml,text/plain,*/*" }, redirect: "manual" });
   const body = await response.text();
   return { status: response.status, headers: response.headers, body };
+}
+
+async function getFlight(path: string, userAgent = PLAIN_UA) {
+  const response = await fetch(origin + path, { headers: { "user-agent": userAgent, RSC: "1" }, redirect: "manual" });
+  return { status: response.status, headers: response.headers, body: await response.text() };
 }
 
 const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
@@ -113,6 +118,13 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
   ok(types.includes("WebSite") && types.includes("Organization"), `home JSON-LD: ${types}`);
   ok(!/noindex/.test(meta(home.body, "robots")), "home is indexable");
   ok(!/Welcome back|My attempts|Sign out/.test(visible(home.body)), "home shows no signed-in content");
+  for (const agent of [PLAIN_UA, BOTS.Googlebot, BOTS.Bingbot]) {
+    for (const response of [await get("/", agent), await getFlight("/", agent)]) {
+      same(response.status, 200, "guest home status during recording hold");
+      ok(!/home-coaching-title|drive\.google\.com|Session 8: Wave Equations/.test(response.body), "recording absent from HTML and Flight");
+      ok(!response.headers.get("content-security-policy-report-only")?.includes("drive.google.com"), "root frame policy omits Drive during the hold");
+    }
+  }
 }
 
 // 2. The signed-in app is not indexed, and its links still work.
@@ -252,6 +264,9 @@ for (const article of publishedArticles) {
 {
   const sitemap = await get("/sitemap.xml");
   same(sitemap.status, 200, "sitemap status");
+  const staticSitemap = await get("/sitemap-static.xml");
+  same(staticSitemap.status, 200, "official child sitemap status");
+  same(staticSitemap.body, sitemap.body, "root and official sitemap agree with authored SEO off");
   const locs = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]));
   const lastmods = [...sitemap.body.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
   ok(locs.length >= archiveIndexable + publishedArticles.length, `sitemap has ${locs.length} URLs`);
@@ -278,6 +293,19 @@ for (const article of publishedArticles) {
     ok(group && /Allow: \//.test(group[1]) && !/Disallow: \/\n/.test(group[1]), `robots.txt allows ${bot}. Build and start with VERCEL_ENV=production (robots.txt is built at build time). Got: ${robots.body.slice(0, 200)}`);
   }
   ok(/Sitemap: .*\/sitemap\.xml/.test(robots.body), "robots.txt names the sitemap");
+  const hub = await get("/learn");
+  for (const draft of articles.filter(article => !article.published)) {
+    const path = `/learn/${draft.slug}`;
+    for (const response of [hub, sitemap, staticSitemap, llms, full]) {
+      ok(!response.body.includes(path) && !response.body.includes(draft.title), `${draft.slug} absent from public discovery`);
+    }
+    for (const agent of [PLAIN_UA, BOTS.Googlebot, BOTS.Bingbot]) {
+      for (const response of [await get(path, agent), await getFlight(path, agent)]) {
+        same(response.status, 404, `${draft.slug} returns wire 404`);
+        ok(!response.body.includes(draft.title) && !response.body.includes(draft.description), `${draft.slug} has no public copy or metadata`);
+      }
+    }
+  }
 }
 
 // 7. Each crawler gets the same pages as a browser: 200, no noindex header, no challenge page.

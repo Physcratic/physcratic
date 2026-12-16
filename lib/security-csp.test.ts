@@ -38,15 +38,17 @@ describe("buildCsp", () => {
     assert.deepEqual([...origins].sort(), ["https://recaptcha.google.com/recaptcha/", "https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"]);
   });
 
-  it("adds only the class preview path to the root report-only frame policy", async () => {
+  it("holds the class frame permission out of the deployed header rules", async () => {
     const rules = await nextConfig.headers!();
-    const reportOnly = (source: string) => rules.find(rule => rule.source === source)?.headers
-      .find(header => header.key === "Content-Security-Policy-Report-Only")?.value ?? "";
-    const sitewide = reportOnly("/:path*");
-    const homepage = reportOnly("/");
-    assert.ok(!sitewide.includes("drive.google.com"));
-    assert.equal(homepage.replace(` ${homeClassRecording.previewUrl}`, ""), sitewide);
-    assert.ok(directive(homepage, "frame-src")?.endsWith(` ${homeClassRecording.previewUrl}`));
+    assert.ok(rules.some(rule => rule.source === "/:path*" && rule.headers
+      .some(header => header.key === "Content-Security-Policy-Report-Only")));
+    assert.ok(rules.every(rule => rule.headers.every(header => !header.value.includes("drive.google.com"))));
+  });
+
+  it("adds only the exact preview path when explicitly building a class frame policy", () => {
+    const policy = buildCsp({ homeClassPreview: true });
+    assert.equal(policy.replace(` ${homeClassRecording.previewUrl}`, ""), production);
+    assert.ok(directive(policy, "frame-src")?.endsWith(` ${homeClassRecording.previewUrl}`));
   });
 
   it("never allows unsafe-eval in production, only in development", () => {

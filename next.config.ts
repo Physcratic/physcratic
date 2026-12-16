@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { homeClassRecordingReleaseApproved } from "./lib/home-class-recording";
 import { legacyPracticeRedirects } from "./lib/legacy-practice";
 import { buildCsp } from "./lib/security/csp";
 
@@ -49,13 +50,13 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      {
+      ...(homeClassRecordingReleaseApproved ? [{
         source: "/",
         headers: [{
           key: "Content-Security-Policy-Report-Only",
           value: buildCsp({ ...cspOptions, homeClassPreview: true }),
         }],
-      },
+      }] : []),
     ];
   },
 };

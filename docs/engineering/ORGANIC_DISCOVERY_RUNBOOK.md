@@ -118,6 +118,18 @@ Proposed click-to-load behavior:
 - After recording consent, verify first access signed out using clean Chromium, Firefox and Safari/WebKit profiles, including blocked third-party cookies and a mobile browser. Test preview, play, seek, fullscreen, captions and fallback with throttled connection and denied Drive access. Record whether login or download prompts appear, and ensure blocked autoplay or player failure never strands the user. Validate CSP reports and DevTools requests in a separately authorized test. Approximate file size cannot establish stream startup, transcode state or browser compatibility.
 - Owner signs off on recording, participant/guardian permissions as applicable, audience and removal path before making the URL visible. Public-link permission is separate from consent to embed. The later code should include an easy disable path without relying on a Drive sharing or file operation.
 
+## Phase 5A hosted qualification and release gates
+
+The local integration carries the accepted [Phase 2B.2 implementation and recovery evidence](ORGANIC_DISCOVERY_PHASE_2B.md), the five unpublished [Phase 3A](ORGANIC_DISCOVERY_PHASE_3A.md) and [Phase 3B](ORGANIC_DISCOVERY_PHASE_3B.md) guides, and the Phase 4 homepage recording implementation. Keep `AUTHORED_SEO_ENABLED` off in hosted environments pending separate owner authorization. Existing feature restrictions remain in force, including Google sign-in under PR #357, account deletion, staff actions and the Production discussion lock.
+
+1. Independently review the integrated source and exact-head CI. Obtain separate owner decisions for merge and deployment.
+2. Verify the actual deployed migration ledger and independently signed recovery composition. Reconcile the exact 0034 up and down artifacts with that ledger. Qualify installation, sealed-revision backfill, writer locks, retry and rollback against that composition before authorizing hosted installation.
+3. Verify effective Production serving-role privileges, including the moderation check and fingerprint lookup. Exercise fail-closed reads with the actual serving binding in a separately approved qualification environment.
+4. Qualify hosted concurrency, cold-query latency, timeouts, connection queues and resource consumption for sitemap planning and shard reads, AI discovery, browse and the authored reader.
+5. Verify CDN cache headers, withdrawal and moderation propagation, actual HTTP status, metadata and Flight responses on the serving path. Verify genuine Google and Bing crawler access, including the official sitemap during community outages.
+6. Obtain separate owner authorization for discovery activation. IndexNow remains a later phase. Publishing any of the five guides requires a separate editorial release decision.
+7. Keep the homepage recording behind `homeClassRecordingReleaseApproved = false`. The release requires owner permission to show the recording and any required participant permissions, verified anonymous embedded playback, and owner editorial approval. The logged-out request reached a Drive large-file warning. Playback still needs a real logged-out browser check. A separately reviewed source change is required to expose the section and its scoped frame permission.
+
 ## Baseline and release procedure
 
 ### Reproduce Phase 1
