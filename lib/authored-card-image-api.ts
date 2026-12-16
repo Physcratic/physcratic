@@ -54,6 +54,9 @@ export function createCardImageApi(deps: { pool: Pool; storage: AuthorStorage })
       const block = revision.rows[0] ? cardImageBlock(revision.rows[0].content) : null;
       const mediaId = id.safeParse(block?.mediaId);
       if (!block || !mediaId.success || !clampCardAlt(block.alt)) return notFound();
+      // A card only picture whose file is gone or not ready answers 404 on purpose and never falls back to the first image.
+      // The library query makes the same choice, so the card and this route agree on one picture or none. Revision media is
+      // sealed (migration 0003 refuses to retire a file a revision uses), so this only happens after an account erasure.
       // Recheck the public pointer in the same read as the statement media lookup.
       const media = await deps.pool.query<{ pathname: string; media_type: string; bytes: number }>(
         `SELECT m.pathname,m.media_type,m.bytes FROM author_revision_media rm

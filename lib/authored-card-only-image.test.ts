@@ -144,4 +144,5 @@ test("the server checks the type and size of the picture for the card only again
   const { c } = client([{ id: card, media_type: "image/png", bytes: 10, purpose: "solution-image" }]);
   await assert.rejects(replaceDraftMedia(c, d.problemId, "owner", d.content, d.privateParts), MediaReferenceError);
   assert.doesNotMatch(cardImageRefusal, /[\u2013\u2014;]/);
+  assert.equal(cardImageRefusal, "Choose another card picture. PNG, JPEG or WebP, at most 3 MB.");
 });

@@ -114,7 +114,7 @@ try {
         const before = await draftParts(page);
         await card.getByRole("heading", { name: "Picture for the card only", exact: true }).waitFor();
         assert.ok(await card.getByText("Your card shows the first picture of the problem.", { exact: true }).isVisible(), `${tag}: says the default`);
-        assert.ok(await card.getByText("PNG, JPEG or WebP, at most 3 MiB.", { exact: true }).isVisible(), `${tag}: limits`);
+        assert.ok(await card.getByText("PNG, JPEG or WebP, at most 3 MB.", { exact: true }).isVisible(), `${tag}: limits`);
         assert.equal(await card.getByRole("textbox").count(), 0, `${tag}: no description before a picture`);
         assert.ok(await page.getByText("Shown on your problem card and at the top of the problem.", { exact: false }).first().isVisible(), `${tag}: Card picture help unchanged`);
         await targets44(card, `${tag} empty`);
@@ -198,6 +198,53 @@ try {
     await card.getByRole("button", { name: "Remove picture for the card only", exact: true }).click();
     await card.getByRole("status").filter({ hasText: "Removed. Your card has no picture." }).waitFor();
     checks += 2;
+    await context.close();
+  }
+
+  // The Removed line and an old upload error never outlive a change of the card picture made elsewhere. `__replace` puts a
+  // whole draft in place the way a reload of the server copy, a restored local copy or a resolved conflict does.
+  for (const width of [375, 1440]) {
+    const tag = `stale messages at ${width}`;
+    const { context, page, card } = await open({ width, theme: "dark", pdf: false, query: "&blocks=1" });
+    const status = card.locator("p[role=status], p[role=alert]").last();
+    const replaceCard = (cardImage) => page.evaluate((next) => {
+      const d = structuredClone(window.__draft);
+      if (next) {
+        d.content.cardImage = next;
+        d.content.attachments = [...d.content.attachments.filter((a) => a.id !== next.mediaId), { id: next.mediaId, purpose: "statement-image" }];
+      } else {
+        delete d.content.cardImage;
+        d.content.attachments = d.content.attachments.filter((a) => a.id !== window.__draft.content.cardImage?.mediaId);
+      }
+      window.__replace(d);
+    }, cardImage);
+    await card.getByLabel("Picture for the card only, file", { exact: true }).setInputFiles(file);
+    await card.getByLabel("Describe the card picture (required)", { exact: true }).waitFor();
+    await card.getByRole("button", { name: "Remove picture for the card only", exact: true }).click();
+    await card.getByRole("status").filter({ hasText: "Removed." }).waitFor();
+    // A reloaded copy that has a card picture: the line goes.
+    const loaded = { mediaId: crypto.randomUUID(), alt: "From the server" };
+    await replaceCard(loaded);
+    await card.getByLabel("Describe the card picture (required)", { exact: true }).waitFor();
+    assert.equal(await card.getByText(/^Removed\./).count(), 0, `${tag}: the Removed line goes when a reload sets a picture`);
+    // And when that copy is replaced by one without a picture, the old line does not come back.
+    await replaceCard(null);
+    await card.getByRole("button", { name: "Upload a picture for the card only", exact: true }).waitFor();
+    assert.equal(await card.getByText(/^Removed\./).count(), 0, `${tag}: it does not come back`);
+    assert.equal((await status.innerText()).trim(), "", `${tag}: the line is empty`);
+    // An upload error: a later reload that changes the card picture takes it away too.
+    failNext = 1;
+    await card.getByLabel("Picture for the card only, file", { exact: true }).setInputFiles(file);
+    await card.getByRole("alert").filter({ hasText: "Daily upload limit reached. Try again tomorrow." }).waitFor();
+    await replaceCard(loaded);
+    await card.getByLabel("Describe the card picture (required)", { exact: true }).waitFor();
+    assert.equal(await card.getByRole("alert").count(), 0, `${tag}: the old upload error goes when a reload sets a picture`);
+    // A real upload still clears it and replaces the picture.
+    await card.getByLabel("Picture for the card only, file", { exact: true }).setInputFiles(file);
+    await page.waitForFunction((was) => window.__draft.content.cardImage?.mediaId && window.__draft.content.cardImage.mediaId !== was, loaded.mediaId);
+    assert.equal(await card.getByText(/^Removed\./).count(), 0, `${tag}: nothing stale after an upload`);
+    await axeClean(page, tag);
+    checks += 5;
     await context.close();
   }
 

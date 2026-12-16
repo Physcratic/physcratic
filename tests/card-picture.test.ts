@@ -109,7 +109,7 @@ test("Card picture shows its empty state with the file limits", () => {
   assert.match(html, /<h3[^>]*>Card picture<\/h3>/);
   assert.match(html, /Shown on your problem card and at the top of the problem\./);
   assert.match(html, /Upload a card picture/);
-  assert.match(html, /PNG, JPEG or WebP, at most 3 MiB\./);
+  assert.match(html, /PNG, JPEG or WebP, at most 3 MB\./);
   assert.match(html, /accept="image\/png,image\/jpeg,image\/webp"/);
   assert.doesNotMatch(html, /Describe the image \(required\)/);
   assert.doesNotMatch(html, /Remove card picture/);

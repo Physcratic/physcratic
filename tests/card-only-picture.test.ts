@@ -8,7 +8,9 @@ import { authoredCardImage } from "../lib/authored-card-image";
 import { cardImageBlock } from "../lib/authored-first-image";
 import type { CollectionEntry } from "../lib/unified-arena";
 import { addPart, allParts, cardOnlyOf, issueTarget, removeCardOnly, replacePicture, setCardOnly, setCardOnlyAlt, setIntro, setPictureAlt, simpleIssues } from "../components/authoring/simple-model";
-import { CARD_ONLY_FIELD, CardOnlyPictureView, CardPictureView, type CardOnlyPictureState, type CardPictureState } from "../components/authoring/simple-more-options";
+import { CARD_ONLY_FIELD, CardOnlyPictureView, CardPictureView, removedNoteAfter, type CardOnlyPictureState, type CardPictureState } from "../components/authoring/simple-more-options";
+import { authorMediaMaxBytes, pictureLimitsText } from "../lib/author-media";
+import { cardImageRefusal } from "../lib/author-media-references";
 import { blockerField, CARD_IMAGE_BLOCK, publishBlockers } from "../components/authoring/publish-blockers";
 import { fieldStep } from "../components/authoring/studio-steps";
 import { UnifiedProblemCard } from "../components/physics/unified-arena-collection";
@@ -85,7 +87,7 @@ test("empty: it says what the card shows now and offers one upload with the file
   assert.match(html, /Your card shows the first picture of the problem\./);
   assert.match(render(state({ hasFirstPicture: false })), /Your card has no picture yet\./);
   assert.match(html, /<button[^>]*class="[^"]*min-h-11[^"]*"[^>]*>[\s\S]*Upload a picture for the card only/);
-  assert.match(html, /PNG, JPEG or WebP, at most 3 MiB\./);
+  assert.match(html, /PNG, JPEG or WebP, at most 3 MB\./);
   assert.match(html, /accept="image\/png,image\/jpeg,image\/webp"/);
   assert.match(html, /aria-label="Picture for the card only, file"/);
   assert.match(html, new RegExp(`data-simple-field="${CARD_ONLY_FIELD}"`));
@@ -106,6 +108,38 @@ test("set: a required 16px description with a visible error, Choose a different 
   assert.doesNotMatch(html, /Upload a picture for the card only|Your card shows the first picture/);
   // The file input comes after the description, so Publish focuses the description.
   assert.ok(html.indexOf("-alt\"") < html.indexOf('type="file"'));
+});
+
+test("Choose a different picture follows the same rule as the empty upload: off while an upload runs or before the first save", () => {
+  const picture = { mediaId: uuid(), alt: "A cart" };
+  const choose = (html: string) => html.match(/<button[^>]*>\s*Choose a different picture\s*<\/button>/)?.[0] ?? "";
+  assert.match(choose(render(state({ picture, provisional: true }))), /disabled=""/, "provisional");
+  assert.match(choose(render(state({ picture, locked: true }))), /disabled=""/, "locked");
+  assert.doesNotMatch(choose(render(state({ picture }))), /disabled=""/);
+  const upload = (html: string) => html.match(/<button[^>]*>[\s\S]*?Upload a picture for the card only<\/button>/)?.[0] ?? "";
+  for (const over of [{ provisional: true }, { locked: true }]) assert.match(upload(render(state(over))), /disabled=""/, JSON.stringify(over));
+});
+
+test("the Removed line belongs to the removal it reports, and any later change of the card picture ends it", () => {
+  const removed = { text: "Removed. Your card has no picture.", seen: null };
+  assert.equal(removedNoteAfter(removed, null), removed, "still true while the card has no picture for the card only");
+  const loaded = uuid();
+  assert.equal(removedNoteAfter(removed, loaded), null, "a reload, a restored copy, a resolved conflict or an upload set one");
+  assert.equal(removedNoteAfter(removedNoteAfter(removed, loaded), null), null, "and it does not come back when that one goes");
+  assert.equal(removedNoteAfter(null, null), null);
+});
+
+test("one wording for the picture limit, in the controls and in the server refusal", () => {
+  assert.equal(pictureLimitsText, "PNG, JPEG or WebP, at most 3 MB.");
+  assert.equal(authorMediaMaxBytes, 3 * 1024 * 1024, "the real limit, which every upload message calls 3 MB");
+  assert.equal(cardImageRefusal, `Choose another card picture. ${pictureLimitsText}`);
+  for (const html of [render(state()), render(state({ picture: { mediaId: uuid(), alt: "" } }))]) {
+    assert.ok(html.includes(pictureLimitsText));
+    assert.doesNotMatch(html, /MiB/);
+  }
+  const card = renderToStaticMarkup(createElement(CardPictureView, { state: { picture: null, busy: false, error: "", note: "", locked: false, provisional: false }, onFile: () => {}, onAlt: () => {}, onRemove: () => {}, onTouch: () => {} }));
+  assert.ok(card.includes(pictureLimitsText), "Card picture says it the same way");
+  assert.doesNotMatch(card, /MiB/);
 });
 
 test("Remove waits for an upload, and an upload error is said in words", () => {

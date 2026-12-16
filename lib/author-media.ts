@@ -20,6 +20,8 @@ export type AuthorMediaInfo = {
   createdAt?: string;
 };
 export const authorMediaMaxBytes = 3 * 1024 * 1024;
+/** The picture limits a Studio picture control shows. The limit is 3 x 1024 x 1024 bytes, said as 3 MB like every upload message. */
+export const pictureLimitsText = "PNG, JPEG or WebP, at most 3 MB.";
 /** Shown by Studio before upload and by the server for the same check. */
 export const authorMediaSizeMessage = "That file is empty or over 3 MB. Choose another.";
 export function authorMediaPath(

@@ -10,6 +10,7 @@ import { useImageUpload } from "./image-upload";
 import { UnpublishZone } from "./advanced-unpublish";
 import { SolutionPermissions } from "./solution-permissions";
 import { MissingTagNote, TagPicker } from "./tag-picker";
+import { pictureLimitsText } from "@/lib/author-media";
 import { firstImageBlock } from "@/lib/authored-first-image";
 import { addSection, allParts, cardOnlyOf, coverOf, removeCardOnly, removeCover, removeSection, setCardOnly, setCardOnlyAlt, setCover, setCoverAlt, sharedSetupBlocks, withSharedSetupBlocks, type Picture } from "./simple-model";
 
@@ -134,7 +135,7 @@ export function CardPictureView({
             <ImagePlus aria-hidden="true" className="mr-2 size-4" />
             Upload a card picture
           </Button>
-          <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
+          <p id={`${id}-limits`} className="text-sm text-muted-foreground">{pictureLimitsText}</p>
         </div>
       ) : (
         <div className="space-y-4 rounded-lg border-2 p-4">
@@ -164,7 +165,7 @@ export function CardPictureView({
               Remove card picture
             </Button>
           </div>
-          <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
+          <p id={`${id}-limits`} className="text-sm text-muted-foreground">{pictureLimitsText}</p>
         </div>
       )}
       <input
@@ -246,7 +247,7 @@ export function CardOnlyPictureView({
             <ImagePlus aria-hidden="true" className="mr-2 size-4" />
             Upload a picture for the card only
           </Button>
-          <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
+          <p id={`${id}-limits`} className="text-sm text-muted-foreground">{pictureLimitsText}</p>
         </div>
       ) : (
         <div className="space-y-4 rounded-lg border-2 p-4">
@@ -268,7 +269,8 @@ export function CardOnlyPictureView({
             {issue && <p id={`${id}-alt-error`} className="text-base text-destructive">{issue}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={locked} aria-describedby={`${id}-limits`} onClick={() => input.current?.click()}>
+            {/* The same rule as the empty state's upload: no upload while one runs or before the first draft is saved. */}
+            <Button type="button" variant="outline" className="min-h-11 border-2 text-base" disabled={locked || provisional} aria-describedby={`${id}-limits`} onClick={() => input.current?.click()}>
               Choose a different picture
             </Button>
             {/* An upload still running would set a new picture after a removal, so Remove waits for it. */}
@@ -276,7 +278,7 @@ export function CardOnlyPictureView({
               Remove picture for the card only
             </Button>
           </div>
-          <p id={`${id}-limits`} className="text-sm text-muted-foreground">PNG, JPEG or WebP, at most 3 MiB.</p>
+          <p id={`${id}-limits`} className="text-sm text-muted-foreground">{pictureLimitsText}</p>
         </div>
       )}
       <input
@@ -298,27 +300,46 @@ export function CardOnlyPictureView({
   );
 }
 
+/**
+ * The "Removed" line is true only while the card has no picture for the card only and nothing has set one since.
+ * `seen` is the card picture the line was said about, which is none. Any later change, by an upload, a reload of the
+ * server copy, a restored local copy or a resolved conflict, ends it, even if the picture is later removed again elsewhere.
+ */
+export type RemovedNote = { text: string; seen: string | null } | null;
+export function removedNoteAfter(note: RemovedNote, cardMediaId: string | null): RemovedNote {
+  return note && note.seen === cardMediaId ? note : null;
+}
+
 /** The picture for the card only of this draft. It uses the same statement image upload, checks and daily limit as every other picture. */
 function CardOnlyPicture({ draft, edit, provisional, issue, onTouch }: { draft: EditorDraft; edit: Edit; provisional: boolean; issue?: string; onTouch: () => void }) {
-  const [removed, setRemoved] = useState("");
+  const current = cardOnlyOf(draft)?.mediaId ?? null;
+  const [removed, setRemoved] = useState<RemovedNote>(null);
+  // The card picture an upload started from. Its error is shown only while that is still the card picture, so a removal,
+  // a reload or a resolved conflict never leaves an old upload error on screen.
+  const [uploadFrom, setUploadFrom] = useState<string | null | undefined>(undefined);
+  // Whatever changes the card picture, the line about the last removal is no longer about this draft.
+  useEffect(() => setRemoved((note) => removedNoteAfter(note, current)), [current]);
   const upload = useImageUpload(provisional, (mediaId) => {
-    setRemoved("");
+    setRemoved(null);
     edit((d) => setCardOnly(d, mediaId));
   });
   const { media, note } = upload;
   const hasFirstPicture = firstImageBlock(draft.content) !== null;
+  // Read through removedNoteAfter here too, so the render after a change never shows the old line.
+  const said = removedNoteAfter(removed, current)?.text ?? "";
   return (
     <CardOnlyPictureView
       // The latest action is what the line says: a removal after a failed upload says it was removed, not the old error.
-      state={{ picture: cardOnlyOf(draft), hasFirstPicture, busy: media.busy, error: removed ? "" : media.error, note: removed || note, locked: media.locked, provisional, issue }}
+      state={{ picture: cardOnlyOf(draft), hasFirstPicture, busy: media.busy, error: !said && uploadFrom === current ? media.error : "", note: said || note, locked: media.locked, provisional, issue }}
       onFile={(file) => {
-        setRemoved("");
+        setRemoved(null);
+        setUploadFrom(current);
         void upload.addFile(file);
       }}
       onAlt={(alt) => edit((d) => setCardOnlyAlt(d, alt))}
       onRemove={() => {
         edit((d) => removeCardOnly(d));
-        setRemoved(hasFirstPicture ? "Removed. Your card shows the first picture of the problem again." : "Removed. Your card has no picture.");
+        setRemoved({ text: hasFirstPicture ? "Removed. Your card shows the first picture of the problem again." : "Removed. Your card has no picture.", seen: null });
       }}
       onTouch={onTouch}
     />

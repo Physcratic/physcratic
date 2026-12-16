@@ -1,10 +1,10 @@
 import type { PoolClient } from "pg";
 import type { AuthoredDocument, PrivatePart } from "./problem-authoring";
-import { authorMediaMaxBytes, collectAuthorMedia } from "./author-media";
+import { authorMediaMaxBytes, collectAuthorMedia, pictureLimitsText } from "./author-media";
 export class MediaReferenceError extends Error {}
 /** The picture types a card only picture may be. The upload checks the file itself, and this checks it again on every save. */
 export const cardImageTypes: ReadonlySet<string> = new Set(["image/png", "image/jpeg", "image/webp"]);
-export const cardImageRefusal = "The card picture must be a PNG, JPEG or WebP image of at most 3 MB.";
+export const cardImageRefusal = `Choose another card picture. ${pictureLimitsText}`;
 export async function replaceDraftMedia(
   client: PoolClient,
   problemId: string,

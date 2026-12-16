@@ -164,6 +164,10 @@ export async function readAuthoredLibrary(pool: Queryable, filters: AuthoredLibr
       -- The card picture of this published revision: its card only picture when it has one, else the first image block of
       -- its public content in reading order (the context, then each section's blocks, then each part's blocks). Private
       -- parts, hints and solutions are not part of r.content. lib/authored-first-image.ts makes the same choice.
+      -- A card only picture whose file is gone or not ready leaves the card with no picture on purpose. It never falls back
+      -- to the first image, because the card route makes the same choice and both must show the same picture or none.
+      -- Revision media is sealed (migration 0003 refuses to retire a file a revision uses), so this only happens after an
+      -- account erasure removes the file.
       SELECT k.blk->>'mediaId' AS media_id,btrim(k.blk->>'alt') AS alt FROM (
         SELECT ARRAY[-1,0,0,0] AS ord,jsonb_build_object('kind','image','mediaId',r.content->'cardImage'->'mediaId','alt',r.content->'cardImage'->'alt') AS blk
           WHERE jsonb_typeof(r.content->'cardImage')='object'
