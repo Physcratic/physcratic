@@ -56,6 +56,42 @@ const jsonLd = (html: string) => [...html.matchAll(/<script type="application\/l
 const hrefs = (html: string) => [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => decode(m[1]));
 const normal = (text: string) => text.replace(/\s+/g, " ").trim();
 
+const mathToken = (tex: string) => ` ⟦${normal(tex)}⟧ `;
+const sourceMath = /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)|(?<!\\)\$(?!\$)([^$]+?)(?<!\\)\$/g;
+
+function nativeStatement(html: string) {
+  const body = html.slice(html.indexOf("<body")).replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
+  const article = /<article\b[^>]*\bclass="imported-source-content\b[^"]*"[^>]*>([\s\S]*?)<\/article>/.exec(body)?.[1] ?? "";
+  // Each rendered equation contributes one MathML token. Exclude its visual duplicate.
+  const spans = /<span\b[^>]*>|<\/span>/g;
+  let start = 0;
+  let depth = 0;
+  let consumed = 0;
+  let statement = "";
+  for (const match of article.matchAll(spans)) {
+    const tag = match[0];
+    if (depth === 0) {
+      if (tag === '<span class="katex">') {
+        start = match.index;
+        depth = 1;
+      }
+    } else if (tag !== "</span>") {
+      depth++;
+    } else if (--depth === 0) {
+      const end = match.index + tag.length;
+      const katex = article.slice(start, end);
+      const math = /<math\b[^>]*>([\s\S]*?)<\/math>/.exec(katex)?.[1];
+      const tex = math?.match(/<\/m(?:row|i|n|o|frac|sub|sup|sqrt|table|text)>\s*<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/)?.[1];
+      const token = tex && katex.includes('class="katex-html"')
+        ? mathToken(decode(tex)).replace(/[&<>]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]!)
+        : " � ";
+      statement += article.slice(consumed, start) + token;
+      consumed = end;
+    }
+  }
+  return normal(visible(statement + article.slice(consumed)));
+}
+
 async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void>) {
   let next = 0;
   await Promise.all(Array.from({ length: size }, async () => { while (next < items.length) await work(items[next++]); }));
@@ -132,6 +168,7 @@ await pool(pages, 8, async (page) => {
 
   // The statement's first sentence, from the data, found in the text of the HTML.
   let expected = "";
+  let native = false;
   if (page.kind === "practice") {
     const problem = practiceById.get(page.id)!;
     expected = problem.prompt.split(/(?<=[.!?])\s+(?=[A-Z])/u)[0];
@@ -150,6 +187,7 @@ await pool(pages, 8, async (page) => {
     const view = archiveStatementView(page)!;
     expected = sentences(view.paragraphs[0] ?? "")[0] ?? "";
     if (view.native) {
+      native = true;
       // Native pages (IPhO 2026) render the full statement as HTML in place of the plain-text block, so they have no
       // "Statement as text" section and no source line. They still link the original statement PDF.
       ok(hrefs(response.body).includes(page.source!.officialUrl), `${tag} official link`);
@@ -162,7 +200,10 @@ await pool(pages, 8, async (page) => {
     for (const image of view.pageImages) ok(response.body.includes(`alt="${image.alt.replace(/'/g, "&#x27;")}"`), `${tag} page image alt`);
   }
   if (expected) {
-    ok(text.includes(normal(expected)), `${tag}: first sentence not in the HTML: "${expected.slice(0, 80)}"`);
+    const expectedStatement = native ? expected.replace(sourceMath, (_match, display, square, inline, dollar) =>
+      mathToken(display ?? square ?? inline ?? dollar)) : expected;
+    const actualStatement = native ? nativeStatement(response.body) : text;
+    ok(actualStatement.includes(normal(expectedStatement)), `${tag}: first sentence not in the HTML: "${expected.slice(0, 80)}"`);
     firstSentences.set(page.id, expected.length);
   } else ok(page.thin || Boolean(archiveStatementView(page)?.native), `${tag}: only a page with too little text may have no statement`);
 
@@ -201,7 +242,8 @@ for (const article of publishedArticles) {
   same(body.dateModified, article.updated, `${article.slug} dateModified`);
   ok(visible(response.body).includes("Updated"), `${article.slug} shows its date`);
   ok(graph.some((n: any) => n["@type"] === "BreadcrumbList"), `${article.slug} BreadcrumbList`);
-  if (article.reviewedBy) ok(visible(response.body).includes(article.reviewedBy.name) && graph.some((n: any) => n.reviewedBy?.name === article.reviewedBy!.name), `${article.slug} reviewer`);
+  same(visible(response.body).includes("Tips reviewed by an IPhO medallist"), Boolean(article.reviewedBy), `${article.slug} visible reviewer credit`);
+  same(graph.find((n: any) => n["@type"] === "WebPage")?.reviewedBy?.name, article.reviewedBy?.name, `${article.slug} structured reviewer attribution`);
   const links = hrefs(response.body);
   for (const id of practiceProblemIds[article.slug]) ok(links.includes(`/dashboard/problems/${id}`), `${article.slug} links to ${id}`);
 }

@@ -2,6 +2,14 @@
 
 Prepare the [operator-only ingress diagnostic](GOOGLE_INGRESS_DIAGNOSTIC.md) on a separate draft after Vercel telemetry could not expose the effective forwarded headers. Reuse the existing G5.2 database and hostname evidence. Keep Google off while the bounded hosted window remains subject to separate approval.
 
+## Organic discovery Phase 2B.2 corrective closeout (14 December 2026)
+
+The local `feature/organic-discovery-closeout` candidate restores official problem prerendering and retains live discovery in the public library and topic directories. Review the exact candidate, prerender manifest, and focused sitemap evidence before any separate release decision. [Corrective closeout limits](ORGANIC_DISCOVERY_PHASE_2B.md#corrective-closeout-limits)
+
+## Organic discovery Phase 2B.2 (13 December 2026)
+
+The local candidate on `feature/organic-discovery-surfaces` shares Phase 2B.1 eligibility across community sitemap shards, AI documents and server-rendered links. The accepted reader checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`. Review the Git-generated candidate patch and restricted-role evidence before any separate installation or activation decision. Genuine crawler access and the exact hosted restore and migration composition remain release gates. [Runtime and discovery design](ORGANIC_DISCOVERY_PHASE_2B.md)
+
 ## Archive calculator copy (12 December 2026)
 
 Owner requests shorter variable-value help and removal of three redundant calculator notices on archive readers. Use the archive copy option for imported and corpus readers, including the optional written solution path. Preserve the shared calculator defaults for other readers, accessible help association, calculation, grading and recovery. Added a static markup regression for both copy variants. Local execution unavailable in connector session. Review exact-head CI before owner-approved merge. No hosted changes.
