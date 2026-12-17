@@ -7,7 +7,7 @@ export const howToWriteAProblem: ArticleDraft = {
   slug: "how-to-write-a-problem",
   title: "How to write a problem in Problem Studio",
   description: "Write a physics problem in Problem Studio step by step: the question, parts, final answers, worked solution, hints, details and publishing.",
-  updated: "2026-12-10",
+  updated: "2026-12-17",
   reviewedBy: null,
   sources: [],
   published: true,
@@ -20,7 +20,7 @@ export const howToWriteAProblem: ArticleDraft = {
 
     { type: "heading", level: 2, text: "Write the question" },
     { type: "paragraph", text: "If every part shares a setup, write it under Main question (optional). Otherwise leave it empty. Type the question under What’s the question?" },
-    { type: "paragraph", text: "To type an equation, press the Equation button, or type $ or Alt+=. A box opens where your cursor is. Type the maths, then press Esc or Done. The equation shows as maths inside your text, and you can click it to change it." },
+    { type: "paragraph", text: "To type an equation, press the Equation button, or type $ or Alt+=. A box opens where your cursor is. Type the maths, then press Esc or Done. The equation shows as maths inside your text, and you can click it to change it. An equation on a line of its own shows centred and large, unless you click it and choose Keep with the text." },
     { type: "image", src: `${dir}/studio-equation.webp`, alt: "The question box with an equation inside the sentence and the Type your equation panel open under it, with the maths field, a palette of symbols in tabs, and the Done and Remove equation buttons.", width: 1280, height: 1000, caption: "Click an equation to change it." },
     { type: "paragraph", text: "An image is optional. Choose an image, or paste or drop one in. Then fill in Describe the image, so readers who cannot see it can still follow. You cannot publish until every image has a description." },
 
@@ -44,7 +44,7 @@ export const howToWriteAProblem: ArticleDraft = {
 
     { type: "heading", level: 2, text: "Fill in the details" },
     { type: "paragraph", text: "The Details step asks for the title. Studio fills it from the first words of your question until you change it. Say where the problem is from: I wrote it, or Adapted from with the source." },
-    { type: "paragraph", text: "Give it a difficulty rating, a whole number from 0 to 4,000. Its band appears beside the number. Pick a topic such as Mechanics so people can find it. More options here holds the card picture, which shows on your problem card and at the top of the problem. If you skip it, the first picture is used. Last, tick the box that says you wrote the problem, or that you have permission to share it." },
+    { type: "paragraph", text: "Give it a difficulty rating, a whole number from 0 to 4,000. Its band appears beside the number. Pick a topic such as Mechanics so people can find it. More options here holds the card picture, which shows on your problem card and at the top of the problem. If you skip it, the first picture is used. You can also add a picture for the card only, which shows on your card instead and never in the problem or its PDF. Last, tick the box that says you wrote the problem, or that you have permission to share it." },
 
     { type: "heading", level: 2, text: "Review and publish" },
     { type: "paragraph", text: "Studio saves as you type. Wait for All changes saved before you leave. The Review step lists anything still missing. Student preview shows the problem as a student will see it. When nothing is left, press Publish. The server checks everything again." },

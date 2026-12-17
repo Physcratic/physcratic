@@ -1,3 +1,11 @@
+## Learn guide: centred equations and the picture for the card only (17 December 2026)
+
+- **Change.** `lib/learn/guides/how-to-write-a-problem.ts` gains two sentences. Write the question: an equation on a line of its own shows centred and large, unless the author clicks it and chooses Keep with the text. Fill in the details: a picture for the card only shows on the card instead and never in the problem or its PDF. The existing card picture sentence is unchanged, because it is still true when no picture for the card only is set. The guide's updated date is now 17 December 2026.
+- **Checked in code.** Lone equations: `lib/lone-equation.ts`, the reader `MathTextBlock` in `components/authoring/editor-fields.tsx` and the Centre this equation and Keep with the text buttons. Picture for the card only: the `cardImage` field, which only the card choice reads, and the problem page, which renders blocks and only statement PDF attachments.
+- **Tests.** `lib/product-guides.test.ts` drops the old check that the guide never says centred, since lone equations are centred on main. It now checks both sentences, that the labels exist in Studio, and that the reader files never read `cardImage`. The guide's word cap goes from 1100 to 1150 in `lib/product-guides.test.ts` and `lib/learn-articles.test.ts`, because the guide was already at 1083 words. It is now 1129.
+- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
+- **Not checked.** The guide on a deployed site.
+
 ## Coaching page audit fixes (14 December 2026)
 
 - **Checked first.** All eight items reproduced on main before any edit.
