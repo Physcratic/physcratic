@@ -31,7 +31,7 @@ BEGIN
  -- row after the snapshot, and erasure releases the locks on any refusal.
  LOCK TABLE post,reply,post_vote,reply_vote,quota,moderation_case,moderation_event,
   moderation_evidence,erasure_evidence_hold,erasure_evidence_retention,erasure_evidence_subject,
-  forum_admission.window,forum_admission.bucket
+  forum_admission.window,forum_admission.bucket,proof_generation,authorization_proof
   IN SHARE ROW EXCLUSIVE MODE NOWAIT;
  -- Collect distinct IDs through indexable equality joins. The root branch
  -- always requires reply_id IS NULL, even if a post and reply share a UUID.
@@ -126,6 +126,8 @@ BEGIN
    FROM quota q WHERE q.bucket='account:'||subject
   UNION ALL SELECT 'admission_bucket',jsonb_build_array(b.lane),jsonb_build_array(to_jsonb(b),w.started),'remove-admission'
    FROM forum_admission.bucket b JOIN forum_admission.window w USING(lane) WHERE b.account_id=subject
+  UNION ALL SELECT 'authorization_proof',jsonb_build_array(encode(p.digest,'hex')),to_jsonb(p),'remove-proof'
+   FROM authorization_proof p WHERE p.actor_id=subject
   UNION ALL SELECT 'moderation_case',jsonb_build_array(c.id),to_jsonb(c),'review-case' FROM cases c
   UNION ALL SELECT 'moderation_event',jsonb_build_array(v.id),to_jsonb(v),'review-event' FROM events v
   UNION ALL SELECT 'moderation_evidence',jsonb_build_array(e.id),e.data,e.action FROM evidence_scope e
@@ -181,6 +183,7 @@ BEGIN
  UPDATE reply r SET score=r.score-1 FROM removed v WHERE r.id=v.reply_id;
  DELETE FROM quota WHERE bucket='account:'||subject;
  DELETE FROM forum_admission.bucket WHERE account_id=subject;
+ DELETE FROM authorization_proof WHERE actor_id=subject;
 
  UPDATE post SET author_id=neutral,title=NULL,body=NULL,policy=NULL,request_id=gen_random_uuid(),
   original_digest=decode(repeat('00',32),'hex'),created_at='epoch',deleted=true,version=version+1,
@@ -248,4 +251,46 @@ BEGIN
  -- A canonical refusal rolls back all preceding Forum changes in the statement.
  IF is_exception THEN RETURN public.account_deletion_execute_exception(case_id,subject,intent); END IF;
  RETURN public.account_deletion_execute(subject,session_proof,credential_proof,capability);
+END $$;
+
+CREATE FUNCTION erase_forum_standard(plan jsonb, session_proof text, credential_proof text, capability text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog, forum_fixture, pg_temp AS $$
+BEGIN
+ IF session_user<>current_database()||'_erase' OR (plan->>'custodySha256' ~ '^[0-9a-f]{64}$') IS NOT TRUE THEN
+  RAISE EXCEPTION 'Forum erasure authority required' USING ERRCODE='42501';
+ END IF;
+ RETURN erase_account(plan,session_proof,credential_proof,capability);
+END $$;
+
+-- This predicate is evaluated from the target session and catalogue. Only the
+-- already-connected operator can remain after the disposable connection fence.
+CREATE FUNCTION assert_forum_fence() RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog, forum_fixture, pg_temp AS $$
+BEGIN
+ IF current_database() !~ '^forum_fixture_[a-f0-9]{32}$' OR
+    NOT EXISTS(SELECT FROM pg_database WHERE datname=current_database() AND NOT datallowconn)
+    OR EXISTS(SELECT FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid())
+    OR EXISTS(SELECT FROM pg_prepared_xacts WHERE database=current_database()) THEN
+  RAISE EXCEPTION 'Exclusive Forum database fence required' USING ERRCODE='42501';
+ END IF;
+END $$;
+
+CREATE FUNCTION erase_forum_maintenance(plan jsonb, session_proof text, credential_proof text, capability text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog, forum_fixture, pg_temp AS $$
+BEGIN
+ IF session_user<>current_database()||'_maint' OR (plan->>'custodySha256' ~ '^[0-9a-f]{64}$') IS NOT TRUE THEN
+  RAISE EXCEPTION 'Forum maintenance authority required' USING ERRCODE='42501';
+ END IF;
+ PERFORM assert_forum_fence();
+ RETURN erase_account(plan, session_proof, credential_proof, capability);
+END $$;
+
+CREATE FUNCTION fence_restored_forums() RETURNS jsonb
+LANGUAGE plpgsql SET search_path=pg_catalog, forum_fixture, pg_temp AS $$
+DECLARE epoch uuid; proof_epoch uuid;
+BEGIN
+ PERFORM assert_forum_fence();
+ epoch:=public.account_deletion_fence_restored_permits();
+ UPDATE proof_generation SET generation=gen_random_uuid() RETURNING generation INTO proof_epoch;
+ RETURN jsonb_build_object('permitEpoch',epoch,'proofGeneration',proof_epoch);
 END $$;

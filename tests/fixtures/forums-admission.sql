@@ -66,6 +66,47 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION forum_admission.reserve(text,text,text) FROM PUBLIC;
 
+CREATE FUNCTION forum_admission.reserve_network(kind text, network text) RETURNS integer
+LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog, forum_admission, pg_temp AS $$
+ SELECT forum_admission.reserve(kind,network,NULL)
+$$;
+REVOKE ALL ON FUNCTION forum_admission.reserve_network(text,text) FROM PUBLIC;
+
+CREATE FUNCTION forum_admission.reserve_account(kind text, session_key text, binding bytea) RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog, forum_admission, pg_temp
+ SET lock_timeout='150ms' AS $$
+DECLARE actor text; xid xid8:=pg_current_xact_id_if_assigned();
+BEGIN
+ IF kind IS NULL OR kind NOT IN ('private','mutation') OR xid IS NULL OR
+    session_key IS NULL OR octet_length(session_key)>200 OR octet_length(binding) IS DISTINCT FROM 32 THEN
+  RAISE EXCEPTION 'Current Forum session required' USING ERRCODE='42501';
+ END IF;
+ SELECT s."userId" INTO actor FROM public."session" s
+ WHERE s.id=session_key AND s."expiresAt">clock_timestamp() AT TIME ZONE 'UTC'
+  AND sha256(convert_to('forum-admission-v1:'||current_database()||':'||xid::text||':'||kind||':'||s.token,'UTF8'))=binding;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Current Forum session required' USING ERRCODE='42501'; END IF;
+ -- Match erasure lock order. The second read detects a revocation between
+ -- discovery and locking. The adapter commits before parsing or execution.
+ PERFORM 1 FROM public."user" WHERE id=actor AND "emailVerified"
+   AND id<>'__physcratic_deleted_principal_v1__' FOR KEY SHARE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Verified account required' USING ERRCODE='42501'; END IF;
+ PERFORM 1 FROM public."session" s
+ WHERE s.id=session_key AND s."userId"=actor AND s."expiresAt">clock_timestamp() AT TIME ZONE 'UTC'
+  AND sha256(convert_to('forum-admission-v1:'||current_database()||':'||xid::text||':'||kind||':'||s.token,'UTF8'))=binding
+ FOR SHARE OF s;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Current Forum session required' USING ERRCODE='42501'; END IF;
+ -- The account counter is touched once at most on this backend transaction.
+ -- The lock is scoped to the backend and is released with the reservation.
+ IF EXISTS (SELECT FROM pg_locks WHERE locktype='advisory' AND pid=pg_backend_pid()
+   AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+   AND classid=75322142 AND objid=pg_backend_pid() AND objsubid=2 AND granted) THEN
+  RAISE EXCEPTION 'Forum admission already reserved' USING ERRCODE='42501';
+ END IF;
+ PERFORM pg_advisory_xact_lock(75322142,pg_backend_pid());
+ RETURN forum_admission.reserve(kind,NULL,actor);
+END $$;
+REVOKE ALL ON FUNCTION forum_admission.reserve_account(text,text,bytea) FROM PUBLIC;
+
 -- Only the disposable owner can prune an idle lane. Skip active reservations.
 CREATE FUNCTION forum_admission.prune_expired() RETURNS integer
 LANGUAGE sql SET search_path=pg_catalog, forum_admission, pg_temp AS $$

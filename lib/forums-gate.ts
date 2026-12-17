@@ -13,14 +13,22 @@ export function forumsLocalConfig(env: Environment = process.env, argv = process
     argv.length !== args.length + 2 || args.some((arg, index) => argv[index + 2] !== arg)) return null;
   const pattern = /^postgres(?:ql)?:\/\/([a-z][a-z0-9_]*):([a-zA-Z0-9_-]+)@127\.0\.0\.1:([1-9][0-9]{0,4})\/(forum_fixture_[0-9a-f]{32})$/;
   const forum = env.FORUMS_LOCAL_DATABASE_URL?.match(pattern);
-  const auth = env.DATABASE_URL?.match(pattern);
-  const admission = env.FORUMS_LOCAL_ADMISSION_URL?.match(pattern);
   const secret = env.BETTER_AUTH_SECRET;
-  if (!forum || !auth || !admission || Number(forum[3]) > 65535 || forum[3] !== auth[3] || forum[4] !== auth[4] ||
-    admission[3] !== forum[3] || admission[4] !== forum[4] || admission[1] !== `${forum[4]}_admit` ||
-    forum[1] !== `${forum[4]}_app` || auth[1] !== `${forum[4]}_auth` || !secret || secret.length < 32) return null;
-  return { origin: origin[0], host: `127.0.0.1:${origin[1]}`, database: forum[4], role: forum[1],
-    connectionString: forum[0], admissionConnectionString: admission[0], admissionRole: admission[1], secret, writes: env.FORUMS_PERSISTENT_WRITES === "true" };
+  if (!forum || Number(forum[3]) > 65535 || forum[1] !== `${forum[4]}_read` || !secret || secret.length < 32) return null;
+  const binding = (value: string | undefined, suffix: string) => {
+    const parsed = value?.match(pattern);
+    if (!parsed || parsed[3] !== forum[3] || parsed[4] !== forum[4] || parsed[1] !== `${forum[4]}_${suffix}`) return null;
+    return { url: parsed[0], role: parsed[1] };
+  };
+  const auth = binding(env.DATABASE_URL, "auth");
+  const admission = binding(env.FORUMS_LOCAL_ADMISSION_URL, "admit");
+  const issuer = binding(env.FORUMS_LOCAL_ISSUER_URL, "issuer");
+  const member = binding(env.FORUMS_LOCAL_MEMBER_URL, "member");
+  const staff = binding(env.FORUMS_LOCAL_STAFF_URL, "staff");
+  if (!auth || !admission || !issuer || !member || !staff) return null;
+  return { origin: origin[0], host: `127.0.0.1:${origin[1]}`, database: forum[4],
+    reader: { url: forum[0], role: forum[1] }, admission, issuer, member, staff,
+    secret, writes: env.FORUMS_PERSISTENT_WRITES === "true" };
 }
 
 export function forumsLocalRequest(headers: Headers, host: string) {

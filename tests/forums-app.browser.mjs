@@ -9,13 +9,14 @@ import { setTimeout as delay } from "node:timers/promises";
 const port = Number(process.env.FORUM_APP_TEST_PORT ?? 3199);
 const origin = `http://127.0.0.1:${port}`;
 
-async function withNext({ authUrl, forumUrl, admissionUrl }, overrides, test, listenPort = port) {
+async function withNext({ authUrl, forumUrl, admissionUrl, issuerUrl, memberUrl, staffUrl }, overrides, test, listenPort = port) {
   const listenOrigin = `http://127.0.0.1:${listenPort}`;
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(listenPort)], {
     env: {
       PATH: process.env.PATH, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
       FORUMS_ENABLED: "true", FORUMS_PERSISTENT_READS: "true", FORUMS_PERSISTENT_WRITES: "true",
       FORUMS_LOCAL_ORIGIN: listenOrigin, FORUMS_LOCAL_DATABASE_URL: forumUrl, FORUMS_LOCAL_ADMISSION_URL: admissionUrl,
+      FORUMS_LOCAL_ISSUER_URL: issuerUrl, FORUMS_LOCAL_MEMBER_URL: memberUrl, FORUMS_LOCAL_STAFF_URL: staffUrl,
       DATABASE_URL: authUrl, BETTER_AUTH_URL: listenOrigin,
       BETTER_AUTH_SECRET: "ci-runtime-only-physcratic-synthetic-secret-0000000000000000000000",
       ...overrides,
@@ -117,7 +118,16 @@ export async function verifyBuiltForums(options) {
         await api(client, "/", 401, { method: "POST", data: draft });
         await api(a.request, "", 403, { method: "POST", account: owner.token, from: "https://outside.example.invalid", data: draft });
         await api(b.request, "/session", 409, { extra: { "X-Forum-Session": owner.session } });
+        const rejected = await options.mutationCount(alice);
         await api(b.request, "", 409, { method: "POST", account: owner.token, data: draft });
+        assert.equal(await options.mutationCount(alice),rejected);
+        const privateBefore = await options.privateCount(alice);
+        await api(a.request,"/session",200,{extra:{"X-Forum-Session":owner.session}});
+        assert.equal(await options.privateCount(alice),privateBefore+1);
+        await api(a.request,"",415,{method:"POST",account:owner.token,data:"{",extra:{"Content-Type":"text/plain"}});
+        await api(a.request,"",400,{method:"POST",account:owner.token,data:"{"});
+        await api(a.request,"",400,{method:"POST",account:owner.token,data:{}});
+        assert.equal(await options.mutationCount(alice),rejected+3,"malformed requests charge once before parsing");
         const charged = await options.mutationCount(alice);
         await api(a.request, "", 422, { method: "POST", account: owner.token, data: { ...draft, title: "I will hurt you" } });
         assert.equal(await options.mutationCount(alice), charged + 1, "a rejected domain transaction retains its admission charge");
@@ -133,6 +143,7 @@ export async function verifyBuiltForums(options) {
         await page.getByRole("heading", { name: draft.title }).waitFor({ timeout: 8000 }).catch(async error => {
           throw new Error(`Thread did not load at ${page.url()}: ${(await page.getByRole("alert").allTextContents()).join(" ")}`, { cause: error });
         });
+        assert.equal(await options.mutationCount(alice),charged+2,"execution leaves one account charge for the successful write");
         postId = new URL(page.url()).pathname.split("/").at(-1);
         const thread = "/" + postId;
         assert.equal((await api(client, thread, 200)).body, draft.body);
@@ -227,6 +238,16 @@ export async function verifyBuiltForums(options) {
           })));
         assert.deepEqual(attempts.map(item => item.status).sort(), [...Array(4).fill(200), ...Array(12).fill(429)]);
         assert.equal(await options.admissionCount(), 3600);
+        const owner = await signIn(client,alice,password);
+        await options.privateNearLimit(alice);
+        const authenticated = await Promise.all(Array.from({length:8},(_,i) =>
+          client.get((i%2 ? origin : second)+"/api/forums/session",{
+            headers:{"X-Forum-Session":owner.session,Connection:"close"},
+          })));
+        assert.deepEqual(authenticated.map(response=>response.status()).sort(),[200,200,200,200,429,429,429,429]);
+        assert.equal(await options.privateCount(alice),180);
+        await signOut(client);
+        await options.expirePrivateWindow();
       }, port + 1);
     });
     await withNext(options, {}, async () => {

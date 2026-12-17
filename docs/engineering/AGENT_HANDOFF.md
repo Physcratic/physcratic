@@ -1,8 +1,14 @@
 # Agent handoff
 
-## Forums Phase 4D review (13 December 2026 UTC)
+## Forums Phase 5 disposable review
 
-The Phase 4D review branch is based on accepted integration `4171c9e5e969df61a7cf7a621e88419872dc646b`. Admission is in `1ddbe81b3db968e61d39a1beb6124eac8f35c8c6`. Visibility is in `419d0996f9203d7e800b5459e152c8084232b374`. The next commit adds the full erasure optimization, exact reference comparisons and hosted threat model. Use the [qualification record](FORUMS.md#phase-4d-operational-hardening) to review the local evidence and outstanding hosted decisions. The G3 Integration exclusive writer fence stays active. Installable persistence, privilege changes and hosted recovery require separate approval.
+The disposable candidate on `codex/forums-phase-5-disposable` adds the approved proof boundary, whole-scope maintenance and recovery qualification, and unnumbered fixture installation. Review the [qualification and hosted operator checklist](FORUMS_PHASE_5_QUALIFICATION.md). Keep the G3 Integration fence and disabled deployments. Migration numbering and hosted execution require separate approval.
+
+## Forums Phase 4D accepted and Phase 5 architecture (13 December 2026 UTC)
+
+The architect accepted [PR #505](https://github.com/Physcratic/physcratic/pull/505) with all 13 exact-head workflows and 17 jobs green. The ordinary merge into `feature/forums` is `46f8c66820caa9a78f78deb7abbc9cb11d689568`. Its ordered parents are `4171c9e5e969df61a7cf7a621e88419872dc646b` and `78fcf9d1665ee6a5fde05c0e1bbd53969c5bfacc`. The merged and reviewed trees are `980b8b2337e55079c14eee159ca31a9acb4d4b07`. GitHub and both linked Vercel projects reported zero deployments for the merge.
+
+Review the [Phase 5 architecture](FORUMS_PHASE_5.md) before implementation. The open decisions are the proof issuer boundary and replay contract, migration ownership, whole-scope maintenance qualification, and governed custody and recovery. The focused disposable profiling probe identifies reply tombstone updates as the first execution optimization. Keep the G3 Integration exclusive writer fence and automatic deployment denial in place. Hosted installation and activation require separate approval.
 
 ## Forums Phase 4B and 4C accepted (12 December 2026 UTC)
 
