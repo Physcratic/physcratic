@@ -4,6 +4,7 @@ import { content, prefetchFor } from "@/lib/coaching/content";
 import { CoachingTutors } from "./coaching-tutors";
 import { CoachingPrograms } from "./coaching-programs";
 import { CoachingClassFormat } from "./coaching-class-format";
+import { CoachingSampleClass } from "./coaching-sample-class";
 import { CoachingScheduling } from "./coaching-scheduling";
 import { CoachingPackages } from "./coaching-packages";
 import { CoachingReviews } from "./coaching-reviews";
@@ -23,7 +24,7 @@ export function CoachingHeader({ base = "" }: { base?: string }) {
     <div className="coaching-container flex h-16 items-center justify-between gap-3">
       <Link href="/coaching" className="flex min-h-11 shrink-0 items-center gap-2.5" aria-label={ui.homeLabel}><Image src="/logo-mark-128.png" alt="" width={44} height={44} priority className="size-10 object-contain" /><span className="text-lg font-semibold">{ui.brand}</span></Link>
       <div className="flex items-center gap-3 lg:gap-5 xl:gap-7">
-        <nav aria-label={ui.desktopNavLabel} className="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-muted-foreground lg:flex xl:gap-7">{links.map((link) => link.href.startsWith("#") ? <a key={link.href} href={link.href} className="coaching-link coaching-tap hover:text-foreground">{link.label}</a> : <Link key={link.href} href={link.href} prefetch={prefetchFor(link.href)} className="coaching-link coaching-tap hover:text-foreground">{link.label}</Link>)}</nav>
+        <nav aria-label={ui.desktopNavLabel} className="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-muted-foreground lg:flex xl:gap-7">{links.map((link) => link.href.startsWith("#") ? <a key={link.href} href={link.href} className="coaching-tap coaching-nav-link hover:text-foreground"><span className="coaching-link">{link.label}</span></a> : <Link key={link.href} href={link.href} prefetch={prefetchFor(link.href)} className="coaching-tap coaching-nav-link hover:text-foreground"><span className="coaching-link">{link.label}</span></Link>)}</nav>
         <CoachingMobileMenu menuLabel={ui.menu} navLabel={ui.mobileNavLabel} links={links} />
         <span className="hidden sm:block">{base ? <Link href={`${base}#hero-cta`} className="coaching-button whitespace-nowrap">{ui.consultationCta}</Link> : <a href="#hero-cta" className="coaching-button whitespace-nowrap">{ui.consultationCta}</a>}</span>
       </div>
@@ -54,6 +55,7 @@ export function CoachingSections() {
     <CoachingTutors />
     <CoachingPrograms />
     <CoachingClassFormat />
+    <CoachingSampleClass />
     <CoachingScheduling />
     <CoachingPackages />
     <CoachingPath />

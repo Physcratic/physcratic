@@ -42,6 +42,8 @@
 /* A standalone link is 44px tall. The underline moves up with the text, so the look stays the same. Inline links in sentences are exempt. */
 .page :global(.coaching-tap) { display: inline-flex; min-height: 2.75rem; align-items: center; }
 .page :global(.coaching-tap::after) { inset: auto 0 .625rem; }
+/* Desktop nav: each link is at least 44px wide. The padding is taken back by an equal negative margin and the underline sits on the label, so nothing moves. */
+.page :global(.coaching-nav-link) { min-width: 2.75rem; justify-content: center; padding-inline: 9px; margin-inline: -9px; }
 .page :global(.coaching-button-secondary) { border: 1px solid hsl(var(--accent)); background: transparent; color: hsl(var(--foreground)); }
 .page :global(.coaching-button:disabled), .page :global(.coaching-button[aria-disabled="true"]) { opacity: .35; cursor: not-allowed; pointer-events: none; }
 .page :global(a:focus-visible), .page :global(button:focus-visible), .page :global(summary:focus-visible), .page :global(input:focus-visible), .page :global(select:focus-visible) { outline: 2px solid hsl(var(--accent)); outline-offset: 4px; }
@@ -157,6 +159,7 @@
   .page :global(.coaching-lift:hover::after), .page :global(.coaching-lift:focus-visible::after) { opacity: 1; }
   .page :global(.coaching-button:hover), .page :global(.coaching-icon-button:hover) { opacity: .9; transform: translateY(-1px); }
   .page :global(.coaching-link:hover::after), .page :global(.coaching-link:focus-visible::after) { transform: scaleX(1); }
+  .page :global(.coaching-nav-link:hover .coaching-link::after), .page :global(.coaching-nav-link:focus-visible .coaching-link::after) { transform: scaleX(1); }
   .page :global(.coaching-hero-slideshow .coaching-link:hover::after) { opacity: 1; }
   /* The rise sits on the section's children, so the section box (the scroll target) never moves. */
   .page :global(#coaching-main[data-reveal="ready"] > section > *) { transition: opacity 240ms ease-out, transform 240ms ease-out; }
