@@ -1,5 +1,6 @@
 // Run the production-mode build against a new loopback PostgreSQL with pg_stat_statements preloaded.
 // AUTHORING_TEST_DATABASE_URL must name the disposable authoring test database.
+// Pass --card-media to qualify only the published card picture and discovery boundary.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
@@ -8,6 +9,10 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { Pool, type QueryConfig } from "pg";
+import sharp from "sharp";
+import { createAuthorMediaApi } from "../lib/author-media-api.ts";
+import { createCardImageApi } from "../lib/authored-card-image-api.ts";
+import { createAuthoredLibraryApi } from "../lib/authored-library-api.ts";
 import { authoredSeoEnabled } from "../lib/authored-discovery.ts";
 import { communityBatchSize, readAuthoredDiscovery, readCommunityBoundaries, readCommunityPage } from "../lib/authored-discovery-server.ts";
 import { allProblemPages } from "../lib/seo/problem-pages.ts";
@@ -15,6 +20,7 @@ import { openDiscoveryCursor, sealDiscoveryCursor } from "../lib/seo/discovery-c
 import { publicSolutionPolicy } from "../lib/authored-solution-policy.ts";
 import { createProblemAuthoringApi } from "../lib/problem-authoring-api.ts";
 import type { AuthoredDocument, PrivatePart } from "../lib/problem-authoring.ts";
+import { memoryAuthorStorage } from "./author-media-fixtures.ts";
 import { installAchievementFixtures } from "./community-achievement-fixtures.ts";
 
 const adminUrl = new URL(process.env.AUTHORING_TEST_DATABASE_URL ?? "http://invalid");
@@ -913,7 +919,7 @@ async function forcedDigestCollision() {
   }
 }
 
-try {
+async function setupFixture() {
   await admin.query(`CREATE EXTENSION pg_stat_statements;
     CREATE TABLE "user"(id text PRIMARY KEY, name text NOT NULL DEFAULT 'Synthetic member', email text, "emailVerified" boolean NOT NULL DEFAULT true,
       image text, "createdAt" timestamptz NOT NULL DEFAULT now(), "updatedAt" timestamptz NOT NULL DEFAULT now(), "termsAcceptedVersion" text, "termsAcceptedAt" timestamptz);
@@ -934,6 +940,110 @@ try {
     GRANT SELECT (kind, restricted, problem_id, user_id) ON community_restriction TO ${login};
     GRANT SELECT ON "user", session, account, verification TO ${login};
     GRANT SELECT,INSERT,UPDATE ON "rateLimit" TO ${login};`);
+}
+
+async function qualifyCardMedia() {
+  const title = "Rail motion fixture";
+  const statement = "A cart moves along a straight rail under a constant force.";
+  const alt = "Synthetic card-only picture";
+  const filename = "synthetic-card-original.jpg";
+  const exif = "SYNTHETIC_CAMERA_OWNER";
+  const content = document(title, statement);
+  const draft = await create(content, "draft");
+  const { id } = draft;
+  currentId = id;
+  const { storage, objects } = memoryAuthorStorage();
+  const media = createAuthorMediaApi({ pool: admin, storage, user: async () => ({ id: owner, emailVerified: true }), origin: () => true });
+  const photo = await sharp({ create: { width: 32, height: 24, channels: 3, background: "#445577" } })
+    .jpeg().withExif({ IFD0: { Copyright: exif } }).toBuffer();
+  ok(photo.includes(Buffer.from(exif)), "the uploaded fixture contains camera metadata");
+  const form = new FormData();
+  form.set("purpose", "statement-image");
+  form.set("file", new Blob([new Uint8Array(photo)], { type: "image/jpeg" }), filename);
+  const response = await media("upload", new Request("https://fixture.test/media", { method: "POST", body: form }), id);
+  assert.equal(response.status, 201, await response.clone().text());
+  const { id: mediaId } = await response.json();
+  const path = `/dashboard/authored/${id}`;
+  const markers = [alt, mediaId, filename, exif, ...objects.keys(), ...privateValues];
+
+  await admin.query(`GRANT SELECT ON author_revision_media, author_media TO ${login}`);
+  await admin.query(await migrationUp());
+  await start(true);
+  const before = await get(id);
+  ok(before.status === 404 && !before.body.includes(title), "the uploaded draft is unpublished");
+  const updated = await author("update", { version: draft.version,
+    content: { ...content, cardImage: { mediaId, alt }, attachments: [{ id: mediaId, purpose: "statement-image" }] },
+    privateParts: privateParts(content, hidden),
+  }, 200, id);
+  process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED = "false";
+  const published = await author("publish", { version: updated.version }, 200, id);
+  const revision = published.revision.id;
+  assert.deepEqual((await admin.query("SELECT media_id,purpose FROM author_revision_media WHERE revision_id=$1", [revision])).rows,
+    [{ media_id: mediaId, purpose: "statement-image" }]);
+  const pub = await (await fetch(`${origin}/api/authored-problems/${id}`)).json();
+  assert.deepEqual(pub.content.cardImage, { mediaId, alt }, "preserves the public revision contract");
+  const card = createCardImageApi({ pool: runtime, storage });
+  const library = createAuthoredLibraryApi(runtime);
+  const guestMedia = createAuthorMediaApi({ pool: runtime, storage, user: async () => null, origin: () => true });
+  const originalImage = () => guestMedia("read", new Request(`https://fixture.test/media?revision=${revision}`), id, mediaId);
+  const listing = async () => (await (await library(new Request("https://fixture.test/library"))).json()).problems
+    .find((problem: { problemId: string }) => problem.problemId === id);
+  const image = await card(id, revision);
+  const webp = Buffer.from(await image.arrayBuffer());
+  ok(image.status === 200 && image.headers.get("content-type") === "image/webp", "the current sealed picture serves through the thumbnail");
+  ok(image.headers.get("cache-control") === "private, no-store", "the thumbnail is uncacheable");
+  ok(!(await sharp(webp).metadata()).exif && !webp.includes(Buffer.from(exif)), "the thumbnail strips original metadata");
+  const original = await originalImage();
+  ok(original.status === 200 && original.headers.get("cache-control") === "private, no-store",
+    "a sealed card attachment is readable through the existing public statement-media path");
+  assert.deepEqual(Buffer.from(await original.arrayBuffer()), photo, "the generic route serves the uploaded bytes");
+  const libraryProblem = await listing();
+  ok(libraryProblem?.image?.alt === alt, "the card keeps its approved description");
+  ok(![mediaId, filename, ...objects.keys(), ...privateValues].some(value => JSON.stringify(libraryProblem).includes(value)),
+    "the regular library exposes only the approved thumbnail projection");
+
+  for (const agent of bots) {
+    const reader = await get(id, agent);
+    checkPublic(reader, title, statement, true, id);
+    ok(!markers.some(value => visible(reader.body).includes(value)), "the picture, alt and private fields stay out of visible reader content");
+    ok(!reader.body.match(/<img\b[^>]*>/g)?.some(tag => tag.includes(mediaId)), "the reader never renders the card-only image");
+    const discoveryMetadata = [reader.body.split("</head>")[0],
+      reader.body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? ""];
+    ok(!markers.some(value => discoveryMetadata.some(fragment => fragment.includes(value))),
+      "discovery metadata contains no card-only or private fields");
+    for (const surface of ["/sitemap-community.xml", "/llms-community.txt", "/problems/topics/mechanics"]) {
+      const { status, body } = await discoverySurface(surface, agent);
+      const projection = surface.startsWith("/problems/") ? body.match(/<section[^>]*aria-labelledby="community-problems-heading"[\s\S]*?<\/section>/)?.[0] ?? "" : body;
+      ok(status === 200 && projection.includes(path), `the eligible publication appears on ${surface}`);
+      ok(!markers.some(value => projection.includes(value)), `discovery projection has no card-only or private fields on ${surface}`);
+    }
+    const flight = await get(id, agent, undefined, true);
+    ok(flight.status === 200 && flight.body.includes(statement), "the Flight reader uses the current published statement");
+    ok(![filename, exif, ...objects.keys()].some(value => flight.body.includes(value)), "Flight has no original media details");
+  }
+
+  await admin.query("INSERT INTO community_restriction(kind,target_id,user_id,restricted,version) VALUES('user',$1,$1,true,1)", [owner]);
+  checkPublic(await get(id), title, statement, false, id);
+  ok((await card(id, revision)).status === 404 && !(await listing())?.image, "author restriction hides the thumbnail");
+  ok(!(await discoverySurface("/llms-community.txt")).body.includes(path), "author restriction removes discovery");
+  ok((await originalImage()).status === 200, "author restriction leaves the generic media policy for a readable publication intact");
+  await admin.query("DELETE FROM community_restriction WHERE kind='user'");
+
+  await author("unpublish", { version: published.version }, 200, id);
+  const withdrawn = await get(id);
+  ok(withdrawn.status === 404 && !withdrawn.body.includes(title) && !withdrawn.body.includes(alt), "withdrawal removes the reader and its metadata");
+  ok((await card(id, revision)).status === 404, "a withdrawn revision has no thumbnail");
+  ok((await originalImage()).status === 404, "withdrawal also hides the original from a guest");
+  ok(!(await discoverySurface("/sitemap-community.xml")).body.includes(path), "withdrawal removes the sitemap entry");
+  for (const agent of bots) {
+    const flight = await get(id, agent, undefined, true);
+    ok(![title, statement, mediaId, alt].some(value => flight.body.includes(value)), "withdrawn content is absent from Flight");
+  }
+  console.log(`authored-discovery.live --card-media: ${checks} checks passed on local PostgreSQL and the built reader.`);
+  console.log(JSON.stringify({ readerObservations: observations, discoveryObservations: surfaceEvidence }, null, 2));
+}
+
+async function qualifyDiscovery() {
   const token = randomBytes(24).toString("hex");
   await admin.query('INSERT INTO session(id,"expiresAt",token,"userId") VALUES($1, now()+interval \'7 days\', $2, $3)', ["fixture-member-session", token, reader]);
   const signed = encodeURIComponent(`${token}.${createHmac("sha256", secret).update(token).digest("base64")}`);
@@ -1149,6 +1259,12 @@ try {
     console.log(JSON.stringify({ documents: observations, chromium: browserEvidence, screening: screeningEvidence, surfaces: surfaceEvidence }, null, 2));
   }
   console.log(`authored-discovery.live: ${checks} checks passed. Real restricted LOGIN, 1 query per eligible document, 8 parallel requests / 8 statements, 0 disabled discovery queries. Browser and Googlebot document 200/404/500, private/no-store.`);
+}
+
+try {
+  await setupFixture();
+  if (process.argv.includes("--card-media")) await qualifyCardMedia();
+  else await qualifyDiscovery();
 } finally {
   await closeBrowser?.();
   await stop();

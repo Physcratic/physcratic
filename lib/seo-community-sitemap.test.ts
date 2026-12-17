@@ -29,7 +29,7 @@ test("the community text continuation sets a fixed retry delay only on 503", asy
 test("a complete shard can inspect 320 identities, and the 321st discards partial XML", async () => {
   for (const total of [320, 321]) {
     let returned = 0;
-    const result = await communitySitemap(base, range, async ({ after }) => {
+    const result = await communitySitemap(base, range, async ({ after } = {}) => {
       assert.equal(after, returned ? String(returned) : null);
       const inspected = Math.min(total - returned, 24);
       returned += inspected;
@@ -83,6 +83,6 @@ test("deadline prevents starting another batch but allows an in-flight complete 
 });
 
 test("a required read error discards entries from previous batches", async () => {
-  await checkFailure(await communitySitemap(base, range, async ({ after }) =>
+  await checkFailure(await communitySitemap(base, range, async ({ after } = {}) =>
     after ? { kind: "unavailable" } : page(1, "more", [entry])));
 });

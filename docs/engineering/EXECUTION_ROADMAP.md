@@ -1,3 +1,7 @@
+## Organic Discovery release reconciliation (17 December 2026)
+
+The reconciled successor is ready for independent review and separately authorized exact-head CI. Reuse Phase 5B and 5C evidence and keep the existing hosted release gates. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)
+
 ## Organic Discovery Phase 5B (16 December 2026)
 
 Independent review of the [operator plan](ORGANIC_DISCOVERY_PHASE_5B.md) precedes the deployed-ledger review, signed recovery composition and protected hosted qualification. Public discovery activation, national guide publication and recording release retain separate gates.

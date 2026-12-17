@@ -1,3 +1,7 @@
+## Organic Discovery release reconciliation (17 December 2026)
+
+The local `feature/organic-discovery-release-review` successor combines accepted Phase 5B with #488. Review its private archive, then confirm the no-deployment conditions and approve the exact-head CI ref. Production inspection remains with the operator. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)
+
 ## Organic Discovery Phase 5B (16 December 2026)
 
 Review the local `feature/organic-discovery-phase-5b` candidate and its private operator ZIP. The [qualification plan](ORGANIC_DISCOVERY_PHASE_5B.md) records the pinned 0034 transaction and the hosted approvals and evidence still required.

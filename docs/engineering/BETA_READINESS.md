@@ -1,3 +1,7 @@
+## Organic Discovery release reconciliation (17 December 2026)
+
+The local production-mode build, affected PostgreSQL and Chromium checks, and combined card media and discovery regression passed. The release review records the existing public-original media policy and #488-compatible rollback boundary. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)
+
 ## Organic Discovery Phase 5B (16 December 2026)
 
 Local production-mode build, 19 focused tests and 90 HTTP probes passed for the fixed 60-second community feed retry header. Reuse the accepted Phase 5A application evidence and review the [remaining operator qualification](ORGANIC_DISCOVERY_PHASE_5B.md).
