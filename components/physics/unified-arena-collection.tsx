@@ -29,7 +29,7 @@ const cardRating=(p:CollectionEntry)=>p.kind==='arena'?p.elo:parseRating(p.estim
 export function UnifiedProblemCard({problem,attempted}:{problem:CollectionEntry;attempted?:boolean}) {
  const favourite=useProblemFavourite(problem.key),solves=favourite?.stat?.solves;
  return <ProblemCard id={problem.key} title={problem.title} source={problem.kind==='arena'?'Physcratic':'Community'}
-  description={problem.summary} attempted={attempted} tags={problem.tags} elo={cardRating(problem)} href={problemHref(problem)} image={problem.kind==='arena'?arenaCardImage(problem.id):problem.image} {...likeProps(favourite)}
+  description={problem.summary} attempted={attempted} tags={problem.tags} elo={cardRating(problem)} href={problemHref(problem)} prefetch={problem.kind === 'authored' ? false : undefined} image={problem.kind==='arena'?arenaCardImage(problem.id):problem.image} {...likeProps(favourite)}
   attribution={problem.kind==='arena'?<>{solves!==undefined&&solves!==null&&<p className="text-sm">{`${solves.toLocaleString('en-US')} verified ${solves===1?'solve':'solves'}`}</p>}<p className="text-sm">Published by Physcratic</p></>:<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
    <p className="min-w-0 text-sm [overflow-wrap:anywhere]">
     {problem.author?<>By&nbsp;<Link className="underline" href={`/u/${problem.author.handle}`}>{problem.author.displayName||'@'+problem.author.handle}</Link></>:problem.authorDeleted?<>By{' '}<DeletedAuthor /></>:'By Community author'}

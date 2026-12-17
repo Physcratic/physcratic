@@ -1,9 +1,10 @@
 import { llmsFull } from "@/lib/seo/llms";
 import { publicDiscoveryUrl } from "@/lib/public-discovery";
+import { withCommunityText } from "@/lib/seo/community-discovery";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-// Every problem, guide and coaching page, one line each. Built from the same list as the sitemap.
 export function GET() {
-  return new Response(llmsFull(publicDiscoveryUrl()), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  const base = publicDiscoveryUrl();
+  return withCommunityText(llmsFull(base), base, 192 * 1024, 24);
 }

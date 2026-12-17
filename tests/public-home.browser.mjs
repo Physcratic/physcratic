@@ -6,6 +6,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright")
 const arena = JSON.parse(await readFile(new URL("../lib/arena/index.json", import.meta.url), "utf8")).problems;
 const selected = arena[1];
 const origin = process.env.BROWSER_TEST_ORIGIN ?? "http://127.0.0.1:3122";
+const recording = "https://drive.google.com/file/d/1jCJyWVvp6RqnqZfCZGQo3SsDUVfd5Rnn";
+const isPlayerRequest = url => /(^|\.)(drive\.google\.com|googleusercontent\.com|googlevideo\.com|gstatic\.com)$/.test(new URL(url).hostname);
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
 const evidence = process.env.HOME_EVIDENCE_DIR ?? "work/p2/screenshots";
 await mkdir(evidence, { recursive: true });
@@ -21,6 +23,10 @@ try {
   ok(!/<meta name="robots" content="[^"]*noindex/.test(html), "root indexable");
   ok(html.includes(`href="/dashboard/problems/${arena[0].id}"`), "server-rendered Arena reader link");
   ok(html.includes('"@type":"WebSite"') && html.includes('"@type":"Organization"'), "home structured data");
+  const framePolicy = response.headers.get("content-security-policy-report-only")?.split("; ").find(part => part.startsWith("frame-src "));
+  ok(framePolicy && !framePolicy.includes("drive.google.com"), "root report-only CSP omits Drive during the recording hold");
+  ok(!response.headers.get("content-security-policy"), "CSP remains report-only");
+  ok(!/<iframe\b/.test(html) && !html.includes(recording), "guest server HTML has no recording iframe or link");
   const visible = body => body.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   const crawler = await fetch(origin, { headers: { "user-agent": "Googlebot" } });
   ok(visible(await crawler.text()) === visible(html), "crawler and anonymous person receive same public content");
@@ -36,6 +42,8 @@ try {
       // Synthetic healthy guest data exercises the normal empty Lobby. Session isolation uses real local sessions separately.
       await context.route("**/api/auth/get-session*", route => route.fulfill({ json: null }));
       await context.route("**/api/dashboard", route => route.fulfill({ json: { user: null, savedAttempts: 0, practiceAttempts: null, solvedProblems: null, archiveReviewed: 0, ratings: [], contests: [] } }));
+      const playerRequests = [];
+      context.on("request", request => { if (isPlayerRequest(request.url())) playerRequests.push(request.url()); });
       const page = await context.newPage();
       const hydrationErrors = [];
       page.on("console", message => { if (/hydration|did not match|server rendered HTML/i.test(message.text())) hydrationErrors.push(message.text()); });
@@ -78,12 +86,14 @@ try {
       ok(await practice.evaluate(el => { const s = getComputedStyle(el); return s.boxShadow !== "none" || s.outlineStyle !== "none"; }), "visible practice focus");
       await page.screenshot({ path: `${evidence}/home-${width}-${theme}.png`, fullPage: true });
       const lobbyHeadings = await page.locator("main h2").allTextContents();
-      const cardGeometry = await page.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
+      const cardGeometry = await page.locator('main .bg-card').evaluateAll(cards => cards.map(card => {
         const rect = card.getBoundingClientRect();
         return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
       }));
       const reference = await context.newPage();
-      await reference.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+      const dashboardResponse = await reference.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+      ok(!dashboardResponse.headers()["content-security-policy-report-only"]?.includes(recording), "dashboard CSP does not allow the homepage preview");
+      ok(await reference.getByRole("region", { name: "Physics Olympiad coaching" }).count() === 0, "the dashboard does not show the guest section");
       ok(JSON.stringify(await reference.locator("main h2").allTextContents()) === JSON.stringify(lobbyHeadings), "same Lobby sections and order as dashboard");
       const referenceGeometry = await reference.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
         const rect = card.getBoundingClientRect();
@@ -99,6 +109,9 @@ try {
       ok(cardGeometry.every((card, index) => ["x", "width", ...(cardRowRandom[index] || referenceRowRandom[index] ? [] : ["height"])].every(key => Math.abs(card[key] - referenceGeometry[index][key]) < 1)), "original Lobby card widths, heights and columns preserved");
       await reference.screenshot({ path: `${evidence}/dashboard-${width}-${theme}.png`, fullPage: true });
       await reference.close();
+      ok(await page.getByRole("region", { name: "Physics Olympiad coaching" }).count() === 0, "guest coaching recording stays hidden");
+      ok(await page.locator(`a[href^="${recording}"], iframe[src^="${recording}"]`).count() === 0, "no recording link or frame after hydration");
+      ok(playerRequests.length === 0, "no Drive player requests during guest navigation");
       await practice.click();
       await page.waitForURL(`${origin}${chosenHref}`);
       ok(await page.locator("h1").textContent() === chosen.title, "guest practice opens actual reader");
@@ -151,8 +164,13 @@ try {
   ok(await page.getByRole("link", { name: "Solve problem", exact: true }).getAttribute("href") === `/dashboard/problems/${arena[0].id}`, "stable Arena recommendation in HTML");
   ok(await page.locator('main a[href^="/problems/topics/"]').count() === 6, "six no-JS topic links");
   ok(await page.getByRole("navigation", { name: "Problems by topic", exact: true }).getByRole("link").count() === 6, "secondary topic anchors remain available without JavaScript");
-  await page.getByRole("link", { name: "Solve problem", exact: true }).click();
-  ok(page.url() === `${origin}/dashboard/problems/${arena[0].id}`, "no-JS practice navigation");
+  ok(await page.locator(`a[href^="${recording}"], iframe[src^="${recording}"]`).count() === 0, "recording stays hidden without JavaScript");
+  const practiceUrl = `${origin}/dashboard/problems/${arena[0].id}`;
+  await Promise.all([
+    page.waitForURL(practiceUrl),
+    page.getByRole("link", { name: "Solve problem", exact: true }).press("Enter"),
+  ]);
+  ok(page.url() === practiceUrl, "no-JS keyboard practice navigation");
   await context.close();
   const defaultContext = await browser.newContext();
   await defaultContext.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());

@@ -1,3 +1,21 @@
+## Organic Discovery Phase 5B (16 December 2026)
+
+Review the local `feature/organic-discovery-phase-5b` candidate and its private operator ZIP. The [qualification plan](ORGANIC_DISCOVERY_PHASE_5B.md) records the pinned 0034 transaction and the hosted approvals and evidence still required.
+
+## Organic discovery Phase 2B.2 corrective closeout (14 December 2026)
+
+The local `feature/organic-discovery-closeout` candidate restores official problem prerendering and retains live discovery in the public library and topic directories. Review the exact candidate, prerender manifest, and focused sitemap evidence before any separate release decision. [Corrective closeout limits](ORGANIC_DISCOVERY_PHASE_2B.md#corrective-closeout-limits)
+
+## Organic discovery Phase 2B.2 (13 December 2026)
+
+The local candidate on `feature/organic-discovery-surfaces` shares Phase 2B.1 eligibility across community sitemap shards, AI documents and server-rendered links. The accepted reader checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`. Review the Git-generated candidate patch and restricted-role evidence before any separate installation or activation decision. Genuine crawler access and the exact hosted restore and migration composition remain release gates. [Runtime and discovery design](ORGANIC_DISCOVERY_PHASE_2B.md)
+
+## Organic discovery Phase 3A (14 December 2026)
+
+The Indonesia editorial follow-up starts from `c4f9d1167324b2f399b2069f4930faa06c2888e9` on local branch `feature/organic-discovery-indonesia-editorial`. It adds documented 2026 selection and training details and a stage-specific study sequence. The US draft is ready for separate editorial review. Both drafts still require architect and owner review and separate release authorization. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
+Two national selection guides are registered as unpublished Learn drafts for owner editorial and independent architect review. The Indonesia guide uses the revised 2026 OSN rules and the US guide uses AAPT's published 2027 arrangements. Publish only after editorial approval and separate release authorization. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
 # Agent handoff
 
 ## Archive calculator copy (12 December 2026)

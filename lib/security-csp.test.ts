@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import nextConfig from "../next.config";
+import { homeClassRecording } from "./home-class-recording";
 import { CSP_REPORT_PATH, buildCsp, cspDirectives } from "./security/csp";
 
 const directive = (policy: string, name: string) => policy.split("; ").find((part) => part.startsWith(`${name} `) || part === name);
@@ -34,6 +36,19 @@ describe("buildCsp", () => {
   it("allows reCAPTCHA for the sign-up captcha but no other third party", () => {
     const origins = new Set(Object.values(cspDirectives()).flat().filter((value) => value.startsWith("https://")));
     assert.deepEqual([...origins].sort(), ["https://recaptcha.google.com/recaptcha/", "https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"]);
+  });
+
+  it("holds the class frame permission out of the deployed header rules", async () => {
+    const rules = await nextConfig.headers!();
+    assert.ok(rules.some(rule => rule.source === "/:path*" && rule.headers
+      .some(header => header.key === "Content-Security-Policy-Report-Only")));
+    assert.ok(rules.every(rule => rule.headers.every(header => !header.value.includes("drive.google.com"))));
+  });
+
+  it("adds only the exact preview path when explicitly building a class frame policy", () => {
+    const policy = buildCsp({ homeClassPreview: true });
+    assert.equal(policy.replace(` ${homeClassRecording.previewUrl}`, ""), production);
+    assert.ok(directive(policy, "frame-src")?.endsWith(` ${homeClassRecording.previewUrl}`));
   });
 
   it("never allows unsafe-eval in production, only in development", () => {

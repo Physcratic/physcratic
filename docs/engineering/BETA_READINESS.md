@@ -1,3 +1,7 @@
+## Organic Discovery Phase 5B (16 December 2026)
+
+Local production-mode build, 19 focused tests and 90 HTTP probes passed for the fixed 60-second community feed retry header. Reuse the accepted Phase 5A application evidence and review the [remaining operator qualification](ORGANIC_DISCOVERY_PHASE_5B.md).
+
 ## Coaching page audit fixes (14 December 2026)
 
 - **Checked first.** All eight items reproduced on main before any edit.
@@ -2338,3 +2342,11 @@ A3 adds Jumper, Hysteresis and Dry ice hockey through the existing shared PDF re
 All 11 source pages rendered with readable prose, equations and figures. The statement and solution Git blobs match the [pinned EuPhO upload](https://github.com/Physcratic/operator-downloads/tree/8c201a1d79961c0731bb72d70b2ca30fe29cdb40/EuPhO). The public HaslaLab index lists the same titles, organizer URLs and exact byte counts, and identifies Gothenburg, Sweden. Direct organizer downloads were inaccessible from the workspace, so an independent organizer byte comparison remains unverified. [Public index](https://github.com/HaslaEdu/haslalab.github.io/blob/001c36b98cfc8df3e695fd99832a3bb03d905d8b/tools/theory/eupho.json)
 
 The draft PR records exact owner ratings, catalogue preservation, local reader verification and exact-head CI.
+
+## Organic discovery Phase 2B.1 closeout (13 December 2026)
+
+The Phase 2B.1 source checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`, tree `6d0fe7063c12abec5e55b5fa6aed8b33c7e951ad`. All 48 pinned recovery inputs verify from committed blobs. An extra character in the exported checksum line reproduces both reported export mismatches. The Git-generated patch and recorded qualification evidence match the accepted checkpoint. Phase 2B.2 continues on a separate local branch. [Discovery design and release gates](ORGANIC_DISCOVERY_PHASE_2B.md)
+
+## Phase 3A Indonesia editorial revision (14 December 2026)
+
+The OSN Fisika draft now covers the verified 2026 stage limits, the April 2026 training report, the July delegation announcement and a practice progression from OSN-K to international papers. Both national guides remain unpublished. All 118 focused Learn, discovery and sitemap checks passed. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)

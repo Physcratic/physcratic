@@ -1,7 +1,6 @@
 /**
  * One model of every public problem page: Arena and imported archive problems. The sitemap, llms.txt, the library pages, metadata and structured data all read from it, so a
- * problem cannot be listed in one place and missing from another. Published authored problems are not here on
- * purpose: they stay noindex and out of every list (see docs/engineering/SEARCH_AND_AI_VISIBILITY.md).
+ * problem cannot be listed in one place and missing from another. Authored discovery uses the live publication projection separately from this static registry.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { importedProblemSchema, type ImportedProblem } from "../imported-corpus-schema"
@@ -141,6 +140,14 @@ function archivePage(problem: CatalogProblem): ProblemPage {
   };
 }
 
+const arenaMetaDescriptions: Partial<Record<string, string>> = {
+  "arena-cat-on-a-plank": "A cat walks onto the overhanging end of a uniform plank. Use moments about the table edge to find the tipping point and the effect of the cat's mass.",
+  "arena-hosing-the-wall": "A hose sprays water at a vertical wall from ground level. Use projectile motion to find the launch angle that maximises the height the water reaches.",
+  "arena-an-atom-with-stage-fright": "Model an excited atom with two nondegenerate levels. Use the evolving populations and electric dipole to describe the power radiated during the transition.",
+  "arena-the-five-fold-collision": "A fast particle strikes a lighter one at rest. Use relativistic energy and momentum to analyse sticking, deflection and possible photon final states.",
+  "arena-the-quantum-escape-room": "A particle meets a finite potential barrier at an angle. Use the Schrödinger equation to find its transmission and model escape from a square quantum box.",
+};
+
 function arenaPage(entry: (typeof arena.problems)[number]): ProblemPage {
   return {
     id: entry.id,
@@ -148,7 +155,7 @@ function arenaPage(entry: (typeof arena.problems)[number]): ProblemPage {
     path: problemPath(entry.id),
     title: entry.title,
     metaTitle: arenaMetaTitle(entry.title),
-    description: fit(entry.summary, `A Physcratic Arena ${entry.topic.toLowerCase()} problem with a worked solution.`),
+    description: arenaMetaDescriptions[entry.id] ?? fit(entry.summary, `A Physcratic Arena ${entry.topic.toLowerCase()} problem with a worked solution.`),
     topic: entry.topic,
     topicSlug: topicSlug(entry.topic),
     tags: [...entry.tags],
