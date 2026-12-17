@@ -12,7 +12,11 @@ import {
   practiceHref,
   prefetchFor,
   programHref,
+  sampleClassFullUrl,
+  sampleClassLinks,
+  sampleClassShortClipUrl,
 } from "./coaching/content";
+import { ACCENT_BUTTON_SELECTOR, MOBILE_CTA_BAND_PX, hideMobileCta, mobileCtaBandMargin } from "./coaching/mobile-cta";
 import { coachingPathways, isCoachingPathway } from "./coaching/consultation";
 import { isShortPhrase, splitHighlight } from "./coaching/highlight";
 import { publishedArticles } from "./learn/articles";
@@ -327,4 +331,55 @@ test("links to the practice page skip prefetch, so /coaching never loads the pro
     assert.ok(links.length > 0, file);
     for (const link of links) assert.ok(link.includes("prefetch={prefetchFor(link.href)}"), `${file}: ${link}`);
   }
+});
+
+test("the sample class links to session 8 on Google Drive and opens it in a new tab with noopener noreferrer", () => {
+  assert.equal(sampleClassFullUrl, "https://drive.google.com/file/d/1jCJyWVvp6RqnqZfCZGQo3SsDUVfd5Rnn/view?usp=drive_link");
+  const [full] = sampleClassLinks();
+  assert.deepEqual(full, { key: "full", href: sampleClassFullUrl, label: "Watch the full session", target: "_blank", rel: "noopener noreferrer" });
+  assert.equal(content.sampleClass.note, "Opens in Google Drive in a new tab.");
+  const source = readFileSync(new URL("../components/coaching/coaching-sample-class.tsx", import.meta.url), "utf8");
+  assert.ok(!source.includes("drive.google.com"), "the URL lives in content.ts, not inline");
+  assert.equal((source.match(/<a /g) ?? []).length, (source.match(/target=\{link\.target\} rel=\{link\.rel\}/g) ?? []).length, "every link takes target and rel from the helper");
+  assert.ok(!/<(iframe|video|img|Image)\b/.test(source), "the poster loads nothing before a click");
+});
+
+test("the 3 minute highlight button is left out while its URL is empty and shown once it is set", () => {
+  assert.equal(sampleClassShortClipUrl, "");
+  assert.deepEqual(sampleClassLinks().map((link) => link.key), ["full"]);
+  assert.deepEqual(sampleClassLinks(sampleClassFullUrl, "   ").map((link) => link.key), ["full"]);
+  const withClip = sampleClassLinks(sampleClassFullUrl, "https://drive.google.com/file/d/example/view");
+  assert.deepEqual(withClip.map((link) => link.key), ["full", "shortClip"]);
+  assert.equal(withClip[1].label, "Watch the 3 minute highlight");
+  assert.equal(withClip[1].rel, "noopener noreferrer");
+  assert.equal(withClip[1].target, "_blank");
+});
+
+test("the sample class sits after how a class works and its button is never a filled orange button", () => {
+  const sections = readFileSync(new URL("../components/coaching/coaching-sections.tsx", import.meta.url), "utf8");
+  assert.ok(sections.indexOf("<CoachingClassFormat />") < sections.indexOf("<CoachingSampleClass />"));
+  assert.ok(sections.indexOf("<CoachingSampleClass />") < sections.indexOf("<CoachingScheduling />"));
+  const source = readFileSync(new URL("../components/coaching/coaching-sample-class.tsx", import.meta.url), "utf8");
+  for (const match of source.matchAll(/className="(coaching-button[^"]*)"/g)) assert.ok(match[1].includes("coaching-button-secondary"), match[1]);
+  assert.ok(ACCENT_BUTTON_SELECTOR.includes(":not(.coaching-button-secondary)"));
+});
+
+test("the phone bar hides while another orange button, a heading in its band or the footer is on screen", () => {
+  assert.equal(hideMobileCta({ hero: false, footer: false, button: false, heading: false }), false);
+  assert.equal(hideMobileCta({ hero: false, footer: false, button: true, heading: false }), true);
+  assert.equal(hideMobileCta({ hero: false, footer: false, button: false, heading: true }), true);
+  assert.equal(hideMobileCta({ hero: false, footer: true, button: false, heading: false }), true);
+  assert.equal(MOBILE_CTA_BAND_PX, 72);
+  assert.equal(mobileCtaBandMargin(812), "-740px 0px 0px 0px");
+  assert.equal(mobileCtaBandMargin(40), "0px 0px 0px 0px");
+});
+
+test("desktop nav links are at least 44px wide without moving", () => {
+  const css = readFileSync(new URL("../app/coaching/coaching.module.css", import.meta.url), "utf8");
+  const rule = css.match(/\.coaching-nav-link\) \{([^}]*)\}/)?.[1] ?? "";
+  assert.match(rule, /min-width: 2\.75rem/);
+  const pad = rule.match(/padding-inline: (\d+)px/)?.[1];
+  assert.ok(pad && rule.includes(`margin-inline: -${pad}px`), "padding is taken back by an equal negative margin");
+  const sections = readFileSync(new URL("../components/coaching/coaching-sections.tsx", import.meta.url), "utf8");
+  assert.equal((sections.match(/coaching-nav-link hover:text-foreground"><span className="coaching-link">/g) ?? []).length, 2);
 });
