@@ -1,4 +1,4 @@
-import { contestDraftSchema } from "@/lib/contest-contracts";
+import { contestAdminDraftSchema } from "@/lib/contest-contracts";
 import { contestHandler, contestJson, contestUser } from "@/lib/contest-http";
 import { createContest, getContestAdminData } from "@/lib/contest-server";
 export const runtime = "nodejs";
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     return {
       contest: await createContest(
         user.id,
-        contestDraftSchema.parse(await contestJson(request)),
+        contestAdminDraftSchema.parse(await contestJson(request)),
       ),
     };
   }, 201);

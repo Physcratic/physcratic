@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { competitionRelease } from "@/lib/competition-release";
 import { notFound } from "next/navigation";
 import Layout from "@/components/kokonutui/layout";
 import { ContestRoom } from "@/components/contests/contest-room";
@@ -14,6 +15,7 @@ export default async function ContestPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  if (!competitionRelease().discovery) notFound();
   const parsed = contestIdSchema.safeParse((await params).id);
   if (!parsed.success) notFound();
   return (

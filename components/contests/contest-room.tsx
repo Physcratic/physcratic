@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { ArrowLeft, Clock3 } from "lucide-react";
-import { fetchJson } from "@/lib/api-client";
+import { ApiRequestError, fetchJson, shouldRetryApiRead } from "@/lib/api-client";
 import { requestFailureMessage } from "@/lib/request-failure";
 import { failureCopy } from "@/lib/request-failure-copy";
 import {
   contestPhase,
   formatContestDuration,
+  type ContestProblemView,
   type ContestRoomData,
 } from "@/lib/contest-contracts";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
+import { CollectionState } from "@/components/system/collection-state";
 import { ArenaDocument } from "@/components/physics/arena-document";
 import { ContestAnswerForm } from "./contest-answer-form";
 import { ContestAccountBoundary } from "./contest-account-boundary";
@@ -43,6 +45,18 @@ function remaining(milliseconds: number) {
     minutes = Math.floor((seconds % 3600) / 60);
   return `${days}d ${hours}h ${minutes}m ${seconds % 60}s`;
 }
+function problemScore(problem: ContestProblemView, earned: Set<string>) {
+  const parts = problem.metadata.parts.filter(part => part.kind !== "self-review");
+  let score = 0, total = 0;
+  for (const part of parts) {
+    const value = problem.marksByPart?.[part.id] ?? 1;
+    total += value;
+    if (earned.has(`${problem.id}:${part.id}`)) score += value;
+  }
+  const unit = problem.marksByPart ? "mark" : "point";
+  return `${score} / ${total} ${unit}${total === 1 ? "" : "s"} earned`;
+}
+
 export function ContestRoom({ id }: { id: string }) {
   const { mutate: mutateShared } = useSWRConfig();
   return <ContestAccountBoundary key={id}>
@@ -57,7 +71,10 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
   );
   const [now, setNow] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sendingProblems, setSendingProblems] = useState<Set<string>>(() => new Set());
   const [joinError, setJoinError] = useState("");
+  const requestedRating = useRef(false);
+  const [ratingError, setRatingError] = useState(false);
   const serverNow = data?.serverNow;
   const serverPhase = data?.phase;
   useEffect(() => {
@@ -81,6 +98,25 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
   useEffect(() => {
     if (serverPhase && phase !== serverPhase) void mutate();
   }, [phase, serverPhase, mutate]);
+  const eligibleForRating = Boolean(data?.arenaStandings?.rank && data.contest.rated && !data.arenaRating);
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || !eligibleForRating || requestedRating.current || ratingError) return;
+    requestedRating.current = true;
+    async function finalize() {
+      try {
+        await fetchJson(`/api/contests/${id}/rating`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "finalize" }),
+        });
+      } catch {
+        setRatingError(true);
+        return;
+      }
+      await mutate();
+    }
+    void finalize();
+  }, [eligibleForRating, ratingError, id, mutate]);
   async function join() {
     if (busy) return;
     setBusy(true);
@@ -99,6 +135,9 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
       setBusy(false);
     }
   }
+  // Only transient failures may retain the last private room snapshot.
+  const stale = Boolean(data && (shouldRetryApiRead(error) ||
+    (error instanceof ApiRequestError && error.status === 429)));
   const earned = new Set(data?.earnedParts ?? []);
   return (
     <div className="flex flex-col gap-7">
@@ -111,8 +150,13 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
         </Button>
       </div>
       {isLoading ? (
-        <p role="status">Loading contest…</p>
-      ) : error ? (
+        <CollectionState state="loading" message="Loading contest." />
+      ) : error instanceof ApiRequestError && error.status === 410 ? (
+        <Alert>
+          <AlertTitle>Contest cancelled</AlertTitle>
+          <AlertDescription>The organizer cancelled this contest before it started. No Elo was awarded.</AlertDescription>
+        </Alert>
+      ) : error && !stale ? (
         <Alert variant="destructive">
           <AlertTitle>Contest unavailable</AlertTitle>
           <AlertDescription>
@@ -124,6 +168,13 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
         </Alert>
       ) : data ? (
         <>
+          {stale && <Alert role="status">
+            <AlertTitle>Showing the last loaded contest</AlertTitle>
+            <AlertDescription>
+              Your score may be out of date. Your answers are still in the form.
+              <Button variant="outline" onClick={() => void mutate()}>Refresh contest</Button>
+            </AlertDescription>
+          </Alert>}
           <header className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={phase === "live" ? "default" : "outline"}>
@@ -133,7 +184,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
                     ? "Upcoming"
                     : "Ended"}
               </Badge>
-              <Badge variant="outline">Unrated archive test</Badge>
+              <Badge variant="outline">{data.contest.rated ? "Rated alpha" : data.alphaEloExcluded ? "Unrated alpha" : "Unrated archive test"}</Badge>
               <span className="text-sm text-muted-foreground">
                 {formatContestDuration(data.contest.durationMinutes)}
               </span>
@@ -188,10 +239,9 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Your score</CardTitle>
+                <CardTitle>{phase === "ended" ? "Your result" : "Your score"}</CardTitle>
                 <CardDescription>
-                  One point per correct final answer. Your best result for each
-                  part counts.
+                  {data.contest.rated || data.alphaEloExcluded ? "Each part has a set number of marks. Your best result for each part counts." : "One point per correct final answer. Your best result for each part counts."}
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
@@ -200,21 +250,44 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
                 </p>
                 <Progress
                   value={data.maxScore ? (100 * data.score) / data.maxScore : 0}
-                  aria-label="Correct final answer parts"
+                  aria-label={data.contest.rated || data.alphaEloExcluded ? "Marks earned" : "Correct final answer parts"}
                 />
               </CardContent>
             </Card>
           </div>
           <Alert>
-            <AlertTitle>About this test</AlertTitle>
+            <AlertTitle>{data.contest.rated || data.alphaEloExcluded ? "Arena alpha" : "About this test"}</AlertTitle>
             <AlertDescription>
-              These problems and their solutions already exist in the public
-              archive. No ELO changes, penalties or public leaderboard apply.
-              Saved answers are private to your account. You can retry while the
-              contest is live.
+              {data.contest.rated || data.alphaEloExcluded
+                ? "Work independently. Scoring rules and difficulty may change during alpha. Elo may be recalculated or reset."
+                : "These problems and their solutions already exist in the public archive. The results apply to this test only. Saved answers are private to your account. You can retry while the contest is live."}
             </AlertDescription>
           </Alert>
-          {!data.registered && (
+          {data.alphaEloExcluded && <p role="status">This round was excluded from Elo.</p>}
+          {data.arenaStandings && <Card>
+            <CardHeader>
+              <CardTitle>Arena standings</CardTitle>
+              <CardDescription>
+                {data.arenaStandings.participants} scored participants.
+                {data.arenaStandings.rank !== null && ` You placed ${data.arenaStandings.rank}.`}
+                {data.arenaRating && ` Elo ${data.arenaRating.rating} (${data.arenaRating.change >= 0 ? "+" : ""}${data.arenaRating.change}).`}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul aria-label="Top results">
+                {data.arenaStandings.places.map((result, index) => <li key={index}>
+                  Place {result.rank}, {result.marks} marks{result.you && " (you)"}
+                </li>)}
+              </ul>
+              {eligibleForRating && !ratingError && <p role="status">Your Elo update is pending.</p>}
+              {ratingError && <Button variant="outline" onClick={() => {
+                requestedRating.current = false;
+                setRatingError(false);
+              }}>Retry Elo update</Button>}
+            </CardContent>
+          </Card>}
+          {data.participationPaused && <p role="status">Contest participation is paused. Saved answers remain available.</p>}
+          {!data.registered && !data.participationPaused && (
             <Card>
               <CardHeader>
                 <CardTitle>
@@ -288,8 +361,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
                     Problem {index + 1}, {problem.topic}
                   </span>
                   <Badge variant="outline">
-                    {problem.metadata.parts.length}{" "}
-                    {problem.metadata.parts.length === 1 ? "point" : "points"}
+                    {problemScore(problem, earned)}
                   </Badge>
                 </div>
                 <CardTitle>
@@ -306,9 +378,26 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
                   latest={data.attempts.find(
                     (attempt) => attempt.problemId === problem.id,
                   )}
-                  disabled={phase !== "live" || !data.emailVerified}
+                  disabled={Boolean(data.participationPaused) || !data.emailVerified || phase === "upcoming"}
+                  closed={phase === "ended"}
                   earned={earned}
-                  onSaved={() => mutate()}
+                  onSending={sending => setSendingProblems(current => {
+                    const next = new Set(current);
+                    if (sending) next.add(problem.id);
+                    else next.delete(problem.id);
+                    return next;
+                  })}
+                  onSaved={attempt => mutate(room => {
+                    if (!room || room.attempts.some(item => item.id === attempt.id)) return room;
+                    // A replay outside the loaded history may already be in the total.
+                    if (attempt.replayed && room.attempts.length < room.submissionCount) return room;
+                    return {
+                      ...room,
+                      attempts: [...room.attempts, attempt].sort((a, b) =>
+                        Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id)),
+                      submissionCount: room.submissionCount + 1,
+                    };
+                  })}
                 />
               </CardContent>
             </Card>
@@ -316,9 +405,12 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
           {data.registered && (
             <details className="rounded-lg border border-border p-5">
               <summary className="cursor-pointer text-sm font-medium">
-                Saved submissions ({data.submissionCount})
+                Submissions ({data.submissionCount} saved{sendingProblems.size > 0 && `, ${sendingProblems.size} sending`})
               </summary>
               <ol className="flex flex-col gap-3 pt-4">
+                {data.problems.filter(problem => sendingProblems.has(problem.id)).map(problem => (
+                  <li key={problem.id}>{problem.title}: sending answers…</li>
+                ))}
                 {data.attempts.slice(0, 50).map((attempt) => (
                   <li
                     key={attempt.id}
@@ -339,7 +431,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
                     </span>
                   </li>
                 ))}
-                {!data.attempts.length && (
+                {!data.attempts.length && !sendingProblems.size && (
                   <li className="text-sm text-muted-foreground">
                     No answers submitted yet.
                   </li>

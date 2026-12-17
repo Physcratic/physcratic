@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { enableContestParticipation } from "../tests/fixtures/contest-participation";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import * as schema from "./db/schema";
 import { createContestService, ContestError } from "./contest-server";
 import {
@@ -102,6 +103,7 @@ export async function exerciseContestLifecycle(database: Database) {
     "title",
     "topic",
   ]);
+  assert.ok(publicProblem.metadata.parts.length > 0);
   assert.ok(
     publicProblem.metadata.parts.every(
       (part) => !("target" in part) && !("canonical" in part),
@@ -143,7 +145,24 @@ export async function exerciseContestLifecycle(database: Database) {
     }),
     400,
   );
-  const first = await api.submitContestAnswer(student, published.id, input);
+  await reject(api.submitContestAnswer(student, published.id, { ...input, answers: [] }), 400);
+  // Hold a participant row from an independent transaction. Contention has a
+  // bounded outcome, and the same request can proceed once the holder exits.
+  await database.transaction(async holder => {
+    await holder.select().from(schema.contestRegistrations).where(and(
+      eq(schema.contestRegistrations.contestId, published.id),
+      eq(schema.contestRegistrations.userId, student),
+    )).for("update");
+    await assert.rejects(api.submitContestAnswer(student, published.id, input), error => {
+      const cause = (error as { cause?: { code?: string }; code?: string });
+      return (cause.cause?.code ?? cause.code) === "55P03";
+    });
+  });
+  const simultaneous = await Promise.all(Array.from({ length: 4 }, () =>
+    api.submitContestAnswer(student, published.id, input)));
+  const first = simultaneous[0];
+  assert.equal(new Set(simultaneous.map(receipt => receipt.id)).size, 1);
+  assert.equal(simultaneous.filter(receipt => !receipt.replayed).length, 1);
   assert.equal(first.results[0].status, "correct");
   const replay = await api.submitContestAnswer(student, published.id, input);
   assert.equal(replay.id, first.id);
@@ -166,12 +185,42 @@ export async function exerciseContestLifecycle(database: Database) {
   const otherRoom = await api.getContestRoom(published.id, { id: student2 });
   assert.equal(otherRoom.score, 0);
   assert.equal(otherRoom.attempts.length, 0);
+  // Pause a room read between its contest and problem queries. Commit a name
+  // and score change together. A mixed snapshot would show the old name and new score.
+  let reading: ReturnType<typeof api.getContestRoom> | undefined;
+  await database.transaction(async writer => {
+    await writer.execute(sql`LOCK TABLE contest_problem IN ACCESS EXCLUSIVE MODE`);
+    reading = api.getContestRoom(published.id, { id: student2 });
+    const deadline = Date.now() + 5000;
+    while (true) {
+      const blockers = await writer.execute(sql`SELECT 1 FROM pg_locks
+        WHERE relation = 'contest_problem'::regclass AND NOT granted`);
+      if (blockers.rows.length) break;
+      assert.ok(Date.now() < deadline, "Room read never reached the held table");
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    await writer.update(schema.contests).set({ name: "Updated fixture" })
+      .where(eq(schema.contests.id, published.id));
+    await writer.insert(schema.contestAttempts).values({
+      id: randomUUID(), contestId: published.id, userId: student2, problemId: input.problemId,
+      version: input.version, answers: input.answers, results: first.results, idempotencyKey: randomUUID(),
+    });
+  });
+  const earlier = await reading!;
+  assert.equal(earlier.contest.name, published.name);
+  assert.equal(earlier.score, 0);
+  const later = await api.getContestRoom(published.id, { id: student2 });
+  assert.equal(later.contest.name, "Updated fixture");
+  assert.equal(later.score, 1);
   const pastDraft = await api.createContest(organiser, {
     ...testContestDraft,
     problemIds: ["incline"],
     launchOnPublish: false,
     startsAt: new Date(Date.now() + 86400000).toISOString(),
   });
+  process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "0";
+  await reject(api.publishContest(organiser, pastDraft.id, pastDraft.version), 409);
+  process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "1";
   const upcoming = await api.publishContest(
     organiser,
     pastDraft.id,
@@ -264,7 +313,8 @@ const url = process.env.AUTHORING_TEST_DATABASE_URL;
 test(
   "contest lifecycle stays isolated from practice and ratings",
   { skip: !url },
-  async () => {
+  async t => {
+    enableContestParticipation(t);
     const target = new URL(url!);
     assert.equal(target.hostname, "127.0.0.1");
     assert.equal(target.pathname, "/physcratic_authoring_test");

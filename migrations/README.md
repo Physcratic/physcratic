@@ -1,6 +1,6 @@
 # Explicit SQL migrations
 
-Phase8A verified0001–0006 unchanged, ordering/additivity/rollback and absence of
+Phase8A verified0001â€“0006 unchanged, ordering/additivity/rollback and absence of
 build/startup/deploy migration hooks. Only disposable local DBs were migrated;
 shared/production ledger state was not accessed or verified. See
 [release gates and0005/0006 checksums](../docs/engineering/AUTHORING_RELEASE_BLOCKERS.md).
@@ -84,31 +84,31 @@ Premerge policy revision corrects the still-unreleased0004 directly: attempt_num
 
 ## Community achievement showcase (0009)
 
-Explicit additive operator migration after the authored schema 0001–0006 and community profile 0007; optional media 0008 is independent. Do not edit/replay earlier migrations or schema-push away SQL guards. No startup/build migration hook exists. Keep `COMMUNITY_ACHIEVEMENTS_ENABLED` OFF until 0009 and runtime grants are verified; profiles must also be enabled. The default-off route gate precedes auth/DB imports, so shipping code needs no new production schema.
+Explicit additive operator migration after the authored schema 0001â€“0006 and community profile 0007; optional media 0008 is independent. Do not edit/replay earlier migrations or schema-push away SQL guards. No startup/build migration hook exists. Keep `COMMUNITY_ACHIEVEMENTS_ENABLED` OFF until 0009 and runtime grants are verified; profiles must also be enabled. The default-off route gate precedes auth/DB imports, so shipping code needs no new production schema.
 
-0009 adds ordered 0–2 badge preferences, a shared per-account write bucket, two partial indexes, invoker-rights eligibility functions and a guard only on the new preference table. Existing auth, publication, grading and immutable history remain untouched. Counts use current published identities and complete current-revision unassisted automatic receipts, excluding self-authored/manual/static work. Counts cap at 50; over 2,000 sparse candidate identities yields unavailable solver progress. Public reads revalidate preferences live; invalid preferences remain dormant until eligibility returns or the owner replaces them.
+0009 adds ordered 0â€“2 badge preferences, a shared per-account write bucket, two partial indexes, invoker-rights eligibility functions and a guard only on the new preference table. Existing auth, publication, grading and immutable history remain untouched. Counts use current published identities and complete current-revision unassisted automatic receipts, excluding self-authored/manual/static work. Counts cap at 50; over 2,000 sparse candidate identities yields unavailable solver progress. Public reads revalidate preferences live; invalid preferences remain dormant until eligibility returns or the owner replaces them.
 
 See `docs/engineering/COMMUNITY_STATUS.md` for precise semantics, reviewed grant statements, ledger/transaction procedure and the user-owned deployment sequence. Index creation locks existing authored tables: use a quiet migration window, bounded lock/statement timeouts and rollback on failure. Never apply staging/production SQL during a coding batch. The down file is disposable-only and refuses populated selections. Disable exposure and preserve data for production rollback. Disposable PostgreSQL tests verify up/down/up with existing private profiles and run without 0008 or private-key runtime grants.
 
 
 ## Community medal showcase (0011)
 
-`0011_community_medal_showcase.up.sql` requires installed 0009 and 0010. It preserves saved selections/order and extends the two-slot guard with owned, currently approved medals. Install its validation-function runtime EXECUTE grant **in the same transaction before COMMIT**, including when medal flags remain off, because earned-only writes also use the new CHECK. The approved-medal view additionally needs runtime SELECT. Exact prerequisites, grants, default-off UI/showcase flags and user-owned production procedure are in `docs/engineering/COMMUNITY_STATUS.md`. Never replay or edit 0001–0010. Down refuses any stored medal selection; preserve production data and roll back exposure with flags.
+`0011_community_medal_showcase.up.sql` requires installed 0009 and 0010. It preserves saved selections/order and extends the two-slot guard with owned, currently approved medals. Install its validation-function runtime EXECUTE grant **in the same transaction before COMMIT**, including when medal flags remain off, because earned-only writes also use the new CHECK. The approved-medal view additionally needs runtime SELECT. Exact prerequisites, grants, default-off UI/showcase flags and user-owned production procedure are in `docs/engineering/COMMUNITY_STATUS.md`. Never replay or edit 0001â€“0010. Down refuses any stored medal selection; preserve production data and roll back exposure with flags.
 
 
 ## Community favourites and verified solve counts (0012)
 
-0012 requires authored 0001–0006 and Better Auth, independently of profile/achievement migrations. Install once via the reviewed owner ledger procedure, with trusted `search_path`, bounded lock/statement timeouts and the exact runtime grants in `docs/engineering/COMMUNITY_STATUS.md`. Only the trigger owner writes atomic totals; runtime receives SELECT on totals, SELECT/INSERT/DELETE on favourites and SELECT/INSERT/UPDATE on the shared limiter. Publication row locks retain existing authored UPDATE permission. The new attempt scan index needs a quiet migration window. Keep `COMMUNITY_PROBLEM_STATS_ENABLED` OFF until installation/grants are verified. Down refuses saved favourites. Future static Arena additions require an additive SQL allowlist update. No production SQL or deployment is performed by this repository change.
+0012 requires authored 0001â€“0006 and Better Auth, independently of profile/achievement migrations. Install once via the reviewed owner ledger procedure, with trusted `search_path`, bounded lock/statement timeouts and the exact runtime grants in `docs/engineering/COMMUNITY_STATUS.md`. Only the trigger owner writes atomic totals; runtime receives SELECT on totals, SELECT/INSERT/DELETE on favourites and SELECT/INSERT/UPDATE on the shared limiter. Publication row locks retain existing authored UPDATE permission. The new attempt scan index needs a quiet migration window. Keep `COMMUNITY_PROBLEM_STATS_ENABLED` OFF until installation/grants are verified. Down refuses saved favourites. Future static Arena additions require an additive SQL allowlist update. No production SQL or deployment is performed by this repository change.
 
 
 ## Threaded discussions and reactions (0013)
 
-0013 is additive after authored 0001–0006 and Better Auth, independently of 0007–0012. It adds bounded discussion/reaction storage, immutable ancestry/version guards, score maintenance, shared limits and duplicate hashes. Exact owner transaction, ledger and column-level runtime grants are in `docs/engineering/COMMUNITY_STATUS.md`. Runtime cannot delete comments, change identity/score or execute privileged trigger functions. The score trigger pins its owning schema and pg_temp last. Account deletion anonymizes authorship and removes reactions without removing threads. Down refuses existing discussion history. Keep `COMMUNITY_COMMENTS_ENABLED` OFF. Batch 4 additionally locks production even when that flag is true; Batch 5 moderation/reporting must review and replace the launch lock before production enablement. No production SQL or deployment is performed by this change.
+0013 is additive after authored 0001â€“0006 and Better Auth, independently of 0007â€“0012. It adds bounded discussion/reaction storage, immutable ancestry/version guards, score maintenance, shared limits and duplicate hashes. Exact owner transaction, ledger and column-level runtime grants are in `docs/engineering/COMMUNITY_STATUS.md`. Runtime cannot delete comments, change identity/score or execute privileged trigger functions. The score trigger pins its owning schema and pg_temp last. Account deletion anonymizes authorship and removes reactions without removing threads. Down refuses existing discussion history. Keep `COMMUNITY_COMMENTS_ENABLED` OFF. Batch 4 additionally locks production even when that flag is true; Batch 5 moderation/reporting must review and replace the launch lock before production enablement. No production SQL or deployment is performed by this change.
 
 
 ## Moderation backend and abuse prevention (0014)
 
-0014 is additive after Better Auth, authored 0001–0006, audited staff 0010 and discussions 0013. It adds reports, private evidence/review, thread locks, appeals, immutable audit, shared limits and owner functions for audited staff decisions. It captures legacy current text into private evidence and holds legacy comments for review without changing identities or topology. Optional profiles need 0007 independently. Apply once with the exact owner transaction, checksum/ledger and least-privilege grants documented in `docs/engineering/COMMUNITY_STATUS.md`; never schema-push, edit/replay 0001–0013 or run SQL on application startup. Runtime can read private moderation metadata only through staff-authorized APIs and cannot directly alter review/lock/audit/evidence. New `COMMUNITY_MODERATION_ENABLED` and existing staff gates default OFF. Comments additionally require moderation readiness, while the original production discussion lock remains intact even with all flags true. Batch 5B owns final integration and launch review; 5A does not authorize enablement. Down refuses retained history and serves only empty disposable verification. No production SQL, deployment or infrastructure changes occur here.
+0014 is additive after Better Auth, authored 0001â€“0006, audited staff 0010 and discussions 0013. It adds reports, private evidence/review, thread locks, appeals, immutable audit, shared limits and owner functions for audited staff decisions. It captures legacy current text into private evidence and holds legacy comments for review without changing identities or topology. Optional profiles need 0007 independently. Apply once with the exact owner transaction, checksum/ledger and least-privilege grants documented in `docs/engineering/COMMUNITY_STATUS.md`; never schema-push, edit/replay 0001â€“0013 or run SQL on application startup. Runtime can read private moderation metadata only through staff-authorized APIs and cannot directly alter review/lock/audit/evidence. New `COMMUNITY_MODERATION_ENABLED` and existing staff gates default OFF. Comments additionally require moderation readiness, while the original production discussion lock remains intact even with all flags true. Batch 5B owns final integration and launch review; 5A does not authorize enablement. Down refuses retained history and serves only empty disposable verification. No production SQL, deployment or infrastructure changes occur here.
 
 ## Contest participation (0016)
 
@@ -139,7 +139,7 @@ Installing this migration requires separate owner approval of the exact source, 
 ## External medal verification (0024)
 
 `0024_external_medal_verification` is additive and requires the trusted
-profile, badge and internal medal schema (0007, 0009–0011 and 0015). Verify
+profile, badge and internal medal schema (0007, 0009â€“0011 and 0015). Verify
 0018 account erasure on the target. The only additional runtime grant is
 SELECT on `community_external_approved_medal`. The operator tables are
 managed in SQL and have no application ORM write path. Keep the feature off
@@ -154,3 +154,11 @@ medal verification took 0024 on main. The completion SQL is byte-identical.
 It adds only the private marks and their isolated limiter. Both tables cascade
 with the account. Qualify the installed 0018 eraser, narrow grants and recovery
 before enabling the feature. Use the [owner release runbook](../scripts/personal-completions/RELEASE.md).
+
+## Public contest ranking preferences (0032)
+
+Adds explicit, revocable public handles. Existing results start private. Verify the runtime permissions and synthetic withdrawal before enabling rankings. See the [competition release checklist](../docs/engineering/COMPETITION_RELEASE_CHECKLIST.md).
+
+## Scheduled unrated contest cancellation (0033)
+
+Adds a nullable cancellation timestamp to an existing published contest. Registration history and problems are retained, and a cancelled round cannot start or accept answers. Old schemas continue to serve existing contest reads. An organizer sees the control after 0033 is installed. Confirm the runtime role can update the new column before enabling it for organizers. Down is safe only before any cancellation. See [rehearsal and hosted checklist](../docs/engineering/UNRATED_CONTEST_REHEARSAL.md). This change authorizes no production database operation.

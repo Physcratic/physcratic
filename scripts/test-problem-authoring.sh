@@ -52,5 +52,6 @@ else
   node --require ./tests/server-only-register.cjs --import tsx --test \
     lib/problem-authoring-api.test.ts lib/author-media-api.test.ts \
     lib/authored-grading-db.test.ts lib/authored-attempt-api.test.ts \
-    lib/individual-rating.integration.test.ts
+    lib/individual-rating.integration.test.ts \
+    lib/contest-server.test.ts lib/contest-snapshot.integration.test.ts lib/contest-close-rehearsal.integration.test.ts
 fi

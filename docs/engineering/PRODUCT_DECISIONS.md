@@ -1,5 +1,10 @@
 # Product decisions
 
+## Contest Elo and rankings (12 December 2026)
+
+Use Elo for performance in live rated contests. Solo practice stays unrated. Label Contests and Rankings “In alpha”. Defer the separate practice rating and anti-cheat work. Public ranking handles require consent that a participant can withdraw. See [contest Elo](CONTEST_ELO_ALPHA.md) and the [release checklist](COMPETITION_RELEASE_CHECKLIST.md).
+
+
 These are the current owner-approved requirements. They supersede conflicting historical plans. They preserve security and privacy requirements and confer no authority to operate Production. Update this document when the owner changes a requirement.
 
 - **Arena original ratings.** Arena originals are rated 500 to 1300 in steps of 25. Every other problem is rated in steps of 50 (owner decision, 7 December 2026).

@@ -1,3 +1,6 @@
+import { competitionRelease } from "@/lib/competition-release";
+import { arenaEloAlphaEnabled } from "@/lib/arena-elo";
+import { isLocalCompetitionPreviewEnabled } from "@/lib/local-competition-preview";
 import { and, asc, count, countDistinct, eq, sql } from "drizzle-orm";
 import { dashboardAccountMatches } from "@/lib/dashboard-practice";
 import { problemProgressApi } from "@/lib/problem-progress-api";
@@ -24,7 +27,8 @@ export async function GET(request: Request) {
     const complete = summary?.sources.practice && summary.sources.authored;
     const checked = { practiceAttempts: complete ? summary.savedChecks : null, solvedProblems: complete ? summary.solvedProblems : null,
       inProgressProblems: complete ? summary.inProgressProblems : null, practiceProgressAvailable: Boolean(complete) };
-    const published = await db
+    const release = competitionRelease();
+    const published = release.discovery ? await db
       .select({
         id: contests.id,
         name: contests.name,
@@ -39,10 +43,21 @@ export async function GET(request: Request) {
         participants: sql<number>`(select count(*)::int from ${contestRegistrations} where ${contestRegistrations.contestId} = ${contests.id})`,
       })
       .from(contests)
-      .where(eq(contests.published, true))
-      .orderBy(asc(contests.startsAt))
-      .limit(100);
-    const registrations = user
+      .where(and(
+        eq(contests.published, true),
+        sql`(to_jsonb(${contests})->>'cancelledAt') is null`,
+        // Exclusion removes Elo eligibility, but the frozen problems still
+        // belong to the rated catalogue. Apply room visibility before LIMIT.
+        arenaEloAlphaEnabled() ? undefined : and(eq(contests.rated, false),
+          sql`not exists (select 1 from jsonb_array_elements_text(${contests.problemIds}) as p(id)
+            where p.id like 'arena-rated-%' or p.id like 'arena-alpha-%')`),
+        isLocalCompetitionPreviewEnabled() ? undefined : sql`not exists (select 1 from jsonb_array_elements_text(${contests.problemIds}) as p(id) where p.id like 'arena-alpha-%')`))
+      // Keep recent and upcoming rounds discoverable once the archive exceeds the page cap.
+      .orderBy(sql`case when ${contests.startsAt} + ${contests.durationMinutes} * interval '1 minute' > now() then 0 else 1 end`,
+        sql`case when ${contests.startsAt} + ${contests.durationMinutes} * interval '1 minute' > now() then ${contests.startsAt} end asc`,
+        sql`${contests.startsAt} desc`, asc(contests.id))
+      .limit(100) : [];
+    const registrations = release.discovery && user
       ? await db
           .select({ contestId: contestRegistrations.contestId })
           .from(contestRegistrations)
@@ -96,9 +111,13 @@ export async function GET(request: Request) {
             and(
               eq(contestRatings.userId, user.id),
               eq(contests.published, true),
+              eq(contests.rated, true),
+              isLocalCompetitionPreviewEnabled() ? undefined : sql`jsonb_array_length(${contests.problemIds}) > 0 and not exists (
+                select 1 from jsonb_array_elements_text(${contests.problemIds}) as p(id)
+                where p.id is null or p.id not like 'arena-rated-%')`,
             ),
           )
-          .orderBy(asc(contestRatings.createdAt))
+          .orderBy(asc(contestRatings.createdAt), asc(contestRatings.contestId))
       : [];
     return Response.json(
       {
@@ -111,6 +130,7 @@ export async function GET(request: Request) {
         ratings,
         contests: published.map((contest) => ({
           ...contest,
+          registrationOpen: release.participation && contest.registrationOpen,
           registered: registrations.some(
             (entry) => entry.contestId === contest.id,
           ),

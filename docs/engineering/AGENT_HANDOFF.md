@@ -1,3 +1,21 @@
+## Contest review fixes (17 December 2026)
+
+[PR #519](https://github.com/Physcratic/physcratic/pull/519) now checks publication readiness and organizer ownership, keeps discovery consistent with room availability and calculates Elo from the earliest affected result. Scoring retains excluded events and ignores them on subsequent reads. Scheduled backlog can return `more-pending`. See the [runbook](CONTEST_FINALIZATION.md) for operator steps.
+
+The PG18.7 rehearsal covered a 105-round backlog, correction rollback and restricted runtime scoring. The production build and all four local switch combinations passed. Review the exact PR head and run an approved isolated hosted rehearsal next. The [optional scoring grants](../../scripts/runtime-role/contest-elo-grants.review.sql) require separate target and owner approval. No hosted changes.
+
+## Contest integration (17 December 2026)
+
+Local integration commit `05cbab2669c40f37dab8eb5d15499bb52ad0e496` combines main `c0f39685`, #495 at `74c232e4` and #512 at `d3ca5960`. Review the combined candidate as one change. Leave both original drafts in place. The deadline is enforced by the database. A paused room blocks writes including retries. On resume only an identical already accepted request can recover its receipt after closing. Cancellation takes precedence over a cached room. Weighted part badges use the published marks.
+
+Local PostgreSQL 18.7, the four HTTP modes and the browser scenarios passed. See BETA_READINESS for the wider Windows failures. Verify exact-head CI, then rehearse an authenticated unrated round on isolated hosting with approval. Preserve the default-off switches. No hosted database or production changes.
+
+## Contest answer recovery (14 December 2026)
+
+Commit `a2536d50` on `codex/contest-answer-feedback` adds a provisional submission history row, exact-payload receipt retry across closure, a 250 ms input grace for a press already underway and a 150 ms confirmation hold with reduced-motion support. The database clock enforces the deadline. Room reads use a single snapshot and participant writes take contest then registration locks, with a three-second lock wait limit. Empty answer lists are rejected.
+
+The focused Chrome fixture covers mobile and desktop account changes, keyboard submission across close, a lost acknowledgment, a failed refresh and reduced motion. Disposable PostgreSQL tests verify a single receipt for concurrent identical submissions, recovery after lock contention and consistent room reads across a concurrent commit. Full local Windows suites reported failures outside these focused paths. Review Linux CI before merge.
+
 # Agent handoff
 
 ## Archive calculator copy (12 December 2026)
@@ -7,6 +25,13 @@ Owner requests shorter variable-value help and removal of three redundant calcul
 ## Google sign-in Production handoff (11 December 2026)
 
 Draft PR #357 carries the reviewed individual Gmail launch and unchanged 3/10 limits. The [Production runbook](GOOGLE_SIGN_IN_RELEASE.md) assembles the accepted 0019 v3 and G5.2 final v2 packages, the witnessed public writer fence, the no-restore boundary and the default-off serving release before activation. Managed Auth may continue under the accepted Neon support evidence. Keep the Integration fence and all 19 upload holds. The exact PR head and workflow results are recorded on GitHub.
+
+## 12 December 2026 competition release candidate
+
+Contest discovery, participation, ratings and rankings have separate release controls. The [release checklist](COMPETITION_RELEASE_CHECKLIST.md) records rehearsal evidence, migration requirements and hosted verification. Production operations require separate owner approval.
+
+The candidate was assembled from main at 6756e291. Frozen installation, type checking, lint with zero warnings, the production build, offline guards and the 15 focused release contracts passed. The component suite had 572 passes and one skip. Synthetic keyboard journeys passed at 390 and 1440 pixels. The production dependency audit reported zero known vulnerabilities. The full server suite on Windows with Node 24 reported 16 failures in media, workflow, fixture, checksum, copy-rule and SEO tests. Exact-head Linux Node 22 CI is still required.
+
 
 ## Reviewer demonstration fallback for new community publications (11 December 2026)
 

@@ -155,6 +155,8 @@ test('current-feature runtime proposal on isolated PostgreSQL 18.7 LOGIN', { ski
       await setup!.query('INSERT INTO contest_admin("userId") VALUES($1)', [userId]);
       const { createContestService } = await import('../../lib/contest-server');
       const { contestProblemSnapshot } = await import('../../lib/contest-catalog');
+      process.env.PHYSCRATIC_PUBLIC_CONTESTS = '1';
+      process.env.PHYSCRATIC_CONTEST_PARTICIPATION = '1';
       const service = createContestService(runtime.db);
       const data = await service.getContestAdminData(userId);
       const problemId = data.problems[0].id;
@@ -218,7 +220,11 @@ test('current-feature runtime proposal on isolated PostgreSQL 18.7 LOGIN', { ski
       await ok(await archive.POST(archiveRequest({ taskId: iphoSubproblems[0].id, notes: 'Synthetic notes', answer: '2', reviewed: false })));
       await ok(await archive.POST(archiveRequest({ taskId: iphoSubproblems[0].id, notes: 'Updated', answer: '3', reviewed: true })));
       await ok(await archive.GET(archiveRequest()));
-      for (const path of ['../../app/api/dashboard/route', '../../app/api/progress/route', '../../app/api/rankings/route', '../../app/api/arena/collection/route']) {
+      process.env.PHYSCRATIC_PUBLIC_RANKINGS = '0';
+      const rankings = await import('../../app/api/rankings/route');
+      assert.equal((await setup!.query("SELECT to_regclass('public.contest_ranking_publication') AS publication")).rows[0].publication, null);
+      await ok(await rankings.GET(req('/api/rankings')), 404);
+      for (const path of ['../../app/api/dashboard/route', '../../app/api/progress/route', '../../app/api/arena/collection/route']) {
         const route = await import(path); await ok(await route.GET(req('/api', cookie)));
       }
       for (const sql of ['CREATE TABLE public.forbidden(x int)', 'SELECT * FROM coaching_inquiry', 'SELECT * FROM community_profile', 'SELECT * FROM community_favourite', 'INSERT INTO practice_attempt(id) VALUES(gen_random_uuid())', 'DELETE FROM authored_attempt', 'UPDATE authored_revision SET number=9', 'DELETE FROM solution_attempt', 'UPDATE solution_check SET matched=false', 'DELETE FROM individual_rating_event', 'UPDATE contest_rating SET rating=9', "SELECT account_deletion_execute('x','x','x','x')"])
@@ -271,6 +277,73 @@ test('current-feature runtime proposal on isolated PostgreSQL 18.7 LOGIN', { ski
       assert.deepEqual(await auditProblems(), []);
       await mode('typo');assert.ok((await auditProblems()).some(r=>r.kind==='invalid_contract'));
       await mode('b1');assert.deepEqual(await auditProblems(), []);
+    });
+    await t.test('scheduled Elo and organizer correction work without history deletion or handle writes', async () => {
+      const { createContestService } = await import('../../lib/contest-server');
+      const { reconcileEndedArenaElo } = await import('../../lib/contest-elo-server');
+      const { testContestDraft } = await import('../../lib/contest-contracts');
+      process.env.PHYSCRATIC_RATED_CONTESTS = '1';
+      await setup!.query(`SET ROLE ${owner}`);
+      try {
+        const service = createContestService(runtime.db);
+        const round = await service.createContest(userId, {
+          ...testContestDraft, durationMinutes: 5, rated: true, problemIds: ['arena-alpha-field-cart'],
+        });
+        await service.publishContest(userId, round.id, round.version);
+        await service.setContestRegistration(userId, round.id, true);
+        const [problem] = (await service.getContestRoom(round.id, { id: userId })).problems;
+        await service.submitContestAnswer(userId, round.id, {
+          problemId: problem.id, version: problem.metadata.version, idempotencyKey: randomUUID(),
+          answers: [{ partId: 'distance', latex: '24' }],
+        });
+        await setup!.query(`UPDATE contest SET "startsAt"=clock_timestamp()-interval '6 minutes' WHERE id=$1`, [round.id]);
+        await setup!.query(`UPDATE contest_attempt SET "createdAt"=clock_timestamp()-interval '5 minutes' WHERE "contestId"=$1`, [round.id]);
+        const run = () => reconcileEndedArenaElo(runtime.db, { scheduled: true });
+        await assert.rejects(run(), (error: Error) => (error.cause as {code?: string})?.code === '42501');
+        await setup!.query(bind(await readFile('scripts/runtime-role/contest-elo-grants.review.sql', 'utf8')));
+        assert.equal(await run(), 'replayed');
+        assert.equal((await service.getArenaElo(userId)).rating, 1188);
+        assert.equal(await run(), 'up-to-date');
+        await assert.rejects(app!.query('DELETE FROM contest_rating WHERE false'), { code: '42501' });
+        await assert.rejects(app!.query('UPDATE contest_rating SET "publicHandle"=NULL WHERE false'), { code: '42501' });
+        await assert.rejects(app!.query('UPDATE contest_rating SET "userId"=$1 WHERE false', [userId]), { code: '42501' });
+        await service.finalizeArenaElo(userId, round.id, true);
+        assert.equal((await service.getArenaElo(userId)).rating, null);
+        assert.equal((await app!.query('SELECT rating FROM contest_rating WHERE "contestId"=$1', [round.id])).rows[0].rating, 1188);
+      } finally {
+        process.env.PHYSCRATIC_RATED_CONTESTS = '0';
+        await setup!.query('RESET ROLE');
+      }
+    });
+    await t.test('public rankings use the new consent table with a restricted LOGIN', async () => {
+      const rankings = await import('../../app/api/rankings/route');
+      const preference = await import('../../app/api/rankings/preference/route');
+      const read = async () => (await ok(await rankings.GET(req('/api/rankings')))).rankings;
+      const write = (body: unknown) => {
+        const request = req('/api/rankings/preference', cookie, body);
+        request.headers.set('X-Rankings-Account', userId);
+        return preference.POST(request);
+      };
+      await setup!.query(`SET ROLE ${owner}`);
+      try {
+        await setup!.query(await readFile('migrations/0032_contest_ranking_publication.up.sql', 'utf8'));
+        await assert.rejects(app!.query('SELECT handle FROM contest_ranking_publication'), { code: '42501' });
+        await setup!.query(`GRANT SELECT, INSERT, DELETE, UPDATE(handle, consent_version) ON contest_ranking_publication TO ${role}`);
+        await setup!.query(`UPDATE contest SET published=true, rated=true, "problemIds"='["arena-rated-runtime"]' WHERE id='synthetic-contest'`);
+        await setup!.query(`UPDATE contest_rating SET "userId"=$1 WHERE "contestId"='synthetic-contest'`, [userId]);
+        process.env.PHYSCRATIC_PUBLIC_RANKINGS = '1';
+        assert.deepEqual(await read(), [], 'The historical publicHandle is not consent');
+        await ok(await write({ action: 'publish', handle: 'runtime_player', consentVersion: 1 }));
+        const [row, ...others] = await read();
+        assert.deepEqual(others, []);
+        assert.equal(row.handle, 'runtime_player');
+        assert.equal(row.rating, 1200);
+        await ok(await write({ action: 'withdraw' }));
+        assert.deepEqual(await read(), []);
+      } finally {
+        process.env.PHYSCRATIC_PUBLIC_RANKINGS = '0';
+        await setup!.query('RESET ROLE');
+      }
     });
     await flush();
     assert.deepEqual(idleErrors, []);
