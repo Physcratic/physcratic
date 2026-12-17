@@ -15,11 +15,13 @@ The following server environment values accept exactly 1 for on. Production defa
 | Control | Purpose | Safe initial setting |
 | --- | --- | --- |
 | PHYSCRATIC_PUBLIC_CONTESTS | Show the published contest list and allow room reads | 0 |
-| PHYSCRATIC_CONTEST_PARTICIPATION | Allow registration and answer submissions while discovery is on | 0 |
+| PHYSCRATIC_CONTEST_PARTICIPATION | Allow publication, registration and answer submissions while discovery is on | 0 |
 | PHYSCRATIC_PUBLIC_RANKINGS | Permit public ranking reads and show the leaderboard | 0 |
 | PHYSCRATIC_RATED_CONTESTS | Enable the reviewed hosted rated flow subject to catalogue and scheduler prerequisites | 0 |
 
 On an isolated candidate built with defaults, run `node scripts/check-competition-release.mjs http://127.0.0.1:3000 closed`. Repeat in discovery, rankings and both modes against separately configured candidate instances. This checks the real HTTP and rendered page contracts without creating accounts or submissions. During a write incident, pause participation while leaving discovery available so players can review saved answers. Do not disable scoring midway through a healthy round. Record the impacted interval and determine whether the affected round should be excluded.
+
+A pause leaves drafts editable and blocks new immediate and scheduled publications. Retrying a previously confirmed publication returns the existing schedule. Published timers continue during a pause. Hosted rated publication additionally requires the scheduler switch and a configured scheduler credential. Confirm actual invocation and scoring permissions separately. Turning off rated contests hides excluded rounds that still use rated problems from discovery as well as room reads.
 
 ## Local evidence and remaining decisions
 
@@ -27,7 +29,7 @@ On an isolated candidate built with defaults, run `node scripts/check-competitio
 | --- | --- | --- |
 | Unrated rounds | [Rehearsal](UNRATED_CONTEST_REHEARSAL.md) with 50 simultaneous submitters, 51 durable receipts, eight late requests refused and no Elo changes | Apply the approved cancellation migration in staging. Run the signed-in HTTP journey through the hosted app, including reconnect and reopening a saved receipt after closing. Qualify the expected audience size before announcing registration. |
 | Public standings | Consent, renaming, withdrawal, concurrent reads and recalculation exercised on disposable PostgreSQL. Old public handles do not enroll anyone. | Apply 0032 and review runtime grants on the target. Verify that the trusted client address binding separates independent clients and that a participant who withdraws disappears on a fresh anonymous read. |
-| Rated rounds | Authenticated scheduled finalization, overlapping calls, delayed scoring and repeat execution covered locally | Supply independently reviewed fresh problems. Follow the [scheduler runbook](CONTEST_FINALIZATION.md), observe a successful scheduled run and a failure alert, then check a user's rating and the public standings against expected results. |
+| Rated rounds | Authenticated scheduled finalization, overlapping calls, delayed scoring and repeat execution covered locally | Review the [scoring grants](../../scripts/runtime-role/contest-elo-grants.review.sql) and supply independently reviewed fresh problems. Follow the [scheduler runbook](CONTEST_FINALIZATION.md), observe a successful scheduled run and a failure alert, then check a user's rating and the public standings against expected results. |
 
 Migrations 0032 (ranking publication) and 0033 (scheduled contest cancellation) are additive. Leave all switches off during installation. Use the target's normal migration owner and review least-privilege runtime grants separately. The ranking service needs to read, insert, update and delete preferences and reserve quota in the existing rate-limit table. The contest organizer service must be able to record a scheduled cancellation. Do not grant schema ownership to either runtime. Turning off a feature does not require reversing its migration or deleting participants' data.
 

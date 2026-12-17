@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { enableContestParticipation } from "../tests/fixtures/contest-participation";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -217,6 +218,9 @@ export async function exerciseContestLifecycle(database: Database) {
     launchOnPublish: false,
     startsAt: new Date(Date.now() + 86400000).toISOString(),
   });
+  process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "0";
+  await reject(api.publishContest(organiser, pastDraft.id, pastDraft.version), 409);
+  process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "1";
   const upcoming = await api.publishContest(
     organiser,
     pastDraft.id,
@@ -309,7 +313,8 @@ const url = process.env.AUTHORING_TEST_DATABASE_URL;
 test(
   "contest lifecycle stays isolated from practice and ratings",
   { skip: !url },
-  async () => {
+  async t => {
+    enableContestParticipation(t);
     const target = new URL(url!);
     assert.equal(target.hostname, "127.0.0.1");
     assert.equal(target.pathname, "/physcratic_authoring_test");

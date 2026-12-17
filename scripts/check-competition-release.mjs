@@ -41,7 +41,8 @@ if (process.env.COMPETITION_TEST_EXPECTED_HANDLE) {
     ({ id, rated, registrationOpen, interactive })), discovery ? [
     { id: "ci-upcoming", rated: false, registrationOpen: false, interactive: true },
     { id: "ci-past", rated: false, registrationOpen: false, interactive: true },
-  ] : [], "Upcoming then past, with paused registration and filtered draft, cancelled, demo and rated fixtures");
+  ] : [], "Upcoming then past, with paused registration and filtered draft, cancelled, demo, excluded and rated fixtures");
+  assert.equal((await read("/api/contests/ci-excluded")).status, 404, "Excluded rated rooms follow the rated switch");
 }
 const page = await read("/dashboard?view=rankings");
 assert.equal(page.status, 200);

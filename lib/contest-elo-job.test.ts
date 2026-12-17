@@ -25,7 +25,7 @@ test("hosted Elo and scheduler are independently off by default, with no databas
 });
 
 test("scheduled results expose only status and duration, with retriable busy and failure", async () => {
-  for (const status of ["up-to-date", "replayed", "busy", "failed"] as const) {
+  for (const status of ["up-to-date", "replayed", "more-pending", "busy", "failed"] as const) {
     const metrics: object[] = [];
     const response = await handleScheduledElo(request("Bearer " + secret), async () => {
       if (status === "failed") throw new Error("private internal detail");

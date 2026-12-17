@@ -25,8 +25,10 @@ import {
 import { checkArchivePart } from "./archive-grading";
 import type { ArchivePartResult } from "./archive-grading-contracts";
 import { arenaEloAlphaEnabled } from "./arena-elo";
+import { competitionRelease } from "./competition-release";
+import { eloSchedulerReady } from "./contest-elo-job";
 import { arenaAlphaProblemOptions, arenaAlphaProblemSnapshot, isArenaAlphaProblemId, ratedIdsAllowed, readArenaEloSnapshot } from "./contest-alpha-catalog";
-import { arenaEloLock, hasPendingArenaElo, arenaRoundStandings, getArenaEloForUser, replayArenaElo } from "./contest-elo-server";
+import { arenaEloLock, arenaRoundStandings, getArenaEloForUser, replayArenaElo } from "./contest-elo-server";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export class ContestError extends Error {
@@ -216,6 +218,12 @@ export function createContestService(database: typeof db) {
         .limit(1);
       if (!row) throw new ContestError("Contest not found.", 404);
       if (row.published) return summary(row);
+      // This is the last reversible step. A pause must leave the draft and its
+      // single-use problem selection intact, including for scheduled rounds.
+      if (!competitionRelease().participation)
+        throw new ContestError("Contest participation is paused. Keep this draft and publish when participation reopens.", 409);
+      if (row.rated && process.env.NODE_ENV === "production" && !eloSchedulerReady())
+        throw new ContestError("Automatic Elo scoring is unavailable. Keep this draft and publish when scoring is ready.", 409);
       if (row.version !== version)
         throw new ContestError(
           "The draft has changed. Reload before publishing.",
@@ -722,7 +730,8 @@ export function createContestService(database: typeof db) {
       if (exclude) await adminLock(transaction, userId);
       await arenaEloLock(transaction);
       const [round] = await transaction.select(summaryColumns).from(contests)
-        .where(and(eq(contests.id, id), eq(contests.published, true))).for("update").limit(1);
+        .where(and(eq(contests.id, id), eq(contests.published, true),
+          exclude ? eq(contests.creatorUserId, userId) : undefined)).for("update").limit(1);
       if (!round || !ratedIdsAllowed(round.problemIds) || !round.problemIds.length || round.problemIds.some((problem) => !isArenaAlphaProblemId(problem)))
         throw new ContestError("Rated alpha round not found.", 404);
       if (exclude && !round.rated) return { rated: false };
@@ -734,12 +743,15 @@ export function createContestService(database: typeof db) {
       if (contestPhase(round.startsAt, round.durationMinutes, (await databaseNow(transaction)).getTime()) !== "ended")
         throw new ContestError("Results are available after the round ends.", 409);
       if (!round.rated) return { rated: false };
-      if (!exclude) {
-        if (!await hasPendingArenaElo(transaction, id)) return { rated: true };
-      } else {
-        await transaction.update(contests).set({ rated: false }).where(eq(contests.id, id));
+      if (exclude) {
+        await transaction.update(contests).set({ rated: false })
+          .where(and(eq(contests.id, id), eq(contests.creatorUserId, userId)));
       }
-      await replayArenaElo(transaction, undefined, process.env.NODE_ENV === "production" ? Date.now() + 20000 : undefined);
+      await replayArenaElo(transaction, {
+        requestedId: exclude ? undefined : id,
+        excluded: exclude ? { id, end: contestEnd(round.startsAt, round.durationMinutes) } : undefined,
+        deadline: process.env.NODE_ENV === "production" ? Date.now() + 20000 : undefined,
+      });
       return { rated: !exclude };
     });
   }

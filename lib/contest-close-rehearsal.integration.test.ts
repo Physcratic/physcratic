@@ -1,5 +1,6 @@
 /** Run with scripts/test-problem-authoring.sh. This never uses the shared preview database. */
 import assert from "node:assert/strict";
+import { enableContestParticipation } from "../tests/fixtures/contest-participation";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
@@ -12,6 +13,7 @@ import { testContestDraft } from "./contest-contracts";
 
 const url = process.env.AUTHORING_TEST_DATABASE_URL;
 test("50 participants at an unrated close retain every accepted receipt and reject late work", { skip: !url, timeout: 90000 }, async t => {
+  enableContestParticipation(t);
   const target = new URL(url!);
   assert.equal(target.hostname, "127.0.0.1");
   assert.equal(target.pathname, "/physcratic_authoring_test");

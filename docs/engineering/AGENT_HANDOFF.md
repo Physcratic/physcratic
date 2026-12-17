@@ -1,3 +1,9 @@
+## Contest review fixes (17 December 2026)
+
+[PR #519](https://github.com/Physcratic/physcratic/pull/519) now checks publication readiness and organizer ownership, keeps discovery consistent with room availability and calculates Elo from the earliest affected result. Scoring retains excluded events and ignores them on subsequent reads. Scheduled backlog can return `more-pending`. See the [runbook](CONTEST_FINALIZATION.md) for operator steps.
+
+The PG18.7 rehearsal covered a 105-round backlog, correction rollback and restricted runtime scoring. The production build and all four local switch combinations passed. Review the exact PR head and run an approved isolated hosted rehearsal next. The [optional scoring grants](../../scripts/runtime-role/contest-elo-grants.review.sql) require separate target and owner approval. No hosted changes.
+
 ## Contest integration (17 December 2026)
 
 Local integration commit `05cbab2669c40f37dab8eb5d15499bb52ad0e496` combines main `c0f39685`, #495 at `74c232e4` and #512 at `d3ca5960`. Review the combined candidate as one change. Leave both original drafts in place. The deadline is enforced by the database. A paused room blocks writes including retries. On resume only an identical already accepted request can recover its receipt after closing. Cancellation takes precedence over a cached room. Weighted part badges use the published marks.

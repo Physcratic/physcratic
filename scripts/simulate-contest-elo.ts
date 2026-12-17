@@ -16,6 +16,8 @@ async function run() {
   assert.equal(url.pathname, "/physcratic_authoring_test");
   assert.notEqual(process.env.NODE_ENV, "production");
   process.env.ARENA_ELO_ALPHA = "true";
+  process.env.PHYSCRATIC_PUBLIC_CONTESTS = "1";
+  process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "1";
   const pool = new Pool({connectionString:url.href, max:1, idleTimeoutMillis:0, options:"-c search_path=pg_temp,pg_catalog"});
   try {
     for (const table of ["user","contest","contest_admin","contest_registration","contest_problem","contest_attempt","contest_rating"])

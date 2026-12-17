@@ -14,8 +14,10 @@ INSERT INTO contest (id, name, description, "startsAt", "durationMinutes", publi
   ('ci-past', 'Past round', 'Disposable check', now() - interval '1 day', 5, true, false, false, '["circuit"]', NULL),
   ('ci-draft', 'Draft round', 'Disposable check', now() + interval '1 day', 5, false, false, false, '["incline"]', NULL),
   ('ci-cancelled', 'Cancelled round', 'Disposable check', now() + interval '1 day', 5, true, false, false, '["incline"]', now()),
+  ('ci-excluded', 'Excluded rated round', 'Disposable check', now() - interval '1 day', 5, true, false, false, '["arena-rated-excluded"]', NULL),
   ('ci-demo', 'Demo round', 'Disposable check', now() - interval '1 day', 5, true, false, false, '["arena-alpha-field-cart"]', NULL);
 INSERT INTO contest_problem ("contestId", "problemId", position, title, topic, statement, version, metadata, definition)
 VALUES ('ci-upcoming', 'incline', 0, 'Synthetic', 'Mechanics', 'Fixture statement', '1', '{}', '{}'),
+       ('ci-excluded', 'arena-rated-excluded', 0, 'Synthetic', 'Mechanics', 'Fixture statement', '1', '{}', '{}'),
        ('ci-past', 'circuit', 0, 'Synthetic', 'Circuits', 'Fixture statement', '1', '{}', '{}');
 COMMIT;

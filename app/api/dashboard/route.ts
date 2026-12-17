@@ -43,7 +43,14 @@ export async function GET(request: Request) {
         participants: sql<number>`(select count(*)::int from ${contestRegistrations} where ${contestRegistrations.contestId} = ${contests.id})`,
       })
       .from(contests)
-      .where(and(eq(contests.published, true), sql`(to_jsonb(${contests})->>'cancelledAt') is null`, arenaEloAlphaEnabled() ? undefined : eq(contests.rated, false),
+      .where(and(
+        eq(contests.published, true),
+        sql`(to_jsonb(${contests})->>'cancelledAt') is null`,
+        // Exclusion removes Elo eligibility, but the frozen problems still
+        // belong to the rated catalogue. Apply room visibility before LIMIT.
+        arenaEloAlphaEnabled() ? undefined : and(eq(contests.rated, false),
+          sql`not exists (select 1 from jsonb_array_elements_text(${contests.problemIds}) as p(id)
+            where p.id like 'arena-rated-%' or p.id like 'arena-alpha-%')`),
         isLocalCompetitionPreviewEnabled() ? undefined : sql`not exists (select 1 from jsonb_array_elements_text(${contests.problemIds}) as p(id) where p.id like 'arena-alpha-%')`))
       // Keep recent and upcoming rounds discoverable once the archive exceeds the page cap.
       .orderBy(sql`case when ${contests.startsAt} + ${contests.durationMinutes} * interval '1 minute' > now() then 0 else 1 end`,
@@ -110,7 +117,7 @@ export async function GET(request: Request) {
                 where p.id is null or p.id not like 'arena-rated-%')`,
             ),
           )
-          .orderBy(asc(contestRatings.createdAt))
+          .orderBy(asc(contestRatings.createdAt), asc(contestRatings.contestId))
       : [];
     return Response.json(
       {

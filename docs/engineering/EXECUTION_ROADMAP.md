@@ -1,3 +1,7 @@
+## Contest review follow-up (17 December 2026)
+
+[PR #519](https://github.com/Physcratic/physcratic/pull/519) covers all five review findings. Local checks now include restricted scoring rights, organizer isolation, paused publication, more than 100 scored rounds with an interrupted correction, and disabled rated discovery. Confirm exact-head CI, then follow the [checklist](COMPETITION_RELEASE_CHECKLIST.md) for a separately approved isolated unrated rehearsal. Before rated activation, verify the runtime permissions, scheduled calls, backlog latency and failure alerts. No public rollout is approved.
+
 ## Contest release integration (17 December 2026)
 
 Review the combined #495 and #512 changes from local commit `05cbab26`. The disposable database rehearsal now races receipt recovery against scheduled Elo finalization. Recheck Linux CI before any merge. Follow the [competition release checklist](COMPETITION_RELEASE_CHECKLIST.md) for isolated hosted rehearsal, runtime grants, scheduled job and failure notification, approved rated content, and independent release decisions. No rollout is authorized.

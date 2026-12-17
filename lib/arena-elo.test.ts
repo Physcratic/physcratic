@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { enableContestParticipation } from "../tests/fixtures/contest-participation";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -10,6 +11,7 @@ import { arenaEloAlphaEnabled, arenaStandings, calculateArenaElo } from "./arena
 import { createRankingsService } from "./rankings-server";
 import { arenaEloLock, reconcileEndedArenaElo } from "./contest-elo-server";
 import { createContestService } from "./contest-server";
+import { arenaAlphaProblemSnapshot } from "./contest-alpha-catalog";
 import { testContestDraft } from "./contest-contracts";
 
 test("Arena Elo uses marks and difficulty and ranks equal scores together", () => {
@@ -24,7 +26,8 @@ test("Arena Elo uses marks and difficulty and ranks equal scores together", () =
 // Local runs retain the dedicated contest test target on port 55434.
 const ciDatabase = !process.env.ARENA_ELO_TEST_DATABASE_URL && process.env.GITHUB_ACTIONS === "true";
 const testUrl = ciDatabase ? process.env.AUTHORING_TEST_DATABASE_URL : process.env.ARENA_ELO_TEST_DATABASE_URL;
-test("rated contest snapshots, weighted standings and Elo are replayable on an isolated database", { skip: !testUrl }, async () => {
+test("rated contest snapshots, weighted standings and Elo are replayable on an isolated database", { skip: !testUrl }, async t => {
+  enableContestParticipation(t);
   const target = new URL(testUrl!);
   assert.equal(target.hostname, "127.0.0.1");
   assert.equal(target.port, ciDatabase ? "5432" : "55434");
@@ -47,7 +50,16 @@ test("rated contest snapshots, weighted standings and Elo are replayable on an i
     await assert.rejects(api.createContest("operator", draft), /fresh alpha/);
     const first = await api.createContest("operator", { ...draft, problemIds: ["arena-alpha-field-cart"] });
     const duplicate = await api.createContest("operator", { ...draft, problemIds: ["arena-alpha-field-cart"] });
+    process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "0";
+    await assert.rejects(api.publishContest("operator", first.id, first.version), /participation is paused/);
+    process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "1";
+    process.env.PHYSCRATIC_PUBLIC_CONTESTS = "0";
+    await assert.rejects(api.publishContest("operator", first.id, first.version), /participation is paused/);
+    process.env.PHYSCRATIC_PUBLIC_CONTESTS = "1";
     const live = await api.publishContest("operator", first.id, first.version);
+    process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "0";
+    assert.deepEqual(await api.publishContest("operator", first.id, first.version), live);
+    process.env.PHYSCRATIC_CONTEST_PARTICIPATION = "1";
     await assert.rejects(api.publishContest("operator", duplicate.id, duplicate.version), /already published/);
     await api.setContestRegistration("player", live.id, true);
     await api.setContestRegistration("observer", live.id, true);
@@ -121,7 +133,13 @@ test("rated contest snapshots, weighted standings and Elo are replayable on an i
     assert.equal(await reconcileEndedArenaElo(db, { scheduled: true }), "up-to-date");
     await pool.query("drop trigger no_replay on contest_rating");
     await assert.rejects(api.finalizeArenaElo("player", live.id, true), /administrator/);
+    await db.insert(schema.contestAdmins).values({ userId: "another-organizer" });
+    await assert.rejects(api.finalizeArenaElo("another-organizer", live.id, true), /not found/);
+    assert.deepEqual(await api.getArenaElo("second"), beforeCorrection);
+    assert.equal((await api.getContestRoom(live.id)).contest.rated, true);
     await api.finalizeArenaElo("operator", live.id, true);
+    await assert.rejects(api.finalizeArenaElo("another-organizer", live.id, true), /not found/);
+    assert.deepEqual(await api.finalizeArenaElo("operator", live.id, true), { rated: false });
     assert.equal((await api.getArenaElo("player")).rating, null);
     assert.equal((await api.getContestRoom(live.id, { id: "player" })).alphaEloExcluded, true);
     const corrected = await api.getArenaElo("second");
@@ -132,7 +150,7 @@ test("rated contest snapshots, weighted standings and Elo are replayable on an i
     // Hosted-mode rehearsal inside the disposable schema. Existing demo rounds
     // remain excluded and the scheduled task alone finalizes the fresh contest.
     const env: Record<string, string | undefined> = process.env;
-    const keys = ["NODE_ENV", "PHYSCRATIC_RATED_CONTESTS", "PHYSCRATIC_RATED_CATALOG_JSON"];
+    const keys = ["NODE_ENV", "PHYSCRATIC_RATED_CONTESTS", "PHYSCRATIC_RATED_CATALOG_JSON", "PHYSCRATIC_ELO_SCHEDULER", "CRON_SECRET"];
     const saved = keys.map(key => env[key]);
     try {
       env.NODE_ENV = "production";
@@ -142,6 +160,12 @@ test("rated contest snapshots, weighted standings and Elo are replayable on an i
         parts: [{ id: "speed", label: "Speed", unit: "m/s", target: 5, absTol: 0.01, relTol: 0.01, points: 4 }] }]);
       await assert.rejects(api.getContestRoom(second.id), /not found/);
       const approved = await api.createContest("operator", { ...draft, problemIds: ["arena-rated-synthetic"] });
+      env.PHYSCRATIC_ELO_SCHEDULER = "0";
+      await assert.rejects(api.publishContest("operator", approved.id, approved.version), /scoring is unavailable/);
+      env.PHYSCRATIC_ELO_SCHEDULER = "1";
+      env.CRON_SECRET = "short";
+      await assert.rejects(api.publishContest("operator", approved.id, approved.version), /scoring is unavailable/);
+      env.CRON_SECRET = randomUUID();
       const reviewed = env.PHYSCRATIC_RATED_CATALOG_JSON;
       delete env.PHYSCRATIC_RATED_CATALOG_JSON;
       await assert.rejects(api.publishContest("operator", approved.id, approved.version), /reviewed problem selection changed/);
@@ -175,6 +199,72 @@ test("rated contest snapshots, weighted standings and Elo are replayable on an i
       assert.equal((await api.getArenaElo("private")).rating, 1232);
       assert.equal((await api.getArenaElo("private")).ratedContests, 1);
       assert.equal(await reconcileEndedArenaElo(db, { scheduled: true }), "up-to-date");
+
+      await t.test("scheduled scoring advances past 100 rounds and repairs old gaps and exclusions atomically", async () => {
+        const [template] = JSON.parse(reviewed);
+        const rounds = Array.from({ length: 105 }, (_, i) => {
+          // Adjacent rounds close together, including across the first page boundary.
+          const startsAt = new Date(finishedStart.getTime() + (1 + Math.floor(i / 2)) * 500);
+          const id = "history-" + String(i).padStart(3, "0");
+          const problemId = "arena-rated-history-" + String.fromCharCode(97 + Math.floor(i / 26), 97 + i % 26);
+          env.PHYSCRATIC_RATED_CATALOG_JSON = JSON.stringify([{ ...template, id: problemId }]);
+          const snapshot = arenaAlphaProblemSnapshot(problemId)!;
+          return { id, startsAt, snapshot, correct: i % 3 !== 0 };
+        });
+        env.PHYSCRATIC_RATED_CATALOG_JSON = reviewed;
+        await db.insert(schema.contests).values(rounds.map(({ id, startsAt, snapshot }) => ({
+          id, startsAt, name: id, description: "Synthetic history", durationMinutes: 5, published: true,
+          creatorUserId: "operator", rated: true, problemIds: [snapshot.problemId],
+        })));
+        await db.insert(schema.contestProblems).values(rounds.map(({ id, snapshot }) => ({
+          ...snapshot, contestId: id, position: 0,
+        })));
+        await db.insert(schema.contestAttempts).values(rounds.map(({ id, startsAt, snapshot, correct }) => ({
+          id: randomUUID(), userId: "private", contestId: id, problemId: snapshot.problemId,
+          version: snapshot.version, idempotencyKey: randomUUID(), createdAt: startsAt,
+          answers: [{ partId: "speed", latex: correct ? "5" : "0" }],
+          results: [{ partId: "speed", status: correct ? "correct" as const : "incorrect" as const, message: "Fixture" }],
+        })));
+
+        const run = () => reconcileEndedArenaElo(db, { scheduled: true });
+        const history = async () => (await pool.query(`select r."contestId" as id, r.rating, r.change
+          from contest_rating r join contest c on c.id = r."contestId"
+          where c.rated and r."userId"='private' and c.id like 'history-%' order by c.id`)).rows;
+        function expected(excluded?: string) {
+          let rating = 1232;
+          return rounds.filter(round => round.id !== excluded).map(({ id, correct }) => {
+            const event = calculateArenaElo(rating, [{ difficulty: 1200, marks: correct ? 4 : 0, maxMarks: 4 }]);
+            rating = event.rating;
+            return { id, ...event };
+          });
+        }
+        const original = expected();
+        for (let page = 1; page <= 4; page++) {
+          assert.equal(await run(), "more-pending");
+          assert.deepEqual(await history(), original.slice(0, page * 25));
+        }
+        assert.equal(await run(), "replayed");
+        assert.deepEqual(await history(), original);
+        assert.equal(await run(), "up-to-date");
+
+        // Simulate a historical gap and a stale downstream rating in this disposable schema.
+        await pool.query(`delete from contest_rating where "contestId" = 'history-003';
+          update contest_rating set rating = 0 where "contestId" = 'history-099'`);
+        assert.equal(await run(), "replayed");
+        assert.deepEqual(await history(), original);
+        // A failure on a later page must roll back both the earlier writes and
+        // the exclusion. The owner can then retry the whole correction.
+        await pool.query(`create trigger fail_late_page before insert on contest_rating
+          for each row when (new."contestId" = 'history-099') execute function reject_rating_write()`);
+        await assert.rejects(api.finalizeArenaElo("operator", rounds[0].id, true),
+          (error: Error) => (error.cause as Error)?.message === "unexpected replay");
+        assert.deepEqual(await history(), original);
+        await pool.query("drop trigger fail_late_page on contest_rating");
+        await api.finalizeArenaElo("operator", rounds[0].id, true);
+        assert.deepEqual(await history(), expected(rounds[0].id));
+        assert.equal((await api.getArenaElo("private")).ratedContests, 105);
+        assert.equal(await run(), "up-to-date");
+      });
     } finally {
       keys.forEach((key, index) => { if (saved[index] === undefined) delete env[key]; else env[key] = saved[index]; });
     }

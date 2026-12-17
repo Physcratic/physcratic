@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { enableContestParticipation } from "../tests/fixtures/contest-participation";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -9,7 +10,8 @@ import { createContestService } from "./contest-server";
 import { testContestDraft } from "./contest-contracts";
 
 const url = process.env.AUTHORING_TEST_DATABASE_URL;
-test("contest score and private history share one snapshot during a concurrent save", { skip: !url, timeout: 15000 }, async () => {
+test("contest score and private history share one snapshot during a concurrent save", { skip: !url, timeout: 15000 }, async t => {
+  enableContestParticipation(t);
   const target = new URL(url!);
   assert.equal(target.hostname, "127.0.0.1");
   assert.equal(target.pathname, "/physcratic_authoring_test");

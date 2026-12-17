@@ -1,3 +1,11 @@
+## Contest review regression checks (17 December 2026)
+
+[PR #519](https://github.com/Physcratic/physcratic/pull/519) passed 26 focused checks and nine restricted-role checks on isolated PostgreSQL 18.7. The restricted runtime initially refused scoring. The optional grant proposal allowed the real scheduler to score without permitting history deletion, handle updates or ownership changes. A second organizer could not exclude another organizer's round. A publication pause preserved the draft and retries returned the previously confirmed schedule.
+
+A backlog of 105 additional rated rounds drained in five scheduled passes, including simultaneous closing times. Every rating matched the chronological calculation. Replaying a missing event repaired a stale later rating. A forced failure on a later page rolled back the whole correction and its exclusion. Retrying matched a calculation that omitted the excluded round. The unrated deadline test kept 51 receipts from 50 participants and rejected eight late submissions.
+
+The frozen install, offline guards, typecheck, lint, local production build, five Open Graph checks, four release modes, 16 contest browser scenarios and phone and desktop publication checks passed. The built app hid excluded rated rounds when rated contests were disabled. The database-free build logged Better Auth schema warnings. The Windows suites repeated the same 15 server and one UI failures as the previous candidate. Hosted grants, scheduler setup and release decisions remain separate.
+
 ## Contest integration verification (17 December 2026)
 
 Local commit `05cbab26` combines #495 and #512. Frozen install, offline safety, type generation, type checking, zero-warning lint, production build, five Open Graph probes and all four release configurations passed on Node 22.24. The build without database settings logged Better Auth schema warnings. The HTTP matrix ran against a disposable loopback database.
