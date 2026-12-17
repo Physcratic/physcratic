@@ -9,40 +9,18 @@ Phase 5 disposable qualification closed on 17 December 2026. The architect accep
 | Main at `c0f396853f38e726b99c06cb0bfb88bdf01b6a2f` contains 0029 account deletion and 0031 Arena comments. Phase 5 qualified the canonical predecessor SQL through 0029 with 0031 on disposable PostgreSQL. | This establishes source dependencies. Inspect the installed ledger and catalogue for the selected target. |
 | The owner accepted the Production 0025–0028 cutover. The 0029 source and operator package are available. | Current Production 0029 installation and policy receipts remain unverified in this review. Carry forward the recorded 0028 evidence within its original scope. |
 | Controlled persistence recorded Integration 0001–0006 and successful 0017 and 0025 installation. | Reuse that evidence for its original target and bindings. Confirm synthetic provenance and reconcile the prerequisites for the selected Phase 6 target. |
-| PR #344 proposes 0030. PRs #495 and #519 carry 0032–0033. The organic discovery and SEO workstream reported 0034. The discoverable SEO and discovery refs did not establish a published 0034 candidate. | Leave 0034 to the organic discovery workstream. Confirm exact filenames and intended ordering in the shared migration record before assigning a Forums number. Recheck main, open PRs and the target ledger immediately before assignment. |
+| Open PR #344 proposes `0030_account_deletion_automated_custody.up.sql`. Open PR #284 separately proposes changes to the 0027 source. Open PRs #495 and #519 carry `0032_contest_ranking_publication.up.sql` and `0033_scheduled_contest_cancellation.up.sql`. | Preserve canonical bytes. If account deletion or contests land on the selected target, reconcile their committed source, installed receipts and impact on the required predecessor. |
+| Organic discovery reported 0034. The available GitHub PRs, discovery and SEO refs and operator-download index did not establish a published 0034 candidate or executable organic discovery preflight. | Treat 0034 as spoken for. Obtain the exact discovery filename and expected ordering from its release record or owner. Forums remains unnumbered until the selected target ledger and the shared migration order are approved. |
 
 Review the actual Better Auth tables, profile and medal projections, staff and restriction state, the canonical 0018 and 0026–0029 erasure graph, custody and permit epochs. Reconcile 0031 and any later rows installed on the target. Assess approved changes from #344 if they land. An ordinal gap alone does not establish a missing dependency. Preserve the ledger and independently approved installation records. [Production cutover evidence](ACCOUNT_DELETION_READINESS.md#production-cutover-complete-1-december-2026) [Integration evidence](CONTROLLED_PERSISTENCE_HOSTED.md) [0030](https://github.com/Physcratic/physcratic/pull/344) [Contest integration](https://github.com/Physcratic/physcratic/pull/519)
 
 ### Owner read-only capture when the target is approved
 
-1. Confirm the project, branch, direct endpoint and database against provider metadata and the approved inspection plan. Use the existing protected password file and CA in the pinned PostgreSQL service entry. Verify the hostname and certificate on the same psql connection. Preserve the G3 writer fence and record the serving bindings separately if they differ.
-2. Set `$phase6` from the approved private plan with the service name, database, actual inspection LOGIN, integer server version and exact ledger relation name. Choose `physcratic_integration_migrations` or `physcratic_production_migrations` according to the independently identified target.
+Use the [Windows instructions](../../scripts/forums-persistence/phase-6a/WINDOWS.md) and the [three-file manifest](../../scripts/forums-persistence/phase-6a/SHA256SUMS) in the Phase 6A ZIP. The launcher follows the existing guarded account deletion and controlled persistence preflight patterns. It verifies the package, direct Neon hostname, CA and protected password-file setup, then runs one psql session with certificate and hostname verification. The SQL captures the ordered ledger and digest, canonical routine anchors, and Forums schema and account-delete trigger anchors from one read-only snapshot. It rolls back before publishing the JSONL report.
 
-```powershell
-& {
-    $ErrorActionPreference = 'Stop'
-    $capture = 'scripts/forums-persistence/phase-6-ledger-readonly.sql'
-    $expected = 'd1d1a4a9d131a4a8989e7c1abc7d0dc662a3816449b8e46382d42545e760595d'
-    if ((Get-FileHash -LiteralPath $capture -Algorithm SHA256).Hash -ne $expected) {
-        throw 'The Forums ledger inspection checksum differs.'
-    }
-    if ($phase6.Service -cnotmatch '^[A-Za-z0-9_-]+$') {
-        throw 'Select the approved PostgreSQL service entry first.'
-    }
-    $forumsPsqlArgs = @(
-        '-XqAt', '--dbname', "service=$($phase6.Service) sslmode=verify-full",
-        '-v', "database=$($phase6.Database)", '-v', "login=$($phase6.Login)",
-        '-v', "version=$($phase6.ServerVersion)", '-v', "ledger=$($phase6.Ledger)",
-        '-f', $capture
-    )
-    & psql @forumsPsqlArgs
-    if ($LASTEXITCODE -ne 0) { throw 'Forums ledger capture failed.' }
-}
-```
+Review the exact rows, checksums, results and provenance against accepted installation evidence. Resolve missing or duplicate IDs, duplicate number prefixes, unknown rows, missing required anchors, owner drift and collisions before sealing. The observed digest identifies the captured state. The owner and reviewer must separately accept it as the predecessor state.
 
-3. Expect three JSON records covering the ordered ledger and digest, canonical routine anchors, and Forums schema and account-delete trigger collisions. The read-only transaction rolls back. Compare every row's checksum, result, source commit and provenance against accepted installation evidence. Resolve missing or duplicate IDs, duplicate number prefixes, unexpected rows, missing anchors, owner drift and collisions before sealing. The observed digest identifies the captured state. The owner and reviewer must separately accept it as the predecessor state.
-
-The capture passed on a network-isolated disposable PostgreSQL 18.7 fixture. It reproduced the canonical digest, flagged a duplicate number prefix and correctly reported present and absent routine anchors. Wrong database, wrong version, invalid ledger selector, missing ledger and changed ledger columns all refused. Live target identity, TLS, receipts and installed state await separately authorized evidence. [Read-only capture SQL](../../scripts/forums-persistence/phase-6-ledger-readonly.sql)
+The SQL reproduced the canonical digest on a network-isolated disposable PostgreSQL 18.7 fixture. It reported duplicate number prefixes and present and absent routine anchors. Wrong database, wrong version, unapproved or missing ledger, and changed ledger columns all refused. The launcher also passed over TLS on disposable PostgreSQL 18.7 under PowerShell 7. It refused an untrusted CA, the wrong certificate hostname, a pooled hostname, an ambient host-address override and changed package bytes. It saved diagnostic reports on duplicate prefixes and occupied Forums schemas and refused ledger shape drift. Native Windows execution and live target identity, TLS, receipts and installed state await owner evidence.
 
 ## 6B. Construct the package against the reconciled target
 

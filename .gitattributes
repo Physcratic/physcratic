@@ -7,4 +7,4 @@ scripts/retrospective-baseline/* text eol=lf
 scripts/public-solutions-release/SOURCE_COMMIT text eol=lf
 docs/engineering/RETROSPECTIVE_BASELINE_ACCEPTANCE.md text eol=lf
 
-scripts/forums-persistence/phase-6-ledger-readonly.sql text eol=lf
+scripts/forums-persistence/phase-6a/* text eol=lf
