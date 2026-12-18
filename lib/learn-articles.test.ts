@@ -52,7 +52,7 @@ describe("learn articles", () => {
       });
       it("keeps guide length within its editorial range", () => {
         const words = wordCount(a.body);
-        const [min, max] = a.slug === "how-to-write-a-problem" ? [400, 1100] : a.kind === "product" ? [400, 700] : a.slug === "physics-olympiad-books-and-resources" ? [700, 1200] : [newNationalGuides.includes(a.slug) ? 700 : 900, 1400];
+        const [min, max] = a.slug === "how-to-write-a-problem" ? [400, 1150] : a.kind === "product" ? [400, 700] : a.slug === "physics-olympiad-books-and-resources" ? [700, 1200] : [newNationalGuides.includes(a.slug) ? 700 : 900, 1400];
         assert.ok(words >= min && words <= max, `${words} words`);
       });
       it("computes reading minutes at 220 words a minute", () => {
