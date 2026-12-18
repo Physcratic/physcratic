@@ -103,17 +103,17 @@ try {
   console.log('Written recovery: account and version boundaries passed.');
   await page.evaluate(() => window.__setPracticeSession(null)); await page.getByRole('link', { name: 'Sign in to submit' }).waitFor();
   assert.equal(await working.count(), 0, 'guest tools expose no private working');
-  await page.getByText('Equation calculator', { exact: true }).first().click();
-  await page.getByLabel('Equation', { exact: true }).first().fill('2+2');
-  await page.getByRole('button', { name: 'Calculate', exact: true }).first().click(); await page.getByText('result = 4', { exact: true }).waitFor();
+  // The calculator was removed from every problem page (owner decision, 18 December 2026).
+  assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator for a guest');
+  assert.equal(await page.getByRole('button', { name: 'Calculate', exact: true }).count(), 0, 'no Calculate button for a guest');
   await page.evaluate(() => window.__setPracticeSession('A', true, true)); await page.getByText('Checking your account.', { exact: true }).waitFor();
-  assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 1);
+  assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator while the account is checked');
   assert.equal(await working.count(), 0);
   sourceDown = true;
   await page.evaluate(() => window.__setPracticeSession('C')); await page.getByText('Source verification failed', { exact: true }).waitFor();
-  assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 1, 'source failure retains public calculator');
+  assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator when the source fails');
   sourceDown = false; await page.getByRole('button', { name: 'Retry verification', exact: true }).click(); await wait();
-  console.log('Written recovery: guest and unavailable-account/source calculator access passed.');
+  console.log('Written recovery: guest and unavailable-account/source states show no calculator.');
   for (const width of [375, 1440]) for (const dark of [false, true]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), dark);

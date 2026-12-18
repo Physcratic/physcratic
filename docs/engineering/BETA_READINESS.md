@@ -1,3 +1,14 @@
+## Equation calculator removed from problem pages (18 December 2026)
+
+- **Owner decision.** Students no longer get the Equation calculator anywhere. Recorded in `docs/engineering/PRODUCT_DECISIONS.md` in place of the old archive calculator copy line.
+- **Removed.** The calculator from the Arena and archive answer panel, the guided reader for guests and in Your working, and the hidden written solution form. `components/physics/plain-math-check.tsx` and `tests/plain-math-check.test.ts` are deleted. The `calculator` and `archiveCopy` props of `ArchiveAnswerPanel`, the `archiveCopy` props of `MathWorkingEditor` and `SolutionSubmissionForm`, and the `tools` slot of `AnswerCheckForm` went with it, since nothing else used them.
+- **Kept.** `lib/plain-math.ts` and `mathjs`, because `lib/individual-rating-server.ts` grades written answers with `parsePlainMath` and `matchesPlainMath`. No client component imports them now. Answer checking, grading, keys and saved data are unchanged.
+- **Layout.** The panel goes straight from the part cards to Check with the panel's 24px gap. The guided reader shows the sign in line alone. Arena, archive and guided pages at 375 and 1440 have no calculator and no sideways scroll.
+- **Tests.** `tests/archive-arena-parity.test.ts`, `tests/archive-written-solution.test.ts`, `tests/dashboard-loading.browser.mjs`, `tests/header-tablet.browser.mjs` and `tests/solution-recovery.browser.mjs` now assert that no Equation calculator renders where it used to.
+- **CSP harness.** "deferred MathJS and calculator results" became "guided reader without the calculator". The harness no longer covers MathJS chunks loading on demand under CSP, because no page loads them.
+- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
+- **Not checked.** `scripts/measure-dashboard-browser.cjs` still has its calculator steps. It is a manual P1 measurement script, not run in CI, and its archive steps already needed the hidden Your solution tab.
+
 ## Learn guides brought up to date with main (18 December 2026)
 
 - **Change.** `lib/learn/guides/how-to-use-physcratic.ts`, `how-to-write-a-problem.ts` and `how-marking-works.ts` were checked sentence by sentence against main. Fixed in the use guide: parts have no colour (each part has an answer card with its letter), Arena checks are saved for a verified account, almost every archive problem checks final answers, and the image caption. Added: lead-in parts have no box, the Worked solution tab looks the same on Arena, archive and community problems, the Hints card, and Contests and Rankings showing Coming soon. Write guide: Backspace in a new empty equation gives back a plain $, and Values to leave out. Marking guide: Arena checks do not change your rating, and the fit puts the unknown ring order in the intercept, as the published solution does.

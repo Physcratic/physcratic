@@ -103,22 +103,13 @@ for (const name of browserNames) {
           assert.ok(server.analytics.length);
           return 'SSR, hydration, filtered navigation, local KaTeX and synthetic analytics transport succeed. Actual Vercel analytics asset/ingestion unavailable locally.';
         });
-        await check('deferred MathJS and calculator results', async (page, server) => {
-          // The archive problem page hides the written solution and its calculator for now (SHOW_WRITTEN_SOLUTION).
-          // The Guided reader of the same problem mounts the same calculator for a guest.
+        await check('guided reader without the calculator', async (page, server) => {
+          // The Equation calculator was removed from every problem page (owner decision, 18 December 2026), so MathJS no longer loads in the browser.
           await page.goto(server.origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
-          await page.getByText('Equation calculator', { exact: true }).first().waitFor();
-          const before = await page.evaluate(() => performance.getEntriesByType('resource').filter(e => /\.js/.test(e.name)).map(e => e.name));
-          await page.getByText('Equation calculator', { exact: true }).first().click();
-          for (const [equation, bindings, expected] of [['a=g*sin(theta)', 'g=9.81\ntheta=pi/6', 'a = 4.905'], ['2^(½)', '', '1.41421356237'], ['sqrt(-1)', '', 'finite and real'], ['2+2', '', 'result = 4']]) {
-            await page.getByLabel('Equation', { exact: true }).first().fill(equation);
-            await page.getByLabel('Variable values', { exact: true }).first().fill(bindings);
-            await page.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-            await page.getByText(expected, { exact: false }).first().waitFor();
-          }
-          const additional = await page.evaluate(before => performance.getEntriesByType('resource').filter(e => /\.js/.test(e.name) && !before.includes(e.name)).map(e => new URL(e.name).pathname), before);
-          assert.ok(additional.length > 0, 'Engine must load after opening calculator');
-          return { additional: [...new Set(additional)] };
+          await page.getByText('Sign in to keep working notes.', { exact: false }).first().waitFor();
+          assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the guided reader');
+          assert.equal(await page.getByRole('button', { name: 'Calculate', exact: true }).count(), 0, 'no Calculate button on the guided reader');
+          return 'The guided reader loads for a guest with no calculator. The harness records any CSP violation on the page.';
         });
         await check('MathLive answer field and Math Pad', async (page, server) => {
           await page.goto(server.origin + '/dashboard/problems/arena-a-grin-and-a-wiggle', { waitUntil: 'networkidle' });
