@@ -461,6 +461,67 @@ test(
           assert.equal(raw.status, 200); assert.equal(JSON.stringify(await raw.json()).includes(secret.id), false);
         }
       });
+      await t.test("original card media requires a statement image block in the selected revision", async () => {
+        const owner = await user();
+        const reader = await user();
+        const d = await create(owner);
+        const card = await upload(owner, d.problemId);
+        const first = await upload(owner, d.problemId);
+        const content = structuredClone(d.content);
+        content.context.push(image(first.id));
+        content.cardImage = { mediaId: card.id, alt: "Card picture" };
+        content.attachments = [first, card].map(file => ({ id: file.id, purpose: "statement-image" }));
+        let version = d.version;
+        async function publish(doc: AuthoredDocument) {
+          const saved = await api("update", req(owner, { version, content: doc, privateParts: d.privateParts }), d.problemId);
+          assert.equal(saved.status, 200, await saved.clone().text());
+          const result = await api("publish", req(owner, { version: (await saved.json()).version }), d.problemId);
+          assert.equal(result.status, 200, await result.clone().text());
+          const published = await result.json();
+          version = published.version;
+          return published.revision.id as string;
+        }
+        async function unpublish() {
+          const result = await api("unpublish", req(owner, { version }), d.problemId);
+          assert.equal(result.status, 200, await result.clone().text());
+          version = (await result.json()).version;
+        }
+
+        const cardOnlyRevision = await publish(content);
+        const readsBeforeDenials = mock.reads;
+        for (const actor of [undefined, reader]) {
+          for (const revision of [undefined, cardOnlyRevision]) {
+            const denied = await read(d.problemId, card.id, actor, revision);
+            assert.equal(denied.status, 404);
+            assert.equal(denied.headers.get("cache-control"), "private, no-store");
+            assert.deepEqual(await denied.json(), { error: "File not found." });
+          }
+        }
+        assert.equal(mock.reads, readsBeforeDenials, "denials never reach blob storage");
+        const owned = await read(d.problemId, card.id, owner);
+        assert.equal(owned.status, 200);
+        assert.deepEqual(Buffer.from(await owned.arrayBuffer()), png);
+        assert.equal((await read(d.problemId, first.id)).status, 200);
+
+        let statementRevision: string | undefined;
+        for (const location of ["context", "section", "part"] as const) {
+          await unpublish();
+          const shared = structuredClone(content);
+          const section = shared.sections[0];
+          const blocks = { context: shared.context, section: section.blocks, part: section.parts[0].blocks }[location];
+          blocks.push(image(card.id));
+          statementRevision = await publish(shared);
+          assert.equal((await read(d.problemId, card.id)).status, 200, location);
+          assert.equal((await read(d.problemId, card.id, reader, statementRevision)).status, 200, location);
+          assert.equal((await read(d.problemId, card.id, undefined, cardOnlyRevision)).status, 404);
+        }
+
+        await unpublish();
+        assert.equal((await read(d.problemId, card.id, undefined, statementRevision)).status, 404);
+        await publish(content);
+        assert.equal((await read(d.problemId, card.id)).status, 404);
+        assert.equal((await read(d.problemId, card.id, undefined, statementRevision)).status, 200);
+      });
       await t.test(
         "publish pins statements only for public access, private solutions never leak, history survives replacement/unpublish",
         async () => {

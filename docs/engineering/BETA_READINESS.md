@@ -1,3 +1,7 @@
+## Organic Discovery card media privacy (18 December 2026)
+
+The raw media route now requires a statement image block in the selected sealed revision for non-owner image reads. The sanitized thumbnail remains available under its existing publication and moderation checks. The focused PostgreSQL cases cover card-only and shared images, historical revision binding, owner access and withdrawal. Carry this protection into any fallback deployment capable of serving card-only revisions.
+
 ## Organic Discovery release reconciliation (17 December 2026)
 
 The local production-mode build, affected PostgreSQL and Chromium checks, and combined card media and discovery regression passed. The release review records the existing public-original media policy and #488-compatible rollback boundary. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)

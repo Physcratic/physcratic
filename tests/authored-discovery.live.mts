@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { Pool, type QueryConfig } from "pg";
 import sharp from "sharp";
+import { authorMediaPath } from "../lib/author-media.ts";
 import { createAuthorMediaApi } from "../lib/author-media-api.ts";
 import { createCardImageApi } from "../lib/authored-card-image-api.ts";
 import { createAuthoredLibraryApi } from "../lib/authored-library-api.ts";
@@ -952,7 +953,8 @@ async function qualifyCardMedia() {
   const draft = await create(content, "draft");
   const { id } = draft;
   currentId = id;
-  const { storage, objects } = memoryAuthorStorage();
+  const inMemory = memoryAuthorStorage();
+  const { storage, objects } = inMemory;
   const media = createAuthorMediaApi({ pool: admin, storage, user: async () => ({ id: owner, emailVerified: true }), origin: () => true });
   const photo = await sharp({ create: { width: 32, height: 24, channels: 3, background: "#445577" } })
     .jpeg().withExif({ IFD0: { Copyright: exif } }).toBuffer();
@@ -971,8 +973,8 @@ async function qualifyCardMedia() {
   await start(true);
   const before = await get(id);
   ok(before.status === 404 && !before.body.includes(title), "the uploaded draft is unpublished");
-  const updated = await author("update", { version: draft.version,
-    content: { ...content, cardImage: { mediaId, alt }, attachments: [{ id: mediaId, purpose: "statement-image" }] },
+  const cardContent: AuthoredDocument = { ...content, cardImage: { mediaId, alt }, attachments: [{ id: mediaId, purpose: "statement-image" }] };
+  const updated = await author("update", { version: draft.version, content: cardContent,
     privateParts: privateParts(content, hidden),
   }, 200, id);
   process.env.AUTHORED_PUBLIC_SOLUTIONS_ENABLED = "false";
@@ -985,7 +987,8 @@ async function qualifyCardMedia() {
   const card = createCardImageApi({ pool: runtime, storage });
   const library = createAuthoredLibraryApi(runtime);
   const guestMedia = createAuthorMediaApi({ pool: runtime, storage, user: async () => null, origin: () => true });
-  const originalImage = () => guestMedia("read", new Request(`https://fixture.test/media?revision=${revision}`), id, mediaId);
+  const originalUrl = (selectedRevision?: string) => new URL(authorMediaPath(id, mediaId, selectedRevision), origin);
+  const originalImage = (selectedRevision?: string) => guestMedia("read", new Request(originalUrl(selectedRevision)), id, mediaId);
   const listing = async () => (await (await library(new Request("https://fixture.test/library"))).json()).problems
     .find((problem: { problemId: string }) => problem.problemId === id);
   const image = await card(id, revision);
@@ -993,10 +996,24 @@ async function qualifyCardMedia() {
   ok(image.status === 200 && image.headers.get("content-type") === "image/webp", "the current sealed picture serves through the thumbnail");
   ok(image.headers.get("cache-control") === "private, no-store", "the thumbnail is uncacheable");
   ok(!(await sharp(webp).metadata()).exif && !webp.includes(Buffer.from(exif)), "the thumbnail strips original metadata");
-  const original = await originalImage();
-  ok(original.status === 200 && original.headers.get("cache-control") === "private, no-store",
-    "a sealed card attachment is readable through the existing public statement-media path");
-  assert.deepEqual(Buffer.from(await original.arrayBuffer()), photo, "the generic route serves the uploaded bytes");
+  const readsBeforeDenial = inMemory.reads;
+  const denied = await originalImage(revision);
+  ok(denied.status === 404 && inMemory.reads === readsBeforeDenial, "card-only media is rejected before storage");
+  const owned = await media("read", new Request(originalUrl()), id, mediaId);
+  ok(owned.status === 200 && owned.headers.get("cache-control") === "private, no-store", "the author can read the original");
+  assert.deepEqual(Buffer.from(await owned.arrayBuffer()), photo);
+  const mediaObservations = [];
+  for (const agent of bots) {
+    for (const [method, selectedRevision] of [["GET", undefined], ["GET", revision], ["HEAD", revision]] as const) {
+      const response = await fetch(originalUrl(selectedRevision), { method, headers: { "user-agent": agent } });
+      const cache = response.headers.get("cache-control");
+      ok(response.status === 404 && cache === "private, no-store" && !response.headers.has("content-disposition"),
+        "the built media route denies the original without file headers");
+      if (method === "GET") assert.deepEqual(await response.json(), { error: "File not found." });
+      mediaObservations.push({ method, explicitRevision: Boolean(selectedRevision), status: response.status, cache,
+        agent: agent === bots[0] ? "browser" : "crawler" });
+    }
+  }
   const libraryProblem = await listing();
   ok(libraryProblem?.image?.alt === alt, "the card keeps its approved description");
   ok(![mediaId, filename, ...objects.keys(), ...privateValues].some(value => JSON.stringify(libraryProblem).includes(value)),
@@ -1026,10 +1043,10 @@ async function qualifyCardMedia() {
   checkPublic(await get(id), title, statement, false, id);
   ok((await card(id, revision)).status === 404 && !(await listing())?.image, "author restriction hides the thumbnail");
   ok(!(await discoverySurface("/llms-community.txt")).body.includes(path), "author restriction removes discovery");
-  ok((await originalImage()).status === 200, "author restriction leaves the generic media policy for a readable publication intact");
+  ok((await originalImage()).status === 404, "author restriction cannot make the card original readable");
   await admin.query("DELETE FROM community_restriction WHERE kind='user'");
 
-  await author("unpublish", { version: published.version }, 200, id);
+  const unpublished = await author("unpublish", { version: published.version }, 200, id);
   const withdrawn = await get(id);
   ok(withdrawn.status === 404 && !withdrawn.body.includes(title) && !withdrawn.body.includes(alt), "withdrawal removes the reader and its metadata");
   ok((await card(id, revision)).status === 404, "a withdrawn revision has no thumbnail");
@@ -1039,8 +1056,17 @@ async function qualifyCardMedia() {
     const flight = await get(id, agent, undefined, true);
     ok(![title, statement, mediaId, alt].some(value => flight.body.includes(value)), "withdrawn content is absent from Flight");
   }
+  const shared: AuthoredDocument = { ...cardContent,
+    context: [...content.context, { id: randomUUID(), kind: "image", mediaId, alt: "Original statement diagram", caption: "" }],
+  };
+  const revised = await author("update", { version: unpublished.version, content: shared, privateParts: privateParts(shared, hidden) }, 200, id);
+  const republished = await author("publish", { version: revised.version }, 200, id);
+  const sharedOriginal = await originalImage(republished.revision.id);
+  ok(sharedOriginal.status === 200 && sharedOriginal.headers.get("cache-control") === "private, no-store", "a shared statement image retains its original");
+  assert.deepEqual(Buffer.from(await sharedOriginal.arrayBuffer()), photo);
+  ok((await originalImage(revision)).status === 404, "an older card-only revision cannot borrow the current statement reference");
   console.log(`authored-discovery.live --card-media: ${checks} checks passed on local PostgreSQL and the built reader.`);
-  console.log(JSON.stringify({ readerObservations: observations, discoveryObservations: surfaceEvidence }, null, 2));
+  console.log(JSON.stringify({ readerObservations: observations, discoveryObservations: surfaceEvidence, mediaObservations }, null, 2));
 }
 
 async function qualifyDiscovery() {
