@@ -52,7 +52,7 @@ function utc(value: string) {
 export function ContestAdmin() {
   return <ContestAccountBoundary><ContestAdminWorkspace /></ContestAccountBoundary>;
 }
-function ContestAdminWorkspace() {
+export function ContestAdminWorkspace({ embedded = false }: { embedded?: boolean } = {}) {
   const { data, error, isLoading, mutate } = useSWR<ContestAdminData>(
     "/api/contests/admin",
     fetchJson,
@@ -101,7 +101,7 @@ function ContestAdminWorkspace() {
   }
   return (
     <div className="flex flex-col gap-7">
-      <header className="flex flex-col items-start gap-4">
+      {!embedded && <header className="flex flex-col items-start gap-4">
         <Button asChild variant="ghost" size="sm">
           <Link href="/dashboard?view=contests">
             <ArrowLeft aria-hidden="true" data-icon="inline-start" />
@@ -116,7 +116,7 @@ function ContestAdminWorkspace() {
             Create a draft, select archive problems, then confirm publication.
           </p>
         </div>
-      </header>
+      </header>}
       {isLoading ? (
         <p role="status">Checking contest access…</p>
       ) : error ? (
@@ -156,7 +156,7 @@ function ContestAdminWorkspace() {
                 <CardDescription>
                   {editing
                     ? "Changes stay private until publication."
-                    : "The first draft starts with the proposed seven-day test."}
+                    : "Choose a name, duration and problems for this contest."}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -164,7 +164,11 @@ function ContestAdminWorkspace() {
                   key={editing ? `${editing.id}-${editing.version}` : "new"}
                   contest={editing}
                   problems={data.problems}
-                  onSaved={() => mutate()}
+                  onSaved={async saved => {
+                    await mutate(current => current ? { ...current, contests: [saved, ...current.contests.filter(c => c.id !== saved.id)] } : current, { revalidate: false });
+                    setEditingId(saved.id);
+                    setNotice("Draft saved. Review it before publishing.");
+                  }}
                   onCancel={() => setEditingId(null)}
                 />
               </CardContent>
