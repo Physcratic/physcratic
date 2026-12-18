@@ -9,6 +9,16 @@
 - **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
 - **Not checked.** `scripts/measure-dashboard-browser.cjs` still has its calculator steps. It is a manual P1 measurement script, not run in CI, and its archive steps already needed the hidden Your solution tab.
 
+## Learn guides brought up to date with main (18 December 2026)
+
+- **Change.** `lib/learn/guides/how-to-use-physcratic.ts`, `how-to-write-a-problem.ts` and `how-marking-works.ts` were checked sentence by sentence against main. Fixed in the use guide: parts have no colour (each part has an answer card with its letter), Arena checks are saved for a verified account, almost every archive problem checks final answers, and the image caption. Added: lead-in parts have no box, the Worked solution tab looks the same on Arena, archive and community problems, the Hints card, and Contests and Rankings showing Coming soon. Write guide: Backspace in a new empty equation gives back a plain $, and Values to leave out. Marking guide: Arena checks do not change your rating, and the fit puts the unknown ring order in the intercept, as the published solution does.
+- **Cut.** "Loading failures are shown as unavailable progress." from the use guide, and "or a smallest value" from the write guide, to stay inside the word limits, which are unchanged.
+- **Screenshots.** `arena-parts.webp` and `maths-field.webp` were retaken from a local production build at 1280 by 1000 with new alt text. `practice-steps-feedback.webp` and `library-topic.webp` still show old UI and are listed in the PR for later.
+- **Tests.** `lib/product-guides.test.ts` checks the new rating and saving sentence, the archive sentence, no part colour, Values to leave out with its Studio example, and the Backspace sentence against `rich-math-text.tsx`.
+- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
+- **Checked.** Typecheck, zero-warning lint, server tests (1863 tests, 1815 pass, 0 fail, 47 skipped), UI tests (589 tests, 588 pass, 0 fail, 1 skipped), a production build and `tests/learn-guides.browser.mjs` at 375 and 1440 in light and dark (168 checks).
+- **Not checked.** The contrast sweep, which fails to open a page in this container, the marking guide review browser check, which needs @axe-core/playwright, signed-in screens, and the guides on a deployed site.
+
 ## Learn guide: centred equations and the picture for the card only (17 December 2026)
 
 - **Change.** `lib/learn/guides/how-to-write-a-problem.ts` gains two sentences. Write the question: an equation on a line of its own shows centred and large, unless the author clicks it and chooses Keep with the text. Fill in the details: a picture for the card only shows on the card instead and never in the problem or its PDF. The existing card picture sentence is unchanged, because it is still true when no picture for the card only is set. The guide's updated date is now 17 December 2026.

@@ -7,7 +7,7 @@ export const howMarkingWorks: ArticleDraft = {
   title: "How Olympiad physics solutions are marked",
   description:
     "How marks are given for IPhO theory solutions, why method and units matter, and how to write work a marker can follow.",
-  updated: "2026-11-12",
+  updated: "2026-12-18",
   published: true,
   // The replacement Mind the Gap example awaits explicit owner editorial approval.
   reviewedBy: null,
@@ -113,7 +113,7 @@ export const howMarkingWorks: ArticleDraft = {
       text: "A rough estimate at the start also helps. If you expect an answer near 5 and you get 5000, stop and look for the slip.",
     },
     { type: "heading", level: 2, text: "A worked example: Mind the Gap" },
-    { type: "paragraph", text: "Use the Arena optics problem Mind the Gap to practise presenting a derivation and a fitted numerical result. Arena is unrated and does not award exam marks. The example below illustrates how to make your reasoning visible." },
+    { type: "paragraph", text: "Use the Arena optics problem Mind the Gap to practise presenting a derivation and a fitted numerical result. Arena checks do not change your rating or award exam marks. The example below illustrates how to make your reasoning visible." },
     { type: "problemLink", problemId: "arena-mind-the-gap", label: "Open Mind the Gap before reading the example" },
     { type: "heading", level: 3, text: "Result 1: write the physical relation" },
     { type: "paragraph", text: "For the reflected dark rings, write the gap geometry and interference condition before substituting numbers. State the near-normal incidence approximation and the ordering of the two positive curvature radii." },
@@ -121,7 +121,7 @@ export const howMarkingWorks: ArticleDraft = {
     { type: "heading", level: 3, text: "Result 2: isolate the quantity" },
     { type: "paragraph", text: "Rearrange for the ring radius and keep the symbolic result separate. A marker can inspect this step even if a later arithmetic result is wrong." },
     { type: "math", tex: "r_m = \\sqrt{\\frac{m\\lambda}{1/R_1 - 1/R_0}}" },
-    { type: "paragraph", text: "Successive rings differ by one in order. Subtract the squared-radius equations before fitting so that the unknown order of the first measured ring drops out. Explain which measurements you used, convert the ring radii into metres, and show the quantity plotted on each axis. If your fitted radius differs from the published result, the plotted points and conversion steps help a marker distinguish a calculation slip from an incorrect model." },
+    { type: "paragraph", text: "Successive rings differ by one in order. Fit a straight line so that the unknown order of the first measured ring only shifts the intercept. Explain which measurements you used, convert the ring radii into metres, and show the quantity plotted on each axis. If your fitted radius differs from the published result, the plotted points and conversion steps help a marker distinguish a calculation slip from an incorrect model." },
     { type: "heading", level: 3, text: "Result 3: report the fit and its unit" },
     { type: "paragraph", text: "The published worked solution fits the consecutive ring measurements and obtains a lens curvature radius of 0.89895 m, rounded to 0.90 m at the precision of the data. Show the fit method, the numerical result and the unit. A final number alone does not show the method." },
     { type: "paragraph", text: "Check that the denominator in the squared-radius expression has units of inverse length. The result then has units of length squared, as required. Explain this check in your working instead of only writing a number." },

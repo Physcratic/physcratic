@@ -94,7 +94,9 @@ test("documented tolerance, units and limited-symbolic examples agree with actua
   const studentText = bodyText(findArticle(slugs[0])!.body).join(" ");
   assert.match(studentText, /library opens Physcratic Arena/);
   assert.match(studentText, /no library tab/);
-  assert.match(studentText, /Checks are not saved and do not change your rating/);
+  assert.match(studentText, /Checks do not change your rating\. With a verified account they are saved to your account/);
+  assert.match(studentText, /Almost all check final answers automatically/);
+  assert.doesNotMatch(studentText, /own colour|same colour|no automatic check/i);
   assert.match(studentText, /later attempts on that revision count as assisted/);
 });
 
@@ -199,6 +201,11 @@ test("the write guide names the five Studio steps in the editor's order and cove
   // The picture for the card only is a separate content field that the problem page and its PDFs never read.
   assert.match(guide, /a picture for the card only, which shows on your card instead and never in the problem or its PDF/);
   assert.doesNotMatch(source("components/authored/public-statement.tsx", "components/authored/authored-blocks.tsx", "components/authored/statement-pdfs.tsx"), /cardImage/);
+  // Values to leave out is in the part's More options on the Answer step, and Backspace in a new empty equation gives a $ back.
+  assert.match(guide, /Values to leave out, such as x != 0/);
+  assert.match(source("components/authoring/answer-panel.tsx"), /EXCLUSION_EXAMPLE = "x != 0"[\s\S]*label="Values to leave out"/);
+  assert.match(guide, /Backspace in a new empty equation gives you back a plain \$/);
+  assert.match(source("components/authoring/rich-math-text.tsx"), /Backspace there turns it back into a \$/);
 });
 
 test("removed quick practice shortcut stays absent from the solving screens and guide", () => {
