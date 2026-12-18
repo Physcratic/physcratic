@@ -1,3 +1,13 @@
+## Learn guide: visual Problem Studio tutorial (18 December 2026)
+
+- **Owner request.** More pictures and less text in How to write a problem in Problem Studio, with each feature name in bold and what it is for.
+- **New block.** `lib/learn/types.ts` adds a `terms` block of name and text pairs. `components/learn/article-body.tsx` renders it as a `dl` with each `dt` in font-semibold and the text in `dd`. Strings are plain text and nothing inside them is parsed. `lib/learn/reading.ts` counts both strings, so reading time and the copy checks cover them. The other six guides render byte for byte the same as main.
+- **Guide.** Rewritten in Studio order: steps, Question, parts and lead-ins, Answer, Worked solution and hints, Details, Review and publish, After you publish, PDF mode and the Help tour. It keeps the title and slug, the facts from #524, and now has 1033 words instead of 1129. Updated date 18 December 2026.
+- **Pictures.** 12 new light theme WebP crops in `public/learn/how-to-write-a-problem/`, 1280 wide and 13 to 56 KB each, taken from a local production build with a local Postgres and a throwaway local account and a sample problem about Bob throwing a ball. `studio-simple.webp` is removed and `studio-equation.webp` is replaced. Images use next/image without priority, so they load lazily.
+- **Tests.** `tests/learn-terms.test.ts` covers the markup, that no markup inside strings is parsed and the word count. `tests/learn-guides.browser.mjs` expects 12 pictures. Word limits are unchanged.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** The guide on a deployed site and real devices.
+
 ## Learn guide: centred equations and the picture for the card only (17 December 2026)
 
 - **Change.** `lib/learn/guides/how-to-write-a-problem.ts` gains two sentences. Write the question: an equation on a line of its own shows centred and large, unless the author clicks it and chooses Keep with the text. Fill in the details: a picture for the card only shows on the card instead and never in the problem or its PDF. The existing card picture sentence is unchanged, because it is still true when no picture for the card only is set. The guide's updated date is now 17 December 2026.
