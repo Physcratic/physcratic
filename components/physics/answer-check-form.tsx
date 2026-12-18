@@ -88,8 +88,6 @@ export type AnswerCheckFormProps = {
   notices?: ReactNode;
   /** Shown after the Check button in its row. */
   footer?: ReactNode;
-  /** Shown after the boxes and before the Check step, such as the calculator, so Check stays the last action. */
-  tools?: ReactNode;
   onSeeHint?: () => void;
   nextHref?: string;
   /** Settings for one part's box, given its id. */
@@ -109,7 +107,7 @@ export type AnswerCheckFormProps = {
  * and the error. It holds no answers or results of its own. Whoever renders it decides how a check is sent and kept.
  * An expression is typed in one maths field with a palette under it. A number is a plain box.
  */
-export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, showCheckIntro = true, checkDisabled = false, reasoningBoxes = false, notices, footer, tools, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
+export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, showCheckIntro = true, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
   const fieldPrefix = useId();
   const summary = results ? (saved ? summariseSavedCheck(results) : summariseCheck(results)) : null;
   const gradable = parts.filter((part) => part.kind !== "self-review");
@@ -171,7 +169,6 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
     </FieldGroup>
     {inputError && <p role="alert" className="flex items-start gap-2 text-sm text-danger-ink"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{inputError}</p>}
     {notes.length > 0 && <details className="min-w-0 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Notes for each part</summary><ul className="flex flex-col gap-2 pt-4 text-sm leading-relaxed text-muted-foreground">{notes.map((part) => <li key={part.id} id={part.kind === "numeric" ? `${fieldId(part.id)}-help` : undefined}><strong className="font-medium text-foreground">{bareLabel(part.sourcePart)} {part.label}.</strong> {part.help}</li>)}</ul></details>}
-    {tools}
     <div className="flex min-w-0 flex-col gap-4">
       <StepHeading step={3} as="h3" id="step-check" tabIndex={focusableCheckHeading ? -1 : undefined} className={focusableCheckHeading ? "scroll-mt-24 focus:outline-none" : undefined}>Check</StepHeading>
       {showCheckIntro && <p className="text-sm text-muted-foreground">{checkIntro(workedSolution)}</p>}

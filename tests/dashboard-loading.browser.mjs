@@ -168,82 +168,29 @@ try {
     checks++;
     await c.close();
   }
-  if (!process.env.P1_BASELINE) {
-  // The calculator UI is immediate even if its engine is still downloading.
+  // The Equation calculator was removed from every problem page (owner decision, 18 December 2026).
+  // None of the places that used to show it draws it now, for a guest.
   {
-    const c = await context(), p = await c.newPage(), before = new Set();
-    p.on('response', r => { if (r.url().includes('/_next/') && r.url().endsWith('.js')) before.add(r.url()); });
-    // The archive problem page hides the written solution and its calculator for now (SHOW_WRITTEN_SOLUTION).
+    const c = await context(), p = await c.newPage();
+    const noCalculator = async (where) => {
+      assert.equal(await p.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on ' + where);
+      assert.equal(await p.getByRole('button', { name: 'Calculate', exact: true }).count(), 0, 'no Calculate button on ' + where);
+    };
+    await p.goto(origin + '/dashboard/problems/arena-mind-the-gap', { waitUntil: 'networkidle' });
+    await p.getByRole('button', { name: 'Check answer', exact: true }).waitFor();
+    await noCalculator('the Arena problem');
     if (!uncheckedArchiveId) console.log('Skipped the archive check without answer checks: every catalogue problem has a key.');
     else {
       await p.goto(origin + '/dashboard/problems/' + uncheckedArchiveId, { waitUntil: 'networkidle' });
       await p.getByRole('tablist', { name: 'Problem steps', exact: true }).waitFor();
       assert.equal(await p.getByRole('region', { name: 'Check your answer', exact: true }).count() + await p.getByRole('region', { name: 'Your solution', exact: true }).count(), 0, 'no answer column without automatic checks');
-      assert.equal(await p.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the archive page');
+      await noCalculator('the archive page');
     }
-    // The same calculator stays on the Guided reader of the same problem for a guest.
     await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
-    await p.getByText('Equation calculator', { exact: true }).first().waitFor();
-    await p.waitForLoadState('networkidle');
-    const initial = new Set(before), extra = [];
-    let release, block = new Promise(resolve => { release = resolve; });
-    await c.route('**/_next/**/*.js', async route => {
-      if (!initial.has(route.request().url())) { extra.push(route.request().url()); await block; }
-      return route.continue();
-    });
-    await p.getByText('Equation calculator', { exact: true }).first().click();
-    await p.getByLabel('Equation', { exact: true }).first().fill('1+1');
-    await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-    await p.getByRole('button', { name: 'Calculating…', exact: true }).first().waitFor();
-    assert.ok(extra.length > 0, 'Engine chunks are deferred until the calculator opens');
-    await p.getByLabel('Equation', { exact: true }).first().fill('2+2');
-    release();
-    await p.getByRole('button', { name: 'Calculate', exact: true }).first().waitFor();
-    assert.equal(await p.getByText('Calculated result', { exact: true }).count(), 0, 'Late results cannot overwrite edited input');
-    await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-    await p.getByText('result = 4', { exact: true }).waitFor();
-    await p.getByLabel('Equation', { exact: true }).first().fill('a = g*sin(theta)');
-    await p.getByLabel('Variable values', { exact: true }).first().fill('g = 9.81\ntheta = pi/6');
-    await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-    await p.getByText('a = 4.905', { exact: true }).waitFor();
-    for (const [expression, values, text] of [['sqrt(-1)', '', 'finite and real'], ['a = x^2', '', 'Add values for: x'], ['2^(½)', '', '1.41421356237'], ['2+2', '', 'result = 4']]) {
-      await p.getByLabel('Equation', { exact: true }).first().fill(expression);
-      await p.getByLabel('Variable values', { exact: true }).first().fill(values);
-      await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-      await p.getByText(text, { exact: false }).first().waitFor();
-    }
-    const fetched = before.size;
-    await p.getByText('Equation calculator', { exact: true }).first().click();
-    await p.getByText('Equation calculator', { exact: true }).first().click();
-    await p.waitForLoadState('networkidle');
-    assert.equal(before.size, fetched, 'Reopening reuses the engine');
-    checks += 11;
+    await p.getByText('Sign in to keep working notes.', { exact: false }).first().waitFor();
+    await noCalculator('the guided reader');
+    checks += 3;
     await c.close();
   }
-  // Failed optional preloads must not poison the next calculation attempt.
-  {
-    const c = await context(), p = await c.newPage(), loaded = new Set();
-    p.on('response', r => { if (r.url().includes('/_next/') && r.url().endsWith('.js')) loaded.add(r.url()); });
-    // The Guided reader keeps the calculator while the archive problem page hides it (SHOW_WRITTEN_SOLUTION).
-    await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
-    await p.getByText('Equation calculator', { exact: true }).first().waitFor();
-    await p.waitForLoadState('networkidle');
-    const initial = new Set(loaded);
-    let fail = true;
-    await c.route('**/_next/**/*.js', route => !initial.has(route.request().url()) && fail ? route.abort() : route.continue());
-    await p.getByText('Equation calculator', { exact: true }).first().click();
-    await p.getByLabel('Equation', { exact: true }).first().fill('2+2');
-    await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-    await p.getByText("Calculator didn't load", { exact: true }).waitFor();
-    await p.getByText('Press Calculate to try again.', { exact: true }).waitFor();
-    // A load failure never blames the expression.
-    assert.equal(await p.getByText('Check the expression', { exact: true }).count(), 0);
-    fail = false;
-    await p.getByRole('button', { name: 'Calculate', exact: true }).first().click();
-    await p.getByText('result = 4', { exact: true }).waitFor();
-    checks += 2;
-    await c.close();
-  }
-  }
-  console.log(`Dashboard loading: ${checks} checks passed, including four layout/theme combinations, SSR, navigation, filters, archive sorting, the guided exercise and local grading${process.env.P1_BASELINE ? " (baseline)" : ", delayed and failed calculator chunks"}.`);
+  console.log(`Dashboard loading: ${checks} checks passed, including four layout/theme combinations, SSR, navigation, filters, archive sorting, the guided exercise, local grading and no calculator on problem pages.`);
 } finally { await browser.close(); }
