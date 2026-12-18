@@ -26,8 +26,7 @@ const page = (problem: typeof unchecked) => renderToStaticMarkup(createElement(I
 // The tab labels in order, with any step number they carry.
 const tabs = (html: string) => [...html.matchAll(/role="tab"[^>]*>(.*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
 const FORM = [/Save full working or attachments/, /Write your solution below/, /Checking your account/, /aria-label="Your solution"/];
-// The Arena's answer column has the calculator, so a checked archive problem has it too (tests/archive-arena-parity.test.ts).
-// A problem without checks has no column, so no calculator.
+// The calculator was removed from every problem page (owner decision, 18 December 2026).
 const CALCULATOR = /Equation calculator/;
 
 test("the fixtures cover one problem with automatic checks and one without", () => {
@@ -46,7 +45,7 @@ test("a problem with automatic checks keeps only its answer check, named Check y
   assert.equal((html.match(/aria-label="Check your answer"/g) ?? []).length, 1);
   // The Arena column has no intro line above the panel, so the archive repeats none. The panel says checks are not saved.
   assert.doesNotMatch(html, /Check final answers using the displayed symbols and units\./);
-  for (const pattern of FORM) assert.doesNotMatch(html, pattern);
+  for (const pattern of [...FORM, CALCULATOR]) assert.doesNotMatch(html, pattern);
 });
 
 test("a problem without automatic checks has no answer column and no replacement line", () => {
@@ -58,17 +57,17 @@ test("a problem without automatic checks has no answer column and no replacement
   for (const pattern of [...FORM, CALCULATOR]) assert.doesNotMatch(html, pattern);
 });
 
-// The answer column with its key already loaded, so the panel draws its boxes and its calculator instead of a loading line.
+// The answer column with its key already loaded, so the panel draws its boxes instead of a loading line.
 const loaded = (column: React.ReactNode) => renderToStaticMarkup(createElement(SWRConfig, { value: { fallback: { [`/corpus/grading/${checked.id}.json`]: checkedKey } } }, createElement("div", null, column)));
 const calculators = (html: string) => (html.match(/Equation calculator/g) ?? []).length;
 
-test("a checked problem shows exactly one calculator, with the written solution on or off", () => {
+test("a checked problem shows no calculator, with the written solution on or off", () => {
   const withForm = loaded(archiveAnswer({ problemId: checked.id, checkedFields: true, showWrittenSolution: true }));
   const withoutForm = loaded(archiveAnswer({ problemId: checked.id, checkedFields: true, showWrittenSolution: false }));
   assert.match(withForm, />Check answer</, "the panel rendered its boxes");
   assert.match(withoutForm, />Check answer</, "the panel rendered its boxes");
-  assert.equal(calculators(withForm), 1, "the written solution form brings its own calculator, so the panel leaves its one out");
-  assert.equal(calculators(withoutForm), 1, "without the form the panel shows the calculator");
+  assert.equal(calculators(withForm), 0, "the written solution form has no calculator");
+  assert.equal(calculators(withoutForm), 0, "the answer panel has no calculator");
 });
 
 test("mutation: turning the constant on brings the form back unchanged", () => {
@@ -76,9 +75,8 @@ test("mutation: turning the constant on brings the form back unchanged", () => {
   const withChecks = on(true), withoutChecks = on(false);
   for (const html of [withChecks, withoutChecks]) {
     assert.match(html, /aria-label="Your solution"/);
-    assert.match(html, /Equation calculator/);
+    assert.doesNotMatch(html, CALCULATOR);
   }
-  assert.equal((withChecks.match(/Equation calculator/g) ?? []).length, 1);
   assert.match(withChecks, /Save full working or attachments/);
   assert.match(withoutChecks, /Write your solution below\. This problem has no automatic check\./);
   // And off again, each state matches the page.

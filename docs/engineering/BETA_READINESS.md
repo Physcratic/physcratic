@@ -1,3 +1,14 @@
+## Equation calculator removed from problem pages (18 December 2026)
+
+- **Owner decision.** Students no longer get the Equation calculator anywhere. Recorded in `docs/engineering/PRODUCT_DECISIONS.md` in place of the old archive calculator copy line.
+- **Removed.** The calculator from the Arena and archive answer panel, the guided reader for guests and in Your working, and the hidden written solution form. `components/physics/plain-math-check.tsx` and `tests/plain-math-check.test.ts` are deleted. The `calculator` and `archiveCopy` props of `ArchiveAnswerPanel`, the `archiveCopy` props of `MathWorkingEditor` and `SolutionSubmissionForm`, and the `tools` slot of `AnswerCheckForm` went with it, since nothing else used them.
+- **Kept.** `lib/plain-math.ts` and `mathjs`, because `lib/individual-rating-server.ts` grades written answers with `parsePlainMath` and `matchesPlainMath`. No client component imports them now. Answer checking, grading, keys and saved data are unchanged.
+- **Layout.** The panel goes straight from the part cards to Check with the panel's 24px gap. The guided reader shows the sign in line alone. Arena, archive and guided pages at 375 and 1440 have no calculator and no sideways scroll.
+- **Tests.** `tests/archive-arena-parity.test.ts`, `tests/archive-written-solution.test.ts`, `tests/dashboard-loading.browser.mjs`, `tests/header-tablet.browser.mjs` and `tests/solution-recovery.browser.mjs` now assert that no Equation calculator renders where it used to.
+- **CSP harness.** "deferred MathJS and calculator results" became "guided reader without the calculator". The harness no longer covers MathJS chunks loading on demand under CSP, because no page loads them.
+- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
+- **Not checked.** `scripts/measure-dashboard-browser.cjs` still has its calculator steps. It is a manual P1 measurement script, not run in CI, and its archive steps already needed the hidden Your solution tab.
+
 ## Learn guide: centred equations and the picture for the card only (17 December 2026)
 
 - **Change.** `lib/learn/guides/how-to-write-a-problem.ts` gains two sentences. Write the question: an equation on a line of its own shows centred and large, unless the author clicks it and chooses Keep with the text. Fill in the details: a picture for the card only shows on the card instead and never in the problem or its PDF. The existing card picture sentence is unchanged, because it is still true when no picture for the card only is set. The guide's updated date is now 17 December 2026.

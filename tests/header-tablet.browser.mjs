@@ -5,7 +5,7 @@
 //   every account state: nothing scrolls sideways, the bar is no wider than the window, the breadcrumb is never under the
 //   buttons, every control is at least 44px tall, and a failed check still shows its message and a Retry account button
 //   (an icon button with that name between 640 and 1023px, where the breadcrumb steps aside).
-// - Equation calculator: 16px between its icon and its title and before the chevron, and its summary at least 44px tall.
+// - Arena problem page: no Equation calculator (removed 18 December 2026) and nothing scrolls sideways.
 // - A unit written in LaTeX shows its symbol (kΩ, not k\Omega). Typing asinh and asin in an answer box gives one function.
 // Run: BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 node tests/header-tablet.browser.mjs   (AUTHORING_BROWSER_TOOLS, CHROMIUM_PATH optional)
 import assert from "node:assert/strict";
@@ -91,28 +91,17 @@ try {
     }
   }
 
-  // The equation calculator, and nothing scrolls sideways on the problem page.
+  // The calculator was removed from every problem page (owner decision, 18 December 2026), and nothing scrolls sideways.
   for (const width of [375, 768, 1440]) {
     for (const theme of ["light", "dark"]) {
-      const where = `calculator ${width} ${theme}`;
+      const where = `problem page ${width} ${theme}`;
       const { context, page } = await newPage(width, theme, states["signed out"]);
       await page.goto(`${origin}/dashboard/problems/arena-a-grin-and-a-wiggle`, { waitUntil: "networkidle" });
-      const summary = page.locator("details > summary", { hasText: "Equation calculator" }).first();
-      await summary.waitFor();
-      const m = await summary.evaluate((s) => {
-        const [left, chevron] = s.children;
-        const [icon, text] = left.children;
-        const r = (e) => e.getBoundingClientRect();
-        return { height: r(s).height, iconToTitle: r(text).left - r(icon).right, toChevron: r(chevron).left - r(left).right, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-      });
-      ok(m.iconToTitle === 16, `${where}: 16px from the icon to the title (${m.iconToTitle})`);
-      ok(m.toChevron >= 16, `${where}: at least 16px before the chevron (${m.toChevron})`);
-      ok(m.height >= 44, `${where}: the summary is ${m.height}px tall`);
-      ok(m.sideways <= 0, `${where}: the page scrolls sideways by ${m.sideways}px`);
-      await summary.click();
-      const calculate = page.getByRole("button", { name: "Calculate" }).first();
-      const box = await calculate.boundingBox();
-      ok(box && box.height >= 44, `${where}: Calculate is ${box?.height}px tall`);
+      await page.getByRole("button", { name: "Check answer", exact: true }).waitFor();
+      ok(await page.getByText("Equation calculator", { exact: true }).count() === 0, `${where}: no Equation calculator`);
+      ok(await page.getByRole("button", { name: "Calculate", exact: true }).count() === 0, `${where}: no Calculate button`);
+      const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      ok(sideways <= 0, `${where}: the page scrolls sideways by ${sideways}px`);
       await context.close();
     }
   }
