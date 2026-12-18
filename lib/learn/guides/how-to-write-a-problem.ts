@@ -7,7 +7,7 @@ export const howToWriteAProblem: ArticleDraft = {
   slug: "how-to-write-a-problem",
   title: "How to write a problem in Problem Studio",
   description: "Write a physics problem in Problem Studio step by step: the question, parts, final answers, worked solution, hints, details and publishing.",
-  updated: "2026-12-17",
+  updated: "2026-12-18",
   reviewedBy: null,
   sources: [],
   published: true,
@@ -20,7 +20,7 @@ export const howToWriteAProblem: ArticleDraft = {
 
     { type: "heading", level: 2, text: "Write the question" },
     { type: "paragraph", text: "If every part shares a setup, write it under Main question (optional). Otherwise leave it empty. Type the question under What’s the question?" },
-    { type: "paragraph", text: "To type an equation, press the Equation button, or type $ or Alt+=. A box opens where your cursor is. Type the maths, then press Esc or Done. The equation shows as maths inside your text, and you can click it to change it. An equation on a line of its own shows centred and large, unless you click it and choose Keep with the text." },
+    { type: "paragraph", text: "To type an equation, press the Equation button, or type $ or Alt+=. A box opens where your cursor is. Type the maths, then press Esc or Done. The equation shows as maths inside your text, and you can click it to change it. An equation on a line of its own shows centred and large, unless you click it and choose Keep with the text. Backspace in a new empty equation gives you back a plain $." },
     { type: "image", src: `${dir}/studio-equation.webp`, alt: "The question box with an equation inside the sentence and the Type your equation panel open under it, with the maths field, a palette of symbols in tabs, and the Done and Remove equation buttons.", width: 1280, height: 1000, caption: "Click an equation to change it." },
     { type: "paragraph", text: "An image is optional. Choose an image, or paste or drop one in. Then fill in Describe the image, so readers who cannot see it can still follow. You cannot publish until every image has a description." },
 
@@ -35,7 +35,7 @@ export const howToWriteAProblem: ArticleDraft = {
       "An expression. Type it in the maths field. Studio lists the symbols it found under the box. Write ln for the natural log or log₁₀ for base 10, because a bare log is not accepted.",
       "An answer students explain in their own words. Open More options on the Answer step and choose Students explain, no automatic check. Nothing is checked automatically.",
     ] },
-    { type: "paragraph", text: "More options on the Answer step also holds the tolerance for a number, the angle unit, and conditions on symbols, such as positive or a smallest value." },
+    { type: "paragraph", text: "More options on the Answer step also holds the tolerance for a number, the angle unit, conditions on symbols such as positive, and Values to leave out, such as x != 0." },
     { type: "paragraph", text: "Answer preview sits under the answer and is marked Only you see this. Type what a student might write. It shows Correct, Not correct or Could not be decided, the same as a student would see. Nothing you try there is saved." },
 
     { type: "heading", level: 2, text: "Write the worked solution and hints" },
