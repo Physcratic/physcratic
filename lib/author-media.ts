@@ -51,7 +51,7 @@ export function collectAuthorMedia(
   ].forEach((b) => {
     if (b.kind === "image") add(b.mediaId, "statement-image");
   });
-  // The card only picture is public like every statement image, and it is sealed with the revision the same way.
+  // The card picture is sealed with statement images so the current revision can serve its thumbnail.
   if (content.cardImage) add(content.cardImage.mediaId, "statement-image");
   privateParts
     .flatMap((p) => [...p.hints, ...p.solution])
