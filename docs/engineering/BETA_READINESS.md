@@ -1,3 +1,11 @@
+## Original card pictures are owner only (19 December 2026)
+
+- **Problem.** Since #488 the picture for the card only (`content.cardImage`) is sealed in the same revision media registry as statement images. That registry is also what lets the original media route serve a published statement image to anyone. The card thumbnail is meant to be public. The original upload is not, because it can carry metadata and full resolution.
+- **Change.** `lib/author-media-api.ts` now loads the content of the requested sealed revision, or of the current published revision when no revision is given. For a statement image it serves the original to someone other than the owner only when that revision uses the file in an image block of the context, a section or a part. `hasStatementImage` in `lib/authored-first-image.ts` walks the same blocks as `firstImageBlock`. A card only original now gets the generic 404 with `private, no-store` before any storage read. The owner path and the statement PDF path are unchanged. `lib/author-media.ts` only changes a comment. The card still goes into the registry so `/card-images/` keeps serving its thumbnail, and that route is not touched.
+- **Tests.** A new case in `lib/author-media-api.test.ts` covers guests and an unrelated signed in reader with GET and HEAD, with and without a revision query, and that blob storage is never read for those denials. The owner keeps access. A real statement image in the context, a section or a part stays readable in its exact revision. An older card only revision cannot use a newer revision. Unpublishing stops guest access. Removing the `hasStatementImage` condition makes the case fail.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** The route on a deployed site. No grading, answer, schema, migration, flag, environment, CSP, header, Vercel or Neon change.
+
 ## Learn guide: visual Problem Studio tutorial (18 December 2026)
 
 - **Owner request.** More pictures and less text in How to write a problem in Problem Studio, with each feature name in bold and what it is for.

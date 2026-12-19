@@ -8,6 +8,7 @@ import {
   type AuthorMediaInfo,
 } from "./author-media";
 import { detectAuthorMedia } from "./author-media-validation";
+import { hasStatementImage } from "./authored-first-image";
 import { acknowledgePrivateUpload, preparePrivateUploadReservation } from "./private-upload";
 import {
   readSubmissionForm,
@@ -39,7 +40,6 @@ type Row = {
   created_at: Date;
   owner_id: string;
   state_publication?: string;
-  published_revision_id?: string | null;
 };
 class MediaError extends Error {
   constructor(
@@ -200,29 +200,30 @@ export function createAuthorMediaApi(deps: Deps) {
       }
       if (action === "read") {
         const { rows } = await deps.pool.query<Row>(
-          `SELECT m.*,p.owner_id,p.state AS state_publication,p.published_revision_id FROM author_media m JOIN authored_problem p ON p.id=m.problem_id WHERE m.id=$1 AND m.problem_id=$2 AND m.state='ready'`,
+          `SELECT m.*,p.owner_id,p.state AS state_publication FROM author_media m JOIN authored_problem p ON p.id=m.problem_id WHERE m.id=$1 AND m.problem_id=$2 AND m.state='ready'`,
           [mediaId, problemId],
         );
         const row = rows[0];
         if (!row) throw new MediaError(404, "File not found.");
         if (row.owner_id !== owner) {
           const rawRevision = new URL(request.url).searchParams.get("revision");
-          const revision = rawRevision
-            ? uuid.parse(rawRevision)
-            : row.published_revision_id;
+          const revision = rawRevision ? uuid.parse(rawRevision) : null;
           if (
             row.state_publication !== "published" ||
-            !row.purpose.startsWith("statement-") ||
-            !revision
+            !row.purpose.startsWith("statement-")
           )
             throw new MediaError(404, "File not found.");
-          const refs = await deps.pool.query(
-            `SELECT 1 FROM author_revision_media rm JOIN authored_problem p ON p.id=rm.problem_id
-             WHERE rm.revision_id=$1 AND rm.problem_id=$2 AND rm.media_id=$3 AND rm.purpose=$4
+          const { rows: [reference] } = await deps.pool.query<{ content: unknown }>(
+            `SELECT CASE WHEN rm.purpose='statement-image' THEN r.content END AS content
+             FROM author_revision_media rm JOIN authored_problem p ON p.id=rm.problem_id
+             JOIN authored_revision r ON r.id=rm.revision_id AND r.problem_id=rm.problem_id
+             WHERE rm.revision_id=COALESCE($1::uuid,p.published_revision_id) AND rm.problem_id=$2 AND rm.media_id=$3 AND rm.purpose=$4
              AND p.state='published' AND (p.owner_id<>'__physcratic_deleted_principal_v1__' OR p.published_revision_id=rm.revision_id)`,
             [revision, problemId, mediaId, row.purpose],
           );
-          if (!refs.rows[0]) throw new MediaError(404, "File not found.");
+          // The card shares the sealed statement-image registry. Only a statement block authorizes its original.
+          if (!reference || (row.purpose === "statement-image" && !hasStatementImage(reference.content, row.id)))
+            throw new MediaError(404, "File not found.");
         }
         const body = await deps.storage.get(row.pathname);
         if (!body) throw new MediaError(404, "File not available.");
