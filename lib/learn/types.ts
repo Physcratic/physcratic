@@ -21,6 +21,11 @@ export type Block =
   | { type: "heading"; level: 2 | 3; text: string }
   | { type: "paragraph"; text: string; cite?: string[] }
   | { type: "list"; items: string[]; ordered?: boolean; cite?: string[] }
+  /**
+   * Named things and what each is for, such as the features of a screen. Rendered as a description list with each
+   * term in bold. Plain strings only: no markup is parsed inside them.
+   */
+  | { type: "terms"; items: { term: string; text: string }[] }
   | {
       type: "callout";
       tone: "note" | "tip" | "warning";
