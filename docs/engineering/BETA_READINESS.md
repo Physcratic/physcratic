@@ -1,3 +1,11 @@
+## Learn guide: two screenshots retaken without the calculator (19 December 2026)
+
+- **Change.** `practice-steps-feedback.webp` and `library-topic.webp` in `public/learn/how-to-use-physcratic/` were taken before the Equation calculator was removed from problem pages. Both are retaken at the same 1280 by 1000 size, crop and WebP format, light theme. The practice picture was 73,506 bytes and is now 70,776. The library picture was 59,610 bytes and is now 50,440.
+- **How.** The `GUIDE_SHOT_DIR` block of `tests/first-time-user.browser.mjs` on a local production build with a synthetic auth secret and no database. Only the two named pictures are copied in. The other pictures the script writes were not used. The data is the public Arena fixtures, so no account, name or email appears.
+- **Guide text.** Unchanged. Neither the alt text nor the caption of these two pictures mentions the calculator. The library alt text says three cards and the picture now shows two in full, which was not part of this task.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** The guide on a deployed site.
+
 ## Original card pictures are owner only (19 December 2026)
 
 - **Problem.** Since #488 the picture for the card only (`content.cardImage`) is sealed in the same revision media registry as statement images. That registry is also what lets the original media route serve a published statement image to anyone. The card thumbnail is meant to be public. The original upload is not, because it can carry metadata and full resolution.
