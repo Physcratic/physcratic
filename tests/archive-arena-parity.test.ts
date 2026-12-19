@@ -34,30 +34,27 @@ test("each part gets its own card with its letter, in order", () => {
   assert.match(html, /Your reasoning for C/, "a self-review part keeps its reasoning box");
 });
 
-test("the notation line sits above the boxes, then the calculator, then Check last", () => {
+test("the notation line sits above the boxes, then Check last, with no calculator", () => {
   const html = panel();
   const line = at(html, new RegExp(notation.replace(/\./g, "\\.")));
   const firstCard = at(html, /rounded-lg border bg-card p-4/);
-  const calculator = at(html, /Equation calculator/);
   const check = at(html, />Check answer</);
-  assert.ok(line < firstCard && firstCard < calculator && calculator < check);
-  assert.equal((html.match(/Equation calculator/g) ?? []).length, 1);
+  assert.ok(line < firstCard && firstCard < check);
+  // The calculator was removed from every problem page (owner decision, 18 December 2026).
+  assert.doesNotMatch(html, /Equation calculator/);
+  assert.doesNotMatch(html, /Calculate</);
   // Community pages pass showCheckIntro={false}. The Arena and archive panel keeps the intro under the Check step.
   assert.equal((html.match(/Only final answers are checked\./g) ?? []).length, 1);
-  assert.ok(at(html, /Only final answers are checked\./) > calculator);
+  assert.ok(at(html, /Only final answers are checked\./) > firstCard);
 });
 
-test("the one accent button is Check answer, and the calculator stays neutral", () => {
+test("the one accent button is Check answer", () => {
   const html = panel();
   const buttons = [...html.matchAll(/<button[^>]*class="([^"]*)"[^>]*>([\s\S]*?)<\/button>/g)];
   const accent = buttons.filter((m) => /\bbg-primary\b/.test(m[1])).map((m) => m[2].replace(/<[^>]+>/g, "").trim());
   assert.deepEqual(accent, ["Check answer"]);
-  const calculate = buttons.find((m) => m[2].includes("Calculate"));
-  assert.ok(calculate && /\bmin-h-11\b/.test(calculate[1]) && !/\bbg-primary\b/.test(calculate[1]));
-  // Only the calculator's own markup: the Math Pad's problem symbol keys in an expression box use the accent on purpose.
-  const calculator = html.slice(at(html, /<details class="group\/calculator/), at(html, />Check answer</));
-  assert.match(calculator, /Equation calculator/);
-  assert.doesNotMatch(calculator, /bg-accent text-accent-foreground/, "the calculator icon tile stays neutral");
+  assert.ok(!buttons.some((m) => m[2].includes("Calculate")), "no Calculate button");
+  assert.doesNotMatch(html, /group\/calculator/, "no calculator wrapper is left behind");
 });
 
 test("the archive column carries the Arena's document links and no outer card", () => {

@@ -102,6 +102,17 @@ export function ArticleBody({
               </div>
             );
           }
+          case "terms":
+            return (
+              <dl key={index} className={cn(prose, "space-y-4")}>
+                {block.items.map((item, i) => (
+                  <div key={i}>
+                    <dt className="font-semibold">{item.term}</dt>
+                    <dd>{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            );
           case "callout":
             return (
               <aside
