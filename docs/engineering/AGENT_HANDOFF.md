@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Forums Phase 6B schema-only review candidate
+
+The owner accepted the 29-row predecessor capture. Disposable PostgreSQL 18.7 reproduced all seven canonical routine digests and the account-delete trigger. The 0025 installation worktree resolved the historical source-commit gap. [Phase 6B package](../../scripts/forums-persistence/phase-6b/REVIEW.md) records the provisional 0035 payload, restricted ownership, install and verification, and local qualification. Independent review, final number coordination and the approved target and fence plan precede any hosted operation. Keep the G3 writer fence and disabled deployment controls in force.
+
 ## Forums Phase 5 accepted and Phase 6 preparation (17 December 2026 UTC)
 
 The architect accepted [PR #517](https://github.com/Physcratic/physcratic/pull/517) at `814c71d9ca040a1763d5fb1f59a2eca6a70bcc2a` with 13 workflows and 17 jobs green. The ordinary merge into `feature/forums` is `f882922de27d01d106d6ba59bfa5f73115ffdc1a` with the exact accepted tree `f6ce02e920e01ca604fdc51d8e93f87184d6c41d`. GitHub and Vercel reported zero deployments. [Phase 6 preparation](FORUMS_PHASE_6.md) records the merge parents, ledger inspection, package construction and hosted acceptance gates. Coordinate the reported organic discovery 0034 proposal before assigning any Forums number. Preserve the G3 Integration writer fence, disabled deployments and exposure restrictions.

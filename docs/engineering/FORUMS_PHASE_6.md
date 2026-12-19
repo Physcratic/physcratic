@@ -37,10 +37,20 @@ Use the accepted [unnumbered fixture inputs](../../scripts/forums-persistence/CA
 
 Qualify the package on a disposable reconstruction of the accepted target before independent review. Cover schema-only install, duplicate apply refusal, forced rollback, object drift, feature-OFF compatibility and both erasure paths. The current app requires loopback fixture bindings and denies Production even with the flag enabled. Review proposed hosted routing separately. The numbered artifact awaits a coordinated number and the approved predecessor ledger.
 
+### 6B independent review candidate
+
+The owner accepted the 18 December 2026 predecessor capture. A network-none PostgreSQL 18.7 reconstruction reproduced all 29 ledger rows, all seven routine definitions and their owners and security modes, and the enabled account-delete trigger. The historical 0025 source object was recovered from the local installation worktree. Its SQL and installer manifest match the ledger and the historical approval pins. Preserve the original source commit in the ledger.
+
+The [schema-only package](../../scripts/forums-persistence/phase-6b/REVIEW.md) uses provisional 0035 and remains outside the canonical migrations directory. It stages NOLOGIN ownership, an exact canonical erasure bridge, the additive delete guard, and the accepted Forum data, proof, admission and visibility contracts without granting service LOGINs access. The rendered SQL, its deterministic catalogue digest and the transaction verifier are pinned. Installation requires the original approved predecessor, a separately approved migration number and recovery point, and a directly verified drained database fence. The existing deploy gates and canonical packages remain in force.
+
+The qualifier exercised late transactional rollback, duplicate installation refusal, ACL and catalogue drift, profile and selected medal privacy, ordinary and exceptional erase and replay, a real restricted LOGIN and an isolated restore copy with both epoch rotations and preserved obligations. The test found that the legacy approved medal view is security-invoker. The installed bridge reuses the public projection without granting Forum code access to underlying claim data. The catalogue fingerprint explicitly sorts same-named PostgreSQL constraints by their full values.
+
+**GO for independent review of the provisional schema-only package.** Final numbering, fresh target approval and activation remain separate. The exact hosted bindings, runtime grants and independently approved end-to-end recovery remain Phase 6C acceptance work.
+
 ## 6C. Hosted qualification gates
 
 Reuse the [Phase 5 acceptance matrix](FORUMS_PHASE_5_QUALIFICATION.md#hosted-operator-acceptance-proposal) on a separately approved protected synthetic target. Keep the G3 Integration writer fence, ingress restrictions and disabled automatic deployments. Obtain separate owner approval for target access, schema installation, restricted grants, deployment and activation.
 
 Prove trusted proxy attribution, exclusion through aliases and direct APIs, shared admission across instances and restarts, classroom fairness, actual pooled transaction pinning, LOGIN isolation and credential containment. Rehearse a drained database writer fence, independently recoverable encrypted custody and exact receipt reconciliation before reopening. Preserve the reviewed 350 ms admission-plus-proof, 750 ms public and 1,000 ms private p95 targets and the four-second standard erasure p95 within its approved envelope. Measure the maintenance budget under the full fence and qualify evidence governance and pending cleanup.
 
-**GO for Phase 6 preparation. NO-GO for package sealing, installation, hosted grants, deployment or activation.** The next dependency is approval of the exact target and read-only predecessor ledger evidence, alongside migration coordination and independent package review.
+**NO-GO for installation, hosted grants, deployment or activation.** Obtain architect approval of the provisional 6B package, coordinate final numbering, and separately approve the exact target and cutover plan.
