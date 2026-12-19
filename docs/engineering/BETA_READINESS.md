@@ -1,3 +1,12 @@
+## Problems top bar at medium widths (19 December 2026)
+
+- **Problem.** Signed out on /problems the page name was cut to "Pro" at 768 px, and when the account check showed a message the breadcrumb was squeezed to nothing and ran under the search button (seen at 1040 px). The page name shrinks to fit while the Workspace link and the right side never give way.
+- **Change.** `components/kokonutui/top-nav.tsx` and `components/feedback-link.tsx`. Learn and Feedback show their words from 1280 px and are icon buttons below it, still named by their aria labels. Workspace and its arrow show from 1024 px instead of 768 px. An account message hides the breadcrumb at every width. The Learn icon button is 44 px wide, and the gaps are 8 and 16 px instead of 10 and 20.
+- **Tests.** `tests/header-tablet.browser.mjs` now also runs at 900 and 1040 px and checks that no top bar control overlaps another, no label is cut short, and every control is 44 px wide and tall. 1233 checks pass in signed out, signed in and failed check states, light and dark.
+- **Checked by hand.** 360, 390, 640, 768, 900, 1040, 1280 and 1440 px on /problems, signed out and signed in, light and dark, 48 screenshots, with no overlap, no cut label and no sideways scroll.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** Production itself and real devices. No copy, schema, flag, environment or provider change.
+
 ## Original card pictures are owner only (19 December 2026)
 
 - **Problem.** Since #488 the picture for the card only (`content.cardImage`) is sealed in the same revision media registry as statement images. That registry is also what lets the original media route serve a published statement image to anyone. The card thumbnail is meant to be public. The original upload is not, because it can carry metadata and full resolution.
