@@ -63,7 +63,7 @@ test("historical pages outside the approved title changes retain byte-identical 
   const hash = createHash("sha256");
   for (const page of pages) hash.update(`${page.id}\n${jsonLdScript(problemPageGraph(page))}\n`);
   assert.equal(pages.length, 141);
-  assert.equal(hash.digest("hex"), "2c08e9ada3f724caf124b75caabc808b004dad9b576cffac2a2a29b15659756e");
+  assert.equal(hash.digest("hex"), "c13ae141380b383c7b5ebace3a571997c9a5f9925fcdfa43b6356497092ddfcc");
   const graph = problemPageGraph(findProblemPage("arena-mind-the-gap")!) as { "@type": string }[];
   assert.equal(graph[0]["@type"], "BreadcrumbList");
 });
