@@ -1,5 +1,7 @@
 # Forums Phase 5 disposable candidate qualification
 
+The architect accepted the disposable qualification on 17 December 2026. PR #517 is integrated into `feature/forums` at `f882922de27d01d106d6ba59bfa5f73115ffdc1a`. [Verified integration and Phase 6 handoff](FORUMS_PHASE_6.md)
+
 The candidate targets the accepted Phase 4D integration `46f8c66820caa9a78f78deb7abbc9cb11d689568`. Architecture approval authorized disposable implementation. This candidate uses unnumbered fixture SQL. Deployment is disabled, the G3 Integration writer fence stays active, and hosted qualification requires a separate decision.
 
 ## Runtime authority and replay
@@ -60,4 +62,4 @@ Set `FORUM_APP_BROWSER_TOOLS` and `FORUM_PERSISTENCE_BROWSER_TOOLS` to the synth
 | Contain each credential | Demonstrate isolated runtime, admission and issuer credential revocation using synthetic bindings. Include existing transactions, direct and pooled sessions, revoked app sessions and revoked staff roles. Record the wider process-wide compromise case and the credentials that require replacement. Require zero unauthorized protected projections or mutations. |
 | Fence and reconcile | Inventory serving aliases and all DB writers, including auth, admission, issuer, pruner, staff, cleanup, maintenance and operators. Verify actual database denial and zero remaining writer transactions and prepared transactions. Use an independently recoverable approved checkpoint and custodian backup. Measure full ordinary and exceptional execution with an online p95 of at most four seconds in the approved envelope. Qualify the maintenance budget, evidence holds and external obligations using whole transactions. Require exact reconciliation and separate approval before reopening. |
 
-Open gates are hosted proof and pool qualification, provider-level revocation and physical fencing, custody and evidence governance, the selected oversized budget and independent implementation acceptance. Migration 0034 is reported for organic discovery and SEO. The candidate reserves no number. Source main contains 0031. PR #344 proposes 0030 and PR #495 proposes 0032–0033. Recheck the live workstream and ledger immediately before any assignment. [Architecture decision](FORUMS_PHASE_5.md)
+Open gates are hosted proof and pool qualification, provider-level revocation and physical fencing, custody and evidence governance, and the selected oversized budget. Migration 0034 is reported for organic discovery and SEO. The candidate reserves no number. Source main contains 0031. PR #344 proposes 0030 and PR #495 proposes 0032–0033. Recheck the live workstream and ledger immediately before any assignment. [Architecture decision](FORUMS_PHASE_5.md)
