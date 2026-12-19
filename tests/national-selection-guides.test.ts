@@ -1,3 +1,5 @@
+// Load the server-only shim before the page and sitemap modules, as pnpm test:ui runs this file without --require.
+import "./server-only-register.cjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
