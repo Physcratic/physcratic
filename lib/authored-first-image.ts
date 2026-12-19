@@ -6,18 +6,27 @@ type Loose = { [key: string]: unknown };
 const isObject = (value: unknown): value is Loose => typeof value === "object" && value !== null && !Array.isArray(value);
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
+function* statementBlocks(content: unknown) {
+  if (!isObject(content)) return;
+  yield* list(content.context);
+  for (const section of list(content.sections)) {
+    if (!isObject(section)) continue;
+    yield* list(section.blocks);
+    for (const part of list(section.parts)) if (isObject(part)) yield* list(part.blocks);
+  }
+}
+
 export function firstImageBlock(content: unknown): { mediaId: unknown; alt: unknown } | null {
-  if (!isObject(content)) return null;
-  const blocks = function* () {
-    yield* list(content.context);
-    for (const section of list(content.sections)) {
-      if (!isObject(section)) continue;
-      yield* list(section.blocks);
-      for (const part of list(section.parts)) if (isObject(part)) yield* list(part.blocks);
-    }
-  };
-  for (const block of blocks()) if (isObject(block) && block.kind === "image") return { mediaId: block.mediaId, alt: block.alt };
+  for (const block of statementBlocks(content)) if (isObject(block) && block.kind === "image") return { mediaId: block.mediaId, alt: block.alt };
   return null;
+}
+
+export function hasStatementImage(content: unknown, mediaId: string): boolean {
+  for (const block of statementBlocks(content)) {
+    if (isObject(block) && block.kind === "image" &&
+        typeof block.mediaId === "string" && block.mediaId.toLowerCase() === mediaId) return true;
+  }
+  return false;
 }
 
 /**
