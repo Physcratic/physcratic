@@ -1,3 +1,7 @@
+## Forums Phase 6B integrated and Phase 6C offline preparation (20 December 2026 UTC)
+
+[PR #532](https://github.com/Physcratic/physcratic/pull/532) merged into `feature/forums` as `32b91b024c658162eeb63a9244129553cad02338` with ordered parents `f882922de27d01d106d6ba59bfa5f73115ffdc1a` and `3984467dd0b707e6ebf8ce2dbfc6df66c5ed5106`. The tree is exactly `57d2857157ed2b21a4b68686983adeb851fcf6f5`. [All three applicable CI jobs passed](https://github.com/Physcratic/physcratic/actions/runs/50590638755). The [Phase 6C runbook](FORUMS_PHASE_6C_ACCEPTANCE.md) records the proposed 0035 allocation, disposable synthetic predecessor, qualified read-only fence inspector, and remaining target and custody approvals. Preserve the G3 fence, canonical packages and disabled deployments.
+
 # Agent handoff
 
 ## Forums Phase 6B verifier corrections
