@@ -56,8 +56,8 @@ export const osnPhysicsIndonesia: ArticleDraft = {
     { type: "list", items: [
       "Pelatnas (national training). Puspresnas conducts further training and evaluation after national OSN. Its April 2026 Stage II report describes nine students taking advanced theory, laboratory work, daily tests and comprehensive tests.",
       "International delegation selection. Puspresnas named the five IPhO 2026 delegates in a release on 9 July 2026, during the contest. They came from the nine students at Stage II.",
-      "The five came home with medals, and Kemendikdasmen marked their return in a release on 15 July 2026.",
-    ], cite: ["camp-2026", "delegation-2026", "team"] },
+    ], cite: ["camp-2026", "delegation-2026"] },
+    { type: "paragraph", text: "The five came home with medals, and Kemendikdasmen marked their return in a release on 15 July 2026.", cite: ["team"] },
     { type: "paragraph", text: "International selection can happen in the following calendar year. The 2025 Stage II report describes ten invited winners from OSN Physics 2024. The July 2026 delegation competed before the September 2026 national OSN final. Check the year named in any invitation you receive. The reports leave the medal threshold, number of training stages and final selection formula open for future cycles.", cite: ["camp", "rules", "delegation-2026"] },
     { type: "heading", level: 2, text: "How to prepare for each stage" },
     { type: "paragraph", text: "Use the Physics appendix for official syllabus requirements. In 2026 the theory syllabus covered mechanics, including fluids, oscillations and waves, electricity and magnetism, and thermodynamics. The practical syllabus also listed modern physics. The study order below is a recommendation.", cite: ["rules"] },
