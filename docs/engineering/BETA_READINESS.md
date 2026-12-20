@@ -1,6 +1,12 @@
-## Forums Phase 5 disposable review
+## Forums Phase 6B schema-only review (19 December 2026 UTC)
 
-The disposable candidate on `codex/forums-phase-5-disposable` adds the approved proof boundary, whole-scope maintenance and recovery qualification, and unnumbered fixture installation. Review the [qualification and hosted operator checklist](FORUMS_PHASE_5_QUALIFICATION.md). Keep the G3 Integration fence and disabled deployments. Migration numbering and hosted execution require separate approval.
+The [PR #532 corrections](https://github.com/Physcratic/physcratic/pull/532) qualify detection of conflicting ledger receipts, uniqueness drift, and unsafe singleton or proof state using a restricted read-only verifier. The [Phase 6C record](FORUMS_PHASE_6C_ACCEPTANCE.md) is prepared offline for independent review.
+
+The accepted 29-row predecessor, seven erasure routine definitions and account-delete trigger reproduced on disposable PostgreSQL 18.7. The original 0025 source commit and installer manifest were recovered and verified. The [provisional 0035 package](../../scripts/forums-persistence/phase-6b/REVIEW.md) qualifies fenced, atomic installation, independent read-only verification, canonical erasure composition and isolated-copy hooks. Independent package approval, final numbering and the hosted runtime and recovery gates remain open. Keep the G3 writer fence and disabled deployments in force.
+
+## Forums Phase 5 accepted and Phase 6 preparation (17 December 2026 UTC)
+
+The architect accepted [PR #517](https://github.com/Physcratic/physcratic/pull/517) at `814c71d9ca040a1763d5fb1f59a2eca6a70bcc2a` with 13 workflows and 17 jobs green. The ordinary merge into `feature/forums` is `f882922de27d01d106d6ba59bfa5f73115ffdc1a` with the exact accepted tree `f6ce02e920e01ca604fdc51d8e93f87184d6c41d`. GitHub and Vercel reported zero deployments. [Phase 6 preparation](FORUMS_PHASE_6.md) records the merge parents, ledger inspection, package construction and hosted acceptance gates. Coordinate the reported organic discovery 0034 proposal before assigning any Forums number. Preserve the G3 Integration writer fence, disabled deployments and exposure restrictions.
 
 ## Forums Phase 4D acceptance (13 December 2026 UTC)
 
