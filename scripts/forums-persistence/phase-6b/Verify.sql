@@ -15,14 +15,14 @@ SET LOCAL transaction_timeout='45s';
 \ir check-owner.sql
 \ir catalogue.sql
 SELECT :'actual_schema_sha'=:'schema_sha' AND :'schema_fact_count'::integer=:'schema_facts'::integer
- AND (SELECT count(*)=1 FROM public.physcratic_production_migrations WHERE id ~ '^0035(_|$)'
-    AND id='0035_forums_persistence' AND sha256=:'payload_sha'
-    AND source_commit=:'source_commit' AND applied_by=session_user AND applied_at IS NOT NULL AND result='verified') AS installed_verified \gset
+ AS installed_verified \gset
 \if :installed_verified
 \else
-DO $$ BEGIN RAISE EXCEPTION 'Forums installed catalogue or ledger receipt differs'; END $$;
+DO $$ BEGIN RAISE EXCEPTION 'Forums installed catalogue differs'; END $$;
 \endif
-SELECT :'actual_schema_sha' AS schema_sha256,:'schema_fact_count'::integer AS schema_facts,
+\ir check-receipt.sql
+\ir check-exposure-off.sql
+SELECT true AS database_exposure_off,:'actual_schema_sha' AS schema_sha256,:'schema_fact_count'::integer AS schema_facts,
  id,sha256,source_commit,applied_at FROM public.physcratic_production_migrations WHERE id='0035_forums_persistence';
 ROLLBACK;
 \echo FORUMS_0035_SCHEMA_ONLY_VERIFIED

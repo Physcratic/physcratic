@@ -13,11 +13,34 @@ SELECT EXISTS (
 DO $$ BEGIN RAISE EXCEPTION 'Forums migration ledger shape differs'; END $$;
 \endif
 
+-- Require a validated, immediate primary key backed by a live unique index
+-- over id alone. A unique index without a constraint or a composite key is
+-- insufficient. Inheritance would allow rows outside the parent's key.
+WITH ledger AS (SELECT 'public.physcratic_production_migrations'::regclass AS oid)
+SELECT EXISTS (
+ SELECT FROM ledger l JOIN pg_attribute a ON a.attrelid=l.oid AND a.attname='id'
+ JOIN pg_constraint c ON c.conrelid=l.oid AND c.contype='p' AND c.conkey=ARRAY[a.attnum]
+ JOIN pg_index i ON i.indexrelid=c.conindid AND i.indrelid=l.oid
+ WHERE a.attnotnull AND c.convalidated AND c.conenforced AND NOT c.condeferrable
+   AND i.indisprimary AND i.indisunique AND i.indimmediate
+   AND i.indisvalid AND i.indisready AND i.indislive
+   AND i.indnkeyatts=1 AND i.indnatts=1 AND i.indkey[0]=a.attnum
+   AND i.indpred IS NULL AND i.indexprs IS NULL
+) AND NOT EXISTS (
+ SELECT FROM ledger l JOIN pg_inherits h ON l.oid IN (h.inhparent,h.inhrelid)
+) AS ledger_key_ok \gset
+\if :ledger_key_ok
+\else
+DO $$ BEGIN RAISE EXCEPTION 'Forums migration ledger uniqueness differs'; END $$;
+\endif
+
+-- Install requires an empty 0035 prefix. The post-install receipt check
+-- accounts for every row under that prefix.
 SELECT count(*)=29 AND
  encode(sha256(convert_to(jsonb_agg(to_jsonb(m) ORDER BY id COLLATE "C")::text,'UTF8')),'hex')=
  'ac183239c44f960a761cd90c6394d9f9dd3a41ea65c6bf0d1ece97509e2f8f61'
  AS predecessor_ok
-FROM public.physcratic_production_migrations m WHERE id<>'0035_forums_persistence' \gset
+FROM public.physcratic_production_migrations m WHERE id !~ '^0035(_|$)' \gset
 
 WITH anchors(signature,definition_sha,definer) AS (VALUES
  ('public.account_deletion_arm(uuid,text,text,text,timestamp with time zone)','11360cee9bb09e2365ebb123d7c805113d32a126fd40cab468227aa75d2326fc',false),

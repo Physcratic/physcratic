@@ -137,6 +137,8 @@ def lifecycle(cluster):
     def expect(outcome, expected, *, failed=False):
         code, output = outcome
         assert (code != 0) == failed and expected in output, output
+        if failed:
+            assert "FORUMS_0035_SCHEMA_ONLY_VERIFIED" not in output, output
         print(expected, flush=True)
 
     expect(owner("BEGIN;\n" + install), "idle psql connection", failed=True)
@@ -148,8 +150,72 @@ def lifecycle(cluster):
        (SELECT count(*)=29 FROM public.physcratic_production_migrations);""", "neondb") == "t"
     expect(owner(install, True), "FORUMS_0035_SCHEMA_ONLY_COMMITTED")
     expect(owner(verify), "FORUMS_0035_SCHEMA_ONLY_VERIFIED")
+    ledger = "public.physcratic_production_migrations"
+    pk = "physcratic_production_migrations_pkey"
+    current = "0035_forums_persistence"
+    conflict = "0035_conflicting_receipt"
+
+    def admin(sql):
+        return cluster.admin(sql, "neondb")
+
+    admin(f"""INSERT INTO {ledger}
+       SELECT '{conflict}',repeat('d',64),source_commit,applied_by,applied_at,result
+       FROM {ledger} WHERE id='{current}';""")
+    expect(owner(verify), "installation receipt differs or conflicts", failed=True)
+    admin(f"DELETE FROM {ledger} WHERE id='{conflict}';")
+    admin(f"UPDATE {ledger} SET sha256=repeat('d',64) WHERE id='{current}';")
+    expect(owner(verify), "installation receipt differs or conflicts", failed=True)
+    admin(f"UPDATE {ledger} SET sha256='{SQL_SHA}' WHERE id='{current}';")
+    admin(f"ALTER TABLE {ledger} DROP CONSTRAINT {pk}; CREATE UNIQUE INDEX ledger_index_only ON {ledger}(id);")
+    expect(owner(verify), "migration ledger uniqueness differs", failed=True)
+    admin(f"""DROP INDEX public.ledger_index_only;
+       INSERT INTO {ledger}
+       SELECT id,repeat('d',64),source_commit,applied_by,applied_at,result FROM {ledger} WHERE id='{current}';""")
+    expect(owner(verify), "migration ledger uniqueness differs", failed=True)
+    admin(f"""DELETE FROM {ledger} WHERE id='{current}' AND sha256=repeat('d',64);
+       ALTER TABLE {ledger} ADD PRIMARY KEY(id,sha256);""")
+    expect(owner(verify), "migration ledger uniqueness differs", failed=True)
+    admin(f"ALTER TABLE {ledger} DROP CONSTRAINT {pk}, ADD PRIMARY KEY(id) DEFERRABLE;")
+    expect(owner(verify), "migration ledger uniqueness differs", failed=True)
+    admin(f"ALTER TABLE {ledger} DROP CONSTRAINT {pk}, ADD PRIMARY KEY(id);")
+    admin(f"CREATE TABLE public.ledger_child () INHERITS ({ledger});")
+    expect(owner(verify), "migration ledger uniqueness differs", failed=True)
+    admin("DROP TABLE public.ledger_child;")
+    expect(owner(verify), "FORUMS_0035_SCHEMA_ONLY_VERIFIED")
+
+    for flag in ("internal_enabled", "external_enabled"):
+        admin(f"UPDATE forum_persistence.medal_publication SET {flag}=true;")
+        expect(owner(verify), "schema-only exposure is not off", failed=True)
+        admin(f"UPDATE forum_persistence.medal_publication SET {flag}=false;")
+    for singleton in ("medal_publication", "proof_generation"):
+        admin(f"DELETE FROM forum_persistence.{singleton};")
+        expect(owner(verify), "schema-only exposure is not off", failed=True)
+        admin(f"INSERT INTO forum_persistence.{singleton} DEFAULT VALUES;")
+    admin("""INSERT INTO forum_persistence.authorization_proof
+      SELECT decode(repeat('1',64),'hex'),'__physcratic_deleted_principal_v1__','synthetic',
+        decode(repeat('2',64),'hex'),'synthetic',decode(repeat('3',64),'hex'),'physcratic_runtime_app',
+        (SELECT oid FROM pg_database WHERE datname=current_database()),pg_backend_pid(),
+        pg_current_xact_id(),generation,now()+interval '1 minute'
+      FROM forum_persistence.proof_generation;""")
+    expect(owner(verify), "schema-only exposure is not off", failed=True)
+    admin("DELETE FROM forum_persistence.authorization_proof;")
+    expect(owner(verify), "FORUMS_0035_SCHEMA_ONLY_VERIFIED")
+
+    expect(owner("SELECT * FROM forum_persistence.medal_publication;"), "permission denied", failed=True)
+    expect(owner("SET ROLE physcratic_forums_owner;"), "permission denied", failed=True)
+    audit = "forum_canonical_bridge.schema_only_exposure_off()"
+    expect(cluster.run("physcratic_runtime_app", "synthetic-runtime-only", "neondb", f"SELECT {audit};"),
+           "permission denied", failed=True)
+    admin(f"""GRANT USAGE ON SCHEMA forum_canonical_bridge TO physcratic_runtime_app;
+       GRANT EXECUTE ON FUNCTION {audit} TO physcratic_runtime_app;""")
+    code, output = cluster.run("physcratic_runtime_app", "synthetic-runtime-only", "neondb", f"SELECT {audit};")
+    assert not code and output.splitlines()[-1] == "f", output
+    expect(owner(verify), "role membership or access differs", failed=True)
+    admin(f"""REVOKE EXECUTE ON FUNCTION {audit} FROM physcratic_runtime_app;
+       REVOKE USAGE ON SCHEMA forum_canonical_bridge FROM physcratic_runtime_app;""")
+
     cluster.admin("ALTER TABLE forum_persistence.quota ADD COLUMN unexpected_drift text;", "neondb")
-    expect(owner(verify), "installed catalogue or ledger receipt differs", failed=True)
+    expect(owner(verify), "installed catalogue differs", failed=True)
     cluster.admin("ALTER TABLE forum_persistence.quota DROP COLUMN unexpected_drift;", "neondb")
     expect(owner(install, True), "predecessor ledger, canonical routine or user-delete trigger differs", failed=True)
     cluster.admin("GRANT EXECUTE ON FUNCTION forum_persistence.feed(text,text,integer,integer,timestamptz,uuid) TO physcratic_runtime_app;", "neondb")

@@ -47,6 +47,12 @@ The qualifier exercised late transactional rollback, duplicate installation refu
 
 **GO for independent review of the provisional schema-only package.** Final numbering, fresh target approval and activation remain separate. The exact hosted bindings, runtime grants and independently approved end-to-end recovery remain Phase 6C acceptance work.
 
+### Architect review corrections in PR #532
+
+Installation and independent verification require the ledger's validated immediate primary key on `id` and reconcile the entire provisional 0035 prefix. The disposable verifier rejected a competing 0035 ID, a bad matching-ID receipt, a conflicting duplicate under a removed key, a standalone unique index, composite and deferrable keys, and inheritance drift.
+
+The schema-only verifier also checks database exposure state independently in its read-only transaction. The Forum NOLOGIN owner owns a boolean audit in the canonical bridge. Only the existing operator LOGIN can use it. Neither runtime grants nor direct access to singleton rows or proof state were added. Disposable negatives covered both medal switches, missing singletons, unexpected proofs and unauthorized LOGIN access. The [offline Phase 6C qualification record](FORUMS_PHASE_6C_ACCEPTANCE.md) keeps deployment flags, security lanes and operator decisions separate from this database result.
+
 ## 6C. Hosted qualification gates
 
 Reuse the [Phase 5 acceptance matrix](FORUMS_PHASE_5_QUALIFICATION.md#hosted-operator-acceptance-proposal) on a separately approved protected synthetic target. Keep the G3 Integration writer fence, ingress restrictions and disabled automatic deployments. Obtain separate owner approval for target access, schema installation, restricted grants, deployment and activation.

@@ -36,10 +36,8 @@ DO $$ BEGIN RAISE EXCEPTION 'Forums approval window, checksum, ledger or namespa
 \ir 0035_forums_persistence.up.sql
 SET LOCAL ROLE physcratic_forums_owner;
 DO $$ BEGIN
- IF NOT forum_persistence.verify_forum_visibility()
-  OR NOT EXISTS(SELECT FROM forum_persistence.medal_publication WHERE singleton AND NOT internal_enabled AND NOT external_enabled)
-  OR (SELECT count(*) FROM forum_persistence.proof_generation)<>1 THEN
-  RAISE EXCEPTION 'Forums installed state differs';
+ IF forum_persistence.verify_forum_visibility() IS NOT TRUE THEN
+  RAISE EXCEPTION 'Forums installed visibility differs';
  END IF;
 END $$;
 RESET ROLE;
@@ -54,16 +52,11 @@ SELECT :'actual_schema_sha'=:'schema_sha' AND :'schema_fact_count'::integer=:'sc
 \else
 DO $$ BEGIN RAISE EXCEPTION 'Forums catalogue digest differs or the approved window closed'; END $$;
 \endif
+\ir check-exposure-off.sql
 \ir fence.sql
 
 INSERT INTO public.physcratic_production_migrations(id,sha256,source_commit,applied_by,applied_at,result)
  VALUES('0035_forums_persistence',:'migration_sha',:'source_commit',current_user,clock_timestamp(),'verified');
-SELECT count(*)=1 AS row_verified FROM public.physcratic_production_migrations
- WHERE id ~ '^0035(_|$)' AND id='0035_forums_persistence' AND sha256=:'migration_sha'
- AND source_commit=:'source_commit' AND applied_by=session_user AND applied_at IS NOT NULL AND result='verified' \gset
-\if :row_verified
-\else
-DO $$ BEGIN RAISE EXCEPTION 'Forums ledger receipt differs'; END $$;
-\endif
+\ir check-receipt.sql
 COMMIT;
 \echo FORUMS_0035_SCHEMA_ONLY_COMMITTED

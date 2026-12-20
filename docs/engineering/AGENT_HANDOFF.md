@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Forums Phase 6B verifier corrections
+
+[Draft PR #532](https://github.com/Physcratic/physcratic/pull/532) adds ledger primary-key and all-receipt guards and a canonical-operator-only boolean audit of database exposure OFF. The provisional 0035 candidate has no hosted action approval. [Phase 6C qualification](FORUMS_PHASE_6C_ACCEPTANCE.md) records the remaining owner decisions and expected evidence on a protected target.
+
 ## Forums Phase 6B schema-only review candidate
 
 The owner accepted the 29-row predecessor capture. Disposable PostgreSQL 18.7 reproduced all seven canonical routine digests and the account-delete trigger. The 0025 installation worktree resolved the historical source-commit gap. [Phase 6B package](../../scripts/forums-persistence/phase-6b/REVIEW.md) records the provisional 0035 payload, restricted ownership, install and verification, and local qualification. Independent review, final number coordination and the approved target and fence plan precede any hosted operation. Keep the G3 writer fence and disabled deployment controls in force.

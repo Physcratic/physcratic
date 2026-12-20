@@ -1,5 +1,7 @@
 ## Forums Phase 6B schema-only review (19 December 2026 UTC)
 
+The [PR #532 corrections](https://github.com/Physcratic/physcratic/pull/532) qualify detection of conflicting ledger receipts, uniqueness drift, and unsafe singleton or proof state using a restricted read-only verifier. The [Phase 6C record](FORUMS_PHASE_6C_ACCEPTANCE.md) is prepared offline for independent review.
+
 The accepted 29-row predecessor, seven erasure routine definitions and account-delete trigger reproduced on disposable PostgreSQL 18.7. The original 0025 source commit and installer manifest were recovered and verified. The [provisional 0035 package](../../scripts/forums-persistence/phase-6b/REVIEW.md) qualifies fenced, atomic installation, independent read-only verification, canonical erasure composition and isolated-copy hooks. Independent package approval, final numbering and the hosted runtime and recovery gates remain open. Keep the G3 writer fence and disabled deployments in force.
 
 ## Forums Phase 5 accepted and Phase 6 preparation (17 December 2026 UTC)
