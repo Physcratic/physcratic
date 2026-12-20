@@ -1,3 +1,11 @@
+## Calculator leftovers cleaned up (20 December 2026)
+
+- **Copy.** Searched the repo for calculator, equation calculator, calc and mathjs in Learn guides, help text, onboarding, metadata, alt text and captions. No user facing sentence still promised the calculator. The `library-topic.webp` alt text in `lib/learn/guides/how-to-use-physcratic.ts` said three cards and the picture shows two, so it now says two and names them. The unrendered grading note in `lib/corpus-pilot.ts` now says isolated answer checks instead of calculator adaptations.
+- **Dead code removed.** The `calculator` scenario and the imported reader calculator steps in `scripts/measure-dashboard-browser.cjs`, which could no longer find the Equation calculator. The imported scenario now only opens the Your solution tab. The tablet step name in `ui-regressions-browser.yml` says no calculator instead of calculator spacing.
+- **Kept.** `mathjs` and `lib/plain-math.ts` stay for server grading. `runPlainMath` is now only used by `lib/plain-math.test.ts`, left alone because it is grading code.
+- **Bundle.** `/dashboard/problems/[id]` first load JS was 379 kB before #526 and is 377 kB now. This change adds nothing to the client.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+
 ## Problems top bar at medium widths (19 December 2026)
 
 - **Problem.** Signed out on /problems the page name was cut to "Pro" at 768 px, and when the account check showed a message the breadcrumb was squeezed to nothing and ran under the search button (seen at 1040 px). The page name shrinks to fit while the Workspace link and the right side never give way.
@@ -6,6 +14,7 @@
 - **Checked by hand.** 360, 390, 640, 768, 900, 1040, 1280 and 1440 px on /problems, signed out and signed in, light and dark, 48 screenshots, with no overlap, no cut label and no sideways scroll.
 - **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
 - **Not checked.** Production itself and real devices. No copy, schema, flag, environment or provider change.
+
 
 ## Learn guide: two screenshots retaken without the calculator (19 December 2026)
 
