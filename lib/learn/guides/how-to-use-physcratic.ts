@@ -16,7 +16,7 @@ export const howToUsePhyscratic: ArticleDraft = {
     { type: "paragraph", text: "Choose Problems in the sidebar. The library opens Physcratic Arena, with the Olympiad archive and Guided exercises in the other tabs. Pick a topic with the Topic buttons, or type in Find a problem. Choose Open problem on a card to start." },
     { type: "paragraph", text: "The dashboard has a Random Arena problem card. It shows a random Arena problem without using your saved attempts or personal completion marks, and Another problem swaps it for a different one. Arena is the default practice collection." },
     { type: "siteLink", href: "/dashboard?view=problems", label: "Open the problem library" },
-    { type: "image", src: `${dir}/library-topic.webp`, alt: "The problem library with the Waves topic button selected and three Physcratic Arena problem cards below the search boxes.", width: 1280, height: 1000, caption: "Pick a topic, then open a card." },
+    { type: "image", src: `${dir}/library-topic.webp`, alt: "The problem library with the Waves topic button selected and two Physcratic Arena problem cards below the search boxes, Pulses on a Stretched Cord and The Unknown Pipe.", width: 1280, height: 1000, caption: "Pick a topic, then open a card." },
 
     { type: "heading", level: 2, text: "Type your answer" },
     { type: "paragraph", text: "Each part has its own answer card with its letter. A part that only sets up its sub-parts has no box of its own. Numbers go in a plain box, with the unit next to it. Units are not converted, and a number within 1 percent counts as right. Anything with letters goes in the maths field, where you type the way you write on paper." },
