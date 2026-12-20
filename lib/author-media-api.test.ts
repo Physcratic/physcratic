@@ -157,11 +157,12 @@ test(
       fileId: string,
       owner?: string,
       revision?: string,
+      method: "GET" | "HEAD" = "GET",
     ) {
       const r = req(owner, undefined, "GET");
       const request = new Request(
         `https://physcratic.test/api${revision ? `?revision=${revision}` : ""}`,
-        r,
+        method === "HEAD" ? { method, headers: r.headers } : r,
       );
       return media("read", request, id, fileId);
     }
@@ -489,10 +490,10 @@ test(
 
         const cardOnlyRevision = await publish(content);
         const readsBeforeDenials = mock.reads;
-        for (const actor of [undefined, reader]) {
+        for (const method of ["GET", "HEAD"] as const) for (const actor of [undefined, reader]) {
           for (const revision of [undefined, cardOnlyRevision]) {
-            const denied = await read(d.problemId, card.id, actor, revision);
-            assert.equal(denied.status, 404);
+            const denied = await read(d.problemId, card.id, actor, revision, method);
+            assert.equal(denied.status, 404, `${method} ${actor ? "reader" : "guest"} ${revision ?? "default"}`);
             assert.equal(denied.headers.get("cache-control"), "private, no-store");
             assert.deepEqual(await denied.json(), { error: "File not found." });
           }
@@ -501,6 +502,7 @@ test(
         const owned = await read(d.problemId, card.id, owner);
         assert.equal(owned.status, 200);
         assert.deepEqual(Buffer.from(await owned.arrayBuffer()), png);
+        assert.equal((await read(d.problemId, card.id, owner, cardOnlyRevision, "HEAD")).status, 200);
         assert.equal((await read(d.problemId, first.id)).status, 200);
 
         let statementRevision: string | undefined;
@@ -513,6 +515,7 @@ test(
           statementRevision = await publish(shared);
           assert.equal((await read(d.problemId, card.id)).status, 200, location);
           assert.equal((await read(d.problemId, card.id, reader, statementRevision)).status, 200, location);
+          assert.equal((await read(d.problemId, card.id, reader, statementRevision, "HEAD")).status, 200, location);
           assert.equal((await read(d.problemId, card.id, undefined, cardOnlyRevision)).status, 404);
         }
 

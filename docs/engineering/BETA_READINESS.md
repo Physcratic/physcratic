@@ -1,3 +1,27 @@
+## Calculator leftovers cleaned up (20 December 2026)
+
+- **Copy.** Searched the repo for calculator, equation calculator, calc and mathjs in Learn guides, help text, onboarding, metadata, alt text and captions. No user facing sentence still promised the calculator. The `library-topic.webp` alt text in `lib/learn/guides/how-to-use-physcratic.ts` said three cards and the picture shows two, so it now says two and names them. The unrendered grading note in `lib/corpus-pilot.ts` now says isolated answer checks instead of calculator adaptations.
+- **Dead code removed.** The `calculator` scenario and the imported reader calculator steps in `scripts/measure-dashboard-browser.cjs`, which could no longer find the Equation calculator. The imported scenario now only opens the Your solution tab. The tablet step name in `ui-regressions-browser.yml` says no calculator instead of calculator spacing.
+- **Kept.** `mathjs` and `lib/plain-math.ts` stay for server grading. `runPlainMath` is now only used by `lib/plain-math.test.ts`, left alone because it is grading code.
+- **Bundle.** `/dashboard/problems/[id]` first load JS was 379 kB before #526 and is 377 kB now. This change adds nothing to the client.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+
+## Learn guide: two screenshots retaken without the calculator (19 December 2026)
+
+- **Change.** `practice-steps-feedback.webp` and `library-topic.webp` in `public/learn/how-to-use-physcratic/` were taken before the Equation calculator was removed from problem pages. Both are retaken at the same 1280 by 1000 size, crop and WebP format, light theme. The practice picture was 73,506 bytes and is now 70,776. The library picture was 59,610 bytes and is now 50,440.
+- **How.** The `GUIDE_SHOT_DIR` block of `tests/first-time-user.browser.mjs` on a local production build with a synthetic auth secret and no database. Only the two named pictures are copied in. The other pictures the script writes were not used. The data is the public Arena fixtures, so no account, name or email appears.
+- **Guide text.** Unchanged. Neither the alt text nor the caption of these two pictures mentions the calculator. The library alt text says three cards and the picture now shows two in full, which was not part of this task.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** The guide on a deployed site.
+
+## Original card pictures are owner only (19 December 2026)
+
+- **Problem.** Since #488 the picture for the card only (`content.cardImage`) is sealed in the same revision media registry as statement images. That registry is also what lets the original media route serve a published statement image to anyone. The card thumbnail is meant to be public. The original upload is not, because it can carry metadata and full resolution.
+- **Change.** `lib/author-media-api.ts` now loads the content of the requested sealed revision, or of the current published revision when no revision is given. For a statement image it serves the original to someone other than the owner only when that revision uses the file in an image block of the context, a section or a part. `hasStatementImage` in `lib/authored-first-image.ts` walks the same blocks as `firstImageBlock`. A card only original now gets the generic 404 with `private, no-store` before any storage read. The owner path and the statement PDF path are unchanged. `lib/author-media.ts` only changes a comment. The card still goes into the registry so `/card-images/` keeps serving its thumbnail, and that route is not touched.
+- **Tests.** A new case in `lib/author-media-api.test.ts` covers guests and an unrelated signed in reader with GET and HEAD, with and without a revision query, and that blob storage is never read for those denials. The owner keeps access. A real statement image in the context, a section or a part stays readable in its exact revision. An older card only revision cannot use a newer revision. Unpublishing stops guest access. Removing the `hasStatementImage` condition makes the case fail.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** The route on a deployed site. No grading, answer, schema, migration, flag, environment, CSP, header, Vercel or Neon change.
+
 ## Learn guide: visual Problem Studio tutorial (18 December 2026)
 
 - **Owner request.** More pictures and less text in How to write a problem in Problem Studio, with each feature name in bold and what it is for.

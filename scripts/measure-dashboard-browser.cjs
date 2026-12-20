@@ -15,7 +15,7 @@ const dashboard = { user: null, savedAttempts: 0, practiceAttempts: 0, solvedPro
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),args:['--no-sandbox']});
  const results=[];
  const rounds=Number(process.env.P1_ROUNDS || 1);
- const scenarios=process.env.P1_CALCULATOR==='1' ? [['calculator','/dashboard?view=problems&collection=pilot']] : [['overview','/dashboard'],['problems','/dashboard?view=problems'],['practice','/dashboard/problems/incline'],['arena','/dashboard/problems/arena-mind-the-gap'],['imported','/dashboard/problems/ipho-2025-t1']];
+ const scenarios=[['overview','/dashboard'],['problems','/dashboard?view=problems'],['practice','/dashboard/problems/incline'],['arena','/dashboard/problems/arena-mind-the-gap'],['imported','/dashboard/problems/ipho-2025-t1']];
  const selected=process.env.P1_NAMES?.split(',');
  try {
   for (let round=0;round<rounds;round++) for (const [name,path] of scenarios.filter(([name])=>!selected||selected.includes(name))) {
@@ -51,15 +51,7 @@ const dashboard = { user: null, savedAttempts: 0, practiceAttempts: 0, solvedPro
    if(name==='overview') await step('enter Problems',async()=>{await page.locator('a[href="/dashboard?view=problems"]').first().evaluate(e=>e.click());await page.getByLabel('Find a problem',{exact:true}).waitFor();});
    if(name==='problems') await step('open Arena reader',async()=>{await page.locator('#arena-results a[href^="/dashboard/problems/"]').first().evaluate(e=>e.click());await page.getByRole('tab',{name:'Problem statement',exact:true}).waitFor();});
    if(name==='imported') {
-    await step('open Your solution',async()=>{await page.getByRole('tab',{name:'Your solution',exact:true}).click();await page.getByText('Equation calculator',{exact:true}).first().waitFor();});
-    await step('open calculator',async()=>{await page.getByText('Equation calculator',{exact:true}).first().click();await page.getByLabel('Equation',{exact:true}).first().waitFor();});
-    await step('calculate',async()=>{await page.getByLabel('Equation',{exact:true}).first().fill('a = g*sin(theta)');await page.getByLabel('Variable values',{exact:true}).first().fill('g = 9.81\ntheta = pi/6');await page.getByRole('button',{name:'Calculate',exact:true}).first().click();await page.getByText('Calculated result',{exact:true}).first().waitFor();});
-   }
-   if(name==='calculator') {
-    await page.locator('#guided-results').getByRole('button',{name:/^Exercise:/}).first().click();
-    await page.getByText('Equation calculator',{exact:true}).first().waitFor();
-    await step('immediate first calculation',async()=>{await page.getByText('Equation calculator',{exact:true}).first().click();await page.getByLabel('Equation',{exact:true}).first().fill('2+2');await page.getByRole('button',{name:'Calculate',exact:true}).first().click();await page.getByText('result = 4',{exact:true}).waitFor();});
-    await step('warm calculation',async()=>{await page.getByLabel('Equation',{exact:true}).first().fill('2+3');await page.getByRole('button',{name:'Calculate',exact:true}).first().click();await page.getByText('result = 5',{exact:true}).waitFor();});
+    await step('open Your solution',async()=>{await page.getByRole('tab',{name:'Your solution',exact:true}).click();await page.getByRole('tab',{name:'Your solution',exact:true,selected:true}).waitFor();});
    }
    assert.deepEqual(errors, [], name);
    results.push({name,path,round,initial,milestones,perf,elapsedMs:Date.now()-start,errors});
