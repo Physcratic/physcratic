@@ -15,7 +15,6 @@
 - **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
 - **Not checked.** Production itself and real devices. No copy, schema, flag, environment or provider change.
 
-
 ## Learn guide: two screenshots retaken without the calculator (19 December 2026)
 
 - **Change.** `practice-steps-feedback.webp` and `library-topic.webp` in `public/learn/how-to-use-physcratic/` were taken before the Equation calculator was removed from problem pages. Both are retaken at the same 1280 by 1000 size, crop and WebP format, light theme. The practice picture was 73,506 bytes and is now 70,776. The library picture was 59,610 bytes and is now 50,440.
