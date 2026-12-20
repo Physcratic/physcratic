@@ -3,7 +3,8 @@
 // session check that failed ("Account didn't load." and Retry).
 // - Top bar: on the home page, the library, the archive and a topic page, at 375, 640, 768, 1023 and 1440, light and dark, in
 //   every account state: nothing scrolls sideways, the bar is no wider than the window, the breadcrumb is never under the
-//   buttons, every control is at least 44px tall, and a failed check still shows its message and a Retry account button
+//   buttons, no top bar control overlaps another (768), no label is cut short with an ellipsis (also 900 and 1040), every control is
+//   at least 44px tall and wide, and a failed check still shows its message and a Retry account button
 //   (an icon button with that name between 640 and 1023px, where the breadcrumb steps aside).
 // - Arena problem page: no Equation calculator (removed 18 December 2026) and nothing scrolls sideways.
 // - A unit written in LaTeX shows its symbol (kΩ, not k\Omega). Typing asinh and asin in an answer box gives one function.
@@ -52,7 +53,17 @@ function measureHeader() {
     sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     header: header.scrollWidth - document.documentElement.clientWidth,
     under: crumbs.length ? Math.max(...crumbs.map((e) => e.getBoundingClientRect().right)) - right.left : -1,
-    short: controls.map((e) => ({ name: e.getAttribute("aria-label") || e.textContent.trim(), h: e.getBoundingClientRect().height })).filter((c) => c.h < 44),
+    short: controls.map((e) => ({ name: e.getAttribute("aria-label") || e.textContent.trim(), h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width })).filter((c) => c.h < 44 || c.w < 44),
+    cut: [...header.querySelectorAll("a, button, span, p")].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== "visible").map((e) => e.textContent.trim()),
+    overlap: (() => {
+      const boxes = controls.map((e) => ({ name: e.getAttribute("aria-label") || e.textContent.trim(), r: e.getBoundingClientRect() }));
+      const hit = [];
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].r, b = boxes[j].r;
+        if (a.right - b.left > 1 && b.right - a.left > 1 && a.bottom - b.top > 1 && b.bottom - a.top > 1) hit.push(`${boxes[i].name} and ${boxes[j].name}`);
+      }
+      return hit;
+    })(),
     message: status ? { visible: status.getClientRects().length > 0 && !status.classList.contains("sr-only"), lines: Math.round(status.getBoundingClientRect().height / parseFloat(getComputedStyle(status).lineHeight)) } : null,
   };
 }
@@ -61,7 +72,7 @@ const widest = {};
 try {
   // The top bar.
   for (const [state, handler] of Object.entries(states)) {
-    for (const width of [375, 640, 768, 1023, 1440]) {
+    for (const width of [375, 640, 768, 900, 1023, 1040, 1440]) {
       for (const theme of ["light", "dark"]) {
         const { context, page, errors } = await newPage(width, theme, handler);
         for (const path of pages) {
@@ -73,7 +84,9 @@ try {
           ok(m.sideways <= 0, `${where}: the page scrolls sideways by ${m.sideways}px`);
           ok(m.header <= 0, `${where}: the top bar is ${m.header}px wider than the window`);
           ok(m.under <= 0, `${where}: the breadcrumb runs ${m.under}px under the buttons`);
-          ok(m.short.length === 0, `${where}: controls under 44px tall ${JSON.stringify(m.short)}`);
+          ok(m.short.length === 0, `${where}: controls under 44px tall or wide ${JSON.stringify(m.short)}`);
+          ok(m.overlap.length === 0, `${where}: top bar controls overlap ${JSON.stringify(m.overlap)}`);
+          ok(m.cut.length === 0, `${where}: a label is cut short ${JSON.stringify(m.cut)}`);
           if (state === "check failed" && width >= 640) {
             ok(m.message?.visible, `${where}: the failed check shows its message, not only a button`);
             if (width >= 1024) ok(m.message?.lines === 1, `${where}: on a desktop the message stays on one line`);
