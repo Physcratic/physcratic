@@ -192,6 +192,16 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       topics: ["Mechanics", "Rotational dynamics", "Orbital mechanics and gravitation", "Electricity and magnetism", "Thermodynamics", "Oscillations", "Waves", "Optics", "Modern physics", "Special relativity"],
       topicsNote: "The order adapts to your strengths, weak spots and competition date.",
     },
+    sampleClass: {
+      title: "See a real class",
+      text: `This is session 8 of our Intermediate class, on wave equations. It is the full ${classHours} hour session, so you can skip to any part with the seek bar.`,
+      posterLabel: "Olympiad Intermediate, session 8",
+      posterTitle: "Wave equations",
+      posterLength: `Full session, ${classHours} hours`,
+      fullLabel: "Watch the full session",
+      shortClipLabel: "Watch the 3 minute highlight",
+      note: "Opens in Google Drive in a new tab.",
+    },
     scheduling: {
       title: "No fixed timetable",
       text: `During the consultation, tell us when you are usually free, with your time zone. We look for up to ${maxStudents - 1} other students whose free time overlaps with yours, at a similar level and with a compatible language. Then we set the class at a time that suits everyone.`,
@@ -339,4 +349,22 @@ export function buildCoachingContent(list: readonly Medallist[]) {
 
 export const content = buildCoachingContent(defaultMedallists);
 export const coachCount = content.coaches.coachCount;
+
+/** The recording of a real class: session 8 of the Intermediate class, the full session on Google Drive. */
+export const sampleClassFullUrl = "https://drive.google.com/file/d/1jCJyWVvp6RqnqZfCZGQo3SsDUVfd5Rnn/view?usp=drive_link";
+/** A 3 minute cut of the same class. Empty until it exists. While it is empty its button is not rendered at all. */
+export const sampleClassShortClipUrl: string = "";
+
+/** Every outside link on /coaching opens in a new tab and passes no opener and no referrer. */
+export const newTabLinkProps = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+export type SampleClassLink = { key: "full" | "shortClip"; href: string; label: string; target: "_blank"; rel: "noopener noreferrer" };
+
+/** The links under the sample class poster, in order. A link with an empty URL is left out. */
+export function sampleClassLinks(fullUrl: string = sampleClassFullUrl, shortClipUrl: string = sampleClassShortClipUrl): SampleClassLink[] {
+  const links: SampleClassLink[] = [];
+  if (fullUrl.trim()) links.push({ key: "full", href: fullUrl.trim(), label: content.sampleClass.fullLabel, ...newTabLinkProps });
+  if (shortClipUrl.trim()) links.push({ key: "shortClip", href: shortClipUrl.trim(), label: content.sampleClass.shortClipLabel, ...newTabLinkProps });
+  return links;
+}
 export const countryCount = content.coaches.countryCount;
