@@ -1,6 +1,6 @@
 # Adding a Physcratic Guides edition
 
-One edition changes three things: its PDF, its cover and its record in `lib/guides/editions.ts`. No other file. The hub, the edition page, the reader and the Learn panel pick it up from the record.
+One edition changes three things: its PDF, its cover and its record in `lib/guides/editions.ts`. No other file. The hub, the edition page, the reader and the Learn panel pick it up from the record. The series credit and its Meet the coaches link appear on the edition page automatically from `lib/guides/credits.ts`, so write no credit or names in the record.
 
 1. **PDF.** Put it at `public/guides/<slug>/<name>-<version>.pdf`, for example `public/guides/classical-mechanics/classical-mechanics-v1.0.pdf`. The slug is the one already in the record. The name uses only letters, digits, spaces and `. _ -`, and ends with the version.
 2. **Metadata.** Run `pdfinfo <file>` and `exiftool -a -G1 <file>`. Look at Author, Creator, Producer, Title, Subject, Keywords and any XMP. Remove personal names, user names and file paths, for example with `exiftool -all:all= -overwrite_original <file>` then `qpdf --linearize --replace-input <file>`. Check again. Do not change the content of the PDF.

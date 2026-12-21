@@ -73,6 +73,16 @@ async function axe(page, tag) {
   ok(violations.length === 0, `${tag}: axe violations\n${violations.join("\n")}`);
 }
 
+async function credit(page, tag) {
+  const block = page.locator("main [data-guides-credit]");
+  ok(await block.count() === 1, `${tag}: one series credit`);
+  ok((await block.innerText()).includes("Written with contributions from International Physics Olympiad (IPhO) medallists of team Physcratic."), `${tag}: credit text`);
+  const link = block.getByRole("link", { name: "Meet the coaches" });
+  ok(await link.getAttribute("href") === "/coaching#tutors", `${tag}: credit links to the coaches`);
+  const look = await link.evaluate((a) => { const s = getComputedStyle(a); const body = getComputedStyle(a.closest("section").querySelector("p")); const r = a.getBoundingClientRect(); return { underline: s.textDecorationLine.includes("underline"), coloured: s.color !== body.color, w: r.width, h: r.height }; });
+  ok(look.underline && look.coloured && look.w >= 44 && look.h >= 44, `${tag}: credit link coloured, underlined and 44 by 44 (${JSON.stringify(look)})`);
+}
+
 async function common(page, tag, theme) {
   ok(await page.getByRole("heading", { level: 1 }).count() === 1, `${tag}: one h1`);
   ok(await page.locator("html.dark").count() === (theme === "dark" ? 1 : 0), `${tag}: theme is ${theme}`);
@@ -99,6 +109,15 @@ try {
   for (const slug of ["mathematical-prerequisites", "experimental-physics", "no-such-edition"]) ok((await fetch(`${origin}/guides/${slug}`)).status === 404, `/guides/${slug} is a 404`);
   ok((await fetch(`${origin}${FIXTURE}`)).status === (withFixture ? 200 : 404), `fixture page ${withFixture ? "exists in the test build" : "is a 404"}`);
 
+  // The credit link resolves to the coaching page and its tutors section.
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    ok((await page.goto(`${origin}/coaching#tutors`, { waitUntil: "domcontentloaded" })).status() === 200, "/coaching answers 200");
+    ok(await page.locator("#tutors").count() === 1, "/coaching has the tutors section");
+    await context.close();
+  }
+
   for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
     const context = await browser.newContext({ viewport: { width, height: 844 } });
     await context.addInitScript((value) => { try { localStorage.setItem("theme", value); } catch {} }, theme);
@@ -123,6 +142,7 @@ try {
     ok(await page.locator("main ol > li", { hasText: "Available" }).count() === (withFixture ? 1 : 0), `${tag}: available cards`);
     ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === (withFixture ? 1 : 0), `${tag}: Download PDF only on an available card`);
     ok((await page.locator("main ol > li").first().innerText()).includes("Mathematical Prerequisites"), `${tag}: edition 1 first`);
+    await credit(page, tag);
     await common(page, tag, theme);
     await shot("guides-hub");
 
@@ -175,6 +195,9 @@ try {
         ok(await bar.getByRole("link", { name: "Download PDF" }).isVisible(), `${tag}: Download PDF in the bottom bar`);
       } else ok(position.position === "static", `${tag}: toolbar in the page on a desktop`);
 
+      await credit(page, tag);
+      const order = await page.locator("main h2").allInnerTexts();
+      ok(order.indexOf("Who it is for") < order.indexOf("Credits") && order.indexOf("Credits") < order.indexOf("Practise and report"), `${tag}: credit after who it is for, before practise`);
       await common(page, tag, theme);
       await shot("edition-page");
       if (width === 390) { await page.locator("nav[data-mobile-bar]").scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollTo(0, 560)); await shot("edition-page-screen", false); }

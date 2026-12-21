@@ -18,6 +18,7 @@ import {
   type GuideEdition,
 } from "./guides/editions";
 import { FIXTURE_FLAG, fixtureEdition, guidesFixtureEnabled } from "./guides/fixture";
+import { GUIDES_CREDIT } from "./guides/credits";
 import { chapterAt, clampPage, pageFromHash, parsePageInput } from "./pdf-reader";
 
 const root = process.cwd();
@@ -151,6 +152,14 @@ test("the Learn hub no longer calls the product articles Physcratic guides", () 
 });
 
 // Page and reader copy is scanned by lib/copy-rules.test.ts, which covers every JSX text and string in app/ and components/.
+
+test("the series credit is the owner's text, links to the coaches and has no banned punctuation", () => {
+  assert.equal(GUIDES_CREDIT.text, "Written with contributions from International Physics Olympiad (IPhO) medallists of team Physcratic.");
+  assert.deepEqual(GUIDES_CREDIT.link, { label: "Meet the coaches", href: "/coaching#tutors" });
+  for (const text of [GUIDES_CREDIT.text, GUIDES_CREDIT.link.label]) assert.doesNotMatch(text, BANNED);
+  // The anchor the link lands on.
+  assert.match(readFileSync(join(root, "components/coaching/coaching-tutors.tsx"), "utf8"), /id="tutors"/);
+});
 
 test("formatting helpers", () => {
   assert.equal(formatBytes(235951), "236 KB");

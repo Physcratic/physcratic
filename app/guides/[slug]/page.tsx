@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FeedbackLink } from "@/components/feedback-link";
 import { PdfReader } from "@/components/pdf/pdf-reader";
+import { GuidesCredit } from "@/components/guides/guides-credit";
 import { StatusLabel } from "@/components/guides/status-label";
 import { availableEditions, editionPageTitle, findAvailableEdition, formatBytes, formatGuideDate, guidesPath } from "@/lib/guides/editions";
 import { baseOpenGraph } from "@/lib/site";
@@ -109,6 +110,8 @@ export default async function EditionPage({ params }: { params: Params }) {
           </div>
         )}
       </section>
+
+      <GuidesCredit />
 
       <section aria-labelledby="next" className="flex flex-col gap-2">
         <h2 id="next" className="text-xl font-semibold tracking-tight">Practise and report</h2>

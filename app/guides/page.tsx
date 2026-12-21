@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GuidesCredit } from "@/components/guides/guides-credit";
 import { StatusLabel } from "@/components/guides/status-label";
 import { GUIDES_DESCRIPTION, GUIDES_TITLE, formatBytes, guideEditions, guidesPath, type GuideEdition } from "@/lib/guides/editions";
 import { baseOpenGraph } from "@/lib/site";
@@ -71,6 +72,9 @@ export default function GuidesPage() {
           </li>
         ))}
       </ol>
+      <div className="mt-8">
+        <GuidesCredit />
+      </div>
     </>
   );
 }
