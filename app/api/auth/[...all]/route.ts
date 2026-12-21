@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { forumsQualificationAuthRequest } from "@/lib/forums-qualification";
 import { toNextJsHandler } from "better-auth/next-js";
 import { readRequestBytes, RequestBodyTimeoutError } from "@/lib/submission-request";
 
@@ -10,6 +11,7 @@ function authError(message: string, status: number) {
 }
 
 export async function GET(request: Request) {
+  if (!forumsQualificationAuthRequest(request)) return authError("Account service unavailable.", 404);
   try {
     const response = await handlers.GET(request);
     return response.status >= 500 ? authError("Account service temporarily unavailable.", 503) : response;
@@ -19,6 +21,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!forumsQualificationAuthRequest(request)) return authError("Account service unavailable.", 404);
   try {
     const body = request.body ? await readRequestBytes(request, 16384) : undefined;
     const response = await handlers.POST(new Request(request.url, { method: request.method, headers: new Headers(request.headers), body: body as BodyInit | undefined }));

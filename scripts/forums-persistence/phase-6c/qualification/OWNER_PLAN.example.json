@@ -1,0 +1,40 @@
+{
+  "mode": "protected-synthetic-only",
+  "migration": {
+    "number": "0035",
+    "id": "0035_forums_persistence",
+    "baselineCommit": "32b91b024c658162eeb63a9244129553cad02338",
+    "candidateCommit": null,
+    "candidateTree": null,
+    "targetPredecessorSha256": null
+  },
+  "neon": {
+    "projectName": "physcratic-forums-qualification",
+    "projectId": null,
+    "sourceBranchId": null,
+    "sourceDatabase": "forums_qualification",
+    "sourceDatabaseOid": null,
+    "sourceDirectHost": null,
+    "sourcePooledHost": null,
+    "restoreBranchId": null,
+    "restoreDatabase": "forums_qualification_restore",
+    "restoreDatabaseOid": null,
+    "restoreDirectHost": null
+  },
+  "vercel": {
+    "projectName": "physcratic-forums-qualification",
+    "projectId": null,
+    "previewRef": null,
+    "approvedSha": null,
+    "offDeploymentId": null,
+    "protectedDeploymentId": null,
+    "immutableHost": null
+  },
+  "approval": {
+    "resourceBudgetRef": null,
+    "writerRosterAndFenceRef": null,
+    "checkpointAndIndependentCustodyRef": null,
+    "protectedTesterRosterRef": null,
+    "teardownAndRetainedObligationsRef": null
+  }
+}

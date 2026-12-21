@@ -84,6 +84,7 @@ type Options = {
   user: (request: Request) => Promise<ForumSession | null | undefined>;
   origin: string;
   cursorSecret: string;
+  schema?: "forum_fixture" | "forum_persistence";
   writes?: boolean;
   ip?: (request: Request) => string;
   admit?: (kind: ForumWork, network: string | null, actor: string | null) => Promise<void>;
@@ -124,12 +125,12 @@ export function forumAccountMatch(secret: string, userId: string, sessionId?: st
 }
 
 // The built loopback App Router and fixture harness supply the restricted LOGIN and session binding.
-export function createForumPersistenceApi({ pool, user, origin, cursorSecret, writes = false, ip = trustedCommentIp, admit, work, authorize, admitAccount }: Options) {
+export function createForumPersistenceApi({ pool, user, origin, cursorSecret, schema = "forum_fixture", writes = false, ip = trustedCommentIp, admit, work, authorize, admitAccount }: Options) {
   const query = async <Result>(operation: Query, args: unknown[], actor?: ForumSession): Promise<Result> => {
     if (actor && authorize) return await authorize(operation, args, actor) as Result;
     if (actor) args = [actor.id, ...args];
     const parameters = args.map((_, index) => "$" + (index + 1)).join(",");
-    const config = { text: `SELECT forum_fixture.${operation}(${parameters}) AS value`, values: args, query_timeout: 6000 };
+    const config = { text: `SELECT ${schema}.${operation}(${parameters}) AS value`, values: args, query_timeout: 6000 };
     const kind: ForumWork = operation === "viewer" || operation === "moderation_read" ? "private"
       : operation === "feed" || operation === "thread" || operation === "replies" ? "public" : "mutation";
     const execute = (db: Pick<Pool, "query">) => db.query<{ value: Result }>(config);

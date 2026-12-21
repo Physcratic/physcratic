@@ -1,6 +1,7 @@
 import "server-only";
 import type { PoolConfig } from "pg";
 import { isAuthoringStaging } from "./authoring-staging";
+import { forumsQualificationConfig } from "./forums-qualification";
 
 class StagingDatabaseConfigurationError extends Error {
   constructor(code: string) {
@@ -14,6 +15,12 @@ class StagingDatabaseConfigurationError extends Error {
 // Unused aliases still expose credentials to the process and operator tooling.
 // In the authoring Preview they must be absent/empty, not merely ignored.
 export function runtimeDatabaseOptions(env: Record<string, string | undefined> = process.env): PoolConfig {
+  if (env.FORUMS_QUALIFICATION_ENABLED === "true") {
+    const qualification = forumsQualificationConfig(env);
+    if (!qualification) throw new Error("Forum qualification database is unavailable.");
+    // The pooler enforces per-LOGIN server settings without startup parameters.
+    return { connectionString: qualification.auth.url, query_timeout: 6000 };
+  }
   if (!isAuthoringStaging(env)) return { connectionString: env.DATABASE_URL };
   const fail = (code: string) => new StagingDatabaseConfigurationError(code);
   try {
