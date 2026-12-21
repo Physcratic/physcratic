@@ -3,6 +3,7 @@ import { authoredSeoEnabled } from "../authored-discovery";
 import { communityShardSize, readCommunityPage, type CommunityEntry } from "../authored-discovery-server";
 import { openDiscoveryCursor, sealDiscoveryCursor } from "./discovery-cursor";
 import { sitemapXml } from "./discovery-xml";
+import { llmsOffCacheControl } from "./discovery-off-cache";
 
 export const liveDiscoveryHeaders = { "Cache-Control": "private, no-store" };
 export const unavailableMessage = "Community discovery is temporarily unavailable.\n";
@@ -81,7 +82,11 @@ export async function communityText(base: string, after: string | null, budget: 
 }
 
 export async function withCommunityText(staticText: string, base: string, totalBytes: number, count: number) {
-  if (!authoredSeoEnabled()) return textResponse(staticText, 200, false);
+  if (!authoredSeoEnabled()) {
+    return new Response(staticText, {
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": llmsOffCacheControl },
+    });
+  }
   const community = await communityText(base, null, totalBytes - Buffer.byteLength(staticText), count);
   return textResponse(staticText + (community ?? `\n${unavailableMessage}Retry at ${base}/llms-community.txt\n`));
 }
