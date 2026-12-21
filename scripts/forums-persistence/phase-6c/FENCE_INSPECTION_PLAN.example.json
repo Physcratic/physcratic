@@ -1,0 +1,11 @@
+{
+  "Mode": null,
+  "Host": null,
+  "Port": 5432,
+  "InspectionDatabase": null,
+  "InspectionLogin": null,
+  "TargetDatabase": null,
+  "TargetOid": null,
+  "TargetOwner": null,
+  "ServerVersion": 180007
+}
