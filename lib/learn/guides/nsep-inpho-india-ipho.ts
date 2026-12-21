@@ -16,7 +16,7 @@ export const indiaPhysicsSelection: ArticleDraft = {
     { id: "enrol", title: "National Standard Examination 2026 booklet", url: `${iapt}/wp-content/uploads/NSE-2026-Booklet.pdf`, publisher: "IAPT", accessed: "2026-12-20" },
     { id: "nsep", title: "2026 NSEP paper and instructions", url: `${iapt}/wp-content/uploads/NSEP-2026-Set-61.pdf`, publisher: "IAPT", accessed: "2026-12-20" },
     { id: "syllabus", title: "NSEP and INPhO syllabus", url: `${hbcse}/syllabus/`, publisher: "HBCSE", accessed: "2026-12-20" },
-    { id: "inpho-archive", title: "HBCSE past papers and model solutions", url: `${hbcse}/past-papers-sample-questions/`, publisher: "HBCSE", accessed: "2026-12-20" },
+    { id: "inpho-archive", title: "HBCSE past papers and sample questions", url: `${hbcse}/past-papers-sample-questions/`, publisher: "HBCSE", accessed: "2026-12-20" },
     { id: "inpho-2026", title: "Science Olympiad 2025-2026 page, with the 2026 INPhO papers", url: `${hbcse}/science-olympiad-2025-2026/`, publisher: "HBCSE", accessed: "2026-12-20" },
   ],
   body: [
