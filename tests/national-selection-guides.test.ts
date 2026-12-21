@@ -71,7 +71,7 @@ test("the existing renderer and discovery registry accept all five guides after 
         const html = renderToStaticMarkup(await Page(props));
         assert.match(html, /"@type":"Article"/);
         assert.match(html, /"@type":"BreadcrumbList"/);
-        assert.doesNotMatch(html, /The numbers in square brackets in the text match this list/);
+        assert.match(html, /The numbers in square brackets in the text match this list/);
         assert.doesNotMatch(html, /Tips reviewed by an IPhO medallist/);
         for (const source of draft.sources) assert.ok(html.includes(source.url));
       }
