@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BookOpen, GraduationCap, LayoutGrid, Library, Menu, Settings } from "lucide-react";
+import { BookOpen, FileText, GraduationCap, LayoutGrid, Library, Menu, Settings } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -31,6 +31,9 @@ export function LearnHeader() {
           </Button>
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <Link href="/learn">Learn</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+            <Link href="/guides">Guides</Link>
           </Button>
           <Button
             asChild
@@ -68,6 +71,10 @@ export function LearnHeader() {
                   <Link href="/learn" onClick={() => setOpen(false)} className={rowClass}>
                     <BookOpen className="size-[18px]" aria-hidden="true" />
                     Learn
+                  </Link>
+                  <Link href="/guides" onClick={() => setOpen(false)} className={rowClass}>
+                    <FileText className="size-[18px]" aria-hidden="true" />
+                    Guides
                   </Link>
                   <Link href="/dashboard" onClick={() => setOpen(false)} className={rowClass}>
                     <LayoutGrid className="size-[18px]" aria-hidden="true" />

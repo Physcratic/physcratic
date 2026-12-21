@@ -1,0 +1,183 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+import {
+  EDITIONS,
+  GUIDES_DESCRIPTION,
+  GUIDES_TITLE,
+  availableEditions,
+  editionPageTitle,
+  findAvailableEdition,
+  formatBytes,
+  formatGuideDate,
+  guideEditions,
+  nextEdition,
+  type AvailableEdition,
+  type GuideEdition,
+} from "./guides/editions";
+import { FIXTURE_FLAG, fixtureEdition, guidesFixtureEnabled } from "./guides/fixture";
+import { chapterAt, clampPage, pageFromHash, parsePageInput } from "./pdf-reader";
+
+const root = process.cwd();
+const TEMPLATE = " | Physcratic";
+const BANNED = /[\u2014\u2013;\u00b7\u2022\u2027\u2219]/;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const FILE_NAME = /^[A-Za-z0-9 ._-]+$/;
+const OWNER_TITLES = [
+  "Mathematical Prerequisites",
+  "Classical Mechanics",
+  "Oscillations and Waves",
+  "Electricity and Magnetism",
+  "Thermodynamics",
+  "Optics",
+  "Relativity and Modern Physics",
+  "Experimental Physics",
+];
+
+/** Public files of real editions are under public/. The fixture's live only under tests/fixtures. */
+function fileFor(edition: AvailableEdition, path: string): string {
+  return edition === fixtureEdition ? join(root, "tests/fixtures", path) : join(root, "public", path);
+}
+
+function visibleStrings(edition: GuideEdition): string[] {
+  const strings = [edition.title, edition.topics, editionPageTitle(edition)];
+  if (edition.status === "available") {
+    strings.push(edition.version, edition.summary, edition.audience, edition.cover.alt, ...edition.prerequisites, ...edition.chapters.map((c) => c.title));
+  }
+  return strings;
+}
+
+function pdfPages(file: string): number {
+  const info = execFileSync("pdfinfo", [file], { encoding: "utf8" });
+  return Number(/^Pages:\s+(\d+)/m.exec(info)?.[1]);
+}
+
+const hasPdfinfo = (() => { try { execFileSync("pdfinfo", ["-v"], { stdio: "pipe" }); return true; } catch { return false; } })();
+
+function checkRecord(edition: GuideEdition) {
+  assert.ok(Number.isInteger(edition.number) && edition.number >= 1, `${edition.slug}: number`);
+  assert.match(edition.slug, SLUG, `${edition.slug}: slug is lower case with hyphens`);
+  assert.ok((editionPageTitle(edition) + TEMPLATE).length < 60, `${edition.slug}: page title under 60`);
+  assert.ok(edition.topics.length > 0, `${edition.slug}: topics`);
+  for (const text of visibleStrings(edition)) assert.doesNotMatch(text, BANNED, `${edition.slug}: banned punctuation in "${text}"`);
+  if (edition.status !== "available") {
+    assert.deepEqual(Object.keys(edition).sort(), ["number", "slug", "status", "title", "topics"], `${edition.slug}: coming soon holds only its basics`);
+    return;
+  }
+  assert.match(edition.version, /^v\d+\.\d+$/, `${edition.slug}: version`);
+  assert.match(edition.updated, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(!Number.isNaN(Date.parse(edition.updated)));
+  assert.ok(edition.summary.length > 0 && edition.summary.length < 155, `${edition.slug}: summary under 155`);
+  assert.ok(edition.audience.length > 0 && !edition.audience.includes("\n"), `${edition.slug}: one line audience`);
+  const name = edition.pdf.split("/").pop() ?? "";
+  assert.ok(edition.pdf.startsWith(`/guides/${edition.slug}/`), `${edition.slug}: PDF under /guides/<slug>/`);
+  assert.match(name, FILE_NAME, `${edition.slug}: PDF file name characters`);
+  assert.ok(name.endsWith(`-${edition.version}.pdf`), `${edition.slug}: PDF name ends with the version`);
+  assert.equal(edition.cover.src, `/guides/${edition.slug}/cover.webp`);
+  assert.equal(edition.cover.width, 1280);
+  assert.ok(edition.cover.alt.split(/\s+/).length >= 6, `${edition.slug}: cover alt says what it shows`);
+  let last = 0;
+  for (const chapter of edition.chapters) {
+    assert.ok(chapter.page > last && chapter.page <= edition.pages, `${edition.slug}: chapters in page order inside the PDF`);
+    last = chapter.page;
+  }
+  const pdf = fileFor(edition, edition.pdf);
+  assert.ok(existsSync(pdf), `${edition.slug}: PDF exists at ${pdf}`);
+  assert.equal(statSync(pdf).size, edition.bytes, `${edition.slug}: recorded size matches the file`);
+  assert.equal(readFileSync(pdf).subarray(0, 5).toString("latin1"), "%PDF-");
+  if (hasPdfinfo) assert.equal(pdfPages(pdf), edition.pages, `${edition.slug}: recorded pages match the file`);
+  const cover = fileFor(edition, edition.cover.src);
+  assert.ok(existsSync(cover), `${edition.slug}: cover exists`);
+  assert.ok(statSync(cover).size < 200_000, `${edition.slug}: cover under 200 KB`);
+  assert.equal(readFileSync(cover).subarray(8, 12).toString("latin1"), "WEBP");
+}
+
+test("the eight owner editions, in order, with the owner's titles and slugs", () => {
+  assert.deepEqual(EDITIONS.map((e) => e.title), OWNER_TITLES);
+  assert.deepEqual(EDITIONS.map((e) => e.number), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(EDITIONS.map((e) => e.slug), [
+    "mathematical-prerequisites", "classical-mechanics", "oscillations-and-waves", "electricity-and-magnetism",
+    "thermodynamics", "optics", "relativity-and-modern-physics", "experimental-physics",
+  ]);
+  assert.equal(new Set(EDITIONS.map((e) => e.slug)).size, EDITIONS.length);
+});
+
+test("every production record is valid", () => {
+  for (const edition of EDITIONS) checkRecord(edition);
+});
+
+test("production has zero available editions and no fixture", () => {
+  assert.deepEqual(availableEditions({}), []);
+  assert.equal(guideEditions({}).length, 8);
+  assert.equal(findAvailableEdition("fixture-edition", {}), undefined);
+  assert.equal(findAvailableEdition("mathematical-prerequisites", {}), undefined);
+  assert.equal(nextEdition({})?.slug, "mathematical-prerequisites");
+});
+
+test("the fixture joins only a flagged build off Vercel", () => {
+  assert.equal(guidesFixtureEnabled({}), false);
+  assert.equal(guidesFixtureEnabled({ [FIXTURE_FLAG]: "true" }), false);
+  assert.equal(guidesFixtureEnabled({ [FIXTURE_FLAG]: "1", VERCEL: "1" }), false);
+  assert.equal(guidesFixtureEnabled({ [FIXTURE_FLAG]: "1", VERCEL_ENV: "production" }), false);
+  assert.equal(guidesFixtureEnabled({ [FIXTURE_FLAG]: "1", VERCEL_ENV: "preview" }), false);
+  const env = { [FIXTURE_FLAG]: "1" };
+  assert.deepEqual(availableEditions(env).map((e) => e.slug), ["fixture-edition"]);
+  assert.equal(guideEditions(env).length, 9);
+});
+
+test("the fixture record is valid and matches its 150 page PDF and cover", () => {
+  checkRecord(fixtureEdition);
+  assert.equal(fixtureEdition.pages, 150);
+  assert.ok(!existsSync(join(root, "public/guides/fixture-edition")), "the fixture is never under public");
+});
+
+test("hub copy fits search limits and has no banned punctuation", () => {
+  assert.ok((GUIDES_TITLE + TEMPLATE).length < 60);
+  assert.ok(GUIDES_DESCRIPTION.length < 155);
+  for (const text of [GUIDES_TITLE, GUIDES_DESCRIPTION]) assert.doesNotMatch(text, BANNED);
+});
+
+test("the Learn hub no longer calls the product articles Physcratic guides", () => {
+  const source = readFileSync(join(root, "app/learn/page.tsx"), "utf8");
+  const title = /const TITLE = "([^"]+)"/.exec(source)?.[1] ?? "";
+  const description = /const DESCRIPTION =\s*"([^"]+)"/.exec(source)?.[1] ?? "";
+  assert.ok(title && description);
+  assert.doesNotMatch(`${title} ${description}`, /Physcratic guides/);
+  assert.ok((title + TEMPLATE).length < 60);
+  assert.ok(description.length < 155);
+  for (const text of [title, description]) assert.doesNotMatch(text, BANNED);
+});
+
+// Page and reader copy is scanned by lib/copy-rules.test.ts, which covers every JSX text and string in app/ and components/.
+
+test("formatting helpers", () => {
+  assert.equal(formatBytes(235951), "236 KB");
+  assert.equal(formatBytes(4_200_000), "4.2 MB");
+  assert.equal(formatBytes(10), "1 KB");
+  assert.equal(formatGuideDate("2026-12-21"), "21 December 2026");
+});
+
+test("reader page logic", () => {
+  assert.equal(clampPage(0, 150), 1);
+  assert.equal(clampPage(151, 150), 150);
+  assert.equal(clampPage(7.9, 150), 7);
+  assert.equal(clampPage(500, null), 500);
+  assert.equal(clampPage(Number.NaN, 10), 1);
+  assert.equal(parsePageInput(" 137 ", 150), 137);
+  assert.equal(parsePageInput("151", 150), null);
+  assert.equal(parsePageInput("0", 150), null);
+  assert.equal(parsePageInput("1e2", 150), null);
+  assert.equal(parsePageInput("-3", 150), null);
+  assert.equal(parsePageInput("", 150), null);
+  assert.equal(parsePageInput("42", null), 42);
+  assert.equal(pageFromHash("#page=12"), 12);
+  assert.equal(pageFromHash("#page=0"), null);
+  assert.equal(pageFromHash("#chapters"), null);
+  const chapters = [{ page: 3 }, { page: 12 }, { page: 30 }];
+  assert.equal(chapterAt(chapters, 1), null);
+  assert.equal(chapterAt(chapters, 3), 0);
+  assert.equal(chapterAt(chapters, 29), 1);
+  assert.equal(chapterAt(chapters, 150), 2);
+});

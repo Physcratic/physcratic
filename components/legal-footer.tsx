@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-md text-accent-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex min-h-11 min-w-11 items-center rounded-md text-accent-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** The Privacy and Terms links. Server rendered with no script, so the row is in the first paint. */
 export function LegalLinks({ terms = true, className }: { terms?: boolean; className?: string }) {

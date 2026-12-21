@@ -1,0 +1,221 @@
+// Physcratic Guides on a local production build, no database:
+//   PHYSCRATIC_GUIDES_FIXTURE=1 pnpm build && pnpm exec next start -p 3100 -H 127.0.0.1
+//   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 GUIDES_FIXTURE=1 SHOT_DIR=/some/dir node tests/guides.browser.mjs
+// At 390 and 1280 in light and dark, on the hub, the Learn hub and (with GUIDES_FIXTURE=1) the fixture edition page:
+// one h1, no sideways scroll, every control at least 44 by 44, links coloured and underlined, keyboard focus visible
+// and axe with zero violations. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
+// Open and Download links. The fixture PDF and cover live in tests/fixtures/guides and are served here by request
+// routing, because they are never in public/. Without GUIDES_FIXTURE the test checks that the build has no available
+// edition and no fixture page.
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const require = process.env.AUTHORING_BROWSER_TOOLS
+  ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, "package.json"))
+  : createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const { default: AxeBuilder } = require("@axe-core/playwright");
+const origin = process.env.BROWSER_TEST_ORIGIN || "http://127.0.0.1:3000";
+assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
+const withFixture = process.env.GUIDES_FIXTURE === "1";
+const shotDir = process.env.SHOT_DIR;
+if (shotDir) mkdirSync(shotDir, { recursive: true });
+const fixtureDir = new URL("./fixtures/guides/fixture-edition/", import.meta.url);
+const FIXTURE = "/guides/fixture-edition";
+const PDF = `${FIXTURE}/fixture-handout-v0.1.pdf`;
+
+let checks = 0;
+const ok = (value, message) => { assert.ok(value, message); checks++; };
+
+/** Runs in the page. Every visible control in the page, with its size, focus style and link styling. */
+function audit() {
+  const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 1 && r.height > 1 && s.visibility !== "hidden" && s.display !== "none" && !el.closest(".sr-only"); };
+  const controls = [...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, summary, [tabindex='0']")].filter(visible);
+  // A stretched link's ::after covers its card, so the card is the tap target.
+  const target = (el) => (getComputedStyle(el, "::after").position === "absolute" && el.offsetParent ? el.offsetParent : el).getBoundingClientRect();
+  const small = controls.filter((el) => { const r = target(el); return r.height < 43.5 || r.width < 43.5; })
+    .map((el) => `${el.tagName} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
+  const plain = [...document.querySelectorAll("main a[href]")].filter(visible).filter((a) => !a.hasAttribute("data-control"))
+    .filter((a) => !getComputedStyle(a).textDecorationLine.includes("underline"))
+    .map((a) => a.textContent.trim().slice(0, 30));
+  return { small, plain, scroll: document.documentElement.scrollWidth - innerWidth };
+}
+
+async function focusRing(page) {
+  // Tab through the page. Each focused element must look different from its unfocused self.
+  const missing = [];
+  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press("Tab");
+    const result = await page.evaluate(() => {
+      const el = document.activeElement;
+      // The end of the page, or the dev build overlay.
+      if (!el || el === document.body || el.tagName === "NEXTJS-PORTAL") return null;
+      const chain = [el, el.parentElement, el.parentElement?.parentElement, el.closest(".rounded-lg")].filter(Boolean);
+      const look = () => chain.map((n) => { const s = getComputedStyle(n); return `${s.outlineStyle} ${s.outlineWidth} ${s.boxShadow}`; }).join("|");
+      const focused = look();
+      el.blur();
+      const blurred = look();
+      el.focus({ preventScroll: true });
+      return { changed: focused !== blurred, name: `${el.tagName} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"` };
+    });
+    if (!result) break;
+    if (!result.changed) missing.push(result.name);
+  }
+  return missing;
+}
+
+async function axe(page, tag) {
+  const result = await new AxeBuilder({ page }).analyze();
+  const violations = result.violations.map((v) => `${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  ok(violations.length === 0, `${tag}: axe violations\n${violations.join("\n")}`);
+}
+
+async function common(page, tag, theme) {
+  ok(await page.getByRole("heading", { level: 1 }).count() === 1, `${tag}: one h1`);
+  ok(await page.locator("html.dark").count() === (theme === "dark" ? 1 : 0), `${tag}: theme is ${theme}`);
+  const { small, plain, scroll } = await page.evaluate(audit);
+  ok(scroll <= 0, `${tag}: page scrolls sideways by ${scroll}px`);
+  ok(small.length === 0, `${tag}: controls under 44 by 44: ${small.join(", ")}`);
+  ok(plain.length === 0, `${tag}: links without underline: ${plain.join(", ")}`);
+  const missing = await focusRing(page);
+  ok(missing.length === 0, `${tag}: no visible focus on ${missing.join(", ")}`);
+  await axe(page, tag);
+}
+
+async function rendered(page, number) {
+  await page.locator(`.react-pdf__Page[data-page-number="${number}"]`).waitFor();
+  await page.locator('[data-pdf-rendered="true"]').waitFor();
+  await page.waitForFunction((n) => document.querySelector(`.react-pdf__Page[data-page-number="${n}"] .textLayer`)?.textContent?.includes(`Page ${n} of 150`), number);
+  ok(await page.getByText(`Page ${number} of 150`, { exact: true }).first().isVisible(), `status shows page ${number}`);
+}
+
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+try {
+  // The server itself never has the fixture files, with or without the flag.
+  for (const path of [PDF, `${FIXTURE}/cover.webp`]) ok((await fetch(`${origin}${path}`)).status === 404, `${path} is not served by the build`);
+  for (const slug of ["mathematical-prerequisites", "experimental-physics", "no-such-edition"]) ok((await fetch(`${origin}/guides/${slug}`)).status === 404, `/guides/${slug} is a 404`);
+  ok((await fetch(`${origin}${FIXTURE}`)).status === (withFixture ? 200 : 404), `fixture page ${withFixture ? "exists in the test build" : "is a 404"}`);
+
+  for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 } });
+    await context.addInitScript((value) => { try { localStorage.setItem("theme", value); } catch {} }, theme);
+    await context.route(`${origin}${FIXTURE}/*`, async (route) => {
+      const name = new URL(route.request().url()).pathname.split("/").pop();
+      const type = name.endsWith(".pdf") ? "application/pdf" : name.endsWith(".webp") ? "image/webp" : null;
+      if (!type || !withFixture) return route.continue();
+      await route.fulfill({ status: 200, contentType: type, body: readFileSync(new URL(name, fixtureDir)) });
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const shot = async (name, full = true) => { if (shotDir) await page.screenshot({ path: join(shotDir, `${name}-${width}-${theme}.png`), fullPage: full }); };
+
+    // Hub.
+    let tag = `hub ${width} ${theme}`;
+    ok((await page.goto(`${origin}/guides`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
+    const cards = page.locator("main ol > li");
+    ok(await cards.count() === (withFixture ? 9 : 8), `${tag}: one card per edition`);
+    ok(await page.locator("main ol > li", { hasText: "Coming soon" }).count() === 8, `${tag}: eight cards say Coming soon in text`);
+    ok(await page.locator("main ol > li", { hasText: "Coming soon" }).locator("a").count() === 0, `${tag}: a coming soon card is not a link`);
+    ok(await page.locator("main ol > li", { hasText: "Available" }).count() === (withFixture ? 1 : 0), `${tag}: available cards`);
+    ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === (withFixture ? 1 : 0), `${tag}: Download PDF only on an available card`);
+    ok((await page.locator("main ol > li").first().innerText()).includes("Mathematical Prerequisites"), `${tag}: edition 1 first`);
+    await common(page, tag, theme);
+    await shot("guides-hub");
+
+    // Learn hub.
+    tag = `learn ${width} ${theme}`;
+    ok((await page.goto(`${origin}/learn`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
+    const headings = await page.locator("main h2").allInnerTexts();
+    ok(headings[0] === "Physcratic Guides" && headings.includes("Olympiad preparation") && headings.includes("Using Physcratic"), `${tag}: panel then groups, found ${headings.join(", ")}`);
+    ok(headings.indexOf("Olympiad preparation") < headings.indexOf("Using Physcratic"), `${tag}: group order`);
+    ok(await page.locator('main section a[href="/guides"]').count() === 1, `${tag}: panel links to /guides`);
+    ok((await page.locator("main section").first().innerText()).includes("Mathematical Prerequisites"), `${tag}: panel names the next edition`);
+    const product = await page.locator('section[aria-labelledby="using-physcratic"] h3').allInnerTexts();
+    ok(product.includes("How to use Physcratic"), `${tag}: product articles under Using Physcratic`);
+    ok(!(await page.title()).includes("Physcratic guides"), `${tag}: title no longer says Physcratic guides`);
+    await common(page, tag, theme);
+    await shot("learn-hub");
+
+    // Header link.
+    if (width === 1280) ok(await page.locator('header a[href="/guides"]').isVisible(), `${tag}: Guides in the header`);
+    else {
+      await page.getByRole("button", { name: "Menu" }).click();
+      ok(await page.getByRole("dialog").getByRole("link", { name: "Guides" }).isVisible(), `${tag}: Guides in the menu`);
+      await page.keyboard.press("Escape");
+    }
+
+    if (withFixture) {
+      tag = `edition ${width} ${theme}`;
+      ok((await page.goto(`${origin}${FIXTURE}`, { waitUntil: "domcontentloaded" })).status() === 200, `${tag}: status`);
+      await rendered(page, 1);
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+      ok(canonical?.endsWith(FIXTURE), `${tag}: canonical ${canonical}`);
+      for (const text of ["v0.1", "21 December 2026", "150 pages, 236 KB", "Who it is for", "Chapters"]) ok((await page.locator("main").innerText()).includes(text), `${tag}: shows ${text}`);
+      ok(await page.locator('main a[href="/problems"]', { hasText: "Practise on Physcratic" }).count() === 1, `${tag}: practise link`);
+      ok(await page.getByRole("link", { name: /Report an error in this edition/ }).count() === 1, `${tag}: report an error link`);
+
+      // Open and Download answer 200 with application/pdf.
+      const open = page.getByRole("link", { name: /^Open PDF/ });
+      const download = page.getByRole("link", { name: "Download PDF", exact: true }).filter({ visible: true });
+      ok(await open.count() === 1 && await download.count() === 1, `${tag}: one visible Open PDF and one visible Download PDF`);
+      ok((await open.getAttribute("href")).startsWith(PDF) && await open.getAttribute("target") === "_blank", `${tag}: Open PDF opens the file`);
+      ok(await download.getAttribute("href") === PDF && await download.getAttribute("download") !== null, `${tag}: Download PDF downloads the file`);
+      const answer = await page.evaluate(async (href) => { const r = await fetch(href); return { status: r.status, type: r.headers.get("content-type") }; }, PDF);
+      ok(answer.status === 200 && answer.type === "application/pdf", `${tag}: PDF answers ${answer.status} ${answer.type}`);
+
+      // Download PDF at the bottom of the screen on a phone, in the toolbar on a desktop.
+      const bar = page.locator("nav[data-mobile-bar]");
+      const position = await bar.evaluate((el) => ({ position: getComputedStyle(el).position, bottom: el.getBoundingClientRect().bottom, height: innerHeight }));
+      if (width === 390) {
+        ok(position.position === "fixed" && Math.abs(position.bottom - position.height) < 1, `${tag}: page controls fixed at the bottom`);
+        ok(await bar.getByRole("link", { name: "Download PDF" }).isVisible(), `${tag}: Download PDF in the bottom bar`);
+      } else ok(position.position === "static", `${tag}: toolbar in the page on a desktop`);
+
+      await common(page, tag, theme);
+      await shot("edition-page");
+      if (width === 390) { await page.locator("nav[data-mobile-bar]").scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollTo(0, 560)); await shot("edition-page-screen", false); }
+
+      if (theme === "light") {
+        // Page jump with the keyboard.
+        const field = page.getByLabel("Go to page");
+        ok(await field.getAttribute("inputmode") === "numeric", `${tag}: numeric keyboard`);
+        ok(await field.evaluate((el) => getComputedStyle(el).fontSize) === "16px", `${tag}: 16px field text`);
+        await field.fill("137"); await field.press("Enter");
+        await rendered(page, 137);
+        ok(page.url().endsWith("#page=137"), `${tag}: address keeps the page`);
+        await field.fill("999"); await field.press("Enter");
+        ok((await page.locator("main").getByRole("alert").innerText()).includes("Enter a page from 1 to 150"), `${tag}: out of range page is explained`);
+        // Chapter jump.
+        await page.getByLabel("Chapter", { exact: true }).selectOption({ label: "Calculus, page 30" });
+        await rendered(page, 30);
+        ok((await page.locator('.react-pdf__Page[data-page-number="30"] .textLayer').textContent()).includes("Chapter 3 Calculus"), `${tag}: chapter jump lands on the chapter`);
+        // Arrow keys inside the reader.
+        await page.locator('[aria-label^="Page 30 of 150"]').focus();
+        await page.keyboard.press("ArrowRight");
+        await rendered(page, 31);
+        await page.keyboard.press("ArrowLeft");
+        await rendered(page, 30);
+        // Buttons.
+        await page.getByRole("button", { name: "Next page" }).click();
+        await rendered(page, 31);
+        // Chapter list links.
+        await page.getByRole("link", { name: "Complex numbers", exact: true }).click();
+        await rendered(page, 101);
+        ok(await page.getByLabel("Chapter", { exact: true }).inputValue() === "5", `${tag}: chapter jump follows the page`);
+        // A reload on #page=N opens that page.
+        await page.goto(`${origin}${FIXTURE}#page=78`, { waitUntil: "domcontentloaded" });
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await rendered(page, 78);
+      }
+    }
+    assert.deepEqual(errors, [], "no page errors");
+    await context.close();
+  }
+  console.log(`guides: ${checks} checks passed${withFixture ? " with the fixture" : " without the fixture"}`);
+} finally {
+  await browser.close();
+}

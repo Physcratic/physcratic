@@ -4,19 +4,24 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { buildFeedbackHref, feedbackBase } from "@/lib/feedback";
 
 type Props = {
   variant: "nav" | "inline" | "text";
   /** Error digest, passed to the form as the `ref` hidden field. */
   errorRef?: string;
+  /** Link text for the text variant. Defaults to "Feedback". */
+  label?: string;
+  /** Extra classes for the text variant. */
+  className?: string;
 };
 
 function currentPage(): string {
   return window.location.pathname + window.location.search;
 }
 
-export function FeedbackLink({ variant, errorRef }: Props) {
+export function FeedbackLink({ variant, errorRef, label = "Feedback", className }: Props) {
   const pathname = usePathname() ?? "";
   const [href, setHref] = React.useState(() =>
     buildFeedbackHref(feedbackBase, { page: pathname, ref: errorRef }),
@@ -66,9 +71,9 @@ export function FeedbackLink({ variant, errorRef }: Props) {
     return (
       <a
         {...linkProps}
-        className="rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn("rounded-sm underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
       >
-        Feedback
+        {label}
         {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
       </a>
     );
