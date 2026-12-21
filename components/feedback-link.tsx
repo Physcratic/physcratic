@@ -56,7 +56,7 @@ export function FeedbackLink({ variant, errorRef }: Props) {
       <Button asChild variant="ghost" size="sm">
         <a {...linkProps} aria-label="Send beta feedback">
           <MessageSquare aria-hidden="true" />
-          <span className="hidden font-normal md:inline">Feedback</span>
+          <span className="hidden font-normal xl:inline">Feedback</span>
         </a>
       </Button>
     );

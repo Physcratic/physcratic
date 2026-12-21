@@ -457,12 +457,12 @@ export { SHOW_WRITTEN_SOLUTION };
 export function archiveAnswer({ problemId, checkedFields, showWrittenSolution = SHOW_WRITTEN_SOLUTION, onShow }: { problemId: string; checkedFields: boolean; showWrittenSolution?: boolean; onShow?: (view: "statement" | "solution") => void }) {
   if (!showWrittenSolution) {
     if (!checkedFields) return null;
-    // The same answer column as the Arena: the shared panel with a card per part, the calculator, Check, then the document links.
+    // The same answer column as the Arena: the shared panel with a card per part, Check, then the document links.
     // Saved checks, progress and hints are not offered for archive problems, so the panel never saves here.
     return (
       <AnswerWorkspace>
         <section aria-label="Check your answer" className="min-w-0">
-          <ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} archiveCopy />
+          <ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} />
         </section>
         {onShow && <DocumentNav href="#archive-document" onShow={onShow} />}
       </AnswerWorkspace>
@@ -471,7 +471,7 @@ export function archiveAnswer({ problemId, checkedFields, showWrittenSolution = 
   return (
     <AnswerWorkspace>
       <section aria-label="Your solution" className="min-w-0 rounded-xl border bg-card p-5">
-        {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} calculator={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problemId} problemId={problemId} archiveCopy /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problemId} problemId={problemId} archiveCopy /></>}
+        {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problemId} problemId={problemId} /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problemId} problemId={problemId} /></>}
       </section>
     </AnswerWorkspace>
   );

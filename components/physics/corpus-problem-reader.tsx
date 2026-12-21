@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/card";
 import { getProblemTags } from "@/lib/problem-tags";
 import { MathWorkingEditor } from "./math-working-editor";
-import { PlainMathCheck } from "./plain-math-check";
 import { corpusDocument, corpusPilot } from "@/lib/corpus-pilot";
 import type { CorpusProblem } from "@/lib/corpus-schema";
 import { CorpusDocumentReader } from "./corpus-document-reader";
@@ -206,7 +205,6 @@ export function CorpusProblemReader({
               {signedIn ? (
                 <fieldset disabled={disabled} className="min-w-0">
                   <MathWorkingEditor
-                    archiveCopy
                     key={`${taskKey}:working`}
                     id="corpus-working"
                     value={notes[taskKey] ?? ""}
@@ -217,10 +215,7 @@ export function CorpusProblemReader({
               ) : sessionPending ? (
                 <p role="status" className="text-sm text-muted-foreground">Checking whether you are signed in…</p>
               ) : (
-                <>
-                  <p className="text-sm leading-relaxed text-muted-foreground">Sign in to keep working notes. You can read the problem and open the official solution without an account.</p>
-                  <PlainMathCheck archiveCopy />
-                </>
+                <p className="text-sm leading-relaxed text-muted-foreground">Sign in to keep working notes. You can read the problem and open the official solution without an account.</p>
               )}
               <StepHeading step={3}>Check</StepHeading>
               <p className="text-sm leading-relaxed text-muted-foreground">This part has no automatic check. Compare your working with the official solution in step 4, then mark it as reviewed.</p>

@@ -35,6 +35,8 @@ export function bodyText(body: Block[]): string[] {
         return [block.text];
       case "list":
         return block.items;
+      case "terms":
+        return block.items.flatMap((item) => [item.term, item.text]);
       case "callout":
         return [block.title ?? "", block.text];
       case "problemLink":

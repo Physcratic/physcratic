@@ -1,3 +1,75 @@
+## Calculator leftovers cleaned up (20 December 2026)
+
+- **Copy.** Searched the repo for calculator, equation calculator, calc and mathjs in Learn guides, help text, onboarding, metadata, alt text and captions. No user facing sentence still promised the calculator. The `library-topic.webp` alt text in `lib/learn/guides/how-to-use-physcratic.ts` said three cards and the picture shows two, so it now says two and names them. The unrendered grading note in `lib/corpus-pilot.ts` now says isolated answer checks instead of calculator adaptations.
+- **Dead code removed.** The `calculator` scenario and the imported reader calculator steps in `scripts/measure-dashboard-browser.cjs`, which could no longer find the Equation calculator. The imported scenario now only opens the Your solution tab. The tablet step name in `ui-regressions-browser.yml` says no calculator instead of calculator spacing.
+- **Kept.** `mathjs` and `lib/plain-math.ts` stay for server grading. `runPlainMath` is now only used by `lib/plain-math.test.ts`, left alone because it is grading code.
+- **Bundle.** `/dashboard/problems/[id]` first load JS was 379 kB before #526 and is 377 kB now. This change adds nothing to the client.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+
+## Problems top bar at medium widths (19 December 2026)
+
+- **Problem.** Signed out on /problems the page name was cut to "Pro" at 768 px, and when the account check showed a message the breadcrumb was squeezed to nothing and ran under the search button (seen at 1040 px). The page name shrinks to fit while the Workspace link and the right side never give way.
+- **Change.** `components/kokonutui/top-nav.tsx` and `components/feedback-link.tsx`. Learn and Feedback show their words from 1280 px and are icon buttons below it, still named by their aria labels. Workspace and its arrow show from 1024 px instead of 768 px. An account message hides the breadcrumb at every width. The Learn icon button is 44 px wide, and the gaps are 8 and 16 px instead of 10 and 20.
+- **Tests.** `tests/header-tablet.browser.mjs` now also runs at 900 and 1040 px and checks that no top bar control overlaps another, no label is cut short, and every control is 44 px wide and tall. 1233 checks pass in signed out, signed in and failed check states, light and dark.
+- **Checked by hand.** 360, 390, 640, 768, 900, 1040, 1280 and 1440 px on /problems, signed out and signed in, light and dark, 48 screenshots, with no overlap, no cut label and no sideways scroll.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** Production itself and real devices. No copy, schema, flag, environment or provider change.
+
+## Learn guide: two screenshots retaken without the calculator (19 December 2026)
+
+- **Change.** `practice-steps-feedback.webp` and `library-topic.webp` in `public/learn/how-to-use-physcratic/` were taken before the Equation calculator was removed from problem pages. Both are retaken at the same 1280 by 1000 size, crop and WebP format, light theme. The practice picture was 73,506 bytes and is now 70,776. The library picture was 59,610 bytes and is now 50,440.
+- **How.** The `GUIDE_SHOT_DIR` block of `tests/first-time-user.browser.mjs` on a local production build with a synthetic auth secret and no database. Only the two named pictures are copied in. The other pictures the script writes were not used. The data is the public Arena fixtures, so no account, name or email appears.
+- **Guide text.** Unchanged. Neither the alt text nor the caption of these two pictures mentions the calculator. The library alt text says three cards and the picture now shows two in full, which was not part of this task.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** The guide on a deployed site.
+
+## Original card pictures are owner only (19 December 2026)
+
+- **Problem.** Since #488 the picture for the card only (`content.cardImage`) is sealed in the same revision media registry as statement images. That registry is also what lets the original media route serve a published statement image to anyone. The card thumbnail is meant to be public. The original upload is not, because it can carry metadata and full resolution.
+- **Change.** `lib/author-media-api.ts` now loads the content of the requested sealed revision, or of the current published revision when no revision is given. For a statement image it serves the original to someone other than the owner only when that revision uses the file in an image block of the context, a section or a part. `hasStatementImage` in `lib/authored-first-image.ts` walks the same blocks as `firstImageBlock`. A card only original now gets the generic 404 with `private, no-store` before any storage read. The owner path and the statement PDF path are unchanged. `lib/author-media.ts` only changes a comment. The card still goes into the registry so `/card-images/` keeps serving its thumbnail, and that route is not touched.
+- **Tests.** A new case in `lib/author-media-api.test.ts` covers guests and an unrelated signed in reader with GET and HEAD, with and without a revision query, and that blob storage is never read for those denials. The owner keeps access. A real statement image in the context, a section or a part stays readable in its exact revision. An older card only revision cannot use a newer revision. Unpublishing stops guest access. Removing the `hasStatementImage` condition makes the case fail.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** The route on a deployed site. No grading, answer, schema, migration, flag, environment, CSP, header, Vercel or Neon change.
+
+## Learn guide: visual Problem Studio tutorial (18 December 2026)
+
+- **Owner request.** More pictures and less text in How to write a problem in Problem Studio, with each feature name in bold and what it is for.
+- **New block.** `lib/learn/types.ts` adds a `terms` block of name and text pairs. `components/learn/article-body.tsx` renders it as a `dl` with each `dt` in font-semibold and the text in `dd`. Strings are plain text and nothing inside them is parsed. `lib/learn/reading.ts` counts both strings, so reading time and the copy checks cover them. The other six guides render byte for byte the same as main.
+- **Guide.** Rewritten in Studio order: steps, Question, parts and lead-ins, Answer, Worked solution and hints, Details, Review and publish, After you publish, PDF mode and the Help tour. It keeps the title and slug, the facts from #524, and now has 1033 words instead of 1129. Updated date 18 December 2026.
+- **Pictures.** 12 new light theme WebP crops in `public/learn/how-to-write-a-problem/`, 1280 wide and 13 to 56 KB each, taken from a local production build with a local Postgres and a throwaway local account and a sample problem about Bob throwing a ball. `studio-simple.webp` is removed and `studio-equation.webp` is replaced. Images use next/image without priority, so they load lazily.
+- **Tests.** `tests/learn-terms.test.ts` covers the markup, that no markup inside strings is parsed and the word count. `tests/learn-guides.browser.mjs` expects 12 pictures. Word limits are unchanged.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
+- **Not checked.** The guide on a deployed site and real devices.
+
+## Equation calculator removed from problem pages (18 December 2026)
+
+- **Owner decision.** Students no longer get the Equation calculator anywhere. Recorded in `docs/engineering/PRODUCT_DECISIONS.md` in place of the old archive calculator copy line.
+- **Removed.** The calculator from the Arena and archive answer panel, the guided reader for guests and in Your working, and the hidden written solution form. `components/physics/plain-math-check.tsx` and `tests/plain-math-check.test.ts` are deleted. The `calculator` and `archiveCopy` props of `ArchiveAnswerPanel`, the `archiveCopy` props of `MathWorkingEditor` and `SolutionSubmissionForm`, and the `tools` slot of `AnswerCheckForm` went with it, since nothing else used them.
+- **Kept.** `lib/plain-math.ts` and `mathjs`, because `lib/individual-rating-server.ts` grades written answers with `parsePlainMath` and `matchesPlainMath`. No client component imports them now. Answer checking, grading, keys and saved data are unchanged.
+- **Layout.** The panel goes straight from the part cards to Check with the panel's 24px gap. The guided reader shows the sign in line alone. Arena, archive and guided pages at 375 and 1440 have no calculator and no sideways scroll.
+- **Tests.** `tests/archive-arena-parity.test.ts`, `tests/archive-written-solution.test.ts`, `tests/dashboard-loading.browser.mjs`, `tests/header-tablet.browser.mjs` and `tests/solution-recovery.browser.mjs` now assert that no Equation calculator renders where it used to.
+- **CSP harness.** "deferred MathJS and calculator results" became "guided reader without the calculator". The harness no longer covers MathJS chunks loading on demand under CSP, because no page loads them.
+- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
+- **Not checked.** `scripts/measure-dashboard-browser.cjs` still has its calculator steps. It is a manual P1 measurement script, not run in CI, and its archive steps already needed the hidden Your solution tab.
+
+## Learn guides brought up to date with main (18 December 2026)
+
+- **Change.** `lib/learn/guides/how-to-use-physcratic.ts`, `how-to-write-a-problem.ts` and `how-marking-works.ts` were checked sentence by sentence against main. Fixed in the use guide: parts have no colour (each part has an answer card with its letter), Arena checks are saved for a verified account, almost every archive problem checks final answers, and the image caption. Added: lead-in parts have no box, the Worked solution tab looks the same on Arena, archive and community problems, the Hints card, and Contests and Rankings showing Coming soon. Write guide: Backspace in a new empty equation gives back a plain $, and Values to leave out. Marking guide: Arena checks do not change your rating, and the fit puts the unknown ring order in the intercept, as the published solution does.
+- **Cut.** "Loading failures are shown as unavailable progress." from the use guide, and "or a smallest value" from the write guide, to stay inside the word limits, which are unchanged.
+- **Screenshots.** `arena-parts.webp` and `maths-field.webp` were retaken from a local production build at 1280 by 1000 with new alt text. `practice-steps-feedback.webp` and `library-topic.webp` still show old UI and are listed in the PR for later.
+- **Tests.** `lib/product-guides.test.ts` checks the new rating and saving sentence, the archive sentence, no part colour, Values to leave out with its Studio example, and the Backspace sentence against `rich-math-text.tsx`.
+- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
+- **Checked.** Typecheck, zero-warning lint, server tests (1863 tests, 1815 pass, 0 fail, 47 skipped), UI tests (589 tests, 588 pass, 0 fail, 1 skipped), a production build and `tests/learn-guides.browser.mjs` at 375 and 1440 in light and dark (168 checks).
+- **Not checked.** The contrast sweep, which fails to open a page in this container, the marking guide review browser check, which needs @axe-core/playwright, signed-in screens, and the guides on a deployed site.
+
+## Learn guide: centred equations and the picture for the card only (17 December 2026)
+
+- **Change.** `lib/learn/guides/how-to-write-a-problem.ts` gains two sentences. Write the question: an equation on a line of its own shows centred and large, unless the author clicks it and chooses Keep with the text. Fill in the details: a picture for the card only shows on the card instead and never in the problem or its PDF. The existing card picture sentence is unchanged, because it is still true when no picture for the card only is set. The guide's updated date is now 17 December 2026.
+- **Checked in code.** Lone equations: `lib/lone-equation.ts`, the reader `MathTextBlock` in `components/authoring/editor-fields.tsx` and the Centre this equation and Keep with the text buttons. Picture for the card only: the `cardImage` field, which only the card choice reads, and the problem page, which renders blocks and only statement PDF attachments.
+- **Tests.** `lib/product-guides.test.ts` drops the old check that the guide never says centred, since lone equations are centred on main. It now checks both sentences, that the labels exist in Studio, and that the reader files never read `cardImage`. The guide's word cap goes from 1100 to 1150 in `lib/product-guides.test.ts` and `lib/learn-articles.test.ts`, because the guide was already at 1083 words. It is now 1129.
+- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
+- **Not checked.** The guide on a deployed site.
+
 ## Coaching sample class and phone bar (17 December 2026)
 
 - **Checked first.** On main at 375 the fixed bar was a second orange button next to "Get a consultation", "Ask for your local price" and "Start step 1", and it covered headings, including "Find your level" and the footer text on the way down. At 1440 the FAQ nav link measured 26 by 44. Both reproduced before any edit.

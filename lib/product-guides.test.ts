@@ -94,7 +94,9 @@ test("documented tolerance, units and limited-symbolic examples agree with actua
   const studentText = bodyText(findArticle(slugs[0])!.body).join(" ");
   assert.match(studentText, /library opens Physcratic Arena/);
   assert.match(studentText, /no library tab/);
-  assert.match(studentText, /Checks are not saved and do not change your rating/);
+  assert.match(studentText, /Checks do not change your rating\. With a verified account they are saved to your account/);
+  assert.match(studentText, /Almost all check final answers automatically/);
+  assert.doesNotMatch(studentText, /own colour|same colour|no automatic check/i);
   assert.match(studentText, /later attempts on that revision count as assisted/);
 });
 
@@ -134,7 +136,7 @@ const words = (slug: string) => text(slug).split(/\s+/).filter(Boolean).length;
 
 test("the guides keep to their word counts", () => {
   // About five minutes of reading at 220 words a minute.
-  assert.ok(words("how-to-write-a-problem") >= 400 && words("how-to-write-a-problem") <= 1100, `write guide has ${words("how-to-write-a-problem")} words`);
+  assert.ok(words("how-to-write-a-problem") >= 400 && words("how-to-write-a-problem") <= 1150, `write guide has ${words("how-to-write-a-problem")} words`);
   assert.ok(words("how-to-use-physcratic") >= 400 && words("how-to-use-physcratic") <= 700, `use guide has ${words("how-to-use-physcratic")} words`);
   assert.equal(findArticle("how-to-write-a-problem")!.title, "How to write a problem in Problem Studio");
   assert.equal(findArticle("how-to-use-physcratic")!.title, "How to use Physcratic");
@@ -186,12 +188,24 @@ test("the write guide names the five Studio steps in the editor's order and cove
   assert.match(guide, /one hint at a time/);
   // Words the guide quotes from Studio, the solution PDF field and the reader.
   const reader = source("components/authored/public-hints.tsx", "components/authored/public-statement.tsx", "components/physics/answer-check-form.tsx", "components/authored/student-workspace.tsx", "components/physics/problem-card.tsx");
-  for (const label of ["No answer needed here", "Students explain, no automatic check", "Only you see this", "Upload a solution PDF", "Card picture", "Upload PDFs instead", "Student preview", "Publish new version", "Remove from public", "Unit (optional)", "Symbols we found"]) {
+  for (const label of ["No answer needed here", "Students explain, no automatic check", "Only you see this", "Upload a solution PDF", "Card picture", "Picture for the card only", "Keep with the text", "Upload PDFs instead", "Student preview", "Publish new version", "Remove from public", "Unit (optional)", "Symbols we found"]) {
     assert.ok(studio.includes(label) || source("components/authoring/media-controls.tsx", "components/authoring/simple-more-options.tsx").includes(label), `Problem Studio has no "${label}"`);
   }
   for (const label of ["Hints", "Check answer", "Choose part", "Community"]) assert.ok(reader.includes(label), `the reader has no "${label}"`);
-  // Lone display equations are not centred on main, so the guide does not say they are.
-  assert.doesNotMatch(guide, /centred|centered/i);
+  // Readers centre an equation alone on its line unless the author keeps it with the text (lib/lone-equation.ts).
+  const { loneEquation, withKeepMark } = await import("../lib/lone-equation");
+  assert.equal(loneEquation([{ kind: "math", latex: "F = ma" }]), "F = ma");
+  assert.equal(loneEquation([{ kind: "math", latex: withKeepMark("F = ma", true) }]), null);
+  assert.match(guide, /An equation on a line of its own shows centred and large/);
+  assert.match(guide, /unless you click it and choose Keep with the text/);
+  // The picture for the card only is a separate content field that the problem page and its PDFs never read.
+  assert.match(guide, /a picture for the card only, which shows on your card instead and never in the problem or its PDF/);
+  assert.doesNotMatch(source("components/authored/public-statement.tsx", "components/authored/authored-blocks.tsx", "components/authored/statement-pdfs.tsx"), /cardImage/);
+  // Values to leave out is in the part's More options on the Answer step, and Backspace in a new empty equation gives a $ back.
+  assert.match(guide, /Values to leave out, such as x != 0/);
+  assert.match(source("components/authoring/answer-panel.tsx"), /EXCLUSION_EXAMPLE = "x != 0"[\s\S]*label="Values to leave out"/);
+  assert.match(guide, /Backspace in a new empty equation gives you back a plain \$/);
+  assert.match(source("components/authoring/rich-math-text.tsx"), /Backspace there turns it back into a \$/);
 });
 
 test("removed quick practice shortcut stays absent from the solving screens and guide", () => {
