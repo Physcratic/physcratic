@@ -37,10 +37,14 @@ export function verifyQualificationApproval(bytes, signature, key, pins, now = D
       Number.isSafeInteger(review.sourceReceipt.pendingObjects) && review.sourceReceipt.pendingObjects >= 0 &&
       (review.sourceReceipt.pendingObjects === 0) === (review.sourceReceipt.state === "complete"));
     assert.ok(Array.isArray(review.paths) && Array.isArray(review.sourceScope?.paths) && Array.isArray(review.restoredScope.paths));
-    for (const field of ["subjectFingerprint", "tallyReferences", "publications"]) {
+    for (const field of ["subjectFingerprint", "emailSha256", "evidenceSha256", "tallyReferences", "publications"]) {
       assert.ok(review.sourceScope[field] !== undefined);
       assert.deepEqual(review.restoredScope[field], review.sourceScope[field]);
     }
+    for (const field of ["subjectFingerprint", "emailSha256", "evidenceSha256"]) {
+      assert.ok(digest.test(review.sourceScope[field]));
+    }
+    assert.ok(review.restoredScope.permitEpoch === review.permitEpoch && uuid.test(review.sourceScope.permitEpoch));
     const pathKey = path => JSON.stringify([path.provider, path.pathname]);
     const original = new Map(review.sourceScope.paths.map(path => [pathKey(path), path]));
     const restored = new Map(review.restoredScope.paths.map(path => [pathKey(path), path]));
@@ -56,7 +60,9 @@ export function verifyQualificationApproval(bytes, signature, key, pins, now = D
           : ["restore-outbox","external-pending"].includes(path.disposition) && path.hold_sha256 === null));
       const sourcePath = original.get(key);
       const restoredPath = restored.get(key);
-      assert.ok(sourcePath && path.held === sourcePath.held && path.hold_sha256 === sourcePath.hold_sha256);
+      assert.ok(sourcePath && typeof sourcePath.revision_dependency === "boolean" &&
+        path.held === sourcePath.held && path.hold_sha256 === sourcePath.hold_sha256);
+      if (restoredPath) assert.deepEqual(restoredPath, sourcePath);
       if (path.held) assert.ok(restoredPath?.held && restoredPath.hold_sha256 === path.hold_sha256);
       else assert.ok(path.disposition === (restoredPath ? "restore-outbox" : "external-pending") && !restoredPath?.held);
       keys.add(key);

@@ -138,8 +138,13 @@ ROLLBACK;
 for (const name of ["check-window.sql", "Grant.sql", "VerifyGrants.sql", "role-contract.sql", "check-granted-catalogue.sql", "check-restore.sql", "Recover.sql", "Reconcile.sql", "Seed.sql", "VerifyReplay.sql", "check-replay-approval.sql", "check-replay-receipt.sql", "verify-approval.mjs"]) kit.set(name, await read(name));
 kit.set("OWNER_PLAN.example.json", await read("OWNER_PLAN.example.json"));
 kit.set("OWNER_PLAN.md", await source(root, "docs/engineering/FORUMS_PHASE_6C_OWNER_PLAN.md"));
-for (const name of ["inspect-fence.readonly.sql", "FENCE_INSPECTION_PLAN.example.json"]) {
-  kit.set(name, await source(import.meta.url, `../${name}`));
+const fenceInspector = await source(import.meta.url, "../inspect-fence.readonly.sql");
+assert.equal(fenceInspector.split("\\ir ../phase-6b/idle.sql").length, 2);
+kit.set("inspect-fence.readonly.sql", fenceInspector.replace("\\ir ../phase-6b/idle.sql", "\\ir idle.sql"));
+kit.set("FENCE_INSPECTION_PLAN.example.json", await source(import.meta.url, "../FENCE_INSPECTION_PLAN.example.json"));
+for (const [name, body] of kit) {
+  if (!name.endsWith(".sql")) continue;
+  for (const include of body.matchAll(/^\\ir\s+(\S+)$/gm)) assert.ok(kit.has(include[1]), `${name}: ${include[1]}`);
 }
 
 await mkdir(resolve(output));

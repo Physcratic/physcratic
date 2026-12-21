@@ -1,5 +1,5 @@
 import "server-only";
-import { Pool } from "pg";
+import { Client, Pool } from "pg";
 import { forumAccountAdmission, forumAdmission, withForumWork } from "./forums-admission";
 import { forumAuthorization } from "./forums-authority";
 import { createForumPersistenceApi, forumRuntimeRoutines } from "./forums-persistence-api";
@@ -8,14 +8,40 @@ import type { forumsPersistentConfig } from "./forums-gate";
 
 type Config = NonNullable<ReturnType<typeof forumsPersistentConfig>>;
 
-export async function attestForumLogin(pool: Pool, database: string, role: string, schema: string, entryPoints: string[],
+export async function attestForumLogin(connectionString: string, database: string, role: string, schema: string, entryPoints: string[],
   databaseOid?: string, statementBudget?: number) {
-  const { rows: [result] } = await pool.query<{ qualified: boolean }>(`
-    WITH allowed AS (SELECT to_regprocedure(signature) AS oid FROM unnest($3::text[]) AS signature)
+  // Startup uses a short-lived backend and a bounded read-only snapshot. The
+  // connection never enters the admission or proof pools.
+  const startup = new Client({ connectionString, connectionTimeoutMillis: 2000, query_timeout: 3000 });
+  startup.on("error", () => {});
+  try {
+    await startup.connect();
+    await startup.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    if (statementBudget !== undefined) {
+      const { rows: [budget] } = await startup.query<{ milliseconds: number }>(
+        "SELECT setting::int AS milliseconds FROM pg_settings WHERE name='statement_timeout' AND unit='ms'",
+      );
+      if (!budget || budget.milliseconds < 1 || budget.milliseconds > statementBudget)
+        throw new Error("Forum LOGIN execution budget differs.");
+    }
+    await startup.query("SET LOCAL statement_timeout='2s'; SET LOCAL lock_timeout='150ms'; SET LOCAL search_path=pg_catalog,pg_temp");
+    const { rows: [result] } = await startup.query<{ qualified: boolean }>(`
+    WITH allowed AS MATERIALIZED (SELECT to_regprocedure(signature) AS oid FROM unnest($3::text[]) AS signature),
+    zones AS MATERIALIZED (
+      SELECT oid,nspname FROM pg_namespace
+      WHERE nspname IN ('forum_fixture','forum_persistence','forum_admission','forum_canonical_bridge','public')
+    ), protected_relations AS MATERIALIZED (
+      SELECT c.oid,c.relkind FROM zones z JOIN pg_class c ON c.relnamespace=z.oid
+      WHERE c.relkind IN ('S','r','p','v','m','f')
+    ), protected_routines AS MATERIALIZED (
+      SELECT p.oid FROM zones z JOIN pg_proc p ON p.pronamespace=z.oid
+      WHERE z.nspname<>'public' OR p.proname IN ('account_deletion_execute','account_deletion_execute_exception',
+        'account_deletion_execute_core','account_deletion_fence_restored_permits')
+    )
     SELECT r.rolname = $1 AND current_user = session_user AND current_database() = $2
+      AND r.rolname = session_user
       AND inet_server_addr() IS NOT NULL
       AND ($5::text IS NULL OR (SELECT oid::text FROM pg_database WHERE datname=current_database())=$5)
-      AND ($6::int IS NULL OR extract(epoch FROM current_setting('statement_timeout')::interval)*1000 BETWEEN 1 AND $6)
       AND r.rolcanlogin AND NOT (r.rolsuper OR r.rolinherit OR r.rolcreaterole OR r.rolcreatedb OR r.rolreplication OR r.rolbypassrls)
       AND NOT EXISTS (SELECT FROM pg_auth_members m WHERE m.member = r.oid OR
         (m.roleid = r.oid AND NOT ($5::text IS NOT NULL AND m.member=to_regrole('neondb_owner')
@@ -25,13 +51,11 @@ export async function attestForumLogin(pool: Pool, database: string, role: strin
       AND NOT has_schema_privilege(r.oid, 'public', 'CREATE')
       AND NOT has_database_privilege(r.oid, current_database(), 'CREATE,TEMP')
       AND NOT EXISTS (
-        SELECT FROM pg_class c JOIN pg_namespace s ON s.oid = c.relnamespace
-        WHERE s.nspname IN ('forum_fixture', 'forum_persistence', 'forum_admission', 'forum_canonical_bridge', 'public') AND CASE
+        SELECT FROM protected_relations c WHERE CASE
           WHEN c.relkind = 'S' THEN has_sequence_privilege(r.oid, c.oid, 'USAGE,SELECT,UPDATE')
-          WHEN c.relkind IN ('r','p','v','m','f') THEN
+          ELSE
             has_table_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
-            OR has_any_column_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
-          ELSE false END)
+            OR has_any_column_privilege(r.oid, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES') END)
       AND NOT EXISTS (
         SELECT FROM allowed a LEFT JOIN pg_proc p ON p.oid = a.oid
         WHERE p.oid IS NULL OR p.proowner <> n.nspowner OR NOT p.prosecdef
@@ -42,16 +66,17 @@ export async function attestForumLogin(pool: Pool, database: string, role: strin
           AND s.nspname IN ('forum_fixture','forum_persistence','forum_admission','forum_canonical_bridge')
           AND has_schema_privilege(r.oid,s.oid,'USAGE,CREATE'))
       AND NOT EXISTS (
-        SELECT FROM pg_proc p JOIN pg_namespace s ON s.oid=p.pronamespace
-        WHERE (s.nspname IN ('forum_fixture','forum_persistence','forum_admission','forum_canonical_bridge')
-          OR (s.nspname='public' AND p.proname IN ('account_deletion_execute','account_deletion_execute_exception',
-            'account_deletion_execute_core','account_deletion_fence_restored_permits')))
-          AND has_function_privilege(r.oid,p.oid,'EXECUTE')
+        SELECT FROM protected_routines p WHERE has_function_privilege(r.oid,p.oid,'EXECUTE')
           AND NOT EXISTS (SELECT FROM allowed a WHERE a.oid = p.oid)) AS qualified
     FROM pg_roles r JOIN pg_namespace n ON n.nspname = $4
     JOIN pg_roles owner ON owner.oid = n.nspowner
-    WHERE r.rolname = session_user`, [role, database, entryPoints, schema, databaseOid ?? null, statementBudget ?? null]);
-  if (!result?.qualified) throw new Error("Forum LOGIN unavailable.");
+    WHERE r.rolname = $1`, [role, database, entryPoints, schema, databaseOid ?? null]);
+    if (!result?.qualified) throw new Error("Forum LOGIN unavailable.");
+    await startup.query("ROLLBACK");
+  } finally {
+    // Closing also rolls back after refusal, cancellation or connection loss.
+    await startup.end();
+  }
 }
 
 async function qualify(config: Config) {
@@ -73,17 +98,15 @@ async function qualify(config: Config) {
   // Socket failures surface as unavailable requests without recording connection details.
   for (const entry of pools) entry.on("error", () => {});
   try {
-    const attest = (pool: Pool, role: string, routeSchema: string, routines: string[], budget: number) =>
-      attestForumLogin(pool, config.database, role, routeSchema, routines, config.databaseOid, hosted ? budget : undefined);
-    await Promise.all([
-      attest(pool, config.reader.role, schema, reads, 5000),
-      attest(member, config.member.role, schema, consume, 5000),
-      attest(staff, config.staff.role, schema, consume, 5000),
-      attest(issuer, config.issuer.role, schema,
-        [`${schema}.issue_forum_proof(text,bytea,bytea,integer,xid8,text,jsonb)`], 350),
-      attest(admission, config.admission.role, "forum_admission",
-        ["forum_admission.reserve_network(text,text)", "forum_admission.reserve_account(text,text,bytea)"], 200),
-    ]);
+    const attest = (binding: Config["reader"], routeSchema: string, routines: string[], budget: number) =>
+      attestForumLogin(binding.url, config.database, binding.role, routeSchema, routines, config.databaseOid, hosted ? budget : undefined);
+    // A cold process opens one qualifier at a time even when many requests arrive.
+    await attest(config.reader, schema, reads, 5000);
+    await attest(config.member, schema, consume, 5000);
+    await attest(config.staff, schema, consume, 5000);
+    await attest(config.issuer, schema, [`${schema}.issue_forum_proof(text,bytea,bytea,integer,xid8,text,jsonb)`], 350);
+    await attest(config.admission, "forum_admission",
+      ["forum_admission.reserve_network(text,text)", "forum_admission.reserve_account(text,text,bytea)"], 200);
     if (hosted) {
       const { pool: authPool } = await import("./db");
       const { rows: [identity] } = await authPool.query<{ qualified: boolean }>(`

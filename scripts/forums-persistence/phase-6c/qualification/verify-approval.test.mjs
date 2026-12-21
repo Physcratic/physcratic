@@ -10,9 +10,10 @@ const target = { database: "forums_qualification_restore", oid: "43", host: "ep-
   project: "fictional-restore", branch: "br-fictional-restore" };
 const pins = { phase: "reconcile", source, target, checkpointSha256: "1".repeat(64),
   reviewerSha256: createHash("sha256").update(publicKey.export({ type: "spki", format: "der" })).digest("hex") };
-const path = { provider:"author", pathname:"synthetic/held", held:true, hold_sha256:"2".repeat(64) };
+const path = { provider:"author", pathname:"solution-evidence/held", held:true, hold_sha256:"2".repeat(64), revision_dependency:false };
 const deletionId = "12345678-1234-1234-1234-123456789012";
-const scope = { subjectFingerprint:"3".repeat(64), tallyReferences:[], publications:[], paths:[path] };
+const scope = { subjectFingerprint:"3".repeat(64), emailSha256:"8".repeat(64), evidenceSha256:"9".repeat(64),
+  permitEpoch:deletionId, tallyReferences:[], publications:[], paths:[path] };
 const review = {
   version: 1, phase: pins.phase, source, target, checkpointSha256: pins.checkpointSha256,
   expiresAt: "2027-01-01T00:00:00Z", permitEpoch: deletionId, proofGeneration: deletionId,
@@ -33,6 +34,8 @@ test("accepts only the independently signed synthetic source, restore and exact 
   assert.throws(() => approved({ ...review, expiresAt:"2026-12-19T00:00:00Z" }));
   assert.throws(() => approved({ ...review, paths:[] }));
   assert.throws(() => approved({ ...review, restoredScope:{ ...scope, paths:[] } }));
+  assert.throws(() => approved({ ...review, restoredScope:{ ...scope, evidenceSha256:"0".repeat(64) } }));
+  assert.throws(() => approved({ ...review, restoredScope:{ ...scope, paths:[{ ...path, revision_dependency:true }] } }));
   assert.throws(() => approved({ ...review, paths:[{ ...review.paths[0], disposition:"external-pending" }] }));
   assert.throws(() => approved({ ...review, target:{ ...target, oid:source.oid } }));
   assert.throws(() => approved(review, { ...pins, reviewerSha256:"0".repeat(64) }));

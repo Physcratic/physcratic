@@ -8,6 +8,9 @@ WITH expected AS (
  WHERE j.deletion_id=(:'replay_approval'::jsonb->>'deletionId')::uuid
 )
 SELECT :'receipt'::jsonb->>'deletionId'=:'replay_approval'::jsonb->>'deletionId'
+ AND (:'receipt'::jsonb->>'pendingObjects')::int=(SELECT count(*) FROM actual)
+ AND (:'receipt'::jsonb->>'state')=CASE WHEN EXISTS(SELECT FROM actual)
+     THEN 'database-erased-cleanup-pending' ELSE 'complete' END
  AND NOT EXISTS(SELECT FROM expected GROUP BY provider,pathname HAVING count(*)<>1)
  AND NOT EXISTS(SELECT FROM expected WHERE nullif(btrim(reference),'') IS NULL OR
    NOT coalesce((disposition,held) IN (('held',true),('restore-outbox',false),('external-pending',false)),false))

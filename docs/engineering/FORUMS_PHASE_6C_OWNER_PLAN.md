@@ -2,7 +2,7 @@
 
 ## Decision and scope
 
-0035 is the owner-selected Forums number. [PR #532](https://github.com/Physcratic/physcratic/pull/532) preserves the accepted schema payload and the package built for the Production-shaped baseline. [Draft PR #539](https://github.com/Physcratic/physcratic/pull/539) publishes the exact preceding offline preparation. The hosted qualification binding and target-specific package are a separate local review candidate.
+0035 is the owner-selected Forums number. [PR #532](https://github.com/Physcratic/physcratic/pull/532) preserves the accepted schema payload and the package built for the Production-shaped baseline. [PR #539](https://github.com/Physcratic/physcratic/pull/539) integrated the offline preparation into `feature/forums` at `d4900fa0127276a9b20532e2c74fc94f423b90e5`. [Draft PR #541](https://github.com/Physcratic/physcratic/pull/541) contains the hosted qualification binding and target-specific review package.
 
 The proposed synthetic sequence begins with the reviewed pre-authoring fixture, followed by the 29 checksum-pinned predecessor files, the established Better Auth rate-limit schema, and 0035. The unnumbered auth file is an application prerequisite for this fresh synthetic target. Account deletion 0030, contests 0032 and 0033, organic discovery 0034 and the unused Production predecessor 0023 need separate decisions. If any of those migrations are present on the selected target, stop for a new composition review. [Numbering and verified integration](FORUMS_PHASE_6C_ACCEPTANCE.md#integrated-baseline-and-migration-order)
 
@@ -28,6 +28,8 @@ node --test scripts/forums-persistence/phase-6c/qualification/verify-approval.te
 node --require ./tests/server-only-register.cjs --import tsx --test lib/forums.test.ts lib/forums-qualification.test.ts
 python3 -B scripts/forums-persistence/phase-6c/qualification/qualify.py
 ```
+
+Pass the published review ZIP as the argument to `qualify.py` to verify its manifest and exercise the extracted SQL and approval verifier. The disposable rehearsal checks the extracted fence inspector in both control and pinned mode. It signs the exact restored account scope, retains subject-linked held evidence, distinguishes the post-checkpoint external obligation from restored outbox work, and verifies an uncertain commit through a fresh read-only receipt check.
 
 The renderer verifies the accepted 6B manifest and preserves the 0035 payload bytes. It adapts the target guard and ledger contract to the fixed synthetic database. Point `baseline_source` at the exact reviewed Git commit containing the applied files. The scripts record new installation receipts in `physcratic_forums_qualification_migrations` on the synthetic database. Historical Production ledger rows, owners and timestamps stay outside the package. The fresh synthetic report pins its own 30-row digest, including the unnumbered auth prerequisite. Hosted receipt verification requires a new digest from the actual target.
 
@@ -67,6 +69,8 @@ When calling psql use the approved CA and protected passfile, `-Xw`, and `sslmod
 | Independent credentials | `DATABASE_URL` is the auth lane. `FORUMS_QUALIFICATION_READ_URL`, `FORUMS_QUALIFICATION_MEMBER_URL`, `FORUMS_QUALIFICATION_STAFF_URL`, `FORUMS_QUALIFICATION_ISSUER_URL` and `FORUMS_QUALIFICATION_ADMISSION_URL` each use their named pooled LOGIN on the same dedicated database with only `?sslmode=verify-full`. Set an independent `BETTER_AUTH_SECRET`. The qualification auth base URL and trusted origin derive from the immutable host. Leave `BETTER_AUTH_URL` unset unless it already equals that exact origin. |
 | OFF build | Keep `FORUMS_QUALIFICATION_ENABLED`, `FORUMS_ENABLED`, `FORUMS_PERSISTENT_READS` and `FORUMS_PERSISTENT_WRITES` off or absent. Keep account deletion and unrelated persistence features off. |
 | Protected test build | Following approval and verified protection, enable the dedicated qualification, Forums and reads flags. Enable writes only under the separately approved synthetic test window. The application admits auth sign-in, session read and logout at the exact immutable origin. Account creation is limited to the operator seed. |
+
+The startup LOGIN checks use one short-lived read-only connection at a time with a two-second statement budget. Admission and proof execute in separate pools, still limited to 200 ms and 350 ms respectively. Test simultaneous cold instances and recovery after an unexpected privilege is revoked before accepting hosted access.
 
 ## Recovery and teardown
 

@@ -1,6 +1,6 @@
 ## Forums Phase 6C synthetic qualification (21 December 2026 UTC)
 
-0035 is the intended Forums migration. The [owner plan](FORUMS_PHASE_6C_OWNER_PLAN.md) defines the dedicated synthetic target, approved sequence, restricted grant contract, recovery custody and protected Preview checks. [Draft PR #539](https://github.com/Physcratic/physcratic/pull/539) contains the preceding offline preparation. Proceed to provider verification only after owner approval of the target, budget and isolation plan.
+0035 is the intended Forums migration. [PR #539](https://github.com/Physcratic/physcratic/pull/539) integrated the offline preparation and [draft PR #541](https://github.com/Physcratic/physcratic/pull/541) contains the synthetic qualification package. The [owner plan](FORUMS_PHASE_6C_OWNER_PLAN.md) records the target, restricted grants, custody and protected Preview checks. Provider verification follows independent review and owner approval of the target, budget and isolation plan.
 
 ## Forums Phase 6B integrated and Phase 6C offline preparation (20 December 2026 UTC)
 

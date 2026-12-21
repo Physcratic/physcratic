@@ -5,8 +5,10 @@ from pathlib import Path
 import re
 import runpy
 import subprocess
+import sys
 import tempfile
 import time
+import zipfile
 
 KIT = Path(__file__).resolve().parent
 ROOT = KIT.parents[3]
@@ -17,6 +19,48 @@ DATABASE = "forums_qualification"
 OWNER = "neondb_owner"
 PASSWORD = "synthetic-qualification-only"
 LANES = ("auth", "read", "member", "staff", "issuer", "admit", "erase", "maint")
+
+
+def signed_approvals(package):
+    """Exercise the extracted kit CLI with a separate synthetic reviewer key."""
+    custody = package.parent / "review-custody"
+    custody.mkdir(mode=0o700)
+    reviewer = subprocess.check_output(["node", "--input-type=module", "-e", """
+      import { generateKeyPairSync, createHash } from 'node:crypto';
+      import { writeFileSync } from 'node:fs';
+      const {publicKey, privateKey} = generateKeyPairSync('ed25519');
+      writeFileSync('reviewer.pem',publicKey.export({type:'spki',format:'pem'}),{mode:0o600});
+      writeFileSync('private.pem',privateKey.export({type:'pkcs8',format:'pem'}),{mode:0o600});
+      console.log(createHash('sha256').update(publicKey.export({type:'spki',format:'der'})).digest('hex'));
+    """], cwd=custody, text=True).strip()
+
+    def verified(review, *, expect_failure=False, corrupt_signature=False, wrong_reviewer=False):
+        raw = json.dumps(review, separators=(",", ":")).encode()
+        (custody / "approval.json").write_bytes(raw)
+        pins = {key: review[key] for key in ("phase", "source", "target", "checkpointSha256")}
+        pins["reviewerSha256"] = "0"*64 if wrong_reviewer else reviewer
+        (custody / "pins.json").write_text(json.dumps(pins), encoding="utf8")
+        subprocess.run(["node", "--input-type=module", "-e", """
+          import { sign } from 'node:crypto';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          writeFileSync('approval.sig',sign(null,readFileSync('approval.json'),readFileSync('private.pem')));
+        """], cwd=custody, check=True)
+        if corrupt_signature:
+            signature_path = custody / "approval.sig"
+            signature = bytearray(signature_path.read_bytes())
+            signature[0] ^= 1
+            signature_path.write_bytes(signature)
+        result = subprocess.run(["node", str(package / "verify-approval.mjs"), "approval.json", "approval.sig",
+                                 "reviewer.pem", "pins.json"], cwd=custody, capture_output=True, text=True)
+        if expect_failure:
+            assert result.returncode != 0 and not result.stdout, result
+            assert "Keep the copy fenced" in result.stderr, result
+            return None
+        digest = hashlib.sha256(raw).hexdigest()
+        assert result.returncode == 0 and result.stdout.strip() == f"FORUMS_SYNTHETIC_APPROVAL_VERIFIED {digest}", result
+        return raw.decode(), digest
+
+    return verified
 
 
 def qualify(cluster, package):
@@ -106,6 +150,14 @@ def qualify(cluster, package):
         VALUES ('qa-credential','qa-recovery-subject','credential','qa-recovery-subject','synthetic-proof',now(),now());
       INSERT INTO public.session(id,"userId",token,"createdAt","updatedAt","expiresAt")
         VALUES ('qa-session','qa-recovery-subject','synthetic-bearer',now(),now(),now()+interval '1 hour');
+      INSERT INTO public.solution_evidence(id,"userId",pathname,filename,"mediaType",bytes,sha256,"createdAt")
+        VALUES (gen_random_uuid(),'qa-recovery-subject','solution-evidence/qa-held','qa.txt','text/plain',1,repeat('a',64),now());
+      BEGIN;
+      SELECT set_config('physcratic.private_upload_token',repeat('7',64),true);
+      INSERT INTO public.solution_evidence(id,"userId",pathname,filename,"mediaType",bytes,sha256,"createdAt")
+        VALUES (gen_random_uuid(),'qa-recovery-subject','solution-evidence/qa-restored','qa.txt','text/plain',1,repeat('b',64),now());
+      SELECT public.account_deletion_upload_finished('author','solution-evidence/qa-restored',repeat('7',64));
+      COMMIT;
       WITH review AS (SELECT jsonb_build_object('state','visible','policyVersion','community-text-v3','codes','[]'::jsonb,
         'digest',repeat(encode(sha256(convert_to('fixture','UTF8')),'hex'),2)) AS value)
       SELECT forum_persistence.create_post('qa-recovery-subject',gen_random_uuid(),'physics','fixture','fixture',value,'local')
@@ -117,7 +169,6 @@ def qualify(cluster, package):
     """, DATABASE)
     assert re.fullmatch("[a-f0-9-]{36}", case)
     scope_sql = "SELECT public.account_deletion_scope('qa-recovery-subject');"
-    source_scope = json.loads(cluster.admin(scope_sql, DATABASE))
     custody = "6"*64
 
     def approved_plan(db):
@@ -138,23 +189,40 @@ def qualify(cluster, package):
     epochs = """SELECT p.permit_epoch,g.generation FROM public.account_deletion_policy p
       CROSS JOIN forum_persistence.proof_generation g;"""
     permit, proof = cluster.admin(epochs, DATABASE).split("|")
-    source_plan, source_intent = approved_plan(DATABASE)
     restored = DATABASE + "_restore"
     cluster.admin(f"""
       CREATE DATABASE {restored} TEMPLATE {DATABASE} OWNER {OWNER} ALLOW_CONNECTIONS false;
       REVOKE CONNECT,TEMPORARY ON DATABASE {restored} FROM PUBLIC;
-      ALTER DATABASE {restored} ALLOW_CONNECTIONS true;
     """)
+    restored_oid = cluster.admin(f"SELECT oid FROM pg_database WHERE datname='{restored}';")
+    inspection_sql = r"\i /tmp/qualification/inspect-fence.readonly.sql"
+    inspection = dict(mode="control", inspection_db="postgres", inspection_login=OWNER,
+                      version="180007", target_db=restored, target_oid=restored_oid, target_owner=OWNER)
+    expect(cluster.run(OWNER, PASSWORD, "postgres", inspection_sql, inspection), "FORUMS_6C_DATABASE_FENCE_VERIFIED")
+    cluster.admin(f"ALTER DATABASE {restored} ALLOW_CONNECTIONS true;")
+    expect(cluster.run(OWNER, PASSWORD, restored, inspection_sql,
+                       inspection | dict(mode="pinned", inspection_db=restored), fenced=True),
+           "FORUMS_6C_DATABASE_FENCE_VERIFIED")
+    cluster.admin("""
+      BEGIN;
+      SELECT set_config('physcratic.private_upload_token',repeat('8',64),true);
+      INSERT INTO public.solution_evidence(id,"userId",pathname,filename,"mediaType",bytes,sha256,"createdAt")
+        VALUES (gen_random_uuid(),'qa-recovery-subject','solution-evidence/qa-late','qa.txt','text/plain',1,repeat('c',64),now());
+      SELECT public.account_deletion_upload_finished('author','solution-evidence/qa-late',repeat('8',64));
+      COMMIT;
+    """, DATABASE)
+    source_scope = json.loads(cluster.admin(scope_sql, DATABASE))
+    source_plan, source_intent = approved_plan(DATABASE)
     arm(DATABASE, source_plan, source_intent)
     code, receipt_output = run("erase", f"""
       SELECT forum_persistence.erase_forum_standard('{source_plan}','synthetic-bearer','synthetic-proof','{nonce}');
     """)
     assert not code, receipt_output
     receipt = json.loads(receipt_output.splitlines()[-1])
-    assert receipt["deletionId"] == case
+    assert receipt["deletionId"] == case and receipt["pendingObjects"] == 3
+    assert cluster.admin(f"SELECT arm_intent_sha256 FROM public.account_deletion_receipt_store WHERE id='{case}';", DATABASE) == source_intent
     expect(cluster.run(DATABASE + "_read", PASSWORD, restored, "SELECT 1;"),
            "permission denied for database", failed=True)
-    restored_oid = cluster.admin(f"SELECT oid FROM pg_database WHERE datname='{restored}';")
     source_identity = dict(oid=variables["database_oid"], database=DATABASE, project="synthetic-source",
                            branch="br-synthetic-source", host="ep-synthetic-source.c-13.aws.neon.tech")
     target_identity = dict(oid=restored_oid, database=restored, project="synthetic-recovery",
@@ -162,10 +230,10 @@ def qualify(cluster, package):
     approval = dict(version=1, phase="rotate", target=target_identity, source=source_identity,
                     permitEpoch=permit, proofGeneration=proof, checkpointSha256=variables["recovery_sha"],
                     expiresAt="2099-01-01T00:00:00Z")
-    def encode(review):
-        raw = json.dumps(review, separators=(",", ":"))
-        return raw, hashlib.sha256(raw.encode()).hexdigest()
-    rotate, rotation_sha = encode(approval)
+    independently_verify = signed_approvals(package)
+    independently_verify(approval, expect_failure=True, corrupt_signature=True)
+    independently_verify(approval, expect_failure=True, wrong_reviewer=True)
+    rotate, rotation_sha = independently_verify(approval)
     restore = dict(database_oid=restored_oid, source_database_oid=variables["database_oid"],
                    independent_approval_sha=rotation_sha, rotation_approval=rotate,
                    previous_permit_epoch=permit, previous_proof_generation=proof)
@@ -187,35 +255,67 @@ def qualify(cluster, package):
     plan, successor_intent = approved_plan(restored)
     arm(restored, plan, successor_intent)
     rollback_scope = json.loads(cluster.admin(scope_sql, restored))
+    restored_paths = {path["pathname"] for path in rollback_scope["paths"]}
+    dispositions = [{**path, "reference": "synthetic-custody-" + path["pathname"].split("/")[-1],
+                     "disposition": "held" if path["held"] else (
+                         "restore-outbox" if path["pathname"] in restored_paths else "external-pending")}
+                    for path in source_scope["paths"]]
+    assert {path["disposition"] for path in dispositions} == {"held", "restore-outbox", "external-pending"}
     approval.update(phase="reconcile", permitEpoch=next_permit, proofGeneration=next_proof,
                     deletionId=case, sourceIntentSha256=source_intent, successorIntentSha256=successor_intent,
                     successorScopeSha256=json.loads(plan)["canonicalScope"], custodySha256=custody,
-                    sourceScope=source_scope, restoredScope=rollback_scope, sourceReceipt=receipt, paths=[])
-    replay, replay_sha = encode(approval)
-    replay_vars = restore | dict(replay_approval=replay, independent_approval_sha=replay_sha, successor_plan=plan,
-                                 fresh_session="synthetic-bearer", fresh_credential="synthetic-proof", capability=nonce)
-    expect(entry("VerifyReplay", True, restored, replay_vars), "outcome remains uncertain", failed=True)
+                    sourceScope=source_scope, restoredScope=rollback_scope, sourceReceipt=receipt, paths=dispositions)
+    independently_verify(approval, expect_failure=True, corrupt_signature=True)
+    independently_verify(approval | {"paths": [path for path in dispositions if path["disposition"] != "external-pending"]},
+                         expect_failure=True)
+    replay, replay_sha = independently_verify(approval)
+    read_vars = restore | dict(replay_approval=replay, independent_approval_sha=replay_sha, successor_plan=plan)
+    replay_vars = read_vars | dict(fresh_session="synthetic-bearer", fresh_credential="synthetic-proof", capability=nonce)
+    expect(entry("VerifyReplay", True, restored, read_vars), "outcome remains uncertain", failed=True)
     expect(entry("Reconcile", True, restored, replay_vars | {"replay_approval": replay+" "}),
            "replay scope differs", failed=True)
     expect(entry("Reconcile", True, restored, replay_vars | {"fresh_credential": "wrong"}),
            "Credential changed", failed=True)
     assert cluster.admin("SELECT count(*) FROM forum_persistence.post WHERE NOT deleted;", restored) == "1"
-    expect(entry("Reconcile", True, restored, replay_vars), "FORUMS_SYNTHETIC_RECEIPT_RECONCILED")
-    expect(entry("VerifyReplay", True, restored, replay_vars), "FORUMS_SYNTHETIC_REPLAY_RECEIPT_VERIFIED")
+    # Deliberately discard both client exit status and acknowledgement. The
+    # independent, fresh read-only backend must discover whether it committed.
+    entry("Reconcile", True, restored, replay_vars)
+    expect(entry("VerifyReplay", True, restored, read_vars), "FORUMS_SYNTHETIC_REPLAY_RECEIPT_VERIFIED")
+    expect(entry("VerifyReplay", True, restored, read_vars), "FORUMS_SYNTHETIC_REPLAY_RECEIPT_VERIFIED")
+    queued = cluster.admin(f"SELECT pathname FROM public.account_deletion_outbox WHERE deletion_id='{case}' ORDER BY pathname;", restored)
+    assert queued.splitlines() == ["solution-evidence/qa-held", "solution-evidence/qa-restored"]
+    held_sha = cluster.admin("""SELECT encode(sha256(convert_to(to_jsonb(h)::text,'UTF8')),'hex')
+      FROM public.account_deletion_pending_upload h WHERE pathname='solution-evidence/qa-held';""", restored)
+    assert held_sha == next(path["hold_sha256"] for path in dispositions if path["held"])
     assert cluster.admin("SELECT count(*) FROM forum_persistence.post WHERE deleted AND body IS NULL;", restored) == "1"
     assert cluster.admin("SELECT count(*) FROM public.account_deletion_pending_upload WHERE pathname='qualification/held';", restored) == "1"
     print("FORUMS_PROTECTED_QUALIFICATION_DISPOSABLE_PASSED", flush=True)
 
 
 def main():
-    build = ROOT / "build"
-    build.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="forum-hosted-kit-", dir=build) as temporary:
+    assert len(sys.argv) <= 2, "Supply at most one review ZIP to qualify."
+    with tempfile.TemporaryDirectory(prefix="forum-hosted-kit-") as temporary:
         scratch = Path(temporary)
-        package = scratch / "package"
-        subprocess.run(["node", str(KIT / "materialize.mjs"), str(package)], check=True, cwd=ROOT)
+        if len(sys.argv) == 2:
+            archive = Path(sys.argv[1]).resolve()
+        else:
+            rendered = scratch / "rendered"
+            archive = scratch / "review.zip"
+            subprocess.run(["node", str(KIT / "materialize.mjs"), str(rendered)], check=True, cwd=ROOT)
+            with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as output:
+                for entry in sorted(rendered.iterdir()):
+                    output.write(entry, entry.name)
+        package = scratch / "extracted"
+        with zipfile.ZipFile(archive) as supplied:
+            names = supplied.namelist()
+            assert len(set(names)) == len(names) and all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]+", name) for name in names)
+            supplied.extractall(package)
+        checksums = dict(line.split("  ", 1)[::-1] for line in (package / "SHA256SUMS").read_text().splitlines())
+        assert set(checksums) == set(names) - {"SHA256SUMS"}
+        for name, sha in checksums.items():
+            assert hashlib.sha256((package / name).read_bytes()).hexdigest() == sha, name
         cluster = Cluster(scratch)
-        docker("run", "-d", "--name", cluster.name, "--network", "none",
+        docker("run", "-d", "--name", cluster.name, "--network", "none", "--cpus", "1", "--memory", "512m",
                "-e", "POSTGRES_PASSWORD=synthetic-bootstrap-only", "postgres:18.7-alpine")
         try:
             for _ in range(60):

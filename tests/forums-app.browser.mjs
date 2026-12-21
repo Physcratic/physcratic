@@ -229,8 +229,10 @@ export async function verifyBuiltForums(options) {
     const second = `http://127.0.0.1:${port + 1}`;
     await withNext(options, {}, async () => {
       await withNext(options, {}, async () => {
-        await api(client, "", 200);
-        assert.equal((await fetch(second + "/api/forums")).status, 200);
+        await Promise.all([
+          api(client, "", 200),
+          fetch(second + "/api/forums").then(response => assert.equal(response.status, 200)),
+        ]);
         await options.admissionLimit("nearly-full");
         const attempts = await Promise.all(Array.from({ length: 16 }, (_, i) =>
           fetch((i % 2 ? origin : second) + "/api/forums", {
