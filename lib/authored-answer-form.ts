@@ -69,10 +69,18 @@ export function withText(buffer: AnswerBuffer, value: string): AnswerBuffer {
  * The form's result for a saved attempt, with the archive's words. Null when the attempt was not judged for an access
  * reason (not authorised, revision unavailable). Those keep the page's own box.
  */
-export function savedResults(attempt: Pick<AuthoredAttempt, "partId" | "status" | "reason">): ArchivePartResult[] | null {
+export function savedResults(attempt: Pick<AuthoredAttempt, "partId" | "status" | "reason"> & Partial<Pick<AuthoredAttempt, "answer">>): ArchivePartResult[] | null {
   // The attempt API only stores matching status and reason pairs.
   const verdict = describeAuthoredResult({ status: attempt.status, reason: attempt.reason } as GradeEvaluation);
-  return verdict ? [{ partId: attempt.partId, status: verdict.status, message: verdict.message ?? "" }] : null;
+  return verdict ? [{ partId: attempt.partId, status: verdict.status, message: verdict.message ?? unitMessage(attempt) }] : null;
+}
+
+/** Words for a number whose unit was not accepted, so the reason is never shown by colour alone. */
+export const missingUnitMessage = "Add the unit. This part needs one.";
+export const wrongUnitMessage = "The unit does not match. Type it exactly as the problem asks, with the same capitals.";
+function unitMessage(attempt: Pick<AuthoredAttempt, "reason"> & Partial<Pick<AuthoredAttempt, "answer">>): string {
+  if (attempt.reason !== "units-mismatch" && attempt.reason !== "units-unsupported") return "";
+  return attempt.answer?.kind === "numeric" && !attempt.answer.units.trim() ? missingUnitMessage : wrongUnitMessage;
 }
 
 /** The summary already offers Try again. Otherwise the page adds its own button to start another attempt. */

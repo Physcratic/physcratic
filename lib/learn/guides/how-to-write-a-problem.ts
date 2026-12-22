@@ -52,7 +52,7 @@ export const howToWriteAProblem: ArticleDraft = {
     { type: "heading", level: 2, text: "Answer" },
     { type: "paragraph", text: "Type each part’s answer under Final answer (solution). Students are checked against it, and it is never shown to them." },
     { type: "terms", items: [
-      { term: "Number with a unit", text: "Type only the number, then the unit under Unit (optional). A number within 1 percent counts as right, so 10.08 N is accepted for an answer of 10 N. Units are not converted, so students must use your unit." },
+      { term: "Number with a unit", text: "Type only the number, then the unit under Unit (optional). A number within 1 percent counts as right, so 10.08 N is accepted for an answer of 10 N. Units are not converted, so students must type your unit exactly, capitals included. Any unit works, such as deg." },
       { term: "Expression", text: "For an answer in symbols. Studio lists the symbols it found under the box. Write ln for the natural log or log₁₀ for base 10, because a bare log is not accepted." },
       { term: "Students explain, no automatic check", text: "For an answer in the student’s own words. Choose it under Answer type in More options." },
       { term: "Answer preview", text: "Type what a student might write to see Correct, Not correct or Could not be decided, as they would. Only you see it, and nothing is saved." },

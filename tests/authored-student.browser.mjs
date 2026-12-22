@@ -652,6 +652,19 @@ try {
   await page.getByLabel(/Numerical answer$/).fill("3");
   await submit();
   await saved("Incorrect");
+  // A unit that does not match says so in words, not by colour alone.
+  await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
+  await page.getByLabel(/Numerical answer$/).fill("2");
+  await page.getByLabel("Units", { exact: true }).fill("m");
+  await submit();
+  await saved("Needs review");
+  await page.locator("#answer-workspace").getByText("The unit does not match. Type it exactly as the problem asks, with the same capitals.", { exact: false }).waitFor();
+  // Back to the incorrect attempt the later steps expect for part A.
+  await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
+  await page.getByLabel(/Numerical answer$/).fill("3");
+  await page.getByLabel("Units", { exact: true }).fill("1");
+  await submit();
+  await saved("Incorrect");
   await choose(1);
   // The expression typing hint sits under the maths field and describes it.
   {

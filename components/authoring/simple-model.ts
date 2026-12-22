@@ -780,9 +780,9 @@ export function movePart(d: EditorDraft, partId: string, delta: -1 | 1) {
   const plan = planMove(d, partId, delta);
   if (plan) plan.section.parts = plan.parts;
 }
-/** Not a publish rule: students must type a unit exactly as the key spells it, so an unusual spelling gets a heads up. */
+/** Not a publish rule: a unit that is not in the list is a custom unit, which students must type exactly as the key spells it. */
 export function unitHint(key: Key): string {
-  return key?.kind === "numeric" && !knownUnit(key.units) ? `We don't know the unit "${key.units}". Students must type it exactly like this.` : "";
+  return key?.kind === "numeric" && !knownUnit(key.units) ? `Custom unit. Students must type "${key.units.trim()}" exactly like this, with the same capitals.` : "";
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1016,8 +1016,10 @@ type Evaluation = { status: Verdict; reason: string };
 export function checkNumberLikeStudent(answer: { value: number; units: string }, key: Extract<NonNullable<Key>, { kind: "numeric" }>): Evaluation {
   const expectedUnits = normalizeNumericUnits(key.units);
   const actualUnits = normalizeNumericUnits(answer.units);
-  if (!unitSet.has(expectedUnits) || !unitSet.has(actualUnits)) return { status: "needs-review", reason: "units-unsupported" };
-  if (expectedUnits !== actualUnits) return { status: "needs-review", reason: "units-mismatch" };
+  // A custom unit, one the list does not have, matches only the same label, capitals included.
+  if (!unitSet.has(expectedUnits)) { if (actualUnits !== expectedUnits) return { status: "needs-review", reason: "units-mismatch" }; }
+  else if (!unitSet.has(actualUnits)) return { status: "needs-review", reason: "units-unsupported" };
+  else if (expectedUnits !== actualUnits) return { status: "needs-review", reason: "units-mismatch" };
   const value = typeof key.value === "number" ? key.value : Number(key.value);
   const expected = dyadic(value);
   const relative = dyadic(Number(key.relTol));

@@ -714,6 +714,16 @@ try {
   await until(async () => /^Correct\./.test(await mr.innerText()), "number correct");
   await mpart.getByLabel("Unit for part a").fill("m");
   await until(async () => /^Could not be decided\./.test(await mr.innerText()), "unit mismatch");
+  // A unit that is not in the list is a custom unit. Test an answer accepts only the same label, capitals included.
+  await mpart.getByLabel("Unit (optional)").fill("deg");
+  await mpart.getByText('Custom unit. Students must type "deg" exactly like this, with the same capitals.', { exact: true }).waitFor();
+  await mpart.getByLabel("Unit for part a").fill("deg");
+  await until(async () => /^Correct\./.test(await mr.innerText()), "custom unit correct");
+  await mpart.getByLabel("Unit for part a").fill("Deg");
+  await until(async () => /^Could not be decided\.[\s\S]*The unit is not the one in your answer\./.test(await mr.innerText()), "custom unit with other capitals");
+  await mpart.getByLabel("Unit for part a").fill("");
+  await until(async () => /^Could not be decided\./.test(await mr.innerText()), "custom unit missing");
+  await mpart.getByLabel("Unit (optional)").fill("m/s^2");
   await tn.fill("12");
   await mpart.getByLabel("Unit for part a").fill("m/s^2");
   await until(async () => /^Not correct\./.test(await mr.innerText()), "number incorrect");
