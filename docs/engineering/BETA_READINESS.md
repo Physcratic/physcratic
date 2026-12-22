@@ -1,3 +1,11 @@
+## Five national IPhO route guides registered, unpublished (22 December 2026)
+
+- **Change.** Australia (`asi-physics-australia-ipho`), Bangladesh (`bdpho-bangladesh-ipho`), Canada (`cap-prize-exam-canada-ipho`), Malaysia (`ofm-malaysia-ipho`) and Singapore (`sjpo-spho-singapore-ipho`) are saved unchanged from national-guides-pack-v2 in `lib/learn/guides/` and listed in `lib/learn/articles.ts` after Thailand. Every one has `published: false` and `reviewedBy: null`. The Philippines module in the same pack is on hold and was not added.
+- **Required edits only.** `lib/learn/practice-links.ts` gets two or three existing indexable problem ids per new slug, because the national guide test requires at least two each. The guide text is untouched. `lib/learn-articles.test.ts` and `tests/national-selection-guides.test.ts` now list ten country drafts.
+- **Discovery.** The national guide test confirms none of the five is in `/learn`, `generateStaticParams`, metadata, `indexableRoutes`, the static sitemap, `llmsIndex` or `llmsFull`, and that all ten render and register once approved in memory.
+- **Checked.** Typecheck, lint, Learn and copy tests (228 pass), national guide tests (2 pass), server tests (2027 tests, 1979 pass, 0 fail, 47 skipped), UI tests (595 tests, 594 pass, 0 fail, 1 skipped).
+- **Not checked.** The sweep (no screen changed), a production build and anything on Vercel.
+
 ## Learn leads with Physcratic Physics Guides, Volume 1 published, coming soon previews (22 December 2026)
 
 - **Learn.** /learn opens with the Learn heading and one line, then the series panel (what the series is, the credit line with Meet the coaches, what is out and what comes next, the Read Volume 1 button as the one main action, See all volumes and the Volume 1 cover from 640 px), then all eight volumes as cards in order, then the articles in Olympiad preparation and Using Physcratic. The olympiad dates disclaimer paragraph is removed from /learn only. Title "Free physics guides and olympiad articles", description "Physcratic Physics Guides, free PDF handouts from the basics to IPhO level, then articles on olympiad preparation and on using Physcratic."
