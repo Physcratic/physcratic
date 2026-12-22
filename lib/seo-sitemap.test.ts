@@ -7,7 +7,7 @@ import nextConfig from "../next.config";
 import { GET as llms } from "../app/llms.txt/route";
 import { GET as llmsFull } from "../app/llms-full.txt/route";
 import robots, { CRAWLERS } from "../app/robots";
-import sitemap from "../app/sitemap";
+import sitemap from "./seo/static-sitemap";
 import { publishedArticles } from "./learn/articles";
 import { allProblemPages, findProblemPage } from "./seo/problem-pages";
 import { indexableRoutes } from "./seo/public-routes";
@@ -56,7 +56,7 @@ describe("sitemap", () => {
 describe("llms.txt and llms-full.txt", () => {
   const linksOf = (body: string) => [...body.matchAll(/\]\((https?:[^)]+)\)/g)].map((m) => path(m[1]));
   it("keeps llms.txt a short index of pages that are in the sitemap", async () => {
-    const body = await llms().text();
+    const body = await (await llms()).text();
     const sitemapPaths = new Set(urls.map(path));
     for (const p of linksOf(body)) if (p !== "/terms") assert.ok(sitemapPaths.has(p), `llms.txt has ${p}, which is not in the sitemap`);
     // A plain URL, not a markdown link, because scripts/check-seo.mjs loads every linked page as HTML.
@@ -66,7 +66,7 @@ describe("llms.txt and llms-full.txt", () => {
     assert.match(body, /free physics olympiad practice with IPhO, APhO and EuPhO problems and checked answers/);
   });
   it("lists every page in the sitemap in llms-full.txt, and nothing else", async () => {
-    const body = await llmsFull().text();
+    const body = await (await llmsFull()).text();
     const linked = new Set(linksOf(body));
     const sitemapPaths = new Set(urls.map(path));
     for (const p of sitemapPaths) if (p !== "/") assert.ok(linked.has(p), `llms-full.txt is missing ${p}`);

@@ -20,6 +20,8 @@
  * are inline). Replace it with per-request nonces, then switch the header from report-only to enforcing.
  */
 
+import { homeClassRecording } from "../home-class-recording";
+
 export const CSP_REPORT_PATH = "/api/csp-report";
 
 export type CspDirectives = Record<string, readonly string[]>;
@@ -31,13 +33,15 @@ export interface CspOptions {
   vercelPreview?: boolean;
   /** Where violations are posted. */
   reportPath?: string;
+  /** Permits the single class preview on the homepage. */
+  homeClassPreview?: boolean;
 }
 
 const SELF = "'self'";
 const RECAPTCHA_SCRIPT = ["https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"];
 const RECAPTCHA_FRAME = ["https://www.google.com/recaptcha/", "https://recaptcha.google.com/recaptcha/"];
 
-export function cspDirectives({ development = false, vercelPreview = false, reportPath = CSP_REPORT_PATH }: CspOptions = {}): CspDirectives {
+export function cspDirectives({ development = false, vercelPreview = false, reportPath = CSP_REPORT_PATH, homeClassPreview = false }: CspOptions = {}): CspDirectives {
   const live = vercelPreview ? ["https://vercel.live"] : [];
   return {
     "default-src": [SELF],
@@ -47,7 +51,7 @@ export function cspDirectives({ development = false, vercelPreview = false, repo
     "img-src": [SELF, "data:", "blob:", ...live],
     "font-src": [SELF, "data:", ...live],
     "connect-src": [SELF, ...(development ? ["ws:", "wss:"] : []), "https://www.google.com/recaptcha/", ...live],
-    "frame-src": [SELF, ...RECAPTCHA_FRAME, ...live],
+    "frame-src": [SELF, ...RECAPTCHA_FRAME, ...live, ...(homeClassPreview ? [homeClassRecording.previewUrl] : [])],
     "worker-src": [SELF, "blob:"],
     "media-src": [SELF],
     "manifest-src": [SELF],

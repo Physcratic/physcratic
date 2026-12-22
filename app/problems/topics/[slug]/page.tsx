@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Layout from "@/components/kokonutui/layout";
+import { CommunityProblemLinks } from "@/components/problems/community-problem-links";
 import { TopicDirectory } from "@/components/problems/topic-directory";
 import { jsonLdScript, problemListGraph } from "@/lib/seo/json-ld";
 import { problemsInTopic, topicName, topicPageCopy, topicsWithProblems } from "@/lib/seo/problem-pages";
@@ -41,7 +42,7 @@ export default async function TopicPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(problemListGraph({ crumbs, name: title, description, path, items: pages })) }}
       />
-      <Layout view="problems" stickyHeader legal><TopicDirectory name={name} pages={pages} /></Layout>
+      <Layout view="problems" stickyHeader legal><TopicDirectory name={name} pages={pages} /><CommunityProblemLinks topic={name} /></Layout>
     </>
   );
 }

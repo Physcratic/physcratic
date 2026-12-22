@@ -1,3 +1,13 @@
+## Organic discovery successor: copy decisions recorded and main 7a1e0412 merged (22 December 2026)
+
+- **Decision recorded.** `docs/engineering/PRODUCT_DECISIONS.md` has the 22 December 2026 owner decision. The coaching line under every Learn guide reads "Looking for help with your preparation? Meet our coaches, all medallists or honourable mention winners at the IPhO, APhO or EuPhO." and links to /coaching. The rewritten Arena descriptions and the removed sources sentence were declined, and main's text is kept.
+- **Merge.** Main 7a1e0412 (#542, Physcratic Guides) merged with a normal merge commit and no conflicts. This file and PRODUCT_DECISIONS keep both sides, dates newest first.
+- **Discovery off compared with main.** Both built with discovery off and the same environment, then 241 routes fetched from each: every URL in main's sitemap, the robots, llms, sitemap and community files, `/guides` and all eight edition pages. 229 are identical. `/guides` is identical and each edition page is 404 on both, since every edition is coming soon. The rest differ as expected: the coaching line on the seven published guides, `/sitemap-static.xml` (200 here, 404 on main), the plain text 404 from `/sitemap-community.xml` and `/llms-community.txt`, a CSS file name in the preload header of `/dashboard/authored/[id]` with identical page text, and the timestamp of `/api/health`. `/llms.txt`, `/llms-full.txt` and `/sitemap.xml` send main's cache headers.
+- **Build.** Main prerenders 251 pages and this branch 249, because `/llms.txt`, `/llms-full.txt` and `/sitemap.xml` are dynamic here and only `/sitemap-static.xml` is prerendered in their place.
+- **Checked.** The activation, runtime-role and both authoring-release pin lists, typecheck, zero warning lint, server tests (1967 tests, 1919 pass, 0 fail, 47 skipped), UI tests (592 tests, 591 pass, 0 fail, 1 skipped), the focused CSP tests (47 pass), the local CSP harness and hybrid inventory in Chromium, `lib/author-media-api.test.ts` on PostgreSQL 18.7 (10 pass), the production build with discovery on (249 pages) and card media (213 checks).
+- **Pinned files.** Migration 0034, the class recording ID and every file in the four checked pin lists are unchanged.
+- **Not checked.** The CSP harness in Firefox and WebKit (not installed locally), the full discovery, discovery off fallback and no JavaScript suites, and anything on Vercel.
+
 ## Physcratic Guides hub, edition page and reader (21 December 2026)
 
 - **Change.** New `/guides` hub with the eight owner editions, all coming soon, each a card with number, title, topics and a text status label. A coming soon card is not a link. `/guides/[slug]` renders available editions only (`dynamicParams` false, so coming soon and unknown slugs are 404s). Data in `lib/guides/editions.ts`. A generic reader, `components/pdf/pdf-reader.tsx`, sits on the unchanged `PdfPageViewer`: previous and next, page X of Y, go to page, chapter jump, arrow keys, `#page=N` in the address, and Open PDF and Download PDF always visible. Below 640 px the page controls and Download PDF sit in a bar at the bottom of the screen.
@@ -75,13 +85,13 @@
 - **Checked.** Typecheck, zero-warning lint, server tests (1863 tests, 1815 pass, 0 fail, 47 skipped), UI tests (589 tests, 588 pass, 0 fail, 1 skipped), a production build and `tests/learn-guides.browser.mjs` at 375 and 1440 in light and dark (168 checks).
 - **Not checked.** The contrast sweep, which fails to open a page in this container, the marking guide review browser check, which needs @axe-core/playwright, signed-in screens, and the guides on a deployed site.
 
-## Learn guide: centred equations and the picture for the card only (17 December 2026)
+## Organic Discovery card media privacy (18 December 2026)
 
-- **Change.** `lib/learn/guides/how-to-write-a-problem.ts` gains two sentences. Write the question: an equation on a line of its own shows centred and large, unless the author clicks it and chooses Keep with the text. Fill in the details: a picture for the card only shows on the card instead and never in the problem or its PDF. The existing card picture sentence is unchanged, because it is still true when no picture for the card only is set. The guide's updated date is now 17 December 2026.
-- **Checked in code.** Lone equations: `lib/lone-equation.ts`, the reader `MathTextBlock` in `components/authoring/editor-fields.tsx` and the Centre this equation and Keep with the text buttons. Picture for the card only: the `cardImage` field, which only the card choice reads, and the problem page, which renders blocks and only statement PDF attachments.
-- **Tests.** `lib/product-guides.test.ts` drops the old check that the guide never says centred, since lone equations are centred on main. It now checks both sentences, that the labels exist in Studio, and that the reader files never read `cardImage`. The guide's word cap goes from 1100 to 1150 in `lib/product-guides.test.ts` and `lib/learn-articles.test.ts`, because the guide was already at 1083 words. It is now 1129.
-- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
-- **Not checked.** The guide on a deployed site.
+The raw media route now requires a statement image block in the selected sealed revision for non-owner image reads. The sanitized thumbnail remains available under its existing publication and moderation checks. The focused PostgreSQL cases cover card-only and shared images, historical revision binding, owner access and withdrawal. Carry this protection into any fallback deployment capable of serving card-only revisions.
+
+## Organic Discovery release reconciliation (17 December 2026)
+
+The local production-mode build, affected PostgreSQL and Chromium checks, and combined card media and discovery regression passed. The release review records the existing public-original media policy and #488-compatible rollback boundary. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)
 
 ## Coaching sample class and phone bar (17 December 2026)
 
@@ -95,6 +105,18 @@
 - **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches. `scripts/public-solutions-release/PACKAGE_SHA256SUMS` pins this document but already fails on main and no workflow checks it, so it is not refreshed.
 - **Checked.** Offline safety guard, typecheck, zero-warning lint, server tests (1868 tests, 1820 pass, 0 fail, 47 skipped), UI tests (589 tests, 588 pass, 0 fail, 1 skipped), the focused CSP tests (42 pass), a production build, the Open Graph build check, the local CSP harness in Chromium (/coaching booking link has no violation in report or enforce mode) and the guest sweep (0 failures, lowest text 4.65:1). On a local production build, /coaching at 375, 768 and 1440 has no sideways scroll and no tap target under 44px. At 375 one orange button is visible at a time from top to bottom and the bar covers no heading or footer text. No request leaves 127.0.0.1.
 - **Not checked.** The signed-in sweep, Firefox and WebKit locally, real phones, and whether the Drive file is shared publicly.
+
+## Organic Discovery Phase 5B (16 December 2026)
+
+Local production-mode build, 19 focused tests and 90 HTTP probes passed for the fixed 60-second community feed retry header. Reuse the accepted Phase 5A application evidence and review the [remaining operator qualification](ORGANIC_DISCOVERY_PHASE_5B.md).
+
+## Learn guide: centred equations and the picture for the card only (17 December 2026)
+
+- **Change.** `lib/learn/guides/how-to-write-a-problem.ts` gains two sentences. Write the question: an equation on a line of its own shows centred and large, unless the author clicks it and chooses Keep with the text. Fill in the details: a picture for the card only shows on the card instead and never in the problem or its PDF. The existing card picture sentence is unchanged, because it is still true when no picture for the card only is set. The guide's updated date is now 17 December 2026.
+- **Checked in code.** Lone equations: `lib/lone-equation.ts`, the reader `MathTextBlock` in `components/authoring/editor-fields.tsx` and the Centre this equation and Keep with the text buttons. Picture for the card only: the `cardImage` field, which only the card choice reads, and the problem page, which renders blocks and only statement PDF attachments.
+- **Tests.** `lib/product-guides.test.ts` drops the old check that the guide never says centred, since lone equations are centred on main. It now checks both sentences, that the labels exist in Studio, and that the reader files never read `cardImage`. The guide's word cap goes from 1100 to 1150 in `lib/product-guides.test.ts` and `lib/learn-articles.test.ts`, because the guide was already at 1083 words. It is now 1129.
+- **Pinned files.** None of the four lists CI checks pins these files, and all four pass before and after.
+- **Not checked.** The guide on a deployed site.
 
 ## Coaching page audit fixes (14 December 2026)
 
@@ -637,7 +659,6 @@ The shared badge puts the award first. Arena aligns the showcase beside the auth
 The Classic editor is removed and the Simple editor is the only one. Gone: `advanced-sections.tsx`, the Classic body and its Classic editor and Back to the new editor buttons in `problem-editor.tsx`, the mode state and the stored `physcratic.studio.mode` key (a stale value of classic, advanced or simple is ignored and never rewritten, tested in `tests/studio-simple.browser.mjs`), the Classic only notes in Simple (`advancedNote` and the lines sending authors to Classic), the view memory kept for the Classic round trip, the numbered step card and the full status bar, the Learn guide section and image on the Classic editor (`studio-advanced.webp`), and the guide screenshot helper that drove Classic. Accepted losses, not rebuilt: moving a part across sections, adding a part to an earlier section, the section outline and the Publication checks panel. Also accepted: an extra text block can no longer be moved above the question's own text, because Simple refuses a move that would change which block is the question. CI runs the long suite with `PDF_STUDIO_ONLY=1`, so the ported Advanced section runs only locally. Open Codex PR #185 touches `tests/solve-contrast.browser.mjs`, which this PR edited.
 
 The long suite `tests/problem-authoring.browser.mjs` (its Advanced section, skipped by CI) now builds its problem in the one editor and keeps every later check. It passed before and after with the same three PASS lines. Porting it showed what the Classic only suite had hidden: after moving a section with the keyboard focus is not put back on the section, replacing a picture clears its description and gives the block a new id, an equation typed inside the question text is a chip that axe reports as label-content-name-mismatch, and the hidden editor stays in the page while the student preview is shown. These are noted in the suite and were not fixed here. `tests/studio-mode.test.ts`, `studio-landing`, `solve-contrast` and `simple-options` no longer mention Classic. `tests/tours.browser.mjs` needs a running app and was not run. The guest contrast sweep was not run here.
-
 
 ## Private personal completions, Phase 4 (24 November 2026)
 
@@ -2436,3 +2457,11 @@ A3 adds Jumper, Hysteresis and Dry ice hockey through the existing shared PDF re
 All 11 source pages rendered with readable prose, equations and figures. The statement and solution Git blobs match the [pinned EuPhO upload](https://github.com/Physcratic/operator-downloads/tree/8c201a1d79961c0731bb72d70b2ca30fe29cdb40/EuPhO). The public HaslaLab index lists the same titles, organizer URLs and exact byte counts, and identifies Gothenburg, Sweden. Direct organizer downloads were inaccessible from the workspace, so an independent organizer byte comparison remains unverified. [Public index](https://github.com/HaslaEdu/haslalab.github.io/blob/001c36b98cfc8df3e695fd99832a3bb03d905d8b/tools/theory/eupho.json)
 
 The draft PR records exact owner ratings, catalogue preservation, local reader verification and exact-head CI.
+
+## Organic discovery Phase 2B.1 closeout (13 December 2026)
+
+The Phase 2B.1 source checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`, tree `6d0fe7063c12abec5e55b5fa6aed8b33c7e951ad`. All 48 pinned recovery inputs verify from committed blobs. An extra character in the exported checksum line reproduces both reported export mismatches. The Git-generated patch and recorded qualification evidence match the accepted checkpoint. Phase 2B.2 continues on a separate local branch. [Discovery design and release gates](ORGANIC_DISCOVERY_PHASE_2B.md)
+
+## Phase 3A Indonesia editorial revision (14 December 2026)
+
+The OSN Fisika draft now covers the verified 2026 stage limits, the April 2026 training report, the July delegation announcement and a practice progression from OSN-K to international papers. Both national guides remain unpublished. All 118 focused Learn, discovery and sitemap checks passed. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)

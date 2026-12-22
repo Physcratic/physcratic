@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, codex/physcratic-authoring-completion]
+    branches: [main, codex/physcratic-authoring-completion, feature/organic-discovery-release-review]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -19,6 +19,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify and record the checked-out commit and tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show -s --format='CI commit %H%nCI tree %T' HEAD
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
@@ -68,6 +74,12 @@ jobs:
       AUTHORING_TEST_EXPECTED_VERSION: "18.6"
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify and record the checked-out commit and tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show -s --format='CI commit %H%nCI tree %T' HEAD
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
@@ -119,6 +131,12 @@ jobs:
       DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/physcratic_authoring_test
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify and record the checked-out commit and tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show -s --format='CI commit %H%nCI tree %T' HEAD
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
@@ -140,3 +158,47 @@ jobs:
         run: |
           sha256sum -c scripts/runtime-role/PACKAGE_SHA256SUMS
           node --require ./tests/server-only-register.cjs --import tsx --test scripts/runtime-role/runtime.pg.test.ts
+
+  release-card-media:
+    name: Exact-head discovery and card media
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/organic-discovery-release-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      AUTHORING_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/physcratic_authoring_test
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify and record the checked-out commit and tree
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git show -s --format='CI commit %H%nCI tree %T' HEAD
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build in production mode for the loopback fixture
+        env:
+          VERCEL_ENV: production
+          AUTHORED_SEO_ENABLED: 'true'
+          NEXT_PUBLIC_SITE_URL: http://localhost:3100
+          BETTER_AUTH_URL: http://localhost:3100
+          BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+          DATABASE_URL: postgresql://127.0.0.1:1/physcratic_discovery_test
+        run: pnpm build
+      - name: Published card media and discovery projection
+        run: node --conditions=react-server --import tsx tests/authored-discovery.live.mts --card-media

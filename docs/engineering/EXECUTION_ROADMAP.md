@@ -1,6 +1,28 @@
+## Organic Discovery release reconciliation (17 December 2026)
+
+The reconciled successor is ready for independent review and separately authorized exact-head CI. Reuse Phase 5B and 5C evidence and keep the existing hosted release gates. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)
+
+## Organic Discovery Phase 5B (16 December 2026)
+
+Independent review of the [operator plan](ORGANIC_DISCOVERY_PHASE_5B.md) precedes the deployed-ledger review, signed recovery composition and protected hosted qualification. Public discovery activation, national guide publication and recording release retain separate gates.
+
 ## Google sign-in ingress diagnostic (14 December 2026)
 
 Prepare the [operator-only ingress diagnostic](GOOGLE_INGRESS_DIAGNOSTIC.md) on a separate draft after Vercel telemetry could not expose the effective forwarded headers. Reuse the existing G5.2 database and hostname evidence. Keep Google off while the bounded hosted window remains subject to separate approval.
+
+## Organic discovery Phase 2B.2 corrective closeout (14 December 2026)
+
+The local `feature/organic-discovery-closeout` candidate restores official problem prerendering and retains live discovery in the public library and topic directories. Review the exact candidate, prerender manifest, and focused sitemap evidence before any separate release decision. [Corrective closeout limits](ORGANIC_DISCOVERY_PHASE_2B.md#corrective-closeout-limits)
+
+## Organic discovery Phase 2B.2 (13 December 2026)
+
+The local candidate on `feature/organic-discovery-surfaces` shares Phase 2B.1 eligibility across community sitemap shards, AI documents and server-rendered links. The accepted reader checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`. Review the Git-generated candidate patch and restricted-role evidence before any separate installation or activation decision. Genuine crawler access and the exact hosted restore and migration composition remain release gates. [Runtime and discovery design](ORGANIC_DISCOVERY_PHASE_2B.md)
+
+## Organic discovery Phase 3A (14 December 2026)
+
+Review the revised Indonesia guide for its OSN Fisika title, 2026 qualification pathway and preparation sequence. Review the US guide separately. Keep both publication flags disabled pending editorial and release approval. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
+Two national selection guides are registered as unpublished Learn drafts for owner editorial and independent architect review. The Indonesia guide uses the revised 2026 OSN rules and the US guide uses AAPT's published 2027 arrangements. Publish only after editorial approval and separate release authorization. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
 
 ## Archive calculator copy (12 December 2026)
 

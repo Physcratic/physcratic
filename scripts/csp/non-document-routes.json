@@ -71,6 +71,7 @@
   "/dashboard/problems/[id]/opengraph-image",
   "/learn/[slug]/opengraph-image",
   "/learn/opengraph-image",
+  "/llms-community.txt",
   "/llms-full.txt",
   "/llms.txt",
   "/manifest.webmanifest",
@@ -79,5 +80,7 @@
   "/problems/opengraph-image",
   "/problems/topics/[slug]/opengraph-image",
   "/robots.txt",
+  "/sitemap-community.xml",
+  "/sitemap-static.xml",
   "/sitemap.xml"
 ]

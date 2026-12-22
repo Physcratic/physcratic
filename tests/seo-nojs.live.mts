@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import arena from "../lib/arena/index.json";
 import { parseArenaDocument } from "../lib/arena-document";
-import { publishedArticles } from "../lib/learn/articles";
+import { articles, publishedArticles } from "../lib/learn/articles";
 import { practiceProblemIds } from "../lib/learn/practice-links";
 import { problems } from "../lib/physics";
 import { allProblemPages, archiveStatementView, arenaStatementText, relatedProblems, topicsWithProblems } from "../lib/seo/problem-pages";
@@ -41,6 +41,11 @@ async function get(path: string, userAgent = PLAIN_UA) {
   return { status: response.status, headers: response.headers, body };
 }
 
+async function getFlight(path: string, userAgent = PLAIN_UA) {
+  const response = await fetch(origin + path, { headers: { "user-agent": userAgent, RSC: "1" }, redirect: "manual" });
+  return { status: response.status, headers: response.headers, body: await response.text() };
+}
+
 const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const decode = (value: string) =>
   value
@@ -55,6 +60,42 @@ const meta = (html: string, name: string) => decode(html.match(new RegExp(`<meta
 const jsonLd = (html: string) => [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as any);
 const hrefs = (html: string) => [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => decode(m[1]));
 const normal = (text: string) => text.replace(/\s+/g, " ").trim();
+
+const mathToken = (tex: string) => ` ⟦${normal(tex)}⟧ `;
+const sourceMath = /\$\$([\s\S]*?)\$\$|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)|(?<!\\)\$(?!\$)([^$]+?)(?<!\\)\$/g;
+
+function nativeStatement(html: string) {
+  const body = html.slice(html.indexOf("<body")).replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, "");
+  const article = /<article\b[^>]*\bclass="imported-source-content\b[^"]*"[^>]*>([\s\S]*?)<\/article>/.exec(body)?.[1] ?? "";
+  // Each rendered equation contributes one MathML token. Exclude its visual duplicate.
+  const spans = /<span\b[^>]*>|<\/span>/g;
+  let start = 0;
+  let depth = 0;
+  let consumed = 0;
+  let statement = "";
+  for (const match of article.matchAll(spans)) {
+    const tag = match[0];
+    if (depth === 0) {
+      if (tag === '<span class="katex">') {
+        start = match.index;
+        depth = 1;
+      }
+    } else if (tag !== "</span>") {
+      depth++;
+    } else if (--depth === 0) {
+      const end = match.index + tag.length;
+      const katex = article.slice(start, end);
+      const math = /<math\b[^>]*>([\s\S]*?)<\/math>/.exec(katex)?.[1];
+      const tex = math?.match(/<\/m(?:row|i|n|o|frac|sub|sup|sqrt|table|text)>\s*<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/)?.[1];
+      const token = tex && katex.includes('class="katex-html"')
+        ? mathToken(decode(tex)).replace(/[&<>]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]!)
+        : " � ";
+      statement += article.slice(consumed, start) + token;
+      consumed = end;
+    }
+  }
+  return normal(visible(statement + article.slice(consumed)));
+}
 
 async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void>) {
   let next = 0;
@@ -77,6 +118,13 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
   ok(types.includes("WebSite") && types.includes("Organization"), `home JSON-LD: ${types}`);
   ok(!/noindex/.test(meta(home.body, "robots")), "home is indexable");
   ok(!/Welcome back|My attempts|Sign out/.test(visible(home.body)), "home shows no signed-in content");
+  for (const agent of [PLAIN_UA, BOTS.Googlebot, BOTS.Bingbot]) {
+    for (const response of [await get("/", agent), await getFlight("/", agent)]) {
+      same(response.status, 200, "guest home status during recording hold");
+      ok(!/home-coaching-title|drive\.google\.com|Session 8: Wave Equations/.test(response.body), "recording absent from HTML and Flight");
+      ok(!response.headers.get("content-security-policy-report-only")?.includes("drive.google.com"), "root frame policy omits Drive during the hold");
+    }
+  }
 }
 
 // 2. The signed-in app is not indexed, and its links still work.
@@ -132,6 +180,7 @@ await pool(pages, 8, async (page) => {
 
   // The statement's first sentence, from the data, found in the text of the HTML.
   let expected = "";
+  let native = false;
   if (page.kind === "practice") {
     const problem = practiceById.get(page.id)!;
     expected = problem.prompt.split(/(?<=[.!?])\s+(?=[A-Z])/u)[0];
@@ -150,6 +199,7 @@ await pool(pages, 8, async (page) => {
     const view = archiveStatementView(page)!;
     expected = sentences(view.paragraphs[0] ?? "")[0] ?? "";
     if (view.native) {
+      native = true;
       // Native pages (IPhO 2026) render the full statement as HTML in place of the plain-text block, so they have no
       // "Statement as text" section and no source line. They still link the original statement PDF.
       ok(hrefs(response.body).includes(page.source!.officialUrl), `${tag} official link`);
@@ -162,7 +212,10 @@ await pool(pages, 8, async (page) => {
     for (const image of view.pageImages) ok(response.body.includes(`alt="${image.alt.replace(/'/g, "&#x27;")}"`), `${tag} page image alt`);
   }
   if (expected) {
-    ok(text.includes(normal(expected)), `${tag}: first sentence not in the HTML: "${expected.slice(0, 80)}"`);
+    const expectedStatement = native ? expected.replace(sourceMath, (_match, display, square, inline, dollar) =>
+      mathToken(display ?? square ?? inline ?? dollar)) : expected;
+    const actualStatement = native ? nativeStatement(response.body) : text;
+    ok(actualStatement.includes(normal(expectedStatement)), `${tag}: first sentence not in the HTML: "${expected.slice(0, 80)}"`);
     firstSentences.set(page.id, expected.length);
   } else ok(page.thin || Boolean(archiveStatementView(page)?.native), `${tag}: only a page with too little text may have no statement`);
 
@@ -201,7 +254,8 @@ for (const article of publishedArticles) {
   same(body.dateModified, article.updated, `${article.slug} dateModified`);
   ok(visible(response.body).includes("Updated"), `${article.slug} shows its date`);
   ok(graph.some((n: any) => n["@type"] === "BreadcrumbList"), `${article.slug} BreadcrumbList`);
-  if (article.reviewedBy) ok(visible(response.body).includes(article.reviewedBy.name) && graph.some((n: any) => n.reviewedBy?.name === article.reviewedBy!.name), `${article.slug} reviewer`);
+  same(visible(response.body).includes("Tips reviewed by an IPhO medallist"), Boolean(article.reviewedBy), `${article.slug} visible reviewer credit`);
+  same(graph.find((n: any) => n["@type"] === "WebPage")?.reviewedBy?.name, article.reviewedBy?.name, `${article.slug} structured reviewer attribution`);
   const links = hrefs(response.body);
   for (const id of practiceProblemIds[article.slug]) ok(links.includes(`/dashboard/problems/${id}`), `${article.slug} links to ${id}`);
 }
@@ -210,6 +264,9 @@ for (const article of publishedArticles) {
 {
   const sitemap = await get("/sitemap.xml");
   same(sitemap.status, 200, "sitemap status");
+  const staticSitemap = await get("/sitemap-static.xml");
+  same(staticSitemap.status, 200, "official child sitemap status");
+  same(staticSitemap.body, sitemap.body, "root and official sitemap agree with authored SEO off");
   const locs = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]));
   const lastmods = [...sitemap.body.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
   ok(locs.length >= archiveIndexable + publishedArticles.length, `sitemap has ${locs.length} URLs`);
@@ -236,6 +293,19 @@ for (const article of publishedArticles) {
     ok(group && /Allow: \//.test(group[1]) && !/Disallow: \/\n/.test(group[1]), `robots.txt allows ${bot}. Build and start with VERCEL_ENV=production (robots.txt is built at build time). Got: ${robots.body.slice(0, 200)}`);
   }
   ok(/Sitemap: .*\/sitemap\.xml/.test(robots.body), "robots.txt names the sitemap");
+  const hub = await get("/learn");
+  for (const draft of articles.filter(article => !article.published)) {
+    const path = `/learn/${draft.slug}`;
+    for (const response of [hub, sitemap, staticSitemap, llms, full]) {
+      ok(!response.body.includes(path) && !response.body.includes(draft.title), `${draft.slug} absent from public discovery`);
+    }
+    for (const agent of [PLAIN_UA, BOTS.Googlebot, BOTS.Bingbot]) {
+      for (const response of [await get(path, agent), await getFlight(path, agent)]) {
+        same(response.status, 404, `${draft.slug} returns wire 404`);
+        ok(!response.body.includes(draft.title) && !response.body.includes(draft.description), `${draft.slug} has no public copy or metadata`);
+      }
+    }
+  }
 }
 
 // 7. Each crawler gets the same pages as a browser: 200, no noindex header, no challenge page.

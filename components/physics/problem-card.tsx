@@ -77,8 +77,8 @@ export type ProblemCardProps = {
   likeError?: string;
 } & (
   // With both, the link is a real <a href> for crawlers and no-JS visitors, and a plain left click calls onOpen instead.
-  | { href: string; onOpen?: () => void }
-  | { href?: never; onOpen: () => void }
+  | { href: string; prefetch?: false; onOpen?: () => void }
+  | { href?: never; prefetch?: never; onOpen: () => void }
 );
 
 export function ProblemCard({
@@ -109,6 +109,7 @@ export function ProblemCard({
   likeStatus,
   likeError,
   href,
+  prefetch,
   onOpen,
 }: ProblemCardProps) {
   const titleId = React.useId();
@@ -136,6 +137,7 @@ export function ProblemCard({
     <Button variant="default" className={actionClass} asChild>
       <Link
         href={href}
+        prefetch={prefetch}
         aria-label={actionLabel}
         onClick={onOpen ? (event) => {
           if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
