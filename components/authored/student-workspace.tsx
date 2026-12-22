@@ -32,7 +32,7 @@ import { bareLabel } from "@/lib/part-colors";
 import { FeedbackBox, PartChip, SolveSteps, StepNumber } from "@/components/physics/solve-ui";
 import { AnswerCheckForm, type AnswerFieldOptions } from "@/components/physics/answer-check-form";
 import { Input } from "@/components/ui/input";
-import { FieldLabel } from "@/components/ui/field";
+import { FieldDescription, FieldLabel } from "@/components/ui/field";
 import { InlineMath } from "@/components/physics/inline-math";
 import { answerLimits, answerPart, answerableParts, bufferText, manualNote, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
 import { Button } from "@/components/ui/button";
@@ -774,7 +774,8 @@ function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onCha
       after: (
         <div className="flex flex-col gap-2">
           <FieldLabel htmlFor={`${fieldId}-units`}>Units</FieldLabel>
-          <Input id={`${fieldId}-units`} className="h-11 min-w-0" value={buffer.units} maxLength={unitsLimit} autoComplete="off" spellCheck={false} disabled={off} onChange={(e) => onChange({ ...buffer, units: e.target.value })} />
+          <Input id={`${fieldId}-units`} className="h-11 min-w-0" value={buffer.units} maxLength={unitsLimit} autoComplete="off" spellCheck={false} disabled={off} aria-describedby={`${fieldId}-units-help`} onChange={(e) => onChange({ ...buffer, units: e.target.value })} />
+          <FieldDescription id={`${fieldId}-units-help`}>Empty if dimensionless</FieldDescription>
         </div>
       ),
     };

@@ -604,7 +604,10 @@ try {
     assert.deepEqual(await help.locator('annotation[encoding="application/x-tex"]').allTextContents(), ["1.5\\times 10^{5}", "2\\times 10^{-3}"]);
     assert.equal(await page.getByText("Use 1 or leave blank for a dimensionless answer.", { exact: false }).count(), 0);
     assert.equal(await page.getByText("A finite, representable decimal or scientific-notation number", { exact: false }).count(), 0);
-    assert.equal(await page.getByLabel("Units", { exact: true }).getAttribute("aria-describedby"), null, "no dangling units help id");
+    const unitsHelp = page.getByText("Empty if dimensionless", { exact: true });
+    assert.equal(await unitsHelp.isVisible(), true);
+    const unitsHelpId = await unitsHelp.getAttribute("id");
+    assert.ok(unitsHelpId && (await page.getByLabel("Units", { exact: true }).getAttribute("aria-describedby")) === unitsHelpId, "the units hint describes only the units box");
     const helpId = await help.getAttribute("id");
     const describedBy = (await page.getByLabel(/Numerical answer$/).getAttribute("aria-describedby")).split(" ");
     assert.ok(helpId && describedBy.includes(helpId), "the number help describes the box");
