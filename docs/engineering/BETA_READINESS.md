@@ -1,3 +1,13 @@
+## Contrast fixes: Search problems label and text-primary text (22 December 2026)
+
+- **Search problems.** The label in `components/kokonutui/top-nav.tsx` had its own `text-muted-foreground`, which beat the ghost button's hover colour. On the hover background it measured 4.27 to 4.47 in all six dark themes (Ocean dark 4.29, Sand dark 4.27, the lowest). The label now inherits like the Learn label next to it: foreground at rest (13.9 to 15.8) and accent-foreground on hover (4.61 to 8.30, lowest Ink dark). Every state passes in all twelve theme combinations.
+- **text-primary as a text colour.** Measured every use in `app/` and `components/` outside Learn and Guides in all twelve combinations. Only Paper light fails, primary on the page 1.90, on a card 2.02, on muted 1.74. The other eleven are 5.10 or better.
+- **Fixed.** The `link` button variant in `components/ui/button.tsx` is now text-accent-foreground and always underlined (Paper light 1.90 to 5.05, lowest elsewhere 4.64). The hover colour of links inside `Empty`, `Item` and `Field` descriptions is now accent-foreground (Paper light 1.74 to 4.63 on muted). The rating gain text and its arrow in `components/physics/rating-card.tsx` are now foreground (1.90 to 15.84).
+- **Left alone.** The radio indicator in `components/ui/radio-group.tsx` and the two icons in `components/physics/learning-guide.tsx` use text-primary as a fill or decoration, not as text. They are 1.90 in Paper light and are listed for a separate decision. No pinned, coaching or Studio file needed a change.
+- **Checked.** Typecheck, zero warning lint, `lib/copy-rules.test.ts` (27 pass), the build, the guest sweep (`SWEEP=1 node tests/solve-contrast.browser.mjs`: lowest text 4.65 to 1, lowest border 3.14 to 1, 0 distinct failures) and the Guides browser test (1570 checks, lowest text 4.81 to 1).
+- **Not checked.** The signed in sweep and anything on Vercel.
+- **Pinned files.** No file in any `PACKAGE_SHA256SUMS` or migration checksum list is touched.
+
 ## Learn leads with Physcratic Physics Guides, Volume 1 published, coming soon previews (22 December 2026)
 
 - **Learn.** /learn opens with the Learn heading and one line, then the series panel (what the series is, the credit line with Meet the coaches, what is out and what comes next, the Read Volume 1 button as the one main action, See all volumes and the Volume 1 cover from 640 px), then all eight volumes as cards in order, then the articles in Olympiad preparation and Using Physcratic. The olympiad dates disclaimer paragraph is removed from /learn only. Title "Free physics guides and olympiad articles", description "Physcratic Physics Guides, free PDF handouts from the basics to IPhO level, then articles on olympiad preparation and on using Physcratic."
