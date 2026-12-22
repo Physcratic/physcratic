@@ -10,7 +10,7 @@ const pair = (status: string, reason: string) => ({ partId: "p1", status, reason
 test("each community part kind is drawn as the matching archive box", () => {
   assert.deepEqual(answerPart({ id: "p1", label: "(a)", answerMode: "numeric" }, 0, ["x"]), {
     id: "p1", sourcePart: "a", label: "Numerical answer", kind: "numeric", unit: "", symbols: ["x"], symbolConditions: [],
-    help: "A finite, representable decimal or scientific-notation number, for example -0.5 or 1.2e3.",
+    help: "Enter 1.5 × 10⁵ as 1.5e5 and 2 × 10⁻³ as 2e-3.",
   });
   const expression = answerPart({ id: "p2", label: "B", answerMode: "expression" }, 1, ["x", "v"]);
   assert.equal(expression.kind, "expression");

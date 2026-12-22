@@ -596,8 +596,15 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   // The number help and the typing hint sit under their boxes and describe them. No collapsed notes.
   {
-    const help = page.locator("#answer-workspace").getByText("A finite, representable decimal or scientific-notation number, for example -0.5 or 1.2e3.", { exact: true });
+    const help = page.locator('#answer-workspace p[id$="-help"]').filter({ hasText: "1.5e5" });
     assert.equal(await help.isVisible(), true);
+    assert.ok((await help.textContent()).includes(" as 1.5e5 and "));
+    assert.ok((await help.textContent()).includes(" as 2e-3."));
+    assert.equal(await help.locator(".katex").count(), 2, "both example powers use KaTeX");
+    assert.deepEqual(await help.locator('annotation[encoding="application/x-tex"]').allTextContents(), ["1.5\\times 10^{5}", "2\\times 10^{-3}"]);
+    assert.equal(await page.getByText("Use 1 or leave blank for a dimensionless answer.", { exact: false }).count(), 0);
+    assert.equal(await page.getByText("A finite, representable decimal or scientific-notation number", { exact: false }).count(), 0);
+    assert.equal(await page.getByLabel("Units", { exact: true }).getAttribute("aria-describedby"), null, "no dangling units help id");
     const helpId = await help.getAttribute("id");
     const describedBy = (await page.getByLabel(/Numerical answer$/).getAttribute("aria-describedby")).split(" ");
     assert.ok(helpId && describedBy.includes(helpId), "the number help describes the box");

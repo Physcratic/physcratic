@@ -51,6 +51,8 @@ export type AnswerFieldOptions = {
   after?: ReactNode;
   /** Show the part's help under its box whatever its length, linked to the box, instead of in the notes. */
   inlineHelp?: boolean;
+  /** A typeset replacement for inline numeric help. The same help id continues to describe the field. */
+  inlineHelpContent?: ReactNode;
   /** Replaces the words of a self-review part's note. */
   note?: ReactNode;
 };
@@ -158,7 +160,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
                 {/* A long unit wraps beside the box instead of pushing the page sideways. The box keeps at least 60% of the row. */}
                 {part.unit && <span aria-hidden="true" className="min-w-0 max-w-[40%] break-words text-sm text-muted-foreground">{displayUnit(part.unit)}</span>}
               </div>
-              {helpUnderBox(part) && <FieldDescription id={`${id}-help`}>{part.help}</FieldDescription>}
+              {helpUnderBox(part) && <FieldDescription id={`${id}-help`}>{options?.inlineHelpContent ?? part.help}</FieldDescription>}
             </>
             : <MathAnswerField id={id} labelId={`${id}-label`} value={answers[part.id] ?? ""} onChange={(latex) => onAnswerChange(part.id, latex)} symbols={part.symbols} extraItems={part.kind === "special" ? [infinity] : undefined} upgradeOnBlur undoConversions disabled={off} invalid={invalid} describedBy={`${id}-result${inlineHelp ? ` ${id}-help` : ""}${describedBy}`} maxLength={options && "maxLength" in options ? options.maxLength ?? null : archiveAnswerLimit} loadTimeoutMs={options?.loadTimeoutMs} checkSymbols={options?.checkSymbols} />}
           {inlineHelp && part.kind !== "numeric" && <FieldDescription id={`${id}-help`}>{part.help}</FieldDescription>}

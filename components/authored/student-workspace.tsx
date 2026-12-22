@@ -32,11 +32,11 @@ import { bareLabel } from "@/lib/part-colors";
 import { FeedbackBox, PartChip, SolveSteps, StepNumber } from "@/components/physics/solve-ui";
 import { AnswerCheckForm, type AnswerFieldOptions } from "@/components/physics/answer-check-form";
 import { Input } from "@/components/ui/input";
-import { FieldDescription, FieldLabel } from "@/components/ui/field";
+import { FieldLabel } from "@/components/ui/field";
+import { InlineMath } from "@/components/physics/inline-math";
 import { answerLimits, answerPart, answerableParts, bufferText, manualNote, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/authoring/editor-fields";
-import { numericUnitsHelp } from "@/lib/authored-grading-contracts";
 import {
   StudentSolverSession,
   solverBase,
@@ -770,11 +770,11 @@ function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onCha
     return {
       maxLength,
       inlineHelp: true,
+      inlineHelpContent: <>Enter <InlineMath latex={"1.5\\times 10^{5}"} fallback="1.5 × 10⁵" /> as 1.5e5 and <InlineMath latex={"2\\times 10^{-3}"} fallback="2 × 10⁻³" /> as 2e-3.</>,
       after: (
         <div className="flex flex-col gap-2">
           <FieldLabel htmlFor={`${fieldId}-units`}>Units</FieldLabel>
-          <Input id={`${fieldId}-units`} className="h-11 min-w-0" value={buffer.units} maxLength={unitsLimit} autoComplete="off" spellCheck={false} disabled={off} aria-describedby={`${fieldId}-units-help`} onChange={(e) => onChange({ ...buffer, units: e.target.value })} />
-          <FieldDescription id={`${fieldId}-units-help`}>{numericUnitsHelp}</FieldDescription>
+          <Input id={`${fieldId}-units`} className="h-11 min-w-0" value={buffer.units} maxLength={unitsLimit} autoComplete="off" spellCheck={false} disabled={off} onChange={(e) => onChange({ ...buffer, units: e.target.value })} />
         </div>
       ),
     };
