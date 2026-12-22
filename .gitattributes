@@ -8,3 +8,5 @@ scripts/public-solutions-release/SOURCE_COMMIT text eol=lf
 docs/engineering/RETROSPECTIVE_BASELINE_ACCEPTANCE.md text eol=lf
 # The Guides test PDF is checked byte for byte against its record.
 tests/fixtures/guides/**/*.pdf binary
+# Published Guides PDFs are the owner's official files, byte for byte.
+public/guides/**/*.pdf binary

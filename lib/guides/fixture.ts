@@ -1,6 +1,7 @@
 /**
  * Test fixture for the Guides edition page and reader. It is added only when PHYSCRATIC_GUIDES_FIXTURE is "1" and the
- * build is not on Vercel, so Production always has zero available editions. Its PDF and cover live in
+ * build is not on Vercel, so Production never shows it. Its slug keeps the word edition, the test name it had before the
+ * series called its parts volumes. Its PDF and cover live in
  * tests/fixtures/guides/fixture-edition/, never under public/, and the browser test serves them by request routing.
  * Regenerate with node tests/fixtures/guides/make-fixture.mjs and update pages and bytes here.
  */

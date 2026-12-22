@@ -43,6 +43,14 @@
         "path": "/guides"
       },
       {
+        "name": "guides volume, available",
+        "path": "/guides/mathematical-prerequisites"
+      },
+      {
+        "name": "guides volume, coming soon",
+        "path": "/guides/classical-mechanics"
+      },
+      {
         "name": "guide: how to use",
         "path": "/learn/how-to-use-physcratic"
       },

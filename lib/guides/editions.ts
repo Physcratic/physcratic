@@ -1,5 +1,6 @@
 /**
- * Physcratic Guides: the free PDF handout series, one record per numbered edition. To add an edition see
+ * Physcratic Physics Guides: the free PDF handout series, one record per numbered volume. The site calls each one a
+ * Volume, to match the PDFs. In code a record is still an edition. To publish a volume see
  * docs/guides/ADDING_AN_EDITION.md. This file and the PDF and cover under public/guides/<slug>/ are the only changes.
  */
 import { fixtureEdition, guidesFixtureEnabled, type GuidesEnv } from "./fixture";
@@ -50,14 +51,48 @@ export interface AvailableEdition extends EditionBase {
 
 export type GuideEdition = ComingSoonEdition | AvailableEdition;
 
-/** Production data. Every edition is coming soon until the owner sends its PDF. */
+/** Production data. A volume is coming soon until the owner sends its PDF. */
 export const EDITIONS: readonly GuideEdition[] = [
   {
     number: 1,
     slug: "mathematical-prerequisites",
     title: "Mathematical Prerequisites",
     topics: "Functions, trigonometry, geometry, vectors, calculus, approximations, complex numbers, differential equations",
-    status: "coming-soon",
+    status: "available",
+    version: "v1.0",
+    updated: "2026-12-22",
+    pages: 114,
+    bytes: 1222740,
+    pdf: "/guides/mathematical-prerequisites/physcratic-physics-guides-volume-1-mathematical-prerequisites-v1.0.pdf",
+    cover: {
+      src: "/guides/mathematical-prerequisites/cover.webp",
+      alt: "Cover of Physcratic Physics Guides Volume 1, Mathematical Prerequisites, black serif title on a white page with Team Physcratic below.",
+      width: 1280,
+      height: 1811,
+    },
+    summary: "The mathematics behind olympiad physics, from graphs and vectors to calculus and vector calculus, with problems and solutions in every chapter.",
+    chapters: [
+      { title: "Functions and Graphs", page: 6 },
+      { title: "Trigonometric and Hyperbolic Functions", page: 18 },
+      { title: "Geometry", page: 25 },
+      { title: "Vectors and Linear Algebra", page: 33 },
+      { title: "Differential Calculus", page: 41 },
+      { title: "Integral Calculus", page: 48 },
+      { title: "Approximation and Problem-Solving Techniques", page: 54 },
+      { title: "Complex Numbers", page: 62 },
+      { title: "Coordinate Systems and Vector Differentiation", page: 67 },
+      { title: "Differential Equations", page: 73 },
+      { title: "Multivariable Calculus", page: 85 },
+      { title: "Integration over Curves, Surfaces and Volumes", page: 93 },
+      { title: "Vector Calculus", page: 105 },
+    ],
+    prerequisites: [
+      "School algebra, including quadratics, fractions and inequalities",
+      "Exponentials and logarithms",
+      "Elementary geometry",
+    ],
+    audience:
+      "Students starting olympiad physics, for a first pass or for national and international preparation. No calculus or olympiad experience needed.",
   },
   {
     number: 2,
@@ -119,19 +154,30 @@ export function availableEditions(env: GuidesEnv = process.env): AvailableEditio
   return guideEditions(env).filter((edition): edition is AvailableEdition => edition.status === "available");
 }
 
+/** Any volume, available or coming soon. Every volume has a page: an available one has the reader, a coming soon one a preview. */
+export function findEdition(slug: string, env: GuidesEnv = process.env): GuideEdition | undefined {
+  return guideEditions(env).find((edition) => edition.slug === slug);
+}
+
 export function findAvailableEdition(slug: string, env: GuidesEnv = process.env): AvailableEdition | undefined {
   return availableEditions(env).find((edition) => edition.slug === slug);
 }
 
-/** The lowest numbered edition that is not out yet, for the Learn hub panel. */
+/** The lowest numbered volume that is out, the one a new reader starts with. */
+export function firstAvailableEdition(env: GuidesEnv = process.env): AvailableEdition | undefined {
+  return availableEditions(env)[0];
+}
+
+/** The lowest numbered volume that is not out yet, named on the hubs. */
 export function nextEdition(env: GuidesEnv = process.env): ComingSoonEdition | undefined {
   return guideEditions(env).find((edition): edition is ComingSoonEdition => edition.status === "coming-soon");
 }
 
 /** Hub page title and description. The site template adds " | Physcratic" to the title. */
-export const GUIDES_TITLE = "Physcratic Guides, free physics handouts";
+export const GUIDES_NAME = "Physcratic Physics Guides";
+export const GUIDES_TITLE = "Physcratic Physics Guides, free PDF handouts";
 export const GUIDES_DESCRIPTION =
-  "Free physics handouts in PDF, written in LaTeX, from the basics to IPhO level. The series comes out one numbered edition at a time.";
+  "Free physics handouts in PDF, written in LaTeX, from the basics to IPhO level. The series comes out one numbered volume at a time.";
 
 export function guidesPath(slug?: string): string {
   return slug ? `/guides/${slug}` : "/guides";
@@ -148,7 +194,35 @@ export function formatGuideDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** "Volume 3". The name the PDFs use. */
+export function volumeLabel(edition: Pick<GuideEdition, "number">): string {
+  return `Volume ${edition.number}`;
+}
+
 /** The page title, before the site template adds " | Physcratic". */
 export function editionPageTitle(edition: GuideEdition): string {
-  return `${edition.title}, Edition ${edition.number}`;
+  return `${edition.title}, ${volumeLabel(edition)}`;
+}
+
+/** The topic line as the middle of a sentence: "Kinematics, statics" becomes "kinematics, statics". Acronyms such as SHM stay. */
+export function topicsInSentence(topics: string): string {
+  return /^[A-Z][a-z]/.test(topics) ? topics[0].toLowerCase() + topics.slice(1) : topics;
+}
+
+/** What a coming soon volume covers, built only from its owner topic line. */
+export function coverageSentence(edition: GuideEdition): string {
+  return `${volumeLabel(edition)}, ${edition.title}, covers ${topicsInSentence(edition.topics)}.`;
+}
+
+/** The page description: the summary of an available volume, the coverage sentence of a coming soon one. */
+export function editionDescription(edition: GuideEdition): string {
+  return edition.status === "available" ? edition.summary : coverageSentence(edition);
+}
+
+/**
+ * A coming soon page is a preview with no file, so search engines skip it. An available volume's page is indexed.
+ * The sitemap does not list /guides pages at all.
+ */
+export function editionIndexable(edition: GuideEdition): boolean {
+  return edition.status === "available";
 }

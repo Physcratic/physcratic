@@ -184,8 +184,10 @@ export function PdfReader({ file, label, chapters = [], pages: knownPages, syncH
         {mobileBar && <div className="ml-auto shrink-0 sm:hidden">{download}</div>}
       </nav>
 
-      {/* A named group, because a label on a plain div is not allowed and is lost while the page is still loading. */}
-      <div role="group" tabIndex={0} aria-label={`${status}. Use the left and right arrow keys to turn pages.`} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background">
+      {/* A named group, because a label on a plain div is not allowed and is lost while the page is still loading. The
+          PDF's own links (its contents and title page) are not drawn here: pdf.js gives them no name and they are far
+          smaller than 44 by 44. The chapter jump covers the contents, and they still work in Open PDF and the download. */}
+      <div role="group" tabIndex={0} aria-label={`${status}. Use the left and right arrow keys to turn pages.`} className="[&_.annotationLayer]:hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background">
         <PdfPageViewer file={file} page={page} label={`${label}, page ${page}`} onPages={setPages} />
       </div>
     </section>

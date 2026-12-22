@@ -10,7 +10,7 @@ export default function LearnLayout({ children }: { children: React.ReactNode })
       <main
         id="main-content"
         tabIndex={-1}
-        className="focus:outline-none mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12"
+        className="focus:outline-none mx-auto w-full max-w-3xl px-4 py-8 sm:px-6"
       >
         {children}
       </main>

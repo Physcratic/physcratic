@@ -1,10 +1,11 @@
-// Physcratic Guides on a local production build, no database:
+// Physcratic Physics Guides on a local production build, no database:
 //   PHYSCRATIC_GUIDES_FIXTURE=1 pnpm build && pnpm exec next start -p 3100 -H 127.0.0.1
 //   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 GUIDES_FIXTURE=1 SHOT_DIR=/some/dir node --import tsx tests/guides.browser.mjs
-// At 390 and 1280 in light and dark, on the hub, the Learn hub and (with GUIDES_FIXTURE=1) the fixture edition page:
+// At 390 and 1280 in light and dark, on the hub, the Learn hub, every volume page (a coming soon volume is a noindex
+// preview with no file) and (with GUIDES_FIXTURE=1) the fixture edition page:
 // one h1, no sideways scroll, every control at least 44 by 44, links coloured and underlined, keyboard focus visible
-// and axe with zero violations. Text contrast of at least 4.5 to 1 on /learn and /guides, the credit link included, in
-// every colour theme, light and dark. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
+// and axe with zero violations. Text contrast of at least 4.5 to 1 on /learn, /guides, one coming soon preview and every
+// released volume page, the credit link included, in every colour theme, light and dark. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
 // Open and Download links. The fixture PDF and cover live in tests/fixtures/guides and are served here by request
 // routing, because they are never in public/. Without GUIDES_FIXTURE the test checks the build Production serves: the
 // editions in lib/guides/editions.ts and no fixture page. Every count and name comes from that data, so publishing an
@@ -27,7 +28,7 @@ if (shotDir) mkdirSync(shotDir, { recursive: true });
 const fixtureDir = new URL("./fixtures/guides/fixture-edition/", import.meta.url);
 const FIXTURE = "/guides/fixture-edition";
 const PDF = `${FIXTURE}/fixture-handout-v0.1.pdf`;
-const { guideEditions, nextEdition } = await import("../lib/guides/editions.ts");
+const { guideEditions, nextEdition, coverageSentence, editionPageTitle } = await import("../lib/guides/editions.ts");
 // The same data the server built with: the real editions, plus the fixture only in a flagged build.
 const env = withFixture ? { PHYSCRATIC_GUIDES_FIXTURE: "1" } : {};
 const editions = guideEditions(env);
@@ -36,6 +37,8 @@ const comingSoon = editions.filter((edition) => edition.status === "coming-soon"
 // Real available editions serve their own files from public/. Only the fixture is routed by this test.
 const released = available.filter((edition) => edition.slug !== "fixture-edition");
 const upcoming = nextEdition(env);
+const firstAvailable = available[0];
+const oneLine = (text) => text.replace(/\s+/g, " ");
 const { colourOptions, colourStorageKey } = await import("../lib/colour-theme.ts");
 
 let checks = 0;
@@ -152,11 +155,52 @@ async function rendered(page, number) {
   ok(await page.getByText(`Page ${number} of 150`, { exact: true }).first().isVisible(), `status shows page ${number}`);
 }
 
+/** One card per volume in order, each a link to its page, with its number, title, topics and status in words. */
+async function cards(page, tag, download) {
+  const items = page.locator("main [data-volume-list] > li");
+  ok(await items.count() === editions.length, `${tag}: one card per volume`);
+  for (const [index, edition] of editions.entries()) {
+    const card = items.nth(index);
+    const text = oneLine(await card.innerText());
+    ok(text.includes(`Volume ${edition.number}`) && text.includes(edition.title) && text.includes(edition.topics), `${tag}: card ${index + 1} is Volume ${edition.number}, ${edition.title}`);
+    ok(text.includes(edition.status === "available" ? "Available" : "Coming soon"), `${tag}: ${edition.title} status in words`);
+    ok(await card.locator(`a[href="/guides/${edition.slug}"]`).count() === 1, `${tag}: ${edition.title} links its page`);
+    const links = edition.status === "available" && download ? 2 : 1;
+    ok(await card.locator("a").count() === links, `${tag}: ${edition.title} has ${links} link${links > 1 ? "s" : ""}`);
+    if (edition.status === "available" && download) ok(await card.getByRole("link", { name: /Download PDF/ }).getAttribute("href") === edition.pdf, `${tag}: ${edition.title} downloads its PDF`);
+  }
+}
+
+/** The one main action, in the accent colour: read the first available volume. */
+async function mainAction(page, tag) {
+  const buttons = page.locator("main [data-series-intro] a.bg-primary");
+  if (!firstAvailable) { ok(await buttons.count() === 0, `${tag}: no main action before a volume is out`); return; }
+  ok(await buttons.count() === 1, `${tag}: one main action`);
+  ok(await buttons.getAttribute("href") === `/guides/${firstAvailable.slug}`, `${tag}: main action reads Volume ${firstAvailable.number}`);
+  ok(oneLine(await buttons.innerText()).startsWith(`Read Volume ${firstAvailable.number}`), `${tag}: main action label`);
+  ok(await page.locator("main .bg-primary").count() === 1, `${tag}: no other solid accent area on the page`);
+}
+
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 try {
   // The server itself never has the fixture files, with or without the flag.
   for (const path of [PDF, `${FIXTURE}/cover.webp`]) ok((await fetch(`${origin}${path}`)).status === 404, `${path} is not served by the build`);
-  for (const slug of [...comingSoon.map((edition) => edition.slug), "no-such-edition"]) ok((await fetch(`${origin}/guides/${slug}`)).status === 404, `/guides/${slug} is a 404`);
+  ok((await fetch(`${origin}/guides/no-such-edition`)).status === 404, "/guides/no-such-edition is a 404");
+  // Every coming soon volume has a preview page, marked noindex in its HTML. Released pages are indexable.
+  for (const edition of comingSoon) {
+    const answer = await fetch(`${origin}/guides/${edition.slug}`);
+    const html = await answer.text();
+    ok(answer.status === 200, `/guides/${edition.slug} answers 200`);
+    ok(/<meta name="robots" content="noindex, follow"/.test(html), `/guides/${edition.slug} is noindex`);
+  }
+  for (const edition of released) ok(!/<meta name="robots" content="noindex/.test(await (await fetch(`${origin}/guides/${edition.slug}`)).text()), `/guides/${edition.slug} is indexable`);
+  // No coming soon page is in any sitemap the build serves.
+  for (const path of ["/sitemap.xml", "/sitemap-static.xml"]) {
+    const answer = await fetch(`${origin}${path}`);
+    if (answer.status !== 200) continue;
+    const xml = await answer.text();
+    for (const edition of comingSoon) ok(!xml.includes(`/guides/${edition.slug}<`), `${path} leaves out /guides/${edition.slug}`);
+  }
   for (const edition of released) {
     ok((await fetch(`${origin}/guides/${edition.slug}`)).status === 200, `/guides/${edition.slug} answers 200`);
     for (const path of [edition.pdf, edition.cover.src]) ok((await fetch(`${origin}${path}`)).status === 200, `${path} is served`);
@@ -192,17 +236,10 @@ try {
     // Hub.
     let tag = `hub ${width} ${theme}`;
     ok((await page.goto(`${origin}/guides`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
-    const cards = page.locator("main ol > li");
-    ok(await cards.count() === editions.length, `${tag}: one card per edition`);
-    for (const [index, edition] of editions.entries()) {
-      const card = cards.nth(index);
-      const text = await card.innerText();
-      ok(text.includes(edition.title) && text.includes(`Edition ${edition.number}`), `${tag}: card ${index + 1} is ${edition.title}`);
-      ok(text.includes(edition.status === "available" ? "Available" : "Coming soon"), `${tag}: ${edition.title} status in text`);
-      ok(await card.locator("a").count() === (edition.status === "available" ? 2 : 0), `${tag}: ${edition.title} ${edition.status === "available" ? "links its page and PDF" : "is not a link"}`);
-      if (edition.status === "available") ok(await card.getByRole("link", { name: /Download PDF/ }).getAttribute("href") === edition.pdf, `${tag}: ${edition.title} downloads its PDF`);
-    }
+    ok(oneLine(await page.getByRole("heading", { level: 1 }).innerText()) === "Physcratic Physics Guides", `${tag}: h1 is the series name`);
+    await cards(page, tag, true);
     ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === available.length, `${tag}: Download PDF only on an available card`);
+    await mainAction(page, tag);
     await credit(page, tag);
     await common(page, tag, theme);
     await shot("guides-hub");
@@ -211,12 +248,18 @@ try {
     tag = `learn ${width} ${theme}`;
     ok((await page.goto(`${origin}/learn`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
     const headings = await page.locator("main h2").allInnerTexts();
-    ok(headings[0] === "Physcratic Guides" && headings.includes("Olympiad preparation") && headings.includes("Using Physcratic"), `${tag}: panel then groups, found ${headings.join(", ")}`);
+    ok(headings[0] === "Physcratic Physics Guides" && headings.includes("Olympiad preparation") && headings.includes("Using Physcratic"), `${tag}: series first, then the article groups, found ${headings.join(", ")}`);
     ok(headings.indexOf("Olympiad preparation") < headings.indexOf("Using Physcratic"), `${tag}: group order`);
-    ok(await page.locator('main section a[href="/guides"]').count() === 1, `${tag}: panel links to /guides`);
-    const panel = await page.locator("main section").first().innerText();
-    if (upcoming) ok(panel.includes(`Edition ${upcoming.number}, ${upcoming.title}, comes next.`), `${tag}: panel names the next edition`);
-    else ok(!panel.includes("comes next"), `${tag}: no next edition once all are out`);
+    const series = page.locator('main section[aria-labelledby="physcratic-physics-guides"]');
+    ok(await series.locator('a[href="/guides"]').count() === 1, `${tag}: series links to /guides`);
+    ok(await series.locator('a[href="/coaching#tutors"]').count() === 1, `${tag}: series credit links to the coaches`);
+    const panel = oneLine(await series.innerText());
+    ok(panel.includes("from the basics to IPhO level") && panel.includes(`${editions.length === 8 ? "eight" : ""} numbered volumes`.trim()) && panel.includes("IPhO medallists of team Physcratic"), `${tag}: series explained`);
+    if (upcoming) ok(panel.includes(`Volume ${upcoming.number}, ${upcoming.title}, comes next.`), `${tag}: panel names the next volume`);
+    else ok(!panel.includes("comes next"), `${tag}: no next volume once all are out`);
+    await cards(page, tag, false);
+    await mainAction(page, tag);
+    ok(!(await page.locator("main").innerText()).includes("Physcratic does not run these olympiads"), `${tag}: no olympiad disclaimer`);
     const product = await page.locator('section[aria-labelledby="using-physcratic"] h3').allInnerTexts();
     ok(product.includes("How to use Physcratic"), `${tag}: product articles under Using Physcratic`);
     ok(!(await page.title()).includes("Physcratic guides"), `${tag}: title no longer says Physcratic guides`);
@@ -233,11 +276,45 @@ try {
 
     ok(pdfRequests.length === 0, `${tag}: the hubs requested no PDF: ${pdfRequests.join(", ")}`);
 
-    // Each released edition page: its record on the page, the credit, the downloads and the audits.
+    // Each coming soon preview: number, title, topics, what it covers, status in words, the credit and two links. No
+    // reader, no file, no form and no sign in.
+    for (const edition of comingSoon) {
+      tag = `${edition.slug} ${width} ${theme}`;
+      const requests = [];
+      const listen = (request) => requests.push(new URL(request.url()).pathname);
+      page.on("request", listen);
+      ok((await page.goto(`${origin}/guides/${edition.slug}`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
+      page.off("request", listen);
+      ok(await page.getByRole("heading", { level: 1 }).innerText() === edition.title, `${tag}: title`);
+      ok(await page.title() === `${editionPageTitle(edition)} | Physcratic`, `${tag}: page title`);
+      ok(await page.locator('meta[name="robots"]').getAttribute("content") === "noindex, follow", `${tag}: noindex`);
+      const text = oneLine(await page.locator("main").innerText());
+      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.topics, "What this volume covers", coverageSentence(edition), "Coming soon"]) ok(text.includes(part), `${tag}: shows ${part}`);
+      ok(await page.locator('main [data-status="coming-soon"] svg').count() === 1, `${tag}: status has an icon and words, not colour alone`);
+      ok(await page.locator('main a[href="/guides"]', { hasText: "See all volumes" }).count() === 1, `${tag}: link to the other volumes`);
+      ok(await page.locator('main a[href="/problems"]', { hasText: "Practise on Physcratic" }).count() === 1, `${tag}: practise link`);
+      if (firstAvailable) ok(await page.locator(`main a[href="/guides/${firstAvailable.slug}"]`).count() === 1, `${tag}: link to Volume ${firstAvailable.number}`);
+      ok(await page.locator("main canvas, main .react-pdf__Document, main form, main input, main select, main textarea").count() === 0, `${tag}: no reader and no form`);
+      ok(await page.locator('main a[href$=".pdf"], main a[download], main a[href^="/sign-in"], main a[href^="/sign-up"]').count() === 0, `${tag}: no download and no sign in`);
+      ok(!/email|notify|sign in/i.test(text), `${tag}: no email, notify or sign in copy`);
+      ok(!requests.some((path) => path.endsWith(".pdf")), `${tag}: no PDF requested`);
+      await credit(page, tag);
+      await common(page, tag, theme);
+      if (edition === comingSoon[0]) await shot("coming-soon");
+    }
+
+    // Each released volume page: its record on the page, the credit, the downloads and the audits.
     for (const edition of released) {
       tag = `${edition.slug} ${width} ${theme}`;
       ok((await page.goto(`${origin}/guides/${edition.slug}`, { waitUntil: "domcontentloaded" })).status() === 200, `${tag}: status`);
       ok(await page.getByRole("heading", { level: 1 }).innerText() === edition.title, `${tag}: title`);
+      ok(await page.title() === `${editionPageTitle(edition)} | Physcratic`, `${tag}: page title`);
+      ok(await page.locator('meta[name="robots"]').count() === 0, `${tag}: indexable`);
+      const text = oneLine(await page.locator("main").innerText());
+      await page.locator('.react-pdf__Page[data-page-number="1"]').waitFor();
+      await page.locator('[data-pdf-rendered="true"]').waitFor();
+      ok(await page.locator(".react-pdf__Page .annotationLayer a").filter({ visible: true }).count() === 0, `${tag}: the PDF's own links are not drawn in the reader`);
+      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.summary, edition.audience, `${edition.pages} pages`, ...edition.chapters.map((c) => c.title)]) ok(text.includes(part), `${tag}: shows ${part}`);
       ok(await page.getByRole("link", { name: "Download PDF", exact: true }).filter({ visible: true }).getAttribute("href") === edition.pdf, `${tag}: Download PDF`);
       await credit(page, tag);
       await common(page, tag, theme);
@@ -251,7 +328,7 @@ try {
       ok(canonical?.endsWith(FIXTURE), `${tag}: canonical ${canonical}`);
       for (const text of ["v0.1", "21 December 2026", "150 pages, 236 KB", "Who it is for", "Chapters"]) ok((await page.locator("main").innerText()).includes(text), `${tag}: shows ${text}`);
       ok(await page.locator('main a[href="/problems"]', { hasText: "Practise on Physcratic" }).count() === 1, `${tag}: practise link`);
-      ok(await page.getByRole("link", { name: /Report an error in this edition/ }).count() === 1, `${tag}: report an error link`);
+      ok(await page.getByRole("link", { name: /Report an error in this volume/ }).count() === 1, `${tag}: report an error link`);
 
       // Open and Download answer 200 with application/pdf.
       const open = page.getByRole("link", { name: /^Open PDF/ });
@@ -320,7 +397,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await context.addInitScript(([key, c, t]) => { try { localStorage.setItem(key, c); localStorage.setItem("theme", t); } catch {} }, [colourStorageKey, colour, theme]);
     const page = await context.newPage();
-    for (const path of ["/learn", "/guides"]) {
+    for (const path of ["/learn", "/guides", ...comingSoon.slice(0, 1).map((e) => `/guides/${e.slug}`), ...released.map((e) => `/guides/${e.slug}`)]) {
       const tag = `contrast ${path} ${colour} ${theme}`;
       await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
       ok(await page.evaluate(([c, t]) => document.documentElement.getAttribute("data-colour") === c && document.documentElement.classList.contains("dark") === (t === "dark"), [colour, theme]), `${tag}: theme applied`);
@@ -328,7 +405,7 @@ try {
       ok(rows.length > 0, `${tag}: text measured`);
       const low = rows.filter((row) => row.ratio < 4.5);
       ok(low.length === 0, `${tag}: text under 4.5 to 1: ${JSON.stringify(low.slice(0, 5))}`);
-      if (path === "/guides") ok(rows.some((row) => row.credit && row.text === "Meet the coaches" && row.ratio >= 4.5), `${tag}: credit link measured at 4.5 to 1 or better`);
+      if (path.startsWith("/guides")) ok(rows.some((row) => row.credit && row.text === "Meet the coaches" && row.ratio >= 4.5), `${tag}: credit link measured at 4.5 to 1 or better`);
       for (const row of rows) if (row.ratio < lowest.ratio) lowest = { ...row, path, colour, theme };
     }
     await context.close();
