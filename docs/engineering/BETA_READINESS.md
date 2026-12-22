@@ -13,6 +13,17 @@
 - **Not checked.** The CSP harness in Firefox and WebKit, and anything on Vercel.
 - **Pinned files.** The activation, runtime-role and both authoring-release lists pass before and after and list no file this change touches.
 
+## Discovery sitemap cache and bare community URL (22 December 2026)
+
+- **Decision.** Owner approved on 22 December 2026 after the local load rehearsal of migration 0034 and discovery. Recorded in `docs/engineering/PRODUCT_DECISIONS.md` with the 5 minute withdrawal trade-off.
+- **Change.** With discovery on, a successful `/sitemap.xml` index and each successful community shard send `public, max-age=0, s-maxage=300`, so the shared cache can keep them for 5 minutes. A failed boundary read, a failed shard (503) and an invalid range (400) stay `private, no-store`. The three llms files stay `private, no-store`. No rate limit.
+- **Bare URL.** The index never lists the bare `/sitemap-community.xml`. Its first shard now carries a sealed lower bound below every UUID. A request with no range, including one with unknown parameters, answers 307 to `/sitemap.xml` with the same 5 minute shared cache and no database query.
+- **Trade-off.** A withdrawn or restricted problem can stay listed in a cached sitemap for up to 5 minutes, without its title. Its page, the llms files and the community listings are checked live and stop serving it at once.
+- **Discovery off.** Main c292ecd7 and this branch built with discovery off and the same environment. 234 of 235 routes identical, the other is the `/api/health` timestamp. `/sitemap.xml`, `/sitemap-static.xml`, `/sitemap-community.xml` with and without parameters, the three llms files and `/robots.txt` are byte identical in body and headers.
+- **Tests.** `lib/discovery-cache-headers.test.ts` checks both modes: main's headers with discovery off, the 404 community answer and zero queries with discovery off, the shared header on a working index, no-store on a failed index, shard and range, a ranged first shard, and the bare URL redirect with zero pool queries. `lib/seo-community-sitemap.test.ts` checks the shard header. `tests/authored-discovery.live.mts` reads the advertised shard instead of the bare URL, expects the shared header, and checks the bare URL runs no SQL (counted with pg_stat_statements in the full run, and under an exclusive lock on the discovery tables in card media mode).
+- **Checked.** Typecheck, lint, server tests (1973 tests, 1925 pass, 0 fail, 47 skipped), UI tests (592 tests, 591 pass, 0 fail, 1 skipped), the production build with discovery on (249 pages), the full discovery harness on PostgreSQL 18.7 (1897 checks) and card media mode (216 checks). Every pin list passes except `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which fails on main too, and none lists a changed file.
+- **Not checked.** The Vercel shared cache itself, the sweep (no screen changed) and anything on Vercel or Production.
+
 ## Physcratic Guides follow-ups: CSP not-found check, tests from data and link contrast (22 December 2026)
 
 - **CSP.** `scripts/csp/route-inventory.mjs` no longer counts a path under an empty fallback false family as a known document, so `checkResponse` verifies its HTML against the hashed not-found artifact. Once the family has real pages they are known again. `tests/csp-empty-family.test.ts` covers both and fails on the old code.

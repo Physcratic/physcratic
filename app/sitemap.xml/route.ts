@@ -1,7 +1,7 @@
 import { authoredSeoEnabled } from "@/lib/authored-discovery";
 import { readCommunityBoundaries } from "@/lib/authored-discovery-server";
 import { publicDiscoveryUrl } from "@/lib/public-discovery";
-import { liveDiscoveryHeaders } from "@/lib/seo/community-discovery";
+import { firstShardAfter, liveDiscoveryHeaders, sharedSitemapHeaders } from "@/lib/seo/community-discovery";
 import { sealDiscoveryCursor } from "@/lib/seo/discovery-cursor";
 import { sitemapIndexXml } from "@/lib/seo/discovery-xml";
 import { staticSitemapResponse } from "@/lib/seo/static-sitemap";
@@ -17,15 +17,17 @@ export async function GET() {
     if (secret) boundaries = await readCommunityBoundaries((await import("@/lib/db")).pool);
   } catch { /* Static sitemap and a retryable community endpoint stay advertised. */ }
   const urls = [`${base}/sitemap-static.xml`];
-  let after: string | null = null;
-  for (const through of [...(boundaries ?? []), null]) {
-    const params = new URLSearchParams();
-    if (after && secret) params.set("after", sealDiscoveryCursor(secret, after));
-    if (through && secret) params.set("through", sealDiscoveryCursor(secret, through));
-    urls.push(`${base}/sitemap-community.xml${params.size ? `?${params}` : ""}`);
-    after = through;
+  if (secret) {
+    let after = firstShardAfter;
+    for (const through of [...(boundaries ?? []), null]) {
+      const params = new URLSearchParams({ after: sealDiscoveryCursor(secret, after) });
+      if (through) params.set("through", sealDiscoveryCursor(secret, through));
+      urls.push(`${base}/sitemap-community.xml?${params}`);
+      if (through) after = through;
+    }
   }
+  // A failed boundary read still advertises one retryable shard, but the index is not shared until the read works.
   return new Response(sitemapIndexXml(urls), {
-    headers: { "Content-Type": "application/xml", ...liveDiscoveryHeaders },
+    headers: { "Content-Type": "application/xml", ...(boundaries ? sharedSitemapHeaders : liveDiscoveryHeaders) },
   });
 }
