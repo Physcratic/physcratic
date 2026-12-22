@@ -37,7 +37,7 @@ export interface PdfReaderProps {
 }
 
 const fieldClass =
-  "h-11 rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
+  "h-11 rounded-md border border-input bg-background px-4 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
 
 /**
  * One page at a time on top of PdfPageViewer, so a document of hundreds of pages keeps a single canvas. Previous and
@@ -184,7 +184,8 @@ export function PdfReader({ file, label, chapters = [], pages: knownPages, syncH
         {mobileBar && <div className="ml-auto shrink-0 sm:hidden">{download}</div>}
       </nav>
 
-      <div tabIndex={0} aria-label={`${status}. Use the left and right arrow keys to turn pages.`} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background">
+      {/* A named group, because a label on a plain div is not allowed and is lost while the page is still loading. */}
+      <div role="group" tabIndex={0} aria-label={`${status}. Use the left and right arrow keys to turn pages.`} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background">
         <PdfPageViewer file={file} page={page} label={`${label}, page ${page}`} onPages={setPages} />
       </div>
     </section>

@@ -1,12 +1,13 @@
 // Physcratic Guides on a local production build, no database:
 //   PHYSCRATIC_GUIDES_FIXTURE=1 pnpm build && pnpm exec next start -p 3100 -H 127.0.0.1
-//   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 GUIDES_FIXTURE=1 SHOT_DIR=/some/dir node tests/guides.browser.mjs
+//   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 GUIDES_FIXTURE=1 SHOT_DIR=/some/dir node --import tsx tests/guides.browser.mjs
 // At 390 and 1280 in light and dark, on the hub, the Learn hub and (with GUIDES_FIXTURE=1) the fixture edition page:
 // one h1, no sideways scroll, every control at least 44 by 44, links coloured and underlined, keyboard focus visible
 // and axe with zero violations. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
 // Open and Download links. The fixture PDF and cover live in tests/fixtures/guides and are served here by request
-// routing, because they are never in public/. Without GUIDES_FIXTURE the test checks that the build has no available
-// edition and no fixture page.
+// routing, because they are never in public/. Without GUIDES_FIXTURE the test checks the build Production serves: the
+// editions in lib/guides/editions.ts and no fixture page. Every count and name comes from that data, so publishing an
+// edition changes only the data file and the edition's own PDF and cover.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -25,6 +26,15 @@ if (shotDir) mkdirSync(shotDir, { recursive: true });
 const fixtureDir = new URL("./fixtures/guides/fixture-edition/", import.meta.url);
 const FIXTURE = "/guides/fixture-edition";
 const PDF = `${FIXTURE}/fixture-handout-v0.1.pdf`;
+const { guideEditions, nextEdition } = await import("../lib/guides/editions.ts");
+// The same data the server built with: the real editions, plus the fixture only in a flagged build.
+const env = withFixture ? { PHYSCRATIC_GUIDES_FIXTURE: "1" } : {};
+const editions = guideEditions(env);
+const available = editions.filter((edition) => edition.status === "available");
+const comingSoon = editions.filter((edition) => edition.status === "coming-soon");
+// Real available editions serve their own files from public/. Only the fixture is routed by this test.
+const released = available.filter((edition) => edition.slug !== "fixture-edition");
+const upcoming = nextEdition(env);
 
 let checks = 0;
 const ok = (value, message) => { assert.ok(value, message); checks++; };
@@ -106,7 +116,11 @@ const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM
 try {
   // The server itself never has the fixture files, with or without the flag.
   for (const path of [PDF, `${FIXTURE}/cover.webp`]) ok((await fetch(`${origin}${path}`)).status === 404, `${path} is not served by the build`);
-  for (const slug of ["mathematical-prerequisites", "experimental-physics", "no-such-edition"]) ok((await fetch(`${origin}/guides/${slug}`)).status === 404, `/guides/${slug} is a 404`);
+  for (const slug of [...comingSoon.map((edition) => edition.slug), "no-such-edition"]) ok((await fetch(`${origin}/guides/${slug}`)).status === 404, `/guides/${slug} is a 404`);
+  for (const edition of released) {
+    ok((await fetch(`${origin}/guides/${edition.slug}`)).status === 200, `/guides/${edition.slug} answers 200`);
+    for (const path of [edition.pdf, edition.cover.src]) ok((await fetch(`${origin}${path}`)).status === 200, `${path} is served`);
+  }
   ok((await fetch(`${origin}${FIXTURE}`)).status === (withFixture ? 200 : 404), `fixture page ${withFixture ? "exists in the test build" : "is a 404"}`);
 
   // The credit link resolves to the coaching page and its tutors section.
@@ -130,18 +144,25 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    // The hubs only link to PDFs. Opening them must never fetch one.
+    const pdfRequests = [];
+    page.on("request", (request) => { if (new URL(request.url()).pathname.endsWith(".pdf")) pdfRequests.push(request.url()); });
     const shot = async (name, full = true) => { if (shotDir) await page.screenshot({ path: join(shotDir, `${name}-${width}-${theme}.png`), fullPage: full }); };
 
     // Hub.
     let tag = `hub ${width} ${theme}`;
     ok((await page.goto(`${origin}/guides`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
     const cards = page.locator("main ol > li");
-    ok(await cards.count() === (withFixture ? 9 : 8), `${tag}: one card per edition`);
-    ok(await page.locator("main ol > li", { hasText: "Coming soon" }).count() === 8, `${tag}: eight cards say Coming soon in text`);
-    ok(await page.locator("main ol > li", { hasText: "Coming soon" }).locator("a").count() === 0, `${tag}: a coming soon card is not a link`);
-    ok(await page.locator("main ol > li", { hasText: "Available" }).count() === (withFixture ? 1 : 0), `${tag}: available cards`);
-    ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === (withFixture ? 1 : 0), `${tag}: Download PDF only on an available card`);
-    ok((await page.locator("main ol > li").first().innerText()).includes("Mathematical Prerequisites"), `${tag}: edition 1 first`);
+    ok(await cards.count() === editions.length, `${tag}: one card per edition`);
+    for (const [index, edition] of editions.entries()) {
+      const card = cards.nth(index);
+      const text = await card.innerText();
+      ok(text.includes(edition.title) && text.includes(`Edition ${edition.number}`), `${tag}: card ${index + 1} is ${edition.title}`);
+      ok(text.includes(edition.status === "available" ? "Available" : "Coming soon"), `${tag}: ${edition.title} status in text`);
+      ok(await card.locator("a").count() === (edition.status === "available" ? 2 : 0), `${tag}: ${edition.title} ${edition.status === "available" ? "links its page and PDF" : "is not a link"}`);
+      if (edition.status === "available") ok(await card.getByRole("link", { name: /Download PDF/ }).getAttribute("href") === edition.pdf, `${tag}: ${edition.title} downloads its PDF`);
+    }
+    ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === available.length, `${tag}: Download PDF only on an available card`);
     await credit(page, tag);
     await common(page, tag, theme);
     await shot("guides-hub");
@@ -153,7 +174,9 @@ try {
     ok(headings[0] === "Physcratic Guides" && headings.includes("Olympiad preparation") && headings.includes("Using Physcratic"), `${tag}: panel then groups, found ${headings.join(", ")}`);
     ok(headings.indexOf("Olympiad preparation") < headings.indexOf("Using Physcratic"), `${tag}: group order`);
     ok(await page.locator('main section a[href="/guides"]').count() === 1, `${tag}: panel links to /guides`);
-    ok((await page.locator("main section").first().innerText()).includes("Mathematical Prerequisites"), `${tag}: panel names the next edition`);
+    const panel = await page.locator("main section").first().innerText();
+    if (upcoming) ok(panel.includes(`Edition ${upcoming.number}, ${upcoming.title}, comes next.`), `${tag}: panel names the next edition`);
+    else ok(!panel.includes("comes next"), `${tag}: no next edition once all are out`);
     const product = await page.locator('section[aria-labelledby="using-physcratic"] h3').allInnerTexts();
     ok(product.includes("How to use Physcratic"), `${tag}: product articles under Using Physcratic`);
     ok(!(await page.title()).includes("Physcratic guides"), `${tag}: title no longer says Physcratic guides`);
@@ -166,6 +189,18 @@ try {
       await page.getByRole("button", { name: "Menu" }).click();
       ok(await page.getByRole("dialog").getByRole("link", { name: "Guides" }).isVisible(), `${tag}: Guides in the menu`);
       await page.keyboard.press("Escape");
+    }
+
+    ok(pdfRequests.length === 0, `${tag}: the hubs requested no PDF: ${pdfRequests.join(", ")}`);
+
+    // Each released edition page: its record on the page, the credit, the downloads and the audits.
+    for (const edition of released) {
+      tag = `${edition.slug} ${width} ${theme}`;
+      ok((await page.goto(`${origin}/guides/${edition.slug}`, { waitUntil: "domcontentloaded" })).status() === 200, `${tag}: status`);
+      ok(await page.getByRole("heading", { level: 1 }).innerText() === edition.title, `${tag}: title`);
+      ok(await page.getByRole("link", { name: "Download PDF", exact: true }).filter({ visible: true }).getAttribute("href") === edition.pdf, `${tag}: Download PDF`);
+      await credit(page, tag);
+      await common(page, tag, theme);
     }
 
     if (withFixture) {

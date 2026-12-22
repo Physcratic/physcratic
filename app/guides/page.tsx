@@ -44,8 +44,9 @@ function EditionCard({ edition }: { edition: GuideEdition }) {
           </p>
         )}
       </div>
+      {/* Inside a rounded-lg p-4 card the nested radius (outer minus padding) is 0. */}
       {edition.status === "available" && (
-        <Button asChild className="w-full sm:w-fit" data-control="">
+        <Button asChild className="w-full rounded-none sm:w-fit" data-control="">
           <a href={edition.pdf} download>
             <Download aria-hidden="true" />
             Download PDF
