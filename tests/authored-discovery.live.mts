@@ -487,6 +487,45 @@ async function discoverySurface(path: string, agent = bots[0]) {
 const locations = (xml: string) =>
   [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1].replaceAll("&amp;", "&")));
 
+// The index never advertises the bare community URL, so shard checks read the first shard it lists.
+async function firstShard() {
+  const shard = locations(await (await fetch(origin + "/sitemap.xml")).text())[1];
+  assert.equal(shard?.pathname, "/sitemap-community.xml");
+  assert.ok(shard.searchParams.get("after"), "the advertised shard carries a range");
+  return shard.pathname + shard.search;
+}
+
+// The bare community URL answers with a redirect to the index and runs no SQL on the discovery role.
+// With pg_stat_statements the calls are counted. Without it, as in the card media job, the discovery tables are
+// held under an exclusive lock and the bare URL must still answer at once.
+async function bareCommunityRunsNoSql(counted: boolean) {
+  const bare = async () => {
+    for (const search of ["", "?page=2"]) {
+      const response = await fetch(`${origin}/sitemap-community.xml${search}`, { redirect: "manual", signal: AbortSignal.timeout(3000) });
+      ok(response.status === 307 && new URL(response.headers.get("location") ?? "").pathname === "/sitemap.xml" &&
+        response.headers.get("cache-control") === "public, max-age=0, s-maxage=300", "the bare community sitemap points at the index");
+    }
+  };
+  if (counted) {
+    const calls = async () => (await admin.query(`SELECT coalesce(sum(calls),0)::int AS calls FROM pg_stat_statements
+      WHERE userid=(SELECT oid FROM pg_roles WHERE rolname=$1)`, [login])).rows[0].calls;
+    const before = await calls();
+    await bare();
+    assert.equal(await calls(), before, "the bare community sitemap executes zero SQL on the discovery role");
+    return;
+  }
+  const blocker = await admin.connect();
+  try {
+    await blocker.query("BEGIN");
+    await blocker.query("LOCK TABLE authored_problem, authored_revision IN ACCESS EXCLUSIVE MODE");
+    await bare();
+    ok(true, "the bare community sitemap answers while the discovery tables are locked");
+  } finally {
+    await blocker.query("ROLLBACK");
+    blocker.release();
+  }
+}
+
 async function discoverySurfaces(representative: string, other: string) {
   const path = `/dashboard/authored/${representative}`;
   for (const agent of bots) {
@@ -499,7 +538,8 @@ async function discoverySurfaces(representative: string, other: string) {
     ok(staticXml.status === 200 && locations(staticXml.body).length > 190 && !staticXml.body.includes("/dashboard/authored/"),
       "official sitemap is complete and independent");
     const shard = await discoverySurface(community.pathname + community.search, agent);
-    ok(shard.status === 200 && shard.cache.includes("no-store") && locations(shard.body).some(url => url.pathname === path),
+    ok(shard.status === 200 && shard.cache === "public, max-age=0, s-maxage=300" && index.cache === shard.cache &&
+      locations(shard.body).some(url => url.pathname === path),
       "public representative is in the community sitemap");
     assert.match(shard.body, /<lastmod>\d{4}-\d{2}-\d{2}T[^<]+Z<\/lastmod>/);
     assert.ok(!shard.body.includes(other));
@@ -523,7 +563,7 @@ async function discoverySurfaces(representative: string, other: string) {
       const index = await discoverySurface("/sitemap.xml", agent);
       ok(index.status === 200 && locations(index.body)[0].pathname === "/sitemap-static.xml", "static sitemap remains advertised on outage");
       ok((await discoverySurface("/sitemap-static.xml", agent)).status === 200, "static sitemap survives outage");
-      const child = await discoverySurface("/sitemap-community.xml", agent);
+      const child = await discoverySurface(locations(index.body)[1].pathname + locations(index.body)[1].search, agent);
       ok(child.status === 503 && !child.body.includes(path), "failed community sitemap is explicit");
       const staticAI = await discoverySurface("/llms-full.txt", agent);
       ok(staticAI.status === 200 && staticAI.body.includes("Olympiad archive") && staticAI.body.includes("temporarily unavailable") &&
@@ -563,7 +603,8 @@ async function officialPrerenderEvidence() {
     assert.deepEqual(locations(root.body).map(url => url.pathname), ["/sitemap-static.xml", "/sitemap-community.xml"]);
     assert.ok(root.cache.includes("no-store"));
     assert.equal((await discoverySurface("/sitemap-static.xml")).status, 200);
-    assert.equal((await discoverySurface("/sitemap-community.xml")).status, 503);
+    const retry = locations(root.body)[1];
+    assert.equal((await discoverySurface(retry.pathname + retry.search)).status, 503);
     for (const [i, path] of officialDocuments.entries()) {
       const doc = await discoverySurface(path);
       assert.equal(doc.status, 200);
@@ -591,7 +632,8 @@ async function sitemapRangeLifecycle() {
   const [, leftShard, rightShard] = locations(root.body);
   assert.equal(leftShard.searchParams.get("through"), rightShard.searchParams.get("after"));
   assert.equal(openDiscoveryCursor(secret, leftShard.searchParams.get("through")!), boundary);
-  assert.equal(leftShard.searchParams.has("after"), false);
+  assert.equal(openDiscoveryCursor(secret, leftShard.searchParams.get("after")!), "00000000-0000-0000-0000-000000000000",
+    "the first shard carries a sealed lower bound below every UUID, never the bare URL");
   assert.equal(rightShard.searchParams.has("through"), false);
   const shard = (url: URL) => discoverySurface(url.pathname + url.search);
   const readBoth = async () => Promise.all([leftShard, rightShard].map(async url => {
@@ -630,17 +672,19 @@ async function sitemapCapacityAndTimeout() {
     assert.equal(index.status, 200);
     assert.deepEqual(locations(index.body).map(url => url.pathname), ["/sitemap-static.xml", "/sitemap-community.xml"]);
     assert.equal((await discoverySurface("/sitemap-static.xml")).status, 200);
-    const shard = await discoverySurface("/sitemap-community.xml");
+    assert.ok(index.cache.includes("no-store"), "an index over the shard cap is not shared");
+    const shard = await discoverySurface(locations(index.body)[1].pathname + locations(index.body)[1].search);
     assert.equal(shard.status, 503);
     assert.ok(!shard.body.includes("<urlset"));
   } finally {
     await admin.query("DELETE FROM authored_problem WHERE slug LIKE 'closeout-cap-%'");
   }
+  const lockedShard = await firstShard();
   const blocker = await admin.connect();
   try {
     await blocker.query("BEGIN; LOCK TABLE authored_problem IN ACCESS EXCLUSIVE MODE");
     const started = performance.now();
-    const pending = discoverySurface("/sitemap-community.xml");
+    const pending = discoverySurface(lockedShard);
     const active = async () => (await admin.query(`SELECT EXISTS (SELECT FROM pg_stat_activity
       WHERE usename=$1 AND state='active' AND wait_event_type='Lock' AND query LIKE '%WITH readiness AS MATERIALIZED%') AS active`, [login])).rows[0].active;
     let observed = false;
@@ -1028,7 +1072,7 @@ async function qualifyCardMedia() {
       reader.body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? ""];
     ok(!markers.some(value => discoveryMetadata.some(fragment => fragment.includes(value))),
       "discovery metadata contains no card-only or private fields");
-    for (const surface of ["/sitemap-community.xml", "/llms-community.txt", "/problems/topics/mechanics"]) {
+    for (const surface of [await firstShard(), "/llms-community.txt", "/problems/topics/mechanics"]) {
       const { status, body } = await discoverySurface(surface, agent);
       const projection = surface.startsWith("/problems/") ? body.match(/<section[^>]*aria-labelledby="community-problems-heading"[\s\S]*?<\/section>/)?.[0] ?? "" : body;
       ok(status === 200 && projection.includes(path), `the eligible publication appears on ${surface}`);
@@ -1051,7 +1095,8 @@ async function qualifyCardMedia() {
   ok(withdrawn.status === 404 && !withdrawn.body.includes(title) && !withdrawn.body.includes(alt), "withdrawal removes the reader and its metadata");
   ok((await card(id, revision)).status === 404, "a withdrawn revision has no thumbnail");
   ok((await originalImage()).status === 404, "withdrawal also hides the original from a guest");
-  ok(!(await discoverySurface("/sitemap-community.xml")).body.includes(path), "withdrawal removes the sitemap entry");
+  ok(!(await discoverySurface(await firstShard())).body.includes(path), "withdrawal removes the sitemap entry");
+  await bareCommunityRunsNoSql(false);
   for (const agent of bots) {
     const flight = await get(id, agent, undefined, true);
     ok(![title, statement, mediaId, alt].some(value => flight.body.includes(value)), "withdrawn content is absent from Flight");
@@ -1113,7 +1158,8 @@ async function qualifyDiscovery() {
   }
   assert.equal(await count(), 0, "OFF surfaces executed no authored discovery SQL");
   await start(true);
-  assert.equal((await discoverySurface("/sitemap-community.xml")).status, 503);
+  await bareCommunityRunsNoSql(true);
+  assert.equal((await discoverySurface(await firstShard())).status, 503);
   async function failuresWithCalls(label: string, action: () => Promise<void>) {
     const { rows: [prior] } = await admin.query(`SELECT coalesce(sum(calls),0)::int AS calls FROM pg_stat_statements
       WHERE userid=(SELECT oid FROM pg_roles WHERE rolname=$1) AND query LIKE '%SELECT * FROM target%'`, [login]);
@@ -1251,12 +1297,12 @@ async function qualifyDiscovery() {
     await admin.query(`REVOKE SELECT ON author_media,author_revision_media FROM ${login}`);
   }
   await admin.query(`REVOKE EXECUTE ON FUNCTION public.authored_statement_v1(jsonb,integer) FROM PUBLIC`);
-  assert.equal((await discoverySurface("/sitemap-community.xml")).status, 503);
+  assert.equal((await discoverySurface(await firstShard())).status, 503);
   await failuresWithCalls("function privilege absent, fresh fallback", async () =>
     checkPublic(await get(current.id), titleA, textA, false, current.id));
   await admin.query("GRANT EXECUTE ON FUNCTION public.authored_statement_v1(jsonb,integer) TO PUBLIC");
   await admin.query(`ALTER INDEX ${indexName} RENAME TO fixture_statement_index`);
-  assert.equal((await discoverySurface("/sitemap-community.xml")).status, 503);
+  assert.equal((await discoverySurface(await firstShard())).status, 503);
   const beforeMissingIndex = await count();
   checkPublic(await get(current.id), titleA, textA, false, current.id);
   ok(await count() - beforeMissingIndex === 1, "missing index degrades in one statement");

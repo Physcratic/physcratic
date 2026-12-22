@@ -6,6 +6,12 @@ import { sitemapXml } from "./discovery-xml";
 import { llmsOffCacheControl } from "./discovery-off-cache";
 
 export const liveDiscoveryHeaders = { "Cache-Control": "private, no-store" };
+// Owner decision of 22 December 2026: with discovery on, a complete sitemap index or shard may sit in the shared
+// cache for 5 minutes. A withdrawn problem can stay listed that long, while its page stops serving at once.
+// Failures and the llms files stay private, no-store.
+export const sharedSitemapHeaders = { "Cache-Control": "public, max-age=0, s-maxage=300" };
+// The first shard always carries a sealed lower bound below every UUID, so the index never advertises the bare URL.
+export const firstShardAfter = "00000000-0000-0000-0000-000000000000";
 export const unavailableMessage = "Community discovery is temporarily unavailable.\n";
 
 export function parseDiscoveryRange(request: Request) {
@@ -110,10 +116,15 @@ export async function communitySitemap(
       const body = sitemapXml(entries);
       if (Buffer.byteLength(body) > 256 * 1024) break;
       return new Response(body, {
-        headers: { "Content-Type": "application/xml", ...liveDiscoveryHeaders },
+        headers: { "Content-Type": "application/xml", ...sharedSitemapHeaders },
       });
     }
     after = page.next;
   }
   return textResponse(unavailableMessage, 503);
+}
+
+// The bare community URL is never advertised. It answers without touching the database by pointing at the index.
+export function bareCommunitySitemap(base: string) {
+  return new Response(null, { status: 307, headers: { Location: `${base}/sitemap.xml`, ...sharedSitemapHeaders } });
 }

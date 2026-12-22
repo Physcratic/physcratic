@@ -86,3 +86,10 @@ test("a required read error discards entries from previous batches", async () =>
   await checkFailure(await communitySitemap(base, range, async ({ after } = {}) =>
     after ? { kind: "unavailable" } : page(1, "more", [entry])));
 });
+
+test("a complete shard is shared for 5 minutes, a failed one is not", async () => {
+  const complete = await communitySitemap(base, range, async () => page(1, null, [entry]));
+  assert.equal(complete.status, 200);
+  assert.equal(complete.headers.get("cache-control"), "public, max-age=0, s-maxage=300");
+  await checkFailure(await communitySitemap(base, range, async () => ({ kind: "unavailable" }) as const));
+});
