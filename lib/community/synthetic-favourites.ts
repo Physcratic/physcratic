@@ -1,10 +1,10 @@
 import "server-only";
-import { createHash } from "node:crypto";
-import { demoFavouritesSchema } from "./problem-stats-contracts";
-import { problemKeySchema } from "../unified-arena";
+import { demoFavouritesSchema, reviewerFavouritesSchema } from "./problem-stats-contracts";
 import seeds from "./synthetic-favourite-seeds.json";
+import reviewerSeeds from "./reviewer-favourite-seeds.json";
 
 const registry: Readonly<Record<string, unknown>> = seeds;
+const reviewerRegistry: Readonly<Record<string, unknown>> = reviewerSeeds;
 
 export function syntheticFavouriteCountsEnabled(env: Record<string, string | undefined> = process.env) {
   if (env.SYNTHETIC_FAVOURITE_COUNTS_ENABLED !== "true") return false;
@@ -23,10 +23,10 @@ export function productionReviewerFavouritesEnabled(env: Record<string, string |
   return env.VERCEL_ENV === "production" && env.PRODUCTION_DEMO_FAVOURITES_ENABLED === "true";
 }
 
-/** Called only for public statistics rows. Preserve the frozen seeds, then derive a stable reviewer count for new Arena and community publications. */
+/** Called only for public statistics rows. Only explicitly listed problems receive reviewer offsets. */
 export function reviewerFavouriteCountForPublishedProblem(key: string): number | undefined {
   const existing = syntheticFavouriteCount(key);
   if (existing !== undefined) return existing;
-  if (!problemKeySchema.safeParse(key).success) return undefined;
-  return 5 + createHash("sha256").update(key).digest().readUInt32BE(0) % 6;
+  if (!Object.hasOwn(reviewerRegistry, key)) return undefined;
+  return reviewerFavouritesSchema.safeParse(reviewerRegistry[key]).data;
 }
