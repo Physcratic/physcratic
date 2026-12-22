@@ -7,7 +7,7 @@ const linkClass =
 /** The Privacy and Terms links. Server rendered with no script, so the row is in the first paint. */
 export function LegalLinks({ terms = true, className }: { terms?: boolean; className?: string }) {
   return (
-    <nav aria-label="Legal" data-legal-links className={cn("flex flex-wrap items-center gap-x-5 text-xs text-muted-foreground", className)}>
+    <nav aria-label="Legal" data-legal-links className={cn("flex flex-wrap items-center gap-x-4 text-xs text-muted-foreground", className)}>
       <Link href="/privacy" className={linkClass}>Privacy</Link>
       {terms && <Link href="/terms" className={linkClass}>Terms</Link>}
     </nav>

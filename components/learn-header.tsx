@@ -9,17 +9,17 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import { coachingEntryHandlers } from "@/lib/coaching/analytics";
 
 const rowClass =
-  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex min-h-11 w-full items-center gap-4 rounded-lg px-4 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** One row: logo and name on the left, the Coaching and menu buttons on the right. Everything else is in the menu. */
 export function LearnHeader() {
   const [open, setOpen] = React.useState(false);
   return (
     <header className="border-b">
-      <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
-          className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-md font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 min-w-0 items-center gap-2 rounded-md font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <BrandMark size={32} className="shrink-0" />
           <span className="truncate text-lg">Physcratic</span>
@@ -38,7 +38,7 @@ export function LearnHeader() {
           <Button
             asChild
             variant="outline"
-            className="h-12 min-w-12 w-auto flex-col gap-0.5 px-2 py-1 text-xs font-medium leading-none sm:h-11 sm:flex-row sm:gap-2 sm:px-3 sm:text-sm border-accent-foreground text-accent-foreground hover:bg-accent hover:text-accent-foreground"
+            className="h-12 min-w-12 w-auto flex-col gap-1 px-2 py-1 text-xs font-medium leading-none sm:h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-sm border-accent-foreground text-accent-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Link href="/coaching" aria-label="Coaching" {...coachingEntryHandlers("topbar")}>
               <GraduationCap aria-hidden="true" />
@@ -55,7 +55,7 @@ export function LearnHeader() {
           <div className="sm:hidden">
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" className="h-12 min-w-12 w-auto flex-col gap-0.5 px-2 py-1 text-xs font-medium leading-none sm:h-11 sm:flex-row sm:gap-2 sm:px-3 sm:text-sm">
+                <Button variant="ghost" className="h-12 min-w-12 w-auto flex-col gap-1 px-2 py-1 text-xs font-medium leading-none sm:h-11 sm:flex-row sm:gap-2 sm:px-4 sm:text-sm">
                   <Menu aria-hidden="true" />
                   <span>Menu</span>
                 </Button>

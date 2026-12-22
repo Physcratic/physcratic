@@ -5,52 +5,119 @@ import { FeedbackLink } from "@/components/feedback-link";
 import { PdfReader } from "@/components/pdf/pdf-reader";
 import { GuidesCredit } from "@/components/guides/guides-credit";
 import { StatusLabel } from "@/components/guides/status-label";
-import { availableEditions, editionPageTitle, findAvailableEdition, formatBytes, formatGuideDate, guidesPath } from "@/lib/guides/editions";
+import { guidesLinkClass as linkClass } from "@/components/guides/series-intro";
+import {
+  GUIDES_NAME,
+  coverageSentence,
+  editionDescription,
+  editionIndexable,
+  editionPageTitle,
+  findEdition,
+  firstAvailableEdition,
+  formatBytes,
+  formatGuideDate,
+  guideEditions,
+  guidesPath,
+  volumeLabel,
+  type AvailableEdition,
+  type ComingSoonEdition,
+} from "@/lib/guides/editions";
 import { baseOpenGraph } from "@/lib/site";
 
 type Params = Promise<{ slug: string }>;
 
-/** Only available editions have a page. A coming soon or unknown slug is a 404. */
+/**
+ * Every volume has a page, generated at build. An available volume shows the reader and its download. A coming soon
+ * volume shows a preview with no file, marked noindex. An unknown slug is a 404.
+ */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return availableEditions().map((edition) => ({ slug: edition.slug }));
+  return guideEditions().map((edition) => ({ slug: edition.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const edition = findAvailableEdition((await params).slug);
+  const edition = findEdition((await params).slug);
   if (!edition) return {};
   const title = editionPageTitle(edition);
+  const description = editionDescription(edition);
   const url = guidesPath(edition.slug);
   return {
     title,
-    description: edition.summary,
+    description,
     alternates: { canonical: url },
+    ...(editionIndexable(edition) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       ...baseOpenGraph,
       title,
-      description: edition.summary,
+      description,
       url,
-      images: [{ url: edition.cover.src, width: edition.cover.width, height: edition.cover.height, alt: edition.cover.alt }],
+      ...(edition.status === "available"
+        ? { images: [{ url: edition.cover.src, width: edition.cover.width, height: edition.cover.height, alt: edition.cover.alt }] }
+        : {}),
     },
   };
 }
 
-const linkClass =
-  "inline-flex min-h-11 items-center rounded-sm text-accent-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+/** Series link and volume number, then the title. The same on both kinds of page. */
+function VolumeHeading({ edition }: { edition: AvailableEdition | ComingSoonEdition }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-sm text-muted-foreground">
+        <Link href={guidesPath()} className={linkClass}>{GUIDES_NAME}</Link>, {volumeLabel(edition)}
+      </p>
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{edition.title}</h1>
+    </div>
+  );
+}
+
+/** A coming soon volume: what it covers, its status and the way back to the series. No reader, file or form. */
+function ComingSoonPage({ edition }: { edition: ComingSoonEdition }) {
+  const first = firstAvailableEdition();
+  return (
+    <article className="flex flex-col gap-8" data-coming-soon="">
+      <header className="flex flex-col gap-4">
+        <VolumeHeading edition={edition} />
+        <StatusLabel status={edition.status} />
+        <p className="text-muted-foreground">{edition.topics}</p>
+      </header>
+
+      <section aria-labelledby="covers" className="flex flex-col gap-4 rounded-lg border border-dashed bg-muted/40 p-4 sm:p-6">
+        <h2 id="covers" className="text-xl font-semibold tracking-tight">What this volume covers</h2>
+        <p className="max-w-prose text-lg">{coverageSentence(edition)}</p>
+        <p className="max-w-prose text-muted-foreground">
+          It is not out yet. When it is, this page will have the reader and a free PDF download.
+        </p>
+      </section>
+
+      <GuidesCredit />
+
+      <section aria-labelledby="next" className="flex flex-col gap-2">
+        <h2 id="next" className="text-xl font-semibold tracking-tight">Other volumes and practice</h2>
+        <ul className="flex flex-col">
+          {first && (
+            <li>
+              <Link href={guidesPath(first.slug)} className={linkClass}>
+                Read {volumeLabel(first)}, {first.title}
+              </Link>
+            </li>
+          )}
+          <li><Link href={guidesPath()} className={linkClass}>See all volumes</Link></li>
+          <li><Link href="/problems" className={linkClass}>Practise on Physcratic</Link></li>
+        </ul>
+      </section>
+    </article>
+  );
+}
 
 export default async function EditionPage({ params }: { params: Params }) {
-  const edition = findAvailableEdition((await params).slug);
+  const edition = findEdition((await params).slug);
   if (!edition) notFound();
+  if (edition.status !== "available") return <ComingSoonPage edition={edition} />;
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm text-muted-foreground">
-            <Link href={guidesPath()} className={linkClass}>Physcratic Guides</Link>, Edition {edition.number}
-          </p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{edition.title}</h1>
-        </div>
+        <VolumeHeading edition={edition} />
         <p className="text-muted-foreground">{edition.topics}</p>
         <p className="max-w-prose text-lg">{edition.summary}</p>
         <dl className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/40 p-4 text-sm sm:grid-cols-4">
@@ -120,7 +187,7 @@ export default async function EditionPage({ params }: { params: Params }) {
           <li>
             <FeedbackLink
               variant="text"
-              label="Report an error in this edition"
+              label="Report an error in this volume"
               errorRef={`guide ${edition.slug} ${edition.version}`}
               className="inline-flex min-h-11 items-center text-accent-foreground"
             />
