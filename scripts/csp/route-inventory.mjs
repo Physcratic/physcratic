@@ -24,6 +24,9 @@ export function classifyInventory({pages,handlers=/** @type {string[]} */([]),bo
   const family=route.includes('[')&&prerender.dynamicRoutes?.[route]?.fallback===false;
   let strategy='unclassified';
   if(variants.length&&(!route.includes('[')||family))strategy=variants.every(r=>hashes.has(r))?'static-hashes':'unclassified';
+  // A family with fallback false and no generated params renders no HTML of its own. Every request gets the
+  // not-found document, which checkResponse verifies against the hashed /_not-found artifact.
+  else if(family&&!variants.length)strategy='empty-static-family';
   else if(nonceCovered(route,matchers))strategy='request-nonce';
   documents.push({route,rendering:variants.length?'prerendered':'dynamic',variants,strategy});
  }

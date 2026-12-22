@@ -1,0 +1,61 @@
+name: Guides browser
+on:
+  pull_request:
+    paths:
+      - 'app/guides/**'
+      - 'app/learn/page.tsx'
+      - 'components/pdf/**'
+      - 'components/guides/**'
+      - 'components/physics/pdf-page-viewer.tsx'
+      - 'components/learn-header.tsx'
+      - 'components/legal-footer.tsx'
+      - 'components/feedback-link.tsx'
+      - 'lib/guides/**'
+      - 'lib/pdf-reader.ts'
+      - 'public/guides/**'
+      - 'tests/guides.browser.mjs'
+      - 'tests/fixtures/guides/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/guides-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+      BETTER_AUTH_URL: http://127.0.0.1:3100
+      AUTHORING_BROWSER_TOOLS: ${{ github.workspace }}/../guides-browser-tools
+      BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Browser tooling
+        run: |
+          npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test build with the Guides fixture flag (never a Production build)
+        env:
+          PHYSCRATIC_GUIDES_FIXTURE: "1"
+          NEXT_PUBLIC_FEEDBACK_URL: https://feedback.invalid/form?page={page}&ref={ref}
+        run: |
+          pnpm build
+          test ! -e public/guides/fixture-edition
+      - name: Start the test server
+        env:
+          PHYSCRATIC_GUIDES_FIXTURE: "1"
+        run: |
+          nohup pnpm exec next start -p 3100 -H 127.0.0.1 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3100/guides && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/next.log"; exit 1
+      - name: Hub, Learn hub and the 150 page fixture edition at 390 and 1280, light and dark, with axe
+        env:
+          GUIDES_FIXTURE: "1"
+        run: node tests/guides.browser.mjs

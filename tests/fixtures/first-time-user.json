@@ -39,6 +39,10 @@
         "path": "/learn"
       },
       {
+        "name": "guides hub",
+        "path": "/guides"
+      },
+      {
         "name": "guide: how to use",
         "path": "/learn/how-to-use-physcratic"
       },
