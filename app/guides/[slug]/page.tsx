@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-sm text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex min-h-11 items-center rounded-sm text-accent-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export default async function EditionPage({ params }: { params: Params }) {
   const edition = findAvailableEdition((await params).slug);
@@ -122,7 +122,7 @@ export default async function EditionPage({ params }: { params: Params }) {
               variant="text"
               label="Report an error in this edition"
               errorRef={`guide ${edition.slug} ${edition.version}`}
-              className="inline-flex min-h-11 items-center text-primary"
+              className="inline-flex min-h-11 items-center text-accent-foreground"
             />
           </li>
         </ul>

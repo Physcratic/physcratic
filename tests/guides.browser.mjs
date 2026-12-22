@@ -1,12 +1,14 @@
 // Physcratic Guides on a local production build, no database:
 //   PHYSCRATIC_GUIDES_FIXTURE=1 pnpm build && pnpm exec next start -p 3100 -H 127.0.0.1
-//   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 GUIDES_FIXTURE=1 SHOT_DIR=/some/dir node tests/guides.browser.mjs
+//   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 GUIDES_FIXTURE=1 SHOT_DIR=/some/dir node --import tsx tests/guides.browser.mjs
 // At 390 and 1280 in light and dark, on the hub, the Learn hub and (with GUIDES_FIXTURE=1) the fixture edition page:
 // one h1, no sideways scroll, every control at least 44 by 44, links coloured and underlined, keyboard focus visible
-// and axe with zero violations. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
+// and axe with zero violations. Text contrast of at least 4.5 to 1 on /learn and /guides, the credit link included, in
+// every colour theme, light and dark. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
 // Open and Download links. The fixture PDF and cover live in tests/fixtures/guides and are served here by request
-// routing, because they are never in public/. Without GUIDES_FIXTURE the test checks that the build has no available
-// edition and no fixture page.
+// routing, because they are never in public/. Without GUIDES_FIXTURE the test checks the build Production serves: the
+// editions in lib/guides/editions.ts and no fixture page. Every count and name comes from that data, so publishing an
+// edition changes only the data file and the edition's own PDF and cover.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -25,6 +27,16 @@ if (shotDir) mkdirSync(shotDir, { recursive: true });
 const fixtureDir = new URL("./fixtures/guides/fixture-edition/", import.meta.url);
 const FIXTURE = "/guides/fixture-edition";
 const PDF = `${FIXTURE}/fixture-handout-v0.1.pdf`;
+const { guideEditions, nextEdition } = await import("../lib/guides/editions.ts");
+// The same data the server built with: the real editions, plus the fixture only in a flagged build.
+const env = withFixture ? { PHYSCRATIC_GUIDES_FIXTURE: "1" } : {};
+const editions = guideEditions(env);
+const available = editions.filter((edition) => edition.status === "available");
+const comingSoon = editions.filter((edition) => edition.status === "coming-soon");
+// Real available editions serve their own files from public/. Only the fixture is routed by this test.
+const released = available.filter((edition) => edition.slug !== "fixture-edition");
+const upcoming = nextEdition(env);
+const { colourOptions, colourStorageKey } = await import("../lib/colour-theme.ts");
 
 let checks = 0;
 const ok = (value, message) => { assert.ok(value, message); checks++; };
@@ -41,6 +53,44 @@ function audit() {
     .filter((a) => !getComputedStyle(a).textDecorationLine.includes("underline"))
     .map((a) => a.textContent.trim().slice(0, 30));
   return { small, plain, scroll: document.documentElement.scrollWidth - innerWidth };
+}
+
+/**
+ * Runs in the page. Every visible text element with the contrast of its colour against the background it sits on,
+ * composited through translucent ancestors. Text inside the PDF canvas and screen reader only text is skipped.
+ */
+function textContrast() {
+  const parse = (c) => {
+    const m = /rgba?\(([^)]+)\)/.exec(c);
+    if (!m) return null;
+    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+  const luminance = ({ r, g, b }) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const background = (el) => {
+    const layers = [];
+    for (let n = el; n; n = n.parentElement) {
+      const c = parse(getComputedStyle(n).backgroundColor);
+      if (c && c.a > 0) layers.push(c);
+      if (c && c.a === 1) break;
+    }
+    return layers.reverse().reduce((under, layer) => over(layer, under), { r: 255, g: 255, b: 255, a: 1 });
+  };
+  const rows = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (r.width <= 1 || r.height <= 1 || s.visibility === "hidden" || s.display === "none" || el.closest(".sr-only,[aria-hidden=true],canvas,.react-pdf__Page")) continue;
+    const bg = background(el), fg = parse(s.color);
+    if (!fg) continue;
+    const [hi, lo] = [luminance(over(fg, bg)), luminance(bg)].sort((x, y) => y - x);
+    rows.push({ ratio: Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100, text: el.textContent.trim().slice(0, 40), credit: Boolean(el.closest("[data-guides-credit]")) && el.tagName === "A" });
+  }
+  return rows;
 }
 
 async function focusRing(page) {
@@ -106,7 +156,11 @@ const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM
 try {
   // The server itself never has the fixture files, with or without the flag.
   for (const path of [PDF, `${FIXTURE}/cover.webp`]) ok((await fetch(`${origin}${path}`)).status === 404, `${path} is not served by the build`);
-  for (const slug of ["mathematical-prerequisites", "experimental-physics", "no-such-edition"]) ok((await fetch(`${origin}/guides/${slug}`)).status === 404, `/guides/${slug} is a 404`);
+  for (const slug of [...comingSoon.map((edition) => edition.slug), "no-such-edition"]) ok((await fetch(`${origin}/guides/${slug}`)).status === 404, `/guides/${slug} is a 404`);
+  for (const edition of released) {
+    ok((await fetch(`${origin}/guides/${edition.slug}`)).status === 200, `/guides/${edition.slug} answers 200`);
+    for (const path of [edition.pdf, edition.cover.src]) ok((await fetch(`${origin}${path}`)).status === 200, `${path} is served`);
+  }
   ok((await fetch(`${origin}${FIXTURE}`)).status === (withFixture ? 200 : 404), `fixture page ${withFixture ? "exists in the test build" : "is a 404"}`);
 
   // The credit link resolves to the coaching page and its tutors section.
@@ -130,18 +184,25 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    // The hubs only link to PDFs. Opening them must never fetch one.
+    const pdfRequests = [];
+    page.on("request", (request) => { if (new URL(request.url()).pathname.endsWith(".pdf")) pdfRequests.push(request.url()); });
     const shot = async (name, full = true) => { if (shotDir) await page.screenshot({ path: join(shotDir, `${name}-${width}-${theme}.png`), fullPage: full }); };
 
     // Hub.
     let tag = `hub ${width} ${theme}`;
     ok((await page.goto(`${origin}/guides`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
     const cards = page.locator("main ol > li");
-    ok(await cards.count() === (withFixture ? 9 : 8), `${tag}: one card per edition`);
-    ok(await page.locator("main ol > li", { hasText: "Coming soon" }).count() === 8, `${tag}: eight cards say Coming soon in text`);
-    ok(await page.locator("main ol > li", { hasText: "Coming soon" }).locator("a").count() === 0, `${tag}: a coming soon card is not a link`);
-    ok(await page.locator("main ol > li", { hasText: "Available" }).count() === (withFixture ? 1 : 0), `${tag}: available cards`);
-    ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === (withFixture ? 1 : 0), `${tag}: Download PDF only on an available card`);
-    ok((await page.locator("main ol > li").first().innerText()).includes("Mathematical Prerequisites"), `${tag}: edition 1 first`);
+    ok(await cards.count() === editions.length, `${tag}: one card per edition`);
+    for (const [index, edition] of editions.entries()) {
+      const card = cards.nth(index);
+      const text = await card.innerText();
+      ok(text.includes(edition.title) && text.includes(`Edition ${edition.number}`), `${tag}: card ${index + 1} is ${edition.title}`);
+      ok(text.includes(edition.status === "available" ? "Available" : "Coming soon"), `${tag}: ${edition.title} status in text`);
+      ok(await card.locator("a").count() === (edition.status === "available" ? 2 : 0), `${tag}: ${edition.title} ${edition.status === "available" ? "links its page and PDF" : "is not a link"}`);
+      if (edition.status === "available") ok(await card.getByRole("link", { name: /Download PDF/ }).getAttribute("href") === edition.pdf, `${tag}: ${edition.title} downloads its PDF`);
+    }
+    ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === available.length, `${tag}: Download PDF only on an available card`);
     await credit(page, tag);
     await common(page, tag, theme);
     await shot("guides-hub");
@@ -153,7 +214,9 @@ try {
     ok(headings[0] === "Physcratic Guides" && headings.includes("Olympiad preparation") && headings.includes("Using Physcratic"), `${tag}: panel then groups, found ${headings.join(", ")}`);
     ok(headings.indexOf("Olympiad preparation") < headings.indexOf("Using Physcratic"), `${tag}: group order`);
     ok(await page.locator('main section a[href="/guides"]').count() === 1, `${tag}: panel links to /guides`);
-    ok((await page.locator("main section").first().innerText()).includes("Mathematical Prerequisites"), `${tag}: panel names the next edition`);
+    const panel = await page.locator("main section").first().innerText();
+    if (upcoming) ok(panel.includes(`Edition ${upcoming.number}, ${upcoming.title}, comes next.`), `${tag}: panel names the next edition`);
+    else ok(!panel.includes("comes next"), `${tag}: no next edition once all are out`);
     const product = await page.locator('section[aria-labelledby="using-physcratic"] h3').allInnerTexts();
     ok(product.includes("How to use Physcratic"), `${tag}: product articles under Using Physcratic`);
     ok(!(await page.title()).includes("Physcratic guides"), `${tag}: title no longer says Physcratic guides`);
@@ -166,6 +229,18 @@ try {
       await page.getByRole("button", { name: "Menu" }).click();
       ok(await page.getByRole("dialog").getByRole("link", { name: "Guides" }).isVisible(), `${tag}: Guides in the menu`);
       await page.keyboard.press("Escape");
+    }
+
+    ok(pdfRequests.length === 0, `${tag}: the hubs requested no PDF: ${pdfRequests.join(", ")}`);
+
+    // Each released edition page: its record on the page, the credit, the downloads and the audits.
+    for (const edition of released) {
+      tag = `${edition.slug} ${width} ${theme}`;
+      ok((await page.goto(`${origin}/guides/${edition.slug}`, { waitUntil: "domcontentloaded" })).status() === 200, `${tag}: status`);
+      ok(await page.getByRole("heading", { level: 1 }).innerText() === edition.title, `${tag}: title`);
+      ok(await page.getByRole("link", { name: "Download PDF", exact: true }).filter({ visible: true }).getAttribute("href") === edition.pdf, `${tag}: Download PDF`);
+      await credit(page, tag);
+      await common(page, tag, theme);
     }
 
     if (withFixture) {
@@ -238,6 +313,27 @@ try {
     assert.deepEqual(errors, [], "no page errors");
     await context.close();
   }
+
+  // Text contrast in every colour theme, light and dark, at 4.5 to 1 for all text, the credit link included.
+  let lowest = { ratio: Infinity };
+  for (const { value: colour } of colourOptions) for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await context.addInitScript(([key, c, t]) => { try { localStorage.setItem(key, c); localStorage.setItem("theme", t); } catch {} }, [colourStorageKey, colour, theme]);
+    const page = await context.newPage();
+    for (const path of ["/learn", "/guides"]) {
+      const tag = `contrast ${path} ${colour} ${theme}`;
+      await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+      ok(await page.evaluate(([c, t]) => document.documentElement.getAttribute("data-colour") === c && document.documentElement.classList.contains("dark") === (t === "dark"), [colour, theme]), `${tag}: theme applied`);
+      const rows = await page.evaluate(textContrast);
+      ok(rows.length > 0, `${tag}: text measured`);
+      const low = rows.filter((row) => row.ratio < 4.5);
+      ok(low.length === 0, `${tag}: text under 4.5 to 1: ${JSON.stringify(low.slice(0, 5))}`);
+      if (path === "/guides") ok(rows.some((row) => row.credit && row.text === "Meet the coaches" && row.ratio >= 4.5), `${tag}: credit link measured at 4.5 to 1 or better`);
+      for (const row of rows) if (row.ratio < lowest.ratio) lowest = { ...row, path, colour, theme };
+    }
+    await context.close();
+  }
+  console.log(`guides: lowest text contrast ${lowest.ratio} to 1, "${lowest.text}" on ${lowest.path} in ${lowest.colour} ${lowest.theme}`);
   console.log(`guides: ${checks} checks passed${withFixture ? " with the fixture" : " without the fixture"}`);
 } finally {
   await browser.close();

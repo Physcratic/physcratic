@@ -25,7 +25,8 @@ export function classifyInventory({pages,handlers=/** @type {string[]} */([]),bo
   let strategy='unclassified';
   if(variants.length&&(!route.includes('[')||family))strategy=variants.every(r=>hashes.has(r))?'static-hashes':'unclassified';
   // A family with fallback false and no generated params renders no HTML of its own. Every request gets the
-  // not-found document, which checkResponse verifies against the hashed /_not-found artifact.
+  // not-found document. documentKnown does not count its paths as known, so checkResponse must verify that HTML
+  // against the hashed /_not-found artifact.
   else if(family&&!variants.length)strategy='empty-static-family';
   else if(nonceCovered(route,matchers))strategy='request-nonce';
   documents.push({route,rendering:variants.length?'prerendered':'dynamic',variants,strategy});
@@ -80,6 +81,8 @@ export async function routeInventory(root,{matchers,hashRoutes}){
 export function documentKnown(inventory,path){
  const pathname=new URL(path,'http://127.0.0.1').pathname.replace(/\/$/,'')||'/';
  return inventory.documents.some(d=>{
+  // An empty family has no page of its own, so a path under it is only ever the verified not-found document.
+  if(d.strategy==='empty-static-family')return false;
   const pattern=d.route.split('/').filter(Boolean).map(s=>s.startsWith('[[...')?'(?:/.*)?':s.startsWith('[...')?'/.+':s.startsWith('[')?'/[^/]+':'/'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')||'/';
   return d.variants.includes(pathname)||new RegExp('^'+pattern+'$').test(pathname);
  })||inventory.rscRoutes?.some(d=>d.dataRoute===pathname);
