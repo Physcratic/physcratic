@@ -1,4 +1,5 @@
 import "server-only";
+import { forumsQualificationConfig } from "./forums-qualification";
 
 type Environment = Record<string, string | undefined>;
 
@@ -27,8 +28,12 @@ export function forumsLocalConfig(env: Environment = process.env, argv = process
   const staff = binding(env.FORUMS_LOCAL_STAFF_URL, "staff");
   if (!auth || !admission || !issuer || !member || !staff) return null;
   return { origin: origin[0], host: `127.0.0.1:${origin[1]}`, database: forum[4],
-    reader: { url: forum[0], role: forum[1] }, admission, issuer, member, staff,
-    secret, writes: env.FORUMS_PERSISTENT_WRITES === "true" };
+    auth, reader: { url: forum[0], role: forum[1] }, admission, issuer, member, staff,
+    secret, schema: "forum_fixture" as const, databaseOid: undefined, writes: env.FORUMS_PERSISTENT_WRITES === "true" };
+}
+
+export function forumsPersistentConfig() {
+  return process.env.FORUMS_QUALIFICATION_ENABLED === "true" ? forumsQualificationConfig() : forumsLocalConfig();
 }
 
 export function forumsLocalRequest(headers: Headers, host: string) {
@@ -37,6 +42,7 @@ export function forumsLocalRequest(headers: Headers, host: string) {
 }
 
 export function forumsEnabled(env: Record<string, string | undefined> = process.env) {
+  if (env.FORUMS_QUALIFICATION_ENABLED === "true") return forumsQualificationConfig(env) !== null;
   return env.FORUMS_ENABLED === "true" &&
     env.VERCEL_ENV !== "production" &&
     env.VERCEL_TARGET_ENV !== "production" &&

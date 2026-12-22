@@ -1059,6 +1059,37 @@ test("forum persistence uses only a disposable database and a restricted LOGIN",
       } finally { await Promise.all(pools.map(pool => pool.end())); }
     });
 
+    await t.test("cold LOGIN checks recover after a revoke and preserve short execution budgets", async () => {
+      const { attestForumLogin } = await import("./forums-local-server");
+      const { rows: [target] } = await control.query<{ oid: string }>("SELECT oid::text FROM pg_database WHERE datname=$1", [name]);
+      const admissionEntries = ["forum_admission.reserve_network(text,text)", "forum_admission.reserve_account(text,text,bytea)"];
+      const issuerRole = `${name}_issuer`;
+      const issuerEntry = "forum_fixture.issue_forum_proof(text,bytea,bytea,integer,xid8,text,jsonb)";
+      await admin.query(`REVOKE TEMP ON DATABASE ${name} FROM PUBLIC`);
+      await control.query(`ALTER ROLE ${admissionRole} IN DATABASE ${name} SET statement_timeout='200ms';
+        ALTER ROLE ${issuerRole} IN DATABASE ${name} SET statement_timeout='350ms';`);
+      const coldAdmission = () => attestForumLogin(admissionLogin.href, name, admissionRole, "forum_admission", admissionEntries, target.oid, 200);
+      const coldIssuer = () => attestForumLogin(issuerUrl, name, issuerRole, "forum_fixture", [issuerEntry], target.oid, 350);
+      await admin.query(`REVOKE EXECUTE ON FUNCTION ${admissionEntries[0]} FROM ${admissionRole}`);
+      try {
+        await assert.rejects(coldAdmission(), /LOGIN unavailable/);
+      } finally {
+        await admin.query(`GRANT EXECUTE ON FUNCTION ${admissionEntries[0]} TO ${admissionRole}`);
+      }
+      await Promise.all([coldAdmission(), coldIssuer(), coldAdmission(), coldIssuer()]);
+      await assert.rejects(attestForumLogin(admissionLogin.href, name, admissionRole, "forum_admission", admissionEntries, target.oid, 199),
+        /execution budget differs/);
+      for (const [connectionString, budget] of [[admissionLogin.href, "200ms"], [issuerUrl, "350ms"]]) {
+        const runtime = new Pool({ connectionString, max: 1 });
+        try {
+          assert.equal((await runtime.query("SHOW statement_timeout")).rows[0].statement_timeout, budget);
+          await assertCode(runtime.query("SELECT pg_sleep(0.5)"), "57014");
+        } finally {
+          await runtime.end();
+        }
+      }
+    });
+
     if (process.env.FORUM_APP_BROWSER_TOOLS) await t.test("built App Router uses actual Better Auth and the restricted runtime LOGIN", async () => {
       const { hashPassword } = await import("better-auth/crypto");
       const { verifyBuiltForums } = await import("../tests/forums-app.browser.mjs");
