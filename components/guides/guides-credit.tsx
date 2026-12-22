@@ -9,7 +9,7 @@ export function GuidesCredit() {
       <p className="max-w-prose">{GUIDES_CREDIT.text}</p>
       <Link
         href={GUIDES_CREDIT.link.href}
-        className="inline-flex min-h-11 w-fit items-center rounded-sm text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-11 w-fit items-center rounded-sm text-accent-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {GUIDES_CREDIT.link.label}
       </Link>

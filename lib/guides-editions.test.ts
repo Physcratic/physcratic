@@ -109,12 +109,18 @@ test("every production record is valid", () => {
   for (const edition of EDITIONS) checkRecord(edition);
 });
 
-test("production has zero available editions and no fixture", () => {
-  assert.deepEqual(availableEditions({}), []);
-  assert.equal(guideEditions({}).length, 8);
-  assert.equal(findAvailableEdition("fixture-edition", {}), undefined);
-  assert.equal(findAvailableEdition("mathematical-prerequisites", {}), undefined);
-  assert.equal(nextEdition({})?.slug, "mathematical-prerequisites");
+// Expectations come from EDITIONS, so publishing an edition changes only lib/guides/editions.ts and its files.
+const productionAvailable = EDITIONS.filter((e): e is AvailableEdition => e.status === "available");
+const productionComingSoon = EDITIONS.filter((e) => e.status === "coming-soon");
+
+test("production shows exactly the editions in the data, with no fixture", () => {
+  assert.deepEqual(guideEditions({}), EDITIONS);
+  assert.deepEqual(availableEditions({}).map((e) => e.slug), productionAvailable.map((e) => e.slug));
+  for (const edition of productionAvailable) assert.equal(findAvailableEdition(edition.slug, {}), edition);
+  for (const edition of productionComingSoon) assert.equal(findAvailableEdition(edition.slug, {}), undefined, `${edition.slug} has no page`);
+  assert.equal(findAvailableEdition(fixtureEdition.slug, {}), undefined);
+  assert.equal(findAvailableEdition("no-such-edition", {}), undefined);
+  assert.equal(nextEdition({}), productionComingSoon[0]);
 });
 
 test("the fixture joins only a flagged build off Vercel", () => {
@@ -124,8 +130,9 @@ test("the fixture joins only a flagged build off Vercel", () => {
   assert.equal(guidesFixtureEnabled({ [FIXTURE_FLAG]: "1", VERCEL_ENV: "production" }), false);
   assert.equal(guidesFixtureEnabled({ [FIXTURE_FLAG]: "1", VERCEL_ENV: "preview" }), false);
   const env = { [FIXTURE_FLAG]: "1" };
-  assert.deepEqual(availableEditions(env).map((e) => e.slug), ["fixture-edition"]);
-  assert.equal(guideEditions(env).length, 9);
+  assert.deepEqual(availableEditions(env).map((e) => e.slug), [...productionAvailable.map((e) => e.slug), fixtureEdition.slug]);
+  assert.deepEqual(guideEditions(env), [...EDITIONS, fixtureEdition]);
+  assert.ok(!EDITIONS.some((e) => e.slug === fixtureEdition.slug || e.number === fixtureEdition.number), "the fixture never collides with a real edition");
 });
 
 test("the fixture record is valid and matches its 150 page PDF and cover", () => {

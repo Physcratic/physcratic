@@ -1,3 +1,13 @@
+## Physcratic Guides follow-ups: CSP not-found check, tests from data and link contrast (22 December 2026)
+
+- **CSP.** `scripts/csp/route-inventory.mjs` no longer counts a path under an empty fallback false family as a known document, so `checkResponse` verifies its HTML against the hashed not-found artifact. Once the family has real pages they are known again. `tests/csp-empty-family.test.ts` covers both and fails on the old code.
+- **Tests from data.** `lib/guides-editions.test.ts` and `tests/guides.browser.mjs` take counts, titles, statuses and links from `lib/guides/editions.ts`. With Edition 1 marked available in a scratch change, both passed with no other edit, then the change was reverted. `docs/guides/ADDING_AN_EDITION.md` now says an edition changes only its record, PDF and cover.
+- **Workflow.** The Guides browser workflow runs once without the fixture, the build Production serves, and once with it. It also triggers on `scripts/csp/**`, `tests/csp-*`, `lib/learn/**` and `app/guides/layout.tsx`.
+- **Link contrast.** Guides and Learn hub links were `text-primary`, 1.84 to 2.03 to 1 in Paper light. They are now `text-accent-foreground` with the underline kept, in `app/learn/page.tsx`, `app/guides/page.tsx`, `app/guides/[slug]/page.tsx` and `components/guides/guides-credit.tsx`. The browser test measures all text on /learn and /guides, the credit link included, in all six colour themes, light and dark, and fails below 4.5 to 1. Lowest is 4.51 to 1, See all editions in Ink light.
+- **Design rules.** The reader fields use px-4 instead of px-3. Status labels and the hub Download PDF button inside rounded-lg p-4 cards are square, because the outer radius minus the padding is 0. The reader's keyboard area is a named group, which fixes an axe finding while the PDF loads.
+- **Decisions.** PRODUCT_DECISIONS.md records the series credit text, its Credits heading and Meet the coaches link, and the Learn hub title and description.
+- **Not changed.** Other `text-primary` text in shared components keeps its colour, see the PR description. The signed-in sweep was not run, as this change touches no signed-in page.
+
 ## Organic discovery successor: copy decisions recorded and main 7a1e0412 merged (22 December 2026)
 
 - **Decision recorded.** `docs/engineering/PRODUCT_DECISIONS.md` has the 22 December 2026 owner decision. The coaching line under every Learn guide reads "Looking for help with your preparation? Meet our coaches, all medallists or honourable mention winners at the IPhO, APhO or EuPhO." and links to /coaching. The rewritten Arena descriptions and the removed sources sentence were declined, and main's text is kept.
