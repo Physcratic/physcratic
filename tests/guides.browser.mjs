@@ -3,7 +3,8 @@
 //   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 GUIDES_FIXTURE=1 SHOT_DIR=/some/dir node --import tsx tests/guides.browser.mjs
 // At 390 and 1280 in light and dark, on the hub, the Learn hub and (with GUIDES_FIXTURE=1) the fixture edition page:
 // one h1, no sideways scroll, every control at least 44 by 44, links coloured and underlined, keyboard focus visible
-// and axe with zero violations. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
+// and axe with zero violations. Text contrast of at least 4.5 to 1 on /learn and /guides, the credit link included, in
+// every colour theme, light and dark. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
 // Open and Download links. The fixture PDF and cover live in tests/fixtures/guides and are served here by request
 // routing, because they are never in public/. Without GUIDES_FIXTURE the test checks the build Production serves: the
 // editions in lib/guides/editions.ts and no fixture page. Every count and name comes from that data, so publishing an
@@ -35,6 +36,7 @@ const comingSoon = editions.filter((edition) => edition.status === "coming-soon"
 // Real available editions serve their own files from public/. Only the fixture is routed by this test.
 const released = available.filter((edition) => edition.slug !== "fixture-edition");
 const upcoming = nextEdition(env);
+const { colourOptions, colourStorageKey } = await import("../lib/colour-theme.ts");
 
 let checks = 0;
 const ok = (value, message) => { assert.ok(value, message); checks++; };
@@ -51,6 +53,44 @@ function audit() {
     .filter((a) => !getComputedStyle(a).textDecorationLine.includes("underline"))
     .map((a) => a.textContent.trim().slice(0, 30));
   return { small, plain, scroll: document.documentElement.scrollWidth - innerWidth };
+}
+
+/**
+ * Runs in the page. Every visible text element with the contrast of its colour against the background it sits on,
+ * composited through translucent ancestors. Text inside the PDF canvas and screen reader only text is skipped.
+ */
+function textContrast() {
+  const parse = (c) => {
+    const m = /rgba?\(([^)]+)\)/.exec(c);
+    if (!m) return null;
+    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+  };
+  const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+  const luminance = ({ r, g, b }) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const background = (el) => {
+    const layers = [];
+    for (let n = el; n; n = n.parentElement) {
+      const c = parse(getComputedStyle(n).backgroundColor);
+      if (c && c.a > 0) layers.push(c);
+      if (c && c.a === 1) break;
+    }
+    return layers.reverse().reduce((under, layer) => over(layer, under), { r: 255, g: 255, b: 255, a: 1 });
+  };
+  const rows = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (r.width <= 1 || r.height <= 1 || s.visibility === "hidden" || s.display === "none" || el.closest(".sr-only,[aria-hidden=true],canvas,.react-pdf__Page")) continue;
+    const bg = background(el), fg = parse(s.color);
+    if (!fg) continue;
+    const [hi, lo] = [luminance(over(fg, bg)), luminance(bg)].sort((x, y) => y - x);
+    rows.push({ ratio: Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100, text: el.textContent.trim().slice(0, 40), credit: Boolean(el.closest("[data-guides-credit]")) && el.tagName === "A" });
+  }
+  return rows;
 }
 
 async function focusRing(page) {
@@ -273,6 +313,27 @@ try {
     assert.deepEqual(errors, [], "no page errors");
     await context.close();
   }
+
+  // Text contrast in every colour theme, light and dark, at 4.5 to 1 for all text, the credit link included.
+  let lowest = { ratio: Infinity };
+  for (const { value: colour } of colourOptions) for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await context.addInitScript(([key, c, t]) => { try { localStorage.setItem(key, c); localStorage.setItem("theme", t); } catch {} }, [colourStorageKey, colour, theme]);
+    const page = await context.newPage();
+    for (const path of ["/learn", "/guides"]) {
+      const tag = `contrast ${path} ${colour} ${theme}`;
+      await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+      ok(await page.evaluate(([c, t]) => document.documentElement.getAttribute("data-colour") === c && document.documentElement.classList.contains("dark") === (t === "dark"), [colour, theme]), `${tag}: theme applied`);
+      const rows = await page.evaluate(textContrast);
+      ok(rows.length > 0, `${tag}: text measured`);
+      const low = rows.filter((row) => row.ratio < 4.5);
+      ok(low.length === 0, `${tag}: text under 4.5 to 1: ${JSON.stringify(low.slice(0, 5))}`);
+      if (path === "/guides") ok(rows.some((row) => row.credit && row.text === "Meet the coaches" && row.ratio >= 4.5), `${tag}: credit link measured at 4.5 to 1 or better`);
+      for (const row of rows) if (row.ratio < lowest.ratio) lowest = { ...row, path, colour, theme };
+    }
+    await context.close();
+  }
+  console.log(`guides: lowest text contrast ${lowest.ratio} to 1, "${lowest.text}" on ${lowest.path} in ${lowest.colour} ${lowest.theme}`);
   console.log(`guides: ${checks} checks passed${withFixture ? " with the fixture" : " without the fixture"}`);
 } finally {
   await browser.close();

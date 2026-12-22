@@ -27,7 +27,7 @@ function EditionCard({ edition }: { edition: GuideEdition }) {
         <p className="text-sm text-muted-foreground">Edition {edition.number}</p>
         <h2 id={headingId} className="text-xl font-semibold leading-snug tracking-tight">
           {edition.status === "available" ? (
-            <Link href={guidesPath(edition.slug)} className="inline-flex min-h-11 items-center rounded-sm text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href={guidesPath(edition.slug)} className="inline-flex min-h-11 items-center rounded-sm text-accent-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {edition.title}
             </Link>
           ) : (

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 const linkClass =
-  "rounded-sm text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "rounded-sm text-accent-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const groups = [
   { id: "olympiad-preparation", title: "Olympiad preparation", articles: publishedArticles.filter((article) => article.kind !== "product") },
@@ -38,7 +38,7 @@ function ArticleCard({ article }: { article: Article }) {
         <h3 className="text-xl font-semibold leading-snug tracking-tight">
           <Link
             href={learnPath(article.slug)}
-            className="text-primary underline underline-offset-4 after:absolute after:inset-0 focus-visible:outline-none"
+            className="text-accent-foreground underline underline-offset-4 after:absolute after:inset-0 focus-visible:outline-none"
           >
             {article.title}
           </Link>
