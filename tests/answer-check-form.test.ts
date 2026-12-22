@@ -58,6 +58,17 @@ test(`numeric help up to ${shortHelp} characters sits under its box and anything
   assert.doesNotMatch(render({ parts: [part("a", "numeric", { help: short })] }), /Notes for each part/);
 });
 
+test("an inline numeric help replacement retains the description id and leaves other part help unchanged", () => {
+  const out = render({
+    parts: [part("a", "numeric", { help: "Generic fallback." }), part("b", "numeric", { help: "Use three significant figures." })],
+    fieldOptions: (part) => part.id === "a" ? { inlineHelp: true, inlineHelpContent: createElement("span", null, "Typeset example.") } : undefined,
+  });
+  assert.match(card(out, "a"), /<p[^>]*id="[^"]*-a-help"[^>]*><span>Typeset example\.<\/span><\/p>/);
+  assert.match(card(out, "a"), /aria-describedby="[^"]*-a-help /);
+  assert.doesNotMatch(out, /Generic fallback\./);
+  assert.match(card(out, "b"), /Use three significant figures\./);
+});
+
 test("each part shows its own result, and a part checked correct keeps its result while its answer is unchanged", () => {
   const parts = [part("a", "numeric"), part("b", "numeric")];
   const checked = render({ parts, answers: { a: "1", b: "2" }, results: [result("a", "incorrect"), result("b", "correct")] });
