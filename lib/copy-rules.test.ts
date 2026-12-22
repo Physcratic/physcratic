@@ -65,7 +65,7 @@ describe("learn articles obey the copy rules", () => {
 
 describe("the coaching line at the end of every guide", () => {
   it("has the agreed words, links to /coaching and obeys the copy rules", () => {
-    assert.equal(`${COACHING_LINE.lead} ${COACHING_LINE.linkLabel}`, "Want a coach who has sat these exams? Meet our medallist coaches.");
+    assert.equal(`${COACHING_LINE.lead} ${COACHING_LINE.linkLabel}`, "Looking for help with your preparation? Meet our coaches, all medallists or honourable mention winners at the IPhO, APhO or EuPhO.");
     assert.equal(COACHING_LINE.href, "/coaching");
     for (const text of [COACHING_LINE.lead, COACHING_LINE.linkLabel]) assert.deepEqual(findCopyProblems(text), []);
   });

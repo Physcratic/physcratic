@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import nextConfig from "../next.config";
 import { generateMetadata, generateStaticParams } from "../app/dashboard/problems/[id]/page";
-import sitemap from "../app/sitemap";
+import sitemap from "./seo/static-sitemap";
 import { problems } from "./physics";
 import { ARENA_LIBRARY_HREF, isRetiredPracticeProblem, retiredPracticeIds } from "./legacy-practice";
 import { allProblemPages, relatedProblems, topicsWithProblems, problemsInTopic } from "./seo/problem-pages";

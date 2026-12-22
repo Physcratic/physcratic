@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import sitemap from "../app/sitemap";
+import sitemap from "./seo/static-sitemap";
 import { GET as discoveryText } from "../app/llms.txt/route";
 import { authoringStagingOrigin } from "./authoring-staging";
 import { publicDiscoveryUrl } from "./public-discovery";
@@ -28,7 +28,7 @@ for (const [name, environment, configured, expected] of [
     const entries = sitemap();
     assert.ok(entries.length >= 20);
     assert.ok(entries.every(entry => entry.url.startsWith(`${expected}/`)));
-    const response = discoveryText();
+    const response = await discoveryText();
     assert.equal(response.status, 200);
     const text = await response.text();
     assert.ok(text.includes(`${expected}/dashboard`));

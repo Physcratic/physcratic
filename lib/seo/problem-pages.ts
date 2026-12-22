@@ -1,7 +1,6 @@
 /**
  * One model of every public problem page: Arena and imported archive problems. The sitemap, llms.txt, the library pages, metadata and structured data all read from it, so a
- * problem cannot be listed in one place and missing from another. Published authored problems are not here on
- * purpose: they stay noindex and out of every list (see docs/engineering/SEARCH_AND_AI_VISIBILITY.md).
+ * problem cannot be listed in one place and missing from another. Authored discovery uses the live publication projection separately from this static registry.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { importedProblemSchema, type ImportedProblem } from "../imported-corpus-schema"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Layout from "@/components/kokonutui/layout";
 import { ProblemLibrary } from "@/components/physics/problem-library";
+import { CommunityProblemLinks } from "@/components/problems/community-problem-links";
 import { PublicProblemDirectory } from "@/components/problems/public-problem-directory";
 import { jsonLdScript, problemListGraph } from "@/lib/seo/json-ld";
 import { allProblemPages } from "@/lib/seo/problem-pages";
@@ -45,6 +46,7 @@ export default function ProblemLibraryPage() {
           </Suspense>
         </div>
         <PublicProblemDirectory />
+        <CommunityProblemLinks />
       </Layout>
     </>
   );
