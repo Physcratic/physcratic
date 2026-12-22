@@ -7,9 +7,17 @@ import {
   EDITIONS,
   GUIDES_DESCRIPTION,
   GUIDES_TITLE,
+  GUIDES_NAME,
   availableEditions,
+  coverageSentence,
+  editionDescription,
+  editionIndexable,
   editionPageTitle,
   findAvailableEdition,
+  findEdition,
+  firstAvailableEdition,
+  topicsInSentence,
+  volumeLabel,
   formatBytes,
   formatGuideDate,
   guideEditions,
@@ -43,7 +51,7 @@ function fileFor(edition: AvailableEdition, path: string): string {
 }
 
 function visibleStrings(edition: GuideEdition): string[] {
-  const strings = [edition.title, edition.topics, editionPageTitle(edition)];
+  const strings = [edition.title, edition.topics, editionPageTitle(edition), editionDescription(edition), coverageSentence(edition)];
   if (edition.status === "available") {
     strings.push(edition.version, edition.summary, edition.audience, edition.cover.alt, ...edition.prerequisites, ...edition.chapters.map((c) => c.title));
   }
@@ -61,6 +69,8 @@ function checkRecord(edition: GuideEdition) {
   assert.ok(Number.isInteger(edition.number) && edition.number >= 1, `${edition.slug}: number`);
   assert.match(edition.slug, SLUG, `${edition.slug}: slug is lower case with hyphens`);
   assert.ok((editionPageTitle(edition) + TEMPLATE).length < 60, `${edition.slug}: page title under 60`);
+  assert.equal(editionPageTitle(edition), `${edition.title}, Volume ${edition.number}`);
+  assert.ok(editionDescription(edition).length < 155, `${edition.slug}: description under 155`);
   assert.ok(edition.topics.length > 0, `${edition.slug}: topics`);
   for (const text of visibleStrings(edition)) assert.doesNotMatch(text, BANNED, `${edition.slug}: banned punctuation in "${text}"`);
   if (edition.status !== "available") {
@@ -117,10 +127,27 @@ test("production shows exactly the editions in the data, with no fixture", () =>
   assert.deepEqual(guideEditions({}), EDITIONS);
   assert.deepEqual(availableEditions({}).map((e) => e.slug), productionAvailable.map((e) => e.slug));
   for (const edition of productionAvailable) assert.equal(findAvailableEdition(edition.slug, {}), edition);
-  for (const edition of productionComingSoon) assert.equal(findAvailableEdition(edition.slug, {}), undefined, `${edition.slug} has no page`);
+  for (const edition of productionComingSoon) assert.equal(findAvailableEdition(edition.slug, {}), undefined, `${edition.slug} is not available`);
+  for (const edition of EDITIONS) assert.equal(findEdition(edition.slug, {}), edition, `${edition.slug} has a page`);
+  assert.equal(findEdition(fixtureEdition.slug, {}), undefined);
+  assert.equal(findEdition("no-such-edition", {}), undefined);
+  assert.equal(firstAvailableEdition({}), productionAvailable[0]);
   assert.equal(findAvailableEdition(fixtureEdition.slug, {}), undefined);
   assert.equal(findAvailableEdition("no-such-edition", {}), undefined);
   assert.equal(nextEdition({}), productionComingSoon[0]);
+});
+
+test("only an available volume is indexable, and a coming soon preview says what it covers from its topics alone", () => {
+  for (const edition of productionAvailable) assert.equal(editionIndexable(edition), true);
+  for (const edition of productionComingSoon) {
+    assert.equal(editionIndexable(edition), false, `${edition.slug} is noindex`);
+    assert.equal(editionDescription(edition), coverageSentence(edition));
+    assert.ok(coverageSentence(edition).startsWith(`Volume ${edition.number}, ${edition.title}, covers `));
+    assert.ok(coverageSentence(edition).toLowerCase().includes(edition.topics.toLowerCase()));
+  }
+  assert.equal(topicsInSentence("Kinematics, statics"), "kinematics, statics");
+  assert.equal(topicsInSentence("SHM, damping"), "SHM, damping");
+  assert.equal(volumeLabel({ number: 3 }), "Volume 3");
 });
 
 test("the fixture joins only a flagged build off Vercel", () => {
@@ -141,18 +168,23 @@ test("the fixture record is valid and matches its 150 page PDF and cover", () =>
   assert.ok(!existsSync(join(root, "public/guides/fixture-edition")), "the fixture is never under public");
 });
 
-test("hub copy fits search limits and has no banned punctuation", () => {
+test("hub copy fits search limits, uses the series name and has no banned punctuation", () => {
+  assert.equal(GUIDES_NAME, "Physcratic Physics Guides");
+  assert.ok(GUIDES_TITLE.startsWith(GUIDES_NAME));
+  for (const text of [GUIDES_TITLE, GUIDES_DESCRIPTION]) assert.doesNotMatch(text, /\bEditions?\b|\beditions?\b/);
   assert.ok((GUIDES_TITLE + TEMPLATE).length < 60);
   assert.ok(GUIDES_DESCRIPTION.length < 155);
   for (const text of [GUIDES_TITLE, GUIDES_DESCRIPTION]) assert.doesNotMatch(text, BANNED);
 });
 
-test("the Learn hub no longer calls the product articles Physcratic guides", () => {
+test("the Learn hub leads with the series in its title and description, and has no olympiad disclaimer", () => {
   const source = readFileSync(join(root, "app/learn/page.tsx"), "utf8");
   const title = /const TITLE = "([^"]+)"/.exec(source)?.[1] ?? "";
   const description = /const DESCRIPTION =\s*"([^"]+)"/.exec(source)?.[1] ?? "";
   assert.ok(title && description);
   assert.doesNotMatch(`${title} ${description}`, /Physcratic guides/);
+  assert.ok(description.startsWith("Physcratic Physics Guides"));
+  assert.doesNotMatch(source, /Physcratic does not run these olympiads/);
   assert.ok((title + TEMPLATE).length < 60);
   assert.ok(description.length < 155);
   for (const text of [title, description]) assert.doesNotMatch(text, BANNED);
