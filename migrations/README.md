@@ -154,3 +154,19 @@ medal verification took 0024 on main. The completion SQL is byte-identical.
 It adds only the private marks and their isolated limiter. Both tables cascade
 with the account. Qualify the installed 0018 eraser, narrow grants and recovery
 before enabling the feature. Use the [owner release runbook](../scripts/personal-completions/RELEASE.md).
+
+## Private practice points (0035)
+
+`0035_practice_points` is additive and requires Better Auth only. It adds five
+private tables: awards, days, hint and solution notes, settings and a request
+limiter. Open pull requests hold 0030, 0032 and 0033, so this takes 0035. Every
+table cascades with the account, so the installed eraser needs no change. No trigger blocks deletes, because it would block that
+cascade too. The runtime gets no DELETE and no UPDATE on awards instead. Problem
+keys have no foreign key, so a withdrawn problem keeps its points. Use the
+[proposed grants](../scripts/practice-points/runtime-grants.review.sql) and the
+[read only grant check](../scripts/practice-points/runtime-delta.readonly.sql).
+The restore tool compares the 0035 keys on their own when a table exists, and
+`scripts/practice-points/rehearse-restore-local.sh` rehearses it. Down refuses
+while any award, day, note or setting exists. Keep `PRACTICE_POINTS_ENABLED` OFF
+until the owner approves the migration, the grants and the flag. No production
+SQL or deployment is performed by this change.
