@@ -41,17 +41,19 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, headless: true, args: ["--no-sandbox"] });
   let checks = 0;
   const errors = [];
+  // The author's PDF choice for the harness problem in this tab. A session of [FILES_KEY, "files"] opens PDF mode.
+  const FILES_KEY = "physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001";
   // The editor opens on Question. Most checks here are about the answer box and the part's More options, on Answer.
   async function open(state = "draft", { fixture = "", width = 1000, extra = "", session = null, step = "Answer" } = {}) {
     const context = await browser.newContext({ viewport: { width, height: 1200 } });
-    // A problem with a picture opens in the files view. This keeps the text view.
+    // The author's view choice in this tab, which wins over the mode the saved problem opens in.
     if (session) await context.addInitScript(([k, v]) => sessionStorage.setItem(k, v), session);
     const page = await context.newPage();
     page.on("pageerror", (e) => { errors.push(e.message); if (process.env.DEBUG_ERRORS) console.error(e.message.slice(0, 300)); });
     await autoConfirm(page);
     await page.goto(`${origin}/?state=${state}${fixture ? `&fixture=${fixture}` : ""}${extra}`);
     await (extra ? page.locator("#simple-title") : page.locator('math-field[id$="-a"]').first()).waitFor({ state: "attached" });
-    // A problem with a picture opens in the files view, which has no steps.
+    // PDF mode has no steps.
     if (await page.getByRole("navigation", { name: "Steps" }).count()) await goStep(page, step);
     return { context, page };
   }
@@ -297,9 +299,9 @@ try {
     await context.close();
   }
 
-  // 8. One section holding an image with no description: the error names it and the field is there.
+  // 8. One section holding an image with no description: the error names it and the field is there. PDF mode shows sections this way.
   {
-    const { context, page } = await open("draft", { extra: "&image=single&ready=1", step: "Details" });
+    const { context, page } = await open("draft", { extra: "&image=single&ready=1", step: "Details", session: [FILES_KEY, "files"] });
     assert.equal(await isOpen(page), true, "a section with shared text opens it");
     assert.equal(await page.getByRole("navigation", { name: "Sections outline" }).count(), 0, "one section has no outline");
     await publish(page);
@@ -317,6 +319,21 @@ try {
     await context.close();
   }
 
+  // 8b. Reopening a saved problem, draft or published, opens it in the mode it was written in. Pictures and a solution PDF
+  // belong to the steps too. Only a statement PDF opens PDF mode.
+  for (const [extra, pdf] of [["&image=single", false], ["&blocks=1", false], ["&blocks=1&solutionpdf=1", false], ["&statementpdf=1", true], ["&blocks=1&statementpdf=1", true]]) {
+    for (const state of ["draft", "published"]) {
+      const { context, page } = await open(state, { extra, step: "Details" });
+      const steps = await page.getByRole("navigation", { name: "Steps" }).count();
+      assert.equal(steps > 0, !pdf, `${state}${extra}: ${pdf ? "PDF mode has no steps" : "the steps are shown"}`);
+      const summary = page.locator('summary[aria-label="More options for the whole problem"]');
+      if (!(await summary.evaluate((el) => el.parentElement.open))) await summary.click();
+      assert.equal(await page.getByLabel("Upload PDFs instead", { exact: true }).isChecked(), pdf, `${state}${extra}: Upload PDFs instead`);
+      checks++;
+      await context.close();
+    }
+  }
+
   // 9. Each problem is shown once, with the real list of server messages passed in, not an empty one.
   for (const [name, extra, simple, server] of [
     ["a repeated method tag", "&tags=repeat", "Each method tag can only be used once, in More options.", "Duplicate tags"],
@@ -324,7 +341,8 @@ try {
     ["a repeated topic", "&topics=repeat", "A topic is listed twice.", "Duplicate tags"],
     ["an image with no description", "&image=single", "Describe each image in the shared setup and sections, in More options.", "Every image requires descriptive alternative text"],
   ]) {
-    const { context, page } = await open("draft", { extra: `${extra}&ready=1`, step: "Details" });
+    // A section picture shows in PDF mode, which this problem was written in.
+    const { context, page } = await open("draft", { extra: `${extra}&ready=1`, step: "Details", session: extra === "&image=single" ? [FILES_KEY, "files"] : null });
     await publish(page);
     await page.getByText(simple, { exact: false }).first().waitFor();
     assert.equal(await page.getByText(server, { exact: false }).count(), 0, `${name}: the server's wording is not shown beside Simple's`);
@@ -353,7 +371,7 @@ try {
 
   // 11. The text this fix adds reaches 4.5:1 in the dark and the light theme, measured on the painted colours.
   {
-    const { context, page } = await open("draft", { fixture: "saved", extra: "&topics=repeat&image=single&ready=1", step: "Details" });
+    const { context, page } = await open("draft", { fixture: "saved", extra: "&topics=repeat&image=single&ready=1", step: "Details", session: [FILES_KEY, "files"] });
     await publish(page, /Describe each image/);
     await optionsAlert(page).waitFor();
     for (const theme of ["dark", "light"]) {
@@ -476,9 +494,9 @@ try {
     await context.close();
   }
 
-  // 12b. In the files view, which a problem with a picture opens in, the question's extra text and equations are under its pictures, and no picture has two editors.
+  // 12b. In the files view the question's extra text and equations are under its pictures, and no picture has two editors.
   {
-    const { context, page } = await open("draft", { width: 390, extra: "&blocks=1" });
+    const { context, page } = await open("draft", { width: 390, extra: "&blocks=1", session: [FILES_KEY, "files"] });
     const untouched = await page.evaluate(() => structuredClone(window.__draft.content));
     await page.getByText("More question blocks for part a (2)", { exact: true }).click();
     await page.getByLabel("Part a question text 2", { exact: true }).fill("Edited in files view");
@@ -514,7 +532,7 @@ try {
   }
 
   // 12d. Opening a draft that has every block type, in either view, and saving it with and without an edit leaves the saved content equal to the original.
-  for (const [view, session] of [["text view", ["physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001", "text"]], ["files view", null]]) {
+  for (const [view, session] of [["text view", ["physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001", "text"]], ["files view", [FILES_KEY, "files"]]]) {
     const { context, page } = await open("draft", { width: 390, extra: "&blocks=2", session });
     await page.waitForTimeout(600);
     const same = async (what) => {
@@ -524,7 +542,7 @@ try {
     await same("opened and saved");
     await page.evaluate(() => window.__noopEdit());
     await same("after an edit that changes nothing");
-    if (session) await page.locator('[data-studio-step]:not([hidden]) summary[aria-label^="More options for part a"]').click();
+    if (view === "text view") await page.locator('[data-studio-step]:not([hidden]) summary[aria-label^="More options for part a"]').click();
     await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
     await page.waitForTimeout(300);
     await same("with every group open");
