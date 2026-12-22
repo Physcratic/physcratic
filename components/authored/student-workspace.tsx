@@ -7,6 +7,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { publicSolutionPolicy } from "@/lib/authored-solution-policy";
 import { PublicStatement } from "./public-statement";
 import { useSWRConfig } from "swr";
+import { PointsLine } from "@/components/practice-points/points-line";
+import { isPracticePointsKey, useProblemPoints } from "@/hooks/use-practice-points";
+import { practicePointsCopy } from "@/lib/practice-points-contracts";
 import { ReaderCompletion } from "@/components/personal-completions/reader-completion";
 import {ProblemStatsPanel} from '@/components/community/problem-stats';
 import {ReportControl} from '@/components/community/report-controls';
@@ -91,6 +94,7 @@ export function StudentWorkspace({
   publicSolutionsEnabled=false,
   initialSolution,
   completionsEnabled = false,
+  pointsEnabled = false,
 }: {
   problemId: string;
   viewer: Viewer;
@@ -103,6 +107,7 @@ export function StudentWorkspace({
   publicSolutionsEnabled?: boolean;
   initialSolution?: PublicSolution | null;
   completionsEnabled?: boolean;
+  pointsEnabled?: boolean;
 }) {
   const [revision, setRevision] = useState<PublicRevision | null>(initialRevision ?? null),
     [availability, setAvailability] = useState<Availability>(initialRevision ? "ready" : "loading"),
@@ -213,10 +218,17 @@ export function StudentWorkspace({
   // Hints show exactly when the worked solution would: the flag, the public policy and the published current revision
   // the server read them for. They come from that same read, so a stale or newer revision shows none.
   // Open hints are kept here, for this revision only, because the answer column holding them changes once the session loads.
+  const points = useProblemPoints(`authored:${problemId.toLowerCase()}`, pointsEnabled && availability === "ready" && viewer.state === "verified" && !authDenied ? viewer.id : undefined);
+  const { note } = points;
   const [openHints, setOpenHints] = useState<{ revision: string; shown: Record<string, number> }>({ revision: "", shown: {} });
   const showHint = useCallback((partId: string, count: number) => setOpenHints(current => ({ revision: revision?.id ?? "", shown: { ...(current.revision === revision?.id ? current.shown : {}), [partId]: count } })), [revision?.id]);
+  // Private notes for the score. They repeat once the session is known, so help opened before that still counts.
+  useEffect(() => {
+    if (openHints.revision === revision?.id) for (const [part, count] of Object.entries(openHints.shown)) note({ opened: "hint", part, count });
+  }, [openHints, revision?.id, note]);
+  useEffect(() => { if (readingTab === "solution" && workedSolution) note({ opened: "solution" }); }, [readingTab, workedSolution, note]);
   const hints = workedSolution && revision && initialSolution?.problemId === problemId && initialSolution.revisionId === revision.id
-    ? <PublicHints key={revision.id} solution={initialSolution} shown={openHints.revision === revision.id ? openHints.shown : {}} onShownChange={showHint} /> : null;
+    ? <PublicHints key={revision.id} solution={initialSolution} shown={openHints.revision === revision.id ? openHints.shown : {}} onShownChange={showHint} note={points.earning ? practicePointsCopy.hint : undefined} /> : null;
   // The steps strip lists only what this page has: Read, Answer, Check once the answer form is there, and Solution with the tab.
   const frame = (statement: ReactNode, answer: ReactNode, hasCheck = false) => {
     const ready = availability === "ready" && revision;
@@ -224,7 +236,7 @@ export function StudentWorkspace({
     return <>
       {ready && <SolveSteps show={show} hrefs={{ 1: "#problem-document", 2: "#answer-workspace", 3: "#step-check", 4: "#problem-document" }} onNavigate={(step) => { if (step === 1) setReadingTab("statement"); if (step === 4) setReadingTab("solution"); }} />}
       <ProblemFrame
-        document={<ProblemDocumentTabs id="problem-document" value={readingTab} onValueChange={setReadingTab} listLabel="Problem steps" statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={solutionTab ? <><StepNumber>{show.length}</StepNumber>Worked solution</> : undefined}
+        document={<ProblemDocumentTabs id="problem-document" value={readingTab} onValueChange={setReadingTab} listLabel="Problem steps" solutionNote={points.earning && workedSolution ? practicePointsCopy.solution : undefined} statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={solutionTab ? <><StepNumber>{show.length}</StepNumber>Worked solution</> : undefined}
           statement={ready ? <DocumentCard title="Problem statement" description={null}>{statement}</DocumentCard> : statement}
           solution={solutionTab && revision ? (publicSolutionsEnabled ? <PublicSolutionPanel key={revision.id} problemId={problemId} revisionId={revision.id} onStale={invalidate} initialSolution={initialSolution} /> : <PublicSolutionUnavailable />) : undefined} />}
         answer={answer}
@@ -236,6 +248,7 @@ export function StudentWorkspace({
         <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">
           <ProblemHeading title={availability === "ready" ? revision?.content.title ?? "Physics problem" : "Physics problem"} source="Community-authored problem" estimate={availability === "ready" ? revision?.content.estimatedDifficulty : null} tags={availability === "ready" ? [...(revision?.content.topicTags ?? []), ...(revision?.content.methodTags ?? [])] : []}>
             {availability === "ready" && revision && (attributionEnabled ? <PublicAuthorName key={`${problemId}:${revision.id}`} problemId={problemId} revisionId={revision.id} /> : <p className="min-h-6 text-sm text-muted-foreground">Published by Community author</p>)}
+            {pointsEnabled && availability === "ready" && <PointsLine points={points} />}
           </ProblemHeading>
           {completionsEnabled && availability === "ready" && revision && viewer.state === "verified" && !authDenied &&
             <ReaderCompletion key={viewer.id} account={viewer.id} problemKey={`authored:${problemId}`} />}
@@ -275,6 +288,8 @@ export function StudentWorkspace({
             frame={frame}
             hints={hints}
             workedSolution={workedSolution}
+            pointsNote={points.earning ? practicePointsCopy.partSolution : undefined}
+            onSolution={(part) => note({ opened: "solution", part })}
           />
         ) : (
           frame(
@@ -317,6 +332,8 @@ function PrivateWorkspace({
   frame,
   hints,
   workedSolution,
+  pointsNote,
+  onSolution,
 }: {
   userId: string;
   problemId: string;
@@ -330,6 +347,10 @@ function PrivateWorkspace({
   hints: ReactNode;
   /** The Worked solution tab shows the solution, not only a note that it is unavailable. */
   workedSolution: boolean;
+  /** One line about practice points beside a per-part solution button. */
+  pointsNote?: string;
+  /** A per-part solution was revealed. */
+  onSolution: (partId: string) => void;
 }) {
   const { mutate } = useSWRConfig();
   const [session] = useState(() => {
@@ -431,6 +452,7 @@ function PrivateWorkspace({
     if (!a || seenResult.current === a.id) return;
     seenResult.current = a.id;
     void mutate(key => Array.isArray(key) && key[1] === userId && ["/api/problem-progress", "/api/dashboard"].includes(key[0]));
+    void mutate(key => isPracticePointsKey(key, userId));
     setInfo((current) =>
       current && a.revisionId === current.revisionId
         ? {
@@ -751,7 +773,7 @@ function PrivateWorkspace({
                 </p>
               )}
             </section>
-            {availability === "ready" && revision && !revision.solutionPolicy && part && <WorkedSolution key={`${revision.id}:${part.id}`} partLabel={bareLabel(part.label) || String(parts.indexOf(part) + 1)} problemId={problemId} revisionId={revision.id} partId={part.id} onStale={invalidate} onAuth={denyAuth} />}
+            {availability === "ready" && revision && !revision.solutionPolicy && part && <WorkedSolution key={`${revision.id}:${part.id}`} partLabel={bareLabel(part.label) || String(parts.indexOf(part) + 1)} problemId={problemId} revisionId={revision.id} partId={part.id} onStale={invalidate} onAuth={denyAuth} pointsNote={pointsNote} onOpened={() => onSolution(part.id)} />}
             {hints}
           </AnswerWorkspace>,
           Boolean(availability === "ready" && revision && part && buffer),

@@ -8,9 +8,12 @@ import { practiceCheckCatalog, type PracticeCheckCatalogEntry } from './practice
 import { practiceCheckPolicy as policy, practiceCheckRequestSchema, practiceCheckSchema, practiceCheckReceiptSchema, practiceCheckHistorySchema, type PracticeCheckRequest } from './practice-check-contracts';
 import { readSubmissionJson, RequestBodyTimeoutError } from './submission-request';
 import { readPracticeProgress } from './practice-progress';
+import { arenaProblem, recordPracticePoints } from './practice-points-store';
 
 type User={id:string;emailVerified?:boolean};
-type Dependencies={pool:Pool;user:(r:Request)=>Promise<User|null|undefined>;origin:(r:Request)=>boolean;catalog?:()=>PracticeCheckCatalogEntry[];grade?:(input:ArchiveGradeRequest)=>ArchiveGradeResponse};
+type Dependencies={pool:Pool;user:(r:Request)=>Promise<User|null|undefined>;origin:(r:Request)=>boolean;catalog?:()=>PracticeCheckCatalogEntry[];grade?:(input:ArchiveGradeRequest)=>ArchiveGradeResponse;
+  /** Practice points are on. Off unless given, so the score tables are never touched. */
+  points?:()=>boolean};
 export type PracticeCheckAction='submit'|'history'|'progress';
 type Row={id:string;user_id:string;kind:'practice'|'arena';problem_id:string;version:string;answers:unknown;results:unknown;created_at:Date};
 const headers={'Cache-Control':'private, no-store','Vary':'Cookie, X-Practice-Account','X-Content-Type-Options':'nosniff'};
@@ -126,6 +129,7 @@ export function createPracticeCheckApi(deps:Dependencies){
         ON CONFLICT(user_id,kind,problem_id,version,part_id) DO UPDATE SET correct=practice_check_part.correct OR EXCLUDED.correct,
           last_attempt_id=EXCLUDED.last_attempt_id,checked_at=EXCLUDED.checked_at`,[user.id,entry.kind,input.problemId,input.version,row.id,row.created_at,JSON.stringify(grade.results),required]);
       const result=practiceCheckReceiptSchema.parse({attempt:view(row),saved:true,replayed:false});
+      if(entry.kind==='arena'&&deps.points?.())await recordPracticePoints(client,{userId:user.id,attemptId:row.id,problem:()=>arenaProblem(input.problemId,deps.catalog)});
       await client.query('COMMIT');transaction=false;return reply(result,201);
     }catch(error){
       if(transaction)try{await client?.query('ROLLBACK');}catch{/* Original request remains unconfirmed. */}

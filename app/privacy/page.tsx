@@ -1,3 +1,4 @@
+import { practicePointsEnabled } from "@/lib/practice-points-flag";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -83,6 +84,23 @@ export default function PrivacyPage() {
             People who already saw or copied it may keep a copy.
           </p>
         </section>
+        {practicePointsEnabled() && <section aria-labelledby="privacy-practice" className="flex flex-col gap-3">
+          <h2 id="privacy-practice" className="text-xl font-semibold text-foreground">Practice points</h2>
+          <p>
+            When you are signed in and save checked answers, we keep a private practice score. It holds the points for each
+            problem, how many different wrong answers and hints came first, the days you solved a part, your daily goal and
+            your time zone. Your browser gives us the time zone so your day starts at the right hour.
+          </p>
+          <p>
+            We also note when you open a hint or a worked solution while signed in. We use these notes only to work out your
+            points. They are never shown to other students, problem authors or on staff pages, and they are not used for
+            suggestions or advertising.
+          </p>
+          <p>
+            Your points are shown only to you and never change your contest rating. They stay with your account
+            and are deleted with it.
+          </p>
+        </section>}
         <section aria-labelledby="privacy-providers" className="flex flex-col gap-3">
           <h2 id="privacy-providers" className="text-xl font-semibold text-foreground">Service providers</h2>
           <p>

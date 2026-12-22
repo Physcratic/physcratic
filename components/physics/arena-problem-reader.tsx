@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import useSWRImmutable from "swr/immutable";
 import { RotateCcw } from "lucide-react";
@@ -18,6 +18,10 @@ import { ArchiveAnswerPanel } from "./archive-answer-panel";
 import { ArenaHints } from "./arena-hints";
 import arenaIndex from "@/lib/arena/index.json";
 import { SolveSteps, StepNumber, solveTokens } from "./solve-ui";
+import { PointsLine } from "@/components/practice-points/points-line";
+import { useProblemPoints } from "@/hooks/use-practice-points";
+import { authClient } from "@/lib/auth-client";
+import { practicePointsCopy } from "@/lib/practice-points-contracts";
 import { SignedInReaderCompletion } from "@/components/personal-completions/reader-completion";
 
 import {ProblemStatsPanel} from '@/components/community/problem-stats';
@@ -30,12 +34,19 @@ async function loadProblem(url: string) {
 }
 
 /** `statement` is the statement rendered on the server, so it is in the HTML before any script runs. */
-type ArenaReaderProps = { problem: ArenaCatalogEntry; statement?: ReactNode; statsEnabled?: boolean; commentsEnabled?: boolean; moderationEnabled?: boolean; completionsEnabled?: boolean };
+type ArenaReaderProps = { problem: ArenaCatalogEntry; statement?: ReactNode; statsEnabled?: boolean; commentsEnabled?: boolean; moderationEnabled?: boolean; completionsEnabled?: boolean; pointsEnabled?: boolean };
 export function ArenaProblemReader(props: ArenaReaderProps) {
   return <ArenaReader key={props.problem.id} {...props} />;
 }
-function ArenaReader({ problem,statement,statsEnabled=false,commentsEnabled=false,moderationEnabled=false,completionsEnabled=false }: ArenaReaderProps) {
+function ArenaReader({ problem,statement,statsEnabled=false,commentsEnabled=false,moderationEnabled=false,completionsEnabled=false,pointsEnabled=false }: ArenaReaderProps) {
   const [view, setView] = useState("statement");
+  const session = authClient.useSession();
+  const student = pointsEnabled && !session.isPending && !session.error && session.data?.user.emailVerified ? session.data.user.id : undefined;
+  const points = useProblemPoints(`arena:${problem.id}`, student);
+  const { note } = points;
+  const hintShown = useCallback((part: string, count: number) => note({ opened: "hint", part, count }), [note]);
+  // The tab, the steps and the link after the answers all open the solution, and so does signing in with it open.
+  useEffect(() => { if (view === "solution") note({ opened: "solution" }); }, [view, note]);
   const { data, isLoading, error, mutate } = useSWRImmutable(problem.path, loadProblem);
   // Existing order only: the next entry in the Arena index. Left out for the last problem.
   const position = arenaIndex.problems.findIndex((item) => item.id === problem.id);
@@ -46,6 +57,7 @@ function ArenaReader({ problem,statement,statsEnabled=false,commentsEnabled=fals
   const solutionCard = <SolutionCard description={problem.original ? null : "Contains spoilers. Transcribed from the supplied worked solution, including its assumptions and qualifications."}>{data ? <ArenaDocument content={data.solution} /> : error ? <SolutionRetry onRetry={() => mutate()} /> : <SolutionLoading />}</SolutionCard>;
   return <section className={`mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-6 ${solveTokens}`} aria-labelledby="arena-problem-title">
     <ProblemHeading id="arena-problem-title" title={problem.title} source="Physcratic Arena" estimate={String(getEstimatedProblemElo(problem.id))} tags={[problem.topic, ...problem.tags]}>
+      {pointsEnabled && <PointsLine points={points} />}
       <p className="text-pretty leading-relaxed text-muted-foreground">{problem.summary}</p>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Published by Physcratic</p>
@@ -59,9 +71,9 @@ function ArenaReader({ problem,statement,statsEnabled=false,commentsEnabled=fals
     {error && !statement && <Alert variant="destructive"><AlertTitle>Could not load this problem</AlertTitle><AlertDescription><Button variant="outline" className="min-h-11" onClick={() => mutate()}><RotateCcw data-icon="inline-start" />Retry</Button></AlertDescription></Alert>}
     {(data || statement) && <ProblemFrame
       document={<ProblemDocumentTabs id="arena-document" key={problem.id} value={view} onValueChange={setView}
-        statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={<><StepNumber>4</StepNumber>Worked solution</>} solutionTour="solution-tab"
+        statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={<><StepNumber>4</StepNumber>Worked solution</>} solutionTour="solution-tab" solutionNote={points.earning ? practicePointsCopy.solution : undefined}
         statement={statementCard} solution={solutionCard} />}
-      answer={<AnswerWorkspace><ArchiveAnswerPanel key={problem.id} problemId={problem.id} onSeeHint={data?.hints ? () => document.getElementById("arena-hints")?.focus() : undefined} />{data?.hints && <ArenaHints hints={data.hints} />}<DocumentNav href="#arena-document" onShow={setView} /></AnswerWorkspace>} />}
+      answer={<AnswerWorkspace><ArchiveAnswerPanel key={problem.id} problemId={problem.id} onSeeHint={data?.hints ? () => document.getElementById("arena-hints")?.focus() : undefined} />{data?.hints && <ArenaHints hints={data.hints} note={points.earning ? practicePointsCopy.hint : undefined} onShown={hintShown} />}<DocumentNav href="#arena-document" onShow={setView} /></AnswerWorkspace>} />}
     {nextProblem && <nav aria-label="Arena continuation" className="flex flex-col items-start gap-2 border-t pt-4"><Button asChild variant="outline" className="min-h-11"><Link href={`/dashboard/problems/${nextProblem.id}`}>Next in Arena</Link></Button><p className="text-sm text-muted-foreground">Follows Arena catalogue order.</p></nav>}
     {commentsEnabled&&<Discussions moderationEnabled={moderationEnabled} problemKey={`arena:${problem.id}`}/>}
   </section>;

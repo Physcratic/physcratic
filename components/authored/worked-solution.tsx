@@ -16,6 +16,8 @@ export function WorkedSolution({
   partLabel,
   onStale,
   onAuth,
+  pointsNote,
+  onOpened,
 }: {
   problemId: string;
   revisionId: string;
@@ -24,6 +26,9 @@ export function WorkedSolution({
   partLabel?: string;
   onStale: () => void;
   onAuth: () => void;
+  /** One line about practice points, when this part can still earn them. */
+  pointsNote?: string;
+  onOpened?: () => void;
 }) {
   const [value, setValue] = useState<ReturnType<
       typeof solutionViewSchema.parse
@@ -176,6 +181,7 @@ export function WorkedSolution({
       shown.current = true;
       responseFocus.current = "solution";
       setValue(data);
+      onOpened?.();
       setMessage(
         "Server-confirmed reveal. Subsequent new attempts on this revision are assisted. Original attempts and retries retain their saved status.",
       );
@@ -216,6 +222,7 @@ export function WorkedSolution({
       <p className="text-sm text-muted-foreground">
         Optional, before or after any attempt. No private marking key or hints are shown.
       </p>
+      {pointsNote && <p className="text-sm text-muted-foreground">{pointsNote}</p>}
       <Button
         type="button"
         variant="outline"
