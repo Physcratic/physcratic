@@ -49,6 +49,18 @@ export const knownUnit = (units: string) => unitSet.has(normalizeNumericUnits(un
 
 const nameShape = /^[a-zA-Z][a-zA-Z0-9_]{0,31}$/;
 
+/**
+ * Whether Studio opens a saved problem in PDF mode. Only a statement PDF, or a solution PDF on a problem with no typed
+ * statement yet, means the author wrote it in PDF mode. Pictures alone do not, because the steps have pictures too.
+ */
+export function opensInPdfMode(d: EditorDraft): boolean {
+  const doc = d.content;
+  if (doc.attachments.some((a) => a.purpose === "statement-pdf")) return true;
+  if (!doc.attachments.some((a) => a.purpose === "solution-pdf")) return false;
+  const blocks = [...doc.context, ...doc.sections.flatMap((s) => [...s.blocks, ...s.parts.flatMap((p) => p.blocks)])];
+  return !blocks.some((b) => b.kind === "text" ? b.spans.some((s) => (s.kind === "text" ? s.text : s.latex).trim()) : b.kind === "math" && Boolean(b.latex.trim()));
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Text with maths. Simple edits the first text block of a field as spans: text and inline equations.
 // ---------------------------------------------------------------------------------------------------------------
