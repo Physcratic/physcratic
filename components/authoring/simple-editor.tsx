@@ -29,6 +29,7 @@ import {
   setQuestionBlocks,
   setSolutionBlocks,
   withFirstCaption,
+  opensInPdfMode,
   extraBlocks,
   issueTarget,
   addPart,
@@ -136,7 +137,7 @@ export function SimpleEditor(props: SimpleProps) {
   const [attempted, setAttempted] = useState(false);
   const [fileFirst, setFileFirst] = useState(() => {
     try { const value = sessionStorage.getItem(workflowKey); if (value === "files" || value === "text") return value === "files"; } catch { /* View choice is optional. */ }
-    return draft.content.attachments.some(a => a.purpose === "statement-pdf") || [...draft.content.context, ...draft.content.sections.flatMap(s => [...s.blocks, ...s.parts.flatMap(p => p.blocks)])].some(b => b.kind === "image");
+    return opensInPdfMode(draft);
   });
   useEffect(() => { try { sessionStorage.setItem(workflowKey, fileFirst ? "files" : "text"); } catch { /* Saved content and recovery remain authoritative. */ } }, [workflowKey, fileFirst]);
   const [workflowError, setWorkflowError] = useState("");
