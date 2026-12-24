@@ -62,6 +62,8 @@ function start(): EditorDraft {
     // &hintimage=1: a hint on part a with an image that has no description.
     if (params.get("hintimage")) d.privateParts = d.privateParts.map((p) => (p.partId === a ? { ...p, hints: [{ id: crypto.randomUUID(), kind: "image" as const, mediaId: crypto.randomUUID(), alt: "", caption: "" }] } : p));
   }
+  // &statementpdf=1: a problem written in PDF mode, with a statement PDF.
+  if (params.get("statementpdf")) d.content.attachments = [...d.content.attachments, { id: crypto.randomUUID(), purpose: "statement-pdf" as const }];
   // &provenance=nosource: rights in the author's own words and a permission with no source, which only the server notices.
   if (params.get("provenance") === "nosource") d.content.provenance = { kind: "authorized", source: "", rightsDeclaration: "The school gave written permission." };
   // &provenance=own: an original problem saved with rights in the author's own words.
