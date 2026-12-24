@@ -698,6 +698,15 @@ export function applyAnswer(d: EditorDraft, partId: string, read: AnswerRead, te
   } else return; // An unreadable answer changes nothing, and Publish stays blocked.
   upsertPrivate(d, entry);
 }
+/** "Hide the unit from students". Off removes the field, so a key that never had it is saved as it was. */
+export function setHideUnit(d: EditorDraft, partId: string, hide: boolean) {
+  const entry = structuredClone(privateFor(d, partId));
+  if (entry.key?.kind !== "numeric") return;
+  const { hideUnit: _old, ...rest } = entry.key;
+  void _old;
+  entry.key = hide ? { ...rest, hideUnit: true } : rest;
+  upsertPrivate(d, entry);
+}
 export function setUnits(d: EditorDraft, partId: string, units: string) {
   const entry = structuredClone(privateFor(d, partId));
   if (entry.key?.kind !== "numeric") return;

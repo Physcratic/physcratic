@@ -80,6 +80,7 @@ import {
   testAnswer,
   textToSpans,
   unitHint,
+  setHideUnit,
   verdictLabel,
 } from "../components/authoring/simple-model";
 
@@ -1530,4 +1531,33 @@ test("Studio's check and the server agree on custom units, units from the list a
   assert.deepEqual(testAnswer({ key: partKey, seed: "x", text: "30", units: "deg" }), { kind: "checked", verdict: "correct", reason: "within-tolerance" });
   assert.deepEqual(testAnswer({ key: partKey, seed: "x", text: "30", units: "Deg" }), { kind: "checked", verdict: "needs-review", reason: "units-mismatch" });
   assert.deepEqual(testAnswer({ key: partKey, seed: "x", text: "30", units: "" }), { kind: "checked", verdict: "needs-review", reason: "units-mismatch" });
+});
+
+test("Hide the unit from students is off by default, and off saves the key as it was", async () => {
+  const { authoredKeySchema } = await import("../lib/problem-authoring");
+  const d = easyDraft("30", "deg");
+  const id = allParts(d)[0].part.id;
+  const before = structuredClone(privateFor(d, id).key);
+  assert.equal("hideUnit" in (before as object), false, "a new key has no setting");
+  setHideUnit(d, id, true);
+  assert.deepEqual(privateFor(d, id).key, { ...before, hideUnit: true });
+  assert.ok(publishableDraftSchema.safeParse({ problemId: d.problemId, version: 1, ...draftPayload(d) }).success);
+  // Changing the answer or the unit keeps the choice.
+  applyAnswer(d, id, readAnswer("31"), "31");
+  setUnits(d, id, "Deg");
+  assert.equal((privateFor(d, id).key as { hideUnit?: true }).hideUnit, true);
+  setHideUnit(d, id, false);
+  assert.deepEqual(privateFor(d, id).key, { ...before, value: 31, units: "Deg" });
+  // Only true is stored. An old key without it still parses and is shown.
+  assert.equal(authoredKeySchema.safeParse({ kind: "numeric", value: 1, units: "m", absTol: 0, relTol: 0, hideUnit: false }).success, false);
+  assert.ok(authoredKeySchema.safeParse({ kind: "numeric", value: 1, units: "m", absTol: 0, relTol: 0 }).success);
+});
+
+test("the server sends only the trimmed unit text, blank for dimensionless", async () => {
+  const { publicUnit } = await import("../lib/authored-attempt-api");
+  assert.equal(publicUnit(" deg "), "deg");
+  assert.equal(publicUnit("m/s^2"), "m/s^2");
+  assert.equal(publicUnit("1"), "");
+  assert.equal(publicUnit(null), "", "hidden or not a number part");
+  assert.equal(publicUnit({ value: 2 }), "");
 });

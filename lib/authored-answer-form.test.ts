@@ -104,3 +104,12 @@ test("a number whose unit was not accepted says why in words, missing or not mat
   assert.deepEqual(savedResults(attempt("symbolic-inconclusive", "")), [{ partId: "p1", status: "inconclusive", message: "" }]);
   assert.deepEqual(savedResults({ partId: "p1", status: "correct", reason: "within-tolerance", answer: { kind: "numeric", value: 30, units: "deg" } } as Parameters<typeof savedResults>[0]), [{ partId: "p1", status: "correct", message: "" }]);
 });
+
+test("a number part shows the unit the server sent beside its box, and no other part does", () => {
+  const part = (answerMode: AnswerBuffer["kind"]) => ({ id: "p1", label: "a", answerMode });
+  assert.equal(answerPart(part("numeric"), 0, [], "deg").unit, "deg", "a custom unit");
+  assert.equal(answerPart(part("numeric"), 0, [], "m/s^2").unit, "m/s^2", "a unit from the list");
+  assert.equal(answerPart(part("numeric"), 0, []).unit, "", "hidden or dimensionless: the server sends nothing");
+  assert.equal(answerPart(part("expression"), 0, ["x"], "deg").unit, "");
+  assert.equal(answerPart(part("manual"), 0, [], "deg").unit, "");
+});

@@ -78,6 +78,7 @@ import {
   setSourceText,
   replaceWordingWithTick,
   setUnits,
+  setHideUnit,
   sourceState,
   simpleIssues,
   hasSolutionPdf,
@@ -1005,6 +1006,12 @@ function PartEditor({
             <datalist id={`${base}-units`}>{UNITS.map((u) => <option key={u} value={u} />)}</datalist>
             {unitIssue && <ErrorLine id={`${base}-u-error`}>{unitIssue}</ErrorLine>}
             {!unitIssue && unitHint(key) && <p className="text-base text-muted-foreground">{unitHint(key)}</p>}
+            {key.units.trim() !== "" && (
+              <label className="flex min-h-11 items-center gap-3 text-base">
+                <input type="checkbox" className="size-5" checked={key.hideUnit === true} onChange={(e) => edit((d) => setHideUnit(d, partId, e.target.checked))} />
+                Hide the unit from students
+              </label>
+            )}
           </div>
         )}
         {read.kind === "expression" && (

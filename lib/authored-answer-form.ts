@@ -28,13 +28,14 @@ export const answerLimits: Readonly<Record<AnswerBuffer["kind"], number | null>>
 export const unitsLimit = 80;
 
 /** One community part as the form draws it. A manual answer is the archive's self-review box with its reasoning field. */
-export function answerPart(part: { id: string; label: string; answerMode: AnswerBuffer["kind"] }, index: number, symbols: readonly string[]): FormPart {
+export function answerPart(part: { id: string; label: string; answerMode: AnswerBuffer["kind"] }, index: number, symbols: readonly string[], unit = ""): FormPart {
   return {
     id: part.id,
     sourcePart: bareLabel(part.label) || String(index + 1),
     label: labels[part.answerMode],
     kind: part.answerMode === "manual" ? "self-review" : part.answerMode,
-    unit: "",
+    // Shown beside the box, as on Arena. Only a number part has one.
+    unit: part.answerMode === "numeric" ? unit : "",
     symbols: [...symbols],
     symbolConditions: [],
     help: help[part.answerMode],
