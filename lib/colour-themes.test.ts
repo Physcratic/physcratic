@@ -167,64 +167,100 @@ test("part colours stay removed", () => {
   assert.doesNotMatch(css, /--part-(teal|violet|amber|blue)/)
 })
 
-// Christmas. The main action is warm gold, never the red that means danger or the green that means success. Pine, cranberry and gold are small details.
+// Christmas. The main action is gold, never the red that means danger or the green that means success. Decorative red and green are cranberry and pine.
 const hueOf = (scope: string, name: string) => token(scope, name)[0]
 const isRed = (h: number) => h < 15 || h > 345
 const isGreen = (h: number) => h >= 100 && h <= 190
+const decorations = () => {
+  const start = css.indexOf("/* Christmas decorations.")
+  assert.ok(start > 0)
+  const all = css.slice(start), media = all.indexOf("@media (prefers-reduced-motion: no-preference)")
+  assert.ok(media > 0)
+  return { still: all.slice(0, media), moving: all.slice(media) }
+}
+/** The value a rule in the Christmas section gives a token, with a var() followed to the theme's own token. */
+const ruled = (selector: string, name: string, scope: string): Hsl => {
+  const { still } = decorations()
+  const from = still.indexOf(`${selector} {`)
+  assert.ok(from >= 0, selector)
+  const value = new RegExp(`--${name}:\\s*([^;]+);`).exec(still.slice(from, still.indexOf("}", from)))?.[1]
+  assert.ok(value, `${selector} --${name}`)
+  const reference = /^var\(--([\w-]+)\)$/.exec(value)
+  if (reference) return token(scope, reference[1])
+  const [h, s, l] = value.split(" ").map(parseFloat)
+  return [h, s, l]
+}
+const html = 'html[data-colour="christmas"]'
 for (const mode of ["light", "dark"] as const) {
-  test(`christmas ${mode}: the main action and the focus ring are gold, so no button reads as an error or as success`, () => {
-    const scope = scopes[`christmas ${mode}`]
-    for (const name of ["primary", "ring", "sidebar-primary", "accent-foreground"]) {
-      const h = hueOf(scope, name)
-      assert.ok(h >= 36 && h <= 50, `--${name} hue ${h} is gold`)
-      assert.ok(!isRed(h) && !isGreen(h), `--${name} is neither red nor green`)
-    }
-    // The main action is a control: its edge keeps 3:1 against the page and the card, and its text keeps 4.5:1 (also checked for every theme above).
-    const t = (name: string) => toRgb(token(scope, name))
-    for (const surface of ["background", "card"]) assert.ok(contrast(t("primary"), t(surface)) >= 3, `main action on ${surface} is ${contrast(t("primary"), t(surface)).toFixed(2)}`)
+  const scope = scopes[`christmas ${mode}`]
+  const t = (name: string) => toRgb(token(scope, name))
+  test(`christmas ${mode}: the main action, the accent and the focus ring are gold, so nothing on an answer form reads as an error or as success`, () => {
+    for (const name of ["primary", "ring", "sidebar-primary", "sidebar-ring", "accent", "accent-foreground"]) assert.ok(hueOf(scope, name) >= 36 && hueOf(scope, name) <= 50, `--${name} hue ${hueOf(scope, name)} is gold`)
     assert.ok(contrast(t("primary-foreground"), t("primary")) >= 4.5)
-    // The button fades its fill to 90% on hover (hover:bg-primary/90), so the text is measured there too.
-    for (const surface of ["background", "card"]) assert.ok(contrast(t("primary-foreground"), mix(t(surface), t("primary"), 0.9)) >= 4.5, `hovered action text over ${surface}`)
-    // Red stays danger and green stays success, by hue, and the statuses are Ink's own.
+    for (const surface of ["background", "card"]) {
+      // The button fades its fill to 90% on hover (hover:bg-primary/90), so the text is measured there too.
+      assert.ok(contrast(t("primary-foreground"), mix(t(surface), t("primary"), 0.9)) >= 4.5, `hovered action text over ${surface}`)
+      // The control keeps 3:1 against the page: by its fill in dark, by its darker gold edge in light.
+      const edge = mode === "dark" ? t("primary") : toRgb(ruled(`${html}:not(.dark)`, "action-edge", scope))
+      assert.ok(contrast(edge, t(surface)) >= 3, `main action on ${surface} is ${contrast(edge, t(surface)).toFixed(2)}`)
+    }
     assert.ok(isRed(hueOf(scope, "danger")) && isRed(hueOf(scope, "destructive")), "danger and destructive are red")
     assert.ok(isGreen(hueOf(scope, "success")), "success is green")
-    // The theme's red and green are never a status: the festive details are not read by any component as a status colour.
-    const festive = { pine: hueOf(scope, "festive-pine"), gold: hueOf(scope, "festive-gold"), cranberry: hueOf(scope, "festive-cranberry") }
-    assert.ok(isGreen(festive.pine), "pine is green")
-    assert.ok(festive.gold >= 36 && festive.gold <= 50, "gold is gold")
-    assert.ok(festive.cranberry >= 335 && festive.cranberry <= 360, "cranberry is a deep red")
   })
-  test(`christmas ${mode}: the page and the cards are soft pine and snow tints, with strong colour only in the small details`, () => {
-    const scope = scopes[`christmas ${mode}`]
-    for (const name of ["background", "card", "secondary", "muted", "sidebar-background"]) {
-      const [h, s, l] = token(scope, name)
-      if (name === "card" && mode === "light") continue // snow white
-      assert.ok(s <= 30, `--${name} saturation ${s} is a soft tint`)
-      assert.ok(mode === "light" ? l >= 90 : l <= 20, `--${name} lightness ${l} is a soft surface`)
-      assert.ok(h >= 130 && h <= 160, `--${name} is a pine or snow tint, hue ${h}`)
+  test(`christmas ${mode}: the page is clearly pine tinted, and titles, links and headings read at 4.5:1 on every surface they sit on`, () => {
+    for (const name of ["background", "secondary", "muted", "sidebar-background"]) {
+      const [h, s] = token(scope, name)
+      assert.ok(h >= 130 && h <= 165 && s >= 24, `--${name} is a pine tint`)
     }
+    const title = token(scope, "festive-title"), heading = token(scope, "festive-heading")
+    assert.ok(title[0] >= 340 && title[0] <= 352, "titles are cranberry"); assert.ok(isGreen(heading[0]), "headings are pine")
+    const accent = toRgb(ruled(`${html}${mode === "dark" ? ".dark" : ""} [data-festive-page]`, "accent", scope))
+    for (const [name, surface] of [["background", t("background")], ["card", t("card")], ["muted", t("muted")], ["cranberry tint", accent]] as const) {
+      assert.ok(contrast(toRgb(title), surface) >= 4.5, `cranberry on ${name}`)
+      assert.ok(contrast(toRgb(heading), surface) >= 4.5, `pine on ${name}`)
+      for (const text of ["foreground", "muted-foreground"]) assert.ok(contrast(t(text), surface) >= 4.5, `${text} on ${name}`)
+    }
+    // The cranberry of titles is never the danger red.
+    assert.notDeepEqual(title, token(scope, "danger")); assert.notDeepEqual(title, token(scope, "destructive"))
+  })
+  test(`christmas ${mode}: text and controls on the pine band keep their contrast`, () => {
+    const on = (name: string) => toRgb(ruled(`${html} [data-festive-band]`, name, scope))
+    for (const surface of ["background", "muted", "accent"]) {
+      for (const text of ["foreground", "accent-foreground"]) assert.ok(contrast(on(text), on(surface)) >= 4.5, `${text} on the band's ${surface} is ${contrast(on(text), on(surface)).toFixed(2)}`)
+    }
+    for (const surface of ["background", "muted"]) assert.ok(contrast(on("muted-foreground"), on(surface)) >= 4.5, `quiet text on the band's ${surface}`)
+    assert.ok(contrast(on("destructive"), on("background")) >= 4.5, "an error message on the band")
+    for (const line of ["border", "input", "ring"]) assert.ok(contrast(on(line), on("background")) >= 3, `${line} on the band is ${contrast(on(line), on("background")).toFixed(2)}`)
   })
 }
 
-test("the Christmas touches show only with the Christmas theme and Effects Subtle, and the snow only without a request for less motion", () => {
-  const start = css.indexOf("/* Christmas touches.")
-  assert.ok(start > 0)
-  const touches = css.slice(start)
-  const media = touches.indexOf("@media (prefers-reduced-motion: no-preference)")
-  assert.ok(media > 0, "the snow is inside the no-preference media query")
-  const beforeMedia = touches.slice(0, media), inMedia = touches.slice(media)
-  assert.doesNotMatch(beforeMedia, /animation|@keyframes/, "nothing outside the no-preference query moves")
-  assert.match(beforeMedia, /\.christmas-snow \{\s*display: none;/, "the snow layer is hidden by default, which is what reduced motion gets")
-  assert.match(beforeMedia, /html\[data-colour="christmas"\]:not\(\[data-effects="off"\]\)::before/, "the festive line follows the theme and Effects")
-  for (const selector of touches.match(/^[^\n{}@/]*\{/gm) ?? [])
-    if (/christmas-snow|::before|::after/.test(selector) && !/^\.christmas-snow \{$/.test(selector.trim())) assert.match(selector, /html\[data-colour="christmas"\]:not\(\[data-effects="off"\]\)/, `${selector.trim()} needs the theme and Effects`)
-  assert.match(inMedia, /animation: christmas-snow-near [\d.]+s linear infinite/)
-  assert.match(inMedia, /animation: christmas-snow-far [\d.]+s linear infinite/)
-  // Gentle: at least 40 seconds for the slow fall of a tile, never faster.
-  for (const seconds of inMedia.matchAll(/animation: [\w-]+ ([\d.]+)s/g)) assert.ok(Number(seconds[1]) >= 40, `${seconds[0]} is slow`)
-  // The layer is decoration: no clicks, behind the page, and no flake is a text colour.
-  assert.match(inMedia, /pointer-events: none/)
-  assert.doesNotMatch(touches, /audio|sound|\.mp3|\.ogg/i, "no sound")
+test("the Christmas decorations show only in the Christmas theme, and everything that moves also needs Effects on and no request for less motion", () => {
+  const { still, moving } = decorations()
+  assert.doesNotMatch(still, /animation|@keyframes|transition/, "nothing outside the no-preference query moves")
+  assert.match(still, /\.festive-lights,\n\.festive-snowman,\n\.festive-burst,\n\.christmas-snow \{\s*display: none;/, "every decoration is hidden by default")
+  const selectors = (part: string) => [...part.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]+)\{/g)].flatMap((m) => m[1].split(",")).map((s) => s.trim()).filter((s) => s && !s.startsWith("@"))
+  for (const selector of selectors(still).filter((s) => !/^\.(festive-(lights|snowman|burst)|christmas-snow)$/.test(s))) assert.ok(selector.startsWith(html) || selector.startsWith(`:where(${html}`), `${selector} needs the theme`)
+  for (const selector of selectors(moving.replace(/@keyframes[\s\S]*?\n  \}/g, ""))) assert.ok(selector.startsWith(`${html}:not([data-effects="off"])`) || selector.startsWith("html[data-tab-hidden]"), `${selector} needs the theme and Effects`)
+  // Slow and never flashing: the snow takes 40 seconds or more, the twinkle is a slow fade on calm pages only, and the burst runs once in under two seconds.
+  assert.match(moving, /animation: christmas-snow-near (4|5)\ds linear infinite/); assert.match(moving, /animation: christmas-snow-far (4|5|6)\ds linear infinite/)
+  assert.match(moving, /:has\(\[data-calm-page\]\) \.festive-lights::after \{\s*animation: christmas-twinkle 9s ease-in-out infinite/)
+  assert.match(moving, /animation: christmas-burst 1\.5s [^;]* 1 both;/)
+  assert.equal([...moving.matchAll(/animation: /g)].length, 4, "nothing else moves")
+  assert.match(moving, /html\[data-tab-hidden\][\s\S]*animation-play-state: paused/, "the movement pauses in a hidden tab")
+  assert.doesNotMatch(still + moving, /audio|sound|\.mp3|\.ogg/i, "no sound")
+})
+
+test("the Christmas pictures are small local SVG files with no script and no outside address, and the elements are hidden from assistive technology", () => {
+  const { still, moving } = decorations()
+  const files = new Set([...(still + moving).matchAll(/url\("\/([^"]+)"\)/g)].map((m) => m[1]))
+  assert.equal(files.size, 10)
+  for (const file of files) {
+    const svg = readFileSync(`public/${file}`, "utf8")
+    assert.ok(svg.startsWith("<svg") && svg.length < 8000, `${file} is a small SVG`)
+    assert.doesNotMatch(svg.replace("http://www.w3.org/2000/svg", ""), /<script|href|https?:|<image|<text/, file)
+  }
+  const source = readFileSync("components/festive.tsx", "utf8")
+  assert.equal(source.match(/data-festive="/g)?.length, 3); assert.equal(source.match(/aria-hidden="true" data-festive="/g)?.length, 3)
 })
 
 test("the Christmas snow layer is in the root layout, hidden from assistive technology, and no sound is added", () => {

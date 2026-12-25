@@ -17,7 +17,7 @@ export function LegalLinks({ terms = true, className }: { terms?: boolean; class
 /** A minimal footer row for public pages and Settings. */
 export function LegalFooter({ terms = true, className }: { terms?: boolean; className?: string }) {
   return (
-    <footer className={cn("border-t", className)}>
+    <footer data-festive-divider="" className={cn("border-t", className)}>
       <LegalLinks terms={terms} />
     </footer>
   );

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { snowAllowed } from "./christmas-snow";
 
-test("snow may fall on the home page, the lobby, Learn and the guides", () => {
-  for (const path of ["/", "/dashboard", "/dashboard/", "/learn", "/learn/how-to-use-physcratic", "/guides", "/guides/mathematical-prerequisites"]) assert.equal(snowAllowed(path, null), true, path);
+test("snow may fall on the home page, the lobby, Learn, the guides and What's new", () => {
+  for (const path of ["/", "/dashboard", "/dashboard/", "/learn", "/learn/how-to-use-physcratic", "/guides", "/guides/mathematical-prerequisites", "/changelog"]) assert.equal(snowAllowed(path, null), true, path);
 });
 
 test("no snow on the lobby's other views, which hold the problem list and the guided reader", () => {

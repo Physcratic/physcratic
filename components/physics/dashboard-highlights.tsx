@@ -46,7 +46,7 @@ function FeaturedContest() {
   if (contest && !error)
     return <PublishedContestCard contest={contest} featured />;
   return (
-    <Card className="featured-contest-card flex min-w-0 flex-col shadow-none">
+    <Card data-festive-snow="" className="featured-contest-card flex min-w-0 flex-col shadow-none">
       <CardHeader>
         <CardTitle>
           <h2 className="flex items-center gap-2 text-base font-medium">
@@ -102,6 +102,7 @@ export function ProblemToCheckOut() {
   const band = rating === null ? null : ratingBand(rating);
   return (
     <Card
+      data-festive-snow=""
       className="flex min-w-0 flex-col shadow-none"
       aria-labelledby="daily-problem-heading"
       data-tour="problem-card"
