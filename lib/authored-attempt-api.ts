@@ -1,6 +1,7 @@
 import { publicSolutionPolicy, publicSolutionEvidence, storedSolutionPolicy, revisionSolutionColumns } from "./authored-solution-policy";
 import "server-only";
 import { readAuthoredProgress } from "./authored-progress";
+import { authoredProblem, recordPracticePoints } from "./practice-points-store";
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
@@ -37,6 +38,8 @@ type Deps = {
     user: User,
     input: AuthoredGradeInput,
   ) => Promise<unknown>;
+  /** Practice points are on. Off unless given, so the score tables are never touched. */
+  points?: () => boolean;
 };
 type Row = {
   id: string;
@@ -366,6 +369,10 @@ export function createAuthoredAttemptApi(deps: Deps) {
       );
       const metadata = await client.query(`SELECT ${revisionSolutionColumns} FROM authored_revision r WHERE r.id=$1`, [input.revisionId]);
       const attempt = view({ ...created.rows[0], ...metadata.rows[0] });
+      if (deps.points?.() && grade.status === "correct") {
+        const transaction = client;
+        await recordPracticePoints(transaction, { userId: user.id, attemptId: attempt.id, problem: () => authoredProblem(transaction, id!) });
+      }
       await client.query("COMMIT");
       inTransaction = false;
       return reply({ attempt, replayed: false }, 201);

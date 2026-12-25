@@ -14,6 +14,7 @@ import { StudentPageClient } from "@/components/authored/student-page-client";
 import { authoredAttributionEnabled } from "@/lib/authored-attribution-route";
 import { publicStudentRevision, type PublicRevision } from "@/lib/authored-student";
 import { personalCompletionsEnabled } from "@/lib/personal-completions-route";
+import { practicePointsEnabled } from "@/lib/practice-points-flag";
 import {communityModerationUiEnabled} from '@/lib/community/moderation-route';
 import {communityProblemStatsEnabled} from '@/lib/community/problem-stats-route';
 import {communityDiscussionReady as communityCommentsEnabled} from '@/lib/community/comments-route';
@@ -117,6 +118,7 @@ export default async function AuthoredProblemPage({ params }: Props) {
       commentsEnabled={communityCommentsEnabled()}
       statsEnabled={communityProblemStatsEnabled()}
       completionsEnabled={personalCompletionsEnabled()}
+      pointsEnabled={practicePointsEnabled()}
     />
     {initialSolution && <noscript><PublicSolutionView solution={initialSolution} /></noscript>}
   </>;

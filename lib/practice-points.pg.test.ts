@@ -4,6 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { getTableConfig, PgDialect } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
+import { connectionsClosed } from "../tests/practice-points-database";
 import * as schema from "./db/schema";
 
 const database = process.env.AUTHORING_TEST_DATABASE_URL;
@@ -193,6 +194,7 @@ test("migration 0035 on the full installed schema, disposable PostgreSQL only", 
   } finally {
     await app.end();
     await setup.end();
+    await connectionsClosed(admin, name);
     await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
     await admin.query(`DROP ROLE IF EXISTS ${runtime}; DROP ROLE IF EXISTS ${owner}`);
     await admin.end();

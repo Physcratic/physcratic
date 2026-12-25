@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -22,17 +22,21 @@ type DocumentTabsProps = {
   listLabel?: string;
   statement: ReactNode;
   solution?: ReactNode;
+  /** One line beside the tabs about opening the solution. Shown only while the statement is open. */
+  solutionNote?: string;
 };
 
 /** The Statement and Worked solution tabs. The statement stays mounted, so what a person typed beside it is kept. */
-export function ProblemDocumentTabs({ id, value, onValueChange, statementLabel, solutionLabel, solutionTour, listLabel, statement, solution }: DocumentTabsProps) {
+export function ProblemDocumentTabs({ id, value, onValueChange, statementLabel, solutionLabel, solutionTour, listLabel, statement, solution, solutionNote }: DocumentTabsProps) {
+  const noteId = useId();
   const hasSolution = solutionLabel !== undefined;
   return <Tabs id={id} tabIndex={id ? -1 : undefined} value={hasSolution ? value : "statement"} onValueChange={onValueChange} className="flex min-w-0 scroll-mt-24 flex-col gap-4">
     {/* A lone Statement tab is not a choice, so the row appears only when there is a solution to switch to. */}
     {hasSolution && <TabsList aria-label={listLabel} className="h-auto w-fit max-w-full flex-wrap">
       <TabsTrigger className="min-h-11" value="statement">{statementLabel}</TabsTrigger>
-      <TabsTrigger className="min-h-11" value="solution" data-tour={solutionTour}>{solutionLabel}</TabsTrigger>
+      <TabsTrigger className="min-h-11" value="solution" data-tour={solutionTour} aria-describedby={solutionNote && value !== "solution" ? noteId : undefined}>{solutionLabel}</TabsTrigger>
     </TabsList>}
+    {hasSolution && solutionNote && value !== "solution" && <p id={noteId} className="text-sm text-muted-foreground">{solutionNote}</p>}
     <TabsContent value="statement" forceMount className="min-w-0 data-[state=inactive]:hidden"><div className="flex min-w-0 flex-col gap-6">{statement}</div></TabsContent>
     {hasSolution && <TabsContent value="solution" className="min-w-0 data-[state=inactive]:hidden"><div className="flex min-w-0 flex-col gap-6">{solution}</div></TabsContent>}
   </Tabs>;

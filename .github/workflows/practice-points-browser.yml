@@ -1,0 +1,65 @@
+name: Practice points
+on:
+  pull_request:
+    paths:
+      - 'lib/practice-points*'
+      - 'lib/practice-check-*'
+      - 'lib/authored-attempt-*'
+      - 'hooks/use-practice-points.ts'
+      - 'components/practice-points/**'
+      - 'components/physics/**'
+      - 'components/authored/**'
+      - 'app/api/practice-points/**'
+      - 'app/privacy/**'
+      - 'migrations/**'
+      - 'scripts/practice-points/**'
+      - 'tests/practice-points*'
+      - '.github/workflows/practice-points-browser.yml'
+permissions:
+  contents: read
+env:
+  AUTHORING_TEST_DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/physcratic_authoring_test
+  AUTHORING_BROWSER_TOOLS: ${{ github.workspace }}/../practice-browser-tools
+  BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+  BETTER_AUTH_URL: http://127.0.0.1:3117
+jobs:
+  practice-points:
+    name: Practice points on PostgreSQL 18.7 and in the browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: physcratic_authoring_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Awards, notes, settings and guards with the proposed grants
+        run: pnpm exec tsx --conditions=react-server --test lib/practice-points-api.test.ts
+      - name: Browser tooling
+        run: |
+          npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Production build with practice points on
+        env:
+          PRACTICE_POINTS_ENABLED: "true"
+          PRACTICE_CHECKS_ENABLED: "true"
+          AUTHORED_PUBLIC_SOLUTIONS_ENABLED: "true"
+        run: pnpm build
+      - name: Card, goal, problem lines and notes in six themes, light and dark
+        env:
+          PRACTICE_POINTS_ENABLED: "true"
+          PRACTICE_CHECKS_ENABLED: "true"
+          AUTHORED_PUBLIC_SOLUTIONS_ENABLED: "true"
+        run: node --require ./tests/server-only-register.cjs --import tsx tests/practice-points.browser.mjs

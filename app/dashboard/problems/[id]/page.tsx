@@ -23,6 +23,7 @@ import {
 import { isRetiredPracticeProblem } from "@/lib/legacy-practice";
 import { baseOpenGraph } from "@/lib/site";
 import { personalCompletionsEnabled } from "@/lib/personal-completions-route";
+import { practicePointsEnabled } from "@/lib/practice-points-flag";
 
 import {communityModerationUiEnabled} from '@/lib/community/moderation-route';
 import {communityProblemStatsEnabled} from '@/lib/community/problem-stats-route';
@@ -70,6 +71,7 @@ export default async function PracticeProblemPage({ params }: Props) {
         {crumbs}
         <ArenaProblemReader
           completionsEnabled={personalCompletionsEnabled()}
+          pointsEnabled={practicePointsEnabled()}
           moderationEnabled={communityModerationUiEnabled()}
           commentsEnabled={communityCommentsEnabled()}
           statsEnabled={communityProblemStatsEnabled()}
