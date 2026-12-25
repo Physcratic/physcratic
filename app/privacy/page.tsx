@@ -12,12 +12,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** The practice points section is new text, so the notice gets its own date when that section shows. Set it to the day points are turned on. */
-const pointsEffective = { day: "2026-12-28", label: "December 28, 2026" };
-const baseEffective = { day: "2026-11-21", label: "November 21, 2026" };
-
 export default function PrivacyPage() {
-  const effective = practicePointsEnabled() ? pointsEffective : baseEffective;
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 py-10 md:py-16">
       <Button variant="ghost" className="min-h-11 w-fit" asChild>
@@ -25,7 +20,7 @@ export default function PrivacyPage() {
       </Button>
       <header className="flex flex-col gap-3">
         <h1 className="text-balance text-3xl font-semibold md:text-4xl">Privacy Notice</h1>
-        <p className="text-sm text-muted-foreground">Effective <time dateTime={effective.day}>{effective.label}</time></p>
+        <p className="text-sm text-muted-foreground">Effective <time dateTime="2026-12-28">December 28, 2026</time></p>
         <p className="text-base leading-relaxed text-muted-foreground">
           Arrow Kristian operates Physcratic, an online platform, in a personal capacity. This notice covers accounts, text profiles and privacy requests.
         </p>
@@ -118,9 +113,13 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-retention" className="flex flex-col gap-3">
           <h2 id="privacy-retention" className="text-xl font-semibold text-foreground">Retention and deletion</h2>
           <p>
-            If Delete account is available in Settings, you can request deletion there. For verified requests, we
-            commit to removing your sign-in and ordinary private account data from the live service within 30 days of
-            receiving your request.
+            To delete your account, email{" "}
+            <a href="mailto:physcratic@gmail.com?subject=Delete%20my%20account" className="inline-block min-h-11 py-[9px] text-accent-foreground underline underline-offset-4">physcratic@gmail.com</a>{" "}
+            from the email address on your account. We’ll check it’s you, then delete your account and all your saved
+            answers{practicePointsEnabled() && " and practice points"} within 30 days of your email.
+          </p>
+          <p>
+            If you see Delete account in Settings, you can ask there instead.
           </p>
           <p>
             We track private file cleanup against the same deadline. If any step is still pending, we will tell you
@@ -142,15 +141,15 @@ export default function PrivacyPage() {
             record to follow up on pending cleanup and reconcile deletions during recovery.
           </p>
           <p>
-            Use the feedback form below if you want to request deletion, can’t sign in or check your receipt, or
-            need help with pending cleanup.
+            If you can’t sign in or check your receipt, or need help with pending cleanup, email us or use the feedback
+            form below.
           </p>
         </section>
         <section aria-labelledby="privacy-requests" className="flex flex-col gap-3">
           <h2 id="privacy-requests" className="text-xl font-semibold text-foreground">Privacy requests and abuse reports</h2>
           <p>
             You can change your email in account settings and edit your profile in Settings when profiles are available.
-            Use the feedback form to ask about access, correction or deletion, report profile abuse, or request removal
+            Use the feedback form to ask about access or correction, report profile abuse, or request removal
             of public content. In “What happened?”, describe the request and say if the exposure is urgent. Include the
             public profile link or handle when relevant. Keep passwords, verification codes and deletion request tokens out of the form.
           </p>

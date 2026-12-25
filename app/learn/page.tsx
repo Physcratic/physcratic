@@ -8,6 +8,7 @@ import { SeriesProgress } from "@/components/guides/series-progress";
 import { Devnote } from "@/components/guides/devnote";
 import { VolumeLedger } from "@/components/guides/volume-ledger";
 import { asideArea, columnHeading, columns, mainArea, panel, railArea, railSticky } from "@/components/guides/styles";
+import { FestiveSnowman } from "@/components/festive";
 import { cn } from "@/lib/utils";
 import { jsonLdScript, learnHubGraph } from "@/lib/seo/json-ld";
 import { baseOpenGraph } from "@/lib/site";
@@ -65,8 +66,9 @@ export default function LearnPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(learnHubGraph({ title: TITLE, description: DESCRIPTION, articles: publishedArticles })) }}
       />
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Learn</h1>
+      <div className="relative flex flex-col gap-2">
+        <FestiveSnowman className="-top-4 right-0 h-16 w-[58px] md:-bottom-3 md:right-6 md:top-auto md:h-28 md:w-[102px]" />
+        <h1 data-festive-title="" className="text-3xl font-semibold tracking-tight sm:text-4xl">Learn</h1>
         <p className="max-w-prose text-lg text-muted-foreground">
           Free physics handouts from the basics to IPhO level.
         </p>
@@ -88,7 +90,7 @@ export default function LearnPage() {
           {groups.map((group) => (
             <section key={group.id} aria-labelledby={group.id} className="flex flex-col gap-2">
               <h2 id={group.id} className={columnHeading}>{group.title}</h2>
-              <ul className={cn(panel, "flex flex-col p-2")}>
+              <ul data-festive-snow="" className={cn(panel, "flex flex-col p-2")}>
                 {group.articles.map((article, index) => (
                   <li key={article.slug} className={cn(index > 0 && "border-t border-border/60")}>
                     <ArticleRow article={article} />

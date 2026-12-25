@@ -1,9 +1,22 @@
-## Privacy notice date for practice points (25 December 2026)
+## Privacy notice: date and how to ask for deletion (25 December 2026)
 
-- **Date.** `app/privacy/page.tsx` shows December 28, 2026 as the effective date when practice points are on, next to the Practice points section that appears with them. With points off the notice still says November 21, 2026 and nothing on the page changes, so this can merge before launch.
-- **Before turning points on.** December 28, 2026 is a proposed launch day. If points go on another day, change the date in this file and its test first, then make the new build.
-- **Checked.** Typecheck, zero warning lint and the UI tests, including `tests/practice-points-privacy-notice.test.ts` for both dates.
+- **Date.** The notice says December 28, 2026 for everyone. The deletion part changed for everyone too, so the date no longer depends on whether practice points are on.
+- **Deletion.** The notice tells people to email physcratic@gmail.com from the address on their account, says what gets deleted, and says it is done within 30 days. The owner decision is in `PRODUCT_DECISIONS.md`.
+- **Still to do.** There is no working way to delete an account by hand yet. On a throwaway database, deleting an account with a saved answer failed, and so did deleting the answer first, because saved answers are locked. The owner needs a tested set of steps before the first request is due.
+- **Checked.** Typecheck, zero warning lint, the UI tests and the sweep signed in and as a guest.
 - **Not done.** No flag, database, setting or deployment was touched.
+
+## A more festive Christmas theme (25 December 2026)
+
+- **Why.** The owner found nothing in the first Christmas theme that felt like Christmas. Only the Christmas theme changes. The other six, the pinned files and `ci.yml` do not, and the default still ends after 6 January 2027.
+- **Colour.** Pine tinted pages in Light and Dark, a deep pine header and sidebar (`data-festive-band` swaps the colour tokens inside it), cranberry titles and links and pine section headings on the lobby, Learn, the guides and What's new (`data-festive-page`), white cards. The main action is bright gold with dark text. In Light it has a darker gold edge that keeps 3:1.
+- **Meanings.** On answer forms the accent and the focus ring stay gold, so an answer key or a selected part is never red or green. Success, progress and danger are still Ink's, always with an icon or a word.
+- **Decorations.** Original SVG in `public/christmas`, drawn by CSS: lights under the header, a snowman beside the title on home, the lobby, Learn and What's new, snow on cards, candy cane stripes beside the sidebar, under titles, above the footer and on the main button on hover. They take no room and no clicks, are hidden from screen readers and are not fetched in another theme. They are still, so they stay with Effects Off. The 3px festive line is gone.
+- **Movement.** Fuller snow on home, the lobby, Learn, the guides and now `/changelog`, a slow twinkle of the lights on the same pages, and one burst of 1.5 seconds when a check the student asked for finds a newly correct part (`lib/correct-burst.ts`, so a saved attempt that loads or the same answer checked again gives none). All of it needs Effects Subtle and no reduced motion. Snow and twinkle pause in a hidden tab. Problem pages, the problem list, the guided reader and Studio stay still apart from the burst.
+- **Settings copy.** The description under Effects is gone and the option labels are unchanged. "Choose how Physcratic looks on this device." is now "Saved on this device only."
+- **Tests.** `lib/colour-themes.test.ts` (contrast on the page, the tints and the pine band in both variants, decorations only in this theme, movement only in the no-preference block, small local pictures), `lib/correct-burst.test.ts`, `lib/christmas-snow.test.ts`, and `tests/colour-themes.browser.mjs` (no decoration or picture in the other six themes, same layout in all seven, nothing moving with Effects Off, reduced motion or a hidden tab, and on a problem page only the burst).
+- **Checked.** Typecheck, lint, build, server tests (2050 pass, 0 fail), UI tests (608 pass, 0 fail), the colour themes, changelog (270 checks) and verified notice browser suites, and the guest sweep in Christmas: light lowest text 4.73:1 and border 3.14:1, dark lowest text 4.65:1 and border 3.83:1, 0 failures. The sweep does not measure text over a picture or a gradient.
+- **Not checked.** The signed in sweep. Problem Studio takes the new colours, but its pinned files are unchanged and it was not looked at signed in.
 
 ## Christmas colour theme (25 December 2026)
 

@@ -1,6 +1,7 @@
 import { LearnHeader } from "@/components/learn-header";
 import { SkipLink } from "@/components/skip-link";
 import { WhatsNew } from "@/components/changelog/whats-new";
+import { FestiveLights } from "@/components/festive";
 import { LegalFooter } from "@/components/legal-footer";
 
 /**
@@ -10,10 +11,11 @@ import { LegalFooter } from "@/components/legal-footer";
  */
 export function LearnShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-background text-foreground [--shell:48rem] has-[[data-wide]]:[--shell:108rem] [&:has([data-mobile-bar])]:pb-[calc(61px+env(safe-area-inset-bottom))] sm:[&:has([data-mobile-bar])]:pb-0">
+    <div data-festive-page="" className="min-h-dvh bg-background text-foreground [--shell:48rem] has-[[data-wide]]:[--shell:108rem] [&:has([data-mobile-bar])]:pb-[calc(61px+env(safe-area-inset-bottom))] sm:[&:has([data-mobile-bar])]:pb-0">
       <SkipLink targetId="main-content">Skip to main content</SkipLink>
       <WhatsNew />
       <LearnHeader />
+      <FestiveLights />
       <main
         id="main-content"
         tabIndex={-1}

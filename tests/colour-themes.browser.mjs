@@ -36,6 +36,7 @@ try {
       return res.end(await readFile(join(temp, basename(path))));
     }
     if (path === "/colour-theme.js") { res.setHeader("Content-Type", "application/javascript"); return res.end(await readFile("public/colour-theme.js")); }
+    if (/^\/christmas\/[\w-]+\.svg$/.test(path)) { res.setHeader("Content-Type", "image/svg+xml"); return res.end(await readFile(join("public", path))); }
     res.setHeader("Content-Type", "text/html");
     // The stylesheet and the colour script are in the head, as in the app. The second script records what the page looked like at that moment.
     res.end(`<!doctype html><html lang="en" class="bg-background"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Colour themes test</title><link rel="stylesheet" href="/style.css"><script src="/colour-theme.js"></script><script>window.__first={colour:document.documentElement.getAttribute("data-colour"),effects:document.documentElement.getAttribute("data-effects"),primary:getComputedStyle(document.documentElement).getPropertyValue("--primary").trim()}</script></head><body class="bg-background text-foreground"><div id="root"></div><script src="/bundle.js"></script></body></html>`);
@@ -125,6 +126,14 @@ try {
     await context.close();
   }
 
+  // No description under Effects, and the section's one line is the fact the title does not say.
+  {
+    const { context, page } = await open("christmas", 390);
+    assert.deepEqual(await page.locator("#appearance-settings p").allInnerTexts(), ["Saved on this device only."]);
+    assert.equal(await page.locator("#appearance-settings [aria-describedby]").count(), 0);
+    await context.close();
+  }
+
   // Each preview shows its own theme's main action, and the radios are 44px tall targets with their names.
   for (const scheme of ["light", "dark"]) {
     const { context, page } = await open(undefined, 390, scheme);
@@ -148,10 +157,11 @@ try {
   const look = (page) => page.evaluate(() => {
     const css = (sel) => getComputedStyle(document.querySelector(sel));
     const card = css("[data-test-card]"), ring = css("[data-test-ring]"), banner = css("[data-test-banner] [role=status]");
-    return { primary: card.borderTopColor, cardImage: card.backgroundImage, cardShadow: card.boxShadow, ringShadow: ring.boxShadow, bannerShadow: banner.boxShadow, bannerAnimation: banner.animationName, cardTransition: card.transitionDuration };
+    const probe = document.createElement("span"); probe.className = "bg-primary text-primary-foreground"; document.body.append(probe); const primary = getComputedStyle(probe).backgroundColor; probe.remove();
+    return { primary, cardImage: card.backgroundImage, cardShadow: card.boxShadow, ringShadow: ring.boxShadow, bannerShadow: banner.boxShadow, bannerAnimation: banner.animationName, cardTransition: card.transitionDuration };
   });
   const stops = (image) => [...image.matchAll(/(?:rgba?|color)\([^)]*\)/g)].map((m) => m[0]);
-  // A glow is a shadow in the main action's colour, at any opacity. The border is the main action, so its channels are the colour to look for.
+  // A glow is a shadow in the main action's colour, at any opacity. The channels of a main button's fill are the colour to look for.
   const glows = (shadow, primary) => { const [r, g, b] = primary.match(/[\d.]+/g); return new RegExp(`rgba\\(${r}, ${g}, ${b}, 0\\.\\d+\\)`).test(shadow); };
   const bare = (shadow) => shadow.replace(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px/g, "");
   for (const scheme of ["light", "dark"]) for (const c of themes) {
@@ -179,40 +189,73 @@ try {
     }
     await context.close();
   }
-  // Christmas touches. The festive line and the snow layer follow the theme and Effects. The snow falls only with no reduced motion, and never moves under it.
+  // Christmas decorations. The still pieces follow the theme alone. Everything that moves also needs Effects Subtle and no reduced motion.
   {
-    const touches = (page) => page.evaluate(() => {
-      const snow = document.querySelector("[data-testid=christmas-snow]");
-      const line = getComputedStyle(document.documentElement, "::before");
-      const layer = (p) => { const s = getComputedStyle(snow, p); return s.animationName; };
-      return { snow: getComputedStyle(snow).display, near: layer("::before"), far: layer("::after"), line: line.content, lineHeight: line.height, lineImage: line.backgroundImage, ariaHidden: snow.getAttribute("aria-hidden"), pointer: getComputedStyle(snow).pointerEvents };
+    const moving = (page) => page.evaluate(() => [...new Set(document.getAnimations().filter((a) => a.playState === "running").map((a) => a.animationName ?? "transition"))].filter((n) => n.startsWith("christmas")).sort());
+    const pieces = (page) => page.evaluate(() => {
+      const shown = (s) => getComputedStyle(document.querySelector(s)).display !== "none";
+      const drawn = (s, p) => { const c = getComputedStyle(document.querySelector(s), p).content; return c !== "none" && c !== "normal"; };
+      return { lights: shown("[data-festive=lights]"), snowman: shown("[data-festive=snowman]"), drift: drawn("[data-festive-snow]", "::before"), title: drawn("[data-festive-title]", "::after"),
+        place: Math.round(document.querySelector("[data-test-place]").getBoundingClientRect().top + scrollY), height: document.documentElement.scrollHeight,
+        clicks: [...document.querySelectorAll("[data-festive], .christmas-snow")].every((e) => getComputedStyle(e).pointerEvents === "none" || getComputedStyle(e).display === "none"),
+        hidden: [...document.querySelectorAll("[data-festive], .christmas-snow")].every((e) => e.getAttribute("aria-hidden") === "true") };
     });
+    const all = ["christmas-snow-far", "christmas-snow-near", "christmas-twinkle"];
+    const places = [];
     for (const scheme of ["light", "dark"]) {
       const { context, page } = await open("christmas", 1000, scheme);
-      let t = await touches(page);
-      assert.equal(t.snow, "block", `${scheme}: the snow layer shows in Christmas with Effects Subtle`);
-      assert.equal(t.near, "christmas-snow-near"); assert.equal(t.far, "christmas-snow-far");
-      assert.equal(t.ariaHidden, "true"); assert.equal(t.pointer, "none");
-      assert.equal(t.lineHeight, "3px"); assert.match(t.lineImage, /linear-gradient/, `${scheme}: the festive line shows`);
+      let p = await pieces(page);
+      assert.deepEqual([p.lights, p.snowman, p.drift, p.title, p.clicks, p.hidden], [true, true, true, true, true, true], `${scheme}: decorations show, take no clicks and are hidden from screen readers`);
+      places.push([p.place, p.height]);
+      assert.deepEqual(await moving(page), all, `${scheme}: snow and twinkle on a calm page`);
+      await page.evaluate(() => document.documentElement.setAttribute("data-tab-hidden", ""));
+      assert.deepEqual(await moving(page), [], `${scheme}: all of it pauses in a hidden tab`);
+      await page.evaluate(() => document.documentElement.removeAttribute("data-tab-hidden"));
       await page.getByRole("radio", { name: "Off" }).check();
-      t = await touches(page);
-      assert.equal(t.snow, "none", `${scheme}: Effects Off removes the snow`); assert.equal(t.near, "none");
-      assert.ok(t.line === "none" || t.line === "normal", `${scheme}: Effects Off removes the festive line: ${t.line}`);
+      assert.deepEqual(await moving(page), [], `${scheme}: Effects Off stops everything that moves`);
+      p = await pieces(page);
+      assert.equal(await page.locator(".christmas-snow").isVisible(), false); assert.equal(p.lights && p.snowman, true, "the still decorations stay");
       await context.close();
     }
     {
       const { context, page } = await open("christmas", 1000, "light", { reducedMotion: true });
-      const t = await touches(page);
-      assert.equal(t.snow, "none", "reduced motion: no snow"); assert.equal(t.near, "none"); assert.equal(t.far, "none");
-      assert.equal(t.lineHeight, "3px", "reduced motion: the still festive line stays");
+      assert.deepEqual(await moving(page), [], "reduced motion: nothing moves"); assert.equal(await page.locator(".christmas-snow").isVisible(), false);
       await context.close();
     }
     for (const colour of themes.filter((c) => c !== "christmas")) {
       const { context, page } = await open(colour, 1000, "light");
-      const t = await touches(page);
-      assert.equal(t.snow, "none", `${colour}: no snow in the other themes`); assert.ok(t.line === "none" || t.line === "normal", `${colour}: no festive line`);
+      const fetched = []; page.on("request", (r) => { if (r.url().includes("/christmas/")) fetched.push(r.url()); });
+      await page.reload(); await page.getByRole("radio", { name: "Off" }).waitFor();
+      const p = await pieces(page);
+      assert.deepEqual([p.lights, p.snowman, p.drift, p.title], [false, false, false, false], `${colour}: no decorations`);
+      assert.deepEqual(await moving(page), [], `${colour}: no Christmas movement`); assert.deepEqual(fetched, [], `${colour}: no Christmas picture is fetched`);
+      places.push([p.place, p.height]);
       await context.close();
     }
+    assert.equal(new Set(places.map(String)).size, 1, `the decorations take no room, so the page is the same in every theme: ${places.join(" / ")}`);
+
+    // A problem page: still, before and while typing. A correct answer the person checked gets one short burst, a wrong or repeated one gets none.
+    const celebrate = async (options, colour = "christmas") => {
+      const { context, page } = await open(colour, 1000, "light", options);
+      await page.goto(`${origin}/?page=problem`); await page.locator("form").waitFor();
+      const running = () => moving(page);
+      const seen = { before: await running() };
+      const boxes = page.locator("form input");
+      await boxes.nth(0).fill("7"); seen.typing = await running();
+      const check = page.locator("form button[type=submit]");
+      await check.click(); await page.waitForTimeout(100); seen.wrong = await running();
+      await boxes.nth(0).fill("1"); await check.click(); await page.waitForTimeout(100); seen.correct = await running();
+      if (shots && seen.correct.length) { await page.waitForTimeout(500); await page.screenshot({ path: join(shots, "burst.png") }); }
+      await page.waitForTimeout(1700); seen.after = await running();
+      await check.click(); await page.waitForTimeout(100); seen.again = await running();
+      await context.close();
+      return seen;
+    };
+    const none = { before: [], typing: [], wrong: [], correct: [], after: [], again: [] };
+    assert.deepEqual(await celebrate({}), { ...none, correct: ["christmas-burst"] }, "one burst, only for a newly correct answer");
+    assert.deepEqual(await celebrate({ effects: "off" }), none, "Effects Off: no burst");
+    assert.deepEqual(await celebrate({ reducedMotion: true }), none, "reduced motion: no burst");
+    assert.deepEqual(await celebrate({}, "ocean"), none, "another theme: no burst");
   }
   {
     // Nothing moves with reduced motion: the Solved note does not fade in and the tour card has no transition.

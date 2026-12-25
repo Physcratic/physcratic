@@ -13,7 +13,7 @@ import { LegalLinks } from "@/components/legal-footer";
 export function ProblemRoom({ children, status, footer, backHref }: { children: ReactNode; status?: ReactNode; footer?: ReactNode; backHref?: string }) {
   return <div className="min-h-dvh bg-background text-foreground">
     <SkipLink targetId="solver-main">Skip to problem content</SkipLink>
-    <header className="border-b bg-background">
+    <header data-festive-band="" className="border-b bg-background">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
         <nav aria-label="Problem navigation" className="flex flex-wrap items-center gap-4">
           <ProblemBackLink archiveHref={backHref} />

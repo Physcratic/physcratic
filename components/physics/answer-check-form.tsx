@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, Lightbulb, Loader2, RotateCcw } from "lucide-react";
 import { archiveAnswerLimit, type ArchiveMetadata, type ArchivePartResult } from "@/lib/archive-grading-contracts";
@@ -13,6 +13,8 @@ import { displayUnit } from "@/lib/unit-display";
 import { summariseCheck, summariseSavedCheck } from "@/lib/solve-feedback";
 import { FeedbackBox, PartChip, ResultLine, StepHeading, answerCardClass, invalidFieldText } from "./solve-ui";
 import { SolvedBanner, useJustSolved } from "./part-progress";
+import { SnowBurst } from "@/components/festive";
+import { CorrectBurst } from "@/lib/correct-burst";
 import { MathAnswerField } from "./math-answer-field";
 import { conditionPhrases, type PaletteItem } from "./answer-palette";
 import { ConditionsLine } from "./inline-math";
@@ -116,6 +118,12 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
   const isCorrect = (partId: string) => partIsCorrect(correctAnswers, answers, partId);
   const solved = gradable.length > 0 && gradable.every((part) => isCorrect(part.id));
   const justSolved = useJustSolved(solved);
+  // Christmas theme only (app/globals.css): one short burst when a check the person asked for finds a newly correct part.
+  const celebration = useRef<CorrectBurst | null>(null);
+  celebration.current ??= new CorrectBurst();
+  const [bursts, setBursts] = useState(0);
+  useEffect(() => { if (results && celebration.current?.settle(results)) setBursts((count) => count + 1); }, [results]);
+  useEffect(() => { if (error || inputError) celebration.current?.cancel(); }, [error, inputError]);
   /** The first part still empty, outlined. Only when there is more than one part to choose from. */
   const nextPartId = gradable.length > 1 ? gradable.find((part) => !answers[part.id]?.trim())?.id : undefined;
   const tryAgain = () => {
@@ -134,7 +142,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
   const helpUnderBox = (part: AnswerPart) => Boolean(optionsFor.get(part.id)?.inlineHelp) || (part.kind === "numeric" && part.help.length <= shortHelp);
   const notes = parts.filter((part) => part.kind !== "self-review" && part.help && !helpUnderBox(part));
 
-  return <form onSubmit={(event) => { event.preventDefault(); void check(answers); }} className="flex min-w-0 flex-col gap-6" onKeyDown={(event) => {
+  return <form onSubmit={(event) => { event.preventDefault(); celebration.current?.ask(parts.filter((part) => isCorrect(part.id)).map((part) => part.id)); void check(answers); }} className="flex min-w-0 flex-col gap-6" onKeyDown={(event) => {
     if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
   }}>
     <FieldGroup className="gap-4">
@@ -176,7 +184,8 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
       {showCheckIntro && <p className="text-sm text-muted-foreground">{checkIntro(workedSolution)}</p>}
       {notices}
       {error && <Alert variant="destructive"><AlertTitle>{checkErrorTitle}</AlertTitle><AlertDescription>{error} {checkErrorKept} {errorAction}</AlertDescription></Alert>}
-      <div className="flex flex-wrap gap-2">
+      <div className="relative flex flex-wrap gap-2">
+        {bursts > 0 && <SnowBurst key={bursts} />}
         <Button type="submit" data-tour="check-button" className="min-h-11 px-6" disabled={busy || checkDisabled}>{busy && <Loader2 className="animate-spin" data-icon="inline-start" />}{busy ? "Checking…" : typeof locked === "string" ? locked : "Check answer"}</Button>
         {footer}
       </div>

@@ -55,7 +55,7 @@ export default function Sidebar({
   ];
 
   const navigation = (
-    <div className="flex h-full flex-col bg-sidebar text-foreground">
+    <div data-festive-band="" className="flex h-full flex-col bg-sidebar text-foreground">
       <Link
         href="/"
         onClick={() => setMobileOpen(false)}
@@ -197,10 +197,10 @@ export default function Sidebar({
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 hidden w-60 border-r lg:block">
+      <aside data-festive-edge="" className="fixed inset-y-0 left-0 hidden w-60 border-r lg:block">
         {navigation}
       </aside>
-      <div className="fixed right-3 top-3.5 z-[42] sm:left-4 sm:right-auto lg:hidden">
+      <div data-festive-band="menu" className="fixed right-3 top-3.5 z-[42] sm:left-4 sm:right-auto lg:hidden">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" className="h-12 min-w-12 w-auto flex-col gap-0.5 px-2 py-1 text-xs font-medium leading-none sm:h-11 sm:flex-row sm:gap-2 sm:px-3 sm:text-sm" data-tour="nav-open">
@@ -208,7 +208,7 @@ export default function Sidebar({
               <span>Menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side={phone ? "right" : "left"} className="w-72 p-0">
+          <SheetContent data-festive-band="" side={phone ? "right" : "left"} className="w-72 p-0">
             <SheetTitle className="sr-only">Physcratic navigation</SheetTitle>
             <SheetDescription className="sr-only">
               Browse your physics workspace and topics.

@@ -11,6 +11,7 @@ import { coachingEntryHandlers } from "@/lib/coaching/analytics";
 export function CoachingCard() {
   return (
     <Card
+      data-festive-snow=""
       aria-labelledby="coaching-card-heading"
       className="flex flex-col items-start gap-4 p-5 shadow-none sm:flex-row sm:items-center sm:justify-between"
     >
