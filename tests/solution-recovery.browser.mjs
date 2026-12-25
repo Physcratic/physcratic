@@ -14,7 +14,7 @@ const { chromium } = external('playwright');
 const axe = process.env.AXE_CORE_PATH || createRequire(external.resolve('@axe-core/playwright')).resolve('axe-core/axe.min.js');
 const { build } = createRequire(require.resolve('tsx'))('esbuild');
 const temp = await mkdtemp(join(tmpdir(), 'physcratic-written-recovery-'));
-let server, browser, origin, version = 'a'.repeat(64), loseNext = false, holdNext = false, sourceDown = false, release;
+let server, browser, origin, version = 'a'.repeat(64), loseNext = false, holdNext = false, sourceDown = 0, release;
 const requests = [], saved = new Map();
 function reply(res, value, status = 200) { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(value)); }
 try {
@@ -26,7 +26,7 @@ try {
     const path = new URL(req.url, origin).pathname;
     res.setHeader('cache-control', 'no-store');
     if (path === '/bundle.js' || path === '/style.css') { res.setHeader('content-type', path.endsWith('.js') ? 'text/javascript' : 'text/css'); res.end(await readFile(join(temp, path.slice(1)))); return; }
-    if (path.startsWith('/api/submission-info/')) { if (sourceDown) reply(res, { error: 'Source unavailable' }, 503); else reply(res, { problemVersion: version, gradingEnabled: false, ratedEnabled: false, rating: null, parts: [] }); return; }
+    if (path.startsWith('/api/submission-info/')) { if (sourceDown) reply(res, sourceDown === 429 ? {} : { error: 'Source unavailable' }, sourceDown); else reply(res, { problemVersion: version, gradingEnabled: false, ratedEnabled: false, rating: null, parts: [] }); return; }
     if (path === '/api/individual-rating') { reply(res, { rating: null, ratedAttempts: 0, initialRating: 1200, history: [] }); return; }
     if (path === '/api/solution-evidence') { reply(res, { id: randomUUID(), filename: 'work.png', mediaType: 'image/png', bytes: 8, sha256: 'b'.repeat(64) }); return; }
     if (path === '/api/submissions') {
@@ -97,7 +97,7 @@ try {
   assert.equal(await working.inputValue(), 'B independent working'); assert.equal(await page.getByText('Attempt saved, awaiting reference').count(), 0);
   await page.evaluate(() => window.__setPracticeSession('A')); await page.getByRole('button', { name: 'Retry original save' }).click(); await page.getByText('Attempt saved, awaiting reference').waitFor();
   await page.getByRole('button', { name: 'Start another attempt' }).click(); await fill('Old version working');
-  version = 'c'.repeat(64); await page.getByRole('button', { name: 'Refresh fixture source' }).click(); await page.getByText('Problem version changed', { exact: true }).waitFor();
+  version = 'c'.repeat(64); await page.getByRole('button', { name: 'Refresh fixture source' }).click(); await page.getByText('This problem was updated', { exact: true }).waitFor();
   assert.equal(await working.inputValue(), 'Old version working'); assert.equal(await working.isDisabled(), true);
   await page.reload(); await wait(); assert.equal(await working.inputValue(), '', 'old-version draft is never silently reassigned');
   console.log('Written recovery: account and version boundaries passed.');
@@ -109,10 +109,20 @@ try {
   await page.evaluate(() => window.__setPracticeSession('A', true, true)); await page.getByText('Checking your account.', { exact: true }).waitFor();
   assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator while the account is checked');
   assert.equal(await working.count(), 0);
-  sourceDown = true;
-  await page.evaluate(() => window.__setPracticeSession('C')); await page.getByText('Source verification failed', { exact: true }).waitFor();
+  sourceDown = 503;
+  await page.evaluate(() => window.__setPracticeSession('C')); await page.getByText("Couldn't load this problem", { exact: true }).waitFor();
+  // Each cause says its own words. The server's 5xx text and the browser's exception text never show.
+  await page.getByText('Something went wrong on our side. Try again in a minute. Your working is kept in this tab.', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Source unavailable').count(), 0, 'a 5xx body is not shown');
   assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator when the source fails');
-  sourceDown = false; await page.getByRole('button', { name: 'Retry verification', exact: true }).click(); await wait();
+  sourceDown = 429; await page.getByRole('button', { name: 'Retry verification', exact: true }).click();
+  await page.getByText('Too many tries. Try again a bit later. Your working is kept in this tab.', { exact: true }).waitFor();
+  await page.route('**/api/submission-info/**', route => route.abort('internetdisconnected'));
+  await page.getByRole('button', { name: 'Retry verification', exact: true }).click();
+  await page.getByText("Can't connect. Check your internet and try again. Your working is kept in this tab.", { exact: true }).waitFor();
+  assert.equal(await page.getByText(/Failed to fetch|Load failed|NetworkError/).count(), 0, 'no browser text');
+  await page.unroute('**/api/submission-info/**');
+  sourceDown = 0; await page.getByRole('button', { name: 'Retry verification', exact: true }).click(); await wait();
   console.log('Written recovery: guest and unavailable-account/source states show no calculator.');
   for (const width of [375, 1440]) for (const dark of [false, true]) {
     await page.setViewportSize({ width, height: 1000 });
