@@ -23,6 +23,16 @@ INSERT INTO personal_problem_completion(user_id, problem_key)
 VALUES ('synthetic-restore-a', 'arena:arena-mind-the-gap'), ('synthetic-restore-b', 'arena:arena-mind-the-gap');
 INSERT INTO personal_completion_write_limit VALUES ('synthetic-restore-a', now(), 1), ('synthetic-restore-b', now(), 2);
 \endif
+SELECT to_regclass('public.practice_point_award') IS NOT NULL AS with_practice_points \gset
+\if :with_practice_points
+INSERT INTO practice_point_award(user_id, problem_key, version, problem_rating, points, wrong_answers, hints_opened, solution_opened, local_day)
+SELECT id, 'arena:arena-mind-the-gap', repeat('a',64), 1200, 120, 0, 0, false, '2026-01-01' FROM "user" WHERE id LIKE 'synthetic-restore-%';
+INSERT INTO practice_point_day SELECT id, '2026-01-01', 1, 120, 30 FROM "user" WHERE id LIKE 'synthetic-restore-%';
+INSERT INTO practice_point_assist(user_id, problem_key, scope, solution_opened_at)
+SELECT id, 'authored:00000000-0000-4000-8000-000000000001', '*', '2026-01-01' FROM "user" WHERE id LIKE 'synthetic-restore-%';
+INSERT INTO practice_point_settings(user_id, time_zone) SELECT id, 'Asia/Jakarta' FROM "user" WHERE id LIKE 'synthetic-restore-%';
+INSERT INTO practice_point_rate SELECT id, now(), 1 FROM "user" WHERE id LIKE 'synthetic-restore-%';
+\endif
 INSERT INTO verification(id, identifier, value, "expiresAt", "createdAt", "updatedAt")
 VALUES ('fixture-verification-a', 'synthetic-restore-a@example.invalid', 'NONFUNCTIONAL-VERIFICATION', now()-interval '1 hour', now(), now());
 INSERT INTO coaching_inquiry(id, pathway, audience, current_level, goals, contact)
