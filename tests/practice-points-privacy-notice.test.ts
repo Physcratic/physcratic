@@ -6,14 +6,18 @@ import PrivacyPage from "../app/privacy/page";
 
 Object.assign(globalThis, { React });
 
-test("the privacy notice explains practice points only when they are on", () => {
+test("the privacy notice explains practice points and shows its later date only when they are on", () => {
   const saved = [process.env.PRACTICE_POINTS_ENABLED, process.env.PRACTICE_CHECKS_ENABLED];
   try {
     delete process.env.PRACTICE_POINTS_ENABLED;
     process.env.PRACTICE_CHECKS_ENABLED = "true";
-    assert.doesNotMatch(renderToStaticMarkup(createElement(PrivacyPage)), /privacy-practice/);
+    const off = renderToStaticMarkup(createElement(PrivacyPage));
+    assert.doesNotMatch(off, /privacy-practice/);
+    assert.match(off, /Effective <time dateTime="2026-11-21">November 21, 2026<\/time>/);
     process.env.PRACTICE_POINTS_ENABLED = "true";
-    const section = renderToStaticMarkup(createElement(PrivacyPage)).match(/<section aria-labelledby="privacy-practice"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    const on = renderToStaticMarkup(createElement(PrivacyPage));
+    assert.match(on, /Effective <time dateTime="2026-12-28">December 28, 2026<\/time>/);
+    const section = on.match(/<section aria-labelledby="privacy-practice"[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(section);
     assert.match(section, /note when you open a hint or a worked solution/);
     assert.match(section, /only to work out your\s+points/);

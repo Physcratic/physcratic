@@ -12,7 +12,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
+/** The practice points section is new text, so the notice gets its own date when that section shows. Set it to the day points are turned on. */
+const pointsEffective = { day: "2026-12-28", label: "December 28, 2026" };
+const baseEffective = { day: "2026-11-21", label: "November 21, 2026" };
+
 export default function PrivacyPage() {
+  const effective = practicePointsEnabled() ? pointsEffective : baseEffective;
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 py-10 md:py-16">
       <Button variant="ghost" className="min-h-11 w-fit" asChild>
@@ -20,7 +25,7 @@ export default function PrivacyPage() {
       </Button>
       <header className="flex flex-col gap-3">
         <h1 className="text-balance text-3xl font-semibold md:text-4xl">Privacy Notice</h1>
-        <p className="text-sm text-muted-foreground">Effective <time dateTime="2026-11-21">November 21, 2026</time></p>
+        <p className="text-sm text-muted-foreground">Effective <time dateTime={effective.day}>{effective.label}</time></p>
         <p className="text-base leading-relaxed text-muted-foreground">
           Arrow Kristian operates Physcratic, an online platform, in a personal capacity. This notice covers accounts, text profiles and privacy requests.
         </p>

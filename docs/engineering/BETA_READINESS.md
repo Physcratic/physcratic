@@ -1,3 +1,10 @@
+## Privacy notice date for practice points (25 December 2026)
+
+- **Date.** `app/privacy/page.tsx` shows December 28, 2026 as the effective date when practice points are on, next to the Practice points section that appears with them. With points off the notice still says November 21, 2026 and nothing on the page changes, so this can merge before launch.
+- **Before turning points on.** December 28, 2026 is a proposed launch day. If points go on another day, change the date in this file and its test first, then make the new build.
+- **Checked.** Typecheck, zero warning lint and the UI tests, including `tests/practice-points-privacy-notice.test.ts` for both dates.
+- **Not done.** No flag, database, setting or deployment was touched.
+
 ## Christmas colour theme (25 December 2026)
 
 - **Change.** Appearance has a seventh colour, Christmas, in Light and Dark, chosen and saved on the device like the other six (`lib/colour-theme.ts`, `public/colour-theme.js`, the same first paint script). Page and cards are soft pine and snow tints. The main action, focus ring and hover tint are warm gold, the only accent: bronze gold with white text in Light, bright gold with dark pine text in Dark. Cranberry, pine and gold appear only in small festive details (`--festive-*`). No other theme, `ci.yml`, schema or pinned file changed.
