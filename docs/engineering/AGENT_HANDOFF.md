@@ -1,3 +1,7 @@
+## What's new on a first visit (25 December 2026)
+
+In `21de9b91`, a failed tab write no longer leaves a browser marker that triggers the announcement on page two. All nine changelog unit tests passed. An isolated Chromium check covered two pages each with normal, denied and full tab storage. Check the app scenario in `tests/changelog.browser.mjs` on the PR. No migration or flag change.
+
 ## Organic Discovery release reconciliation (17 December 2026)
 
 The local `feature/organic-discovery-release-review` successor combines accepted Phase 5B with #488. Review its private archive, then confirm the no-deployment conditions and approve the exact-head CI ref. Production inspection remains with the operator. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)

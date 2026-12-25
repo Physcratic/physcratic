@@ -1,3 +1,7 @@
+## What's new on a first visit (25 December 2026)
+
+A guest who cannot save the first-visit tab marker could see the announcement on page two. Commit `21de9b91` writes that marker before recording the browser visit. The new regression failed before the fix and all nine changelog tests passed afterward. The browser suite now simulates a failed marker write on Learn and then opens the problem list.
+
 ## Christmas colour theme (25 December 2026)
 
 - **Change.** Appearance has a seventh colour, Christmas, in Light and Dark, chosen and saved on the device like the other six (`lib/colour-theme.ts`, `public/colour-theme.js`, the same first paint script). Page and cards are soft pine and snow tints. The main action, focus ring and hover tint are warm gold, the only accent: bronze gold with white text in Light, bright gold with dark pine text in Dark. Cranberry, pine and gold appear only in small festive details (`--festive-*`). No other theme, `ci.yml`, schema or pinned file changed.
