@@ -47,22 +47,17 @@ export function hasPhyscraticKey(storage: () => Pick<Storage, "key" | "length">)
  * never changed a setting. The tab keeps its own note, because that key, or the Welcome tour's, is already there on the second page.
  */
 export function onFirstVisit(local: () => Pick<Storage, "key" | "length"> & Writer, session: () => Reader & Writer): boolean {
-  const known = hasPhyscraticKey(local);
-  if (!known) {
-    try {
-      local().setItem(visitedKey, "1");
-    } catch {
-      /* The next visit looks like a first one too. */
-    }
-  }
   try {
     const tab = session();
     if (tab.getItem(firstVisitKey)) return true;
-    if (!known) tab.setItem(firstVisitKey, "1");
+    if (hasPhyscraticKey(local)) return false;
+    // Save the tab marker first. Otherwise our own visited key makes page two look like a return.
+    tab.setItem(firstVisitKey, "1");
+    local().setItem(visitedKey, "1");
   } catch {
-    /* Without tab storage, the keys alone decide. */
+    /* If we cannot tell which visit this is, keep the announcement quiet for guests. */
   }
-  return !known;
+  return true;
 }
 
 export function shouldAnnounce(visit: { latest: string; seen: string | null | undefined; firstVisit: boolean; signedIn: boolean }): boolean {
