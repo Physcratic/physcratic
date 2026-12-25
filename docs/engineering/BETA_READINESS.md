@@ -8,6 +8,7 @@
 - **Link and dot.** What's new sits above Settings in the sidebar and the phone menu, and in the Learn header from 768 px. Between 640 and 767 px the Learn header has no room for it. The dot goes when the pop up or /changelog opens. /changelog is prerendered and is not in the sitemap.
 - **Tests.** `lib/changelog.test.ts` (8 tests: exact text, show once, first visit, returning visitor, blocked storage, allowed pages). `tests/changelog.browser.mjs` (214 checks: the same rules in Chromium, sheet, panel, focus, Esc, dot, /changelog, snow, 44 px targets, 4.5 to 1 and axe in six themes, light and dark), run by the UI regressions workflow.
 - **Checked.** Typecheck, lint, production build, server tests (1990 pass, 0 fail, 47 skipped), UI tests (603 pass, 0 fail, 1 skipped) and the guest sweep with /changelog added (0 failures). The signed in sweep was not run. No real phone was used.
+- **CSP.** /changelog is prerendered, so it joins the reviewed static pages in `scripts/csp/policy-artifact.mjs` and `tests/csp-route-inventory.test.ts`. No policy change.
 - **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. No schema, migration, dependency, flag or `ci.yml` change.
 
 ## Custom units for number answers (22 December 2026)

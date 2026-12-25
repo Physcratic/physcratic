@@ -22,16 +22,16 @@ export const releases: Release[] = [
   {
     id: "2026-12-25",
     date: "25/12/2026",
-    title: "What's new?",
-    intro: "**Waddup problem solvers!** Merry Christmas and happy new year 🎄 As a little Christmas gift, here's what's new:",
+    title: "waddup problem solvers 😎",
+    intro: "Merry Christmas and happy new year 🎄 As a lil Christmas gift this year, here's some new stuff:",
     items: [
       "**Volume 1 of Physcratic Physics Guides** is out now ✨ Click Learn in the sidebar or head over to [physcratic.com/learn](/learn). We still highly recommend searching for more problems on related topics on your own.",
-      "All IPhO, APhO and EuPhO archive problems have **answer checkers** now, *yay!* This took a lot of time, so we hope it helps all of you.",
-      "**Wayyyyy stronger servers.** We've finally passed **1,000 users** and you all took our servers down. How amazing. So we've decided to spend a bit more on this. We hope you'll contribute and collaborate on more problems :D",
-      "Bug fixes in Problem Studio and problem solving, plus several UI tweaks.",
-      "**Coming up:** personal Elo, forums and a way better Problem Studio.",
+      "All IPhO, APhO and EuPhO problem archives have **answer checkers** now, *yay!* This took a lot of time to do so hope it helps all of you guys",
+      "**Wayyyyy stronger servers.** We've finally hit **1000+ users** and y'all took our servers down. How amazing. So we've decided to spend a bit more money on this. Hope you guys contribute and collaborate on more problems :D",
+      "Bug fixes in Problem Studio and problem solving, plus several UI tweaks",
+      "**Upcoming:** personal Elo, forums, way better Problem Studio UI",
     ],
-    outro: "Let's start sharing more problems, that's what this site is for 🔥 **Happy problem solving and go get that gold!**",
+    outro: "Let's start sharing more problems y'all, it's what this site is for 🔥 **Happy problem solving and go get that gold!**",
     accent: "snow",
   },
 ];
