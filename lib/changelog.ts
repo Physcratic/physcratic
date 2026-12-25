@@ -3,7 +3,7 @@
  * the What's new link and the /changelog page all read this list.
  *
  * In intro, items and outro, **two stars** make text bold, *one star* makes it italic and [words](/path) make a link. Bold words at the
- * very start of the intro or an item are set larger.
+ * very start of the intro or an item are set larger. {tree} at the start of an item draws a small Christmas tree, which screen readers skip.
  */
 export type Release = {
   /** Never reuse or change an id. Each browser remembers the last one it showed. The release day as YYYY-MM-DD is a good id. */
@@ -29,6 +29,7 @@ export const releases: Release[] = [
       "All IPhO, APhO and EuPhO problem archives have **answer checkers** now, *yay!* This took a lot of time to do so hope it helps all of you guys",
       "**Wayyyyy stronger servers.** We've finally hit **1000+ users** and y'all took our servers down. How amazing. So we've decided to spend a bit more money on this. Hope you guys contribute and collaborate on more problems :D",
       "Bug fixes in Problem Studio and problem solving, plus several UI tweaks",
+      "{tree} **New Christmas theme!** (changeable in [Settings](/settings#appearance-settings))",
       "**Upcoming:** personal Elo, forums, way better Problem Studio UI",
     ],
     outro: "Let's start sharing more problems y'all, it's what this site is for 🔥 **Happy problem solving and go get that gold!**",

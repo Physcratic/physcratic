@@ -43,12 +43,20 @@ test("the first release keeps the owner's words exactly", () => {
     "All IPhO, APhO and EuPhO problem archives have answer checkers now, yay! This took a lot of time to do so hope it helps all of you guys",
     "Wayyyyy stronger servers. We've finally hit 1000+ users and y'all took our servers down. How amazing. So we've decided to spend a bit more money on this. Hope you guys contribute and collaborate on more problems :D",
     "Bug fixes in Problem Studio and problem solving, plus several UI tweaks",
+    "New Christmas theme! (changeable in Settings)",
     "Upcoming: personal Elo, forums, way better Problem Studio UI",
   ]);
   assert.equal(plainNote(first.outro), "Let's start sharing more problems y'all, it's what this site is for 🔥 Happy problem solving and go get that gold!");
   assert.deepEqual(parseNote(first.items[0]).filter((p) => p.kind !== "text"), [
     { kind: "strong", text: "Volume 1 of Physcratic Physics Guides" },
     { kind: "link", text: "physcratic.com/learn", href: "/learn" },
+  ]);
+  assert.deepEqual(parseNote(first.items.at(-2)!), [
+    { kind: "tree", text: "" },
+    { kind: "strong", text: "New Christmas theme!" },
+    { kind: "text", text: " (changeable in " },
+    { kind: "link", text: "Settings", href: "/settings#appearance-settings" },
+    { kind: "text", text: ")" },
   ]);
   assert.ok(parseNote(first.items[1]).some((p) => p.kind === "em" && p.text === "yay!"));
 });

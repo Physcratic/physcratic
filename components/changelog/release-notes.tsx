@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import localFont from "next/font/local";
+import { TreePine } from "lucide-react";
 import type { Release } from "@/lib/changelog";
 import { parseNote } from "@/lib/changelog-text";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,8 @@ const italic = localFont({
 
 /** Bold words that open a note are its headline, so they take the larger size in `lead`. */
 function Note({ text, lead, onFollow }: { text: string; lead: string; onFollow?: () => void }) {
-  return parseNote(text).map((part, index) => {
+  return parseNote(text).map((part, index, parts) => {
+    if (part.kind === "tree") return <TreePine key={index} aria-hidden="true" className="mr-1.5 inline size-5 -translate-y-0.5 text-teal-ink" />;
     if (part.kind === "link")
       return (
         <Link
@@ -28,7 +30,7 @@ function Note({ text, lead, onFollow }: { text: string; lead: string; onFollow?:
           {part.text}
         </Link>
       );
-    if (part.kind === "strong") return <strong key={index} className={index === 0 ? lead : "font-bold"}>{part.text}</strong>;
+    if (part.kind === "strong") return <strong key={index} className={index === 0 || parts[index - 1].kind === "tree" ? lead : "font-bold"}>{part.text}</strong>;
     if (part.kind === "em") return <em key={index} className={cn(italic.className, "text-[1.35em] leading-none text-rose-ink")}>{part.text}</em>;
     return <React.Fragment key={index}>{part.text}</React.Fragment>;
   });

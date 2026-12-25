@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "next-themes";
 import { AppearanceSettings } from "../components/community/appearance-settings";
 import { SolvedBanner } from "../components/physics/part-progress";
+import { SnowLayer } from "../components/snow-layer";
 import { tourCardEffect, tourTargetEffect } from "../components/tour/tour-effects";
 
 createRoot(document.getElementById("root")!).render(
@@ -16,6 +17,7 @@ createRoot(document.getElementById("root")!).render(
           <p className="text-lg font-semibold">The main question</p><p className="text-base">Write the question here.</p>
           <span className="text-sm text-muted-foreground">1 of 12</span>
         </div>
+        <SnowLayer />
         <div data-test-banner=""><SolvedBanner /></div>
       </main>
     </ThemeProvider>

@@ -2,8 +2,8 @@
 //   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 node --import tsx tests/changelog.browser.mjs   (AUTHORING_BROWSER_TOOLS, CHROMIUM_PATH optional)
 // - Who sees it: not on a first visit (nor on its second page), a returning visitor once, a signed-in visitor, nobody with storage blocked.
 // - Where: the Lobby, Learn and the problem lists. Not on a problem, in Studio or on an auth page.
-// - Phone sheet and desktop panel: place, focus in and back, Esc, Close, Got it, 44px targets, all text at 4.5 to 1 in six themes,
-//   light and dark, with axe. - The snow falls, then ends, and is off with reduced motion or Effects Off. - The dot, and every release on /changelog.
+// - Phone sheet and desktop panel: place, focus in and back, Esc, Close, Got it, 44px targets, all text at 4.5 to 1 in seven themes,
+//   light and dark, with axe. - The snow falls, then ends, and is off with reduced motion or Effects Off, and never runs with the Christmas theme's page snow. - The dot, and every release on /changelog.
 // BROWSER_SCREENSHOTS=<folder> saves the sheet and the panel in each theme.
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -188,6 +188,25 @@ const scenarios = {
     ok(await panel(link.page).count() === 0, "sheet: the Learn link closes it and opens Learn");
     await link.context.close();
   },
+  async "Settings link"() {
+    const at = latest.items.findIndex((item) => item.includes("New Christmas theme!"));
+    if (at < 0) return;
+    for (const viewport of [phone, desktop]) {
+      const { context, page } = await open({ viewport, keys: returning });
+      await page.goto(`${origin}/learn`);
+      await shows(page);
+      const item = panel(page).locator("ol > li").nth(at);
+      ok(await item.locator("svg[aria-hidden=true]").count() === 1, "Christmas item: one small tree, hidden from screen readers");
+      await item.getByRole("link", { name: "Settings" }).click();
+      await page.waitForURL(`${origin}/settings#appearance-settings`);
+      await page.locator("#appearance-settings").waitFor();
+      await page.waitForTimeout(1500);
+      ok(await panel(page).count() === 0, "Christmas item: the link closes the pop up");
+      const box = await page.locator("#appearance-settings").boundingBox();
+      ok(box.y > -10 && box.y < viewport.height / 2, `Christmas item: the link lands on Appearance at ${viewport.width}px (y ${box.y})`);
+      await context.close();
+    }
+  },
   async "dot and /changelog"() {
     const { context, page } = await open({ keys: returning, automated: true });
     await page.goto(`${origin}/`);
@@ -244,8 +263,38 @@ const scenarios = {
       await calm.context.close();
     }
   },
+  async "one snow layer"() {
+    for (const [name, viewport] of [["sheet", phone], ["panel", desktop]]) for (const path of ["/", "/dashboard", "/learn"]) {
+      const { context, page } = await open({ viewport, keys: { ...returning, "physcratic-colour": "christmas" }, reducedMotion: "no-preference" });
+      // Counts the layers on screen in every frame, from before the pop up opens until after it has closed.
+      await page.addInitScript(() => {
+        window.__snow = { most: 0, page: false, heading: false };
+        const look = () => {
+          const on = [...document.querySelectorAll("[data-snow-layer], .christmas-snow, .changelog-snow")].filter((el) => getComputedStyle(el).display !== "none");
+          window.__snow.most = Math.max(window.__snow.most, on.length);
+          for (const el of on) window.__snow[el.dataset.snowLayer] = true;
+          requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      });
+      const layers = () => page.evaluate(() => [...document.querySelectorAll("[data-snow-layer]")].map((el) => el.dataset.snowLayer).join());
+      await page.goto(origin + path);
+      ok(await shows(page), `one snow layer: ${path} ${name} shows`);
+      const open_ = latest.accent === "snow" ? "heading" : "page";
+      ok(await layers() === open_, `one snow layer: ${path} ${name} open has only the ${open_} snow, not ${await layers()}`);
+      await page.waitForTimeout(400);
+      await page.keyboard.press("Escape");
+      await panel(page).waitFor({ state: "detached" });
+      await page.waitForTimeout(200);
+      ok(await layers() === "page", `one snow layer: ${path} ${name} closed gives the page its snow back`);
+      const saw = await page.evaluate(() => window.__snow);
+      ok(saw.page && saw.heading === (latest.accent === "snow"), `one snow layer: ${path} ${name} both kinds were seen, one after the other`);
+      ok(saw.most === 1, `one snow layer: ${path} ${name} never two in one frame, saw ${saw.most}`);
+      await context.close();
+    }
+  },
 };
-for (const colour of ["paper", "ink", "sky", "dusk", "ocean", "sand"]) scenarios[`${colour} theme`] = async () => {
+for (const colour of ["paper", "ink", "sky", "dusk", "ocean", "sand", "christmas"]) scenarios[`${colour} theme`] = async () => {
   for (const theme of ["light", "dark"]) for (const [kind, viewport] of [["sheet", phone], ["panel", desktop]]) {
     const tag = `${colour} ${theme} ${kind}`;
     const { context, page } = await open({ viewport, deviceScaleFactor: shots ? 2 : 1, reducedMotion: shots ? "no-preference" : "reduce", keys: { ...returning, theme, "physcratic-colour": colour } });

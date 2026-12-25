@@ -1,6 +1,7 @@
 // Contrast and structure check for the solving screens in both themes at 375 and 1440. Run against a local build:
 //   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 node tests/solve-contrast.browser.mjs
-// SWEEP=1 adds every route in fixtures.sweep.routes and the widths 375, 390, 768 and 1440. Each page is also checked
+// COLOUR=christmas runs every page in that colour theme (any of paper, ink, sky, dusk, ocean, sand, christmas). Without it the default theme shows.
+// SCHEMES=light or SCHEMES=dark runs one of the two, and WIDTHS=375,390 only those widths, so a long sweep can be split. SWEEP=1 adds every route in fixtures.sweep.routes and the widths 375, 390, 768 and 1440. Each page is also checked
 // for one h1, heading order, sideways scroll, 44px tap targets, visible keyboard focus and, when
 // @axe-core/playwright can be loaded from AUTHORING_BROWSER_TOOLS, zero serious or critical axe issues.
 // AUTHORED_PROBLEM_ID adds the authored student page (needs the throwaway PostgreSQL, see C5 to C7).
@@ -158,7 +159,9 @@ const stages = [
 
 const sweep = Boolean(process.env.SWEEP);
 const sessionCookie = process.env.SESSION_COOKIE;
-const widths = sweep || sessionCookie ? fixtures.sweep.widths : fixtures.widths;
+const allWidths = sweep || sessionCookie ? fixtures.sweep.widths : fixtures.widths;
+const widths = process.env.WIDTHS ? allWidths.filter((width) => process.env.WIDTHS.split(",").includes(String(width))) : allWidths;
+assert.ok(widths.length, "WIDTHS matches none of the widths");
 if (sweep && !sessionCookie) {
   stages.push(["dashboard with the Welcome tour open", async (page) => { await page.goto(`${origin}/dashboard`, { waitUntil: "networkidle" }); await page.getByRole("button", { name: /^Help: Welcome to Physcratic/ }).click(); await page.locator("[data-tour-card]").waitFor(); await page.waitForTimeout(900); }]);
   stages.push(["beginner arena problem page with every hint open", async (page) => {
@@ -236,9 +239,10 @@ function record(stage, theme, width, fail, text) {
   grouped.set(key, entry);
 }
 try {
-  for (const theme of ["light", "dark"]) for (const width of widths) {
+  for (const theme of (process.env.SCHEMES ? process.env.SCHEMES.split(",") : ["light", "dark"])) for (const width of widths) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     await context.addInitScript((value) => { try { localStorage.setItem("theme", value); } catch {} }, theme);
+    if (process.env.COLOUR) await context.addInitScript((value) => { try { localStorage.setItem("physcratic-colour", value); } catch {} }, process.env.COLOUR);
     if (sessionCookie) { const [cookieName, ...cookieValue] = sessionCookie.split("="); await context.addCookies([{ name: cookieName, value: cookieValue.join("="), url: origin }]); }
     for (const [name, run] of stages) {
       const page = await context.newPage();

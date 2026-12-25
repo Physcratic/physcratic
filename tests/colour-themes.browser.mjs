@@ -1,5 +1,6 @@
 // The Colour and Effects groups of Appearance in real Chromium. Checks the theme is on the page before first paint, an unknown stored value shows Ocean,
 // the choice is kept on this device only and survives a reload, it works with Light and Dark, each preview shows its own theme, and axe is clean.
+// Christmas is the default until the end of 6 January 2027, checked with a set clock.
 // Effects: Subtle is the default, the choice survives a reload, and Off leaves a flat tinted tour card with no gradient and no glow.
 // Run: node --import tsx tests/colour-themes.browser.mjs   (AUTHORING_BROWSER_TOOLS and CHROMIUM_PATH optional)
 import axeSettle from "./axe-settle.cjs";
@@ -50,10 +51,13 @@ try {
     if (d) document.documentElement.classList.add("dark");
     document.body.append(probe); const v = getComputedStyle(probe).getPropertyValue("--primary").trim(); probe.remove(); return v;
   }, [colour, dark]);
-  const open = async (stored, width = 1000, scheme = "light", { effects, reducedMotion } = {}) => {
+  // Local times. The usual default is tested after the Christmas default has ended, so the result does not depend on the day it runs.
+  const inSeason = new Date(2026, 11, 26, 12), lastMoment = new Date(2027, 0, 6, 23, 59, 59), afterSeason = new Date(2027, 0, 7);
+  const open = async (stored, width = 1000, scheme = "light", { effects, reducedMotion, now = afterSeason } = {}) => {
     const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: reducedMotion ? "reduce" : "no-preference" });
     if (stored !== undefined) await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [colourStorageKey, stored]);
     if (effects !== undefined) await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [effectsStorageKey, effects]);
+    await context.clock.setFixedTime(now);
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(origin);
@@ -69,12 +73,34 @@ try {
     assert.equal(new Set(Object.values(expected)).size, themes.length, "every theme has its own main action");
     await context.close();
   }
-  for (const [stored, shown] of [[undefined, "ocean"], ["ink", "ink"], ["paper", "paper"], ["sky", "sky"], ["dusk", "dusk"], ["ocean", "ocean"], ["sand", "sand"], ["neon", "ocean"], ["", "ocean"], ["PAPER", "ocean"]]) {
+  for (const [stored, shown] of [[undefined, "ocean"], ["ink", "ink"], ["paper", "paper"], ["sky", "sky"], ["dusk", "dusk"], ["ocean", "ocean"], ["sand", "sand"], ["christmas", "christmas"], ["neon", "ocean"], ["", "ocean"], ["PAPER", "ocean"]]) {
     const { context, page } = await open(stored);
     const first = await page.evaluate(() => window.__first);
     assert.equal(first.colour, shown, `stored ${JSON.stringify(stored)} is on the page before first paint as ${shown}`);
     assert.equal(first.primary, expected[shown], `stored ${JSON.stringify(stored)} already uses the ${shown} main action at that moment`);
     assert.equal(await page.getByRole("radio", { name: new RegExp(`^${shown}$`, "i") }).isChecked(), true, `the ${shown} radio is checked`);
+    await context.close();
+  }
+
+  // The Christmas default: shown to anyone without a choice until the end of 6 January 2027, never saved by itself, and never over a choice.
+  for (const [now, shown] of [[inSeason, "christmas"], [lastMoment, "christmas"], [afterSeason, "ocean"]]) {
+    for (const stored of [undefined, "neon", ...themes]) {
+      const want = themes.includes(stored) ? stored : shown;
+      const { context, page } = await open(stored, 1000, "light", { now });
+      assert.equal(await page.evaluate(() => window.__first.colour), want, `${now.toDateString()} stored ${stored}: before first paint`);
+      assert.equal(await page.getByRole("radio", { name: label(want), exact: true }).isChecked(), true);
+      assert.equal(await page.evaluate((k) => localStorage.getItem(k), colourStorageKey), stored ?? null, "the default is never saved");
+      await context.close();
+    }
+  }
+  // Picking the default itself is a choice, so it is still there after the season. So is any other pick.
+  for (const pick of ["christmas", "ocean"]) {
+    const { context, page } = await open(undefined, 1000, "light", { now: inSeason });
+    await page.getByRole("radio", { name: label(pick), exact: true }).click();
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), colourStorageKey), pick);
+    await page.clock.setFixedTime(afterSeason);
+    await page.reload();
+    assert.equal(await page.evaluate(() => window.__first.colour), pick, `${pick} picked in the season is kept after it`);
     await context.close();
   }
 
@@ -152,6 +178,41 @@ try {
       assert.equal(bare(s.bannerShadow).replace(/[, ]/g, ""), "", `${scheme} ${c}: Off Solved note has no glow: ${s.bannerShadow}`);
     }
     await context.close();
+  }
+  // Christmas touches. The festive line and the snow layer follow the theme and Effects. The snow falls only with no reduced motion, and never moves under it.
+  {
+    const touches = (page) => page.evaluate(() => {
+      const snow = document.querySelector("[data-testid=christmas-snow]");
+      const line = getComputedStyle(document.documentElement, "::before");
+      const layer = (p) => { const s = getComputedStyle(snow, p); return s.animationName; };
+      return { snow: getComputedStyle(snow).display, near: layer("::before"), far: layer("::after"), line: line.content, lineHeight: line.height, lineImage: line.backgroundImage, ariaHidden: snow.getAttribute("aria-hidden"), pointer: getComputedStyle(snow).pointerEvents };
+    });
+    for (const scheme of ["light", "dark"]) {
+      const { context, page } = await open("christmas", 1000, scheme);
+      let t = await touches(page);
+      assert.equal(t.snow, "block", `${scheme}: the snow layer shows in Christmas with Effects Subtle`);
+      assert.equal(t.near, "christmas-snow-near"); assert.equal(t.far, "christmas-snow-far");
+      assert.equal(t.ariaHidden, "true"); assert.equal(t.pointer, "none");
+      assert.equal(t.lineHeight, "3px"); assert.match(t.lineImage, /linear-gradient/, `${scheme}: the festive line shows`);
+      await page.getByRole("radio", { name: "Off" }).check();
+      t = await touches(page);
+      assert.equal(t.snow, "none", `${scheme}: Effects Off removes the snow`); assert.equal(t.near, "none");
+      assert.ok(t.line === "none" || t.line === "normal", `${scheme}: Effects Off removes the festive line: ${t.line}`);
+      await context.close();
+    }
+    {
+      const { context, page } = await open("christmas", 1000, "light", { reducedMotion: true });
+      const t = await touches(page);
+      assert.equal(t.snow, "none", "reduced motion: no snow"); assert.equal(t.near, "none"); assert.equal(t.far, "none");
+      assert.equal(t.lineHeight, "3px", "reduced motion: the still festive line stays");
+      await context.close();
+    }
+    for (const colour of themes.filter((c) => c !== "christmas")) {
+      const { context, page } = await open(colour, 1000, "light");
+      const t = await touches(page);
+      assert.equal(t.snow, "none", `${colour}: no snow in the other themes`); assert.ok(t.line === "none" || t.line === "normal", `${colour}: no festive line`);
+      await context.close();
+    }
   }
   {
     // Nothing moves with reduced motion: the Solved note does not fade in and the tour card has no transition.

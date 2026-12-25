@@ -1,5 +1,6 @@
 import React from "react";
 import { Snowflake } from "lucide-react";
+import { SnowLayer } from "@/components/snow-layer";
 
 // left %, size px, drift px, fall seconds, wait seconds. Fixed numbers, so every showing is the same.
 const flakes = [
@@ -8,10 +9,11 @@ const flakes = [
   [73, 4, -8, 3.3, 0.3], [79, 5, 12, 3.7, 1], [85, 18, -16, 4.7, 0.7], [91, 4, 8, 3.2, 1.9], [96, 6, -12, 3.8, 0.5],
 ] as const;
 
-/** A pine green heading with a few seconds of snow over it and a drift along its lower edge. Reduced motion and Effects Off hide all of it (globals.css). */
+/** A pine green heading with a few seconds of snow over it and a drift along its lower edge. Reduced motion and Effects Off hide all of it (globals.css).
+ *  It is the site's one snow layer, so the Christmas theme's page snow stops while this is open. */
 export function Snow() {
   return (
-    <div aria-hidden="true" data-changelog-snow="" className="changelog-snow pointer-events-none absolute inset-0 overflow-hidden">
+    <SnowLayer>
       {flakes.map(([left, size, drift, fall, wait]) => (
         <span
           key={left}
@@ -24,6 +26,6 @@ export function Snow() {
       <svg viewBox="0 0 440 24" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-5 w-full fill-card">
         <path d="M0 13C36 3 70 5 108 12s70 8 110 0 74-11 116-3 72 8 106-1v16H0Z" />
       </svg>
-    </div>
+    </SnowLayer>
   );
 }

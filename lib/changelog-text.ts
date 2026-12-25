@@ -1,9 +1,10 @@
-/** The small markup of a release note: **bold**, *italic* and [words](/path). Anything else is plain text. */
+/** The small markup of a release note: **bold**, *italic* [words](/path) and {tree}. Anything else is plain text. */
 export type NotePart =
   | { kind: "text" | "strong" | "em"; text: string }
+  | { kind: "tree"; text: "" }
   | { kind: "link"; text: string; href: string };
 
-const markup = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g;
+const markup = /\{tree\} ?|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g;
 
 export function parseNote(source: string): NotePart[] {
   const parts: NotePart[] = [];
@@ -13,6 +14,7 @@ export function parseNote(source: string): NotePart[] {
     const [whole, strong, em, label, href] = match;
     if (strong !== undefined) parts.push({ kind: "strong", text: strong });
     else if (em !== undefined) parts.push({ kind: "em", text: em });
+    else if (label === undefined) parts.push({ kind: "tree", text: "" });
     else parts.push({ kind: "link", text: label, href });
     from = match.index + whole.length;
   }
