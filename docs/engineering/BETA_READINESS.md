@@ -1,3 +1,9 @@
+## Guides pages join the static sitemap and the llms files (25 December 2026)
+
+- **Change.** `/guides` and every available volume page (today `/guides/mathematical-prerequisites`) are indexable routes in `lib/seo/public-routes.ts`, generated from `availableEditions()` in `lib/guides/editions.ts`, so a new volume joins when its record becomes available. They flow into `/sitemap-static.xml`, `/llms.txt` (a Physics Guides section) and `/llms-full.txt`. Coming soon volumes stay out, as they are noindex. The hub lastmod is the latest volume date.
+- **Unchanged.** Discovery off behaviour and the `/llms*.txt` and sitemap cache headers (`lib/seo/discovery-off-cache.ts`), the four pinned manifests, `ci.yml`, and the Learn and Guides page components.
+- **Tests.** `lib/guides-editions.test.ts` checks the hub and every available volume are in the routes and both llms files, and that no coming soon volume is.
+
 ## Custom units for number answers (22 December 2026)
 
 - **Before.** Studio's Unit field already took any text, with the list as suggestions, and stored it in the key's `units` field. The community checker accepted only the exact same label from a fixed list, so any other unit always came back undecided. Students type the unit in a Units box, and no unit is shown beside the box. Arena and archive show a unit beside the box, and the student types only the number. Those checkers do not compare units and are unchanged.
@@ -20,6 +26,7 @@
 - **Shared components not changed.** Proposed fixes, for the owner: Button `sm` is the same 44 px as the default size, Button radius is 10 px against Card's 12 px, and CardHeader uses 6 px spacing, which is off the 4, 8, 16 scale.
 - **Tests.** `tests/guides.browser.mjs` now runs at 390, 768, 1280 and 1920 px. It checks the columns, the sticky left column, line length at 76 characters or less, one visible accent action (at the bottom of a phone screen), the progress panel, the marked current volume and chapter after a jump, and contrast in all twelve theme combinations. It passes without the fixture (3818 checks) and with it (4180 checks), lowest text contrast 4.61 to 1, Classical Mechanics in the volume list on its own page in Paper light.
 - **Checked.** Typecheck, zero warning lint, the copy rules and Guides unit tests, and the guest sweep with 0 failures, lowest text 4.65 to 1. The sweep first flagged the rail links at 20 px tall, so each link is now inline text whose stretched area opens the whole 44 px row, like the volume rows. The four package pins match before and after.
+
 
 ## Contrast fixes: Search problems label and text-primary text (22 December 2026)
 
