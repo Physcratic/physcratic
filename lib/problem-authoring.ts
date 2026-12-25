@@ -52,7 +52,7 @@ const variableSchema = z.strictObject({
   if ((v.assumptions.includes("positive") && v.max !== undefined && v.max <= 0) || (v.assumptions.includes("nonnegative") && v.max !== undefined && v.max < 0) || (v.assumptions.includes("nonzero") && v.min === 0 && v.max === 0)) ctx.addIssue({ code: "custom", message: "Empty variable domain" });
 });
 export const authoredKeySchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("numeric"), value: z.number().finite(), units: bounded(80), absTol: z.number().finite().nonnegative(), relTol: z.number().finite().nonnegative() }),
+  z.strictObject({ kind: z.literal("numeric"), value: z.number().finite(), units: bounded(80), absTol: z.number().finite().nonnegative(), relTol: z.number().finite().nonnegative(), hideUnit: z.literal(true).optional() }),
   z.strictObject({ kind: z.literal("expression"), expected: z.string().trim().min(1).max(180), variables: z.array(variableSchema).max(20).refine(v => new Set(v.map(x => x.name)).size === v.length, "Duplicate variables"), angleUnit: z.enum(["radians", "degrees"]), exclusions: z.array(z.string().min(1).max(180)).max(20) }),
   z.strictObject({ kind: z.literal("manual") }),
 ]);

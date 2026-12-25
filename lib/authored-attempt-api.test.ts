@@ -433,7 +433,40 @@ test(
           const modes = metadata.parts.map((p: { answerMode: string; symbols: string[] }) => [p.answerMode, p.symbols]);
           for (const [mode, symbols] of modes) assert.deepEqual(symbols, mode === "expression" ? ["x", "theta_0"] : [], mode);
           assert.ok(modes.some(([mode]: [string]) => mode === "expression"));
-          for (const part of metadata.parts) assert.deepEqual(Object.keys(part).sort(), ["answerMode", "attemptsRemaining", "attemptsUsed", "partId", "symbols"]);
+          for (const part of metadata.parts) assert.deepEqual(Object.keys(part).sort(), ["answerMode", "attemptsRemaining", "attemptsUsed", "partId", "symbols", "unit"]);
+          // A dimensionless number shows no unit, and only number parts have one.
+          for (const part of metadata.parts) assert.equal(part.unit, "", part.answerMode);
+          // The unit beside a number box: a custom unit and a unit from the list are shown, a hidden one is not.
+          // Only the unit text is sent, never the value, tolerances or the hide setting.
+          {
+            const doc = document(["numeric", "numeric", "numeric", "numeric"]);
+            const keys = [
+              { kind: "numeric", value: 31.4159, units: " deg ", absTol: 0.0271, relTol: 0.0314 },
+              { kind: "numeric", value: 31.4159, units: "deg", absTol: 0.0271, relTol: 0.0314, hideUnit: true },
+              { kind: "numeric", value: 31.4159, units: "m/s^2", absTol: 0.0271, relTol: 0.0314 },
+              { kind: "numeric", value: 31.4159, units: "m", absTol: 0.0271, relTol: 0.0314, hideUnit: true },
+            ] as const;
+            doc.privateParts.forEach((p, i) => { p.key = keys[i]; });
+            const created = await author("create", req(owner, doc));
+            assert.equal(created.status, 201, await created.clone().text());
+            const shown = await created.json();
+            await publish(owner, shown.problemId);
+            const info = await (await attempts("info", req(student), shown.problemId)).json();
+            const unitOf = (i: number) => info.parts.find((p: { partId: string }) => p.partId === doc.privateParts[i].partId).unit;
+            assert.deepEqual([0, 1, 2, 3].map(unitOf), ["deg", "", "m/s^2", ""]);
+            for (const secret of ["31.4159", "0.0271", "0.0314", "hideUnit", '"key"', '"value"'])
+              assert.equal(JSON.stringify(info).includes(secret), false, secret);
+            // Grading is unchanged by the setting: the hidden custom unit is still checked exactly.
+            const target = { problemId: shown.problemId as string, content: doc.content }, revision = { id: info.revisionId as string };
+            const graded = async (i: number, units: string) => {
+              await reset(student);
+              const r = await submit(student, target, revision, input(target, revision, i, { kind: "numeric", value: 31.4159, units }));
+              assert.equal(r.status, 201, await r.clone().text());
+              return (await r.json()).attempt;
+            };
+            assert.equal((await graded(1, "deg")).status, "correct");
+            assert.equal((await graded(1, "Deg")).reason, "units-mismatch");
+          }
           assert.equal(
             (await author("public", req(student), d.problemId)).status,
             200,

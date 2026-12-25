@@ -2,13 +2,16 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FeedbackLink } from "@/components/feedback-link";
-import { PdfReader } from "@/components/pdf/pdf-reader";
+import { ArrowUpRight, Download } from "lucide-react";
+import { MobileAction } from "@/components/guides/mobile-action";
+import { Rail, RailItem } from "@/components/guides/rail";
+import { VolumeReader } from "@/components/guides/volume-reader";
+import { asideArea, columnHeading, columns, mainArea, panel, primaryAction, quietLink, railArea, railSticky, secondaryAction } from "@/components/guides/styles";
+import { cn } from "@/lib/utils";
 import { GuidesCredit } from "@/components/guides/guides-credit";
 import { StatusLabel } from "@/components/guides/status-label";
-import { guidesLinkClass as linkClass } from "@/components/guides/series-intro";
 import {
   GUIDES_NAME,
-  coverageSentence,
   editionDescription,
   editionIndexable,
   editionPageTitle,
@@ -59,53 +62,107 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-/** Series link and volume number, then the title. The same on both kinds of page. */
-function VolumeHeading({ edition }: { edition: AvailableEdition | ComingSoonEdition }) {
+/** Series link and volume number, the title, then a short line and the status. Full width above the columns. */
+function VolumeHeader({ edition, lead }: { edition: AvailableEdition | ComingSoonEdition; lead?: string }) {
+  return (
+    <header className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <p className="text-sm text-muted-foreground">
+          <Link href={guidesPath()} className={quietLink}>{GUIDES_NAME}</Link>, {volumeLabel(edition)}
+        </p>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{edition.title}</h1>
+      </div>
+      {lead && <p className="max-w-prose text-lg">{lead}</p>}
+      <StatusLabel status={edition.status} />
+    </header>
+  );
+}
+
+/** Labels sit 4 px above their values. Groups are 16 px apart. */
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-sm text-muted-foreground">
-        <Link href={guidesPath()} className={linkClass}>{GUIDES_NAME}</Link>, {volumeLabel(edition)}
-      </p>
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{edition.title}</h1>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="font-medium">{children}</dd>
     </div>
   );
 }
 
-/** A coming soon volume: what it covers, its status and the way back to the series. No reader, file or form. */
+/** Practise and, for an available volume, report an error. */
+function MoreLinks({ edition }: { edition: AvailableEdition | ComingSoonEdition }) {
+  return (
+    <section aria-labelledby="next" className="flex flex-col gap-2">
+      <h2 id="next" className={columnHeading}>More on Physcratic</h2>
+      <ul className="flex flex-col">
+        {edition.status !== "available" && <li><Link href={guidesPath()} className={quietLink}>See all volumes</Link></li>}
+        <li><Link href="/problems" className={quietLink}>Practise on Physcratic</Link></li>
+        {edition.status === "available" && (
+          <li>
+            <FeedbackLink
+              variant="text"
+              label="Report an error in this volume"
+              errorRef={`guide ${edition.slug} ${edition.version}`}
+              className={cn(quietLink, "hover:text-accent-foreground")}
+            />
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * A coming soon volume in the same frame: every volume on the left with this one marked, what it covers in the
+ * middle, and the details, the main action (reading the first volume that is out), the credit and practice on the
+ * right. No reader, file or form.
+ */
 function ComingSoonPage({ edition }: { edition: ComingSoonEdition }) {
   const first = firstAvailableEdition();
+  const editions = guideEditions();
   return (
-    <article className="flex flex-col gap-8" data-coming-soon="">
-      <header className="flex flex-col gap-4">
-        <VolumeHeading edition={edition} />
-        <StatusLabel status={edition.status} />
-        <p className="text-muted-foreground">{edition.topics}</p>
-      </header>
-
-      <section aria-labelledby="covers" className="flex flex-col gap-4 rounded-lg border border-dashed bg-muted/40 p-4 sm:p-6">
-        <h2 id="covers" className="text-xl font-semibold tracking-tight">What this volume covers</h2>
-        <p className="max-w-prose text-lg">{coverageSentence(edition)}</p>
-        <p className="max-w-prose text-muted-foreground">
-          It is not out yet. When it is, this page will have the reader and a free PDF download.
-        </p>
-      </section>
-
-      <GuidesCredit />
-
-      <section aria-labelledby="next" className="flex flex-col gap-2">
-        <h2 id="next" className="text-xl font-semibold tracking-tight">Other volumes and practice</h2>
-        <ul className="flex flex-col">
+    <article data-wide="" data-coming-soon="" className="flex flex-col gap-8">
+      <VolumeHeader edition={edition} />
+      <div className={columns}>
+        <div data-area="rail" className={railArea}>
+          <div className={railSticky}>
+            <Rail title="Volumes" count={editions.length}>
+              <ol data-volume-rail="" className="flex flex-col gap-1">
+                {editions.map((volume) => (
+                  <RailItem
+                    key={volume.slug}
+                    number={volume.number}
+                    href={guidesPath(volume.slug)}
+                    title={volume.title}
+                    detail={volume.status === "available" ? "Available" : "Coming soon"}
+                    current={volume.slug === edition.slug}
+                    currentKind="page"
+                  />
+                ))}
+              </ol>
+            </Rail>
+          </div>
+        </div>
+        <section data-area="main" aria-labelledby="covers" className={cn(mainArea, panel, "flex flex-col gap-4 self-start border-dashed bg-muted/40")}>
+          <h2 id="covers" className="text-2xl font-semibold tracking-tight">What this volume covers</h2>
+          <p className="max-w-prose text-lg">{edition.topics}</p>
+        </section>
+        <div data-area="aside" className={cn(asideArea, "flex flex-col gap-8")}>
           {first && (
-            <li>
-              <Link href={guidesPath(first.slug)} className={linkClass}>
-                Read {volumeLabel(first)}, {first.title}
-              </Link>
-            </li>
+            <Link href={guidesPath(first.slug)} data-control="" className={cn(primaryAction, "hidden w-full sm:inline-flex")}>
+              Read {volumeLabel(first)}
+              <span className="sr-only">, {first.title}</span>
+            </Link>
           )}
-          <li><Link href={guidesPath()} className={linkClass}>See all volumes</Link></li>
-          <li><Link href="/problems" className={linkClass}>Practise on Physcratic</Link></li>
-        </ul>
-      </section>
+          <GuidesCredit />
+          <MoreLinks edition={edition} />
+        </div>
+      </div>
+      {first && (
+        <MobileAction href={guidesPath(first.slug)}>
+          Read {volumeLabel(first)}
+          <span className="sr-only">, {first.title}</span>
+        </MobileAction>
+      )}
     </article>
   );
 }
@@ -114,86 +171,51 @@ export default async function EditionPage({ params }: { params: Params }) {
   const edition = findEdition((await params).slug);
   if (!edition) notFound();
   if (edition.status !== "available") return <ComingSoonPage edition={edition} />;
-  return (
-    <article className="flex flex-col gap-8">
-      <header className="flex flex-col gap-4">
-        <VolumeHeading edition={edition} />
-        <p className="text-muted-foreground">{edition.topics}</p>
-        <p className="max-w-prose text-lg">{edition.summary}</p>
-        <dl className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/40 p-4 text-sm sm:grid-cols-4">
-          <div className="flex flex-col gap-1">
-            <dt className="text-muted-foreground">Status</dt>
-            <dd><StatusLabel status={edition.status} /></dd>
-          </div>
-          <div className="flex flex-col gap-1">
-            <dt className="text-muted-foreground">Version</dt>
-            <dd className="font-medium">{edition.version}</dd>
-          </div>
-          <div className="flex flex-col gap-1">
-            <dt className="text-muted-foreground">Updated</dt>
-            <dd className="font-medium"><time dateTime={edition.updated}>{formatGuideDate(edition.updated)}</time></dd>
-          </div>
-          <div className="flex flex-col gap-1">
-            <dt className="text-muted-foreground">Size</dt>
-            <dd className="font-medium">{edition.pages} pages, {formatBytes(edition.bytes)}</dd>
-          </div>
+  const aside = (
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="details" className={cn(panel, "flex flex-col gap-4")}>
+        <h2 id="details" className={columnHeading}>Details</h2>
+        <dl className="grid grid-cols-2 gap-4">
+          <Detail label="Version">{edition.version}</Detail>
+          <Detail label="Updated"><time dateTime={edition.updated}>{formatGuideDate(edition.updated)}</time></Detail>
+          <Detail label="Pages">{edition.pages}</Detail>
+          <Detail label="Size">{formatBytes(edition.bytes)}</Detail>
         </dl>
-      </header>
-
-      <PdfReader
-        file={edition.pdf}
-        label={edition.title}
-        chapters={edition.chapters}
-        pages={edition.pages}
-        syncHash
-        downloadIsPrimary
-        mobileBar
-      />
-
-      {edition.chapters.length > 0 && (
-        <section aria-labelledby="chapters" className="flex flex-col gap-4">
-          <h2 id="chapters" className="text-xl font-semibold tracking-tight">Chapters</h2>
-          <ol className="flex flex-col gap-1">
-            {edition.chapters.map((chapter, index) => (
-              <li key={`${chapter.page}-${chapter.title}`} className="flex flex-wrap items-center gap-x-2">
-                <span className="text-muted-foreground tabular-nums">{index + 1}.</span>
-                <a href={`#page=${chapter.page}`} className={linkClass}>{chapter.title}</a>
-                <span className="text-sm text-muted-foreground">page {chapter.page}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <section aria-labelledby="audience" className="flex flex-col gap-4">
-        <h2 id="audience" className="text-xl font-semibold tracking-tight">Who it is for</h2>
-        <p className="max-w-prose">{edition.audience}</p>
+        <div className="flex flex-col gap-2">
+          {/* On a phone Download PDF is in the bar at the bottom of the screen. */}
+          <a href={edition.pdf} download data-control="" className={cn(primaryAction, "hidden w-full sm:inline-flex")}>
+            <Download aria-hidden="true" />
+            Download PDF
+          </a>
+          <a href={`${edition.pdf}#page=1`} target="_blank" rel="noopener noreferrer" data-control="" className={cn(secondaryAction, "w-full")}>
+            <ArrowUpRight aria-hidden="true" />
+            Open PDF
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </section>
+      <section aria-labelledby="audience" className="flex flex-col gap-2">
+        <h2 id="audience" className={columnHeading}>Who it is for</h2>
+        <p className="max-w-prose text-sm">{edition.audience}</p>
         {edition.prerequisites.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <h3 className="font-semibold">What to know first</h3>
-            <ul className="flex list-disc flex-col gap-1 pl-6">
+          <div className="flex flex-col gap-1 pt-2">
+            <h3 className="text-sm font-semibold">What to know first</h3>
+            <ul className="flex list-disc flex-col gap-1 pl-6 text-sm">
               {edition.prerequisites.map((item) => <li key={item}>{item}</li>)}
             </ul>
           </div>
         )}
       </section>
-
       <GuidesCredit />
-
-      <section aria-labelledby="next" className="flex flex-col gap-2">
-        <h2 id="next" className="text-xl font-semibold tracking-tight">Practise and report</h2>
-        <ul className="flex flex-col">
-          <li><Link href="/problems" className={linkClass}>Practise on Physcratic</Link></li>
-          <li>
-            <FeedbackLink
-              variant="text"
-              label="Report an error in this volume"
-              errorRef={`guide ${edition.slug} ${edition.version}`}
-              className="inline-flex min-h-11 items-center text-accent-foreground"
-            />
-          </li>
-        </ul>
-      </section>
+      <MoreLinks edition={edition} />
+    </div>
+  );
+  return (
+    <article data-wide="" className="flex flex-col gap-8">
+      <VolumeHeader edition={edition} lead={edition.summary} />
+      <div className={columns}>
+        <VolumeReader file={edition.pdf} label={edition.title} chapters={edition.chapters} pages={edition.pages} aside={aside} />
+      </div>
     </article>
   );
 }

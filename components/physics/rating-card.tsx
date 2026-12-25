@@ -163,11 +163,11 @@ export function RatingCard({
             <TrendingUp
               className={cn(
                 "size-4",
-                horizontal ? "text-rating" : "text-primary",
+                horizontal ? "text-rating" : "text-foreground",
               )}
               aria-hidden="true"
             />
-            <span className={horizontal ? "text-rating" : "text-primary"}>
+            <span className={horizontal ? "text-rating" : "text-foreground"}>
               +{gain}
             </span>
             <span>

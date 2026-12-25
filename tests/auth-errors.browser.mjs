@@ -8,7 +8,7 @@ import { readFile, mkdtemp } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join, basename } from "node:path";
 import { tmpdir } from "node:os";
-import { SIGN_IN_MESSAGES, SIGN_UP_MESSAGES, VERIFICATION_MESSAGES } from "../lib/auth-form-errors.ts";
+import { SIGN_IN_MESSAGES, SIGN_OUT_MESSAGES, SIGN_UP_MESSAGES, VERIFICATION_MESSAGES } from "../lib/auth-form-errors.ts";
 const require = createRequire(import.meta.url);
 const tools = process.env.AUTHORING_BROWSER_TOOLS ? createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, "package.json")) : require;
 const { chromium } = tools("playwright");
@@ -64,6 +64,7 @@ try {
     ["rate limited", json(429, { message: "Too many requests. Please try again later." }), SIGN_IN_MESSAGES["rate-limited"].text],
     ["server error", json(500, { message: "Internal Server Error" }), SIGN_IN_MESSAGES.server.text],
     ["service unavailable", json(503, {}), SIGN_IN_MESSAGES.server.text],
+    ["gateway timeout", json(504, {}), SIGN_IN_MESSAGES.timeout.text],
     ["offline", abort, SIGN_IN_MESSAGES.offline.text],
   ];
   for (const [name, reply, expected] of signIn) {
@@ -104,6 +105,7 @@ try {
     ["CAPTCHA did not load", json(200, {}), { captcha: "blocked" }, SIGN_UP_MESSAGES["captcha-unavailable"].text],
     ["CAPTCHA check down on the server", json(500, { code: "CAPTCHA_UNAVAILABLE" }), {}, SIGN_UP_MESSAGES.server.text],
     ["server error", json(503, {}), {}, SIGN_UP_MESSAGES.server.text],
+    ["gateway timeout", json(504, {}), {}, SIGN_UP_MESSAGES.timeout.text],
     ["offline", abort, {}, SIGN_UP_MESSAGES.offline.text],
     ["offline before the CAPTCHA loads", json(200, {}), { captcha: "blocked", offline: true }, SIGN_UP_MESSAGES.offline.text],
     ["other refusal", json(400, { code: "INVALID_EMAIL" }), {}, SIGN_UP_MESSAGES.details.text],
@@ -112,6 +114,35 @@ try {
     const text = await failure("/sign-up", "sign-up/email", reply, options);
     assert.ok(text.includes(expected), `sign up, ${name}: ${text}`);
     checks.push(`sign up ${name}`);
+  }
+  // Sign out names its cause in words, in an alert. The top bar version must fit the 72px bar between 640 and 1023px.
+  const user = { session: { id: "s", userId: "u", expiresAt: "2999-01-01T00:00:00.000Z", token: "t" }, user: { id: "u", name: "Ada", email: "student@example.test", emailVerified: true } };
+  const signOut = [
+    ["offline", abort, SIGN_OUT_MESSAGES.offline],
+    ["rate limited", json(429, {}), SIGN_OUT_MESSAGES["rate-limited"]],
+    ["gateway timeout", json(504, {}), SIGN_OUT_MESSAGES.timeout],
+    ["server error", json(500, { message: "PRIVATE stack" }), SIGN_OUT_MESSAGES.server],
+    ["other refusal", json(403, { code: "INVALID_ORIGIN", message: "Invalid origin" }), SIGN_OUT_MESSAGES.other],
+  ];
+  for (const width of [640, 768, 1024]) for (const [name, reply, expected] of signOut) {
+    const context = await browser.newContext({ viewport: { width, height: 600 } });
+    const page = await context.newPage();
+    await page.route("**/api/auth/get-session**", json(200, user));
+    await page.route("**/api/auth/sign-out", reply);
+    await page.goto(`${origin}/account-nav?narrow=1`);
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    const alert = page.getByRole("alert");
+    await alert.waitFor();
+    const text = (await alert.textContent()) ?? "";
+    assert.equal(text, expected, `sign out ${name} at ${width}px`);
+    assert.doesNotMatch(text, /Failed to fetch|PRIVATE|Invalid origin|Sign out failed\. Try again\./);
+    await page.getByRole("button", { name: "Retry sign out", exact: true }).waitFor();
+    const box = await alert.boundingBox();
+    assert.ok(box && box.height <= 56, `sign out ${name} at ${width}px is at most three lines: ${box?.height}`);
+    const bar = await page.locator("header").boundingBox();
+    assert.equal(bar?.height, 72, `the bar keeps its height at ${width}px`);
+    await context.close();
+    checks.push(`sign out ${name} at ${width}px`);
   }
   console.log(`PASS auth errors: ${checks.length} causes, each with its own words in an alert. ${checks.join(", ")}.`);
 } finally {

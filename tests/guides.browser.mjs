@@ -1,8 +1,10 @@
 // Physcratic Physics Guides on a local production build, no database:
 //   PHYSCRATIC_GUIDES_FIXTURE=1 pnpm build && pnpm exec next start -p 3100 -H 127.0.0.1
 //   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 GUIDES_FIXTURE=1 SHOT_DIR=/some/dir node --import tsx tests/guides.browser.mjs
-// At 390 and 1280 in light and dark, on the hub, the Learn hub, every volume page (a coming soon volume is a noindex
-// preview with no file) and (with GUIDES_FIXTURE=1) the fixture edition page:
+// At 390, 768, 1280 and 1920 in light and dark, on the hub, the Learn hub, every volume page (a coming soon volume is a
+// noindex preview with no file) and (with GUIDES_FIXTURE=1) the fixture edition page: one column on a phone, two from
+// 768 and three from 1280, a sticky left column, running text no wider than about 75 characters, the one main action
+// (at the bottom of a phone screen), and also:
 // one h1, no sideways scroll, every control at least 44 by 44, links coloured and underlined, keyboard focus visible
 // and axe with zero violations. Text contrast of at least 4.5 to 1 on /learn, /guides, one coming soon preview and every
 // released volume page, the credit link included, in every colour theme, light and dark. On the 150 page fixture: page jump, chapter jump, arrow keys, chapter links and the
@@ -28,7 +30,7 @@ if (shotDir) mkdirSync(shotDir, { recursive: true });
 const fixtureDir = new URL("./fixtures/guides/fixture-edition/", import.meta.url);
 const FIXTURE = "/guides/fixture-edition";
 const PDF = `${FIXTURE}/fixture-handout-v0.1.pdf`;
-const { guideEditions, nextEdition, coverageSentence, editionPageTitle } = await import("../lib/guides/editions.ts");
+const { guideEditions, nextEdition, editionPageTitle } = await import("../lib/guides/editions.ts");
 // The same data the server built with: the real editions, plus the fixture only in a flagged build.
 const env = withFixture ? { PHYSCRATIC_GUIDES_FIXTURE: "1" } : {};
 const editions = guideEditions(env);
@@ -50,7 +52,8 @@ function audit() {
   const controls = [...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, summary, [tabindex='0']")].filter(visible);
   // A stretched link's ::after covers its card, so the card is the tap target.
   const target = (el) => (getComputedStyle(el, "::after").position === "absolute" && el.offsetParent ? el.offsetParent : el).getBoundingClientRect();
-  const small = controls.filter((el) => { const r = target(el); return r.height < 43.5 || r.width < 43.5; })
+  // A link inside a sentence is exempt, as in the sweep.
+  const small = controls.filter((el) => !(el.tagName === "A" && getComputedStyle(el).display === "inline" && el.closest("p"))).filter((el) => { const r = target(el); return r.height < 43.5 || r.width < 43.5; })
     .map((el) => `${el.tagName} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
   const plain = [...document.querySelectorAll("main a[href]")].filter(visible).filter((a) => !a.hasAttribute("data-control"))
     .filter((a) => !getComputedStyle(a).textDecorationLine.includes("underline"))
@@ -136,6 +139,61 @@ async function credit(page, tag) {
   ok(look.underline && look.coloured && look.w >= 44 && look.h >= 44, `${tag}: credit link coloured, underlined and 44 by 44 (${JSON.stringify(look)})`);
 }
 
+/** The series progress panel: the count in words, the next volume, and a bar per volume. */
+async function progress(page, tag) {
+  const panel = page.locator("main [data-series-progress]");
+  ok(await panel.count() === 1, `${tag}: one series progress panel`);
+  const text = oneLine(await panel.innerText());
+  ok(text.includes(`${available.length} of ${editions.length} volumes out`), `${tag}: progress in words, found ${text}`);
+  ok(!/\bNext\b|comes next|out now/.test(text), `${tag}: no next volume line, found ${text}`);
+  ok(await panel.locator("ol[aria-hidden] > li").count() === editions.length, `${tag}: one bar per volume`);
+}
+
+/**
+ * The chapter list on a released volume: from 768 px, one row per chapter, the current one marked by aria-current, a
+ * bar and bold text as well as a tint. On a phone the reader's own chapter jump stands in for it.
+ */
+async function chapterRail(page, tag, width, edition) {
+  const rail = page.locator("main [data-chapter-rail]");
+  if (width < 768) {
+    ok(!(await rail.isVisible()), `${tag}: no chapter list on a phone`);
+    ok(await page.getByLabel("Chapter", { exact: true }).isVisible(), `${tag}: chapter jump in the reader on a phone`);
+    return;
+  }
+  ok(await rail.isVisible() && await rail.locator("li").count() === edition.chapters.length, `${tag}: one row per chapter`);
+  ok(!(await page.getByLabel("Chapter", { exact: true }).isVisible()), `${tag}: no second chapter jump beside the list`);
+  const marked = await rail.locator("li[data-current]").count();
+  ok(marked <= 1, `${tag}: at most one current chapter`);
+}
+
+const DEVNOTE = "Hi guys, we hope you enjoy our notes. Each volume takes some time to release, because we're splitting the work of retyping the notes from our training camps and IPhO preparation into LaTeX. This is our first pre-release, so some wording may be a bit awkward and some parts may not be explained as well as they could be. We really appreciate any feedback, reports and suggestions through the Feedback link. Good luck grinding! A little note: we still highly recommend seeking out more problems beyond the ones in the PDF, as these are relatively simple.";
+
+/**
+ * The team's note on /learn: the exact text, signed Team Physcratic, under series progress in the left column from
+ * 768 px and after the volume list on a phone. Feedback links to the feedback form. Plain text, not a panel or a
+ * button, and nothing closes it.
+ */
+async function devnote(page, tag, width) {
+  const notes = page.locator("main [data-devnote]").filter({ visible: true });
+  ok(await notes.count() === 1, `${tag}: one visible devnote`);
+  const note = notes.first();
+  // The visible text, without the screen reader note on the Feedback link.
+  const text = oneLine(await note.evaluate((el) => { const copy = el.cloneNode(true); copy.querySelectorAll(".sr-only").forEach((n) => n.remove()); return copy.textContent; })).trim();
+  ok(text.includes(DEVNOTE), `${tag}: devnote text exact, found ${text}`);
+  ok(text.startsWith("Team Physcratic devnotes") && text.endsWith("Team Physcratic"), `${tag}: devnote titled and signed`);
+  const link = note.getByRole("link", { name: /^Feedback/ });
+  ok(await link.count() === 1 && (await link.getAttribute("href")).startsWith("https://feedback.invalid/form"), `${tag}: Feedback links to the feedback form`);
+  ok(await note.locator("button, [role=dialog]").count() === 0, `${tag}: nothing to dismiss`);
+  const where = await note.evaluate((el) => ({ rail: Boolean(el.closest('[data-area="rail"]')), afterList: Boolean(el.closest('[data-area="main"]')) && Boolean(el.compareDocumentPosition(document.querySelector("main [data-volume-list]")) & Node.DOCUMENT_POSITION_PRECEDING), border: getComputedStyle(el).borderTopWidth, bg: getComputedStyle(el).backgroundColor }));
+  if (width >= 768) ok(where.rail, `${tag}: devnote in the left column`);
+  else ok(where.afterList, `${tag}: devnote after the volume list on a phone`);
+  ok(where.border === "0px" && where.bg === "rgba(0, 0, 0, 0)", `${tag}: devnote is not a card ${JSON.stringify(where)}`);
+}
+
+async function current(page) {
+  return page.locator("main [data-chapter-rail] li[data-current]").evaluate((li) => ({ weight: Number(getComputedStyle(li).fontWeight), bar: getComputedStyle(li, "::before").width, current: li.querySelector("a").getAttribute("aria-current"), text: li.textContent }));
+}
+
 async function common(page, tag, theme) {
   ok(await page.getByRole("heading", { level: 1 }).count() === 1, `${tag}: one h1`);
   ok(await page.locator("html.dark").count() === (theme === "dark" ? 1 : 0), `${tag}: theme is ${theme}`);
@@ -155,15 +213,16 @@ async function rendered(page, number) {
   ok(await page.getByText(`Page ${number} of 150`, { exact: true }).first().isVisible(), `status shows page ${number}`);
 }
 
-/** One card per volume in order, each a link to its page, with its number, title, topics and status in words. */
+/** One row per volume in order, each a link to its page, with its number, title, topics and status in words. */
 async function cards(page, tag, download) {
   const items = page.locator("main [data-volume-list] > li");
-  ok(await items.count() === editions.length, `${tag}: one card per volume`);
+  ok(await items.count() === editions.length, `${tag}: one row per volume`);
   for (const [index, edition] of editions.entries()) {
     const card = items.nth(index);
     const text = oneLine(await card.innerText());
-    ok(text.includes(`Volume ${edition.number}`) && text.includes(edition.title) && text.includes(edition.topics), `${tag}: card ${index + 1} is Volume ${edition.number}, ${edition.title}`);
+    ok(text.includes(`Volume ${edition.number}`) && text.includes(edition.title) && text.includes(edition.topics), `${tag}: row ${index + 1} is Volume ${edition.number}, ${edition.title}`);
     ok(text.includes(edition.status === "available" ? "Available" : "Coming soon"), `${tag}: ${edition.title} status in words`);
+    ok(await card.locator(`[data-status="${edition.status}"] svg`).count() === 1, `${tag}: ${edition.title} status has its own icon`);
     ok(await card.locator(`a[href="/guides/${edition.slug}"]`).count() === 1, `${tag}: ${edition.title} links its page`);
     const links = edition.status === "available" && download ? 2 : 1;
     ok(await card.locator("a").count() === links, `${tag}: ${edition.title} has ${links} link${links > 1 ? "s" : ""}`);
@@ -171,14 +230,54 @@ async function cards(page, tag, download) {
   }
 }
 
-/** The one main action, in the accent colour: read the first available volume. */
-async function mainAction(page, tag) {
-  const buttons = page.locator("main [data-series-intro] a.bg-primary");
-  if (!firstAvailable) { ok(await buttons.count() === 0, `${tag}: no main action before a volume is out`); return; }
-  ok(await buttons.count() === 1, `${tag}: one main action`);
-  ok(await buttons.getAttribute("href") === `/guides/${firstAvailable.slug}`, `${tag}: main action reads Volume ${firstAvailable.number}`);
-  ok(oneLine(await buttons.innerText()).startsWith(`Read Volume ${firstAvailable.number}`), `${tag}: main action label`);
-  ok(await page.locator("main .bg-primary").count() === 1, `${tag}: no other solid accent area on the page`);
+/**
+ * Exactly one visible action in the accent colour, with this href and label. Below 640 px it sits in the bar fixed to
+ * the bottom of the screen.
+ */
+async function mainAction(page, tag, width, href, label) {
+  const accents = await page.evaluate(() => [...document.querySelectorAll("main .bg-primary")].filter((el) => {
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== "hidden";
+  }).map((el) => ({ href: el.getAttribute("href"), text: el.textContent.replace(/\s+/g, " ").trim(), bar: Boolean(el.closest("[data-mobile-bar]")), fixed: el.closest("[data-mobile-bar]") ? getComputedStyle(el.closest("[data-mobile-bar]")).position : null, bottom: el.closest("[data-mobile-bar]")?.getBoundingClientRect().bottom ?? null, h: el.getBoundingClientRect().height })));
+  if (!href) { ok(accents.length === 0, `${tag}: no main action`); return; }
+  ok(accents.length === 1, `${tag}: one visible accent action, found ${JSON.stringify(accents)}`);
+  const [action] = accents;
+  ok(action.href?.startsWith(href) && action.text.startsWith(label), `${tag}: main action is ${label}, found ${action.text} ${action.href}`);
+  ok(action.h >= 44, `${tag}: main action is 44 px tall`);
+  if (width < 640) ok(action.bar && action.fixed === "fixed" && Math.abs(action.bottom - 844) < 1, `${tag}: main action at the bottom of a phone screen`);
+  else ok(!action.bar, `${tag}: main action in the page from 640 px`);
+}
+
+/** Column layout from the data-area markers: one column on a phone, two from 768, three from 1280. */
+async function layout(page, tag, width) {
+  const box = await page.evaluate(() => Object.fromEntries(["rail", "main", "aside"].map((area) => {
+    const el = document.querySelector(`main [data-area="${area}"]`);
+    if (!el) return [area, null];
+    const r = el.getBoundingClientRect();
+    return [area, { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top + scrollY), bottom: Math.round(r.bottom + scrollY), width: Math.round(r.width) }];
+  })));
+  const { rail, main, aside } = box;
+  ok(rail && main && aside, `${tag}: three areas`);
+  const near = (a, b) => Math.abs(a - b) <= 1;
+  if (width < 768) {
+    ok(near(rail.left, main.left) && near(main.left, aside.left), `${tag}: one column ${JSON.stringify(box)}`);
+  } else if (width < 1280) {
+    ok(rail.right < main.left && near(main.left, aside.left) && aside.top >= main.bottom, `${tag}: two columns, the right column under the main one ${JSON.stringify(box)}`);
+  } else {
+    ok(rail.right < main.left && main.right < aside.left && Math.abs(rail.top - main.top) < 2 && Math.abs(main.top - aside.top) < 2, `${tag}: three columns ${JSON.stringify(box)}`);
+  }
+  if (width >= 1920) ok(main.width >= 900, `${tag}: the main column uses the width, ${main.width} px`);
+  if (width >= 768) {
+    const sticky = await page.evaluate(() => [...document.querySelectorAll('main [data-area="rail"] *')].some((el) => getComputedStyle(el).position === "sticky"));
+    ok(sticky, `${tag}: the left column is sticky`);
+  }
+  // Running text stays at a readable line length, even in the widest layout.
+  const wide = await page.evaluate(() => {
+    const zero = (el) => { const c = document.createElement("canvas").getContext("2d"); c.font = getComputedStyle(el).font; return c.measureText("0").width; };
+    return [...document.querySelectorAll("main p, main li > p, main dd")].filter((el) => el.textContent.trim().length > 90 && el.getBoundingClientRect().width > 0)
+      .map((el) => ({ text: el.textContent.trim().slice(0, 30), ch: Math.round(el.getBoundingClientRect().width / zero(el)) })).filter((row) => row.ch > 76);
+  });
+  ok(wide.length === 0, `${tag}: running text wider than 76 characters: ${JSON.stringify(wide)}`);
 }
 
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
@@ -216,7 +315,7 @@ try {
     await context.close();
   }
 
-  for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
+  for (const theme of ["light", "dark"]) for (const width of [390, 768, 1280, 1920]) {
     const context = await browser.newContext({ viewport: { width, height: 844 } });
     await context.addInitScript((value) => { try { localStorage.setItem("theme", value); } catch {} }, theme);
     await context.route(`${origin}${FIXTURE}/*`, async (route) => {
@@ -238,8 +337,10 @@ try {
     ok((await page.goto(`${origin}/guides`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
     ok(oneLine(await page.getByRole("heading", { level: 1 }).innerText()) === "Physcratic Physics Guides", `${tag}: h1 is the series name`);
     await cards(page, tag, true);
-    ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === available.length, `${tag}: Download PDF only on an available card`);
-    await mainAction(page, tag);
+    ok(await page.locator("main").getByRole("link", { name: /Download PDF/ }).count() === available.length, `${tag}: Download PDF only on an available row`);
+    await mainAction(page, tag, width, firstAvailable && `/guides/${firstAvailable.slug}`, firstAvailable && `Read Volume ${firstAvailable.number}`);
+    await layout(page, tag, width);
+    await progress(page, tag);
     await credit(page, tag);
     await common(page, tag, theme);
     await shot("guides-hub");
@@ -248,17 +349,19 @@ try {
     tag = `learn ${width} ${theme}`;
     ok((await page.goto(`${origin}/learn`, { waitUntil: "networkidle" })).status() === 200, `${tag}: status`);
     const headings = await page.locator("main h2").allInnerTexts();
-    ok(headings[0] === "Physcratic Physics Guides" && headings.includes("Olympiad preparation") && headings.includes("Using Physcratic"), `${tag}: series first, then the article groups, found ${headings.join(", ")}`);
+    ok(headings[0] === "Series progress" && headings[1] === "Physcratic Physics Guides" && headings.includes("Olympiad preparation") && headings.includes("Using Physcratic"), `${tag}: progress, then the series, then the article groups, found ${headings.join(", ")}`);
     ok(headings.indexOf("Olympiad preparation") < headings.indexOf("Using Physcratic"), `${tag}: group order`);
-    const series = page.locator('main section[aria-labelledby="physcratic-physics-guides"]');
-    ok(await series.locator('a[href="/guides"]').count() === 1, `${tag}: series links to /guides`);
-    ok(await series.locator('a[href="/coaching#tutors"]').count() === 1, `${tag}: series credit links to the coaches`);
-    const panel = oneLine(await series.innerText());
-    ok(panel.includes("from the basics to IPhO level") && panel.includes(`${editions.length === 8 ? "eight" : ""} numbered volumes`.trim()) && panel.includes("IPhO medallists of team Physcratic"), `${tag}: series explained`);
-    if (upcoming) ok(panel.includes(`Volume ${upcoming.number}, ${upcoming.title}, comes next.`), `${tag}: panel names the next volume`);
-    else ok(!panel.includes("comes next"), `${tag}: no next volume once all are out`);
+    const learnText = oneLine(await page.locator("main").innerText());
+    ok(learnText.includes("Free physics handouts from the basics to IPhO level."), `${tag}: one line under Learn`);
+    ok(!/numbered volumes|then articles on olympiad preparation/.test(learnText), `${tag}: removed phrases stay removed`);
+    await devnote(page, tag, width);
+    await progress(page, tag);
+    const rail = page.locator("main [data-series-progress]");
+    ok(oneLine(await rail.innerText()).includes("IPhO medallists of team Physcratic") && await rail.locator('a[href="/coaching#tutors"]').count() === 1, `${tag}: credit line links to the coaches`);
+    ok(await page.locator('main [data-area="aside"] section[aria-labelledby="olympiad-preparation"]').count() === 1 && await page.locator('main [data-area="aside"] section[aria-labelledby="using-physcratic"]').count() === 1, `${tag}: articles in the right column`);
     await cards(page, tag, false);
-    await mainAction(page, tag);
+    await mainAction(page, tag, width, firstAvailable && `/guides/${firstAvailable.slug}`, firstAvailable && `Read Volume ${firstAvailable.number}`);
+    await layout(page, tag, width);
     ok(!(await page.locator("main").innerText()).includes("Physcratic does not run these olympiads"), `${tag}: no olympiad disclaimer`);
     const product = await page.locator('section[aria-labelledby="using-physcratic"] h3').allInnerTexts();
     ok(product.includes("How to use Physcratic"), `${tag}: product articles under Using Physcratic`);
@@ -267,7 +370,7 @@ try {
     await shot("learn-hub");
 
     // Header link.
-    if (width === 1280) ok(await page.locator('header a[href="/guides"]').isVisible(), `${tag}: Guides in the header`);
+    if (width >= 640) ok(await page.locator('header a[href="/guides"]').isVisible(), `${tag}: Guides in the header`);
     else {
       await page.getByRole("button", { name: "Menu" }).click();
       ok(await page.getByRole("dialog").getByRole("link", { name: "Guides" }).isVisible(), `${tag}: Guides in the menu`);
@@ -289,12 +392,26 @@ try {
       ok(await page.title() === `${editionPageTitle(edition)} | Physcratic`, `${tag}: page title`);
       ok(await page.locator('meta[name="robots"]').getAttribute("content") === "noindex, follow", `${tag}: noindex`);
       const text = oneLine(await page.locator("main").innerText());
-      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.topics, "What this volume covers", coverageSentence(edition), "Coming soon"]) ok(text.includes(part), `${tag}: shows ${part}`);
-      ok(await page.locator('main [data-status="coming-soon"] svg').count() === 1, `${tag}: status has an icon and words, not colour alone`);
+      ok(!/not out yet|When it is out/.test(text), `${tag}: no not out yet lines`);
+      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.topics, "What this volume covers", "Coming soon"]) ok(text.includes(part), `${tag}: shows ${part}`);
+      ok(await page.locator('main header [data-status="coming-soon"] svg').count() === 1, `${tag}: status has an icon and words, not colour alone`);
+      await mainAction(page, tag, width, firstAvailable && `/guides/${firstAvailable.slug}`, firstAvailable && `Read Volume ${firstAvailable.number}`);
+      await layout(page, tag, width);
+      // The volumes on the left, this one marked by aria-current, a bar and bold text as well as a tint.
+      const volumeRail = page.locator("main [data-volume-rail]");
+      if (width < 768) {
+        ok(!(await volumeRail.isVisible()), `${tag}: the volume list starts closed on a phone`);
+        await page.getByRole("button", { name: /^Volumes/ }).click();
+        ok(await volumeRail.isVisible() && await page.getByRole("button", { name: /^Volumes/ }).getAttribute("aria-expanded") === "true", `${tag}: the volume list opens`);
+      }
+      const marked = await volumeRail.locator("li[data-current]").evaluate((li) => ({ weight: Number(getComputedStyle(li).fontWeight), bar: getComputedStyle(li, "::before").width, current: li.querySelector("a").getAttribute("aria-current"), text: li.textContent }));
+      ok(marked.current === "page" && marked.weight >= 600 && marked.bar === "4px" && marked.text.includes(edition.title), `${tag}: this volume is marked in the list ${JSON.stringify(marked)}`);
+      ok(await volumeRail.locator("li").count() === editions.length, `${tag}: every volume in the list`);
       ok(await page.locator('main a[href="/guides"]', { hasText: "See all volumes" }).count() === 1, `${tag}: link to the other volumes`);
       ok(await page.locator('main a[href="/problems"]', { hasText: "Practise on Physcratic" }).count() === 1, `${tag}: practise link`);
-      if (firstAvailable) ok(await page.locator(`main a[href="/guides/${firstAvailable.slug}"]`).count() === 1, `${tag}: link to Volume ${firstAvailable.number}`);
+      if (firstAvailable) ok(await page.locator(`main a[href="/guides/${firstAvailable.slug}"]`).filter({ visible: true }).count() >= 1, `${tag}: link to Volume ${firstAvailable.number}`);
       ok(await page.locator("main canvas, main .react-pdf__Document, main form, main input, main select, main textarea").count() === 0, `${tag}: no reader and no form`);
+      if (width < 768) await page.getByRole("button", { name: /^Volumes/ }).click();
       ok(await page.locator('main a[href$=".pdf"], main a[download], main a[href^="/sign-in"], main a[href^="/sign-up"]').count() === 0, `${tag}: no download and no sign in`);
       ok(!/email|notify|sign in/i.test(text), `${tag}: no email, notify or sign in copy`);
       ok(!requests.some((path) => path.endsWith(".pdf")), `${tag}: no PDF requested`);
@@ -314,8 +431,11 @@ try {
       await page.locator('.react-pdf__Page[data-page-number="1"]').waitFor();
       await page.locator('[data-pdf-rendered="true"]').waitFor();
       ok(await page.locator(".react-pdf__Page .annotationLayer a").filter({ visible: true }).count() === 0, `${tag}: the PDF's own links are not drawn in the reader`);
-      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.summary, edition.audience, `${edition.pages} pages`, ...edition.chapters.map((c) => c.title)]) ok(text.includes(part), `${tag}: shows ${part}`);
+      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.summary, edition.audience, `Pages ${edition.pages}`, ...(width >= 768 ? edition.chapters.map((c) => c.title) : [])]) ok(text.includes(part), `${tag}: shows ${part}`);
       ok(await page.getByRole("link", { name: "Download PDF", exact: true }).filter({ visible: true }).getAttribute("href") === edition.pdf, `${tag}: Download PDF`);
+      await mainAction(page, tag, width < 640 ? 0 : width, edition.pdf, "Download PDF");
+      await layout(page, tag, width);
+      await chapterRail(page, tag, width, edition);
       await credit(page, tag);
       await common(page, tag, theme);
     }
@@ -326,7 +446,7 @@ try {
       await rendered(page, 1);
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       ok(canonical?.endsWith(FIXTURE), `${tag}: canonical ${canonical}`);
-      for (const text of ["v0.1", "21 December 2026", "150 pages, 236 KB", "Who it is for", "Chapters"]) ok((await page.locator("main").innerText()).includes(text), `${tag}: shows ${text}`);
+      for (const text of ["v0.1", "21 December 2026", "Pages 150", "Size 236 KB", "Who it is for", ...(width >= 768 ? ["Chapters"] : [])]) ok(oneLine(await page.locator("main").innerText()).includes(text), `${tag}: shows ${text}`);
       ok(await page.locator('main a[href="/problems"]', { hasText: "Practise on Physcratic" }).count() === 1, `${tag}: practise link`);
       ok(await page.getByRole("link", { name: /Report an error in this volume/ }).count() === 1, `${tag}: report an error link`);
 
@@ -342,17 +462,17 @@ try {
       // Download PDF at the bottom of the screen on a phone, in the toolbar on a desktop.
       const bar = page.locator("nav[data-mobile-bar]");
       const position = await bar.evaluate((el) => ({ position: getComputedStyle(el).position, bottom: el.getBoundingClientRect().bottom, height: innerHeight }));
-      if (width === 390) {
+      if (width < 640) {
         ok(position.position === "fixed" && Math.abs(position.bottom - position.height) < 1, `${tag}: page controls fixed at the bottom`);
         ok(await bar.getByRole("link", { name: "Download PDF" }).isVisible(), `${tag}: Download PDF in the bottom bar`);
       } else ok(position.position === "static", `${tag}: toolbar in the page on a desktop`);
 
       await credit(page, tag);
       const order = await page.locator("main h2").allInnerTexts();
-      ok(order.indexOf("Who it is for") < order.indexOf("Credits") && order.indexOf("Credits") < order.indexOf("Practise and report"), `${tag}: credit after who it is for, before practise`);
+      ok(order.indexOf("Who it is for") < order.indexOf("Credits") && order.indexOf("Credits") < order.indexOf("More on Physcratic"), `${tag}: credit after who it is for, before practise`);
       await common(page, tag, theme);
       await shot("edition-page");
-      if (width === 390) { await page.locator("nav[data-mobile-bar]").scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollTo(0, 560)); await shot("edition-page-screen", false); }
+      if (width < 640) { await page.locator("nav[data-mobile-bar]").scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollTo(0, 560)); await shot("edition-page-screen", false); }
 
       if (theme === "light") {
         // Page jump with the keyboard.
@@ -364,9 +484,14 @@ try {
         ok(page.url().endsWith("#page=137"), `${tag}: address keeps the page`);
         await field.fill("999"); await field.press("Enter");
         ok((await page.locator("main").getByRole("alert").innerText()).includes("Enter a page from 1 to 150"), `${tag}: out of range page is explained`);
-        // Chapter jump.
-        await page.getByLabel("Chapter", { exact: true }).selectOption({ label: "Calculus, page 30" });
+        // Chapter jump: the select on a phone, the list from 768 px.
+        if (width < 768) await page.getByLabel("Chapter", { exact: true }).selectOption({ label: "Calculus, page 30" });
+        else await page.locator("main [data-chapter-rail]").getByRole("link", { name: /^Calculus/ }).click();
         await rendered(page, 30);
+        if (width >= 768) {
+          const mark = await current(page);
+          ok(mark.current === "location" && mark.weight >= 600 && mark.bar === "4px" && mark.text.includes("Calculus"), `${tag}: Calculus marked as the current chapter ${JSON.stringify(mark)}`);
+        }
         ok((await page.locator('.react-pdf__Page[data-page-number="30"] .textLayer').textContent()).includes("Chapter 3 Calculus"), `${tag}: chapter jump lands on the chapter`);
         // Arrow keys inside the reader.
         await page.locator('[aria-label^="Page 30 of 150"]').focus();
@@ -377,10 +502,12 @@ try {
         // Buttons.
         await page.getByRole("button", { name: "Next page" }).click();
         await rendered(page, 31);
-        // Chapter list links.
-        await page.getByRole("link", { name: "Complex numbers", exact: true }).click();
+        // The jump and the list follow the page.
+        if (width < 768) await page.getByLabel("Chapter", { exact: true }).selectOption({ label: "Complex numbers, page 101" });
+        else await page.locator("main [data-chapter-rail]").getByRole("link", { name: /^Complex numbers/ }).click();
         await rendered(page, 101);
         ok(await page.getByLabel("Chapter", { exact: true }).inputValue() === "5", `${tag}: chapter jump follows the page`);
+        if (width >= 768) ok((await current(page)).text.includes("Complex numbers"), `${tag}: the list marks the chapter shown`);
         // A reload on #page=N opens that page.
         await page.goto(`${origin}${FIXTURE}#page=78`, { waitUntil: "domcontentloaded" });
         await page.reload({ waitUntil: "domcontentloaded" });

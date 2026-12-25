@@ -8,7 +8,8 @@ import {
 
 // Only blank/ASCII "1" are aliases via the shared dimensionless policy.
 // No physical unit conversions, prefix expansion, algebra or Unicode folding.
-// These are exact unit labels, NOT an equivalence table. Unknown spellings need review.
+// These are exact unit labels, NOT an equivalence table. A student's unknown spelling needs review.
+// An author's label outside this list is a custom unit, matched exactly after trimming.
 const units = new Set([
   "",
   "m",
@@ -98,9 +99,13 @@ export function evaluateNumericAnswer(
     return { status: "needs-review", reason: "key-unavailable" };
   const expectedUnits = normalizeNumericUnits(key.data.units),
     actualUnits = answer.data.units;
-  if (!units.has(expectedUnits) || !units.has(actualUnits))
+  // A unit the author typed that is not in the list is a custom unit. Only the same label, capitals included, matches.
+  if (!units.has(expectedUnits)) {
+    if (actualUnits !== expectedUnits)
+      return { status: "needs-review", reason: "units-mismatch" };
+  } else if (!units.has(actualUnits))
     return { status: "needs-review", reason: "units-unsupported" };
-  if (expectedUnits !== actualUnits)
+  else if (expectedUnits !== actualUnits)
     return { status: "needs-review", reason: "units-mismatch" };
   const expected = dyadic(key.data.value),
     relative = dyadic(key.data.relTol);
