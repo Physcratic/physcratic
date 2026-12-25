@@ -17,6 +17,11 @@ const slugs = [
   "nsep-inpho-india-ipho",
   "bpho-uk-ipho",
   "posn-thailand-physics-olympiad-ipho",
+  "asi-physics-australia-ipho",
+  "bdpho-bangladesh-ipho",
+  "cap-prize-exam-canada-ipho",
+  "ofm-malaysia-ipho",
+  "sjpo-spho-singapore-ipho",
 ];
 
 test("national guides stay unpublished across public discovery and keep valid practice links", async () => {
@@ -40,7 +45,7 @@ test("national guides stay unpublished across public discovery and keep valid pr
   }
 });
 
-test("the existing renderer and discovery registry accept all five guides after in-memory approval", () => {
+test("the existing renderer and discovery registry accept all ten guides after in-memory approval", () => {
   const child = spawnSync(process.execPath, ["--require", "./tests/server-only-register.cjs", "--import", "tsx", "-e", `
     const assert = require("node:assert/strict");
     globalThis.React = require("react");
@@ -50,7 +55,12 @@ test("the existing renderer and discovery registry accept all five guides after 
     const { indiaPhysicsSelection } = require("./lib/learn/guides/nsep-inpho-india-ipho.ts");
     const { ukPhysicsSelection } = require("./lib/learn/guides/bpho-uk-ipho.ts");
     const { thailandPhysicsSelection } = require("./lib/learn/guides/posn-thailand-physics-olympiad-ipho.ts");
-    const drafts = [osnPhysicsIndonesia, usPhysicsSelection, indiaPhysicsSelection, ukPhysicsSelection, thailandPhysicsSelection];
+    const { australiaPhysicsSelection } = require("./lib/learn/guides/asi-physics-australia-ipho.ts");
+    const { bangladeshPhysicsSelection } = require("./lib/learn/guides/bdpho-bangladesh-ipho.ts");
+    const { canadaPhysicsSelection } = require("./lib/learn/guides/cap-prize-exam-canada-ipho.ts");
+    const { malaysiaPhysicsSelection } = require("./lib/learn/guides/ofm-malaysia-ipho.ts");
+    const { singaporePhysicsSelection } = require("./lib/learn/guides/sjpo-spho-singapore-ipho.ts");
+    const drafts = [osnPhysicsIndonesia, usPhysicsSelection, indiaPhysicsSelection, ukPhysicsSelection, thailandPhysicsSelection, australiaPhysicsSelection, bangladeshPhysicsSelection, canadaPhysicsSelection, malaysiaPhysicsSelection, singaporePhysicsSelection];
     for (const draft of drafts) draft.published = true;
     const { default: Page, generateStaticParams, generateMetadata } = require("./app/learn/[slug]/page.tsx");
     const { indexableRoutes } = require("./lib/seo/public-routes.ts");

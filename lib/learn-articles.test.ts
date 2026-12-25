@@ -17,10 +17,10 @@ const citedIds = (a: Article): string[] => {
   return ids;
 };
 
-const newNationalGuides = ["nsep-inpho-india-ipho", "bpho-uk-ipho", "posn-thailand-physics-olympiad-ipho"];
+const newNationalGuides = ["nsep-inpho-india-ipho", "bpho-uk-ipho", "posn-thailand-physics-olympiad-ipho", "asi-physics-australia-ipho", "bdpho-bangladesh-ipho", "cap-prize-exam-canada-ipho", "ofm-malaysia-ipho", "sjpo-spho-singapore-ipho"];
 
 describe("learn articles", () => {
-  it("has unique metadata, seven published guides and five country drafts", () => {
+  it("has unique metadata, seven published guides and ten country drafts", () => {
     const slugs = articles.map((a) => a.slug);
     assert.equal(new Set(slugs).size, slugs.length);
     assert.equal(new Set(articles.map(a => a.title)).size, articles.length);

@@ -714,6 +714,16 @@ try {
   await until(async () => /^Correct\./.test(await mr.innerText()), "number correct");
   await mpart.getByLabel("Unit for part a").fill("m");
   await until(async () => /^Could not be decided\./.test(await mr.innerText()), "unit mismatch");
+  // A unit that is not in the list is a custom unit. Test an answer accepts only the same label, capitals included.
+  await mpart.getByLabel("Unit (optional)").fill("deg");
+  await mpart.getByText('Custom unit. Students must type "deg" exactly like this, with the same capitals.', { exact: true }).waitFor();
+  await mpart.getByLabel("Unit for part a").fill("deg");
+  await until(async () => /^Correct\./.test(await mr.innerText()), "custom unit correct");
+  await mpart.getByLabel("Unit for part a").fill("Deg");
+  await until(async () => /^Could not be decided\.[\s\S]*The unit is not the one in your answer\./.test(await mr.innerText()), "custom unit with other capitals");
+  await mpart.getByLabel("Unit for part a").fill("");
+  await until(async () => /^Could not be decided\./.test(await mr.innerText()), "custom unit missing");
+  await mpart.getByLabel("Unit (optional)").fill("m/s^2");
   await tn.fill("12");
   await mpart.getByLabel("Unit for part a").fill("m/s^2");
   await until(async () => /^Not correct\./.test(await mr.innerText()), "number incorrect");
@@ -909,6 +919,9 @@ try {
       await ep.keyboard.type(answer);
       await region.getByLabel("Unit (optional)").fill(unit);
     }
+    // Part a shows its unit to students, the default. Part b hides it, as when finding the unit is the question.
+    assert.equal(await a.getByLabel("Hide the unit from students", { exact: true }).isChecked(), false, "shown by default");
+    await b.getByLabel("Hide the unit from students", { exact: true }).check();
     await goStep(ep, "Worked solution");
     for (const [region, text] of [[a, "Energy is conserved on the way down."], [b, "Divide the length by the average speed."]]) {
       await region.getByRole("textbox", { name: "Worked solution (required)" }).click();
@@ -949,7 +962,7 @@ try {
     const attached = JSON.stringify(stored);
     assert.ok(attached.includes("A cart on a ramp, 30 degrees above the floor"), "the image description is saved");
     const keys = (await pool.query("SELECT data FROM authored_draft_private_part WHERE problem_id=$1 ORDER BY part_id", [eid])).rows.map((r) => r.data.key);
-    assert.deepEqual(keys.map((k) => [k.kind, k.value, k.units]).sort(), [["numeric", 2.5, "s"], ["numeric", 9.8, "m/s"]], "two number keys with their units");
+    assert.deepEqual(keys.map((k) => [k.kind, k.value, k.units, k.hideUnit ?? false]).sort(), [["numeric", 2.5, "s", true], ["numeric", 9.8, "m/s", false]], "two number keys with their units, part b hidden");
     await ectx.close();
     // A student opens it. Every response the page reads is kept, and none may hold a key.
     const sctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -964,8 +977,17 @@ try {
     await sp.locator("[id^='part-']").first().waitFor({ timeout: 20000 });
     assert.equal(await sp.locator("[id^='part-']").count(), 2, "the student sees two parts");
     assert.ok(await sp.getByRole("img", { name: "A cart on a ramp, 30 degrees above the floor" }).first().isVisible(), "the student sees the image");
+    // The shown unit sits beside part a's box and in its label. Part b's hidden unit is nowhere on the page.
+    const answerBox = sp.locator("#answer-workspace");
+    await answerBox.getByLabel(/Numerical answer \(m\/s\)$/).waitFor({ timeout: 20000 });
+    await sp.getByLabel("Choose part", { exact: true }).selectOption(stored.sections[0].parts[1].id);
+    await answerBox.getByLabel(/Numerical answer$/).waitFor();
+    assert.equal(await answerBox.getByText("(s)", { exact: false }).count(), 0, "the hidden unit is not shown");
     await sp.waitForLoadState("networkidle");
     const bodies = await Promise.all(reading);
+    const info = bodies.find((text) => text.includes('"unit"'));
+    assert.ok(info, "the submission info was read");
+    assert.deepEqual(JSON.parse(info).parts.map((x) => x.unit).sort(), ["", "m/s"], "only the shown unit is sent");
     assert.ok(bodies.some((text) => text.includes("Cart on a Ramp")), "the public problem response was read");
     for (const text of bodies) assert.ok(!/privateParts|absTol|relTol|"key"|"hints"|hints|Energy is conserved|Divide the length by the average speed/.test(text), "no answer key, hint or private worked solution of either part in a public response");
     await sctx.close();

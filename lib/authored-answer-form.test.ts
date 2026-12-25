@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { answerLimits, answerPart, manualNote, bufferText, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "./authored-answer-form";
+import { answerLimits, answerPart, manualNote, bufferText, missingUnitMessage, savedResults, summaryOffersTryAgain, unitsLimit, withText, wrongUnitMessage } from "./authored-answer-form";
 import { StudentSolverSession, type AnswerBuffer } from "./authored-student";
 import { unreadableAnswerMessage } from "./authored-feedback";
 
@@ -41,7 +41,8 @@ test("every stored status and reason maps to one archive result, and access outc
     ["correct", "symbolic-equivalent", "correct", ""],
     ["incorrect", "outside-tolerance", "incorrect", ""],
     ["incorrect", "symbolic-counterexample", "incorrect", ""],
-    ...["units-unsupported", "units-mismatch", "answer-mode-unsupported", "key-unavailable", "service-unavailable", "symbolic-unsupported", "symbolic-domain", "symbolic-resource-limit", "symbolic-inconclusive"].map((reason): [string, string, string, string] => ["needs-review", reason, "inconclusive", ""]),
+    ...["units-unsupported", "units-mismatch"].map((reason): [string, string, string, string] => ["needs-review", reason, "inconclusive", wrongUnitMessage]),
+    ...["answer-mode-unsupported", "key-unavailable", "service-unavailable", "symbolic-unsupported", "symbolic-domain", "symbolic-resource-limit", "symbolic-inconclusive"].map((reason): [string, string, string, string] => ["needs-review", reason, "inconclusive", ""]),
     ["ungraded", "manual", "self-review", ""],
     ["ungraded", "invalid-input", "invalid", unreadableAnswerMessage],
     ["ungraded", "not-authorized", null, ""],
@@ -90,4 +91,25 @@ test("the manual note names the worked solution only when the problem has one, a
     assert.equal(note.match(/not checked/g)?.length, 1);
   }
   assert.doesNotMatch(manualNote(help, false), /solution/i);
+});
+
+test("a number whose unit was not accepted says why in words, missing or not matching", () => {
+  const attempt = (reason: string, units: string) => ({ partId: "p1", status: "needs-review", reason, answer: { kind: "numeric", value: 30, units } }) as Parameters<typeof savedResults>[0];
+  for (const reason of ["units-mismatch", "units-unsupported"]) {
+    assert.deepEqual(savedResults(attempt(reason, "")), [{ partId: "p1", status: "inconclusive", message: missingUnitMessage }], reason);
+    assert.deepEqual(savedResults(attempt(reason, "  ")), [{ partId: "p1", status: "inconclusive", message: missingUnitMessage }], reason);
+    assert.deepEqual(savedResults(attempt(reason, "Deg")), [{ partId: "p1", status: "inconclusive", message: wrongUnitMessage }], reason);
+  }
+  // Other outcomes keep the words they had.
+  assert.deepEqual(savedResults(attempt("symbolic-inconclusive", "")), [{ partId: "p1", status: "inconclusive", message: "" }]);
+  assert.deepEqual(savedResults({ partId: "p1", status: "correct", reason: "within-tolerance", answer: { kind: "numeric", value: 30, units: "deg" } } as Parameters<typeof savedResults>[0]), [{ partId: "p1", status: "correct", message: "" }]);
+});
+
+test("a number part shows the unit the server sent beside its box, and no other part does", () => {
+  const part = (answerMode: AnswerBuffer["kind"]) => ({ id: "p1", label: "a", answerMode });
+  assert.equal(answerPart(part("numeric"), 0, [], "deg").unit, "deg", "a custom unit");
+  assert.equal(answerPart(part("numeric"), 0, [], "m/s^2").unit, "m/s^2", "a unit from the list");
+  assert.equal(answerPart(part("numeric"), 0, []).unit, "", "hidden or dimensionless: the server sends nothing");
+  assert.equal(answerPart(part("expression"), 0, ["x"], "deg").unit, "");
+  assert.equal(answerPart(part("manual"), 0, [], "deg").unit, "");
 });

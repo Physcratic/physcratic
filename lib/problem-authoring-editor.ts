@@ -19,6 +19,8 @@ const numericInput = z.strictObject({
   units: z.string().max(80),
   absTol: numericValue,
   relTol: numericValue,
+  /** The author hid the unit from students. Absent means shown. */
+  hideUnit: z.literal(true).optional(),
 });
 const expressionInput = z.strictObject({
   kind: z.literal("expression"),
