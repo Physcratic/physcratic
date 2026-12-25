@@ -10,6 +10,11 @@ import { usPhysicsSelection } from "./guides/f-ma-usapho-us-ipho";
 import { indiaPhysicsSelection } from "./guides/nsep-inpho-india-ipho";
 import { ukPhysicsSelection } from "./guides/bpho-uk-ipho";
 import { thailandPhysicsSelection } from "./guides/posn-thailand-physics-olympiad-ipho";
+import { australiaPhysicsSelection } from "./guides/asi-physics-australia-ipho";
+import { bangladeshPhysicsSelection } from "./guides/bdpho-bangladesh-ipho";
+import { canadaPhysicsSelection } from "./guides/cap-prize-exam-canada-ipho";
+import { malaysiaPhysicsSelection } from "./guides/ofm-malaysia-ipho";
+import { singaporePhysicsSelection } from "./guides/sjpo-spho-singapore-ipho";
 import { withReadingMinutes } from "./reading";
 import type { Article } from "./types";
 
@@ -30,6 +35,11 @@ export const articles: Article[] = [
   indiaPhysicsSelection,
   ukPhysicsSelection,
   thailandPhysicsSelection,
+  australiaPhysicsSelection,
+  bangladeshPhysicsSelection,
+  canadaPhysicsSelection,
+  malaysiaPhysicsSelection,
+  singaporePhysicsSelection,
 ].map(withReadingMinutes);
 
 export const publishedArticles: Article[] = articles.filter((a) => a.published);
