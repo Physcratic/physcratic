@@ -45,7 +45,8 @@ export function ArchiveAnswerPanel(props: PanelProps) {
     boundary.current.ready = true; boundary.current.account = account;
   }
   const saveAccount = props.saveProgress !== false && !session.isPending && !session.error && session.data?.user.emailVerified ? account : undefined;
-  if (!data && !error) return <div role="status" className="flex min-w-0 flex-col gap-4"><span className="sr-only">Loading answer fields…</span><Skeleton className="h-11 w-full" /></div>;
+  // The heading is the one the loaded panel shows, so it is in the server HTML and nothing moves when the fields arrive.
+  if (!data && !error) return <section aria-labelledby="step-answer-title" className="flex min-w-0 flex-col gap-6"><StepHeading step={2} id="step-answer-title">Answer</StepHeading><div role="status" className="flex min-w-0 flex-col gap-4"><span className="sr-only">Loading answer fields…</span><Skeleton className="h-11 w-full" /></div></section>;
   if (error || !data || data.problemId !== props.problemId) return <Alert variant="destructive"><AlertTitle>Answer fields unavailable</AlertTitle><AlertDescription><Button variant="outline" className="min-h-11" onClick={() => mutate()}>Retry loading fields</Button></AlertDescription></Alert>;
   return <ArchiveAnswerWorkspace key={`${boundary.current.epoch}:${data.problemId}:${data.version}`} {...props} data={data} account={account} saveAccount={saveAccount} resolving={session.isPending} refreshMetadata={() => { void mutate(); }} />;
 }

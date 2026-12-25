@@ -91,28 +91,6 @@ export function firstSentence(text: string, title?: string): string {
   return sentences(paragraph)[0] ?? paragraph;
 }
 
-/** A 70 to 160 character description built from the opening of the statement. */
-export function statementDescription(text: string, fallbackPrefix: string, title?: string): string {
-  const paragraph = statementParagraphs(text, title)[0] ?? "";
-  const parts = sentences(paragraph);
-  let lead = "";
-  for (const part of parts) {
-    const next = lead ? `${lead} ${part}` : part;
-    if (next.length > 160) { lead ||= part; break; }
-    lead = next;
-    if (lead.length >= 70) break;
-  }
-  if (lead.length < 70) lead = `${fallbackPrefix} ${lead}`.trim();
-  if (lead.length > 160) {
-    const cut = lead.slice(0, 158);
-    const clause = Math.max(cut.lastIndexOf(", "), cut.lastIndexOf("; "), cut.lastIndexOf(" - "));
-    if (clause >= 70) return `${cut.slice(0, clause).replace(/[\s,;:(-]+$/, "")}.`;
-    const space = cut.lastIndexOf(" ");
-    lead = `${cut.slice(0, space > 100 ? space : 158).replace(/[\s,;:(-]+$/, "")}…`;
-  }
-  return lead;
-}
-
 /**
  * Some PDFs hold a whole day's problems on shared pages (EuPhO papers), so every problem of the year carries the same
  * extracted text. The problems start at lines that hold only their number, followed by a short title line. This
@@ -137,4 +115,58 @@ export function sharedSection(text: string, number: number): string | undefined 
     return text.slice(ordered[index].start, ordered[index + 1]?.from ?? text.length);
   }
   return undefined;
+}
+
+const MATH_WORDS: Record<string, string> = {
+  alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", eta: "η", theta: "θ", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν",
+  xi: "ξ", pi: "π", rho: "ρ", sigma: "σ", tau: "τ", phi: "φ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω", Gamma: "Γ", Delta: "Δ", Theta: "Θ",
+  Lambda: "Λ", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω", ell: "ℓ", hbar: "ħ", infty: "∞", times: "×", approx: "≈", gg: "≫", ll: "≪", le: "≤", ge: "≥", neq: "≠",
+};
+
+/** `\(\rho\)` becomes ρ and `\(h=10\,\mathrm{cm}\)` becomes h=10 cm, so a description never shows LaTeX source. */
+export function plainMath(text: string): string {
+  return text.replace(/\\\(([\s\S]*?)\\\)/g, (_, math: string) =>
+    math
+      .replace(/\\(?:mathrm|mathcal|mathbf|boldsymbol|text|operatorname)\s*/g, "")
+      .replace(/\\[,;:! ]/g, " ")
+      .replace(/\\([A-Za-z]+)/g, (_, name: string) => MATH_WORDS[name] ?? "")
+      .replace(/[{}^_$]/g, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
+}
+
+/** Section labels and notation notes that open some statements. They say nothing about the problem. */
+const OPENING_LABEL = /^(?:introduction\s*[:.\-–—]?|figure\s*\d+(?=\s+[A-Z])|\(total marks:\s*\d+\))\s*/i;
+const NOT_A_LEAD = /^(?:notes?|notations?|warning|useful information|data)\b|^\d+(?:\.\d+)*\.?\s|:$|\b(?:are|is) denoted by\b/i;
+/** Prose is mostly plain words. A run of extracted formulas is mostly symbols. */
+function readsAsProse(sentence: string): boolean {
+  const words = sentence.match(/[A-Za-z]{2,}/g) ?? [];
+  // Accents left over from vector arrows and a symbol lost before " ." mean the PDF text broke here.
+  if (/[\u0300-\u036f\u20d0-\u20ff]|\s[.,]/.test(sentence)) return false;
+  return words.length >= 4 && words.join("").length / sentence.replace(/\s/g, "").length >= 0.6;
+}
+
+/**
+ * A 70 to 160 character archive description: `label` first, so a search for "IPhO 2025 Problem 1" matches, then
+ * as many whole opening sentences of the statement as fit. A first sentence that is too long is cut at a word.
+ * When the extracted text has no clean opening sentence, `fallback` (the problem's concepts) follows the label.
+ */
+export function archiveDescription(text: string, label: string, title?: string, fallback = ""): string {
+  const room = 160 - label.length - 1;
+  const leads = statementParagraphs(text, title).slice(0, 3).flatMap(sentences)
+    .map((sentence) => plainMath(sentence.replace(OPENING_LABEL, "")).replace(/\s+/g, " ").trim())
+    .filter((sentence) => readsAsProse(sentence) && !NOT_A_LEAD.test(sentence));
+  let lead = "";
+  for (const sentence of leads) {
+    const next = lead ? `${lead} ${sentence}` : sentence;
+    if (next.length > room) break;
+    lead = next;
+  }
+  if (!lead && leads[0]) {
+    const cut = leads[0].slice(0, room - 1);
+    const space = cut.lastIndexOf(" ");
+    lead = `${cut.slice(0, space > 40 ? space : room - 1).replace(/[\s,;:(-]+$/, "")}…`;
+  }
+  return `${label} ${lead || fallback}`.trim();
 }
