@@ -68,7 +68,7 @@ export default function TopNav({
             aria-label="Search problems"
           >
             <Search data-icon="inline-start" />
-            <span className="hidden font-normal text-muted-foreground xl:inline">
+            <span className="hidden font-normal xl:inline">
               Search problems
             </span>
           </Button>

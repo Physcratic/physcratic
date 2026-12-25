@@ -4,6 +4,16 @@
 - **Unchanged.** Discovery off behaviour and the `/llms*.txt` and sitemap cache headers (`lib/seo/discovery-off-cache.ts`), the four pinned manifests, `ci.yml`, and the Learn and Guides page components.
 - **Tests.** `lib/guides-editions.test.ts` checks the hub and every available volume are in the routes and both llms files, and that no coming soon volume is.
 
+## Contrast fixes: Search problems label and text-primary text (22 December 2026)
+
+- **Search problems.** The label in `components/kokonutui/top-nav.tsx` had its own `text-muted-foreground`, which beat the ghost button's hover colour. On the hover background it measured 4.27 to 4.47 in all six dark themes (Ocean dark 4.29, Sand dark 4.27, the lowest). The label now inherits like the Learn label next to it: foreground at rest (13.9 to 15.8) and accent-foreground on hover (4.61 to 8.30, lowest Ink dark). Every state passes in all twelve theme combinations.
+- **text-primary as a text colour.** Measured every use in `app/` and `components/` outside Learn and Guides in all twelve combinations. Only Paper light fails, primary on the page 1.90, on a card 2.02, on muted 1.74. The other eleven are 5.10 or better.
+- **Fixed.** The `link` button variant in `components/ui/button.tsx` is now text-accent-foreground and always underlined (Paper light 1.90 to 5.05, lowest elsewhere 4.64). The hover colour of links inside `Empty`, `Item` and `Field` descriptions is now accent-foreground (Paper light 1.74 to 4.63 on muted). The rating gain text and its arrow in `components/physics/rating-card.tsx` are now foreground (1.90 to 15.84).
+- **Radio indicator.** Owner decision: the radio in `components/ui/radio-group.tsx` used primary for its ring and dot, 1.90 in Paper light. Both are now accent-foreground, 4.63 or better on the page, a card and muted in all twelve combinations (3:1 needed). The two decorative icons in `components/physics/learning-guide.tsx` are left as they are by the same decision. No pinned, coaching or Studio file needed a change.
+- **Checked.** Typecheck, zero warning lint, `lib/copy-rules.test.ts` (27 pass), the build, the guest sweep (`SWEEP=1 node tests/solve-contrast.browser.mjs`: lowest text 4.65 to 1, lowest border 3.14 to 1, 0 distinct failures) and the Guides browser test (1570 checks, lowest text 4.81 to 1).
+- **Not checked.** The signed in sweep and anything on Vercel.
+- **Pinned files.** No file in any `PACKAGE_SHA256SUMS` or migration checksum list is touched.
+
 ## Five national IPhO route guides registered, unpublished (22 December 2026)
 
 - **Change.** Australia (`asi-physics-australia-ipho`), Bangladesh (`bdpho-bangladesh-ipho`), Canada (`cap-prize-exam-canada-ipho`), Malaysia (`ofm-malaysia-ipho`) and Singapore (`sjpo-spho-singapore-ipho`) are saved unchanged from national-guides-pack-v2 in `lib/learn/guides/` and listed in `lib/learn/articles.ts` after Thailand. Every one has `published: false` and `reviewedBy: null`. The Philippines module in the same pack is on hold and was not added.
