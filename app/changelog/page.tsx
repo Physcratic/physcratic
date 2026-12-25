@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FestiveSnowman } from "@/components/festive";
 import { MarkSeen } from "@/components/changelog/mark-seen";
 import { ReleaseNotes } from "@/components/changelog/release-notes";
 import { releases } from "@/lib/changelog";
@@ -19,7 +20,10 @@ export default function ChangelogPage() {
   return (
     <>
       <MarkSeen />
-      <h1 className="text-5xl font-bold leading-none tracking-[-0.055em] sm:text-7xl">Changelog</h1>
+      <div className="relative">
+        <FestiveSnowman className="right-0 -top-7 h-14 w-[51px] sm:-bottom-12 sm:right-2 sm:top-auto sm:h-32 sm:w-[116px]" />
+        <h1 data-festive-title="" className="text-5xl font-bold leading-none tracking-[-0.055em] sm:text-7xl">Changelog</h1>
+      </div>
       <div className="mt-8 divide-y border-t sm:mt-12">
         {releases.map((release) => (
           <article key={release.id} id={release.id} aria-labelledby={`release-${release.id}`} className="scroll-mt-4 gap-x-8 py-8 sm:grid sm:grid-cols-[9rem_minmax(0,1fr)]">

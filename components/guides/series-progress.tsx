@@ -14,7 +14,7 @@ export function SeriesProgress({ credit = false }: { credit?: boolean }) {
   const first = available[0];
   const out = new Set(available.map((edition) => edition.slug));
   return (
-    <section aria-labelledby="series-progress" data-series-progress="" className={cn(panel, "flex flex-col gap-6")}>
+    <section aria-labelledby="series-progress" data-series-progress="" data-festive-snow="" className={cn(panel, "flex flex-col gap-6")}>
       <div className="flex flex-col gap-4">
         <h2 id="series-progress" className={columnHeading}>Series progress</h2>
         <div className="flex flex-col gap-2">

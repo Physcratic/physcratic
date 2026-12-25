@@ -7,6 +7,7 @@ import { communityProfilesEnabled } from "@/lib/community/profile-route";
 import { ProfileSetupPrompt } from "@/components/community/profile-setup-prompt";
 import { GuidedTour } from "@/components/tour/guided-tour";
 import { WhatsNew } from "@/components/changelog/whats-new";
+import { FestiveLights } from "@/components/festive";
 import { LegalFooter } from "@/components/legal-footer";
 
 export default function Layout({
@@ -33,7 +34,8 @@ export default function Layout({
       <Sidebar view={view} topic={topic} />
       <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
         <TopNav view={view} topic={topic} sticky={stickyHeader} />
-        <main id="main-content" tabIndex={-1} className={`flex-1 p-5 focus:outline-none sm:p-8 xl:p-10${stickyHeader ? " scroll-mt-[72px]" : ""}${legal ? " min-h-dvh" : ""}`}>
+        <FestiveLights />
+        <main data-festive-page={view === "overview" ? "" : undefined} id="main-content" tabIndex={-1} className={`flex-1 p-5 focus:outline-none sm:p-8 xl:p-10${stickyHeader ? " scroll-mt-[72px]" : ""}${legal ? " min-h-dvh" : ""}`}>
           <div className="mx-auto w-full max-w-7xl">{communityProfilesEnabled() && <ProfileSetupPrompt />}{children}</div>
         </main>
         {legal && <LegalFooter className="px-5 py-2 sm:px-8 xl:px-10" />}

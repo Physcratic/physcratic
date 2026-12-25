@@ -611,10 +611,12 @@
     --sidebar-border: 38 4% 48.5%;
     --sidebar-ring: 38 55% 70%;
   }
-  /* Christmas. Pine green, cranberry, warm gold and snow tints. Large areas take the soft pine and snow tints. The main action is warm gold, because red means
-     danger and green means success on this site, so neither colour is ever the action. Success, progress and danger are Ink's, with an icon or a word beside
-     them. Cranberry, gold and pine appear only in small details: the festive line, the snow, the focus ring and the hover tint. */
+  /* Christmas. Pine tinted pages, a deep pine header and sidebar band, cranberry titles and links, snow white cards. The one main action, the accent
+     and the focus ring are gold, so nothing on an answer form is a red or a green that could read as wrong or correct. Decorative red is a cool cranberry
+     (hue 346) and decorative green a deep pine, both away from the status colours, which stay Ink's and always have an icon or a word. */
   [data-colour="christmas"] {
+    --festive-title: 346 72% 29%;
+    --festive-heading: 155 60% 20%;
     --success: 159.5 50.3% 33.1%;
     --success-tint: 161.3 40% 92.2%;
     --success-ink: 160.3 55.1% 27.1%;
@@ -631,39 +633,37 @@
     --idle-tint: 140 14% 92%;
     --idle-ink: 150 8% 38%;
     --idle-foreground: 0 0% 100%;
-    --background: 138 24% 96.4%;
-    --foreground: 150 38% 10%;
+    --background: 142 34% 92%;
+    --foreground: 155 45% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 150 38% 10%;
+    --card-foreground: 155 45% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 150 38% 10%;
-    --primary: 41 92% 26%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 140 18% 92.5%;
-    --secondary-foreground: 150 12% 32%;
-    --muted: 140 18% 92.5%;
-    --muted-foreground: 150 12% 32%;
+    --popover-foreground: 155 45% 10%;
+    --primary: 43 92% 54%;
+    --primary-foreground: 155 45% 10%;
+    --secondary: 142 26% 88%;
+    --secondary-foreground: 155 24% 25%;
+    --muted: 142 26% 88%;
+    --muted-foreground: 155 24% 25%;
     --accent: 44 62% 89%;
-    --accent-foreground: 38 75% 21%;
+    --accent-foreground: 38 80% 21%;
     --destructive: 6.2 68% 39.2%;
     --destructive-foreground: 0 0% 100%;
-    --border: 150 12% 46%;
-    --input: 150 12% 46%;
-    --ring: 41 92% 26%;
-    --sidebar-background: 140 24% 94.5%;
-    --sidebar-foreground: 150 12% 32%;
-    --sidebar-primary: 41 92% 26%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 44 62% 89%;
-    --sidebar-accent-foreground: 38 75% 21%;
-    --sidebar-border: 150 12% 46%;
-    --sidebar-ring: 41 92% 26%;
-    --festive-pine: 152 45% 22%;
-    --festive-gold: 41 80% 50%;
-    --festive-cranberry: 348 70% 36%;
-    --snow: hsl(150 30% 40% / 0.5);
+    --border: 152 24% 38%;
+    --input: 152 24% 38%;
+    --ring: 38 90% 28%;
+    --sidebar-background: 155 52% 16%;
+    --sidebar-foreground: 140 20% 82%;
+    --sidebar-primary: 43 92% 60%;
+    --sidebar-primary-foreground: 155 45% 10%;
+    --sidebar-accent: 347 62% 33%;
+    --sidebar-accent-foreground: 40 60% 97%;
+    --sidebar-border: 150 22% 50%;
+    --sidebar-ring: 43 92% 64%;
   }
   .dark[data-colour="christmas"], .dark [data-colour="christmas"] {
+    --festive-title: 348 85% 82%;
+    --festive-heading: 145 45% 80%;
     --success: 159.5 58% 55%;
     --success-tint: 159.5 30% 19.5%;
     --success-ink: 159.5 58% 55%;
@@ -680,37 +680,33 @@
     --idle-tint: 150 6% 19.5%;
     --idle-ink: 150 7% 61.5%;
     --idle-foreground: 240 6% 10%;
-    --background: 150 24% 7.5%;
+    --background: 156 42% 8%;
     --foreground: 140 20% 93%;
-    --card: 150 20% 11%;
+    --card: 156 36% 12%;
     --card-foreground: 140 20% 93%;
-    --popover: 150 18% 13.5%;
+    --popover: 156 34% 14%;
     --popover-foreground: 140 20% 93%;
-    --primary: 44 85% 66%;
+    --primary: 43 92% 62%;
     --primary-foreground: 150 40% 8%;
-    --secondary: 150 16% 14%;
-    --secondary-foreground: 145 10% 66%;
-    --muted: 150 16% 14%;
-    --muted-foreground: 145 10% 66%;
-    --accent: 42 22% 17%;
+    --secondary: 156 28% 17%;
+    --secondary-foreground: 145 14% 72%;
+    --muted: 156 28% 17%;
+    --muted-foreground: 145 14% 72%;
+    --accent: 42 26% 19%;
     --accent-foreground: 44 80% 70%;
     --destructive: 5.6 58% 65%;
     --destructive-foreground: 240 6% 10%;
-    --border: 150 8% 48%;
-    --input: 150 8% 48%;
-    --ring: 44 85% 66%;
-    --sidebar-background: 150 24% 6%;
-    --sidebar-foreground: 145 10% 66%;
-    --sidebar-primary: 44 85% 66%;
+    --border: 152 16% 48%;
+    --input: 152 16% 48%;
+    --ring: 43 92% 62%;
+    --sidebar-background: 155 56% 11%;
+    --sidebar-foreground: 140 20% 80%;
+    --sidebar-primary: 43 92% 62%;
     --sidebar-primary-foreground: 150 40% 8%;
-    --sidebar-accent: 42 22% 17%;
-    --sidebar-accent-foreground: 44 80% 70%;
-    --sidebar-border: 150 8% 48%;
-    --sidebar-ring: 44 85% 66%;
-    --festive-pine: 152 40% 30%;
-    --festive-gold: 44 85% 62%;
-    --festive-cranberry: 348 62% 48%;
-    --snow: hsl(140 30% 96% / 0.7);
+    --sidebar-accent: 347 58% 30%;
+    --sidebar-accent-foreground: 40 60% 97%;
+    --sidebar-border: 150 18% 46%;
+    --sidebar-ring: 43 92% 64%;
   }
   /* Effects Off. The glows go, the gradients go flat and the tour card keeps a flat tint of its theme. Set on the page from lib/effects-setting.ts. */
   :root[data-effects="off"] {
@@ -1021,21 +1017,173 @@
   }
 }
 
-/* Christmas touches. They show only in the Christmas colour theme with Effects on Subtle, and the snow only when the person has not asked for less motion
-   (set on the page by lib/effects-setting.ts and the operating system). The line is still. The snow is a light layer over a few calm pages, drawn by
-   components/seasonal-effects.tsx, which leaves it out on every problem page and in Problem Studio, so nothing moves while solving or editing. */
-html[data-colour="christmas"]:not([data-effects="off"])::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 3px;
-  z-index: 70;
-  pointer-events: none;
-  background: linear-gradient(90deg, hsl(var(--festive-pine)) 0%, hsl(var(--festive-gold)) 32%, hsl(var(--festive-cranberry)) 50%, hsl(var(--festive-gold)) 68%, hsl(var(--festive-pine)) 100%);
-}
+/* Christmas decorations. Everything here needs the Christmas colour theme. The artwork is original SVG in public/christmas, fetched only in this theme. The
+   still pieces keep out of the flow, so nothing on the page shifts. Everything that moves is in the no-preference block at the end and also needs Effects on. */
+.festive-lights,
+.festive-snowman,
+.festive-burst,
 .christmas-snow {
   display: none;
 }
+/* The band: header, sidebar and menu in deep pine. It swaps the colour tokens for the ones made for it, so every control inside stays readable. */
+html[data-colour="christmas"] [data-festive-band] {
+  --background: var(--sidebar-background);
+  --foreground: var(--sidebar-accent-foreground);
+  --muted: 155 44% 23%;
+  --muted-foreground: var(--sidebar-foreground);
+  --accent: var(--sidebar-accent);
+  --accent-foreground: var(--sidebar-accent-foreground);
+  --border: var(--sidebar-border);
+  --input: var(--sidebar-border);
+  --ring: var(--sidebar-ring);
+  --destructive: 5.6 90% 80%;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+html[data-colour="christmas"] [data-festive-band="menu"] {
+  border-radius: 0.5rem;
+}
+/* Cranberry links and pine section headings, only inside a page that nobody solves problems on: the lobby, Learn, the guides and What's new. */
+html[data-colour="christmas"] [data-festive-page] {
+  --accent: 350 62% 93%;
+  --accent-foreground: var(--festive-title);
+}
+html[data-colour="christmas"].dark [data-festive-page] {
+  --accent: 346 42% 20%;
+}
+/* No weight, so a heading with a colour of its own keeps it. */
+:where(html[data-colour="christmas"] [data-festive-page] h2) {
+  color: hsl(var(--festive-heading));
+}
+/* The light theme's mark is a white tile, so the band uses the mark made for dark. */
+html[data-colour="christmas"] [data-festive-band] img[src="/logo-mark-128.png"] {
+  display: block;
+}
+html[data-colour="christmas"] [data-festive-band] img[src="/icon-512.png"] {
+  display: none;
+}
+/* Candy cane stripes: the sidebar's edge, under a page title, above the footer and along the main button on hover. */
+html[data-colour="christmas"] {
+  --candy: repeating-linear-gradient(-45deg, #b5203f 0 7px, #fffaf2 7px 14px);
+}
+html[data-colour="christmas"] [data-festive-edge]::after {
+  content: "";
+  position: absolute;
+  inset: 72px -5px 0 auto;
+  width: 5px;
+  pointer-events: none;
+  background: var(--candy);
+}
+html[data-colour="christmas"] [data-festive-title] {
+  position: relative;
+  color: hsl(var(--festive-title));
+}
+html[data-colour="christmas"] [data-festive-title]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 88px;
+  max-width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  pointer-events: none;
+  background: var(--candy);
+}
+html[data-colour="christmas"] [data-festive-divider] {
+  position: relative;
+}
+html[data-colour="christmas"] [data-festive-divider]::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0 auto 0;
+  height: 5px;
+  border-radius: 3px;
+  pointer-events: none;
+  background: var(--candy);
+}
+/* The gold is bright, so on the light pages the main action gets a dark gold edge that keeps 3:1, and gold icons, lines, switches and bars take that darker gold. */
+html[data-colour="christmas"]:not(.dark) {
+  --action-edge: 38 90% 28%;
+}
+html[data-colour="christmas"]:not(.dark) .bg-primary.text-primary-foreground:not(:disabled):not([data-colour] [data-colour] *) {
+  box-shadow: inset 0 0 0 1.5px hsl(var(--action-edge));
+}
+html[data-colour="christmas"]:not(.dark) .text-primary {
+  color: hsl(var(--action-edge));
+}
+html[data-colour="christmas"]:not(.dark) .border-primary {
+  border-color: hsl(var(--action-edge));
+}
+html[data-colour="christmas"]:not(.dark) .bg-primary:not(.text-primary-foreground),
+html[data-colour="christmas"]:not(.dark) [role="switch"][data-state="checked"] {
+  background-color: hsl(var(--action-edge));
+}
+html[data-colour="christmas"]:not(.dark) .ring-primary {
+  --tw-ring-color: hsl(var(--action-edge));
+}
+@media (hover: hover) {
+  html[data-colour="christmas"] .bg-primary.text-primary-foreground:not(:disabled):hover {
+    background-image: var(--candy);
+    background-size: 100% 5px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+  }
+}
+html[data-colour="christmas"] .featured-contest-card {
+  background: linear-gradient(125deg, hsl(var(--secondary)) 0%, hsl(var(--card)) 45%, hsl(var(--accent)) 100%);
+}
+html[data-colour="christmas"] .festive-lights {
+  display: block;
+  position: relative;
+  z-index: 2;
+  height: 0;
+  pointer-events: none;
+}
+html[data-colour="christmas"] .festive-lights::before,
+html[data-colour="christmas"] .festive-lights::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto 0;
+  height: 26px;
+  background: url("/christmas/lights.svg") 0 0 / 288px 26px repeat-x;
+}
+html[data-colour="christmas"] .festive-lights::after {
+  opacity: 0;
+  background-image: url("/christmas/lights-on-a.svg"), url("/christmas/lights-on-b.svg");
+}
+html[data-colour="christmas"] .festive-snowman {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: url("/christmas/snowman.svg") center bottom / contain no-repeat;
+}
+/* Snow resting on a card: a left end, a right end and a middle that repeats between them. */
+html[data-colour="christmas"] [data-festive-snow] {
+  position: relative;
+}
+html[data-colour="christmas"] [data-festive-snow]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  left: 4px;
+  right: 4px;
+  height: 20px;
+  padding: 0 40px;
+  pointer-events: none;
+  background:
+    url("/christmas/snow-left.svg") 0 0 / 40px 20px no-repeat border-box,
+    url("/christmas/snow-right.svg") 100% 0 / 40px 20px no-repeat border-box,
+    url("/christmas/snow-mid.svg") 0 0 / 160px 20px round content-box;
+}
+html[data-colour="christmas"] .rounded-3xl[data-festive-snow]::before {
+  left: 14px;
+  right: 14px;
+}
+/* What moves. The snow and the twinkle are only on the calm pages that components/seasonal-effects.tsx marks, never on a problem page or in Problem Studio.
+   The burst is the one thing that moves on a problem page, once, for a correct answer. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-colour="christmas"]:not([data-effects="off"]) .christmas-snow {
     display: block;
@@ -1055,36 +1203,57 @@ html[data-colour="christmas"]:not([data-effects="off"])::before {
     height: calc(100% + 700px);
     will-change: transform;
   }
-  /* Near flakes repeat every 700px and fall in 70 seconds, far flakes repeat every 400px and fall in 120 seconds, so the loop has no seam. The flakes are
-     scattered by hand so the repeat does not show as a grid. */
+  /* Near flakes repeat every 700px and far flakes every 400px, and each falls by exactly one repeat, so the loop has no seam. */
   html[data-colour="christmas"]:not([data-effects="off"]) .christmas-snow::before {
-    background-image:
-      radial-gradient(2.5px 2.5px at 61px 83px, var(--snow), transparent),
-      radial-gradient(2px 2px at 317px 29px, var(--snow), transparent),
-      radial-gradient(3px 3px at 548px 197px, var(--snow), transparent),
-      radial-gradient(2px 2px at 173px 311px, var(--snow), transparent),
-      radial-gradient(2.5px 2.5px at 421px 402px, var(--snow), transparent),
-      radial-gradient(2px 2px at 629px 487px, var(--snow), transparent),
-      radial-gradient(3px 3px at 97px 569px, var(--snow), transparent),
-      radial-gradient(2px 2px at 366px 641px, var(--snow), transparent);
-    background-size: 700px 700px;
-    animation: christmas-snow-near 70s linear infinite;
+    opacity: 0.8;
+    background: url("/christmas/snow-near.svg") 0 0 / 700px 700px;
+    animation: christmas-snow-near 48s linear infinite;
   }
   html[data-colour="christmas"]:not([data-effects="off"]) .christmas-snow::after {
-    background-image:
-      radial-gradient(1.5px 1.5px at 23px 61px, var(--snow), transparent),
-      radial-gradient(1.5px 1.5px at 251px 17px, var(--snow), transparent),
-      radial-gradient(1.5px 1.5px at 337px 143px, var(--snow), transparent),
-      radial-gradient(1.5px 1.5px at 131px 199px, var(--snow), transparent),
-      radial-gradient(1.5px 1.5px at 59px 311px, var(--snow), transparent),
-      radial-gradient(1.5px 1.5px at 283px 367px, var(--snow), transparent);
-    background-size: 400px 400px;
-    animation: christmas-snow-far 120s linear infinite;
+    background: url("/christmas/snow-far.svg") 0 0 / 400px 400px;
+    animation: christmas-snow-far 60s linear infinite;
+  }
+  html[data-colour="christmas"]:not([data-effects="off"]):has([data-calm-page]) .festive-lights::after {
+    animation: christmas-twinkle 9s ease-in-out infinite;
+  }
+  html[data-colour="christmas"]:not([data-effects="off"]) .festive-burst {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    z-index: 5;
+    pointer-events: none;
+  }
+  html[data-colour="christmas"]:not([data-effects="off"]) .festive-burst > span {
+    position: absolute;
+    opacity: 0;
+    background: url("/christmas/flake.svg") center / contain no-repeat;
+    animation: christmas-burst 1.5s cubic-bezier(0.15, 0.7, 0.3, 1) 1 both;
+  }
+  html[data-tab-hidden] .christmas-snow::before,
+  html[data-tab-hidden] .christmas-snow::after,
+  html[data-tab-hidden] .festive-lights::after {
+    animation-play-state: paused !important;
   }
   @keyframes christmas-snow-near {
     to { transform: translateY(700px); }
   }
   @keyframes christmas-snow-far {
     to { transform: translateY(400px); }
+  }
+  /* Dark most of the time, then one set of bulbs and, later, the other. */
+  @keyframes christmas-twinkle {
+    0%, 30% { opacity: 0; background-size: 288px 26px, 0 0; }
+    36% { opacity: 1; background-size: 288px 26px, 0 0; }
+    46%, 78% { opacity: 0; background-size: 288px 26px, 0 0; }
+    78.1% { opacity: 0; background-size: 0 0, 288px 26px; }
+    85% { opacity: 1; background-size: 0 0, 288px 26px; }
+    95%, 100% { opacity: 0; background-size: 0 0, 288px 26px; }
+  }
+  @keyframes christmas-burst {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+    15% { opacity: 1; }
+    55% { opacity: 1; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(70deg); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) + 46px)) rotate(120deg); }
   }
 }
