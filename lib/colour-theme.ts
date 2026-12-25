@@ -10,6 +10,7 @@ export const colourOptions = [
   { value: "dusk", label: "Dusk" },
   { value: "ocean", label: "Ocean" },
   { value: "sand", label: "Sand" },
+  { value: "christmas", label: "Christmas" },
 ] as const;
 
 export type ColourChoice = (typeof colourOptions)[number]["value"];

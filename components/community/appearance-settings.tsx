@@ -53,7 +53,7 @@ export function AppearanceSettings() {
         </span>
       </label>
     ))}</div></fieldset>
-    <fieldset><legend className="float-left mb-1 w-full text-sm font-medium">Effects</legend><p id="effects-hint" className="clear-left mb-2 text-sm text-muted-foreground">Soft glow on the tour and solved parts.</p><div className="grid gap-2 sm:grid-cols-2">{effectsOptions.map(option => (
+    <fieldset><legend className="float-left mb-1 w-full text-sm font-medium">Effects</legend><p id="effects-hint" className="clear-left mb-2 text-sm text-muted-foreground">Soft glow on the tour and solved parts. The Christmas colour adds a thin festive line and a light snowfall on a few pages, and the snow stops with reduced motion.</p><div className="grid gap-2 sm:grid-cols-2">{effectsOptions.map(option => (
       <label key={option.value} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border p-4 ${effects === option.value ? "border-foreground bg-muted ring-1 ring-foreground" : "hover:bg-muted/50"}`}>
         <input type="radio" name="effects" value={option.value} aria-describedby="effects-hint" checked={effects === option.value} onChange={() => { setEffects(option.value); applyEffects(option.value, document.documentElement, window.localStorage); }} className="size-5 shrink-0 accent-[hsl(var(--foreground))]" />
         <span className={`text-sm ${effects === option.value ? "font-semibold" : "font-medium"}`}>{option.label}</span>

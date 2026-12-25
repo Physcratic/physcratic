@@ -5,16 +5,17 @@ import vm from "node:vm";
 import { applyColour, colourChoice, colourOptions, colourScript, colourStorageKey, defaultColour, readColour } from "./colour-theme";
 import { effectsScript } from "./effects-setting";
 
-test("there are six colour themes and Ocean is the default", () => {
-  assert.deepEqual(colourOptions.map((o) => o.value), ["paper", "ink", "sky", "dusk", "ocean", "sand"]);
-  assert.deepEqual(colourOptions.map((o) => o.label), ["Paper", "Ink", "Sky", "Dusk", "Ocean", "Sand"]);
+test("there are seven colour themes, Christmas is the seventh, and Ocean is the default", () => {
+  assert.deepEqual(colourOptions.map((o) => o.value), ["paper", "ink", "sky", "dusk", "ocean", "sand", "christmas"]);
+  assert.deepEqual(colourOptions.map((o) => o.label), ["Paper", "Ink", "Sky", "Dusk", "Ocean", "Sand", "Christmas"]);
   assert.equal(defaultColour, "ocean");
 });
 
 test("a stored colour theme is used and anything unknown falls back to Ocean", () => {
-  for (const value of ["paper", "ink", "sky", "dusk", "ocean", "sand"]) assert.equal(colourChoice(value), value);
-  for (const value of ["", "PAPER", "Dusk", "sand ", "dark", "light", "sky ", "constructor", "__proto__", null, undefined]) assert.equal(colourChoice(value as string | null | undefined), "ocean", String(value));
+  for (const value of ["paper", "ink", "sky", "dusk", "ocean", "sand", "christmas"]) assert.equal(colourChoice(value), value);
+  for (const value of ["", "PAPER", "Dusk", "sand ", "Christmas", "christmas ", "xmas", "dark", "light", "sky ", "constructor", "__proto__", null, undefined]) assert.equal(colourChoice(value as string | null | undefined), "ocean", String(value));
   assert.equal(readColour({ getItem: () => "sky" }), "sky");
+  assert.equal(readColour({ getItem: () => "christmas" }), "christmas", "a saved Christmas choice loads");
   assert.equal(readColour({ getItem: () => "blue" }), "ocean");
   assert.equal(readColour({ getItem: () => null }), "ocean");
   assert.equal(readColour(undefined), "ocean");
@@ -27,6 +28,10 @@ test("a choice is kept on this device and put on the page, and blocked storage s
   applyColour("paper", { setAttribute: (k, v) => set.push([k, v]) }, { setItem: (k, v) => stored.push([k, v]) });
   assert.deepEqual(set, [["data-colour", "paper"]]);
   assert.deepEqual(stored, [[colourStorageKey, "paper"]]);
+  const xmas: [string, string][] = [], xmasStored: [string, string][] = [];
+  applyColour("christmas", { setAttribute: (k, v) => xmas.push([k, v]) }, { setItem: (k, v) => xmasStored.push([k, v]) });
+  assert.deepEqual(xmas, [["data-colour", "christmas"]]);
+  assert.deepEqual(xmasStored, [[colourStorageKey, "christmas"]], "Christmas is saved on this device like the others");
   const again: [string, string][] = [];
   applyColour("sky", { setAttribute: (k, v) => again.push([k, v]) }, { setItem: () => { throw new Error("full"); } });
   assert.deepEqual(again, [["data-colour", "sky"]]);
@@ -46,7 +51,7 @@ test("the first paint script sets the stored colour theme and falls back to Ocea
   assert.equal(runScript({ getItem: (k) => (k === colourStorageKey ? "sky" : null) }), "sky");
   assert.equal(runScript({ getItem: () => "paper" }), "paper");
   assert.equal(runScript({ getItem: () => "ink" }), "ink");
-  for (const value of ["dusk", "ocean", "sand"]) assert.equal(runScript({ getItem: () => value }), value);
+  for (const value of ["dusk", "ocean", "sand", "christmas"]) assert.equal(runScript({ getItem: () => value }), value);
   assert.equal(runScript({ getItem: () => "neon" }), "ocean", "an unknown stored value shows Ocean");
   assert.equal(runScript({ getItem: () => null }), "ocean");
   assert.equal(runScript("throws"), "ocean", "blocked storage shows Ocean");

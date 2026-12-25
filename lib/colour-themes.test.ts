@@ -2,8 +2,8 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
-// Six colour themes, each in light and dark, are written in app/globals.css. This test reads the file, so what ships is what is measured.
-// Ink is the default on :root. The others are on a data-colour attribute. The meaning accents and the effects are shared by all six.
+// Seven colour themes, each in light and dark, are written in app/globals.css. This test reads the file, so what ships is what is measured.
+// Ink is the default on :root. The others are on a data-colour attribute. The meaning accents and the effects are shared by all seven.
 const css = readFileSync("app/globals.css", "utf8")
 type Hsl = readonly [number, number, number]
 type Rgb = readonly [number, number, number]
@@ -14,8 +14,9 @@ const scopes = {
   "dusk light": '[data-colour="dusk"] {', "dusk dark": '.dark[data-colour="dusk"], .dark [data-colour="dusk"] {',
   "ocean light": '[data-colour="ocean"] {', "ocean dark": '.dark[data-colour="ocean"], .dark [data-colour="ocean"] {',
   "sand light": '[data-colour="sand"] {', "sand dark": '.dark[data-colour="sand"], .dark [data-colour="sand"] {',
+  "christmas light": '[data-colour="christmas"] {', "christmas dark": '.dark[data-colour="christmas"], .dark [data-colour="christmas"] {',
 } as const
-const newThemes = ["dusk", "ocean", "sand"] as const
+const newThemes = ["dusk", "ocean", "sand", "christmas"] as const
 const block = (start: string) => {
   const from = css.indexOf(start)
   assert.ok(from >= 0, start)
@@ -58,16 +59,16 @@ test("the meaning accents and the effects are defined once for light and once fo
   // The other themes do not repeat them, so there is one accent palette and one set of effects.
   for (const mode of Object.keys(scopes).filter((s) => !s.startsWith("ink")) as (keyof typeof scopes)[])
     for (const name of ["rose", "amber", "violet", "teal", "glow-success", "header-tint", "tour-tint", "tour-card", "tour-glow", "tour-target-glow"]) assert.equal(raw(scopes[mode], name), undefined, `${mode} must not redefine --${name}`)
-  // The six themes really differ, so a theme that fell back to another would show.
+  // The seven themes really differ, so a theme that fell back to another would show.
   const mains = new Set(Object.keys(scopes).filter((s) => s.endsWith("light")).map((s) => raw(scopes[s as keyof typeof scopes], "primary")))
-  assert.equal(mains.size, 6)
+  assert.equal(mains.size, 7)
 })
 
-test("Dusk, Ocean and Sand use the owner's page and action colours and keep Ink's success, progress and danger", () => {
+test("Dusk, Ocean and Sand use the owner's page and action colours, and all four newer themes keep Ink's success, progress and danger", () => {
   const hex = (h: Hsl) => "#" + toRgb(h).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase()
   const owner = { dusk: ["#F7F5FD", "#5B3FD0"], ocean: ["#F2F8FA", "#0B6A86"], sand: ["#FBF7EF", "#5E4B2C"] } as const
   for (const t of newThemes) {
-    assert.deepEqual([hex(token(scopes[`${t} light`], "background")), hex(token(scopes[`${t} light`], "primary"))], owner[t], `${t} page and action`)
+    if (t !== "christmas") assert.deepEqual([hex(token(scopes[`${t} light`], "background")), hex(token(scopes[`${t} light`], "primary"))], owner[t], `${t} page and action`)
     for (const mode of ["light", "dark"] as const)
       for (const f of ["success", "progress", "danger"]) for (const part of ["", "-tint", "-ink", "-foreground"])
         assert.equal(raw(scopes[`${t} ${mode}`], `${f}${part}`), raw(scopes[`ink ${mode}`], `${f}${part}`), `${t} ${mode} --${f}${part} stays Ink's`)
@@ -164,4 +165,68 @@ test("the header tint is made of the theme's own tokens, and the glow is a shado
 
 test("part colours stay removed", () => {
   assert.doesNotMatch(css, /--part-(teal|violet|amber|blue)/)
+})
+
+// Christmas. The main action is warm gold, never the red that means danger or the green that means success. Pine, cranberry and gold are small details.
+const hueOf = (scope: string, name: string) => token(scope, name)[0]
+const isRed = (h: number) => h < 15 || h > 345
+const isGreen = (h: number) => h >= 100 && h <= 190
+for (const mode of ["light", "dark"] as const) {
+  test(`christmas ${mode}: the main action and the focus ring are gold, so no button reads as an error or as success`, () => {
+    const scope = scopes[`christmas ${mode}`]
+    for (const name of ["primary", "ring", "sidebar-primary", "accent-foreground"]) {
+      const h = hueOf(scope, name)
+      assert.ok(h >= 36 && h <= 50, `--${name} hue ${h} is gold`)
+      assert.ok(!isRed(h) && !isGreen(h), `--${name} is neither red nor green`)
+    }
+    // The main action is a control: its edge keeps 3:1 against the page and the card, and its text keeps 4.5:1 (also checked for every theme above).
+    const t = (name: string) => toRgb(token(scope, name))
+    for (const surface of ["background", "card"]) assert.ok(contrast(t("primary"), t(surface)) >= 3, `main action on ${surface} is ${contrast(t("primary"), t(surface)).toFixed(2)}`)
+    assert.ok(contrast(t("primary-foreground"), t("primary")) >= 4.5)
+    // Red stays danger and green stays success, by hue, and the statuses are Ink's own.
+    assert.ok(isRed(hueOf(scope, "danger")) && isRed(hueOf(scope, "destructive")), "danger and destructive are red")
+    assert.ok(isGreen(hueOf(scope, "success")), "success is green")
+    // The theme's red and green are never a status: the festive details are not read by any component as a status colour.
+    const festive = { pine: hueOf(scope, "festive-pine"), gold: hueOf(scope, "festive-gold"), cranberry: hueOf(scope, "festive-cranberry") }
+    assert.ok(isGreen(festive.pine), "pine is green")
+    assert.ok(festive.gold >= 36 && festive.gold <= 50, "gold is gold")
+    assert.ok(festive.cranberry >= 335 && festive.cranberry <= 360, "cranberry is a deep red")
+  })
+  test(`christmas ${mode}: the page and the cards are soft pine and snow tints, with strong colour only in the small details`, () => {
+    const scope = scopes[`christmas ${mode}`]
+    for (const name of ["background", "card", "secondary", "muted", "sidebar-background"]) {
+      const [h, s, l] = token(scope, name)
+      if (name === "card" && mode === "light") continue // snow white
+      assert.ok(s <= 30, `--${name} saturation ${s} is a soft tint`)
+      assert.ok(mode === "light" ? l >= 90 : l <= 20, `--${name} lightness ${l} is a soft surface`)
+      assert.ok(h >= 130 && h <= 160, `--${name} is a pine or snow tint, hue ${h}`)
+    }
+  })
+}
+
+test("the Christmas touches show only with the Christmas theme and Effects Subtle, and the snow only without a request for less motion", () => {
+  const start = css.indexOf("/* Christmas touches.")
+  assert.ok(start > 0)
+  const touches = css.slice(start)
+  const media = touches.indexOf("@media (prefers-reduced-motion: no-preference)")
+  assert.ok(media > 0, "the snow is inside the no-preference media query")
+  const beforeMedia = touches.slice(0, media), inMedia = touches.slice(media)
+  assert.doesNotMatch(beforeMedia, /animation|@keyframes/, "nothing outside the no-preference query moves")
+  assert.match(beforeMedia, /\.christmas-snow \{\s*display: none;/, "the snow layer is hidden by default, which is what reduced motion gets")
+  assert.match(beforeMedia, /html\[data-colour="christmas"\]:not\(\[data-effects="off"\]\)::before/, "the festive line follows the theme and Effects")
+  for (const selector of touches.match(/^[^\n{}@/]*\{/gm) ?? [])
+    if (/christmas-snow|::before|::after/.test(selector) && !/^\.christmas-snow \{$/.test(selector.trim())) assert.match(selector, /html\[data-colour="christmas"\]:not\(\[data-effects="off"\]\)/, `${selector.trim()} needs the theme and Effects`)
+  assert.match(inMedia, /animation: christmas-snow-near [\d.]+s linear infinite/)
+  assert.match(inMedia, /animation: christmas-snow-far [\d.]+s linear infinite/)
+  // Gentle: at least 40 seconds for the slow fall of a tile, never faster.
+  for (const seconds of inMedia.matchAll(/animation: [\w-]+ ([\d.]+)s/g)) assert.ok(Number(seconds[1]) >= 40, `${seconds[0]} is slow`)
+  // The layer is decoration: no clicks, behind the page, and no flake is a text colour.
+  assert.match(inMedia, /pointer-events: none/)
+  assert.doesNotMatch(touches, /audio|sound|\.mp3|\.ogg/i, "no sound")
+})
+
+test("the Christmas snow layer is in the root layout, hidden from assistive technology, and no sound is added", () => {
+  assert.match(readFileSync("app/layout.tsx", "utf8"), /<SeasonalEffects \/>/)
+  assert.match(readFileSync("components/snow-layer.tsx", "utf8"), /aria-hidden="true"/)
+  for (const file of ["components/snow-layer.tsx", "components/seasonal-effects.tsx", "lib/christmas-snow.ts"]) assert.doesNotMatch(readFileSync(file, "utf8"), /Audio|\.play\(|<audio/)
 })
