@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { firstSentence, sentences, sharedSection, statementDescription, statementParagraphs } from "./seo/statement-text";
+import { archiveDescription, firstSentence, plainMath, sentences, sharedSection, statementParagraphs } from "./seo/statement-text";
 
 describe("statement text from a PDF", () => {
   it("drops the header block and joins wrapped lines", () => {
@@ -23,14 +23,21 @@ describe("statement text from a PDF", () => {
   it("does not split a sentence after Fig. or e.g.", () => {
     assert.deepEqual(sentences("This problem is about ice, Fig. 3.1(a). Greenland is modelled as an island, e.g. a box. Next one."), ["This problem is about ice, Fig. 3.1(a).", "Greenland is modelled as an island, e.g. a box.", "Next one."]);
   });
-  it("makes a 70 to 160 character description", () => {
-    const short = "Find x.\n";
-    const description = statementDescription(`Heading\n${short}`, "IPhO 2000 problem 1, optics:", "Heading");
-    assert.ok(description.length >= 70 || description.startsWith("IPhO 2000"), description);
+  it("leads the description with the search label, then whole opening sentences", () => {
+    const label = "IPhO 2000 Problem 1 on optics, with an answer checker.";
+    const text = "Title\nIntroduction: A lens of focal length 10 cm is placed in front of a mirror. Light falls on it from the left side. A third sentence that is far too long to fit after the first two, so it is left out.\n";
+    assert.equal(archiveDescription(text, label, "Title"), `${label} A lens of focal length 10 cm is placed in front of a mirror. Light falls on it from the left side.`);
     const long = `Title\n${"A very long opening sentence that keeps going, ".repeat(8)}and ends here.\n`;
-    const trimmed = statementDescription(long, "x", "Title");
-    assert.ok(trimmed.length <= 160 && trimmed.length >= 70, `${trimmed.length}`);
-    assert.doesNotMatch(trimmed, /[;]/);
+    const trimmed = archiveDescription(long, label, "Title");
+    assert.ok(trimmed.startsWith(label) && trimmed.length <= 160 && trimmed.endsWith("…"), trimmed);
+  });
+  it("skips notation notes, formulas and LaTeX source, and falls back to the concepts", () => {
+    const label = "EuPhO 2017 Problem 2 on thermodynamics.";
+    const notes = "Title\nNote 1. Vectors are denoted by bold symbols in this problem. A thin flat disk of mass \\(M\\) sits in a gas of density \\(\\rho\\) at \\(T_1\\).\n";
+    assert.equal(archiveDescription(notes, label, "Title"), `${label} A thin flat disk of mass M sits in a gas of density ρ at T1.`);
+    assert.equal(plainMath("\\(h=10\\,\\mathrm{cm}\\)"), "h=10 cm");
+    const formulas = "Title\nTriple product rules for vectors are listed here for you:\n𝐴⋅𝐵 = 𝐴𝑥𝐵𝑥 + 𝐴𝑦𝐵𝑦 = 𝐴𝐵 cos 𝜃 and 𝐴×𝐵 = −𝐵×𝐴 for all.\n";
+    assert.equal(archiveDescription(formulas, label, "Title", "Covers Friction."), `${label} Covers Friction.`);
   });
   it("splits a shared PDF into its problems, in both layouts", () => {
     const numbered = "1\nThree balls\nBalls A and B are joined by a rod of length l.\n2\nSolenoid\nA solenoid of length 20 cm is wound.\n3\nStaircase\nThe equilibrium shape of bodies.\n";

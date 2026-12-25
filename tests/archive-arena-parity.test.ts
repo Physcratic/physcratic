@@ -63,7 +63,7 @@ test("the archive column carries the Arena's document links and no outer card", 
   assert.match(html, /<nav aria-label="Problem documents"/);
   assert.match(html, /href="#archive-document"[^>]*>Back to statement</);
   assert.match(html, /href="#archive-document"[^>]*>View worked solution</);
-  const arena = readFileSync("components/physics/arena-problem-reader.tsx", "utf8");
+  const arena = readFileSync("components/physics/arena-reader.tsx", "utf8");
   assert.match(arena, /<DocumentNav href="#arena-document"/, "both readers share the same links");
   assert.doesNotMatch(arena, /<Card className="min-w-0 shadow-none"><CardContent className="pt-6"><ArchiveAnswerPanel/, "the Arena has no outer card either");
 });

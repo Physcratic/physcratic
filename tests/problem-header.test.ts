@@ -63,7 +63,8 @@ test("historical pages outside the approved title changes retain byte-identical 
   const hash = createHash("sha256");
   for (const page of pages) hash.update(`${page.id}\n${jsonLdScript(problemPageGraph(page))}\n`);
   assert.equal(pages.length, 141);
-  assert.equal(hash.digest("hex"), "2c08e9ada3f724caf124b75caabc808b004dad9b576cffac2a2a29b15659756e");
+  // Changed on 25 December 2026 for one reason: archive descriptions now lead with "IPhO 2025 Problem 1 on ...".
+  assert.equal(hash.digest("hex"), "80a7f8d20afc99b93537f369931726b31a4e63334dab9387f13eca8561d16b5b");
   const graph = problemPageGraph(findProblemPage("arena-mind-the-gap")!) as { "@type": string }[];
   assert.equal(graph[0]["@type"], "BreadcrumbList");
 });

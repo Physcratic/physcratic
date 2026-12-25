@@ -1,3 +1,19 @@
+
+## Problem page SEO: titles, descriptions, headings and hints (25 December 2026)
+
+- **Audit.** Fetched the server HTML with no JavaScript for ipho-2025-t1, apho-2026-t2, eupho-2017-t2, arena-mind-the-gap, arena-cat-on-a-plank, /problems/archive and /problems/topics/optics. Already fine: one h1, competition, year, topic, rating and level as text, BreadcrumbList and LearningResource (CollectionPage and ItemList on the hubs), server rendered breadcrumb, related problem and topic links.
+- **Gaps found.** Archive descriptions mostly did not name the problem ("IPhO 2025 Problem 1"), some opened with notation notes, a warning or formulas, and 19 showed LaTeX source. Arena titles were the bare name. The answer checker had no heading in the server HTML (Arena showed a skeleton, the archive nothing until the statement loaded), and Arena hints had no heading. The full hint text of the 35 Arena problems with hints was in the HTML, in the props sent to the browser.
+- **Titles.** Arena: "Mind the Gap, optics problem", the topic dropped when it does not fit in 60 characters. Archive titles unchanged.
+- **Descriptions.** Archive: `IPhO 2025 Problem 1 on modern physics, with an answer checker.` (the checker part only when the problem has checked fields), then the whole opening sentences that fit. `archiveDescription` in `lib/seo/statement-text.ts` skips notes, numbered sub-questions, lines ending in a colon and broken formula text, turns `\(\rho\)` into ρ, and falls back to the problem's concepts. Arena descriptions unchanged, as the owner kept them.
+- **Headings.** The answer panel shows its Answer heading while the fields load, the same heading the loaded panel has. An archive problem with checked answers draws its answer column while the statement loads. An Arena problem with hints shows the Hints heading and a Part heading per part while loading, with no hint text.
+- **Hint text out of the HTML.** `components/physics/arena-problem-reader.tsx` is now a server safe entry that removes `hints` from the catalogue entry and passes only the part letters. The reader moved unchanged to `arena-reader.tsx`. Hints still load with the problem file when the page runs, as before. The page file is pinned and unchanged.
+- **Structured data.** Unchanged except the archive descriptions. The digest in `tests/problem-header.test.ts` is updated, and the graph hashes the same before and after with descriptions blanked.
+- **Tests.** New `tests/problem-page-seo.test.ts` (no hint text in props or HTML, Answer and Hints headings, archive answer heading while loading, titles and descriptions). `lib/seo-statement-text.test.ts` covers the new description builder. Source checks point at `arena-reader.tsx`.
+- **Checked.** Typecheck, lint, the SEO metadata guard and server tests (1983 pass, 0 fail), UI tests (607 pass, 0 fail), the build, the Open Graph check and the guest sweep (lowest text 4.65 to 1, lowest border 3.14 to 1, 0 failures after rerunning the three Arena answer stages with the server's trusted origin set to the sweep's origin).
+- **After merging main (c5f9488c).** Typecheck, lint, server tests (2009 pass, 0 fail), UI tests (607 pass, 0 fail), the build, `tests/unified-arena.browser.mjs` on a throwaway PostgreSQL and the guest sweep (0 failures). #555 (practice points in the app) is not on main, so its browser test does not exist here and nothing of it is carried.
+- **Not checked.** The signed in sweep and anything on Vercel.
+- **Pinned files.** No file in any `PACKAGE_SHA256SUMS` or migration checksum list is touched. CI, discovery files and the Learn and Guides components are unchanged.
+
 ## What's new pop up and changelog page (25 December 2026)
 
 - **Content.** `lib/changelog.ts` holds every release, newest first: id, date, title, intro, items, outro. A new note is one entry at the top. The pop up, the dot and /changelog all read it. Text takes `**bold**`, `*italic*` and `[words](/path)`.
@@ -10,6 +26,7 @@
 - **Checked.** Typecheck, lint, production build, server tests (1990 pass, 0 fail, 47 skipped), UI tests (603 pass, 0 fail, 1 skipped) and the guest sweep with /changelog added (0 failures). The signed in sweep was not run. No real phone was used.
 - **CSP.** /changelog is prerendered, so it joins the reviewed static pages in `scripts/csp/policy-artifact.mjs` and `tests/csp-route-inventory.test.ts`. No policy change.
 - **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. No schema, migration, dependency, flag or `ci.yml` change.
+
 
 ## Error messages re-check, the ten worst from the 5 December inventory (25 December 2026)
 
