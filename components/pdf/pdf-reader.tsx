@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { field, primaryAction, secondaryAction } from "@/components/guides/styles";
 import { Skeleton } from "@/components/ui/skeleton";
 import { chapterAt, clampPage, pageFromHash, parsePageInput } from "@/lib/pdf-reader";
 import { cn } from "@/lib/utils";
@@ -34,17 +34,22 @@ export interface PdfReaderProps {
   downloadIsPrimary?: boolean;
   /** Below 640 px the page controls and Download PDF sit in a bar at the bottom of the screen. */
   mobileBar?: boolean;
+  /** Show Open PDF and Download PDF above the reader. Off when the page shows them beside it. */
+  showActions?: boolean;
+  /** Called with the page shown, for a chapter list outside the reader. */
+  onPageChange?: (page: number) => void;
+  /** Extra classes for the chapter jump, for example to hide it where the page shows a chapter list instead. */
+  chapterJumpClassName?: string;
 }
 
-const fieldClass =
-  "h-11 rounded-md border border-input bg-background px-4 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background";
+const iconAction = `${secondaryAction} size-11 shrink-0 px-0 disabled:border-border disabled:bg-muted disabled:text-muted-foreground`;
 
 /**
  * One page at a time on top of PdfPageViewer, so a document of hundreds of pages keeps a single canvas. Previous and
  * next, a go to page field, an optional chapter jump, the left and right arrow keys inside the reader, and Open PDF
  * and Download PDF that always stay visible as the fallback.
  */
-export function PdfReader({ file, label, chapters = [], pages: knownPages, syncHash = false, downloadIsPrimary = false, mobileBar = false }: PdfReaderProps) {
+export function PdfReader({ file, label, chapters = [], pages: knownPages, syncHash = false, downloadIsPrimary = false, mobileBar = false, showActions = true, onPageChange, chapterJumpClassName }: PdfReaderProps) {
   const id = useId();
   const top = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
@@ -83,6 +88,8 @@ export function PdfReader({ file, label, chapters = [], pages: knownPages, syncH
     if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
   }, [syncHash, page]);
 
+  useEffect(() => { onPageChange?.(page); }, [page, onPageChange]);
+
   function onKeyDown(event: React.KeyboardEvent) {
     const target = event.target as HTMLElement;
     if (target.closest("input, select, textarea") || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -104,35 +111,51 @@ export function PdfReader({ file, label, chapters = [], pages: knownPages, syncH
   const current = chapterAt(chapters, page);
   const status = pages === null ? `Page ${page}` : `Page ${page} of ${pages}`;
   const download = (
-    <Button asChild variant={downloadIsPrimary ? "default" : "outline"} data-control="">
-      <a href={file} download>
-        <Download aria-hidden="true" />
-        Download PDF
-      </a>
-    </Button>
+    <a href={file} download data-control="" className={downloadIsPrimary ? primaryAction : secondaryAction}>
+      <Download aria-hidden="true" />
+      Download PDF
+    </a>
   );
 
   return (
     <section aria-label={`${label} reader`} className="flex min-w-0 flex-col gap-4" onKeyDown={onKeyDown}>
       <div ref={top} className="scroll-mt-4" />
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" data-control="">
-          <a href={`${file}#page=${page}`} target="_blank" rel="noopener noreferrer">
+      {showActions && (
+        <div className="flex flex-wrap gap-2">
+          <a href={`${file}#page=${page}`} target="_blank" rel="noopener noreferrer" data-control="" className={secondaryAction}>
             <ArrowUpRight aria-hidden="true" />
             Open PDF
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
-        </Button>
-        <div className={cn(mobileBar && "hidden sm:block")}>{download}</div>
-      </div>
+          <div className={cn(mobileBar && "hidden sm:block")}>{download}</div>
+        </div>
+      )}
 
+      {/* One toolbar: the pager, then the chapter jump, then go to page. Every control is 44 px tall. */}
       <div className="flex flex-wrap items-end gap-4">
+        <nav
+          aria-label={`${label} pages`}
+          data-mobile-bar={mobileBar ? "" : undefined}
+          className={cn(
+            "flex items-center gap-2",
+            mobileBar && "fixed inset-x-0 bottom-0 z-40 border-t bg-background px-4 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:static sm:border-0 sm:p-0",
+          )}
+        >
+          <button type="button" className={iconAction} aria-label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)}>
+            <ArrowLeft aria-hidden="true" />
+          </button>
+          <p aria-live="polite" className="min-w-0 whitespace-nowrap px-2 text-sm font-medium tabular-nums">{status}</p>
+          <button type="button" className={iconAction} aria-label="Next page" disabled={pages !== null && page >= pages} onClick={() => go(page + 1)}>
+            <ArrowRight aria-hidden="true" />
+          </button>
+          {mobileBar && <div className="ml-auto shrink-0 sm:hidden">{download}</div>}
+        </nav>
         {chapters.length > 0 && (
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className={cn("flex min-w-0 flex-1 basis-48 flex-col gap-1", chapterJumpClassName)}>
             <label htmlFor={`${id}-chapter`} className="text-sm font-medium">Chapter</label>
             <select
               id={`${id}-chapter`}
-              className={cn(fieldClass, "max-w-full")}
+              className={cn(field, "w-full min-w-0")}
               value={current === null ? "" : String(current)}
               onChange={(event) => go(event.target.value === "" ? 1 : chapters[Number(event.target.value)].page)}
             >
@@ -154,35 +177,17 @@ export function PdfReader({ file, label, chapters = [], pages: knownPages, syncH
               inputMode="numeric"
               pattern="[0-9]*"
               autoComplete="off"
-              className={cn(fieldClass, "w-24")}
+              className={cn(field, "w-24")}
               value={draft}
               onChange={(event) => { setDraft(event.target.value); setError(""); }}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? `${id}-error` : undefined}
             />
-            <Button type="submit" variant="outline">Go</Button>
+            <button type="submit" className={secondaryAction}>Go</button>
           </div>
         </form>
       </div>
       <p id={`${id}-error`} role="alert" className={cn("text-sm text-destructive", !error && "sr-only")}>{error}</p>
-
-      <nav
-        aria-label={`${label} pages`}
-        data-mobile-bar={mobileBar ? "" : undefined}
-        className={cn(
-          "flex items-center gap-2",
-          mobileBar && "fixed inset-x-0 bottom-0 z-40 border-t bg-background px-4 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:static sm:border-0 sm:p-0",
-        )}
-      >
-        <Button type="button" variant="outline" size="icon" className="shrink-0" aria-label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)}>
-          <ArrowLeft aria-hidden="true" />
-        </Button>
-        <p aria-live="polite" className="min-w-0 whitespace-nowrap px-2 text-sm tabular-nums">{status}</p>
-        <Button type="button" variant="outline" size="icon" className="shrink-0" aria-label="Next page" disabled={pages !== null && page >= pages} onClick={() => go(page + 1)}>
-          <ArrowRight aria-hidden="true" />
-        </Button>
-        {mobileBar && <div className="ml-auto shrink-0 sm:hidden">{download}</div>}
-      </nav>
 
       {/* A named group, because a label on a plain div is not allowed and is lost while the page is still loading. The
           PDF's own links (its contents and title page) are not drawn here: pdf.js gives them no name and they are far
