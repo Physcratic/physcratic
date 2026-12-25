@@ -1,0 +1,78 @@
+import type { ArticleDraft } from "../types";
+
+const ipho = "https://www.ipho-new.org";
+
+export const malaysiaPhysicsSelection: ArticleDraft = {
+  slug: "ofm-malaysia-ipho",
+  title: "OFM: How to find the route to IPhO from Malaysia",
+  description: "What we could confirm about Olimpiad Fizik Malaysia, one past round as an example, IPhO rules, a season calendar and what is still unconfirmed.",
+  updated: "2026-12-21",
+  published: false,
+  reviewedBy: null,
+  sources: [
+    { id: "poster", title: "Olimpiad Fizik Malaysia 2026 poster, posted by @mpho.my", url: "https://www.instagram.com/p/DPxrfc0DhjO/", publisher: "Instagram post, we could not open it because Instagram blocks automated reads", accessed: "2026-12-20" },
+    { id: "amiso", title: "IPhO - OFM", url: "https://amiso.my/ipho/", publisher: "AMISO", accessed: "2026-12-20" },
+    { id: "utar", title: "Olimpiad Fizik Malaysia document", url: "https://cfs.sl.utar.edu.my/documents/Olimpiad%20Fizik%20Malaysia.pdf", publisher: "UTAR", accessed: "2026-12-20" },
+    { id: "disted", title: "DISTED Discourse", url: "https://www.disted.edu.my/disted-discourse-full-insights-volume-11-issue-9/", publisher: "DISTED College", accessed: "2026-12-20" },
+    { id: "statutes", title: "IPhO statutes and syllabus", url: `${ipho}/statutes-syllabus/`, publisher: "International Physics Olympiad", accessed: "2026-12-20" },
+    { id: "homepage", title: "IPhO homepage", url: `${ipho}/`, publisher: "International Physics Olympiad", accessed: "2026-12-20" },
+    { id: "papers", title: "IPhO documentations and past problems", url: `${ipho}/documentations/`, publisher: "International Physics Olympiad", accessed: "2026-12-20" },
+  ],
+  body: [
+    { type: "heading", level: 2, text: "What we could and could not confirm" },
+    { type: "paragraph", text: "Malaysia's route to the IPhO runs through Olimpiad Fizik Malaysia, known as OFM. The one OFM document we have is a poster for the round that picked Malaysia's team for the IPhO 2026. It reached us as an image and we did not read it on an organiser page, so it is secondary only.", cite: ["poster"] },
+    { type: "paragraph", text: "We could not open any page from AMISO, Institut Fizik Malaysia or UKM. Stage names, eligibility, fees and the 2026 to 2027 timetable are therefore unconfirmed, and each unconfirmed item is labelled below." },
+    { type: "heading", level: 2, text: "The latest round we know of: 29 November 2025" },
+    { type: "paragraph", text: "This round has already been held. It is the latest round we know of, so treat it as an example and not as the rules for the next cycle. Next cycle dates are not published in anything we read, and we have seen no announcement for the cycle that picks the IPhO 2027 team. The poster carries the year 2026 in its heading, although the exam was in November 2025. The poster, as relayed, gave these details.", cite: ["poster"] },
+    { type: "list", items: [
+      "Exam date: 29 November 2025, 8 pm to 10 pm, with no time zone stated.",
+      "Format: 25 multiple choice questions.",
+      "Fee: RM 50.",
+      "Registration deadline: 15 November 2025.",
+    ], cite: ["poster"] },
+    { type: "paragraph", text: "The poster shows the contacts ofm@amiso.my and the Instagram account @mpho.my, plus a link in the Instagram bio and a QR code. We did not open the link or the code, so where they lead is unconfirmed. Registration appears to run through them.", cite: ["poster"] },
+    { type: "heading", level: 2, text: "The format changes by year" },
+    { type: "paragraph", text: "A relayed copy of the AMISO page says that the first round on 30 November 2024 used two papers of 25 multiple choice questions, one hour each. We could not read that page, so this is secondary only. The 2025 poster shows one paper of 25 questions. Side by side, the two rounds show that the first round format changes by year.", cite: ["amiso", "poster"] },
+    { type: "heading", level: 2, text: "Later rounds and the final team" },
+    { type: "paragraph", text: "Later rounds are not confirmed. The number of rounds and their official names are unconfirmed, and the sources we saw only as search summaries conflict. A UTAR document is reported to describe three rounds, and a DISTED report is reported to describe a camp ending in a Round 4.", cite: ["utar", "disted"] },
+    { type: "paragraph", text: "Format, length, dates and fees for later rounds are not published in anything we read, and we do not guess them. The same goes for the national final, the training camp, how many students advance and how the final team is ranked. We could not confirm the formal national organiser, or whether Institut Fizik Malaysia or the Ministry of Education has a role." },
+    { type: "paragraph", text: "The IPhO itself allows up to five students from each country.", cite: ["statutes"] },
+    { type: "heading", level: 2, text: "Eligibility" },
+    { type: "paragraph", text: "The IPhO sets an age rule. A contestant may be no older than 20 on 30 June of the competition year. Contestants must come from general or technical secondary schools and not from technical colleges. Students who finished school exams in the competition year may take part if they have not started university.", cite: ["statutes"] },
+    { type: "paragraph", text: "Delegation leaders must be physics specialists or teachers and must speak English. English is the working language of the IPhO.", cite: ["statutes"] },
+    { type: "paragraph", text: "Malaysian national rules are not published in anything we could read. That covers age, school year, citizenship, and whether Cambridge A Level or other curricula are accepted. The age rule above is the IPhO's own, and Malaysia may set stricter limits. Whether students enter directly or through their school is unconfirmed." },
+    { type: "heading", level: 2, text: "The IPhO exam and costs" },
+    { type: "paragraph", text: "The IPhO has two exam days. Theory has three problems in five hours. Experiment has one or two problems in five hours.", cite: ["statutes"] },
+    { type: "paragraph", text: "The IPhO syllabus covers mechanics, electromagnetism, oscillations and waves, optics, relativity, quantum physics, and thermodynamics and statistical physics. It also covers experimental skills such as uncertainty and graph fitting. The level of the OFM syllabus is not published in anything we read.", cite: ["statutes"] },
+    { type: "paragraph", text: "The host pays for organisation, food, lodging, transport and excursions. The pages we read did not say who pays for travel to the host, so that is unconfirmed.", cite: ["statutes"] },
+    { type: "heading", level: 2, text: "Season calendar" },
+    { type: "list", items: [
+      "OFM registration deadline for the latest round we know of: 15 November 2025, already passed, from the poster as relayed.",
+      "OFM first round, the latest we know of: 29 November 2025, 8 pm to 10 pm, no time zone stated, already held, from the poster as relayed.",
+    ], cite: ["poster"] },
+    { type: "list", items: [
+      "OFM first round, 2024 cycle: 30 November 2024, already held, relayed from the AMISO page, which we did not read.",
+    ], cite: ["amiso"] },
+    { type: "list", items: [
+      "IPhO 2025, the 55th: Paris, 17 to 25 July 2025, already held.",
+      "IPhO 2026, the 56th: Bucaramanga, Colombia, 4 to 12 July 2026, already held.",
+    ], cite: ["homepage", "papers"] },
+    { type: "list", items: [
+      "IPhO 2027: host and dates unconfirmed. The documentations page treats the next host as a declaration of intent only.",
+    ], cite: ["papers"] },
+    { type: "list", items: [
+      "OFM 2026 to 2027 timetable and next cycle dates: not published in anything we read.",
+    ] },
+    { type: "paragraph", text: "Our suggestion: dates change each year, so check the organiser for the current dates before you plan anything." },
+    { type: "heading", level: 2, text: "Past papers and results" },
+    { type: "paragraph", text: "The IPhO documentations page links past IPhO problem PDFs at https://www.ipho-new.org/documentations/. We found no past OFM papers.", cite: ["papers"] },
+    { type: "paragraph", text: "We found no official results for Malaysia from 2022 to 2026 on the IPhO site. The pages we read had no per country results, and the statistics PDF linked there is dated 2014. This guide therefore gives no medal results.", cite: ["homepage", "papers"] },
+    { type: "heading", level: 2, text: "What to do next" },
+    { type: "paragraph", text: "Our suggestion: contact the organiser using the details in the poster section above, and ask how many rounds there are this cycle, what each round covers, who may register, what each costs and when each takes place." },
+    { type: "paragraph", text: "Our suggestion: do not plan around the dates, fee or format of the latest round we know of. Wait for the organiser to announce the next cycle." },
+    { type: "paragraph", text: "Our suggestion: keep a dated copy of any announcement you rely on, because the organiser's pages and posts can change." },
+    { type: "heading", level: 2, text: "Practise on Physcratic" },
+    { type: "guideLink", slug: "physics-olympiad-books-and-resources", label: "Physics Olympiad books and resources" },
+    { type: "siteLink", href: "/problems/archive", label: "Olympiad Archive" },
+  ],
+};

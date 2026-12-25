@@ -1,3 +1,11 @@
+## Five national IPhO route guides registered, unpublished (22 December 2026)
+
+- **Change.** Australia (`asi-physics-australia-ipho`), Bangladesh (`bdpho-bangladesh-ipho`), Canada (`cap-prize-exam-canada-ipho`), Malaysia (`ofm-malaysia-ipho`) and Singapore (`sjpo-spho-singapore-ipho`) are saved unchanged from national-guides-pack-v2 in `lib/learn/guides/` and listed in `lib/learn/articles.ts` after Thailand. Every one has `published: false` and `reviewedBy: null`. The Philippines module in the same pack is on hold and was not added.
+- **Required edits only.** `lib/learn/practice-links.ts` gets two or three existing indexable problem ids per new slug, because the national guide test requires at least two each. The guide text is untouched. `lib/learn-articles.test.ts` and `tests/national-selection-guides.test.ts` now list ten country drafts.
+- **Discovery.** The national guide test confirms none of the five is in `/learn`, `generateStaticParams`, metadata, `indexableRoutes`, the static sitemap, `llmsIndex` or `llmsFull`, and that all ten render and register once approved in memory.
+- **Checked.** Typecheck, lint, Learn and copy tests (228 pass), national guide tests (2 pass), server tests (2027 tests, 1979 pass, 0 fail, 47 skipped), UI tests (595 tests, 594 pass, 0 fail, 1 skipped).
+- **Not checked.** The sweep (no screen changed), a production build and anything on Vercel.
+
 ## Problem Studio reopens a problem in the mode it was written in (22 December 2026)
 
 - **Bug.** A problem written in the steps, published and opened again from the authoring list with Open problem, opened in PDF mode with "Upload PDFs instead" ticked.
