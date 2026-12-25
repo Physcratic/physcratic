@@ -1,3 +1,19 @@
+
+## Learn and Guides copy cut, Team Physcratic devnotes (25 December 2026)
+
+- **Copy.** Every visible string on /learn, /guides and the volume pages was checked against the owner rule: cut what is obvious, keep what adds something real.
+  - /learn intro: "Free physics handouts from the basics to IPhO level, then articles on olympiad preparation and on using Physcratic." is now "Free physics handouts from the basics to IPhO level."
+  - /learn removed "Free PDF handouts that take you from the basics to IPhO level, in eight numbered volumes." under Physcratic Physics Guides, because it repeated the intro.
+  - /guides intro: "Free PDF handouts written in LaTeX that take you from the basics to IPhO level, in eight numbered volumes." is now "Free PDF handouts written in LaTeX, from the basics to IPhO level."
+  - Series progress removed the Next line, "Volume 2, Classical Mechanics". The bars and the count already show it.
+  - Coming soon pages removed "Part of Physcratic Physics Guides, free PDF handouts from the basics to IPhO level. This volume is not out yet." and "When it is out, this page will have the reader and a free PDF download." What this volume covers shows the topics instead of "Volume 2, Classical Mechanics, covers ...", which repeated the heading. The Details panel (Status, Volume 2 of 8, Topics) is gone, because the header, the breadcrumb and the panel already say all three.
+  - Volume 1 removed "v1.0, 114 pages, 1.2 MB" under the title, because Details lists version, pages and size.
+  - Who it is for: "Students starting olympiad physics, for a first pass or for national and international preparation. No calculus or olympiad experience needed." is now "We designed the first volume to start from zero, but we assume basic algebra and maths knowledge. More details in the preface." (owner text)
+  - The volume page link groups "Practise and report" and "Other volumes and practice" are now "More on Physcratic", matching /guides.
+  - Kept: the credit text and the /learn title and description (recorded owner decisions), the volume summaries and topics, the status words and the article titles. Meta descriptions are not visible and are unchanged.
+- **Devnote.** `components/guides/devnote.tsx` shows the owner's note, ending with the owner's added line about seeking out more problems beyond the PDF, titled Team Physcratic devnotes and signed Team Physcratic. It sits in the left column under series progress from 768 px and after the volume list on phones. It has a thin left rule, no panel and nothing to dismiss. /learn has no Feedback button above it, so "Feedback" links to the form, as the header Feedback link does elsewhere, and the note says "link".
+- **Tests.** `tests/guides.browser.mjs` checks that the removed lines stay gone, and checks the devnote's exact text, signature, link, position at each width and plain styling. A link inside a sentence is exempt from the 44 px check, as in the sweep.
+
 ## Guides pages join the static sitemap and the llms files (25 December 2026)
 
 - **Change.** `/guides` and every available volume page (today `/guides/mathematical-prerequisites`) are indexable routes in `lib/seo/public-routes.ts`, generated from `availableEditions()` in `lib/guides/editions.ts`, so a new volume joins when its record becomes available. They flow into `/sitemap-static.xml`, `/llms.txt` (a Physics Guides section) and `/llms-full.txt`. Coming soon volumes stay out, as they are noindex. The hub lastmod is the latest volume date.
