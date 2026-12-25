@@ -16,7 +16,7 @@ export function LearnHeader() {
   const [open, setOpen] = React.useState(false);
   return (
     <header className="border-b">
-      <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-[var(--shell,48rem)] items-center justify-between gap-4 px-4 sm:px-6 xl:px-8">
         <Link
           href="/"
           className="flex min-h-11 min-w-0 items-center gap-2 rounded-md font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

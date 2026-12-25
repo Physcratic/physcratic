@@ -170,15 +170,40 @@ test("units are explicit case-sensitive labels: no physical conversion, dimensio
     "m;process.exit()",
     "<svg>",
     "m\ns",
-  ])
+  ]) {
+    // A label outside the list, written by the author, is a custom unit: the same label is checked, any other is not.
     assert.deepEqual(
       evaluateNumericAnswer(answer(2, units), key(2, 0, 0, units)),
-      { status: "needs-review", reason: "units-unsupported" },
+      { status: "correct", reason: "within-tolerance" },
+      JSON.stringify(units),
     );
+    for (const other of ["", "m", `${units}x`])
+      assert.deepEqual(
+        evaluateNumericAnswer(answer(2, other), key(2, 0, 0, units)),
+        { status: "needs-review", reason: "units-mismatch" },
+        `${JSON.stringify(other)} for ${JSON.stringify(units)}`,
+      );
+    // A student's label outside the list, for a unit from the list, still needs review as before.
+    assert.deepEqual(
+      evaluateNumericAnswer(answer(2, units), key(2, 0, 0, "m")),
+      { status: "needs-review", reason: "units-unsupported" },
+      JSON.stringify(units),
+    );
+  }
   assert.equal(
     evaluateNumericAnswer(answer(100, "cm"), key(1, 0, 0, "m")).status,
     "needs-review",
   );
+});
+
+test("a custom unit matches only the author's label after trimming, capitals included", () => {
+  assert.deepEqual(evaluateNumericAnswer(answer(30, "deg"), key(30, 0, 0, "deg")), { status: "correct", reason: "within-tolerance" });
+  assert.deepEqual(evaluateNumericAnswer(answer(30, "  deg "), key(30, 0, 0, " deg ")), { status: "correct", reason: "within-tolerance" });
+  assert.deepEqual(evaluateNumericAnswer(answer(31, "deg"), key(30, 0, 0, "deg")), { status: "incorrect", reason: "outside-tolerance" });
+  for (const wrong of ["Deg", "DEG", "degree", "°", "d eg", "rad", ""])
+    assert.deepEqual(evaluateNumericAnswer(answer(30, wrong), key(30, 0, 0, "deg")), { status: "needs-review", reason: "units-mismatch" }, wrong);
+  assert.deepEqual(evaluateNumericAnswer(answer(5, "Mm"), key(5, 0, 0, "Mm")), { status: "correct", reason: "within-tolerance" });
+  assert.deepEqual(evaluateNumericAnswer(answer(5, "mm"), key(5, 0, 0, "Mm")), { status: "needs-review", reason: "units-mismatch" });
 });
 
 test("blank and ASCII 1 are equivalent dimensionless labels for author keys and student answers", () => {
