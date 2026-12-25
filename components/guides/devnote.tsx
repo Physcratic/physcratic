@@ -19,7 +19,8 @@ export function Devnote({ className }: { className?: string }) {
         pre-release, so some wording may be a bit awkward and some parts may not be explained as well as they could be.
         We really appreciate any feedback, reports and suggestions through the{" "}
         {feedbackBase ? <FeedbackLink variant="text" label="Feedback" className={cn(inlineLink, "hover:text-accent-foreground")} /> : "Feedback"}{" "}
-        link. Good luck grinding!
+        link. Good luck grinding! A little note: we still highly recommend seeking out more problems beyond the ones in
+        the PDF, as these are relatively simple.
       </p>
       <p className="text-sm text-muted-foreground">Team Physcratic</p>
     </aside>

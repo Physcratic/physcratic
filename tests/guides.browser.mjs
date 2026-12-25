@@ -166,7 +166,7 @@ async function chapterRail(page, tag, width, edition) {
   ok(marked <= 1, `${tag}: at most one current chapter`);
 }
 
-const DEVNOTE = "Hi guys, we hope you enjoy our notes. Each volume takes some time to release, because we're splitting the work of retyping the notes from our training camps and IPhO preparation into LaTeX. This is our first pre-release, so some wording may be a bit awkward and some parts may not be explained as well as they could be. We really appreciate any feedback, reports and suggestions through the Feedback link. Good luck grinding!";
+const DEVNOTE = "Hi guys, we hope you enjoy our notes. Each volume takes some time to release, because we're splitting the work of retyping the notes from our training camps and IPhO preparation into LaTeX. This is our first pre-release, so some wording may be a bit awkward and some parts may not be explained as well as they could be. We really appreciate any feedback, reports and suggestions through the Feedback link. Good luck grinding! A little note: we still highly recommend seeking out more problems beyond the ones in the PDF, as these are relatively simple.";
 
 /**
  * The team's note on /learn: the exact text, signed Team Physcratic, under series progress in the left column from
