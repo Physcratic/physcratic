@@ -29,7 +29,7 @@ export default function GuidesPage() {
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{GUIDES_NAME}</h1>
         <p className="max-w-prose text-lg text-muted-foreground">
-          Free PDF handouts written in LaTeX that take you from the basics to IPhO level, in eight numbered volumes.
+          Free PDF handouts written in LaTeX, from the basics to IPhO level.
         </p>
       </div>
       <div className={columns}>

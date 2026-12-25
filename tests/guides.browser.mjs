@@ -30,7 +30,7 @@ if (shotDir) mkdirSync(shotDir, { recursive: true });
 const fixtureDir = new URL("./fixtures/guides/fixture-edition/", import.meta.url);
 const FIXTURE = "/guides/fixture-edition";
 const PDF = `${FIXTURE}/fixture-handout-v0.1.pdf`;
-const { guideEditions, nextEdition, coverageSentence, editionPageTitle } = await import("../lib/guides/editions.ts");
+const { guideEditions, nextEdition, editionPageTitle } = await import("../lib/guides/editions.ts");
 // The same data the server built with: the real editions, plus the fixture only in a flagged build.
 const env = withFixture ? { PHYSCRATIC_GUIDES_FIXTURE: "1" } : {};
 const editions = guideEditions(env);
@@ -52,7 +52,8 @@ function audit() {
   const controls = [...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, summary, [tabindex='0']")].filter(visible);
   // A stretched link's ::after covers its card, so the card is the tap target.
   const target = (el) => (getComputedStyle(el, "::after").position === "absolute" && el.offsetParent ? el.offsetParent : el).getBoundingClientRect();
-  const small = controls.filter((el) => { const r = target(el); return r.height < 43.5 || r.width < 43.5; })
+  // A link inside a sentence is exempt, as in the sweep.
+  const small = controls.filter((el) => !(el.tagName === "A" && getComputedStyle(el).display === "inline" && el.closest("p"))).filter((el) => { const r = target(el); return r.height < 43.5 || r.width < 43.5; })
     .map((el) => `${el.tagName} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
   const plain = [...document.querySelectorAll("main a[href]")].filter(visible).filter((a) => !a.hasAttribute("data-control"))
     .filter((a) => !getComputedStyle(a).textDecorationLine.includes("underline"))
@@ -144,7 +145,7 @@ async function progress(page, tag) {
   ok(await panel.count() === 1, `${tag}: one series progress panel`);
   const text = oneLine(await panel.innerText());
   ok(text.includes(`${available.length} of ${editions.length} volumes out`), `${tag}: progress in words, found ${text}`);
-  if (upcoming) ok(text.includes(`Volume ${upcoming.number}, ${upcoming.title}`), `${tag}: progress names the next volume`);
+  ok(!/\bNext\b|comes next|out now/.test(text), `${tag}: no next volume line, found ${text}`);
   ok(await panel.locator("ol[aria-hidden] > li").count() === editions.length, `${tag}: one bar per volume`);
 }
 
@@ -163,6 +164,30 @@ async function chapterRail(page, tag, width, edition) {
   ok(!(await page.getByLabel("Chapter", { exact: true }).isVisible()), `${tag}: no second chapter jump beside the list`);
   const marked = await rail.locator("li[data-current]").count();
   ok(marked <= 1, `${tag}: at most one current chapter`);
+}
+
+const DEVNOTE = "Hi guys, we hope you enjoy our notes. Each volume takes some time to release, because we're splitting the work of retyping the notes from our training camps and IPhO preparation into LaTeX. This is our first pre-release, so some wording may be a bit awkward and some parts may not be explained as well as they could be. We really appreciate any feedback, reports and suggestions through the Feedback link. Good luck grinding!";
+
+/**
+ * The team's note on /learn: the exact text, signed Team Physcratic, under series progress in the left column from
+ * 768 px and after the volume list on a phone. Feedback links to the feedback form. Plain text, not a panel or a
+ * button, and nothing closes it.
+ */
+async function devnote(page, tag, width) {
+  const notes = page.locator("main [data-devnote]").filter({ visible: true });
+  ok(await notes.count() === 1, `${tag}: one visible devnote`);
+  const note = notes.first();
+  // The visible text, without the screen reader note on the Feedback link.
+  const text = oneLine(await note.evaluate((el) => { const copy = el.cloneNode(true); copy.querySelectorAll(".sr-only").forEach((n) => n.remove()); return copy.textContent; })).trim();
+  ok(text.includes(DEVNOTE), `${tag}: devnote text exact, found ${text}`);
+  ok(text.startsWith("Team Physcratic devnotes") && text.endsWith("Team Physcratic"), `${tag}: devnote titled and signed`);
+  const link = note.getByRole("link", { name: /^Feedback/ });
+  ok(await link.count() === 1 && (await link.getAttribute("href")).startsWith("https://feedback.invalid/form"), `${tag}: Feedback links to the feedback form`);
+  ok(await note.locator("button, [role=dialog]").count() === 0, `${tag}: nothing to dismiss`);
+  const where = await note.evaluate((el) => ({ rail: Boolean(el.closest('[data-area="rail"]')), afterList: Boolean(el.closest('[data-area="main"]')) && Boolean(el.compareDocumentPosition(document.querySelector("main [data-volume-list]")) & Node.DOCUMENT_POSITION_PRECEDING), border: getComputedStyle(el).borderTopWidth, bg: getComputedStyle(el).backgroundColor }));
+  if (width >= 768) ok(where.rail, `${tag}: devnote in the left column`);
+  else ok(where.afterList, `${tag}: devnote after the volume list on a phone`);
+  ok(where.border === "0px" && where.bg === "rgba(0, 0, 0, 0)", `${tag}: devnote is not a card ${JSON.stringify(where)}`);
 }
 
 async function current(page) {
@@ -326,8 +351,10 @@ try {
     const headings = await page.locator("main h2").allInnerTexts();
     ok(headings[0] === "Series progress" && headings[1] === "Physcratic Physics Guides" && headings.includes("Olympiad preparation") && headings.includes("Using Physcratic"), `${tag}: progress, then the series, then the article groups, found ${headings.join(", ")}`);
     ok(headings.indexOf("Olympiad preparation") < headings.indexOf("Using Physcratic"), `${tag}: group order`);
-    const series = oneLine(await page.locator('main section[aria-labelledby="physcratic-physics-guides"]').innerText());
-    ok(series.includes("from the basics to IPhO level") && series.includes(`${editions.length === 8 ? "eight" : ""} numbered volumes`.trim()), `${tag}: series explained`);
+    const learnText = oneLine(await page.locator("main").innerText());
+    ok(learnText.includes("Free physics handouts from the basics to IPhO level."), `${tag}: one line under Learn`);
+    ok(!/numbered volumes|then articles on olympiad preparation/.test(learnText), `${tag}: removed phrases stay removed`);
+    await devnote(page, tag, width);
     await progress(page, tag);
     const rail = page.locator("main [data-series-progress]");
     ok(oneLine(await rail.innerText()).includes("IPhO medallists of team Physcratic") && await rail.locator('a[href="/coaching#tutors"]').count() === 1, `${tag}: credit line links to the coaches`);
@@ -365,7 +392,8 @@ try {
       ok(await page.title() === `${editionPageTitle(edition)} | Physcratic`, `${tag}: page title`);
       ok(await page.locator('meta[name="robots"]').getAttribute("content") === "noindex, follow", `${tag}: noindex`);
       const text = oneLine(await page.locator("main").innerText());
-      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.topics, "What this volume covers", coverageSentence(edition), "Coming soon"]) ok(text.includes(part), `${tag}: shows ${part}`);
+      ok(!/not out yet|When it is out/.test(text), `${tag}: no not out yet lines`);
+      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.topics, "What this volume covers", "Coming soon"]) ok(text.includes(part), `${tag}: shows ${part}`);
       ok(await page.locator('main header [data-status="coming-soon"] svg').count() === 1, `${tag}: status has an icon and words, not colour alone`);
       await mainAction(page, tag, width, firstAvailable && `/guides/${firstAvailable.slug}`, firstAvailable && `Read Volume ${firstAvailable.number}`);
       await layout(page, tag, width);
@@ -403,7 +431,7 @@ try {
       await page.locator('.react-pdf__Page[data-page-number="1"]').waitFor();
       await page.locator('[data-pdf-rendered="true"]').waitFor();
       ok(await page.locator(".react-pdf__Page .annotationLayer a").filter({ visible: true }).count() === 0, `${tag}: the PDF's own links are not drawn in the reader`);
-      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.summary, edition.audience, `${edition.pages} pages`, ...(width >= 768 ? edition.chapters.map((c) => c.title) : [])]) ok(text.includes(part), `${tag}: shows ${part}`);
+      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.summary, edition.audience, `Pages ${edition.pages}`, ...(width >= 768 ? edition.chapters.map((c) => c.title) : [])]) ok(text.includes(part), `${tag}: shows ${part}`);
       ok(await page.getByRole("link", { name: "Download PDF", exact: true }).filter({ visible: true }).getAttribute("href") === edition.pdf, `${tag}: Download PDF`);
       await mainAction(page, tag, width < 640 ? 0 : width, edition.pdf, "Download PDF");
       await layout(page, tag, width);
@@ -418,7 +446,7 @@ try {
       await rendered(page, 1);
       const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
       ok(canonical?.endsWith(FIXTURE), `${tag}: canonical ${canonical}`);
-      for (const text of ["v0.1", "21 December 2026", "150 pages, 236 KB", "Who it is for", ...(width >= 768 ? ["Chapters"] : [])]) ok((await page.locator("main").innerText()).includes(text), `${tag}: shows ${text}`);
+      for (const text of ["v0.1", "21 December 2026", "Pages 150", "Size 236 KB", "Who it is for", ...(width >= 768 ? ["Chapters"] : [])]) ok(oneLine(await page.locator("main").innerText()).includes(text), `${tag}: shows ${text}`);
       ok(await page.locator('main a[href="/problems"]', { hasText: "Practise on Physcratic" }).count() === 1, `${tag}: practise link`);
       ok(await page.getByRole("link", { name: /Report an error in this volume/ }).count() === 1, `${tag}: report an error link`);
 
@@ -441,7 +469,7 @@ try {
 
       await credit(page, tag);
       const order = await page.locator("main h2").allInnerTexts();
-      ok(order.indexOf("Who it is for") < order.indexOf("Credits") && order.indexOf("Credits") < order.indexOf("Practise and report"), `${tag}: credit after who it is for, before practise`);
+      ok(order.indexOf("Who it is for") < order.indexOf("Credits") && order.indexOf("Credits") < order.indexOf("More on Physcratic"), `${tag}: credit after who it is for, before practise`);
       await common(page, tag, theme);
       await shot("edition-page");
       if (width < 640) { await page.locator("nav[data-mobile-bar]").scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollTo(0, 560)); await shot("edition-page-screen", false); }

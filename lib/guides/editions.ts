@@ -92,7 +92,7 @@ export const EDITIONS: readonly GuideEdition[] = [
       "Elementary geometry",
     ],
     audience:
-      "Students starting olympiad physics, for a first pass or for national and international preparation. No calculus or olympiad experience needed.",
+      "Students starting olympiad physics. No calculus or olympiad experience needed.",
   },
   {
     number: 2,
