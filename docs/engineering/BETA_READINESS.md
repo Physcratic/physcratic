@@ -1,3 +1,12 @@
+## Shared button and card fixes (25 December 2026)
+
+- **Small buttons.** `sm` keeps the 44px height of the default size, because every tap target is at least 44 by 44. It is now smaller in text and padding only (12px text, 12px sides, at least 44px wide). Header navigation, the account buttons and Feedback keep 14px text so the header does not mix two sizes.
+- **Radius.** Buttons and cards both use the theme radius, 12px. Buttons inside a `Card` follow the nested rule, outer radius minus padding, never below 0. Card padding is 16px or more, so those buttons are square. This is the most visible change. `Card` sets `--button-radius` and `Button` reads it. Bordered boxes that are not a `Card` were not changed.
+- **Card header spacing.** 6px is now 8px, as a gap, so a caller's `gap-*` replaces it. It was added to the gap before. The two headers that asked for 12px now ask for 16px.
+- **Checked.** Typecheck, lint, production build, server tests (2044 pass, 0 fail), UI tests (608 pass, 0 fail), the four pinned lists, the browser suites of the UI regressions, authored student, community stats, database, favourite history, continuation, feedback, recovery and answer check workflows (database ones on a throwaway PostgreSQL 16), and the guest sweep in all seven colours, light and dark. Lowest text 4.61:1, lowest border 3.10:1, 0 failures.
+- **Not checked.** The signed in sweep, real devices and anything on Vercel.
+- **Pinned files.** None touched. No `ci.yml`, schema or dependency change.
+
 ## A more festive Christmas theme (25 December 2026)
 
 - **Why.** The owner found nothing in the first Christmas theme that felt like Christmas. Only the Christmas theme changes. The other six, the pinned files and `ci.yml` do not, and the default still ends after 6 January 2027.
@@ -21,15 +30,6 @@
 - **Tests.** `lib/colour-theme.test.ts` (seven themes, save, load, unknown values, first paint script), `lib/colour-themes.test.ts` and `lib/colour-tokens.test.ts` (every token, 4.5:1 text and 3:1 controls in both variants, gold action, soft surfaces, effects only under no-preference and Subtle), `lib/christmas-snow.test.ts` (routes), `tests/colour-themes.browser.mjs` (Christmas choice, snow shown, off with Effects Off, off with reduced motion, absent in the other six, axe clean). `tests/solve-contrast.browser.mjs` takes `COLOUR=` and `SCHEMES=`.
 - **Hover contrast.** The site's button fades its fill to 90% on hover, which put the first light gold at 4.37:1. It is now `41 92% 26%`, 5.04:1 on hover, with a unit test. `tests/solve-contrast.browser.mjs` also takes `WIDTHS=`.
 - **Checked.** Typecheck, lint, production build, server tests (2044 pass, 0 fail), UI tests (608 pass, 0 fail), the colour themes, changelog (270 checks) and verified notice browser suites, and the guest sweep with no colour chosen, so in the Christmas default: light lowest text 5.10:1 and border 3.14:1, dark lowest text 4.65:1 and border 3.83:1, 0 failures. The signed in sweep was not run.
-
-## Shared button and card fixes (25 December 2026)
-
-- **Small buttons.** `sm` keeps the 44px height of the default size, because every tap target is at least 44 by 44. It is now smaller in text and padding only (12px text, 12px sides, at least 44px wide). Header navigation, the account buttons and Feedback keep 14px text so the header does not mix two sizes.
-- **Radius.** Buttons and cards both use the theme radius, 12px. Buttons inside a `Card` follow the nested rule, outer radius minus padding, never below 0. Card padding is 16px or more, so those buttons are square. This is the most visible change. `Card` sets `--button-radius` and `Button` reads it. Bordered boxes that are not a `Card` were not changed.
-- **Card header spacing.** 6px is now 8px, as a gap, so a caller's `gap-*` replaces it. It was added to the gap before. The two headers that asked for 12px now ask for 16px.
-- **Checked.** Typecheck, lint, production build, server tests (2044 pass, 0 fail), UI tests (608 pass, 0 fail), the four pinned lists, the browser suites of the UI regressions, authored student, community stats, database, favourite history, continuation, feedback, recovery and answer check workflows (database ones on a throwaway PostgreSQL 16), and the guest sweep in all seven colours, light and dark. Lowest text 4.61:1, lowest border 3.10:1, 0 failures.
-- **Not checked.** The signed in sweep, real devices and anything on Vercel.
-- **Pinned files.** None touched. No `ci.yml`, schema or dependency change.
 
 ## Problem page SEO: titles, descriptions, headings and hints (25 December 2026)
 
