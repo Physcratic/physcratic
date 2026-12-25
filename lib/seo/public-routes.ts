@@ -4,7 +4,7 @@
 import { filterProblemsByTag } from "../problem-tags";
 import { content as coachingContent } from "../coaching/content";
 import { learnPath, publishedArticles } from "../learn/articles";
-import { availableEditions, editionPageTitle, guidesPath, GUIDES_NAME } from "../guides/editions";
+import { availableEditions, editionPageTitle, guidesPath, GUIDES_TITLE } from "../guides/editions";
 import { allProblemPages, topicsWithProblems } from "./problem-pages";
 
 export type PublicRouteKind = "home" | "library" | "topic" | "problem" | "learn" | "guides" | "coaching" | "legal";
@@ -66,11 +66,11 @@ export const publicRoutes: PublicRoute[] = [
   // noindex, so it has no route here and a new volume joins when its record becomes available.
   ...(availableEditions().length > 0
     ? [
-        { path: guidesPath(), kind: "guides" as const, title: GUIDES_NAME, summary: "Free PDF handouts, one numbered volume at a time", indexable: true, lastmod: availableEditions().map((e) => e.updated).sort().at(-1) },
+        { path: guidesPath(), kind: "guides" as const, title: GUIDES_TITLE, summary: "Free PDF handouts, one numbered volume at a time", indexable: true, lastmod: availableEditions().map((e) => e.updated).sort().at(-1) },
         ...availableEditions().map((edition) => ({
           path: guidesPath(edition.slug),
           kind: "guides" as const,
-          title: `${GUIDES_NAME}, ${editionPageTitle(edition)}`,
+          title: editionPageTitle(edition),
           summary: edition.summary,
           lastmod: edition.updated,
           indexable: true,
