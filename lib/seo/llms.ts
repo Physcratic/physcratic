@@ -19,6 +19,12 @@ const header = (base: string) => [
   "",
 ];
 
+const guidesLines = (abs: (path: string) => string) => [
+  "## Physics Guides",
+  "",
+  ...pick("guides").map((route) => `- [${route.title}](${abs(route.path)})${route.summary ? `: ${route.summary}` : ""}`),
+];
+
 /** Latest paper of each olympiad plus one Arena problem, so an agent can see what a problem page looks like. */
 const EXAMPLES = ["ipho-2025-t2", "apho-2025-t1", "eupho-2025-t1", "arena-mind-the-gap"];
 
@@ -43,6 +49,7 @@ export function llmsIndex(base: string): string {
     ...(guides.length > 0
       ? ["## Guides", "", ...(hub ? [`- [All guides](${abs(hub.path)}): plain guides with cited sources`] : []), ...guides.map((route) => `- [${route.title}](${abs(route.path)})`), ""]
       : []),
+    ...(pick("guides").length > 0 ? [...guidesLines(abs), ""] : []),
     ...(pick("coaching").length > 0 ? ["## Coaching", "", ...pick("coaching").map((route) => `- [${route.title}](${abs(route.path)})`), ""] : []),
     "## Optional",
     "",
@@ -71,6 +78,7 @@ export function llmsFull(base: string): string {
     "",
     ...pick("learn").map((route) => `- [${route.title}](${abs(route.path)})`),
     "",
+    ...(pick("guides").length > 0 ? [...guidesLines(abs), ""] : []),
     "## Coaching",
     "",
     ...pick("coaching").map((route) => `- [${route.title}](${abs(route.path)})`),

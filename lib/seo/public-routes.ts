@@ -4,9 +4,10 @@
 import { filterProblemsByTag } from "../problem-tags";
 import { content as coachingContent } from "../coaching/content";
 import { learnPath, publishedArticles } from "../learn/articles";
+import { availableEditions, editionPageTitle, guidesPath, GUIDES_NAME } from "../guides/editions";
 import { allProblemPages, topicsWithProblems } from "./problem-pages";
 
-export type PublicRouteKind = "home" | "library" | "topic" | "problem" | "learn" | "coaching" | "legal";
+export type PublicRouteKind = "home" | "library" | "topic" | "problem" | "learn" | "guides" | "coaching" | "legal";
 
 export interface PublicRoute {
   path: string;
@@ -61,6 +62,21 @@ export const publicRoutes: PublicRoute[] = [
     lastmod: article.updated,
     indexable: true,
   })),
+  // Physcratic Physics Guides: the hub and every available volume, from lib/guides/editions.ts. A coming soon volume is
+  // noindex, so it has no route here and a new volume joins when its record becomes available.
+  ...(availableEditions().length > 0
+    ? [
+        { path: guidesPath(), kind: "guides" as const, title: GUIDES_NAME, summary: "Free PDF handouts, one numbered volume at a time", indexable: true, lastmod: availableEditions().map((e) => e.updated).sort().at(-1) },
+        ...availableEditions().map((edition) => ({
+          path: guidesPath(edition.slug),
+          kind: "guides" as const,
+          title: `${GUIDES_NAME}, ${editionPageTitle(edition)}`,
+          summary: edition.summary,
+          lastmod: edition.updated,
+          indexable: true,
+        })),
+      ]
+    : []),
   // Coaching pages: the main page and the two Tally form pages. The coaching content carries no dates, so no lastmod.
   { path: "/coaching", kind: "coaching", title: coachingContent.meta.title, indexable: true },
   { path: "/coaching/consultation", kind: "coaching", title: coachingContent.consultationPage.meta.title, indexable: true },

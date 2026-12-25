@@ -1,3 +1,9 @@
+## Guides pages join the static sitemap and the llms files (25 December 2026)
+
+- **Change.** `/guides` and every available volume page (today `/guides/mathematical-prerequisites`) are indexable routes in `lib/seo/public-routes.ts`, generated from `availableEditions()` in `lib/guides/editions.ts`, so a new volume joins when its record becomes available. They flow into `/sitemap-static.xml`, `/llms.txt` (a Physics Guides section) and `/llms-full.txt`. Coming soon volumes stay out, as they are noindex. The hub lastmod is the latest volume date.
+- **Unchanged.** Discovery off behaviour and the `/llms*.txt` and sitemap cache headers (`lib/seo/discovery-off-cache.ts`), the four pinned manifests, `ci.yml`, and the Learn and Guides page components.
+- **Tests.** `lib/guides-editions.test.ts` checks the hub and every available volume are in the routes and both llms files, and that no coming soon volume is.
+
 ## Five national IPhO route guides registered, unpublished (22 December 2026)
 
 - **Change.** Australia (`asi-physics-australia-ipho`), Bangladesh (`bdpho-bangladesh-ipho`), Canada (`cap-prize-exam-canada-ipho`), Malaysia (`ofm-malaysia-ipho`) and Singapore (`sjpo-spho-singapore-ipho`) are saved unchanged from national-guides-pack-v2 in `lib/learn/guides/` and listed in `lib/learn/articles.ts` after Thailand. Every one has `published: false` and `reviewedBy: null`. The Philippines module in the same pack is on hold and was not added.
