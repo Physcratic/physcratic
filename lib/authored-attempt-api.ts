@@ -8,6 +8,7 @@ import { createAuthoredGrader } from "./authored-grading";
 import {
   authoredAnswerSchema,
   gradeSelectionSchema,
+  normalizeNumericUnits,
   type AuthoredGradeInput,
 } from "./authored-grading-contracts";
 import {
@@ -112,6 +113,10 @@ function same(row: Row, problem: string, input: StudentSubmission) {
     JSON.stringify(storedAnswer(row.answer)) === JSON.stringify(input.answer)
   );
 }
+/** The unit text a student sees beside a number box: trimmed, at most 80 characters, blank for dimensionless. Nothing else from the key. */
+export function publicUnit(value: unknown): string {
+  return typeof value === "string" ? normalizeNumericUnits(value).slice(0, 80) : "";
+}
 /** Declared variable names from a stored key, and only valid names. Never anything else from the key. */
 export function publicSymbolNames(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -197,15 +202,16 @@ export function createAuthoredAttemptApi(deps: Deps) {
       }
       if (action === "info") {
         // One snapshot of the same published pointer used by the public reader. No private
-        // content/solution join. The only key field read is the list of declared variable names.
+        // content/solution join. The only key fields read are the declared variable names and a shown unit.
         const { rows } = await deps.pool.query<{
           revision_id: string;
           part_id: string;
           answer_mode: string;
           used: string;
           symbols: unknown;
+          unit: string | null;
         }>(
-          `SELECT p.published_revision_id AS revision_id,rp.part_id,rp.answer_mode,coalesce((SELECT a.attempt_number FROM authored_attempt a WHERE a.user_id=$2 AND a.revision_id=rp.revision_id AND a.part_id=rp.part_id ORDER BY a.attempt_number DESC LIMIT 1),0)::text AS used,coalesce((SELECT jsonb_agg(v.name) FROM authored_revision_private_part pp, jsonb_to_recordset(CASE WHEN jsonb_typeof(pp.data->'key'->'variables')='array' THEN pp.data->'key'->'variables' ELSE '[]'::jsonb END) AS v(name text) WHERE pp.revision_id=rp.revision_id AND pp.part_id=rp.part_id AND pp.data->'key'->>'kind'='expression'),'[]'::jsonb) AS symbols
+          `SELECT p.published_revision_id AS revision_id,rp.part_id,rp.answer_mode,coalesce((SELECT a.attempt_number FROM authored_attempt a WHERE a.user_id=$2 AND a.revision_id=rp.revision_id AND a.part_id=rp.part_id ORDER BY a.attempt_number DESC LIMIT 1),0)::text AS used,coalesce((SELECT jsonb_agg(v.name) FROM authored_revision_private_part pp, jsonb_to_recordset(CASE WHEN jsonb_typeof(pp.data->'key'->'variables')='array' THEN pp.data->'key'->'variables' ELSE '[]'::jsonb END) AS v(name text) WHERE pp.revision_id=rp.revision_id AND pp.part_id=rp.part_id AND pp.data->'key'->>'kind'='expression'),'[]'::jsonb) AS symbols,(SELECT pp.data->'key'->>'units' FROM authored_revision_private_part pp WHERE pp.revision_id=rp.revision_id AND pp.part_id=rp.part_id AND pp.data->'key'->>'kind'='numeric' AND (pp.data->'key'->'hideUnit') IS DISTINCT FROM 'true'::jsonb) AS unit
      FROM authored_problem p JOIN authored_revision r ON r.problem_id=p.id AND r.id=p.published_revision_id JOIN authored_revision_part rp ON rp.revision_id=r.id WHERE p.id=$1 AND p.state='published' ORDER BY rp.part_id`,
           [id, user.id],
         );
@@ -219,6 +225,8 @@ export function createAuthoredAttemptApi(deps: Deps) {
             answerMode: r.answer_mode,
             // Declared variable names only, for the answer palette. Never the expected expression, domains or exclusions.
             symbols: publicSymbolNames(r.symbols),
+            // The unit text of a number part, unless the author hid it. Never the value or tolerances.
+            unit: publicUnit(r.unit),
             attemptsUsed: r.used,
             attemptsRemaining: null, // No per-part lifetime cap.
           })),

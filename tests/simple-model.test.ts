@@ -80,6 +80,7 @@ import {
   testAnswer,
   textToSpans,
   unitHint,
+  setHideUnit,
   verdictLabel,
 } from "../components/authoring/simple-model";
 
@@ -247,8 +248,11 @@ test("a number answer uses the default tolerance of the Arena checker, and a uni
   setUnits(d, allParts(d)[0].part.id, "furlong");
   // The server accepts any unit label, so an unusual one is a heads up and does not block Publish.
   assert.deepEqual(simpleIssues(d), []);
-  assert.match(unitHint(privateFor(d, allParts(d)[0].part.id).key), /don't know the unit "furlong"/);
-  assert.equal(unitHint(privateFor(d, allParts(d)[0].part.id).key).includes("exactly"), true);
+  assert.equal(unitHint(privateFor(d, allParts(d)[0].part.id).key), 'Custom unit. Students must type "furlong" exactly like this, with the same capitals.');
+  setUnits(d, allParts(d)[0].part.id, " deg ");
+  assert.equal(unitHint(privateFor(d, allParts(d)[0].part.id).key), 'Custom unit. Students must type "deg" exactly like this, with the same capitals.');
+  const preset = easyDraft("9.8", "m/s^2");
+  assert.equal(unitHint(privateFor(preset, allParts(preset)[0].part.id).key), "");
 });
 
 test("each thing that blocks Publish is named next to its own field", () => {
@@ -497,9 +501,12 @@ test("the unit list is the one the student checker knows", async () => {
     assert.ok(knownUnit(unit), unit);
     assert.equal(evaluateNumericAnswer({ kind: "numeric", value: 1, units: unit }, key(unit)).status, "correct", unit);
   }
-  for (const unit of ["furlong", "eV", "Pa·s", "m/s^3", "N/m", "kg m/s", "metres", "J/K"]) {
+  for (const unit of ["furlong", "eV", "Pa·s", "m/s^3", "N/m", "kg m/s", "metres", "J/K", "deg"]) {
     assert.equal(knownUnit(unit), false, unit);
-    assert.equal(evaluateNumericAnswer({ kind: "numeric", value: 1, units: unit }, key(unit)).reason, "units-unsupported", unit);
+    // A custom unit: the author's label is accepted and any other is not, the same in Studio and on the server.
+    assert.equal(evaluateNumericAnswer({ kind: "numeric", value: 1, units: unit }, key(unit)).status, "correct", unit);
+    assert.equal(evaluateNumericAnswer({ kind: "numeric", value: 1, units: "m" }, key(unit)).reason, "units-mismatch", unit);
+    assert.equal(evaluateNumericAnswer({ kind: "numeric", value: 1, units: unit }, key("m")).reason, "units-unsupported", unit);
   }
   assert.ok(knownUnit("1") && knownUnit(""));
 });
@@ -1507,4 +1514,50 @@ test("PDF mode: a saved manual part publishes as before without a mark in this b
   setSimpleAnswerMode(d, id, "expression");
   assert.equal(isHandGraded(d, id, new Set(), true), false);
   assert.deepEqual(simpleIssues(d, {}, true, new Set()).map((i) => i.field), [`answer:${id}`]);
+});
+
+test("Studio's check and the server agree on custom units, units from the list and old keys", async () => {
+  const { evaluateNumericAnswer } = await import("../lib/authored-numeric-grading");
+  const key = (units: string) => ({ kind: "numeric" as const, value: 30, units, absTol: 0, relTol: 0.01 });
+  const labels = ["", "1", " ", "deg", " deg ", "Deg", "m", "mm", "Mm", "m/s^2", "furlong", "°", "widgets"];
+  for (const expected of labels)
+    for (const actual of labels) {
+      const server = evaluateNumericAnswer({ kind: "numeric", value: 30, units: actual }, key(expected));
+      assert.deepEqual(checkNumberLikeStudent({ value: 30, units: actual }, key(expected)), server, `${JSON.stringify(actual)} for ${JSON.stringify(expected)}`);
+    }
+  // Test an answer in Studio says the same as the student page.
+  const d = easyDraft("30", "deg");
+  const partKey = privateFor(d, allParts(d)[0].part.id).key;
+  assert.deepEqual(testAnswer({ key: partKey, seed: "x", text: "30", units: "deg" }), { kind: "checked", verdict: "correct", reason: "within-tolerance" });
+  assert.deepEqual(testAnswer({ key: partKey, seed: "x", text: "30", units: "Deg" }), { kind: "checked", verdict: "needs-review", reason: "units-mismatch" });
+  assert.deepEqual(testAnswer({ key: partKey, seed: "x", text: "30", units: "" }), { kind: "checked", verdict: "needs-review", reason: "units-mismatch" });
+});
+
+test("Hide the unit from students is off by default, and off saves the key as it was", async () => {
+  const { authoredKeySchema } = await import("../lib/problem-authoring");
+  const d = easyDraft("30", "deg");
+  const id = allParts(d)[0].part.id;
+  const before = structuredClone(privateFor(d, id).key);
+  assert.equal("hideUnit" in (before as object), false, "a new key has no setting");
+  setHideUnit(d, id, true);
+  assert.deepEqual(privateFor(d, id).key, { ...before, hideUnit: true });
+  assert.ok(publishableDraftSchema.safeParse({ problemId: d.problemId, version: 1, ...draftPayload(d) }).success);
+  // Changing the answer or the unit keeps the choice.
+  applyAnswer(d, id, readAnswer("31"), "31");
+  setUnits(d, id, "Deg");
+  assert.equal((privateFor(d, id).key as { hideUnit?: true }).hideUnit, true);
+  setHideUnit(d, id, false);
+  assert.deepEqual(privateFor(d, id).key, { ...before, value: 31, units: "Deg" });
+  // Only true is stored. An old key without it still parses and is shown.
+  assert.equal(authoredKeySchema.safeParse({ kind: "numeric", value: 1, units: "m", absTol: 0, relTol: 0, hideUnit: false }).success, false);
+  assert.ok(authoredKeySchema.safeParse({ kind: "numeric", value: 1, units: "m", absTol: 0, relTol: 0 }).success);
+});
+
+test("the server sends only the trimmed unit text, blank for dimensionless", async () => {
+  const { publicUnit } = await import("../lib/authored-attempt-api");
+  assert.equal(publicUnit(" deg "), "deg");
+  assert.equal(publicUnit("m/s^2"), "m/s^2");
+  assert.equal(publicUnit("1"), "");
+  assert.equal(publicUnit(null), "", "hidden or not a number part");
+  assert.equal(publicUnit({ value: 2 }), "");
 });

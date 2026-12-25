@@ -74,6 +74,8 @@ export const submissionInfoSchema = z.object({
         answerMode: z.enum(["numeric", "expression", "manual"]),
         /** Declared variable names of an expression part, in the order the author listed them. Names only. */
         symbols: z.array(symbolName).max(20).default([]),
+        /** The unit of a number part as the author wrote it, blank when hidden, dimensionless or not a number part. */
+        unit: z.string().max(80).default(""),
         attemptsUsed: z.string().regex(/^\d{1,19}$/),
         attemptsRemaining: z.null(),
       }),
