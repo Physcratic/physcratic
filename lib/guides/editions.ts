@@ -92,7 +92,7 @@ export const EDITIONS: readonly GuideEdition[] = [
       "Elementary geometry",
     ],
     audience:
-      "Students starting olympiad physics, for a first pass or for national and international preparation. No calculus or olympiad experience needed.",
+      "We designed the first volume to start from zero, but we assume basic algebra and maths knowledge. More details in the preface.",
   },
   {
     number: 2,
@@ -221,7 +221,7 @@ export function editionDescription(edition: GuideEdition): string {
 
 /**
  * A coming soon page is a preview with no file, so search engines skip it. An available volume's page is indexed.
- * The sitemap does not list /guides pages at all.
+ * The static sitemap and the llms files list the hub and every available volume, from lib/seo/public-routes.ts.
  */
 export function editionIndexable(edition: GuideEdition): boolean {
   return edition.status === "available";

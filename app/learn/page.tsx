@@ -5,6 +5,7 @@ import type { Article } from "@/lib/learn/types";
 import { firstAvailableEdition, guideEditions, guidesPath, volumeLabel } from "@/lib/guides/editions";
 import { MobileAction } from "@/components/guides/mobile-action";
 import { SeriesProgress } from "@/components/guides/series-progress";
+import { Devnote } from "@/components/guides/devnote";
 import { VolumeLedger } from "@/components/guides/volume-ledger";
 import { asideArea, columnHeading, columns, mainArea, panel, railArea, railSticky } from "@/components/guides/styles";
 import { cn } from "@/lib/utils";
@@ -67,23 +68,21 @@ export default function LearnPage() {
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Learn</h1>
         <p className="max-w-prose text-lg text-muted-foreground">
-          Free physics handouts from the basics to IPhO level, then articles on olympiad preparation and on using Physcratic.
+          Free physics handouts from the basics to IPhO level.
         </p>
       </div>
       <div className={columns}>
         <div data-area="rail" className={railArea}>
-          <div className={railSticky}>
+          <div className={cn(railSticky, "flex flex-col gap-8")}>
             <SeriesProgress credit />
+            <Devnote className="hidden md:flex" />
           </div>
         </div>
         <section data-area="main" aria-labelledby="physcratic-physics-guides" className={cn(mainArea, "flex flex-col gap-4")}>
-          <div className="flex flex-col gap-2">
-            <h2 id="physcratic-physics-guides" className="text-2xl font-semibold tracking-tight">Physcratic Physics Guides</h2>
-            <p className="max-w-prose text-muted-foreground">
-              Free PDF handouts that take you from the basics to IPhO level, in eight numbered volumes.
-            </p>
-          </div>
+          <h2 id="physcratic-physics-guides" className="text-2xl font-semibold tracking-tight">Physcratic Physics Guides</h2>
           <VolumeLedger editions={guideEditions()} heading="h3" />
+          {/* On a phone the team's note comes after the volumes. From 768 px it is in the left column. */}
+          <Devnote className="pt-4 md:hidden" />
         </section>
         <div data-area="aside" className={cn(asideArea, "flex flex-col gap-8")}>
           {groups.map((group) => (
