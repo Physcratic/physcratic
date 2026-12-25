@@ -493,7 +493,8 @@ function PrivateWorkspace({
   const results = receipt ? savedResults(receipt.attempt) : null,
     verdict = Boolean(results),
     offersTryAgain = results ? summaryOffersTryAgain(results) : false,
-    checkPart = part ? answerPart(part, parts.indexOf(part), info?.parts.find((p) => p.partId === part.id)?.symbols ?? []) : null;
+    partInfo = part ? info?.parts.find((p) => p.partId === part.id) : undefined,
+    checkPart = part ? answerPart(part, parts.indexOf(part), partInfo?.symbols ?? [], partInfo?.unit ?? "") : null;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
