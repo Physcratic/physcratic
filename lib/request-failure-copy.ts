@@ -52,6 +52,18 @@ export const failureCopy = {
     lead: "Upload didn't finish.",
     after: "Your working is kept in this tab.",
   },
+  /** Loading the problem's version before a written solution. Nothing was sent, so nothing is uncertain. */
+  solutionSource: {
+    kinds: {
+      offline: "Can't connect. Check your internet and try again.",
+      timeout: "The server took too long. Try again.",
+      unreadable: "The server sent a reply we couldn't read. Try again in a minute.",
+      server: "Something went wrong on our side. Try again in a minute.",
+      "rate-limit": "Too many tries. Try again a bit later.",
+    },
+    fallback: "Try again, or reload the page.",
+    after: "Your working is kept in this tab.",
+  },
   solutionSave: {
     lead: "Not saved.",
     uncertainLead: "Saving wasn't confirmed.",

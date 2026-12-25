@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { content as coaching } from "./coaching/content";
 import { findCopyProblems } from "./copy-rules";
 import { articles, learnPath } from "./learn/articles";
+import { availableEditions, editionDescription, editionPageTitle, guidesPath, GUIDES_DESCRIPTION, GUIDES_TITLE } from "./guides/editions";
 import { findProblemPage, problemsInTopic, topicName, topicPageCopy } from "./seo/problem-pages";
 import { publicRoutes, type PublicRoute } from "./seo/public-routes";
 import { SITE } from "./site";
@@ -57,6 +58,13 @@ function resolve(route: PublicRoute): Resolved {
     }
     const article = articles.find((a) => learnPath(a.slug) === route.path)!;
     return { title: article.title + TEMPLATE, description: article.description, canonical: declaredCanonical("app/learn/[slug]/page.tsx", route.path) };
+  }
+  if (route.kind === "guides") {
+    if (route.path === "/guides") return { title: GUIDES_TITLE + TEMPLATE, description: GUIDES_DESCRIPTION, canonical: (assert.match(read("app/guides/page.tsx"), /canonical: guidesPath\(\)/), guidesPath()) };
+    const edition = availableEditions().find((e) => guidesPath(e.slug) === route.path)!;
+    // The volume page declares canonical: url, the absolute form of guidesPath(slug).
+    assert.match(read("app/guides/[slug]/page.tsx"), /canonical: url/);
+    return { title: editionPageTitle(edition) + TEMPLATE, description: editionDescription(edition), canonical: guidesPath(edition.slug) };
   }
   if (route.kind === "coaching") {
     if (route.path === "/coaching") return { title: coaching.meta.title + TEMPLATE, description: coaching.meta.description, canonical: declaredCanonical("app/coaching/layout.tsx", route.path) };

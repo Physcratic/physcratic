@@ -34,6 +34,7 @@ on:
       - 'tests/auth-errors*'
       - 'lib/auth-form-errors.ts'
       - 'components/verification-notice.tsx'
+      - 'components/account-nav.tsx'
       - 'tests/authored-public-solutions*'
       - 'migrations/0020_authored_public_solutions*'
       - 'lib/authored-*.ts'
