@@ -46,3 +46,12 @@ test("email change landing reads the step and any error", () => {
   assert.equal(emailChangeOutcome("done", "INVALID_TOKEN").ok, false, "an error wins over the step");
   assert.equal(emailChangeOutcome("weird", undefined).ok, false);
 });
+
+test("a gateway timeout says it took too long, not that it failed on our side", () => {
+  for (const action of ["change-email", "change-password", "request-reset", "reset-password"] as const)
+    for (const status of [408, 504]) {
+      const text = accountErrorMessage(action, { status });
+      assert.equal(text, "The server took too long to answer. Check whether it went through, then try again.");
+      assert.doesNotMatch(text, /our side|[–—;]/);
+    }
+});

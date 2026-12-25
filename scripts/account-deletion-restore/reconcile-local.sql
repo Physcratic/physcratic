@@ -163,6 +163,11 @@ BEGIN
            WHEN to_regclass('public.community_restriction') THEN '0019'
            WHEN to_regclass('public.personal_problem_completion') THEN '0025'
            WHEN to_regclass('public.personal_completion_write_limit') THEN '0025'
+           WHEN to_regclass('public.practice_point_award') THEN '0035'
+           WHEN to_regclass('public.practice_point_day') THEN '0035'
+           WHEN to_regclass('public.practice_point_assist') THEN '0035'
+           WHEN to_regclass('public.practice_point_settings') THEN '0035'
+           WHEN to_regclass('public.practice_point_rate') THEN '0035'
            ELSE 'core'
          END AS scope,
          c.conrelid::regclass::text AS relation,
@@ -185,6 +190,10 @@ BEGIN
   OR ((to_regclass('public.personal_problem_completion') IS NOT NULL
        OR to_regclass('public.personal_completion_write_limit') IS NOT NULL) AND
       account_foreign_keys->>'0025' IS DISTINCT FROM '1b36e6a00514e65643cd08255571782546a475cd7f7f11bb41b5aabd65214fb2')
+  OR (num_nonnulls(to_regclass('public.practice_point_award'), to_regclass('public.practice_point_day'),
+       to_regclass('public.practice_point_assist'), to_regclass('public.practice_point_settings'),
+       to_regclass('public.practice_point_rate')) > 0 AND
+      account_foreign_keys->>'0035' IS DISTINCT FROM 'eb3e1c74e5222bb3c57277410915c4c7de9ed7a9cb106e3db95b80585335fc9b')
  THEN
   RAISE EXCEPTION 'Account erasure foreign keys differ from the reviewed fixture';
  END IF;
@@ -304,7 +313,9 @@ BEGIN
   RAISE EXCEPTION 'Erasure did not commit the expected database state';
  END IF;
  FOREACH completion_relation IN ARRAY ARRAY[
-  to_regclass('public.personal_problem_completion'), to_regclass('public.personal_completion_write_limit')
+  to_regclass('public.personal_problem_completion'), to_regclass('public.personal_completion_write_limit'),
+  to_regclass('public.practice_point_award'), to_regclass('public.practice_point_day'), to_regclass('public.practice_point_assist'),
+  to_regclass('public.practice_point_settings'), to_regclass('public.practice_point_rate')
  ] LOOP
   IF completion_relation IS NOT NULL THEN
    EXECUTE format('SELECT EXISTS (SELECT FROM %s WHERE user_id=$1)',completion_relation) INTO has_completion_rows USING subject;

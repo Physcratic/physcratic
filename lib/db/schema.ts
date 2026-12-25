@@ -660,6 +660,79 @@ export const personalCompletionWriteLimits = pgTable("personal_completion_write_
   requests: integer("requests").notNull(),
 }, t => [check("personal_completion_write_limit_requests_check", sql`${t.requests} BETWEEN 1 AND 61`)]);
 
+// Additive 0035. Private practice score, separate from every rating. The runtime cannot update an award or delete a row.
+export const practicePointAwards = pgTable("practice_point_award", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  problemKey: text("problem_key").notNull(),
+  version: text("version").notNull(),
+  problemRating: integer("problem_rating").notNull(),
+  studentLevel: integer("student_level"),
+  points: integer("points").notNull(),
+  wrongAnswers: integer("wrong_answers").notNull(),
+  hintsOpened: integer("hints_opened").notNull(),
+  solutionOpened: boolean("solution_opened").notNull(),
+  authorLimited: boolean("author_limited").notNull().default(false),
+  localDay: date("local_day").notNull(),
+  awardedAt: timestamp("awarded_at", { withTimezone: true, precision: 3 }).notNull().default(sql`clock_timestamp()`),
+}, t => [
+  primaryKey({ columns: [t.userId, t.problemKey] }),
+  index("practice_point_award_time_idx").on(t.userId, t.awardedAt),
+  check("practice_point_award_problem_rating_check", sql`${t.problemRating} BETWEEN 0 AND 4000`),
+  check("practice_point_award_student_level_check", sql`${t.studentLevel} BETWEEN 0 AND 4000`),
+  check("practice_point_award_points_check", sql`${t.points} BETWEEN 0 AND 400`),
+  check("practice_point_award_wrong_answers_check", sql`${t.wrongAnswers} >= 0`),
+  check("practice_point_award_hints_opened_check", sql`${t.hintsOpened} >= 0`),
+  check("practice_point_award_key_check", sql`length(${t.problemKey}) <= 128 AND (
+    (${t.problemKey} ~ '^arena:arena-[a-z0-9]+(-[a-z0-9]+)*$' AND ${t.version} ~ '^[a-f0-9]{64}$')
+    OR (${t.problemKey} ~ '^authored:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      AND ${t.version} ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'))`),
+]);
+export const practicePointDays = pgTable("practice_point_day", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  localDay: date("local_day").notNull(),
+  partsSolved: integer("parts_solved").notNull(),
+  points: integer("points").notNull(),
+  dailyGoal: integer("daily_goal").notNull(),
+}, t => [
+  primaryKey({ columns: [t.userId, t.localDay] }),
+  check("practice_point_day_parts_solved_check", sql`${t.partsSolved} >= 0`),
+  check("practice_point_day_points_check", sql`${t.points} >= 0`),
+  check("practice_point_day_daily_goal_check", sql`${t.dailyGoal} IN (30, 60, 120)`),
+]);
+export const practicePointAssists = pgTable("practice_point_assist", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  problemKey: text("problem_key").notNull(),
+  scope: text("scope").notNull(),
+  hintsOpened: integer("hints_opened").notNull().default(0),
+  solutionOpenedAt: timestamp("solution_opened_at", { withTimezone: true, precision: 3 }),
+}, t => [
+  primaryKey({ columns: [t.userId, t.problemKey, t.scope] }),
+  check("practice_point_assist_hints_opened_check", sql`${t.hintsOpened} BETWEEN 0 AND 100`),
+  check("practice_point_assist_key_check", sql`length(${t.problemKey}) <= 128 AND (
+    ${t.problemKey} ~ '^arena:arena-[a-z0-9]+(-[a-z0-9]+)*$'
+    OR ${t.problemKey} ~ '^authored:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')`),
+  check("practice_point_assist_scope_check", sql`length(${t.scope}) <= 100 AND (
+    (${t.scope} = '*' AND ${t.hintsOpened} = 0 AND ${t.solutionOpenedAt} IS NOT NULL)
+    OR (${t.scope} ~ '^[a-z0-9]+([.-][a-z0-9]+)*$' AND (${t.hintsOpened} > 0 OR ${t.solutionOpenedAt} IS NOT NULL)))`),
+]);
+export const practicePointSettings = pgTable("practice_point_settings", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  timeZone: text("time_zone").notNull().default("UTC"),
+  zoneChangedAt: timestamp("zone_changed_at", { withTimezone: true, precision: 3 }),
+  dailyGoal: integer("daily_goal").notNull().default(30),
+  previousGoal: integer("previous_goal").notNull().default(30),
+  goalFrom: date("goal_from"),
+}, t => [
+  check("practice_point_settings_time_zone_check", sql`length(${t.timeZone}) <= 64 AND ${t.timeZone} ~ '^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$'`),
+  check("practice_point_settings_daily_goal_check", sql`${t.dailyGoal} IN (30, 60, 120)`),
+  check("practice_point_settings_previous_goal_check", sql`${t.previousGoal} IN (30, 60, 120)`),
+]);
+export const practicePointRates = pgTable("practice_point_rate", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+  requests: integer("requests").notNull(),
+}, t => [check("practice_point_rate_requests_check", sql`${t.requests} BETWEEN 1 AND 61`)]);
+
 // Additive 0013, key check widened to the Arena pattern by 0031. SQL owns ancestry/immutability/version and reaction-score guards.
 export const communityComments=pgTable('community_comment',{
  id:uuid('id').primaryKey(),problemKey:text('problem_key').notNull(),userId:text('user_id').references(()=>user.id,{onDelete:'set null'}),

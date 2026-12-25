@@ -22,6 +22,7 @@ export function accountErrorMessage(action: AccountAction, error: AuthErrorLike)
   if (code === "UNAUTHORIZED" || error.status === 401) return "You’ve been signed out. Sign in again, then try that.";
   if (action === "change-email" && (code === "INVALID_EMAIL" || error.message === "Email is the same"))
     return error.message === "Email is the same" ? "That’s already your email." : "Check the new address and try again.";
+  if (error.status === 408 || error.status === 504) return "The server took too long to answer. Check whether it went through, then try again.";
   if (error.status !== undefined && error.status >= 500) return "Something went wrong on our side. Try again in a minute.";
   if (action === "request-reset") return "We couldn’t send that link. Check the address and try again.";
   return action === "change-email" ? "We couldn’t save that. Check the address and try again." : "We couldn’t save that. Check what you typed and try again.";
