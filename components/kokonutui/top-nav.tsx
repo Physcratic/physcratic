@@ -63,7 +63,7 @@ export default function TopNav({
           <Button
             variant="ghost"
             size="sm"
-            className="min-w-11 px-2 sm:px-3"
+            className="min-w-11 px-2 text-sm sm:px-3"
             onClick={() => router.push("/dashboard?view=problems&search=1")}
             aria-label="Search problems"
           >
@@ -76,7 +76,7 @@ export default function TopNav({
             ⌘ K
           </kbd>
         </div>
-        <Button asChild variant="ghost" size="sm" className="min-w-11 px-2 sm:px-3">
+        <Button asChild variant="ghost" size="sm" className="min-w-11 px-2 text-sm sm:px-3">
           <Link href="/learn" aria-label="Learn">
             <BookOpen aria-hidden="true" />
             <span className="hidden font-normal xl:inline">Learn</span>
