@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AccountNav } from "@/components/account-nav";
 import { BrandMark } from "@/components/brand-mark";
+import { WhatsNewLink } from "@/components/changelog/whats-new-link";
 import { FeedbackLink } from "@/components/feedback-link";
 import { Button } from "@/components/ui/button";
 import {
@@ -177,6 +178,10 @@ export default function Sidebar({
         </div>
       </nav>
       <div className="shrink-0 border-t p-4">
+          <WhatsNewLink
+            onClick={() => setMobileOpen(false)}
+            className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
           <Link
             href="/settings"
             data-tour="nav-settings"
