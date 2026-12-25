@@ -894,3 +894,28 @@
   font-weight: 500;
   line-height: 20px;
 }
+
+.changelog-snow {
+  background: hsl(160 60% 13%);
+}
+/* Snow over the heading of a What's new pop up, for a release with accent "snow" in lib/changelog.ts. Each flake falls once and is gone. */
+.changelog-flake {
+  position: absolute;
+  top: 0;
+  color: white;
+  opacity: 0;
+  animation: changelog-fall linear 1 both;
+}
+@keyframes changelog-fall {
+  from { opacity: 0; transform: translate(0, -20px); }
+  12%, 75% { opacity: 0.85; }
+  to { opacity: 0; transform: translate(var(--drift), 150px) rotate(140deg); }
+}
+:root[data-effects="off"] .changelog-snow {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .changelog-snow {
+    display: none;
+  }
+}

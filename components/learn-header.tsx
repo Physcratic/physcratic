@@ -4,9 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { BookOpen, FileText, GraduationCap, LayoutGrid, Library, Menu, Settings } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
-import { Button } from "@/components/ui/button";
+import { WhatsNewLink } from "@/components/changelog/whats-new-link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { coachingEntryHandlers } from "@/lib/coaching/analytics";
+import { cn } from "@/lib/utils";
 
 const rowClass =
   "flex min-h-11 w-full items-center gap-4 rounded-lg px-4 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -35,6 +37,7 @@ export function LearnHeader() {
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <Link href="/guides">Guides</Link>
           </Button>
+          <WhatsNewLink icon={false} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden md:inline-flex")} />
           <Button
             asChild
             variant="outline"
@@ -76,6 +79,7 @@ export function LearnHeader() {
                     <FileText className="size-[18px]" aria-hidden="true" />
                     Guides
                   </Link>
+                  <WhatsNewLink onClick={() => setOpen(false)} className={rowClass} />
                   <Link href="/dashboard" onClick={() => setOpen(false)} className={rowClass}>
                     <LayoutGrid className="size-[18px]" aria-hidden="true" />
                     Dashboard

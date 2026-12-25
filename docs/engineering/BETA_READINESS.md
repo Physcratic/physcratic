@@ -1,3 +1,15 @@
+## What's new pop up and changelog page (25 December 2026)
+
+- **Content.** `lib/changelog.ts` holds every release, newest first: id, date, title, intro, items, outro. A new note is one entry at the top. The pop up, the dot and /changelog all read it. Text takes `**bold**`, `*italic*` and `[words](/path)`.
+- **Who sees it.** Each release once per browser, kept as `physcratic.changelog.seen` when it opens. A returning visitor is signed in or has any Physcratic key (`theme` or a key that starts with `physcratic`). A first visit writes `physcratic.visited`, so the next visit counts as a return, and a tab note keeps every page of the first visit quiet. With storage blocked it never opens, because it could not be remembered. The rules are in `lib/changelog-visit.ts`.
+- **Where.** The Lobby, /learn, the problem library, the archive and topic lists, from a list of allowed addresses. Never on a problem, a guided problem inside the library, Studio, Settings or an auth page. It waits for another page while a tour, a dialog, a menu or a text field is in use. Like the Welcome tour, it does not open by itself under browser automation.
+- **Look.** A modal bottom sheet on phones. From 640 px a 440 px panel under the header on the right, with the page still usable. Focus goes to the title and back to where it was, or to the page content. Got it, Close and Esc shut it.
+- **Christmas.** `accent: "snow"` on this release gives a pine green heading and about six seconds of snow. Reduced motion and Effects Off remove both. The next release has neither unless it asks.
+- **Link and dot.** What's new sits above Settings in the sidebar and the phone menu, and in the Learn header from 768 px. Between 640 and 767 px the Learn header has no room for it. The dot goes when the pop up or /changelog opens. /changelog is prerendered and is not in the sitemap.
+- **Tests.** `lib/changelog.test.ts` (8 tests: exact text, show once, first visit, returning visitor, blocked storage, allowed pages). `tests/changelog.browser.mjs` (214 checks: the same rules in Chromium, sheet, panel, focus, Esc, dot, /changelog, snow, 44 px targets, 4.5 to 1 and axe in six themes, light and dark), run by the UI regressions workflow.
+- **Checked.** Typecheck, lint, production build, server tests (1990 pass, 0 fail, 47 skipped), UI tests (603 pass, 0 fail, 1 skipped) and the guest sweep with /changelog added (0 failures). The signed in sweep was not run. No real phone was used.
+- **Pinned files.** The activation, runtime-role and both authoring-release lists pass and list no file this change touches. No schema, migration, dependency, flag or `ci.yml` change.
+
 ## Custom units for number answers (22 December 2026)
 
 - **Before.** Studio's Unit field already took any text, with the list as suggestions, and stored it in the key's `units` field. The community checker accepted only the exact same label from a fixed list, so any other unit always came back undecided. Students type the unit in a Units box, and no unit is shown beside the box. Arena and archive show a unit beside the box, and the student types only the number. Those checkers do not compare units and are unchanged.

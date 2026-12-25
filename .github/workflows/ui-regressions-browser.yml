@@ -68,6 +68,10 @@ jobs:
           PLAYWRIGHT_MODULE: ${{ github.workspace }}/../ui-regression-tools/node_modules/playwright-core/index.mjs
           HOME_EVIDENCE_DIR: ${{ runner.temp }}/home-evidence
         run: node tests/public-home.browser.mjs
+      - name: What's new sheet, panel, dot and changelog page, with axe
+        env:
+          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
+        run: node --import tsx tests/changelog.browser.mjs
       - name: Library tags
         env:
           BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
