@@ -3,10 +3,10 @@
 
 export type AuthFormError = { code?: string; status?: number } | null | undefined;
 
-export type SignInCause = "credentials" | "unverified" | "rate-limited" | "server" | "offline";
+export type SignInCause = "credentials" | "unverified" | "rate-limited" | "timeout" | "server" | "offline";
 export type SignUpCause =
   | "details" | "terms-changed" | "profile-notice" | "username-taken"
-  | "rate-limited" | "captcha-blocked" | "captcha-unavailable" | "server" | "offline";
+  | "rate-limited" | "captcha-blocked" | "captcha-unavailable" | "timeout" | "server" | "offline";
 
 /** What the button under the message does. */
 export type AuthFormFix = "sign-in" | "reset" | "terms" | "retry" | "reload" | null;
@@ -14,10 +14,16 @@ export type AuthFormFix = "sign-in" | "reset" | "terms" | "retry" | "reload" | n
 /** Codes the signup CAPTCHA check sends when it reached Google and the answer was missing or failed. */
 const CAPTCHA_REJECTED = new Set(["MISSING_RESPONSE", "VERIFICATION_FAILED"]);
 
+/** A gateway or the server gave up waiting. The request may never have been handled, so it is not a server fault message. */
+function timedOut(error: { status?: number }) {
+  return error.status === 408 || error.status === 504;
+}
+
 /** Sign in. A wrong password and an unknown email give the same cause, so the form never says which one it was. */
 export function signInCause(error: AuthFormError, thrown = false): SignInCause {
   if (thrown || !error) return "offline";
   if (error.status === 429) return "rate-limited";
+  if (timedOut(error)) return "timeout";
   if (error.status !== undefined && error.status >= 500) return "server";
   if (error.code === "EMAIL_NOT_VERIFIED") return "unverified";
   return "credentials";
@@ -33,6 +39,7 @@ export function signUpCause(error: AuthFormError, options: { thrown?: boolean; c
   if (options.thrown || !error) return "offline";
   if (error.status === 429) return "rate-limited";
   if (error.code && CAPTCHA_REJECTED.has(error.code)) return "captcha-blocked";
+  if (timedOut(error)) return "timeout";
   if (error.status !== undefined && error.status >= 500) return "server";
   if (error.code === "TERMS_ACCEPTANCE_REQUIRED") return "terms-changed";
   if (options.publicProfileSignup && error.code === "PROFILE_SIGNUP_REQUIRED") return "profile-notice";
@@ -45,6 +52,7 @@ const KEPT = "What you typed is still here.";
 export const SIGN_IN_MESSAGES: Record<Exclude<SignInCause, "unverified">, { text: string; fix: AuthFormFix }> = {
   credentials: { text: "That email and password did not match. Check them and try again, or reset your password.", fix: "reset" },
   "rate-limited": { text: "Too many sign in tries. Wait a minute, then try again.", fix: null },
+  timeout: { text: `The server took too long to answer. Try again in a minute. ${KEPT}`, fix: "retry" },
   server: { text: `Something went wrong on our side, so we could not sign you in. Try again in a minute. ${KEPT}`, fix: "retry" },
   offline: { text: `We could not connect. Check your internet connection and try again. ${KEPT}`, fix: "retry" },
 };
@@ -57,25 +65,51 @@ export const SIGN_UP_MESSAGES: Record<SignUpCause, { text: string; fix: AuthForm
   "rate-limited": { text: `Too many sign up tries. Wait a minute, then try again. ${KEPT}`, fix: null },
   "captcha-blocked": { text: `Our spam check could not confirm this sign up. Wait a minute and try again. If it keeps happening, try another browser or network. ${KEPT}`, fix: null },
   "captcha-unavailable": { text: `Our spam check did not load. An ad blocker or a slow connection can stop it. Allow it for this site, then try again. ${KEPT}`, fix: "retry" },
+  timeout: { text: `The server took too long to answer. Check your inbox in case it worked, then try again. ${KEPT}`, fix: "retry" },
   server: { text: `Something went wrong on our side, so we could not create your account. Try again in a minute. ${KEPT}`, fix: "retry" },
   offline: { text: `We could not connect. Check your internet connection and try again. ${KEPT}`, fix: "retry" },
 };
 
-export type VerificationCause = "rate-limited" | "server" | "offline" | "other";
+export type VerificationCause = "rate-limited" | "timeout" | "server" | "offline" | "other";
 
 /** Resending a verification email. The reply is the same whether or not the address has an account. */
 export function verificationCause(error: AuthFormError, thrown = false): VerificationCause {
   if (thrown || !error) return "offline";
   if (error.status === 429) return "rate-limited";
+  if (timedOut(error)) return "timeout";
   if (error.status !== undefined && error.status >= 500) return "server";
   return "other";
 }
 
 export const VERIFICATION_MESSAGES: Record<VerificationCause, string> = {
   "rate-limited": "Too many requests. Wait a minute, then try again.",
+  timeout: "The server took too long to answer. Check your inbox, then try again if nothing came.",
   server: "Something went wrong on our side, so the email was not sent. Try again in a few minutes.",
   offline: "We could not connect. Check your internet connection and try again.",
   other: "We could not send the email. Try again in a moment.",
+};
+
+export type SignOutCause = "rate-limited" | "timeout" | "server" | "offline" | "other";
+
+/**
+ * Signing out. `thrown` means the request never got a reply, which is a lost connection. A reply that came back with
+ * an error carries its status. While the browser reports it is offline, the connection is the cause whatever came back.
+ */
+export function signOutCause(error: AuthFormError, thrown = false, online?: boolean): SignOutCause {
+  if (online === false || thrown || !error) return "offline";
+  if (error.status === 429) return "rate-limited";
+  if (timedOut(error)) return "timeout";
+  if (error.status !== undefined && error.status >= 500) return "server";
+  return "other";
+}
+
+/** Short, because the top bar has little room. The sign out button stays, named Retry sign out. */
+export const SIGN_OUT_MESSAGES: Record<SignOutCause, string> = {
+  offline: "Can't connect. Check your internet and try again.",
+  "rate-limited": "Too many tries. Try again a bit later.",
+  timeout: "The server took too long. Try again.",
+  server: "Server problem. Try again in a minute.",
+  other: "Sign out didn't finish. Reload and try again.",
 };
 
 /** The sign-in page after a verification link worked. */

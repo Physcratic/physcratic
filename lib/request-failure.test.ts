@@ -188,3 +188,19 @@ test("written solution: a 2xx reply that is not a receipt, and a receipt the tab
 test("confirmReply passes a successful confirmation through unchanged", () => {
   assert.equal(confirmReply(() => 7), 7);
 });
+
+test("written solution version check: each cause has its own plain words", async () => {
+  const kept = "Your working is kept in this tab.";
+  const expected: Record<RequestFailureKind, string> = {
+    offline: `Can't connect. Check your internet and try again. ${kept}`,
+    timeout: `The server took too long. Try again. ${kept}`,
+    unreadable: `The server sent a reply we couldn't read. Try again in a minute. ${kept}`,
+    server: `Something went wrong on our side. Try again in a minute. ${kept}`,
+    "rate-limit": `Too many tries. Try again a bit later. ${kept}`,
+  };
+  for (const kind of kinds) assert.equal(requestFailureMessage(await raw[kind](), failureCopy.solutionSource, true), expected[kind], kind);
+  // A refusal the server wrote for a person is shown in its words.
+  assert.equal(requestFailureMessage(new ReadableRequestError("This problem isn't available any more.", 404), failureCopy.solutionSource, true), `This problem isn't available any more. ${kept}`);
+  // Offline in the navigator with no status is still a connection problem, not a server fault.
+  assert.equal(requestFailureMessage(new Error("PRIVATE"), failureCopy.solutionSource, false), expected.offline);
+});

@@ -9,7 +9,7 @@ import { solutionSubmissionSchema, submissionLimits, type SubmissionEvidence, ty
 import { submissionIssueMessage } from "@/lib/submission-issue";
 import { SolutionRecovery, type SolutionDraft } from "@/lib/solution-recovery";
 import { practiceSessionStorage } from "@/lib/practice-check-client";
-import { confirmReply, readReply, requestFailureMessage } from "@/lib/request-failure";
+import { confirmReply, readReply, ReadableRequestError, requestFailureMessage } from "@/lib/request-failure";
 import { failureCopy } from "@/lib/request-failure-copy";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -25,9 +25,10 @@ import { IndividualRatingSummary } from "./individual-rating-summary";
 type UploadedEvidence = SubmissionEvidence & { filename: string };
 type Source = { problemVersion: string; gradingEnabled: boolean; ratedEnabled: boolean; rating: number | null; parts: { partId: string; maxPoints: number }[] };
 async function loadInfo([url, account]: readonly [string, string]): Promise<Source> {
+  // readReply keeps the status, so the alert can say which cause it was. Browser text never reaches the screen.
   const response = await fetch(url, { cache: "no-store", headers: { "X-Practice-Account": account } });
-  if (!response.ok) throw new Error("Could not verify the problem version.");
-  return response.json();
+  if (response.status === 404) throw new ReadableRequestError("This problem isn't available any more.", 404);
+  return await readReply(response) as Source;
 }
 
 export function SolutionSubmissionForm({ problemId }: { problemId: string }) {
@@ -37,15 +38,15 @@ export function SolutionSubmissionForm({ problemId }: { problemId: string }) {
   if (isPending) return <SolutionGate><p role="status">Checking your account.</p></SolutionGate>;
   if (sessionError) return <SolutionGate><Alert variant="destructive"><AlertTitle>Account unavailable</AlertTitle><AlertDescription>Reload to retry. Work recovered in this tab stays private to the account that wrote it.</AlertDescription></Alert></SolutionGate>;
   if (!account) return <SolutionGate><div className="flex flex-col items-start gap-3"><p>Sign in to save typed solutions and upload private files.</p><Button asChild><Link href={`/sign-in?returnTo=${encodeURIComponent(`/dashboard/problems/${problemId}`)}`}>Sign in to submit</Link></Button></div></SolutionGate>;
-  if (!source) return <SolutionGate>{sourceError ? <Alert variant="destructive"><AlertTitle>Source verification failed</AlertTitle><AlertDescription><Button variant="outline" onClick={() => void retrySource()}>Retry verification</Button></AlertDescription></Alert> : <p role="status">Loading the problem version.</p>}</SolutionGate>;
-  return <SolutionEditor key={`${account}:${problemId}`} account={account} problemId={problemId} source={source} sourceError={Boolean(sourceError)} retrySource={() => void retrySource()} />;
+  if (!source) return <SolutionGate>{sourceError ? <Alert variant="destructive"><AlertTitle>{"Couldn't load this problem"}</AlertTitle><AlertDescription><p>{requestFailureMessage(sourceError, failureCopy.solutionSource)}</p><Button variant="outline" onClick={() => void retrySource()}>Retry verification</Button></AlertDescription></Alert> : <p role="status">Loading the problem version.</p>}</SolutionGate>;
+  return <SolutionEditor key={`${account}:${problemId}`} account={account} problemId={problemId} source={source} sourceError={Boolean(sourceError)} sourceErrorReason={sourceError} retrySource={() => void retrySource()} />;
 }
 
 function SolutionGate({ children }: { children: ReactNode }) {
   return <Card className="shadow-none"><CardHeader><CardTitle>Your solution</CardTitle><CardDescription>Submit one subpart at a time. Write reasoning and equations in plain text. No LaTeX required. You can also attach a photo or PDF of your working.</CardDescription></CardHeader><CardContent className="flex min-w-0 flex-col gap-6">{children}</CardContent></Card>;
 }
 
-function SolutionEditor({ account, problemId, source, sourceError, retrySource }: { account: string; problemId: string; source: Source; sourceError: boolean; retrySource: () => void }) {
+function SolutionEditor({ account, problemId, source, sourceError, sourceErrorReason, retrySource }: { account: string; problemId: string; source: Source; sourceError: boolean; sourceErrorReason?: unknown; retrySource: () => void }) {
   const { mutate } = useSWRConfig();
   const [journal, setJournal] = useState<SolutionRecovery | null>(null);
   const [, refresh] = useState(0);
@@ -156,7 +157,7 @@ function SolutionEditor({ account, problemId, source, sourceError, retrySource }
       </div>
       {journal.warning && <p role="alert" className="text-sm text-destructive">{journal.warning}</p>}
       {transcription && !evidence.length && !pending && !saved && <p role="status" className="text-sm text-muted-foreground">Your attachment transcription was recovered. Attach the files again to include it in a new attempt.</p>}
-      {changedVersion && <Alert><AlertTitle>Problem version changed</AlertTitle><AlertDescription>Download your working before reloading. A pending save can still be retried using its original version.</AlertDescription></Alert>}
+      {changedVersion && <Alert><AlertTitle>This problem was updated</AlertTitle><AlertDescription>Download your working, then reload to see the new version. A save that is still waiting keeps the version you started on, so Retry original save still works.</AlertDescription></Alert>}
       {pending && <Alert><AlertTitle>Save not yet confirmed</AlertTitle><AlertDescription><p>Retry sends the original working and attachments. Editing is paused until that save is confirmed.</p><Button type="button" variant="outline" disabled={saving || uploading} onClick={() => { const request = journal.retry(); if (request) void send(request); }}>{saving ? "Retrying save." : "Retry original save"}</Button><Button asChild type="button" variant="link"><Link href="/dashboard/submissions">View my attempts</Link></Button></AlertDescription></Alert>}
       <Alert><AlertTitle>{source?.gradingEnabled ? "Reviewed final-answer checks available" : "Save now. Grading comes after reference review."}</AlertTitle><AlertDescription>{source?.gradingEnabled ? `Use the exact subpart labels: ${source.parts.map((part) => part.partId).join(", ")}. Only the final expression is checked, not reasoning or units. ${source.ratedEnabled ? "The first checked result for every configured subpart determines one full-problem ELO update." : "This problem is unrated. No ELO is awarded."}` : "No marks or ELO are awarded yet. Attempts are stored against the original source version. Grading needs reviewed, subpart-specific answer checks. Problem ratings will be added when supplied."}</AlertDescription></Alert>
       {saved ? <div className="flex flex-col items-start gap-4" role="status"><Alert><AlertTitle>{assessment?.check ? "Attempt saved, final expression checked" : "Attempt saved, awaiting reference"}</AlertTitle><AlertDescription>{assessment?.check ? `${assessment.check.matched ? "The expression matches the reviewed answer." : "The checker did not establish an answer match. This is not a review of your method."} Final-answer points: ${assessment.check.awardedPoints}/${assessment.check.maxPoints}. ${assessment.ratingEvent ? `Individual ELO: ${assessment.ratingEvent.rating} (${assessment.ratingEvent.change >= 0 ? "+" : ""}${assessment.ratingEvent.change}).` : "No ELO update on this attempt."}` : "Your working and attachment references are stored privately. No grade or rating has been assigned."}</AlertDescription></Alert><div className="flex flex-wrap gap-3"><Button asChild><Link href="/dashboard/submissions">View my attempts</Link></Button><Button variant="outline" onClick={() => { if (journal.startAnother()) { setEvidence([]); setConfirmed(false); setError(""); } refresh(n => n + 1); }}>Start another attempt</Button></div></div> : <form onSubmit={submit}>
@@ -167,7 +168,7 @@ function SolutionEditor({ account, problemId, source, sourceError, retrySource }
           <Field><FieldLabel htmlFor={`${problemId}-files`}><FileUp className="size-4" /> Photos or PDF <span className="text-muted-foreground">(optional)</span></FieldLabel><Input id={`${problemId}-files`} type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" onChange={upload} disabled={evidence.length >= submissionLimits.maxFiles} /><FieldDescription>JPEG, PNG, WebP or PDF. Up to 5 files, 3 MiB each, 8 MiB total. Files upload privately when selected. Only attach work you are comfortable storing.</FieldDescription></Field>
           {evidence.length > 0 && <><ul className="flex flex-col gap-2" aria-label="Attached work">{evidence.map((file) => <li key={file.id} className="flex min-w-0 items-center justify-between gap-2 rounded-md border px-3 py-2"><span className="min-w-0 truncate text-sm">{file.filename}, {(file.bytes / 1024).toFixed(0)} KiB</span><Button size="icon" variant="ghost" type="button" aria-label={`Remove ${file.filename} from this attempt`} onClick={() => { setEvidence((current) => current.filter((item) => item.id !== file.id)); setConfirmed(false); }}><X /></Button></li>)}</ul><Field><FieldLabel htmlFor={`${problemId}-transcript`}>Transcribe your attached working</FieldLabel><Textarea id={`${problemId}-transcript`} value={transcription} onChange={(event) => { edit({ transcription: event.target.value }); setConfirmed(false); }} maxLength={submissionLimits.maxText} rows={6} required placeholder="Type the reasoning and equations visible in your attachments. Include all steps you want assessed." /><FieldDescription>Automatic handwriting extraction is not enabled yet. Provide the exact text and equations yourself. Do not add steps absent from your pages.</FieldDescription></Field><Field orientation="horizontal"><Checkbox id={`${problemId}-confirm`} checked={confirmed} onCheckedChange={(value) => setConfirmed(value === true)} /><FieldLabel htmlFor={`${problemId}-confirm`}>I checked that this transcription accurately represents my attached work.</FieldLabel></Field></>}
           {error && <Alert variant="destructive" role="alert"><AlertTitle>Could not save your work</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>}
-          {sourceError && <Alert variant="destructive"><AlertTitle>Source verification failed</AlertTitle><AlertDescription><Button type="button" variant="outline" size="sm" onClick={() => retrySource()}>Retry verification</Button></AlertDescription></Alert>}
+          {sourceError && <Alert variant="destructive"><AlertTitle>{"Couldn't check this problem's version"}</AlertTitle><AlertDescription><p>{requestFailureMessage(sourceErrorReason, failureCopy.solutionSource)}</p><Button type="button" variant="outline" size="sm" onClick={() => retrySource()}>Retry verification</Button></AlertDescription></Alert>}
           <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">{uploading ? "Uploading private files…" : source?.gradingEnabled ? source.ratedEnabled ? "Reviewed final-answer checks, full-problem ELO" : "Final-answer checks, unrated" : "No automatic grade, no rating changes"}</p><Button type="submit" disabled={sourceError || saving || uploading || Boolean(pending) || changedVersion || (evidence.length > 0 && !confirmed)}>{saving || uploading ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <Save data-icon="inline-start" />}{saving ? "Saving…" : uploading ? "Uploading…" : "Save attempt"}</Button></div>
         </FieldGroup></fieldset>
       </form>}
