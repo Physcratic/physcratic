@@ -230,6 +230,15 @@ export function ImportedProblemReader({
   const missingSolution = readiness?.status === "missing-derivation";
   const checkedFields = hasOlympiadAnswerFields(problem.id);
   const answerColumn = archiveAnswer({ problemId: problem.id, checkedFields, onShow: setTab });
+  const loadingDocument = (isLoading && !data) || translationLoading;
+  const loadingBox = (
+    <div role="status" className="flex flex-col gap-4">
+      <span className="text-sm text-muted-foreground">
+        Loading imported statement and solution…
+      </span>
+      <Skeleton className="h-96 w-full" />
+    </div>
+  );
   const readingDocument = (kind: "statement" | "solution") => {
     if (!readingData) return null;
     const document = readingData[kind];
@@ -346,14 +355,7 @@ export function ImportedProblemReader({
           </AlertDescription>
         </Alert>
       )}
-      {((isLoading && !data) || translationLoading) && (
-        <div role="status" className="flex flex-col gap-4">
-          <span className="text-sm text-muted-foreground">
-            Loading imported statement and solution…
-          </span>
-          <Skeleton className="h-96 w-full" />
-        </div>
-      )}
+      {loadingDocument && (!answerColumn || readingData) && loadingBox}
       {error && (
         <Alert variant="destructive">
           <AlertTitle>{"We couldn't load this problem"}</AlertTitle>
@@ -366,9 +368,10 @@ export function ImportedProblemReader({
         </Alert>
       )}
       {readingData && answerColumn && <SolveSteps hrefs={{ 1: "#archive-document", 2: "#step-answer", 3: "#step-check", 4: "#archive-document" }} onNavigate={step => { if (step === 1) setTab("statement"); if (step === 4) setTab("solution"); }} />}
-      {readingData && (
+      {/* With checked answers the answer column is drawn while the statement loads, so its heading is in the server HTML. */}
+      {(readingData || (loadingDocument && answerColumn)) && (
         <ProblemFrame
-          document={
+          document={!readingData ? loadingBox : (
             <ProblemDocumentTabs
               id="archive-document"
               value={tab}
@@ -406,7 +409,7 @@ export function ImportedProblemReader({
                 </SolutionCard>
               }
             />
-          }
+          )}
           answer={answerColumn}
         />
       )}

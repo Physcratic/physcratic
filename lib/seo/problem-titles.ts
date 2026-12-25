@@ -42,6 +42,9 @@ export function archiveTitle(problem: CatalogProblem) {
   };
 }
 
-export function arenaMetaTitle(title: string): string {
+/** "Mind the Gap, optics problem". The topic is dropped when it does not fit, so the Arena name is never cut for it. */
+export function arenaMetaTitle(title: string, topic?: string): string {
+  const withTopic = topic ? `${title}, ${topic.toLowerCase()} problem` : title;
+  if (withTopic.length <= META_TITLE_BUDGET) return withTopic;
   return title.length <= META_TITLE_BUDGET ? title : `${title.slice(0, META_TITLE_BUDGET - 1).trimEnd()}…`;
 }
