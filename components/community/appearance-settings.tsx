@@ -35,7 +35,7 @@ export function AppearanceSettings() {
   }, []);
   const pickColour = (next: ColourChoice) => { setColour(next); applyColour(next, document.documentElement, window.localStorage); };
   return <section id="appearance-settings" aria-labelledby="appearance-heading" className={settingsCard}>
-    <SectionHeader id="appearance-heading" title="Appearance" icon={Palette} tone="device" description="Choose how Physcratic looks on this device." />
+    <SectionHeader id="appearance-heading" title="Appearance" icon={Palette} tone="device" description="Saved on this device only." />
     <fieldset><legend className="float-left mb-2 w-full text-sm font-medium">Theme</legend><div className="clear-left grid gap-2 sm:grid-cols-3">{themeOptions.map(option => {
       const Icon = icons[option.value];
       return <label key={option.value} className={`flex min-h-20 cursor-pointer items-center gap-2 rounded-xl border p-4 ${value === option.value ? "border-foreground bg-muted ring-1 ring-foreground" : "hover:bg-muted/50"}`}>
@@ -55,9 +55,9 @@ export function AppearanceSettings() {
         </span>
       </label>
     ))}</div></fieldset>
-    <fieldset><legend className="float-left mb-1 w-full text-sm font-medium">Effects</legend><p id="effects-hint" className="clear-left mb-2 text-sm text-muted-foreground">Soft glow on the tour and solved parts. The Christmas colour adds falling snow and twinkling lights on a few pages and a short burst of snow for a correct answer. Off keeps the decorations still, and so does reduced motion.</p><div className="grid gap-2 sm:grid-cols-2">{effectsOptions.map(option => (
+    <fieldset><legend className="float-left mb-2 w-full text-sm font-medium">Effects</legend><div className="clear-left grid gap-2 sm:grid-cols-2">{effectsOptions.map(option => (
       <label key={option.value} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border p-4 ${effects === option.value ? "border-foreground bg-muted ring-1 ring-foreground" : "hover:bg-muted/50"}`}>
-        <input type="radio" name="effects" value={option.value} aria-describedby="effects-hint" checked={effects === option.value} onChange={() => { setEffects(option.value); applyEffects(option.value, document.documentElement, window.localStorage); }} className="size-5 shrink-0 accent-[hsl(var(--foreground))]" />
+        <input type="radio" name="effects" value={option.value} checked={effects === option.value} onChange={() => { setEffects(option.value); applyEffects(option.value, document.documentElement, window.localStorage); }} className="size-5 shrink-0 accent-[hsl(var(--foreground))]" />
         <span className={`text-sm ${effects === option.value ? "font-semibold" : "font-medium"}`}>{option.label}</span>
       </label>
     ))}</div></fieldset>

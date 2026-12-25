@@ -126,6 +126,14 @@ try {
     await context.close();
   }
 
+  // No description under Effects, and the section's one line is the fact the title does not say.
+  {
+    const { context, page } = await open("christmas", 390);
+    assert.deepEqual(await page.locator("#appearance-settings p").allInnerTexts(), ["Saved on this device only."]);
+    assert.equal(await page.locator("#appearance-settings [aria-describedby]").count(), 0);
+    await context.close();
+  }
+
   // Each preview shows its own theme's main action, and the radios are 44px tall targets with their names.
   for (const scheme of ["light", "dark"]) {
     const { context, page } = await open(undefined, 390, scheme);
