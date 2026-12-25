@@ -33,7 +33,7 @@ export function ContestDraftForm({
 }: {
   contest?: ContestSummary;
   problems: ContestProblemOption[];
-  onSaved: () => Promise<unknown>;
+  onSaved: (saved: ContestSummary) => Promise<unknown>;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState<ContestDraftInput>(
@@ -46,7 +46,7 @@ export function ContestDraftForm({
           startsAt: contest.startsAt,
           problemIds: contest.problemIds,
         }
-      : { ...testContestDraft },
+      : { name: "", description: "", durationMinutes: 60, launchOnPublish: true, startsAt: null, problemIds: [] },
   );
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,7 +69,7 @@ export function ContestDraftForm({
     setInvalidFields([]);
     setBusy(true);
     try {
-      await fetchJson(
+      const response = await fetchJson<{ contest: ContestSummary }>(
         contest ? `/api/contests/admin/${contest.id}` : "/api/contests/admin",
         {
           method: contest ? "PUT" : "POST",
@@ -82,7 +82,7 @@ export function ContestDraftForm({
         },
       );
       setNotice("Draft saved. It is not public until you publish it below.");
-      await onSaved();
+      await onSaved(response.contest);
     } catch (reason) {
       setError(
         reason instanceof Error
@@ -108,6 +108,12 @@ export function ContestDraftForm({
       aria-label={contest ? "Edit contest draft" : "Create contest draft"}
       className="flex flex-col gap-6"
     >
+      {!contest && draft.problemIds.length === 0 && testContestDraft.problemIds.every(id => problems.some(problem => problem.id === id)) && (
+        <div><Button type="button" variant="outline" disabled={busy} onClick={() => {
+          setDraft({ ...draft, durationMinutes: testContestDraft.durationMinutes, problemIds: [...testContestDraft.problemIds] });
+          setNotice("Seven-day duration and archive problems added. You can edit both.");
+        }}>Use seven-day archive set</Button></div>
+      )}
       <FieldGroup>
         <Field data-invalid={fieldInvalid("name")}>
           <FieldLabel htmlFor="contest-name">Contest name</FieldLabel>
