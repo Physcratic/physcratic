@@ -9,6 +9,7 @@
 - **Structured data.** Unchanged except the archive descriptions. The digest in `tests/problem-header.test.ts` is updated, and the graph hashes the same before and after with descriptions blanked.
 - **Tests.** New `tests/problem-page-seo.test.ts` (no hint text in props or HTML, Answer and Hints headings, archive answer heading while loading, titles and descriptions). `lib/seo-statement-text.test.ts` covers the new description builder. Source checks point at `arena-reader.tsx`.
 - **Checked.** Typecheck, lint, the SEO metadata guard and server tests (1983 pass, 0 fail), UI tests (607 pass, 0 fail), the build, the Open Graph check and the guest sweep (lowest text 4.65 to 1, lowest border 3.14 to 1, 0 failures after rerunning the three Arena answer stages with the server's trusted origin set to the sweep's origin).
+- **After merging main (c5f9488c).** Typecheck, lint, server tests (2009 pass, 0 fail), UI tests (607 pass, 0 fail), the build, `tests/unified-arena.browser.mjs` on a throwaway PostgreSQL and the guest sweep (0 failures). #555 (practice points in the app) is not on main, so its browser test does not exist here and nothing of it is carried.
 - **Not checked.** The signed in sweep and anything on Vercel.
 - **Pinned files.** No file in any `PACKAGE_SHA256SUMS` or migration checksum list is touched. CI, discovery files and the Learn and Guides components are unchanged.
 
