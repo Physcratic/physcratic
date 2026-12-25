@@ -106,6 +106,20 @@ test("the first visit stays the first visit on every page of that tab, and the n
   assert.equal(onFirstVisit(() => local, () => store()), false);
 });
 
+test("a failed tab marker cannot turn page two into a return visit", () => {
+  for (const session of [blocked, () => ({ getItem: blocked, setItem: blocked }), () => ({ getItem: () => null, setItem: blocked })]) {
+    const local = store();
+    for (let page = 1; page <= 2; page++) {
+      const firstVisit = onFirstVisit(() => local, session);
+      assert.equal(shouldAnnounce({ latest, seen: null, firstVisit, signedIn: false }), false, `page ${page}`);
+    }
+    assert.equal(local.getItem(visitedKey), null);
+    // Once tab storage works, the first tab stays quiet and the next one can show the release.
+    assert.equal(onFirstVisit(() => local, () => store()), true);
+    assert.equal(onFirstVisit(() => local, () => store()), false);
+  }
+});
+
 test("it opens on the Lobby, Learn and problem lists only", () => {
   const on = (url: string) => { const { pathname, searchParams } = new URL(url, "http://x"); return announcesOn(pathname, searchParams); };
   for (const url of ["/", "/dashboard", "/dashboard?view=overview", "/dashboard?view=problems&topic=Mechanics", "/learn", "/problems", "/problems?collection=arena", "/problems/archive", "/problems/topics/mechanics"])

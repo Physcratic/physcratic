@@ -96,6 +96,20 @@ const scenarios = {
     ok(await shows(later), "the visit after the first one shows it");
     await context.close();
   },
+  async "first visit with a full session store"() {
+    const { context, page } = await open();
+    await context.addInitScript(() => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this === sessionStorage && key === "physcratic.first-visit") throw new DOMException("full", "QuotaExceededError");
+        return write.call(this, key, value);
+      };
+    });
+    ok(await quiet(page, "/learn"), "full tab storage: quiet on arrival");
+    ok(await quiet(page, "/problems"), "full tab storage: quiet on page two");
+    ok(await seen(page) === null, "full tab storage: still unseen");
+    await context.close();
+  },
   async "signed in without keys, and blocked storage"() {
     const member = await open({ signedIn: true });
     await member.page.goto(`${origin}/learn`);

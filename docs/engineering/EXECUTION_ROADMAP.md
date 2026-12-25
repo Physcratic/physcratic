@@ -1,3 +1,7 @@
+## What's new on a first visit (25 December 2026)
+
+Commit `21de9b91` saves the first-visit marker in the tab before recording a browser visit. The changelog tests cover a failed write and a later visit. Next, verify the PR browser run before merge review. No operator setup is required.
+
 ## Organic Discovery release reconciliation (17 December 2026)
 
 The reconciled successor is ready for independent review and separately authorized exact-head CI. Reuse Phase 5B and 5C evidence and keep the existing hosted release gates. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)
