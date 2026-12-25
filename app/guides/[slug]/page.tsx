@@ -12,7 +12,6 @@ import { GuidesCredit } from "@/components/guides/guides-credit";
 import { StatusLabel } from "@/components/guides/status-label";
 import {
   GUIDES_NAME,
-  coverageSentence,
   editionDescription,
   editionIndexable,
   editionPageTitle,
@@ -64,7 +63,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 /** Series link and volume number, the title, then a short line and the status. Full width above the columns. */
-function VolumeHeader({ edition, lead }: { edition: AvailableEdition | ComingSoonEdition; lead: string }) {
+function VolumeHeader({ edition, lead }: { edition: AvailableEdition | ComingSoonEdition; lead?: string }) {
   return (
     <header className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -73,13 +72,8 @@ function VolumeHeader({ edition, lead }: { edition: AvailableEdition | ComingSoo
         </p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{edition.title}</h1>
       </div>
-      <p className="max-w-prose text-lg">{lead}</p>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <StatusLabel status={edition.status} />
-        {edition.status === "available" && (
-          <span className="text-sm text-muted-foreground">{edition.version}, {edition.pages} pages, {formatBytes(edition.bytes)}</span>
-        )}
-      </div>
+      {lead && <p className="max-w-prose text-lg">{lead}</p>}
+      <StatusLabel status={edition.status} />
     </header>
   );
 }
@@ -98,7 +92,7 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 function MoreLinks({ edition }: { edition: AvailableEdition | ComingSoonEdition }) {
   return (
     <section aria-labelledby="next" className="flex flex-col gap-2">
-      <h2 id="next" className={columnHeading}>{edition.status === "available" ? "Practise and report" : "Other volumes and practice"}</h2>
+      <h2 id="next" className={columnHeading}>More on Physcratic</h2>
       <ul className="flex flex-col">
         {edition.status !== "available" && <li><Link href={guidesPath()} className={quietLink}>See all volumes</Link></li>}
         <li><Link href="/problems" className={quietLink}>Practise on Physcratic</Link></li>
@@ -127,7 +121,7 @@ function ComingSoonPage({ edition }: { edition: ComingSoonEdition }) {
   const editions = guideEditions();
   return (
     <article data-wide="" data-coming-soon="" className="flex flex-col gap-8">
-      <VolumeHeader edition={edition} lead="Part of Physcratic Physics Guides, free PDF handouts from the basics to IPhO level. This volume is not out yet." />
+      <VolumeHeader edition={edition} />
       <div className={columns}>
         <div data-area="rail" className={railArea}>
           <div className={railSticky}>
@@ -150,29 +144,15 @@ function ComingSoonPage({ edition }: { edition: ComingSoonEdition }) {
         </div>
         <section data-area="main" aria-labelledby="covers" className={cn(mainArea, panel, "flex flex-col gap-4 self-start border-dashed bg-muted/40")}>
           <h2 id="covers" className="text-2xl font-semibold tracking-tight">What this volume covers</h2>
-          <p className="max-w-prose text-lg">{coverageSentence(edition)}</p>
-          <p className="max-w-prose text-muted-foreground">
-            When it is out, this page will have the reader and a free PDF download.
-          </p>
+          <p className="max-w-prose text-lg">{edition.topics}</p>
         </section>
         <div data-area="aside" className={cn(asideArea, "flex flex-col gap-8")}>
-          <section aria-labelledby="details" className={cn(panel, "flex flex-col gap-4")}>
-            <h2 id="details" className={columnHeading}>Details</h2>
-            <dl className="grid grid-cols-2 gap-4">
-              <Detail label="Status"><StatusLabel status={edition.status} /></Detail>
-              <Detail label="Volume">{edition.number} of {editions.length}</Detail>
-              <div className="col-span-2 flex flex-col gap-1">
-                <dt className="text-sm text-muted-foreground">Topics</dt>
-                <dd className="text-sm">{edition.topics}</dd>
-              </div>
-            </dl>
-            {first && (
-              <Link href={guidesPath(first.slug)} data-control="" className={cn(primaryAction, "hidden w-full sm:inline-flex")}>
-                Read {volumeLabel(first)}
-                <span className="sr-only">, {first.title}</span>
-              </Link>
-            )}
-          </section>
+          {first && (
+            <Link href={guidesPath(first.slug)} data-control="" className={cn(primaryAction, "hidden w-full sm:inline-flex")}>
+              Read {volumeLabel(first)}
+              <span className="sr-only">, {first.title}</span>
+            </Link>
+          )}
           <GuidesCredit />
           <MoreLinks edition={edition} />
         </div>

@@ -229,3 +229,31 @@ test("reader page logic", () => {
   assert.equal(chapterAt(chapters, 29), 1);
   assert.equal(chapterAt(chapters, 150), 2);
 });
+
+test("guides discovery lists the hub and every available volume in the sitemap routes and both llms files", async () => {
+  const { indexableRoutes } = await import("./seo/public-routes");
+  const { llmsIndex, llmsFull } = await import("./seo/llms");
+  const paths = new Set(indexableRoutes.map((route) => route.path));
+  const index = llmsIndex("https://example.test");
+  const full = llmsFull("https://example.test");
+  assert.ok(paths.has("/guides"));
+  assert.ok(availableEditions().length >= 1);
+  for (const edition of availableEditions()) {
+    assert.ok(paths.has(`/guides/${edition.slug}`), edition.slug);
+    assert.ok(index.includes(`https://example.test/guides/${edition.slug})`), `index ${edition.slug}`);
+    assert.ok(full.includes(`https://example.test/guides/${edition.slug})`), `full ${edition.slug}`);
+  }
+  assert.ok(index.includes("https://example.test/guides)") && full.includes("https://example.test/guides)"));
+});
+
+test("guides discovery leaves every coming soon volume out of the sitemap routes and both llms files", async () => {
+  const { publicRoutes } = await import("./seo/public-routes");
+  const { llmsIndex, llmsFull } = await import("./seo/llms");
+  const soon = EDITIONS.filter((edition) => edition.status === "coming-soon");
+  assert.ok(soon.length > 0);
+  for (const edition of soon) {
+    assert.ok(!publicRoutes.some((route) => route.path === `/guides/${edition.slug}`), edition.slug);
+    assert.ok(!llmsIndex("https://example.test").includes(`/guides/${edition.slug}`));
+    assert.ok(!llmsFull("https://example.test").includes(`/guides/${edition.slug}`));
+  }
+});
