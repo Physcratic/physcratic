@@ -43,6 +43,10 @@
         "path": "/guides"
       },
       {
+        "name": "changelog",
+        "path": "/changelog"
+      },
+      {
         "name": "guides volume, available",
         "path": "/guides/mathematical-prerequisites"
       },

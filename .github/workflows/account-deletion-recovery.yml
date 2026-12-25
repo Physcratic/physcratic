@@ -8,6 +8,7 @@ on:
       - 'scripts/account-deletion-restore/**'
       - 'scripts/authoring-release-production/package/test-fixture.mjs'
       - 'scripts/phase-c-offline/**'
+      - 'scripts/practice-points/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
 permissions:
@@ -35,6 +36,12 @@ jobs:
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --lost-arm
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --lost-erase --post-checkpoint-file
           bash scripts/account-deletion-restore/rehearse-local.sh --post-0028 --pre-0028-checkpoint
+      - name: Practice points (0035) erasure and restore on PostgreSQL 18.7
+        env:
+          AUTHORING_TEST_POSTGRES_IMAGE: postgres:18.7-alpine
+        run: |
+          bash scripts/practice-points/rehearse-restore-local.sh --post-0028 --lost-arm
+          bash scripts/test-problem-authoring.sh pnpm exec tsx --conditions=react-server --test lib/practice-points.pg.test.ts
       - name: Verify atomic canonical 0027 installation and 0028 handoff
         run: bash scripts/account-deletion-authorization/install-0027-local.test.sh
       - name: Verify atomic 0029 installation and read-only postflight

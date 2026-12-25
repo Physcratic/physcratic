@@ -125,7 +125,7 @@ try {
     }
   }
   // Text contrast in every colour theme, light and dark.
-  for (const colour of ["ink", "paper", "sky", "dusk", "ocean", "sand"]) for (const theme of ["light", "dark"]) {
+  for (const colour of ["ink", "paper", "sky", "dusk", "ocean", "sand", "christmas"]) for (const theme of ["light", "dark"]) {
     const { context, page } = await open("/sign-in-verified", { width: 375, theme, colour });
     const m = await page.evaluate(measure);
     assert.ok(m.text >= 4.5, `${colour} ${theme}: text contrast ${m.text.toFixed(2)}`);

@@ -7,7 +7,7 @@ import { publicSolutionPath, type PublicSolution } from "@/lib/authored-public-s
 import { partsWithHints } from "@/lib/authored-public-hints";
 import { AuthoredBlocks } from "./authored-blocks";
 
-/** The same spoiler line the worked solution carries. Nothing is recorded when a hint opens. */
+/** The same spoiler line the worked solution carries. */
 export const hintsCopy = {
   title: "Hints",
   description: "Contains spoilers. The community author's hints, as published.",
@@ -16,13 +16,16 @@ export const hintsCopy = {
 /*
  * The author's hints on a community problem, in the Arena hints pattern (components/physics/arena-hints.tsx): one card
  * in the answer column, a section per part, each hint shown one at a time on request and never open by default.
- * Hints not yet asked for are not rendered at all. Nothing is recorded when a hint opens.
+ * Hints not yet asked for are not rendered at all. With practice points on, the page sends a private note that lowers
+ * the points for that part. The hint never waits for it.
  */
-export function PublicHints({ solution, shown, onShownChange }: {
+export function PublicHints({ solution, shown, onShownChange, note }: {
   solution: PublicSolution;
   /** How many hints of each part are open. Kept by the page, so a hint stays open when the answer column changes after sign-in. */
   shown: Readonly<Record<string, number>>;
   onShownChange: (partId: string, count: number) => void;
+  /** One line above the button of a part that still has hints. */
+  note?: string;
 }) {
   const last = useRef<Record<string, HTMLLIElement | null>>({});
   const parts = partsWithHints(solution);
@@ -55,8 +58,9 @@ export function PublicHints({ solution, shown, onShownChange }: {
                   </li>
                 ))}
               </ol>
+              {note && count < total && <p id={`${list}-note`} className="text-sm text-muted-foreground">{note}</p>}
               {count < total && (
-                <Button type="button" variant="outline" aria-expanded={false} aria-controls={list} className="h-auto min-h-11 w-fit max-w-full whitespace-normal bg-background text-left" onClick={reveal}>
+                <Button type="button" variant="outline" aria-expanded={false} aria-controls={list} aria-describedby={note && `${list}-note`} className="h-auto min-h-11 w-fit max-w-full whitespace-normal bg-background text-left" onClick={reveal}>
                   <Lightbulb data-icon="inline-start" className="text-amber" />
                   {`Show hint ${count + 1} of ${total} for part (${part.label})`}
                 </Button>

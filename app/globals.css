@@ -637,7 +637,7 @@
     --card-foreground: 150 38% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 150 38% 10%;
-    --primary: 41 92% 29%;
+    --primary: 41 92% 26%;
     --primary-foreground: 0 0% 100%;
     --secondary: 140 18% 92.5%;
     --secondary-foreground: 150 12% 32%;
@@ -649,15 +649,15 @@
     --destructive-foreground: 0 0% 100%;
     --border: 150 12% 46%;
     --input: 150 12% 46%;
-    --ring: 41 92% 29%;
+    --ring: 41 92% 26%;
     --sidebar-background: 140 24% 94.5%;
     --sidebar-foreground: 150 12% 32%;
-    --sidebar-primary: 41 92% 29%;
+    --sidebar-primary: 41 92% 26%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 44 62% 89%;
     --sidebar-accent-foreground: 38 75% 21%;
     --sidebar-border: 150 12% 46%;
-    --sidebar-ring: 41 92% 29%;
+    --sidebar-ring: 41 92% 26%;
     --festive-pine: 152 45% 22%;
     --festive-gold: 41 80% 50%;
     --festive-cranberry: 348 70% 36%;
@@ -996,8 +996,33 @@
   line-height: 20px;
 }
 
+.changelog-snow {
+  background: hsl(160 60% 13%);
+}
+/* Snow over the heading of a What's new pop up, for a release with accent "snow" in lib/changelog.ts. Each flake falls once and is gone. */
+.changelog-flake {
+  position: absolute;
+  top: 0;
+  color: white;
+  opacity: 0;
+  animation: changelog-fall linear 1 both;
+}
+@keyframes changelog-fall {
+  from { opacity: 0; transform: translate(0, -20px); }
+  12%, 75% { opacity: 0.85; }
+  to { opacity: 0; transform: translate(var(--drift), 150px) rotate(140deg); }
+}
+:root[data-effects="off"] .changelog-snow {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .changelog-snow {
+    display: none;
+  }
+}
+
 /* Christmas touches. They show only in the Christmas colour theme with Effects on Subtle, and the snow only when the person has not asked for less motion
-   (set on the page by lib/effects-setting.ts and the operating system). The line is still. The snow is a light layer behind a few calm pages, drawn by
+   (set on the page by lib/effects-setting.ts and the operating system). The line is still. The snow is a light layer over a few calm pages, drawn by
    components/seasonal-effects.tsx, which leaves it out on every problem page and in Problem Studio, so nothing moves while solving or editing. */
 html[data-colour="christmas"]:not([data-effects="off"])::before {
   content: "";

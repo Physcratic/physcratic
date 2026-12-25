@@ -183,6 +183,8 @@ for (const mode of ["light", "dark"] as const) {
     const t = (name: string) => toRgb(token(scope, name))
     for (const surface of ["background", "card"]) assert.ok(contrast(t("primary"), t(surface)) >= 3, `main action on ${surface} is ${contrast(t("primary"), t(surface)).toFixed(2)}`)
     assert.ok(contrast(t("primary-foreground"), t("primary")) >= 4.5)
+    // The button fades its fill to 90% on hover (hover:bg-primary/90), so the text is measured there too.
+    for (const surface of ["background", "card"]) assert.ok(contrast(t("primary-foreground"), mix(t(surface), t("primary"), 0.9)) >= 4.5, `hovered action text over ${surface}`)
     // Red stays danger and green stays success, by hue, and the statuses are Ink's own.
     assert.ok(isRed(hueOf(scope, "danger")) && isRed(hueOf(scope, "destructive")), "danger and destructive are red")
     assert.ok(isGreen(hueOf(scope, "success")), "success is green")
@@ -228,5 +230,8 @@ test("the Christmas touches show only with the Christmas theme and Effects Subtl
 test("the Christmas snow layer is in the root layout, hidden from assistive technology, and no sound is added", () => {
   assert.match(readFileSync("app/layout.tsx", "utf8"), /<SeasonalEffects \/>/)
   assert.match(readFileSync("components/snow-layer.tsx", "utf8"), /aria-hidden="true"/)
+  // One layer for every snowfall: the What's new heading draws through it, and nothing else writes either class.
+  assert.match(readFileSync("components/changelog/snow.tsx", "utf8"), /<SnowLayer>/)
+  assert.doesNotMatch(readFileSync("components/changelog/snow.tsx", "utf8") + readFileSync("components/seasonal-effects.tsx", "utf8"), /className="[^"]*(christmas|changelog)-snow/)
   for (const file of ["components/snow-layer.tsx", "components/seasonal-effects.tsx", "lib/christmas-snow.ts"]) assert.doesNotMatch(readFileSync(file, "utf8"), /Audio|\.play\(|<audio/)
 })

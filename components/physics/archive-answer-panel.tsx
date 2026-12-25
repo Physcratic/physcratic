@@ -45,7 +45,8 @@ export function ArchiveAnswerPanel(props: PanelProps) {
     boundary.current.ready = true; boundary.current.account = account;
   }
   const saveAccount = props.saveProgress !== false && !session.isPending && !session.error && session.data?.user.emailVerified ? account : undefined;
-  if (!data && !error) return <div role="status" className="flex min-w-0 flex-col gap-4"><span className="sr-only">Loading answer fields…</span><Skeleton className="h-11 w-full" /></div>;
+  // The heading is the one the loaded panel shows, so it is in the server HTML and nothing moves when the fields arrive.
+  if (!data && !error) return <section aria-labelledby="step-answer-title" className="flex min-w-0 flex-col gap-6"><StepHeading step={2} id="step-answer-title">Answer</StepHeading><div role="status" className="flex min-w-0 flex-col gap-4"><span className="sr-only">Loading answer fields…</span><Skeleton className="h-11 w-full" /></div></section>;
   if (error || !data || data.problemId !== props.problemId) return <Alert variant="destructive"><AlertTitle>Answer fields unavailable</AlertTitle><AlertDescription><Button variant="outline" className="min-h-11" onClick={() => mutate()}>Retry loading fields</Button></AlertDescription></Alert>;
   return <ArchiveAnswerWorkspace key={`${boundary.current.epoch}:${data.problemId}:${data.version}`} {...props} data={data} account={account} saveAccount={saveAccount} resolving={session.isPending} refreshMetadata={() => { void mutate(); }} />;
 }
@@ -147,7 +148,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       journal.accept(receipt);
       // If the tab could not clear its backup, the next send of it is a safe replay of this saved check. The student needs no note.
       setSaveMessage("Saved to your account. Your dashboard will update.");
-      void mutate(key => Array.isArray(key) && key[1] === account && ["/api/practice-progress", "/api/problem-progress", "/api/dashboard"].includes(key[0]));
+      void mutate(key => Array.isArray(key) && key[1] === account && ["/api/practice-progress", "/api/problem-progress", "/api/dashboard", "/api/practice-points"].includes(key[0]));
     } else setSaveMessage("Checked without saving. This result does not update account progress.");
     const gradedAnswers = receipt?.attempt.answers ?? checkedInput;
     const visible = data.parts.filter(part => part.kind !== "self-review" && currentAnswers.current[part.id]?.trim()).map(part => ({ partId: part.id, latex: currentAnswers.current[part.id] }));

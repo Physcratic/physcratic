@@ -58,6 +58,7 @@
   "/api/individual-rating",
   "/api/personal-completions",
   "/api/practice-checks",
+  "/api/practice-points",
   "/api/practice-progress",
   "/api/problem-progress",
   "/api/progress",

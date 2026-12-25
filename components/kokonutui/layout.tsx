@@ -6,6 +6,7 @@ import TopNav from "./top-nav";
 import { communityProfilesEnabled } from "@/lib/community/profile-route";
 import { ProfileSetupPrompt } from "@/components/community/profile-setup-prompt";
 import { GuidedTour } from "@/components/tour/guided-tour";
+import { WhatsNew } from "@/components/changelog/whats-new";
 import { LegalFooter } from "@/components/legal-footer";
 
 export default function Layout({
@@ -28,6 +29,7 @@ export default function Layout({
     <div className="flex min-h-dvh font-sans">
       <SkipLink targetId="main-content">Skip to content</SkipLink>
       <GuidedTour tourId="welcome" />
+      <WhatsNew />
       <Sidebar view={view} topic={topic} />
       <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
         <TopNav view={view} topic={topic} sticky={stickyHeader} />

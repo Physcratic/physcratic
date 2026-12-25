@@ -33,6 +33,7 @@ export function AppearanceSettings() {
     window.addEventListener("storage", follow);
     return () => window.removeEventListener("storage", follow);
   }, []);
+  const pickColour = (next: ColourChoice) => { setColour(next); applyColour(next, document.documentElement, window.localStorage); };
   return <section id="appearance-settings" aria-labelledby="appearance-heading" className={settingsCard}>
     <SectionHeader id="appearance-heading" title="Appearance" icon={Palette} tone="device" description="Choose how Physcratic looks on this device." />
     <fieldset><legend className="float-left mb-2 w-full text-sm font-medium">Theme</legend><div className="clear-left grid gap-2 sm:grid-cols-3">{themeOptions.map(option => {
@@ -42,9 +43,10 @@ export function AppearanceSettings() {
         <Icon aria-hidden="true" className="size-4" /><span className={`text-sm ${value === option.value ? "font-semibold" : "font-medium"}`}>{option.label}</span>
       </label>;
     })}</div></fieldset>
+    {/* onClick too, because picking the colour that already shows as the default is a choice and is kept, and a checked radio sends no change. */}
     <fieldset><legend className="float-left mb-2 w-full text-sm font-medium">Colour</legend><div className="clear-left grid gap-2 sm:grid-cols-3">{colourOptions.map(option => (
       <label key={option.value} className={`flex min-h-20 cursor-pointer items-center gap-2 rounded-xl border p-4 ${colour === option.value ? "border-foreground bg-muted ring-1 ring-foreground" : "hover:bg-muted/50"}`}>
-        <input type="radio" name="colour" value={option.value} checked={colour === option.value} onChange={() => { setColour(option.value); applyColour(option.value, document.documentElement, window.localStorage); }} className="size-5 shrink-0 accent-[hsl(var(--foreground))]" />
+        <input type="radio" name="colour" value={option.value} checked={colour === option.value} onChange={() => pickColour(option.value)} onClick={() => pickColour(option.value)} className="size-5 shrink-0 accent-[hsl(var(--foreground))]" />
         <span className={`text-sm ${colour === option.value ? "font-semibold" : "font-medium"}`}>{option.label}</span>
         {/* The preview carries its own data-colour, so it shows its own theme in the current Light or Dark. */}
         <span aria-hidden="true" data-colour={option.value} className="ml-auto flex items-center gap-1.5 rounded-md border bg-background p-1.5">

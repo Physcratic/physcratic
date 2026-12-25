@@ -9,7 +9,8 @@ import arena from "../arena/index.json";
 import { catalogProblems, type CatalogProblem } from "../corpus-catalog";
 import { physicsTopics, physicsTagLabel } from "../physics-taxonomy";
 import { archiveTitle, arenaMetaTitle, plainPunctuation } from "./problem-titles";
-import { sentences, sharedSection, statementDescription, statementParagraphs } from "./statement-text";
+import { archiveDescription, sentences, sharedSection, statementParagraphs } from "./statement-text";
+import { hasOlympiadAnswerFields } from "../olympiad/catalog";
 
 export type ProblemKind = "practice" | "arena" | "archive";
 
@@ -111,10 +112,11 @@ function archivePage(problem: CatalogProblem): ProblemPage {
   const body = statementParagraphs(text, problem.title).join(" ");
   const thin = body.length < THIN_STATEMENT;
   const concepts = problem.tags.slice(0, 3).map((tag) => physicsTagLabel(tag)).join(", ");
-  const prefix = `${problem.competition} ${problem.year} problem ${number}, ${problem.primaryTopic.toLowerCase()}:`;
+  // Leads with the name people search for, and says when the page checks typed answers.
+  const label = `${problem.competition} ${problem.year} Problem ${number} on ${problem.primaryTopic.toLowerCase()}${hasOlympiadAnswerFields(problem.id) ? ", with an answer checker" : ""}.`;
   const description = thin
     ? fit(`${problem.competition} ${problem.year} theory problem ${number} on ${concepts || problem.primaryTopic.toLowerCase()}. Open the official problem and check your own working.`, "")
-    : plainPunctuation(statementDescription(text, prefix, problem.title));
+    : plainPunctuation(archiveDescription(text, label, problem.title, `Covers ${problem.tags.map((tag) => physicsTagLabel(tag)).join(", ")}.`));
   return {
     id: problem.id,
     kind: "archive",
@@ -146,7 +148,7 @@ function arenaPage(entry: (typeof arena.problems)[number]): ProblemPage {
     kind: "arena",
     path: problemPath(entry.id),
     title: entry.title,
-    metaTitle: arenaMetaTitle(entry.title),
+    metaTitle: arenaMetaTitle(entry.title, entry.topic),
     description: fit(entry.summary, `A Physcratic Arena ${entry.topic.toLowerCase()} problem with a worked solution.`),
     topic: entry.topic,
     topicSlug: topicSlug(entry.topic),

@@ -1,7 +1,7 @@
 // Contrast and structure check for the solving screens in both themes at 375 and 1440. Run against a local build:
 //   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 node tests/solve-contrast.browser.mjs
 // COLOUR=christmas runs every page in that colour theme (any of paper, ink, sky, dusk, ocean, sand, christmas). Without it the default theme shows.
-// SCHEMES=light or SCHEMES=dark runs one of the two, so a long sweep can be split. SWEEP=1 adds every route in fixtures.sweep.routes and the widths 375, 390, 768 and 1440. Each page is also checked
+// SCHEMES=light or SCHEMES=dark runs one of the two, and WIDTHS=375,390 only those widths, so a long sweep can be split. SWEEP=1 adds every route in fixtures.sweep.routes and the widths 375, 390, 768 and 1440. Each page is also checked
 // for one h1, heading order, sideways scroll, 44px tap targets, visible keyboard focus and, when
 // @axe-core/playwright can be loaded from AUTHORING_BROWSER_TOOLS, zero serious or critical axe issues.
 // AUTHORED_PROBLEM_ID adds the authored student page (needs the throwaway PostgreSQL, see C5 to C7).
@@ -159,7 +159,9 @@ const stages = [
 
 const sweep = Boolean(process.env.SWEEP);
 const sessionCookie = process.env.SESSION_COOKIE;
-const widths = sweep || sessionCookie ? fixtures.sweep.widths : fixtures.widths;
+const allWidths = sweep || sessionCookie ? fixtures.sweep.widths : fixtures.widths;
+const widths = process.env.WIDTHS ? allWidths.filter((width) => process.env.WIDTHS.split(",").includes(String(width))) : allWidths;
+assert.ok(widths.length, "WIDTHS matches none of the widths");
 if (sweep && !sessionCookie) {
   stages.push(["dashboard with the Welcome tour open", async (page) => { await page.goto(`${origin}/dashboard`, { waitUntil: "networkidle" }); await page.getByRole("button", { name: /^Help: Welcome to Physcratic/ }).click(); await page.locator("[data-tour-card]").waitFor(); await page.waitForTimeout(900); }]);
   stages.push(["beginner arena problem page with every hint open", async (page) => {

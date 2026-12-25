@@ -3,6 +3,7 @@ import type { View } from "@/lib/physics";
 import Content from "./content";
 import Layout from "./layout";
 import { personalCompletionsEnabled } from "@/lib/personal-completions-route";
+import { practicePointsEnabled } from "@/lib/practice-points-flag";
 import { favouriteHistoryEnabled } from "@/lib/favourite-history-route";
 
 export default function Dashboard({
@@ -28,6 +29,7 @@ export default function Dashboard({
         discovery={discovery}
         completionsEnabled={personalCompletionsEnabled()}
         favouritesEnabled={favouriteHistoryEnabled()}
+        pointsEnabled={practicePointsEnabled()}
       />
       {children}
     </Layout>
