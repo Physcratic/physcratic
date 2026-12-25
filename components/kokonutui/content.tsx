@@ -1,5 +1,6 @@
 "use client";
 
+import { FestiveSnowman } from "@/components/festive";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -45,9 +46,10 @@ export default function Content({
 
   return (
     <div className="workspace-enter flex flex-col gap-7">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="relative flex flex-wrap items-center justify-between gap-4">
+        {view === "overview" && <FestiveSnowman className="-top-3 right-0 h-14 w-[51px] md:-bottom-9 md:right-6 md:top-auto md:h-28 md:w-[102px]" />}
         <div className="flex flex-col gap-2">
-          <PageTitle className="text-2xl font-medium tracking-[-0.04em] sm:text-[27px]">
+          <PageTitle data-festive-title="" className="text-2xl font-medium tracking-[-0.04em] sm:text-[27px]">
             {topic || viewTitles[view]}
           </PageTitle>
           {discovery ?? (subtitles[view] && <p className="text-sm leading-relaxed text-muted-foreground">

@@ -17,7 +17,7 @@ const rowClass =
 export function LearnHeader() {
   const [open, setOpen] = React.useState(false);
   return (
-    <header className="border-b">
+    <header data-festive-band="" className="border-b">
       <div className="mx-auto flex h-16 w-full max-w-[var(--shell,48rem)] items-center justify-between gap-4 px-4 sm:px-6 xl:px-8">
         <Link
           href="/"

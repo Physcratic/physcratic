@@ -63,7 +63,7 @@ function VolumeRow({ edition, heading: Title, download }: { edition: GuideEditio
  */
 export function VolumeLedger({ editions, heading, download = false }: { editions: readonly GuideEdition[]; heading: Heading; download?: boolean }) {
   return (
-    <ol aria-label="Volumes in order" data-volume-list="" className="flex flex-col rounded-3xl border bg-card p-2 text-card-foreground">
+    <ol aria-label="Volumes in order" data-volume-list="" data-festive-snow="" className="flex flex-col rounded-3xl border bg-card p-2 text-card-foreground">
       {editions.map((edition, index) => (
         <li key={edition.slug} className={cn(index > 0 && "border-t border-border/60")}>
           <VolumeRow edition={edition} heading={heading} download={download} />

@@ -74,6 +74,7 @@ export function PublishedContestCard({
 
   return (
     <Card
+      data-festive-snow=""
       className={
         featured
           ? `featured-contest-card flex min-w-0 flex-col shadow-none ${solveTokens}`

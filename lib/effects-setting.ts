@@ -1,7 +1,8 @@
 /**
  * Effects is a device setting next to the colour theme. Subtle, the default, shows a soft gradient and glow on the tour card, a glow on the
- * tour target and a green glow on a solved part. In the Christmas colour theme it also shows a thin festive line at the top of the page, and a light snowfall on
- * the home page, the lobby, Learn and the guides, never while solving or editing, and never with reduced motion. Off removes them all. It lives in localStorage and is put on the page as a data-effects
+ * tour target and a green glow on a solved part. In the Christmas colour theme it also lets the snow fall and the
+ * lights twinkle on the home page, the lobby, Learn, the guides and What's new, never while solving or editing, and shows one short burst of
+ * snow for a correct answer. Nothing of that moves with reduced motion, and Off stops it all. It lives in localStorage and is put on the page as a data-effects
  * attribute before the page paints, from the same head script as the colour theme.
  */
 export const effectsOptions = [

@@ -69,7 +69,7 @@ export function RatingCard({
 
   if (dashboard.isLoading || dashboard.error || !history.length)
     return (
-      <Card className="shadow-none">
+      <Card data-festive-snow="" className="shadow-none">
         <CardHeader>
           <CardTitle>
             <h2 className="text-base font-medium">Your rating</h2>
