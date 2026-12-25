@@ -147,7 +147,7 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       journal.accept(receipt);
       // If the tab could not clear its backup, the next send of it is a safe replay of this saved check. The student needs no note.
       setSaveMessage("Saved to your account. Your dashboard will update.");
-      void mutate(key => Array.isArray(key) && key[1] === account && ["/api/practice-progress", "/api/problem-progress", "/api/dashboard"].includes(key[0]));
+      void mutate(key => Array.isArray(key) && key[1] === account && ["/api/practice-progress", "/api/problem-progress", "/api/dashboard", "/api/practice-points"].includes(key[0]));
     } else setSaveMessage("Checked without saving. This result does not update account progress.");
     const gradedAnswers = receipt?.attempt.answers ?? checkedInput;
     const visible = data.parts.filter(part => part.kind !== "self-review" && currentAnswers.current[part.id]?.trim()).map(part => ({ partId: part.id, latex: currentAnswers.current[part.id] }));

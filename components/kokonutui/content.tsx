@@ -24,6 +24,7 @@ export default function Content({
   discovery,
   completionsEnabled = false,
   favouritesEnabled = false,
+  pointsEnabled = false,
 }: {
   view: View;
   topic?: string;
@@ -31,6 +32,7 @@ export default function Content({
   discovery?: ReactNode;
   completionsEnabled?: boolean;
   favouritesEnabled?: boolean;
+  pointsEnabled?: boolean;
 }) {
   const router = useRouter();
   const [rankingSearch, setRankingSearch] = useState("");
@@ -70,7 +72,7 @@ export default function Content({
         )}
       </div>
       {view === "overview" && (
-        <Overview onOpen={openProblem} favouritesEnabled={favouritesEnabled} />
+        <Overview onOpen={openProblem} favouritesEnabled={favouritesEnabled} pointsEnabled={pointsEnabled} />
       )}
       {view === "problems" && (
         <ProblemLibrary topic={topic} query={query} onOpen={openProblem} onReadingChange={setReading} completionsEnabled={completionsEnabled} favouritesEnabled={favouritesEnabled} />
