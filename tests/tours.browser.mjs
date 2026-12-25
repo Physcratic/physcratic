@@ -7,6 +7,7 @@
 // Skip, Done, "seen" kept after a reload, the Help button replaying, and axe on the page with a tour open.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { goStep } from "./studio-steps.helpers.mjs";
 
@@ -17,6 +18,8 @@ try { axeBuilder = require("@axe-core/playwright").default ?? require("@axe-core
 const origin = process.env.BROWSER_TEST_ORIGIN || "http://127.0.0.1:3100";
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname));
 const cookie = process.env.SESSION_COOKIE;
+// Read from the source, because this suite runs without tsx.
+const latestId = /id: "([^"]+)"/.exec(readFileSync(new URL("../lib/changelog.ts", import.meta.url), "utf8"))[1];
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 
 let checks = 0;
@@ -25,11 +28,12 @@ const ok = (condition, message) => { checks++; if (!condition) failures.push(mes
 
 async function open(theme, width, signedIn) {
   const context = await browser.newContext({ viewport: { width, height: width === 375 ? 800 : 900 }, colorScheme: theme });
-  await context.addInitScript((value) => {
-    try { localStorage.setItem("theme", value); } catch {}
+  await context.addInitScript(({ value, latest }) => {
+    // The latest release is already seen, so the What's new pop up stays out of these tests (tests/changelog.browser.mjs has its own).
+    try { localStorage.setItem("theme", value); localStorage.setItem("physcratic.changelog.seen", latest); } catch {}
     // Browser automation turns the first-visit start off. These tests are about that start, so say it is a person.
     Object.defineProperty(navigator, "webdriver", { get: () => false });
-  }, theme);
+  }, { value: theme, latest: latestId });
   if (signedIn) {
     const [name, ...rest] = cookie.split("=");
     await context.addCookies([{ name, value: rest.join("="), url: origin }]);
