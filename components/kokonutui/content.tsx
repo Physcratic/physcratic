@@ -28,6 +28,7 @@ export default function Content({
   topic,
   query,
   discovery,
+  initialReading = false,
   completionsEnabled = false,
   favouritesEnabled = false,
   pointsEnabled = false,
@@ -36,6 +37,7 @@ export default function Content({
   topic?: string;
   query?: string;
   discovery?: ReactNode;
+  initialReading?: boolean;
   completionsEnabled?: boolean;
   favouritesEnabled?: boolean;
   pointsEnabled?: boolean;
@@ -43,7 +45,8 @@ export default function Content({
   const router = useRouter();
   const [rankingSearch, setRankingSearch] = useState("");
   // A guided problem open in the library is the page, so its title is the h1 and this heading steps aside.
-  const [reading, setReading] = useState(false);
+  // The server already knows from the URL, so the server HTML never has two h1 elements while the library chunk loads.
+  const [reading, setReading] = useState(initialReading);
   const PageTitle = reading ? "p" : "h1";
   function openProblem(problem: Problem) {
     router.push(`/dashboard/problems/${problem.id}`);

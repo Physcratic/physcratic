@@ -5,6 +5,7 @@ import {
   parseDashboardParams,
   type DashboardParams,
 } from "@/lib/dashboard-route";
+import { firstValueParams, guidedProblemOpen } from "@/lib/library-reading";
 
 type Props = { searchParams: Promise<DashboardParams> };
 
@@ -17,10 +18,12 @@ export async function generateMetadata({
 }
 
 export default async function DashboardPage({ searchParams }: Props) {
-  const { view, topic, query } = parseDashboardParams(await searchParams);
+  const params = await searchParams;
+  const { view, topic, query } = parseDashboardParams(params);
+  const guidedReading = view === "problems" && guidedProblemOpen(firstValueParams(params));
   return (
     <>
-      <Dashboard view={view} topic={topic} query={query} />
+      <Dashboard view={view} topic={topic} query={query} guidedReading={guidedReading} />
     </>
   );
 }
