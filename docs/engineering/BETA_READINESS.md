@@ -1,8 +1,8 @@
 ## Copy pass outside Learn, guides and volumes (26 December 2026)
 
-- **Change.** Removed filler and obvious lines from the in-app guide, the problem page, the rating popover, the rating card, the problem library and the coaching content. Nine strings changed, no layout, logic or route change.
-- **Left alone.** Legal text, the credit line, recorded owner decisions, the changelog and every file in a `PACKAGE_SHA256SUMS` list. That includes Settings (`components/community/account-settings.tsx`) and Problem Studio (`components/authoring/problem-editor.tsx`, `workspace.tsx`), so their copy is unchanged. Most other strings already carried real information, so they stayed.
-- **Tests.** `lib/coaching-content.test.ts` follows the two coaching strings it pins. `lib/copy-rules.test.ts` and `lib/coaching-content.test.ts` pass locally. Full CI runs on the pull request.
+- **Change.** Removed filler and obvious lines from the in-app guide, the problem page, the rating card, the problem library, the coaching content and the empty Studio drafts list. The rating popover line "Higher means harder." and two coaching marketing lines stay, by owner decision. Eleven strings changed, no layout, logic or route change.
+- **Left alone.** Legal text, the credit line, recorded owner decisions, the changelog and every file in the four enforced manifests. That is Settings (`components/community/account-settings.tsx`). Only the activation, runtime-role, authoring-release and authoring-release-production manifests are enforced, so files listed only in `scripts/public-solutions-release` were edited under the same rule. `tests/studio-landing.browser.mjs` follows the change. Most other strings already carried real information, so they stayed.
+- **Tests.** `lib/coaching-content.test.ts` follows the coaching strings it pins. `lib/copy-rules.test.ts` and `lib/coaching-content.test.ts` pass locally. Full CI runs on the pull request.
 - **Not checked.** The signed in and guest sweep, locally.
 
 ## A more festive Christmas theme (25 December 2026)

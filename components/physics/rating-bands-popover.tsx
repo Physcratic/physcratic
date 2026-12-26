@@ -18,7 +18,7 @@ export function RatingBandsPopover({ className }: { className?: string }) {
       <PopoverContent align="start" className="w-[min(92vw,38rem)] space-y-3 p-4">
         <p className="text-base font-semibold">What do the ratings mean?</p>
         <p className="text-base text-muted-foreground">
-          Players start at 1,200. Community authors set their own rating.
+          Players start at 1,200. Higher means harder. Community authors set their own rating.
         </p>
         <table className="w-full text-left text-base">
           <caption className="sr-only">Rating bands</caption>
