@@ -1,0 +1,85 @@
+name: Warm CI caches
+
+# A pull request can read caches saved on main but not those of another pull request, and the browser workflows only run on
+# pull requests. This saves the browsers, their system packages and the Next.js compile cache on main. The daily run
+# renews them when GitHub releases a new runner image. It checks nothing, so a failure here never hides a failing test.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/warm-caches.yml']
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  browsers:
+    name: Playwright (${{ matrix.label }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: chromium
+            browsers: chromium
+          - label: all
+            browsers: chromium firefox webkit
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-${{ matrix.label }}-${{ steps.image.outputs.id }}
+      - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright@1.64.1
+          playwright="$RUNNER_TEMP/tools/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+            "$playwright" install ${{ matrix.browsers }}
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps ${{ matrix.browsers }}
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
+
+  next:
+    name: Next.js compile cache
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+      BETTER_AUTH_URL: http://127.0.0.1:3100
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # A fresh build each time, so the cache never collects old entries.
+      - run: pnpm build
+      - uses: actions/cache/save@v4
+        with:
+          path: .next/cache/webpack
+          key: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}

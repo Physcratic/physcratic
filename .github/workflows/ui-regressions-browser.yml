@@ -13,7 +13,30 @@ on:
       - 'tsconfig*.json'
       - 'tailwind.config.*'
       - 'postcss.config.*'
+      # Other suites' own test files cannot change this one. ci.yml runs every unit test.
+      - '!tests/*.browser.mjs'
+      - '!tests/*.browser.cjs'
+      - '!tests/**/*.test.ts'
+      - '!tests/**/*.test.tsx'
+      - '!lib/**/*.test.ts'
+      - 'tests/android-delete.browser.mjs'
+      - 'tests/answer-undo.browser.mjs'
+      - 'tests/card-only-picture.browser.mjs'
+      - 'tests/card-picture.browser.mjs'
+      - 'tests/centred-equations.browser.mjs'
+      - 'tests/changelog.browser.mjs'
+      - 'tests/checkbox-radius.browser.mjs'
+      - 'tests/contest-session.browser.mjs'
+      - 'tests/header-tablet.browser.mjs'
+      - 'tests/library-tags.browser.mjs'
+      - 'tests/olympiad-host-flags.browser.mjs'
+      - 'tests/public-home.browser.mjs'
+      - 'tests/tour-phone-tap.browser.mjs'
+      - 'tests/verified-notice.browser.mjs'
       - '.github/workflows/ui-regressions-browser.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -32,20 +55,38 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Card picture control, steps and PDF mode, with axe
-        run: node --import tsx tests/card-picture.browser.mjs
-      - name: Picture for the card only, steps and PDF mode, with axe
-        run: node --import tsx tests/card-only-picture.browser.mjs
-      - name: Answer box delete with an Android keyboard, composition and Backspace, with mutations
-        run: node --import tsx tests/android-delete.browser.mjs
-      - name: Sign-in verified notice and failed verification links, with axe
-        run: node --import tsx tests/verified-notice.browser.mjs
-      - name: Centred equations in community content, editor control, preview and readers, with axe
-        run: node --import tsx tests/centred-equations.browser.mjs
+          playwright="$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
+      - name: Next.js compile cache from main
+        uses: actions/cache/restore@v4
+        with:
+          path: .next/cache/webpack
+          key: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Production build with synthetic configuration
         run: pnpm build
       - name: Start the production server
@@ -53,38 +94,99 @@ jobs:
           nohup pnpm exec next start -p 3100 -H 127.0.0.1 > "$RUNNER_TEMP/next.log" 2>&1 &
           for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3100/ && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/next.log"; exit 1
-      - name: Answer box undo, Backspace after a Greek letter
-        env:
-          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
-        run: node tests/answer-undo.browser.mjs
-      - name: Tour card taps on a phone with the menu open
-        env:
-          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
-        run: node tests/tour-phone-tap.browser.mjs
-      - name: Public home, random Lobby problem, account status region and no JavaScript
+      - name: Suites on the production server, in two lanes
+        shell: bash
         env:
           BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
           HOME_CANONICAL_ORIGIN: http://localhost:3000
           PLAYWRIGHT_MODULE: ${{ github.workspace }}/../ui-regression-tools/node_modules/playwright-core/index.mjs
           HOME_EVIDENCE_DIR: ${{ runner.temp }}/home-evidence
-        run: node tests/public-home.browser.mjs
-      - name: What's new sheet, panel, dot and changelog page, with axe
-        env:
-          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
-        run: node --import tsx tests/changelog.browser.mjs
-      - name: Library tags
-        env:
-          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
-        run: node tests/library-tags.browser.mjs
-      - name: Top bar at tablet widths in every account state, no calculator on problem pages, LaTeX units and inverse function typing
-        env:
-          BROWSER_TEST_ORIGIN: http://127.0.0.1:3100
-        run: node tests/header-tablet.browser.mjs
-      - name: Checkbox size and radius
-        run: node --import tsx tests/checkbox-radius.browser.mjs
-      - name: Contest session
-        run: node --import tsx tests/contest-session.browser.mjs
-      - name: Olympiad host flags
-        env:
           BROWSER_SCREENSHOTS: ${{ runner.temp }}/olympiad-host-flags
-        run: node --import tsx tests/olympiad-host-flags.browser.mjs
+        run: |
+          # Each lane runs its suites in order and stops at its first failure. Lanes share nothing but the checkout.
+          lane() { ( set -o pipefail; bash -euc "$2" 2>&1 | sed -u "s/^/[$1] /" ) & pids+=("$!"); }
+          pids=(); code=0
+          lane a '
+            echo "Top bar at tablet widths in every account state, no calculator on problem pages, LaTeX units and inverse function typing"
+            node tests/header-tablet.browser.mjs'
+          lane b '
+            echo "Answer box undo, Backspace after a Greek letter"
+            node tests/answer-undo.browser.mjs
+            echo "Tour card taps on a phone with the menu open"
+            node tests/tour-phone-tap.browser.mjs
+            echo "Public home, random Lobby problem, account status region and no JavaScript"
+            node tests/public-home.browser.mjs
+            echo "What is new sheet, panel, dot and changelog page, with axe"
+            node --import tsx tests/changelog.browser.mjs
+            echo "Library tags"
+            node tests/library-tags.browser.mjs
+            echo "Olympiad host flags"
+            node --import tsx tests/olympiad-host-flags.browser.mjs'
+          for pid in "${pids[@]}"; do wait "$pid" || code=1; done
+          exit "$code"
+
+  components:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
+      BETTER_AUTH_URL: http://127.0.0.1:3100
+      AUTHORING_BROWSER_TOOLS: ${{ github.workspace }}/../ui-regression-tools
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
+      - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
+        run: |
+          npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          playwright="$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
+      - name: Component suites that need no build, in two lanes
+        shell: bash
+        run: |
+          # Each lane runs its suites in order and stops at its first failure. Lanes share nothing but the checkout.
+          lane() { ( set -o pipefail; bash -euc "$2" 2>&1 | sed -u "s/^/[$1] /" ) & pids+=("$!"); }
+          pids=(); code=0
+          lane a '
+            echo "Picture for the card only, steps and PDF mode, with axe"
+            node --import tsx tests/card-only-picture.browser.mjs
+            echo "Answer box delete with an Android keyboard, composition and Backspace, with mutations"
+            node --import tsx tests/android-delete.browser.mjs
+            echo "Checkbox size and radius"
+            node --import tsx tests/checkbox-radius.browser.mjs
+            echo "Contest session"
+            node --import tsx tests/contest-session.browser.mjs'
+          lane b '
+            echo "Card picture control, steps and PDF mode, with axe"
+            node --import tsx tests/card-picture.browser.mjs
+            echo "Sign-in verified notice and failed verification links, with axe"
+            node --import tsx tests/verified-notice.browser.mjs
+            echo "Centred equations in community content, editor control, preview and readers, with axe"
+            node --import tsx tests/centred-equations.browser.mjs'
+          for pid in "${pids[@]}"; do wait "$pid" || code=1; done
+          exit "$code"

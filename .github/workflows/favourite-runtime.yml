@@ -13,7 +13,17 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'tsconfig*.json'
+      # Other suites' own test files cannot change this one. ci.yml runs every unit test.
+      - '!tests/*.browser.mjs'
+      - '!tests/*.browser.cjs'
+      - '!tests/**/*.test.ts'
+      - '!tests/**/*.test.tsx'
+      - '!lib/**/*.test.ts'
+      - 'tests/favourite-history-runtime.pg.test.ts'
       - '.github/workflows/favourite-runtime.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

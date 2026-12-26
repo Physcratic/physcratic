@@ -22,6 +22,9 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/guides-browser.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -51,10 +54,38 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+          playwright="$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
+      - name: Next.js compile cache from main
+        uses: actions/cache/restore@v4
+        with:
+          path: .next/cache/webpack
+          key: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Test build, ${{ matrix.mode }} (never a Production build)
         env:
           PHYSCRATIC_GUIDES_FIXTURE: ${{ matrix.fixture }}

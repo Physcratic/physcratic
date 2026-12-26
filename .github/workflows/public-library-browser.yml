@@ -17,11 +17,46 @@ on:
       - 'tsconfig*.json'
       - 'tailwind.config.*'
       - 'postcss.config.*'
+      # Other suites' own test files cannot change this one. ci.yml runs every unit test.
+      - '!tests/*.browser.mjs'
+      - '!tests/*.browser.cjs'
+      - '!tests/**/*.test.ts'
+      - '!tests/**/*.test.tsx'
+      - '!lib/**/*.test.ts'
+      - 'tests/archive.browser.mjs'
+      - 'tests/authored-public-solutions.production.browser.mjs'
+      - 'tests/authored-solution-pdf.production.browser.mjs'
+      - 'tests/drunk-user.browser.mjs'
+      - 'tests/native-olympiad.browser.mjs'
+      - 'tests/pdf-accessibility.browser.mjs'
+      - 'tests/pdf-studio.production.browser.mjs'
+      - 'tests/public-library.browser.mjs'
+      - 'tests/solution-frame.browser.mjs'
+      - 'tests/solve-contrast.browser.mjs'
+      - 'tests/topics.browser.mjs'
       - '.github/workflows/public-library-browser.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
+  # Both parts build, start the server and run the session, library and public solution checks. The PDF and archive suites
+  # then run in one part and the topic suite, the longest, in the other.
   browser:
+    name: browser (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: pdf and archive
+            slug: pdf-archive
+            pdf: '1'
+            topics: ''
+          - part: topics
+            slug: topics
+            pdf: ''
+            topics: '1'
     runs-on: ubuntu-24.04
     # The native keyed sweep runs in the native-sweep jobs below, so this job no longer grows with the keyed archive.
     # Installing Chromium with system packages has taken up to 9.5 minutes, so the limit keeps room for that.
@@ -48,20 +83,38 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: External browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$RUNNER_TEMP/library-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$RUNNER_TEMP/library-tools/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Native archive generation is reproducible
-        run: |
-          node --conditions=react-server --import tsx scripts/build-native-olympiads.ts
-          git diff --exit-code -- lib/corpus public/corpus docs/engineering/native-archive-*.json lib/olympiad/answer-field-ids.json
-          untracked="$(git status --porcelain --untracked-files=all -- lib/corpus public/corpus docs/engineering lib/olympiad)"
-          if [ -n "$untracked" ]; then echo "$untracked"; echo "Commit the generated files above."; exit 1; fi
-      - name: One worked solution look on Arena, archive and community problems, every state at 375px and 1440px with axe
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
-        run: node --require ./tests/server-only-register.cjs --import tsx tests/solution-frame.browser.mjs
+          playwright="$RUNNER_TEMP/library-tools/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
+      - name: Next.js compile cache from main
+        uses: actions/cache/restore@v4
+        with:
+          path: .next/cache/webpack
+          key: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Production build with synthetic configuration
         env:
           BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
@@ -72,10 +125,10 @@ jobs:
           DATABASE_URL: postgresql://postgres:local-test-only@127.0.0.1:5432/physcratic_library_test
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
           HOME_LIBRARY_BROWSER: '1'
-          HOME_ARCHIVE_BROWSER: '1'
-          HOME_TOPIC_BROWSER: '1'
-          HOME_PDF_BROWSER: '1'
-          HOME_PDF_STUDIO_BROWSER: '1'
+          HOME_ARCHIVE_BROWSER: ${{ matrix.pdf }}
+          HOME_TOPIC_BROWSER: ${{ matrix.topics }}
+          HOME_PDF_BROWSER: ${{ matrix.pdf }}
+          HOME_PDF_STUDIO_BROWSER: ${{ matrix.pdf }}
           HOME_PUBLIC_SOLUTION_BROWSER: '1'
           PUBLIC_SOLUTION_PRODUCTION_SCREENSHOTS: ${{ runner.temp }}/library-screenshots/public-solutions
           PDF_STUDIO_PRODUCTION_SCREENSHOTS: ${{ runner.temp }}/library-screenshots/pdf-studio
@@ -88,9 +141,62 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: public-library-screenshots
+          name: public-library-screenshots-${{ matrix.slug }}
           path: ${{ runner.temp }}/library-screenshots
           if-no-files-found: warn
+
+  solution-frame:
+    name: Solution frame and archive generation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VERCEL_ENV: production
+      NEXT_PUBLIC_SITE_URL: https://physcratic.com
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
+      - name: External browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/library-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
+          playwright="$RUNNER_TEMP/library-tools/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
+      - name: Native archive generation is reproducible
+        run: |
+          node --conditions=react-server --import tsx scripts/build-native-olympiads.ts
+          git diff --exit-code -- lib/corpus public/corpus docs/engineering/native-archive-*.json lib/olympiad/answer-field-ids.json
+          untracked="$(git status --porcelain --untracked-files=all -- lib/corpus public/corpus docs/engineering lib/olympiad)"
+          if [ -n "$untracked" ]; then echo "$untracked"; echo "Commit the generated files above."; exit 1; fi
+      - name: One worked solution look on Arena, archive and community problems, every state at 375px and 1440px with axe
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
+        run: node --require ./tests/server-only-register.cjs --import tsx tests/solution-frame.browser.mjs
 
   # The native keyed sweep. native-sweep-plan applies the rules in tests/native-olympiad-selection.mjs once: a fixed sample plus
   # changed problems, or every keyed problem when grading code or the answer UI changed. It deals the selection round robin into
@@ -147,17 +253,49 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: External browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$RUNNER_TEMP/library-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$RUNNER_TEMP/library-tools/node_modules/.bin/playwright" install --with-deps chromium
+          playwright="$RUNNER_TEMP/library-tools/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
       - name: Native archive guest and verified solving for this shard
+        shell: bash
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
         run: |
           mkdir -p "$RUNNER_TEMP/native-sweep-result"
-          NATIVE_BROWSER_RESULT="$RUNNER_TEMP/native-sweep-result/shard-$NATIVE_BROWSER_SHARD-verified.json" node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs
-          NATIVE_BROWSER_RESULT="$RUNNER_TEMP/native-sweep-result/shard-$NATIVE_BROWSER_SHARD-guest.json" NATIVE_BROWSER_SESSION=guest node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs
+          # The two sessions run side by side. The guest one has its own checkout, because both write work/native-*.png.
+          guest="$RUNNER_TEMP/native-guest"
+          git worktree add --detach "$guest" HEAD
+          ln -s "$PWD/node_modules" "$guest/node_modules"
+          # Each lane runs its suites in order and stops at its first failure.
+          lane() { ( set -o pipefail; bash -euc "$2" 2>&1 | sed -u "s/^/[$1] /" ) & pids+=("$!"); }
+          pids=(); code=0
+          lane verified 'NATIVE_BROWSER_RESULT="$RUNNER_TEMP/native-sweep-result/shard-$NATIVE_BROWSER_SHARD-verified.json" node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs'
+          lane guest "cd '$guest'"' && NATIVE_BROWSER_RESULT="$RUNNER_TEMP/native-sweep-result/shard-$NATIVE_BROWSER_SHARD-guest.json" NATIVE_BROWSER_SESSION=guest node --require ./tests/server-only-register.cjs --import tsx tests/native-olympiad.browser.mjs'
+          for pid in "${pids[@]}"; do wait "$pid" || code=1; done
+          exit "$code"
       - name: Shard result
         uses: actions/upload-artifact@v4
         with:
@@ -169,7 +307,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: native-archive-screenshots-${{ matrix.shard }}
-          path: work/native-*.png
+          path: |
+            work/native-*.png
+            ${{ runner.temp }}/native-guest/work/native-*.png
           if-no-files-found: warn
 
   native-sweep:
