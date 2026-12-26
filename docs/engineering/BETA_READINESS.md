@@ -1,3 +1,4 @@
+
 ## Faster CI with the same checks (26 December 2026)
 
 - **Measured first.** Successful pull request runs from 22 to 25 December. Only CI and Deploy watch run on main itself. Median minutes: UI regressions 11.9, Public library 9.7, Authored student 9.7, CSP harness 9.2, Database browser suites 6.9, Guides 5.4, CI 4.1, Practice points 3.7, Community statistics 3.2, the rest under 2.5.
@@ -11,6 +12,24 @@
 - **Pinned files.** `ci.yml` is unchanged. `community-stats-browser.yml` is in the activation list that CI checks, so it is unchanged too. Proposed diffs for both are in the pull request. `authored-student-browser.yml` and `public-library-browser.yml` are named in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already failed on main for 31 files including both, and no workflow checks it. That list was not edited.
 - **Still slow.** PDF Studio (7 minutes), Problem Studio and Simple Studio (5.5 minutes each) are single scripts, so workflow changes cannot split them. PDF Studio and Problem Studio both run the same landing, steps, solution PDF and PDF drop checks, about 5 minutes.
 - **After times.** The slowest job went from 11.2 to 6.8 minutes in UI regressions, 8.9 to 5.5 in the CSP harness, 8.7 to 5.7 in Public library and 8.7 to 7.1 in Authored student. A whole pull request is not shown to be faster yet: 13.0 minutes from push to last result, against 12.8 before, because jobs waited longer for a runner. The full table is in the pull request.
+
+## Shared button and card fixes (25 December 2026)
+
+- **Small buttons.** `sm` keeps the 44px height of the default size, because every tap target is at least 44 by 44. It is now smaller in text and padding only (12px text, 12px sides, at least 44px wide). Header navigation, the account buttons and Feedback keep 14px text so the header does not mix two sizes.
+- **Radius.** Buttons and cards both use the theme radius, 12px. Buttons keep it everywhere, including inside cards (owner decision, 26 December 2026). The nested radius rule is for panels, images and boxes inside cards, not for buttons.
+- **Card header spacing.** 6px is now 8px, as a gap, so a caller's `gap-*` replaces it. It was added to the gap before. The two headers that asked for 12px now ask for 16px.
+- **Checked.** Typecheck, lint, production build, server tests (2044 pass, 0 fail), UI tests (608 pass, 0 fail), the four pinned lists, the browser suites of the UI regressions, authored student, community stats, database, favourite history, continuation, feedback, recovery and answer check workflows (database ones on a throwaway PostgreSQL 16), and the guest sweep in all seven colours, light and dark. Lowest text 4.61:1, lowest border 3.10:1, 0 failures.
+- **Not checked.** The signed in sweep, real devices and anything on Vercel.
+- **Pinned files.** None touched. No `ci.yml`, schema or dependency change.
+
+## Privacy notice: date and how to ask for deletion (25 December 2026)
+
+- **Date.** The notice says December 28, 2026 for everyone. The deletion part changed for everyone too, so the date no longer depends on whether practice points are on.
+- **Deletion.** The notice tells people to email physcratic@gmail.com from the address on their account, says what gets deleted, and says it is done within 30 days. The owner decision is in `PRODUCT_DECISIONS.md`.
+- **Deleting an account by hand.** There are now tested steps in `delete-account-by-hand.md`, a file the owner keeps outside the repo. They use the installed erasure function and were run on a throwaway PostgreSQL 18.7 database, not on Production. Two limits: the deletion policy row has to be saved once before the first run, and an account with comments, reports, contests, coaching messages or a staff role stops until a second reviewer has looked at it.
+- **Before people can delete in Settings.** The erasure function leaves two request counters that contain the account id. The steps by hand clear them, but deletion in Settings does not yet. It is on the list in `ACCOUNT_DELETION_READINESS.md`.
+- **Checked.** Typecheck, zero warning lint, the UI tests and the sweep signed in and as a guest.
+- **Not done.** No flag, database, setting or deployment was touched.
 
 ## A more festive Christmas theme (25 December 2026)
 
