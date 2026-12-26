@@ -18,7 +18,7 @@ export function LearningGuide() {
           How Physcratic works
         </h2>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Practise problems, check your answers and read worked solutions.
+          Practise problems and check your answers. Most problems have a worked solution you can open afterwards.
         </p>
       </div>
       <div className="grid gap-5 md:grid-cols-2">
@@ -27,7 +27,7 @@ export function LearningGuide() {
             icon: BookOpen,
             title: "Find a problem",
             description:
-              "Arena and olympiad archive problems. Filter by topic or search for a concept.",
+              "Pick a topic or search for a concept. Arena problems and the olympiad archives are both here.",
             href: "/dashboard?view=problems",
             action: "Browse problems",
           },
@@ -35,7 +35,7 @@ export function LearningGuide() {
             icon: Trophy,
             title: "Enter a contest",
             description:
-              "Published contests and upcoming rounds. Between rounds, practise on the IPhO archive and save notes and self-review marks.",
+              "See upcoming contests and sign up. Between rounds you can practise on the IPhO archive.",
             href: "/dashboard?view=contests",
             action: "View contests",
           },
@@ -65,7 +65,7 @@ export function LearningGuide() {
       <section className="flex flex-col gap-5 rounded-xl border p-6 sm:p-8">
         <div className="flex items-center gap-3">
           <Lightbulb className="size-5 text-primary" />
-          <h2 className="text-lg font-medium">Notes</h2>
+          <h2 className="text-lg font-medium">Good to know</h2>
         </div>
         <div className="flex flex-col gap-4 text-sm leading-relaxed text-muted-foreground">
           <p>

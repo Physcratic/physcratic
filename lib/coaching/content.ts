@@ -125,7 +125,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
     },
     programs: {
       title: "Programs for every stage",
-      intro: "Three levels, from your first olympiad to IPhO.",
+      intro: "Three levels take you from your first olympiad to IPhO.",
       highlight: "from your first olympiad to IPhO",
       note: "Everyone in a class is at roughly the same level, so nobody gets lost and nobody gets bored.",
       ladderLabel: "Olympiad levels",
@@ -267,7 +267,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
     },
     guides: {
       title: "Free guides",
-      intro: "Guides to physics olympiads and to using Physcratic.",
+      intro: "Plain guides to physics olympiads and to using Physcratic.",
       minutes: "min read",
       seeAll: "See all guides",
       listLabel: "Free guides",
