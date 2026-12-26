@@ -60,6 +60,9 @@ const plexMono = localFont({
     },
   ],
   display: "swap",
+  // Mono is only for code and kbd, which most pages never show, so its four files are not preloaded on every page.
+  // The browser still fetches a weight the moment a page uses it, as with any font face.
+  preload: false,
   variable: "--font-plex-mono",
 });
 

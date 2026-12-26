@@ -1,3 +1,38 @@
+## Site performance, first pass (26 December 2026)
+
+- **Measured.** Production build of main (1a992e8b) and of this branch, served by `next start`, loaded five times each in Chromium at 1440 px with 4x CPU slowdown and a 10 Mbps, 40 ms link. Median of five. "JS at load" is script bytes on the wire before the load event, so link prefetching after load is left out. Vercel observability was read only for physcratic.com (Pro, Fluid on, iad1), 12 to 26 December. Speed Insights is not enabled, so there are no field Web Vitals.
+- **What Vercel showed.** The busiest functions are `/api/csp-report` (26,621 requests in two weeks), `/api/auth` (24,601) and `/dashboard` (21,126, never cached). `/` is dynamic, 77% of its calls were cold starts and its p95 is 1,029 ms. `/coaching` (8,472) renders per request only for `?goal=`. Neon returned "exceeded the quota" errors from 22 to 24 December on `/sign-in`, `/sign-up`, `/dashboard/author` and `/api/contests/access`.
+- **Biggest find.** `components/kokonutui/content.tsx` imported every dashboard view, so `/` (signed out too) and `/dashboard` downloaded the Lobby, the problem library, Contests and the guide on every visit. The four views are now `next/dynamic` chunks. The server still renders the chosen view into the HTML, so the page looks the same and works without JavaScript. Only the code of the view on screen is downloaded.
+- **Fonts.** IBM Plex Mono (code and kbd only) is no longer preloaded on every page (`preload: false` in `app/layout.tsx`). It still loads as soon as a page uses it. Sans is unchanged.
+- **Dependencies.** Removed four packages nothing imports: `@hookform/resolvers`, `date-fns` (still installed through `react-day-picker`), `embla-carousel-auto-scroll` and `react-simple-maps` (with its d3 and topojson packages). The lockfile change is removals only.
+- **Already fine.** MathLive and the PDF viewer were already loaded with dynamic imports and stay off the first paint. `/learn`, the guides, the archive, topic pages and problem pages are prerendered with `s-maxage`. Images are small (largest page 140 KB of images).
+
+| Route | JS at load KB | Fonts KB | All bytes KB | FCP ms | LCP ms | TBT ms | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` signed out | 516.7 to 287.0 | 158.8 to 95.9 | 947.6 to 899.4 | 400 to 348 | 1436 to 1060 | 388 to 321 | 0.004 to 0.004 |
+| `/learn` | 168.7 to 169.1 | 158.8 to 95.9 | 917.3 to 853.3 | 368 to 300 | 368 to 300 | 355 to 339 | 0 to 0 |
+| `/guides/classical-mechanics` (Volume 2) | 174.4 to 174.8 | 158.8 to 95.9 | 823.0 to 759.6 | 336 to 284 | 336 to 284 | 371 to 373 | 0 to 0 |
+| `/problems/archive` | 239.9 to 240.4 | 158.8 to 95.9 | 1005.8 to 947.8 | 660 to 356 | 660 to 356 | 566 to 431 | 0.004 to 0.004 |
+| `/dashboard/problems/ipho-2025-t1` | 433.9 to 435.4 | 202.7 to 139.7 | 2927.9 to 2870.4 | 384 to 344 | 384 to 344 | 1628 to 1652 | 0.092 to 0.092 |
+| `/dashboard` (Lobby, signed out) | 516.4 to 286.7 | 158.8 to 95.9 | 821.2 to 699.2 | 372 to 320 | 1536 to 988 | 435 to 190 | 0.004 to 0.004 |
+| `/problems` | 504.2 to 504.1 | 158.8 to 95.9 | 834.4 to 776.1 | 372 to 316 | 372 to 328 | 620 to 517 | 0.208 to 0.184 |
+
+- **Build report.** First Load JS of `/` 466 kB to 202 kB and `/dashboard` 465 kB to 202 kB. Every other route is within 3 kB.
+- **Same look.** No-JavaScript text of `/problems` and `/dashboard?view=guide`, `contests` and `rankings` is identical to main. Screenshots at 375 and 1440 px with `Math.random` pinned match main, apart from the same flicker at 375 px that main shows against itself. Discovery off is byte identical: `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/llms-community.txt`, the three sitemaps and the manifest have the same body and headers apart from date and ETag.
+- **Privacy and CSP.** No caching changed anywhere. `/` and `/dashboard` still send `private, no-cache, no-store`. CSP is unchanged and the local CSP harness passes (unit tests, local build, Chromium browser run, architecture).
+- **Ideas not done.** Gains are estimates from the numbers above.
+  - Skip the session lookup on `/sign-in` and `/sign-up` when there is no session cookie, as `/` already does (`lib/seo/home-audience.ts`). About 9,000 renders in two weeks would stop opening a database connection, which is where the Neon quota errors appeared. Low risk, but it is Accounts code and needs its owner.
+  - Serve signed-out `/` from a prerendered page through a cookie check in middleware. About 11,000 cold function calls in two weeks become CDN hits and LCP drops by the server time (p95 1 s). Medium risk: it adds middleware to every request and must never serve the static page to a signed-in visitor.
+  - Make `/coaching` static and read `?goal=` in the browser. About 8,500 function calls become CDN hits. Medium risk: the picker selection and its scroll behaviour on `?goal=` links must stay the same, and it is coaching code.
+  - Sample or batch CSP reports (`/api/csp-report` is the busiest function). Cuts the top function by most of its calls. Low risk to users, but it is `lib/security` and the report-only rollout depends on these reports.
+  - Load MathLive when the answer panel comes into view or is first used, not on mount. Takes about 227 KB and most of the 1.6 s TBT off problem page loads where nobody answers. Medium risk: the answer form suites and the phone keyboard handover depend on the current timing.
+  - Short shared caching for public, non-personal API reads such as `/api/arena/collection` (11,907 requests). Needs a per-route review because `/api/*` is `private, no-store` in `next.config.ts` on purpose.
+  - Fix the layout shift on `/problems` (CLS 0.18) and the IPhO problem page (0.09). Low risk once the moving element is found.
+  - Ship the corpus title list (47 KB) and Zod (30 KB) only where they are needed instead of in the dashboard shell. Medium effort.
+- **Checked.** Typecheck, lint, server tests (2050 pass, 0 fail, 49 skipped), UI tests (608 pass, 0 fail, 1 skipped), the build, the Open Graph check, the CSP harness, and the public home (253 checks), changelog (270 checks), answer undo, phone tour tap, library tags, header and UI follow-ups (1233 checks), checkbox radius, contest session and Olympiad host flag browser suites. Guest sweep: light lowest text 4.73:1 and border 3.14:1, dark 4.65:1 and 3.83:1. Its three Arena answer stages failed with a 403 from `/api/archive-grade` because the server's auth URL was not the test origin, and pass (0 failures) when rerun with `BETTER_AUTH_URL=http://127.0.0.1:3100`.
+- **Not checked.** The signed in sweep and the signed in Lobby (no database here). Field Web Vitals, because Speed Insights is off. Nothing on Vercel was changed.
+- **Pinned files.** No file in the four enforced manifests and no `ci.yml`, schema, migration, flag or environment change. `package.json` and `pnpm-lock.yaml` change only by the four removals.
+
 ## A more festive Christmas theme (25 December 2026)
 
 - **Why.** The owner found nothing in the first Christmas theme that felt like Christmas. Only the Christmas theme changes. The other six, the pinned files and `ci.yml` do not, and the default still ends after 6 January 2027.
