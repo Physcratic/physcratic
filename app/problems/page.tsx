@@ -41,7 +41,7 @@ export default function ProblemLibraryPage() {
               Explore {pages.length} physics olympiad problems from Physcratic Arena and the IPhO, APhO and EuPhO archive. Search by problem, topic or rating band, or work through guided exercises.
             </p>
           </div>
-          <Suspense fallback={<p className="text-sm text-muted-foreground">Use the directory below to open a problem. Interactive filters load with JavaScript.</p>}>
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Filters are loading. The full problem list is below.</p>}>
             <ProblemLibrary readerTitleAs="h2" navigateToReader completionsEnabled={personalCompletionsEnabled()} favouritesEnabled={favouriteHistoryEnabled()} />
           </Suspense>
         </div>

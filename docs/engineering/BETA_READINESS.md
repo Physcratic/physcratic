@@ -1,3 +1,9 @@
+## Copy pass outside Learn, guides and volumes (26 December 2026)
+
+- **Change.** Removed filler and obvious lines from the in-app guide, the problem page, the rating card, the problem library and the empty Studio drafts list, and rewrote two guide descriptions in plain sentences. Eight strings changed, no layout, logic or route change. The rating popover line "Higher means harder.", the coaching lines and the "Good to know" heading stay as they were, by owner decision.
+- **Left alone.** Legal text, the credit line, recorded owner decisions, the changelog and every file in the four enforced manifests (activation, runtime-role, authoring-release, authoring-release-production). Of the files skipped earlier, only `components/community/account-settings.tsx` is in an enforced manifest. Files listed only in `scripts/public-solutions-release` were edited under the same rule. `tests/studio-landing.browser.mjs` follows the Studio change.
+- **Tests.** `lib/copy-rules.test.ts` and `lib/coaching-content.test.ts` pass locally. Full CI runs on the pull request.
+- **Not checked.** The signed in and guest sweep, locally.
 ## Signed in bug bash follow up (26 December 2026)
 
 - **Why.** The owner asked for three findings from the bug bash below to be fixed after merging main (which only added `LICENSE`). The Settings heading stays as it is.
