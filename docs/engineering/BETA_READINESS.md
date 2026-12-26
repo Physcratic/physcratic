@@ -1,3 +1,11 @@
+## Robots allow list and eight national guide drafts (26 December 2026)
+
+- **Robots.** `app/robots.ts` no longer names GPTBot or ClaudeBot, because Cloudflare's managed block on the live site tells AI training crawlers to stay out and the owner keeps that block. ChatGPT-User, Claude-SearchBot and Claude-User are now named next to OAI-SearchBot, Googlebot, Bingbot and PerplexityBot. A test puts Cloudflare's block above ours, as on the live site, and checks that no crawler is named in both, the training crawlers are blocked and the rest are allowed.
+- **Guides.** Edits after checking the sources on 26 December. UK: the missing solutions are for the booklet, not Round 2. Indonesia: 2026 medal counts. Thailand: the March 2027 contest leads to the 2028 team on IPST's timetable. Australia: online exam and Saudi Arabia for 2027. Canada: 2025 medals confirmed and the eligibility wording from CAP. Bangladesh: passed dates, home page cited for the rules, an unclear notice removed. Singapore: SPhO 2026 dates and format from the notices, and SPOT without the entry rules we could not find. India matched its sources, so only the dates the sources were opened changed.
+- **Unchanged.** Every guide is still `published: false` with `reviewedBy: null`. The Malaysia and US drafts were not touched.
+- **To do.** The robots change shows on the live site only after the owner deploys, and Cloudflare can keep the old file for up to 4 hours.
+- **Not done.** No flag, database, setting or deployment was touched.
+
 
 ## Faster CI with the same checks (26 December 2026)
 
