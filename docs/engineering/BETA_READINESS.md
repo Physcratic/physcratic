@@ -1,3 +1,4 @@
+
 ## Shared button and card fixes (25 December 2026)
 
 - **Small buttons.** `sm` keeps the 44px height of the default size, because every tap target is at least 44 by 44. It is now smaller in text and padding only (12px text, 12px sides, at least 44px wide). Header navigation, the account buttons and Feedback keep 14px text so the header does not mix two sizes.
@@ -6,6 +7,16 @@
 - **Checked.** Typecheck, lint, production build, server tests (2044 pass, 0 fail), UI tests (608 pass, 0 fail), the four pinned lists, the browser suites of the UI regressions, authored student, community stats, database, favourite history, continuation, feedback, recovery and answer check workflows (database ones on a throwaway PostgreSQL 16), and the guest sweep in all seven colours, light and dark. Lowest text 4.61:1, lowest border 3.10:1, 0 failures.
 - **Not checked.** The signed in sweep, real devices and anything on Vercel.
 - **Pinned files.** None touched. No `ci.yml`, schema or dependency change.
+
+## Privacy notice: date and how to ask for deletion (25 December 2026)
+
+- **Date.** The notice says December 28, 2026 for everyone. The deletion part changed for everyone too, so the date no longer depends on whether practice points are on.
+- **Deletion.** The notice tells people to email physcratic@gmail.com from the address on their account, says what gets deleted, and says it is done within 30 days. The owner decision is in `PRODUCT_DECISIONS.md`.
+- **Deleting an account by hand.** There are now tested steps in `delete-account-by-hand.md`, a file the owner keeps outside the repo. They use the installed erasure function and were run on a throwaway PostgreSQL 18.7 database, not on Production. Two limits: the deletion policy row has to be saved once before the first run, and an account with comments, reports, contests, coaching messages or a staff role stops until a second reviewer has looked at it.
+- **Before people can delete in Settings.** The erasure function leaves two request counters that contain the account id. The steps by hand clear them, but deletion in Settings does not yet. It is on the list in `ACCOUNT_DELETION_READINESS.md`.
+- **Checked.** Typecheck, zero warning lint, the UI tests and the sweep signed in and as a guest.
+- **Not done.** No flag, database, setting or deployment was touched.
+
 
 ## A more festive Christmas theme (25 December 2026)
 
