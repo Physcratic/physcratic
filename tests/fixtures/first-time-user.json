@@ -79,6 +79,14 @@
         "path": "/problems/archive"
       },
       {
+"name": "competition hub",
+"path": "/problems/archive/ipho"
+      },
+      {
+"name": "year hub",
+"path": "/problems/archive/ipho/2025"
+      },
+      {
         "name": "topic page",
         "path": "/problems/topics/mechanics"
       },

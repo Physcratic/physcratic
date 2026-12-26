@@ -413,7 +413,7 @@ export function BlocksEditor({
       aria-describedby={tone === "hint" ? helpId : undefined}
       className={`space-y-4 ${
         tone === "hint"
-          ? "rounded-lg border border-amber-ink/40 bg-amber-tint p-3 text-foreground sm:p-4 [&_.text-muted-foreground]:text-foreground"
+          ? "rounded-lg border border-amber-ink bg-amber-tint p-3 text-foreground sm:p-4 [&_.text-muted-foreground]:text-foreground"
           : tone === "solution"
             ? "rounded-lg border bg-card p-3 sm:p-4"
             : ""

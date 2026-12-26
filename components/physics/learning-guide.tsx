@@ -18,8 +18,7 @@ export function LearningGuide() {
           How Physcratic works
         </h2>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Practise physics problems, check your answers and read worked
-          solutions. Olympiad archives and contests are included.
+          Practise problems and check your answers. Most problems have a worked solution you can open afterwards.
         </p>
       </div>
       <div className="grid gap-5 md:grid-cols-2">
@@ -28,7 +27,7 @@ export function LearningGuide() {
             icon: BookOpen,
             title: "Find a problem",
             description:
-              "Browse Physcratic Arena and imported olympiad problems across physics topics. Filter by subject, or search for a concept.",
+              "Pick a topic or search for a concept. Arena problems and the olympiad archives are both here.",
             href: "/dashboard?view=problems",
             action: "Browse problems",
           },
@@ -36,7 +35,7 @@ export function LearningGuide() {
             icon: Trophy,
             title: "Enter a contest",
             description:
-              "See published contests and register for upcoming rounds. Between events, work through the official IPhO archive and save your own notes and self-review marks.",
+              "See upcoming contests and sign up. Between rounds you can practise on the IPhO archive.",
             href: "/dashboard?view=contests",
             action: "View contests",
           },

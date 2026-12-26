@@ -38,7 +38,10 @@ export function HowItWorksLink({ className }: { className?: string }) {
   );
 }
 
-/** The save state, in words with an icon. The value comes from state the editor already has. */
+/**
+ * The save state, in words with an icon. The value comes from state the editor already has. Not a live region: the
+ * status in the Studio header announces the same words, so a screen reader hears each change once.
+ */
 export function StatusBar({
   saveMessage,
   saveTone,
@@ -51,9 +54,7 @@ export function StatusBar({
   const SaveIcon = saveTone === "error" ? CircleAlert : saveTone === "ok" ? CircleCheck : CircleDot;
   return (
     <p
-      role="status"
-      aria-live="polite"
-      aria-label="Problem status"
+      data-problem-status=""
       className={cn("flex items-center gap-2 text-base", saveTone === "error" ? "text-destructive" : "text-muted-foreground", className)}
     >
       <SaveIcon aria-hidden="true" className="size-4 shrink-0" />

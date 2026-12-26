@@ -92,7 +92,21 @@ export interface Crumb {
 }
 
 /** Breadcrumb trail. The same list renders the visible breadcrumb, so the markup and the text cannot drift apart. */
-export function problemCrumbs(page: Pick<ProblemPage, "title" | "topic" | "topicSlug" | "path">): Crumb[] {
+/** The year hub of an archive problem, for example /problems/archive/ipho/2025. The hub slug is the lowercase olympiad code. */
+export const archiveYearPath = (competition: string, year: number) => `/problems/archive/${competition.toLowerCase()}/${year}`;
+
+/** Archive problems sit under their olympiad and year hub. Arena problems sit under their topic. */
+export function problemCrumbs(page: Pick<ProblemPage, "title" | "topic" | "topicSlug" | "path"> & Partial<Pick<ProblemPage, "competition" | "year">>): Crumb[] {
+  if (page.competition && page.year) {
+    return [
+      { name: SITE.name, path: "/" },
+      { name: "Problems", path: "/problems" },
+      { name: "Archive", path: "/problems/archive" },
+      { name: page.competition, path: `/problems/archive/${page.competition.toLowerCase()}` },
+      { name: String(page.year), path: archiveYearPath(page.competition, page.year) },
+      { name: page.title, path: page.path },
+    ];
+  }
   return [
     { name: SITE.name, path: "/" },
     { name: "Problems", path: "/problems" },
@@ -118,7 +132,7 @@ export function breadcrumbList(crumbs: readonly Crumb[]) {
 /** The collection a problem belongs to, as shown on the page ("IPhO 2025 theory problems"). */
 export function problemCollection(page: Pick<ProblemPage, "kind" | "competition" | "year">): { name: string; path: string } | undefined {
   if (page.kind === "archive") {
-    return { name: `${page.competition} ${page.year} theory problems`, path: `/problems/archive#${page.competition!.toLowerCase()}-${page.year}` };
+    return { name: `${page.competition} ${page.year} theory problems`, path: archiveYearPath(page.competition!, page.year!) };
   }
   if (page.kind === "arena") return { name: "Physcratic Arena", path: "/problems#arena" };
   return undefined;

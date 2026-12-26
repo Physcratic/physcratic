@@ -182,6 +182,13 @@ export function emptyBuffer(kind: AnswerBuffer["kind"]): AnswerBuffer {
       ? { kind, expression: "" }
       : { kind, text: "" };
 }
+/** Why an answer could not be sent, with only the limits of that part's answer type. */
+export function unreadableAnswerMessage(kind: AnswerBuffer["kind"]): string {
+  if (kind === "numeric")
+    return "Enter a number, like 2.5 or 1.5e5. A number so small that it rounds to zero can't be used. The unit can be up to 80 characters.";
+  if (kind === "expression") return `Enter an expression of up to ${expressionAnswerLimit} characters.`;
+  return "Your answer can be up to 4,000 characters.";
+}
 export function answerFromBuffer(buffer: AnswerBuffer) {
   if (buffer.kind !== "numeric") return authoredAnswerSchema.parse(buffer);
   if (
@@ -424,8 +431,7 @@ export class StudentSolverSession {
       await this.retry();
     } catch {
       this.update({
-        error:
-          "Check your answer: use a representable finite decimal number (nonzero values must not round to zero), at most 180 expression characters, or at most 4000 manual-answer characters.",
+        error: unreadableAnswerMessage(source.kind),
       });
     }
   }

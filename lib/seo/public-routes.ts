@@ -6,8 +6,9 @@ import { content as coachingContent } from "../coaching/content";
 import { learnPath, publishedArticles } from "../learn/articles";
 import { availableEditions, editionPageTitle, guidesPath, GUIDES_TITLE } from "../guides/editions";
 import { allProblemPages, topicsWithProblems } from "./problem-pages";
+import { archiveHubs, competitionHubCopy, yearHubCopy } from "./archive-hubs";
 
-export type PublicRouteKind = "home" | "library" | "topic" | "problem" | "learn" | "guides" | "coaching" | "legal";
+export type PublicRouteKind = "home" | "library" | "hub" | "topic" | "problem" | "learn" | "guides" | "coaching" | "legal";
 
 export interface PublicRoute {
   path: string;
@@ -34,6 +35,13 @@ export const publicRoutes: PublicRoute[] = [
   { path: "/", kind: "home", title: "Physcratic", summary: "Free physics olympiad practice", indexable: true },
   { path: "/problems", kind: "library", title: "Problem library", summary: "Every problem in one list", indexable: true },
   { path: "/problems/archive", kind: "library", title: "Olympiad problem archive", summary: "IPhO, APhO and EuPhO problems by year", indexable: true },
+  // One page per olympiad and per olympiad year, from lib/seo/archive-hubs.ts.
+  ...archiveHubs().map((hub) => ({
+    path: hub.path,
+    kind: "hub" as const,
+    title: (hub.year === undefined ? competitionHubCopy(hub.competition) : yearHubCopy(hub.competition, hub.year)).title,
+    indexable: true,
+  })),
   ...topicsWithProblems().map((topic) => ({
     path: `/problems/topics/${topic.slug}`,
     kind: "topic" as const,

@@ -9,6 +9,7 @@ import {
   studentRequest,
   studentReadError,
   studentAttemptSchema,
+  unreadableAnswerMessage,
 } from "./authored-student";
 import type { StudentSubmission } from "./authored-attempt-contracts";
 const problem = randomUUID(),
@@ -85,6 +86,26 @@ test("numeric buffers reject incomplete, nonfinite and nonzero underflow; dimens
     (answerFromBuffer({ ...numeric, units: "m" }) as { units: string }).units,
     "m",
   );
+});
+test("an answer that cannot be sent names only the limits of its own answer type", async () => {
+  const messages = {
+    numeric: unreadableAnswerMessage("numeric"),
+    expression: unreadableAnswerMessage("expression"),
+    manual: unreadableAnswerMessage("manual"),
+  };
+  assert.match(messages.numeric, /^Enter a number/);
+  assert.doesNotMatch(messages.numeric, /expression|4,000|180/);
+  assert.equal(messages.expression, "Enter an expression of up to 180 characters.");
+  assert.equal(messages.manual, "Your answer can be up to 4,000 characters.");
+  for (const text of Object.values(messages)) assert.doesNotMatch(text, /representable|finite|nonzero|[;\u2013\u2014()]/);
+  // The session shows the message for the part it was given.
+  let sent = 0;
+  const session = new StudentSolverSession(problem, "A", memory(), async () => { sent++; throw Error("not sent"); });
+  session.edit(revision, part, { ...numeric, value: "abc" });
+  await session.submit(revision, part, "numeric");
+  assert.equal(session.snapshot().error, messages.numeric);
+  assert.equal(session.snapshot().book.pending, null, "nothing is queued");
+  assert.equal(sent, 0, "nothing is sent");
 });
 test("read deadlines survive a caller cancellation signal", async () => {
   const oldFetch = globalThis.fetch,

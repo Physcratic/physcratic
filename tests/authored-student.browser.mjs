@@ -645,9 +645,14 @@ try {
     "reload does not send acknowledged attempt",
   );
   await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
+  // The button goes away with the saved attempt, so focus moves to this part's answer field.
+  await until(() => page.getByLabel(/Numerical answer$/).evaluate((el) => el === document.activeElement), "focus on the answer field after Try again");
   await page.getByLabel(/Numerical answer$/).fill("1e-9999");
   await submit();
-  await page.getByRole("alert").filter({ hasText: "representable" }).waitFor();
+  // Only the number rules, not the expression or written answer limits.
+  const unreadable = page.getByRole("alert").filter({ hasText: "rounds to zero" });
+  await unreadable.waitFor();
+  assert.doesNotMatch(await unreadable.innerText(), /expression|4,000|representable/);
   assert.equal(postBodies.length, 1);
   await page.getByLabel(/Numerical answer$/).fill("3");
   await submit();

@@ -70,7 +70,7 @@ export function llmsFull(base: string): string {
     ...header(base),
     "## Pages",
     "",
-    ...[...pick("library"), ...pick("topic")].map((route) => `- [${route.title}](${abs(route.path)})`),
+    ...[...pick("library"), ...pick("hub"), ...pick("topic")].map((route) => `- [${route.title}](${abs(route.path)})`),
     ...section("Olympiad archive", "archive"),
     ...section("Physcratic Arena", "arena"),
     "",

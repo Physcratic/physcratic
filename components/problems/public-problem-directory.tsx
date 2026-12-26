@@ -18,7 +18,7 @@ export function PublicProblemDirectory() {
       <p><Link className={problemLinkClass} href="/problems/archive">Browse the archive by olympiad and year</Link></p>
       <details className="mt-3">
         <summary className="min-h-11 cursor-pointer rounded-md py-3 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">All {pages.length} Arena and archive problems</summary>
-        <p className="my-3 text-sm text-muted-foreground">Open a problem directly from this list. Topic pages and the archive include source details. This directory also works without JavaScript.</p>
+        <p className="my-3 text-sm text-muted-foreground">Topic pages and the archive list the source of each problem.</p>
         <section aria-labelledby="arena" className="space-y-2">
           <h3 id="arena" className="font-medium">Physcratic Arena</h3>
           <ProblemLinkList pages={pages.filter(page => page.kind === "arena")} />

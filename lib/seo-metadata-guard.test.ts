@@ -7,6 +7,7 @@ import { articles, learnPath } from "./learn/articles";
 import { availableEditions, editionDescription, editionPageTitle, guidesPath, GUIDES_DESCRIPTION, GUIDES_TITLE } from "./guides/editions";
 import { findProblemPage, problemsInTopic, topicName, topicPageCopy } from "./seo/problem-pages";
 import { publicRoutes, type PublicRoute } from "./seo/public-routes";
+import { competitionBySlug, competitionHubCopy, yearHubCopy } from "./seo/archive-hubs";
 import { SITE } from "./site";
 
 /**
@@ -41,6 +42,13 @@ function resolve(route: PublicRoute): Resolved {
     const file = route.path === "/problems" ? "app/problems/page.tsx" : "app/problems/archive/page.tsx";
     const source = read(file);
     return { title: source.match(/const TITLE = "([^"]+)"/)![1] + TEMPLATE, description: source.match(/const DESCRIPTION =\s*"([^"]+)"/)![1], canonical: declaredCanonical(file, route.path) };
+  }
+  if (route.kind === "hub") {
+    const [slug, year] = route.path.split("/").slice(3);
+    const competition = competitionBySlug(slug)!;
+    const copy = year ? yearHubCopy(competition, Number(year)) : competitionHubCopy(competition);
+    const file = year ? "app/problems/archive/[competition]/[year]/page.tsx" : "app/problems/archive/[competition]/page.tsx";
+    return { title: copy.title + TEMPLATE, description: copy.description, canonical: declaredCanonical(file, route.path) };
   }
   if (route.kind === "topic") {
     const slug = route.path.split("/").pop()!;
@@ -83,7 +91,7 @@ describe("public route metadata", () => {
     assert.equal(resolved.length, publicRoutes.length);
     assert.ok(resolved.length > 140);
     assert.ok(resolved.some((r) => r.route.kind === "coaching") && resolved.some((r) => r.route.kind === "learn") && resolved.some((r) => r.route.kind === "problem"));
-    assert.ok(resolved.some((r) => r.route.kind === "home") && resolved.some((r) => r.route.kind === "library") && resolved.some((r) => r.route.kind === "topic"));
+    assert.ok(resolved.some((r) => r.route.kind === "home") && resolved.some((r) => r.route.kind === "library") && resolved.some((r) => r.route.kind === "topic") && resolved.some((r) => r.route.kind === "hub"));
   });
 
   it("keeps every title at 60 characters or fewer, with the site template", () => {

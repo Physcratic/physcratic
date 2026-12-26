@@ -8,7 +8,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import type { Crumb } from "@/lib/seo/json-ld";
+import { archiveYearPath, type Crumb } from "@/lib/seo/json-ld";
 import type { ProblemPage } from "@/lib/seo/problem-pages";
 
 const linkClass =
@@ -71,6 +71,14 @@ export function RelatedProblems({ page, related }: { page: ProblemPage; related:
           </li>
         ))}
       </ul>
+      {page.competition && page.year ? (
+        <p className="text-sm text-muted-foreground">
+          More from this year:{" "}
+          <Link href={archiveYearPath(page.competition, page.year)} className={linkClass}>
+            All {page.competition} {page.year} problems
+          </Link>
+        </p>
+      ) : null}
       <p className="text-sm text-muted-foreground">
         More on this topic:{" "}
         <Link href={`/problems/topics/${page.topicSlug}`} className={linkClass}>

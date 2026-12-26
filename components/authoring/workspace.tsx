@@ -431,10 +431,7 @@ function WorkspaceBody({
                   <h2 className="text-xl font-medium">
                     No drafts yet
                   </h2>
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    Press New problem above to write your first one.
-                  </p>
-                  <HowItWorksLink className="mt-2" />
+                  <HowItWorksLink className="mt-3" />
                 </div>
               )}
         </div>

@@ -24,20 +24,20 @@ Object.assign(globalThis, { React });
 const room = (backHref?: string, body = "Body") => renderToStaticMarkup(createElement(ProblemRoom, { backHref } as ComponentProps<typeof ProblemRoom>, createElement("h1", null, body)));
 const links = (html: string) => [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
 
-test("the back link target depends on the state, and an archive problem always returns to its archive list", () => {
+test("the back link target depends on the state, and an archive problem always returns to its year hub", () => {
   assert.equal(guestProblemsHref, "/problems");
   assert.equal(signedInProblemsHref, "/dashboard?view=problems");
   assert.equal(problemBackHref({ signedIn: false }), "/problems");
   assert.equal(problemBackHref({ signedIn: true }), "/dashboard?view=problems");
   const archive = archiveBackHref({ kind: "archive", competition: "IPhO", year: 2025 });
-  assert.equal(archive, "/problems/archive#ipho-2025");
+  assert.equal(archive, "/problems/archive/ipho/2025");
   assert.equal(problemBackHref({ signedIn: false, archiveHref: archive }), archive);
   assert.equal(problemBackHref({ signedIn: true, archiveHref: archive }), archive);
   assert.equal(archiveBackHref({ kind: "arena" }), undefined);
   assert.equal(archiveBackHref({ kind: "authored" }), undefined);
   for (const page of allProblemPages().filter((p) => p.kind === "archive")) {
     const href = archiveBackHref(page)!;
-    assert.match(href, /^\/problems\/archive#(ipho|apho|eupho)-\d{4}$/, page.id);
+    assert.match(href, /^\/problems\/archive\/(ipho|apho|eupho)\/\d{4}$/, page.id);
   }
 });
 
@@ -63,8 +63,8 @@ test("historical pages outside the approved title changes retain byte-identical 
   const hash = createHash("sha256");
   for (const page of pages) hash.update(`${page.id}\n${jsonLdScript(problemPageGraph(page))}\n`);
   assert.equal(pages.length, 141);
-  // Changed on 25 December 2026 for one reason: archive descriptions now lead with "IPhO 2025 Problem 1 on ...".
-  assert.equal(hash.digest("hex"), "80a7f8d20afc99b93537f369931726b31a4e63334dab9387f13eca8561d16b5b");
+  // Changed on 26 December 2026 for one reason: an archive problem's breadcrumb and isPartOf now point at its year hub (/problems/archive/ipho/2025).
+  assert.equal(hash.digest("hex"), "c5944cc86f76e740adb0cf4a5f2c2cbd9c11c317e8ec276a7f12d10ba776c58a");
   const graph = problemPageGraph(findProblemPage("arena-mind-the-gap")!) as { "@type": string }[];
   assert.equal(graph[0]["@type"], "BreadcrumbList");
 });
@@ -97,11 +97,11 @@ test("the skip link comes first, then the back link, then the wordmark, then the
   assert.match(html, /<main id="solver-main" tabindex="-1"/);
 });
 
-test("an archive problem passes its archive list as the back link", () => {
-  const html = room("/problems/archive#ipho-2025");
+test("an archive problem passes its year hub as the back link", () => {
+  const html = room("/problems/archive/ipho/2025");
   const back = links(html).filter((a) => a.includes("All problems"));
   assert.equal(back.length, 1);
-  assert.match(back[0], /href="\/problems\/archive#ipho-2025"/);
+  assert.match(back[0], /href="\/problems\/archive\/ipho\/2025"/);
 });
 
 test("an Arena problem page has one All problems link and no second back link", () => {
