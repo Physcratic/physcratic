@@ -93,7 +93,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/authored-browser-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
           playwright="$RUNNER_TEMP/authored-browser-tools/node_modules/.bin/playwright"
           # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
-          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+          if [ "$CACHE_HIT" = true ] && sudo apt-get install -y --no-install-recommends ~/browser-debs/*.deb; then
             "$playwright" install chromium
           else
             sudo apt-get clean
@@ -185,7 +185,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/authored-browser-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
           playwright="$RUNNER_TEMP/authored-browser-tools/node_modules/.bin/playwright"
           # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
-          if [ "$CACHE_HIT" = true ] && sudo dpkg -i ~/browser-debs/*.deb; then
+          if [ "$CACHE_HIT" = true ] && sudo apt-get install -y --no-install-recommends ~/browser-debs/*.deb; then
             "$playwright" install chromium
           else
             sudo apt-get clean
