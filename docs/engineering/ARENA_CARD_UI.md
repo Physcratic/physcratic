@@ -19,7 +19,7 @@
 - Label closer to its own field than to the one above. More space between groups than within a group.
 - One alignment edge. No mixed centering.
 - Card padding 16px or more.
-- Nested corner radius = outer radius minus padding, never below 0.
+- Nested corner radius = outer radius minus padding, never below 0. This covers panels, images and boxes inside cards, not buttons, which keep their normal radius.
 - Tap targets at least 44x44. No hover-only actions.
 - Exactly one real link or button opens the problem, with accessible name "Open problem: source, reference, title". The tag filters, attribution links and the favourite control are the only other controls, and they sit above the stretched layer.
 - Keep href plus onOpen behaviour (plain left click calls onOpen, modified clicks fall through).

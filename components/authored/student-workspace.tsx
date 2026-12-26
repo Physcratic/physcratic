@@ -375,7 +375,8 @@ function PrivateWorkspace({
     mounted = useRef(true),
     resultRef = useRef<HTMLDivElement>(null),
     partTitle = useRef<HTMLHeadingElement>(null),
-    seenResult = useRef<string | null>(null);
+    seenResult = useRef<string | null>(null),
+    retryFocus = useRef("");
   const revisionId = revision?.id;
   // Only the parts a student answers. A lead-in's text is in the statement, and it has no box and no attempt.
   const parts =
@@ -504,6 +505,27 @@ function PrivateWorkspace({
         pending.body.partId === part.id,
     ),
     ready = availability === "ready" && info?.revisionId === revision?.id;
+  // Try again clears the saved attempt, which enables the fields again. Focus then goes to this part's answer field.
+  useEffect(() => {
+    if (!retryFocus.current) return;
+    if (retryFocus.current !== key) {
+      retryFocus.current = "";
+      return;
+    }
+    if (receipt) return;
+    retryFocus.current = "";
+    requestAnimationFrame(() => {
+      partTitle.current
+        ?.closest("section")
+        ?.querySelector<HTMLElement>("math-field, textarea:not(:disabled), input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not(:disabled)")
+        ?.focus();
+    });
+  }, [key, receipt]);
+  const tryAgain = () => {
+    if (!revision || !part) return;
+    retryFocus.current = key;
+    session.startAnother(revision.id, part.id);
+  };
   const [, clock] = useState(0);
   useEffect(() => {
     if (!state.retryAt) return;
@@ -681,7 +703,7 @@ function PrivateWorkspace({
                             variant="outline"
                             className="min-h-11 bg-background"
                             disabled={state.busy || Boolean(pending) || !ready}
-                            onClick={() => session.startAnother(revision.id, part.id)}
+                            onClick={tryAgain}
                           >
                             Try again
                           </Button>
@@ -705,7 +727,7 @@ function PrivateWorkspace({
                     reasoningBoxes
                     locked={receipt ? "Attempt already saved" : pendingHere || state.rawRecovery !== null}
                     checkDisabled={!ready || Boolean(pending) || Boolean(receipt) || state.rawRecovery !== null}
-                    onTryAgain={() => session.startAnother(revision.id, part.id)}
+                    onTryAgain={tryAgain}
                     tryAgainDisabled={state.busy || Boolean(pending) || !ready}
                     focusableCheckHeading
                     workedSolution={workedSolution}
@@ -724,7 +746,7 @@ function PrivateWorkspace({
                         variant="outline"
                         className="min-h-11"
                         disabled={state.busy || Boolean(pending) || !ready}
-                        onClick={() => session.startAnother(revision.id, part.id)}
+                        onClick={tryAgain}
                       >
                         {receipt.attempt.status === "correct" ? "Start another attempt" : "Try again"}
                       </Button>

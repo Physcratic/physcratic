@@ -58,7 +58,7 @@ export function FeedbackLink({ variant, errorRef, label = "Feedback", className 
 
   if (variant === "nav") {
     return (
-      <Button asChild variant="ghost" size="sm">
+      <Button asChild variant="ghost" size="sm" className="text-sm">
         <a {...linkProps} aria-label="Send beta feedback">
           <MessageSquare aria-hidden="true" />
           <span className="hidden font-normal xl:inline">Feedback</span>

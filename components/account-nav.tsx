@@ -33,11 +33,11 @@ export function AccountNav({ narrow = false }: { narrow?: boolean } = {}) {
   // A sign out message names its cause, so it gets a little more room. The breadcrumb steps aside while it shows.
   const signOutWrap = narrow ? " max-w-40 leading-tight lg:max-w-none lg:leading-5" : "";
   const retry = narrow
-    ? <Button size="sm" variant="outline" className="min-w-11 px-0 lg:px-3" aria-label="Retry account" onClick={() => refetch()}><RotateCw aria-hidden="true" className="lg:hidden" /><span className="hidden lg:inline">Retry account</span></Button>
-    : <Button size="sm" variant="outline" onClick={() => refetch()}>Retry account</Button>;
+    ? <Button size="sm" variant="outline" className="min-w-11 px-0 text-sm lg:px-3" aria-label="Retry account" onClick={() => refetch()}><RotateCw aria-hidden="true" className="lg:hidden" /><span className="hidden lg:inline">Retry account</span></Button>
+    : <Button size="sm" variant="outline" className="text-sm" onClick={() => refetch()}>Retry account</Button>;
   const body = isPending ? <span role="status" className="text-sm text-muted-foreground">Account…</span>
     : error ? retry
-      : !data?.user ? <Button asChild variant="outline" size="sm"><Link href="/sign-in">Sign in</Link></Button>
+      : !data?.user ? <Button asChild variant="outline" size="sm" className="text-sm"><Link href="/sign-in">Sign in</Link></Button>
         : <><Button size="icon" variant="ghost" onClick={signOut} disabled={busy} aria-label={failed ? "Retry sign out" : "Sign out"} title={failed ? SIGN_OUT_MESSAGES[failed] : `Sign out ${data.user.name}`}><LogOut /></Button>{failed && <span role="alert" className={`text-sm text-destructive${signOutWrap}`}>{SIGN_OUT_MESSAGES[failed]}</span>}</>;
   // The live region stays mounted from the first render, empty, so screen readers announce the text when it fills in.
   const message = narrow && (unavailable || (Boolean(failed) && Boolean(data?.user)));

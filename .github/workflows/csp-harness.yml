@@ -21,13 +21,24 @@ on:
       - '.node-version'
       - '.nvmrc'
       - 'tests/**'
+      # Browser suites run by other workflows. The CSP unit tests in tests/ and lib/ still count.
+      - '!tests/*.browser.mjs'
+      - '!tests/*.browser.cjs'
       - 'scripts/csp/**'
       - '.github/workflows/csp-harness.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   browsers:
+    name: browsers (${{ matrix.check }})
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [enforcement, architecture]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -38,20 +49,45 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-all-${{ steps.image.outputs.id }}
       - name: Install external test tools and all three engines
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$RUNNER_TEMP/csp-tools" --no-audit --no-fund playwright@1.64.1
-          "$RUNNER_TEMP/csp-tools/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
+          playwright="$RUNNER_TEMP/csp-tools/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo apt-get install -y --no-install-recommends ~/browser-debs/*.deb; then
+            "$playwright" install chromium firefox webkit
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium firefox webkit
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
       - name: Focused CSP regression tests
+        if: matrix.check == 'enforcement'
         run: node --require ./tests/server-only-register.cjs --import tsx --test tests/csp-*.test.ts lib/security-csp*.test.ts
       - name: Build with synthetic environment and server egress guard
         run: node --import tsx scripts/csp/local.mjs --build
       - name: Compare report-only and actual local enforcement
+        if: matrix.check == 'enforcement'
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/csp-tools
           CSP_REQUIRE_ALL: '1'
         run: node --import tsx scripts/csp/browser.mjs
       - name: Inventory and qualify hybrid HTML coverage (fail closed)
+        if: matrix.check == 'architecture'
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/csp-tools
           CSP_REQUIRE_ALL: '1'
@@ -59,6 +95,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: local-csp-results
+          name: local-csp-results-${{ matrix.check }}
           path: build/csp/
           retention-days: 7
