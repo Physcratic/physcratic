@@ -78,12 +78,6 @@ jobs:
       - name: Focused CSP regression tests
         if: matrix.check == 'enforcement'
         run: node --require ./tests/server-only-register.cjs --import tsx --test tests/csp-*.test.ts lib/security-csp*.test.ts
-      - name: Next.js compile cache from main
-        uses: actions/cache/restore@v4
-        with:
-          path: .next/cache/webpack
-          key: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Build with synthetic environment and server egress guard
         run: node --import tsx scripts/csp/local.mjs --build
       - name: Compare report-only and actual local enforcement

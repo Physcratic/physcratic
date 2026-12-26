@@ -81,12 +81,6 @@ jobs:
             mkdir -p ~/browser-debs
             cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
           fi
-      - name: Next.js compile cache from main
-        uses: actions/cache/restore@v4
-        with:
-          path: .next/cache/webpack
-          key: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Production build with synthetic configuration
         run: pnpm build
       - name: Start the production server

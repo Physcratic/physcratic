@@ -1,7 +1,7 @@
 name: Warm CI caches
 
 # A pull request can read caches saved on main but not those of another pull request, and the browser workflows only run on
-# pull requests. This saves the browsers, their system packages and the Next.js compile cache on main. The daily run
+# pull requests. This saves the browsers and their system packages on main. The daily run
 # renews them when GitHub releases a new runner image. It checks nothing, so a failure here never hides a failing test.
 on:
   push:
@@ -59,27 +59,3 @@ jobs:
             mkdir -p ~/browser-debs
             cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
           fi
-
-  next:
-    name: Next.js compile cache
-    if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      NEXT_TELEMETRY_DISABLED: '1'
-      BETTER_AUTH_SECRET: ci-build-only-physcratic-synthetic-secret-0000000000000000
-      BETTER_AUTH_URL: http://127.0.0.1:3100
-    steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # A fresh build each time, so the cache never collects old entries.
-      - run: pnpm build
-      - uses: actions/cache/save@v4
-        with:
-          path: .next/cache/webpack
-          key: next-webpack-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
