@@ -39,6 +39,10 @@ const context = createContext<{
   disabled: boolean;
   pending: (delta: number) => void;
 } | null>(null);
+/** The media list of a saved draft. A new problem has no slug until its first save creates it, so there is nothing to ask for yet. */
+function mediaKey(ctx: { problemId: string } | null, draft: EditorDraft): [string, number] | null {
+  return ctx && draft.slug ? [`${editorBase}/${ctx.problemId}/media`, draft.version] : null;
+}
 export function AuthorMediaProvider({
   problemId,
   disabled,
@@ -224,7 +228,7 @@ export function MediaAttachments({
 }) {
   const ctx = useContext(context);
   const { data: files = [], error: loadError, mutate } = useSWR<AuthorMediaInfo[]>(
-    ctx ? [`${editorBase}/${ctx.problemId}/media`, draft.version] : null,
+    mediaKey(ctx, draft),
     async ([url]: [string, number]) => {
       const result = await draftRequest(url);
       return result.files;
@@ -336,7 +340,7 @@ export function OldUploads({ draft }: { draft: EditorDraft }) {
   const confirm = useConfirm();
   const [busy, setBusy] = useState(false), [note, setNote] = useState("");
   const { data: files = [], mutate } = useSWR<AuthorMediaInfo[]>(
-    ctx ? [`${editorBase}/${ctx.problemId}/media`, draft.version] : null,
+    mediaKey(ctx, draft),
     async ([url]: [string, number]) => (await draftRequest(url)).files,
     { revalidateOnFocus: false },
   );
@@ -395,7 +399,7 @@ export function SolutionPdfField({
     setFocusNext(false);
   }, [focusNext, locked, attached]);
   const { data: files = [], mutate } = useSWR<AuthorMediaInfo[]>(
-    ctx ? [`${editorBase}/${ctx.problemId}/media`, draft.version] : null,
+    mediaKey(ctx, draft),
     async ([url]: [string, number]) => (await draftRequest(url)).files,
     { revalidateOnFocus: false },
   );
