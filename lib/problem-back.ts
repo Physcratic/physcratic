@@ -5,13 +5,13 @@ export const problemBackLabel = "All problems";
 export const guestProblemsHref = "/problems";
 export const signedInProblemsHref = "/dashboard?view=problems";
 
-/** The archive list at the year the problem belongs to, for an archive problem. Other problems have none. */
+/** The year hub the problem belongs to, for example /problems/archive/ipho/2025, for an archive problem. Other problems have none. */
 export function archiveBackHref(page: { kind: string; competition?: string; year?: number }): string | undefined {
   if (page.kind !== "archive" || !page.competition || page.year === undefined) return undefined;
-  return `/problems/archive#${page.competition.toLowerCase()}-${page.year}`;
+  return `/problems/archive/${page.competition.toLowerCase()}/${page.year}`;
 }
 
-/** An archive problem returns to the archive list, for everyone. Any other problem returns to the library the person uses. */
+/** An archive problem returns to its year hub, for everyone. Any other problem returns to the library the person uses. */
 export function problemBackHref({ signedIn, archiveHref }: { signedIn: boolean; archiveHref?: string }): string {
   return archiveHref ?? (signedIn ? signedInProblemsHref : guestProblemsHref);
 }

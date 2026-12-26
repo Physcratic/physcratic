@@ -28,16 +28,16 @@ export function LearnHeader() {
           <span className="sr-only">, home</span>
         </Link>
         <nav aria-label="Site" className="flex shrink-0 items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Button asChild variant="ghost" size="sm" className="hidden text-sm sm:inline-flex">
             <Link href="/problems">Problems</Link>
           </Button>
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Button asChild variant="ghost" size="sm" className="hidden text-sm sm:inline-flex">
             <Link href="/learn">Learn</Link>
           </Button>
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Button asChild variant="ghost" size="sm" className="hidden text-sm sm:inline-flex">
             <Link href="/guides">Guides</Link>
           </Button>
-          <WhatsNewLink icon={false} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden md:inline-flex")} />
+          <WhatsNewLink icon={false} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden text-sm md:inline-flex")} />
           <Button
             asChild
             variant="outline"

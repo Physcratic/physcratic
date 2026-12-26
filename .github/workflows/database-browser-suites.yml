@@ -13,7 +13,29 @@ on:
       - 'tsconfig*.json'
       - 'tailwind.config.*'
       - 'postcss.config.*'
+      # Other suites' own test files cannot change this one. ci.yml runs every unit test.
+      - '!tests/*.browser.mjs'
+      - '!tests/*.browser.cjs'
+      - '!tests/**/*.test.ts'
+      - '!tests/**/*.test.tsx'
+      - '!lib/**/*.test.ts'
+      - 'tests/arena-personalization.browser.mjs'
+      - 'tests/authored-metadata.browser.mjs'
+      - 'tests/comments.browser.mjs'
+      - 'tests/community-achievements.browser.mjs'
+      - 'tests/community-verification.browser.mjs'
+      - 'tests/pdf-drop.browser.mjs'
+      - 'tests/pdf-studio.browser.mjs'
+      - 'tests/personal-completions.browser.mjs'
+      - 'tests/problem-authoring.browser.mjs'
+      - 'tests/solution-pdf-studio.browser.mjs'
+      - 'tests/studio-landing.browser.mjs'
+      - 'tests/studio-simple.browser.mjs'
+      - 'tests/studio-steps.browser.mjs'
       - '.github/workflows/database-browser-suites.yml'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 env:
@@ -43,10 +65,32 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+          playwright="$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo apt-get install -y --no-install-recommends ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
       - name: Production build with personal completions on
         env:
           BETTER_AUTH_URL: http://127.0.0.1:3107
@@ -99,10 +143,32 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+          playwright="$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo apt-get install -y --no-install-recommends ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
       - name: Problem Studio, all steps, failed card picture upload, publish and student view
         run: |
           PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
@@ -130,10 +196,32 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$AUTHORING_BROWSER_TOOLS" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright" install --with-deps chromium
+          playwright="$AUTHORING_BROWSER_TOOLS/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo apt-get install -y --no-install-recommends ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
       - name: One editor end to end, two parts, units, preview, publish and student view
         run: |
           PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"

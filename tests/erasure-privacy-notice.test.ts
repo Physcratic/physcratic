@@ -8,8 +8,10 @@ Object.assign(globalThis, { React });
 
 test("privacy notice explains staged deletion and offers a public support route", () => {
   const html = renderToStaticMarkup(createElement(PrivacyPage));
-  assert.match(html, /If Delete account is available in Settings/);
-  assert.match(html, /within 30 days of receiving your request/);
+  assert.match(html, /Effective <time dateTime="2026-12-28">December 28, 2026<\/time>/);
+  assert.match(html, /To delete your account, email.*href="mailto:physcratic@gmail\.com\?subject=Delete%20my%20account"[^>]*>physcratic@gmail\.com<\/a>/);
+  assert.match(html, /delete your account and all your saved\s+answers within 30 days of your email/);
+  assert.match(html, /If you see Delete account in Settings/);
   assert.match(html, /track private file cleanup against the same deadline/);
   assert.match(html, /we will tell you what remains and continue working on it/);
   assert.match(html, /original browser tab open to look up the receipt for up to 30 days/);
