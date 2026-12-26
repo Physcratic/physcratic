@@ -1,3 +1,13 @@
+
+## Shared button and card fixes (25 December 2026)
+
+- **Small buttons.** `sm` keeps the 44px height of the default size, because every tap target is at least 44 by 44. It is now smaller in text and padding only (12px text, 12px sides, at least 44px wide). Header navigation, the account buttons and Feedback keep 14px text so the header does not mix two sizes.
+- **Radius.** Buttons and cards both use the theme radius, 12px. Buttons keep it everywhere, including inside cards (owner decision, 26 December 2026). The nested radius rule is for panels, images and boxes inside cards, not for buttons.
+- **Card header spacing.** 6px is now 8px, as a gap, so a caller's `gap-*` replaces it. It was added to the gap before. The two headers that asked for 12px now ask for 16px.
+- **Checked.** Typecheck, lint, production build, server tests (2044 pass, 0 fail), UI tests (608 pass, 0 fail), the four pinned lists, the browser suites of the UI regressions, authored student, community stats, database, favourite history, continuation, feedback, recovery and answer check workflows (database ones on a throwaway PostgreSQL 16), and the guest sweep in all seven colours, light and dark. Lowest text 4.61:1, lowest border 3.10:1, 0 failures.
+- **Not checked.** The signed in sweep, real devices and anything on Vercel.
+- **Pinned files.** None touched. No `ci.yml`, schema or dependency change.
+
 ## Privacy notice: date and how to ask for deletion (25 December 2026)
 
 - **Date.** The notice says December 28, 2026 for everyone. The deletion part changed for everyone too, so the date no longer depends on whether practice points are on.
@@ -6,6 +16,7 @@
 - **Before people can delete in Settings.** The erasure function leaves two request counters that contain the account id. The steps by hand clear them, but deletion in Settings does not yet. It is on the list in `ACCOUNT_DELETION_READINESS.md`.
 - **Checked.** Typecheck, zero warning lint, the UI tests and the sweep signed in and as a guest.
 - **Not done.** No flag, database, setting or deployment was touched.
+
 
 ## A more festive Christmas theme (25 December 2026)
 
