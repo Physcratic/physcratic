@@ -44,6 +44,9 @@ on:
       - 'pnpm-lock.yaml'
       - '.github/workflows/authored-student-browser.yml'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 
@@ -72,51 +75,65 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$RUNNER_TEMP/authored-browser-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$RUNNER_TEMP/authored-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Authored problem student and responsive maths regression
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --require ./tests/server-only-register.cjs --import tsx tests/authored-student.browser.mjs
-      - name: Authored expression recovery and MathLive fallback
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --require ./tests/server-only-register.cjs --import tsx tests/authored-expression.browser.mjs
-      - name: Simple Studio problem options, 16px text and 44px targets
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --import tsx tests/simple-options.browser.mjs
-      - name: Studio typing shortcuts, $ to an equation and Backspace undo, at 375px and 1440px with axe and mutations
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --import tsx tests/studio-typing.browser.mjs
-      - name: Studio tour in the steps and in PDF mode at 375px and 1440px, with a missing step
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --import tsx tests/studio-tour.browser.mjs
-      - name: Studio confirm sheet, focus, Escape and axe at 1440px and 375px
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --import tsx tests/confirm-sheet.browser.mjs
-      - name: Colour themes, first paint, previews and axe
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --import tsx tests/colour-themes.browser.mjs
-      - name: Sign-up and sign-in spacing, Terms row and hint
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --import tsx tests/auth-spacing.browser.mjs
-      - name: Sign-in, sign-up and verification email errors, one message per cause
-        env:
-          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-        run: node --import tsx tests/auth-errors.browser.mjs
-      - name: Public worked solutions and explicit revision consent
+          playwright="$RUNNER_TEMP/authored-browser-tools/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo apt-get install -y --no-install-recommends ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
+      - name: Student, Studio, theme and sign-in suites, in two lanes
+        shell: bash
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
           PUBLIC_SOLUTION_SCREENSHOTS: ${{ runner.temp }}/public-solution-screenshots
-        run: node --require ./tests/server-only-register.cjs --import tsx tests/authored-public-solutions.browser.mjs
+        run: |
+          # Each lane runs its suites in order and stops at its first failure. Only lane b uses the database.
+          lane() { ( set -o pipefail; bash -euc "$2" 2>&1 | sed -u "s/^/[$1] /" ) & pids+=("$!"); }
+          pids=(); code=0
+          lane a '
+            echo "Studio typing shortcuts, $ to an equation and Backspace undo, at 375px and 1440px with axe and mutations"
+            node --import tsx tests/studio-typing.browser.mjs
+            echo "Simple Studio problem options, 16px text and 44px targets"
+            node --import tsx tests/simple-options.browser.mjs
+            echo "Sign-in, sign-up and verification email errors, one message per cause"
+            node --import tsx tests/auth-errors.browser.mjs'
+          lane b '
+            echo "Authored problem student and responsive maths regression"
+            node --require ./tests/server-only-register.cjs --import tsx tests/authored-student.browser.mjs
+            echo "Authored expression recovery and MathLive fallback"
+            node --require ./tests/server-only-register.cjs --import tsx tests/authored-expression.browser.mjs
+            echo "Studio tour in the steps and in PDF mode at 375px and 1440px, with a missing step"
+            node --import tsx tests/studio-tour.browser.mjs
+            echo "Studio confirm sheet, focus, Escape and axe at 1440px and 375px"
+            node --import tsx tests/confirm-sheet.browser.mjs
+            echo "Colour themes, first paint, previews and axe"
+            node --import tsx tests/colour-themes.browser.mjs
+            echo "Sign-up and sign-in spacing, Terms row and hint"
+            node --import tsx tests/auth-spacing.browser.mjs
+            echo "Public worked solutions and explicit revision consent"
+            node --require ./tests/server-only-register.cjs --import tsx tests/authored-public-solutions.browser.mjs'
+          for pid in "${pids[@]}"; do wait "$pid" || code=1; done
+          exit "$code"
       - name: Public worked solution visual evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -150,10 +167,32 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Runner image, for the browser cache key
+        id: image
+        run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: Playwright browser and system package cache
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/browser-debs
+          key: playwright-1.64.1-chromium-${{ steps.image.outputs.id }}
       - name: Browser tooling
+        env:
+          CACHE_HIT: ${{ steps.browser-cache.outputs.cache-hit }}
         run: |
           npm install --prefix "$RUNNER_TEMP/authored-browser-tools" --no-audit --no-fund playwright@1.64.1 @axe-core/playwright@4.14.0
-          "$RUNNER_TEMP/authored-browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+          playwright="$RUNNER_TEMP/authored-browser-tools/node_modules/.bin/playwright"
+          # A hit installs the saved system packages without the apt mirrors. Anything else takes the full install.
+          if [ "$CACHE_HIT" = true ] && sudo apt-get install -y --no-install-recommends ~/browser-debs/*.deb; then
+            "$playwright" install chromium
+          else
+            sudo apt-get clean
+            "$playwright" install --with-deps chromium
+            mkdir -p ~/browser-debs
+            cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
+          fi
       - name: PDF-first Studio, publication and private solution boundaries
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools

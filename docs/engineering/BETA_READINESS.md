@@ -1,4 +1,18 @@
 
+## Faster CI with the same checks (26 December 2026)
+
+- **Measured first.** Successful pull request runs from 22 to 25 December. Only CI and Deploy watch run on main itself. Median minutes: UI regressions 11.9, Public library 9.7, Authored student 9.7, CSP harness 9.2, Database browser suites 6.9, Guides 5.4, CI 4.1, Practice points 3.7, Community statistics 3.2, the rest under 2.5.
+- **Where the time went.** Long suites running one after another in one job. The Playwright install took 28 seconds at the median, but over 2 minutes in 26 of 604 installs and 10.7 minutes at worst, when the apt mirrors were slow. A build takes 75 to 105 seconds. The pnpm store was already cached and installs in about 3 seconds. One job in ten waited over 2 minutes for a runner, so extra jobs are not free.
+- **Browser cache.** Chromium and its system packages come from a cache keyed on the Playwright version and the runner image. A miss or a failed restore runs the full install as before. `.github/workflows/warm-caches.yml` is new and saves the caches on main, on each push and once a day, because a pull request cannot read another pull request's cache.
+- **No build cache.** Main's Next.js compile cache was tried and removed. It restored correctly but compiles took 33 to 51 seconds, against 48 to 49 without it.
+- **Suites side by side.** Two lanes on one runner for UI regressions, Authored student and the two sessions of the native sweep. UI regressions has a second job for the suites that need no build. CSP enforcement and architecture run in separate jobs, and so do the library's topic suite, its PDF and archive suites, and its solution frame check. A failing suite in a lane fails the job, and the other lane still finishes. Suites in a lane are no longer separate steps. The log names each one.
+- **One build shared inside a job, not between jobs.** Passing a build to another job costs setup, a transfer and another wait for a runner, which is about what the build costs. Guides, Practice points and personal completions also need builds with different settings.
+- **Superseded runs.** A new push to a pull request cancels the older runs of the workflows changed here. CI already did this. Smoke tests and Deploy watch are left alone, since they report on deployments.
+- **Path filters.** A change to another suite's browser test or to a unit test no longer starts these workflows. Source, harness and fixture changes still do. None of the last 40 commits on main would have skipped anything, so this helps only follow-up pushes.
+- **Pinned files.** `ci.yml` is unchanged. `community-stats-browser.yml` is in the activation list that CI checks, so it is unchanged too. Proposed diffs for both are in the pull request. `authored-student-browser.yml` and `public-library-browser.yml` are named in `scripts/public-solutions-release/PACKAGE_SHA256SUMS`, which already failed on main for 31 files including both, and no workflow checks it. That list was not edited.
+- **Still slow.** PDF Studio (7 minutes), Problem Studio and Simple Studio (5.5 minutes each) are single scripts, so workflow changes cannot split them. PDF Studio and Problem Studio both run the same landing, steps, solution PDF and PDF drop checks, about 5 minutes.
+- **After times.** The slowest job went from 11.2 to 6.8 minutes in UI regressions, 8.9 to 5.5 in the CSP harness, 8.7 to 5.7 in Public library and 8.7 to 7.1 in Authored student. A whole pull request is not shown to be faster yet: 13.0 minutes from push to last result, against 12.8 before, because jobs waited longer for a runner. The full table is in the pull request.
+
 ## Shared button and card fixes (25 December 2026)
 
 - **Small buttons.** `sm` keeps the 44px height of the default size, because every tap target is at least 44 by 44. It is now smaller in text and padding only (12px text, 12px sides, at least 44px wide). Header navigation, the account buttons and Feedback keep 14px text so the header does not mix two sizes.
@@ -16,7 +30,6 @@
 - **Before people can delete in Settings.** The erasure function leaves two request counters that contain the account id. The steps by hand clear them, but deletion in Settings does not yet. It is on the list in `ACCOUNT_DELETION_READINESS.md`.
 - **Checked.** Typecheck, zero warning lint, the UI tests and the sweep signed in and as a guest.
 - **Not done.** No flag, database, setting or deployment was touched.
-
 
 ## A more festive Christmas theme (25 December 2026)
 
