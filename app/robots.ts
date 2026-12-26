@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 import { isProductionDeploy, siteUrl } from "@/lib/site";
 
-// Search and AI crawlers are named so the policy is explicit. OAI-SearchBot, GPTBot, ClaudeBot, PerplexityBot,
-// Googlebot and Bingbot get the same rules as "*", and ChatGPT-User, Claude-SearchBot, Claude-User and
-// Google-Extended fall under "*". The practice problems are meant to be found.
+// Search crawlers and assistants that fetch a page for a user are named so the policy is explicit. They get the
+// same rules as "*". Cloudflare puts its own block above this file on the live site and tells AI training crawlers
+// such as GPTBot and ClaudeBot to stay out (owner decision, 26 December 2026), so never name one of those here.
 // /api/ is deliberately not disallowed: Google must fetch it to render pages,
 // and API responses already send X-Robots-Tag: noindex.
-export const CRAWLERS = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot"] as const;
+export const CRAWLERS = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot"] as const;
 
 // Cover the exact authoring page, queries and descendants without matching /dashboard/authored/.
 const DISALLOW = ["/dashboard/author$", "/dashboard/author?", "/dashboard/author/", "/dashboard/submissions", "/sign-in", "/sign-up"];

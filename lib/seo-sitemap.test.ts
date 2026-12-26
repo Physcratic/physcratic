@@ -76,13 +76,13 @@ describe("llms.txt and llms-full.txt", () => {
 });
 
 describe("crawl access", () => {
-  it("allows Googlebot, Bingbot, OAI-SearchBot, GPTBot, ClaudeBot and PerplexityBot in production", () => {
+  it("names the search crawlers and user assistants, and no training crawler, in production", () => {
     const before = process.env.VERCEL_ENV;
     process.env.VERCEL_ENV = "production";
     try {
       const result = robots();
       const rules = (Array.isArray(result.rules) ? result.rules : [result.rules]) as { userAgent: string; allow?: string; disallow?: string[] }[];
-      assert.deepEqual(CRAWLERS, ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot"]);
+      assert.deepEqual(CRAWLERS, ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot"]);
       for (const bot of CRAWLERS) {
         const rule = rules.find((r) => r.userAgent === bot);
         assert.ok(rule, bot);
@@ -140,6 +140,28 @@ describe("robots URL matching", () => {
       }
     });
   }
+  it("does not contradict the block Cloudflare puts above it", () => {
+    // The training crawlers in Cloudflare's managed block on the live robots.txt, read on 26 December 2026.
+    const blocked = ["Amazonbot", "Applebot-Extended", "Bytespider", "CCBot", "ClaudeBot", "Diffbot", "Google-Extended", "GPTBot", "omgili", "anthropic-ai", "Claude-Web", "cohere-ai", "MistralAI-Training", "meta-externalagent", "GoogleOther", "Baiduspider", "PetalBot", "AwarioSmartBot", "AwarioRssBot", "Google-CloudVertexBot", "QualifiedBot", "Cotoyogi", "ICC-Crawler", "atlassian-bot", "FishBot", "BorderxBot", "NavuBot", "SemrushBot-SWA", "WARDBot", "magpie-crawler", "KimiBot", "CitibotSiteCrawler"];
+    const managed = ["User-agent: *", "Content-Signal: search=yes,ai-train=no,use=reference", "Allow: /", "", ...blocked.flatMap((bot) => [`User-agent: ${bot}`, "Disallow: /", ""])].join("\n");
+    const before = process.env.VERCEL_ENV;
+    process.env.VERCEL_ENV = "production";
+    try {
+      const ours = resolveRobots(robots());
+      const live = robotsParser("https://physcratic.com/robots.txt", `${managed}\n${ours}`);
+      const named = [...ours.matchAll(/^User-Agent: (.+)$/gim)].map((match) => match[1].toLowerCase());
+      for (const bot of blocked) {
+        assert.ok(!named.includes(bot.toLowerCase()), `${bot} is named in both`);
+        assert.equal(live.isAllowed("https://physcratic.com/problems", bot), false, bot);
+      }
+      for (const bot of [...CRAWLERS, "PhyscraticGenericCrawler"]) {
+        assert.equal(live.isAllowed("https://physcratic.com/problems", bot), true, bot);
+        assert.equal(live.isAllowed("https://physcratic.com/sign-in", bot), false, bot);
+      }
+    } finally {
+      if (before === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = before;
+    }
+  });
   it("keeps authored readers noindex/nofollow and outside discovery", () => {
     const source = readFileSync(new URL("../app/dashboard/authored/[id]/page.tsx", import.meta.url), "utf8");
     assert.match(source, /robots:\s*\{ index: false, follow: false \}/);
