@@ -9,8 +9,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      // Nested radius for buttons inside: outer minus padding, never below 0. Card padding is 16px or more.
-      '[--button-radius:max(0px,calc(var(--radius)-1rem))] rounded-lg border bg-card text-card-foreground shadow-[var(--card-shadow)]',
+      'rounded-lg border bg-card text-card-foreground shadow-[var(--card-shadow)]',
       className,
     )}
     {...props}
