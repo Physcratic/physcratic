@@ -81,7 +81,7 @@ export function PublishedContestCard({
           : `flex min-w-0 flex-col shadow-none ${solveTokens}`
       }
     >
-      <CardHeader className="gap-3">
+      <CardHeader className="gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-sm font-medium text-accent-foreground">
             <Trophy className="size-4" aria-hidden="true" />

@@ -148,7 +148,7 @@ export function CorpusProblemReader({
         </nav>
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <Card className="min-w-0 shadow-none">
-            <CardHeader className="gap-3">
+            <CardHeader className="gap-4">
               <div className="flex flex-wrap items-center gap-2">
                 <PartChip>{part.id}</PartChip>
                 <Badge variant="outline">{part.points.toFixed(1)} points</Badge>
