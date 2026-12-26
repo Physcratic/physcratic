@@ -31,3 +31,9 @@ To learn more, take a look at the following resources:
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 - [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+
+## License
+
+Copyright © 2026 Physcratic.
+
+The software is licensed under [GNU AGPL v3](LICENSE) (AGPL-3.0-only), subject to existing applicable license notices. See [NOTICE.md](NOTICE.md) for copyright, educational content, third-party materials and branding. Licensing inquiries: [physcratic@gmail.com](mailto:physcratic@gmail.com).
