@@ -223,7 +223,7 @@ test("in-page nav links are plain fragments so the browser scrolls smoothly", ()
 });
 
 test("the Phase 2d copy: programs intro, class tiles, guides labels and the new links", () => {
-  assert.equal(content.programs.intro, "Three levels take you from your first olympiad to IPhO.");
+  assert.equal(content.programs.intro, "Three levels, from your first olympiad to IPhO.");
   assert.equal(content.programs.highlight, "from your first olympiad to IPhO");
   assert.ok(splitHighlight(content.programs.intro, content.programs.highlight));
   assert.deepEqual(content.classFormat.tiles.map((t) => `${t.value} ${t.label}`), ["6 students at most", "2 h a week, live online", "Every class recorded", "Notes homework and worked solutions"]);
@@ -285,7 +285,7 @@ test("no coaching link or FAQ answer points at the signed-in app", () => {
 test("the guides intro is true for every published guide", () => {
   const { intro } = content.guides;
   if (publishedArticles.some((a) => a.sources.length === 0)) assert.ok(!/source|cited/i.test(intro), intro);
-  assert.equal(intro, "Plain guides to physics olympiads and to using Physcratic.");
+  assert.equal(intro, "Guides to physics olympiads and to using Physcratic.");
 });
 
 test("the school physics line only speaks for the olympiad levels", () => {

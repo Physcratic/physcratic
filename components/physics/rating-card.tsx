@@ -233,11 +233,7 @@ export function RatingCard({
         <span className="text-sm text-muted-foreground">
           {history.length} rated {history.length === 1 ? "result" : "results"}
         </span>
-        {expanded ? (
-          <span className="text-sm text-muted-foreground">
-            Published results only
-          </span>
-        ) : (
+        {expanded ? null : (
           <Link
             href="/dashboard?view=rankings"
             className="flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
