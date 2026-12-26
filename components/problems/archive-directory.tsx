@@ -30,12 +30,13 @@ export function ArchiveDirectory() {
         <div className="space-y-2">
           <h2 id={`h-${competition}`} className="scroll-mt-24 text-xl font-medium">{competition}</h2>
           <p className="text-sm text-muted-foreground">{name}</p>
+          <Link href={`/problems/archive/${competition.toLowerCase()}`} className={problemLinkClass}>{competition} problems by year</Link>
           <nav aria-label={`${competition} years`} className="flex flex-wrap gap-x-4">
             {years.map(year => <Link key={year} href={`#${competition.toLowerCase()}-${year}`} className={problemLinkClass}>{year}</Link>)}
           </nav>
         </div>
         {years.map(year => <section key={year} id={`${competition.toLowerCase()}-${year}`} aria-labelledby={`${competition}-${year}-heading`} className="scroll-mt-24 space-y-4">
-          <h3 id={`${competition}-${year}-heading`} className="text-lg font-medium">{competition} {year}</h3>
+          <h3 id={`${competition}-${year}-heading`} className="text-lg font-medium"><Link href={`/problems/archive/${competition.toLowerCase()}/${year}`} className={problemLinkClass}>{competition} {year}</Link></h3>
           <ul className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
             {own.filter(page => page.year === year).sort((a,b) => a.number!-b.number!).map(page => {
               const problem = catalog.get(page.id);
