@@ -1,3 +1,12 @@
+## Studio browser suites without the repeated checks (27 December 2026)
+
+- **Why.** PR 583 found that the PDF Studio job (Authored student browser) and the Problem Studio job (Database browser suites) both ran the same four parts of `tests/problem-authoring.browser.mjs` before their own part: Studio landing, steps, solution PDF and PDF drop, about 4.8 minutes each time.
+- **Change.** `PROBLEM_AUTHORING_PARTS` picks parts of that script (landing, steps, solution-pdf, pdf-drop, pdf-studio, editor), and an unknown name fails at once. Without it the script runs as before, `PDF_STUDIO_ONLY=1` included. The PDF Studio job now runs only `pdf-studio`. The Problem Studio job runs the other five in three processes side by side, each with its own schema, harness server and browser: landing and steps, PDF drop, solution PDF and the editor workflow. Every part runs once across the two workflows.
+- **Path filters.** `studio-landing.browser.mjs` left the Authored student filter and `pdf-studio.browser.mjs` left the Database filter, since neither runs there now. Database browser suites already starts on every app, library, harness and migration change that starts Authored student browser.
+- **Before, CI medians of five runs on 26 December.** PDF Studio job 7.3 minutes (test step 6.0), Problem Studio job 6.4 (test step 5.4). Simple Studio editor, 6.6, is unchanged and is now the longest Database job.
+- **Checked locally.** On a throwaway PostgreSQL 16 (loopback only) with Chromium: the three lanes side by side in 122 seconds, PDF Studio alone in 94, the default run unchanged in 273, each part passing alone. CI timings are in the pull request.
+- **Not changed.** `ci.yml`, the files in the four enforced manifests (activation, runtime-role, authoring-release, authoring-release-production), app code, schema, migrations, flags. `tests/studio-simple.browser.mjs` is one sequential flow whose later sections use the earlier ones, so it is not split here.
+
 ## Copy pass outside Learn, guides and volumes (26 December 2026)
 
 - **Change.** Removed filler and obvious lines from the in-app guide, the problem page, the rating card, the problem library and the empty Studio drafts list, and rewrote two guide descriptions in plain sentences. Eight strings changed, no layout, logic or route change. The rating popover line "Higher means harder.", the coaching lines and the "Good to know" heading stay as they were, by owner decision.
