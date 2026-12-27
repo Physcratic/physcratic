@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/physcratic/physcratic/blob/main/CONTRIBUTING.md#security-problems
+    about: Please do not open a public issue. Email the address in CONTRIBUTING.md.

@@ -1,0 +1,52 @@
+name: Feature request
+description: Suggest a change or a new feature.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search the open issues first, and read docs/engineering/PRODUCT_DECISIONS.md. It lists what the owner has already decided. A new control, setting or step needs a clear reason.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard or missing today, and who runs into it? A student, an author, a coach or a maintainer.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you suggest
+      description: Describe the change in plain words. A sketch or screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Other options you considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Arena and problem pages
+        - Problem archive and library
+        - Problem Studio and authoring
+        - Learn and guides
+        - Coaching
+        - Accounts and settings
+        - Community
+        - Docs, tests or tooling
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: touches
+    attributes:
+      label: Files you expect to change
+      description: Optional. Say if it touches the database, migrations, lib/security or a pinned file in a PACKAGE_SHA256SUMS manifest. Those need a maintainer's approval first.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Building it
+      options:
+        - label: I would like to build this myself, once a maintainer agrees.

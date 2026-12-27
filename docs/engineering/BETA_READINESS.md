@@ -1,3 +1,11 @@
+## Contributor guide and issue templates (27 December 2026)
+
+- **Change.** `CONTRIBUTING.md` is rewritten for outside contributors: running the site locally, running the tests and the contrast sweep, the pull request steps (fork, draft, merge main, exact-head CI, maintainers merge), what not to touch, and the design and copy rules. The copy rules, problem title rules and rating bands sections are unchanged. `.github/ISSUE_TEMPLATE/` has a bug report form, a feature request form and a config that turns off blank issues and points security reports to email. No labels are set in the forms, so none need to exist.
+- **Removed from the old guide.** The ownership table (every owner was TBD and `CODEOWNERS` is still commented out), the note about migration numbers 0005 and 0006 and PR 27, and the Production paragraph that said main deploys automatically. It now says what `vercel.json` and `CLAUDE.md` say, that a merge does not deploy and a deployment after a merge should be reported.
+- **Left alone.** All four enforced manifests and every file they pin, `migrations/`, `lib/db/schema.ts`, `lib/security/`, `.env` files, the pull request template, `README.md` and `package.json`. Follow-up ideas for those are in the pull request.
+- **Checked.** The four manifests pass on current main, from the folders the guide names. The dev server starts with only `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` and serves the home page, while `/sign-in` returns 500 without PostgreSQL (connection refused), as the guide says. The issue forms parse as YAML. No em dash, en dash or semicolon in the new prose.
+- **Not checked.** The throwaway database steps and the browser suites were not run, and the sweep was not rerun because no page changed. The security email in the guide is the licensing address from `README.md`, and the owner should confirm it.
+
 ## Copy pass outside Learn, guides and volumes (26 December 2026)
 
 - **Change.** Removed filler and obvious lines from the in-app guide, the problem page, the rating card, the problem library and the empty Studio drafts list, and rewrote two guide descriptions in plain sentences. Eight strings changed, no layout, logic or route change. The rating popover line "Higher means harder.", the coaching lines and the "Good to know" heading stay as they were, by owner decision.

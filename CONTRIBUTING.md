@@ -1,44 +1,147 @@
 # Contributing to Physcratic
 
-This guide is for people and for AI tools (Claude Code, Codex, v0). Claude Code also reads [CLAUDE.md](CLAUDE.md), which lists the commands and conventions.
+Physcratic is a physics problem site for olympiad students, and the code is open under the [GNU AGPL v3](LICENSE) (AGPL-3.0-only). Outside contributors are welcome. Small, focused pull requests get reviewed fastest.
 
-## Golden rules
+Your contribution is licensed under the same terms as the rest of the code. The problems, solutions and other educational content follow the notices in [NOTICE.md](NOTICE.md), so do not paste in material you do not have the right to share.
 
-1. Always start from the latest `main`. Run `git fetch origin` first, then branch from `origin/main`.
-2. Never build on an old branch. A `v0/*` branch more than a day behind `main` counts as old. v0 users start a new v0 chat from `main` instead.
-3. One feature per PR. Small PRs get reviewed faster.
-4. Don't edit another area's paths without asking its owner. If your task seems to need them, stop and ask.
-5. Push reviewed changes through a pull request. Merge after exact-head CI passes and the owner explicitly approves the potential Production release. Automatic Git deployments are off, so a merge to `main` does not deploy. The owner redeploys by hand from main's latest commit.
-6. Use direct code review, focused local tests and standard GitHub Actions for verification. Never invoke Daybreak, external review agents or paid review services.
+This guide is for people and for AI tools alike. Claude Code also reads [CLAUDE.md](CLAUDE.md), which lists the same commands and conventions in short form.
 
-## Ownership
+## Before you start
 
-| Area | Paths | Owner |
-| --- | --- | --- |
-| Accounts | `lib/auth*`, `lib/verification-*`, `lib/terms.ts`, `lib/signup-*`, `components/auth-form.tsx`, `components/verification-notice.tsx`, `components/account-nav.tsx`, `app/sign-in`, `app/sign-up`, `app/terms`, `app/api/auth` | TBD |
-| Problem authoring | `app/api/authored-problems/**`, `app/dashboard/author`, `app/dashboard/authored`, `components/authoring/**`, `components/authored/**`, `lib/authored-*`, `lib/problem-authoring*`, `lib/author-media*` | TBD |
-| Practice UI | `components/physics/**`, `components/kokonutui/sidebar.tsx`, `components/kokonutui/content.tsx`, `components/ui/**`, `app/globals.css`, `app/dashboard/problems/[id]/page.tsx`, `app/api/submissions` | TBD |
-| Coaching | `app/coaching`, `components/coaching`, `lib/coaching`, `public/coaching` | TBD |
-| Shared | `lib/db/schema.ts`, `migrations/**`, `package.json`, `pnpm-lock.yaml`, `WORK_STATUS.md`, ESLint config | TBD |
+1. Look for an open issue first. If there is none and the change is more than a small fix, open a feature request and wait for a reply, so you do not build something we cannot take.
+2. Read [docs/engineering/PRODUCT_DECISIONS.md](docs/engineering/PRODUCT_DECISIONS.md). It lists the owner's current product requirements, and it wins over older plans in `docs/`.
+3. Read [What not to touch](#what-not-to-touch) below. A few files are locked on purpose.
 
-Reviewers can be requested automatically per path. See [.github/CODEOWNERS](.github/CODEOWNERS).
+## Run the site locally
 
-## Shared files
+You need Node 22 and pnpm 10 (`corepack enable` gives you the right pnpm).
 
-Shared files are `lib/db/schema.ts`, `migrations/`, `package.json` and `pnpm-lock.yaml`. Any change to them needs a line in the PR description saying what changed and why.
+```bash
+git clone https://github.com/<your-username>/physcratic.git
+cd physcratic
+pnpm install --frozen-lockfile
+```
 
-Before you create a migration, check the open PRs for the next free number. Numbers 0005 and 0006 are taken by PR #27. Two PRs with the same number will conflict.
+Create `.env.local` in the repo root. It is git-ignored, and every `.env*` file must stay out of commits. These two values are enough to start:
+
+```bash
+BETTER_AUTH_SECRET=any-long-random-string-of-32-or-more-characters
+BETTER_AUTH_URL=http://localhost:3000
+```
+
+Then start the dev server and open <http://localhost:3000>.
+
+```bash
+pnpm dev
+```
+
+Without a database the home page loads. Sign in, sign up and anything saved to an account need PostgreSQL, and they fail with a connection error until you give them one. If your change touches accounts, saved attempts or Problem Studio, run a throwaway PostgreSQL (version 18) on your own machine, apply the files in `migrations/` in order plus `migrations/20261031_auth_rate_limit.sql`, and set `DATABASE_URL` to it in `.env.local`. Never point the app or the tests at a real database, and never use real credentials.
+
+The database tests start their own disposable PostgreSQL, in Docker or from local PostgreSQL binaries:
+
+```bash
+pnpm test:db
+```
+
+## Run the tests
+
+Run what matches your change, and let CI run the rest. The steps CI runs are in [.github/workflows/ci.yml](.github/workflows/ci.yml), which is the source of truth.
+
+```bash
+pnpm exec next typegen && pnpm exec tsc --noEmit
+```
+
+```bash
+pnpm lint --max-warnings=0
+```
+
+```bash
+pnpm test
+```
+
+`pnpm test` runs the unit tests in `lib/*.test.ts` and the component tests in `tests/*.test.ts`. To run one file:
+
+```bash
+pnpm exec tsx --conditions=react-server --test lib/<name>.test.ts
+```
+
+Pure logic gets a `node:test` file next to it in `lib/`.
+
+For config, font or dependency changes, also run a production build. It needs network access for the fonts, and these values are only placeholders:
+
+```bash
+BETTER_AUTH_SECRET=ci-build-only-physcratic-synthetic-secret-0000000000000000 BETTER_AUTH_URL=http://localhost:3000 pnpm build
+```
+
+### Browser tests and the contrast sweep
+
+The browser suites are the `tests/*.browser.mjs` files. They drive Chromium with Playwright against a local build, and the workflows in `.github/workflows/` show how CI installs Playwright and starts the server for each suite. Run the suites your change touches.
+
+Every screen you change also has to pass the contrast and size sweep in both themes, signed in and as a guest. With a build running on port 3100 and Playwright installed:
+
+```bash
+BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 SWEEP=1 node tests/solve-contrast.browser.mjs
+```
+
+The comment at the top of that file explains the signed in pass, which needs a throwaway database and a synthetic test user. If you cannot run the sweep, say so in the pull request and a maintainer will run it.
+
+## Pull requests
+
+1. Fork the repository and branch from the latest `main`. Run `git fetch origin` first. A branch more than a day behind `main` counts as old, so start a new one.
+2. One change per pull request. Name the branch `claude/<topic>` for work done with Claude Code, or anything short and clear otherwise. Write commit messages in the conventional style, such as `feat:`, `fix:`, `docs:`, `ci:` or `chore:`.
+3. Open the pull request as a draft. Fill in the [template](.github/pull_request_template.md) and attach screenshots for any UI change, at 375px wide and on desktop.
+4. Merge `main` into your branch if it moves while you work, so CI runs on code that matches what will land.
+5. CI must pass on the exact head commit. Push your fixes, wait for the new run and do not mark the pull request ready until it is green.
+6. Mark the pull request ready for review when CI is green. A maintainer reviews it and merges it. Contributors do not merge their own pull requests, and nobody pushes to `main` directly.
+7. For a change people can see, add a dated section at the top of [docs/engineering/BETA_READINESS.md](docs/engineering/BETA_READINESS.md). Newest entry first, and say what you checked and what you did not. Never put task notes in `WORK_STATUS.md`.
+
+Reviews are direct and by hand, with the standard GitHub Actions for checks. Please do not add paid review services or review bots to the repository.
+
+Merging to `main` does not deploy. Automatic Git deployments are switched off in `vercel.json` and in the Vercel project, and a maintainer deploys by hand. If a deployment ever appears after a merge, tell a maintainer, because automatic deployments may have been turned back on.
+
+## What not to touch
+
+Some files are locked, and some need a maintainer's approval first. If your change seems to need one, stop and open an issue instead.
+
+**The pinned files in the four enforced manifests.** Four `PACKAGE_SHA256SUMS` files list a SHA-256 hash for every file in a reviewed release package, and CI fails if any file no longer matches:
+
+| Manifest | CI checks it from |
+| --- | --- |
+| `scripts/activation/PACKAGE_SHA256SUMS` | the repo root |
+| `scripts/runtime-role/PACKAGE_SHA256SUMS` | the repo root |
+| `scripts/authoring-release/PACKAGE_SHA256SUMS` | inside `scripts/authoring-release` |
+| `scripts/authoring-release-production/PACKAGE_SHA256SUMS` | inside `scripts/authoring-release-production` |
+
+Besides the scripts, SQL and docs in those folders, the activation manifest also pins some app files, among them `components/community/account-settings.tsx`, `lib/community/profile-api.ts` and `.github/workflows/ci.yml`. Open the manifest to see the whole list, and check yours from the right folder:
+
+```bash
+sha256sum -c scripts/activation/PACKAGE_SHA256SUMS
+```
+
+Do not regenerate a hash to make a check pass. A change to a pinned file is a maintainer's decision, and the hash is updated in the same reviewed pull request. Other `PACKAGE_SHA256SUMS` files exist under `scripts/`, but no workflow checks them. Ask before editing anything they list too.
+
+**Database structure.** `migrations/` and `lib/db/schema.ts`. A migration needs a maintainer's go-ahead and the next free number, so ask first. A change to `package.json` or `pnpm-lock.yaml` needs one line in the pull request saying what changed and why.
+
+**Security code.** `lib/security/` (the content security policy and its report handling). Changes there are reviewed separately, so open an issue first.
+
+**Anything outside the code.** Contributors never need Vercel, Neon, the auth, email or Blob settings, real databases, credentials or production data. Do not add environment variables or feature flags without a maintainer asking for one.
 
 ## Quality gates
 
-- CI is green.
-- Run `pnpm build` locally for config, font or dependency changes. It needs network access because `next/font` downloads Inter.
-- Check UI changes at phone widths in a local build or an owner-approved preview.
-- Smoke tests are green, once they exist.
+- CI is green on the exact head.
+- Your UI change is checked at phone widths, in a local build, in dark and light.
+- The sweep above passes for every screen you changed.
+- No new copy or design rule is broken. The tests in `lib/copy-rules.test.ts` catch most of them.
 
-The [PR template](.github/pull_request_template.md) has a checklist for all of this.
+## Design rules
 
-## Size and contrast rules
+- Build UI from the `components/ui` primitives and the theme tokens (`bg-background`, `text-muted-foreground`, `border`). Do not hard-code colours.
+- Dark is the default mode, and light has to work too. Appearance offers six colour themes, each in light and dark. Check yours in more than one.
+- Keep the existing accessibility patterns: `role="status"` and `role="alert"` for live messages, `aria-label` on icon buttons, the skip link and a visible focus ring.
+- Reuse existing patterns, and keep actions and copy simple. Add a control, setting or step only when it serves a clear need. [PRODUCT_DECISIONS.md](docs/engineering/PRODUCT_DECISIONS.md) says more.
+- Text is IBM Plex Sans. The only mono is inside `code` and `kbd`.
+
+### Size and contrast
 
 Every page follows these rules, and `SWEEP=1 node tests/solve-contrast.browser.mjs` checks them at 375, 390, 768 and 1440 in light and dark:
 
@@ -96,6 +199,7 @@ Before and after:
 - A problem's rating shows the number and the band name as two separate parts with a small gap and no glyph between them, such as "2,250" and "Advanced". Its accessible name reads "Rating 2,250, Advanced". An author's estimate shows the same two parts, "~1,200" and "Intermediate (estimate)", and stays a plain number in the existing difficulty field. It never changes a rating, result or contest.
 - Answers: a student writes `ln` for the natural log and `\log_{10}`, `log10` or `log_10` for base 10. A bare `log` is refused with one message, "Write ln for the natural log, or log₁₀ for base 10." This applies to student answers and to a new key written in Problem Studio. A key that was saved earlier keeps reading `log` as `ln`.
 
-## Production
 
-Operator inspection on 28 November 2026 found that main automatically creates Production deployments and assigns custom domains. This supersedes the earlier manual-deployment assumption. Treat merging to main as a potential Production release requiring explicit owner approval. Production database mutations, deployments and purchases still require explicit owner approval. This documentation does not authorize changes to provider settings or feature activation.
+## Security problems
+
+Report a security problem privately by email to [physcratic@gmail.com](mailto:physcratic@gmail.com), not in a public issue. Say what you found and how to reproduce it.
