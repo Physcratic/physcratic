@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { signedInOnAuthPage } from "@/lib/auth-page-session";
 import { googleSignInSettings } from "@/lib/auth-google";
 import { safeReturnTo } from "@/components/account/return-path";
 import { communityProfilesEnabled } from "@/lib/community/profile-route";
@@ -11,6 +11,12 @@ export const metadata: Metadata = { title: "Create account", robots: { index: fa
 export default async function SignUp({ searchParams }: { searchParams: Promise<{ returnTo?: string; google?: string }> }) {
   const query = await searchParams;
   const returnTo = safeReturnTo(query.returnTo);
-  if ((await auth.api.getSession({ headers: await headers() }))?.user) redirect(returnTo);
+  const requestHeaders = await headers();
+  // The auth module, and the database behind it, is loaded only when there is a session cookie to check.
+  const signedIn = await signedInOnAuthPage(requestHeaders.get("cookie"), async () => {
+    const { auth } = await import("@/lib/auth");
+    return auth.api.getSession({ headers: requestHeaders });
+  });
+  if (signedIn) redirect(returnTo);
   return <AuthForm mode="sign-up" returnTo={returnTo} googleEnabled={Boolean(googleSignInSettings())} googleStatus={query.google} publicProfileSignup={communityProfilesEnabled()} />;
 }
