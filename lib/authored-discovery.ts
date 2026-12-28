@@ -2,6 +2,7 @@ import "server-only";
 
 import type { AuthoredDocument } from "./problem-authoring";
 import { physicsTagLabels } from "./physics-taxonomy";
+import { withoutEmphasis } from "./inline-emphasis";
 
 export const authoredSeoEnabled = (env: Record<string, string | undefined> = process.env) =>
   env.VERCEL_ENV === "production" && env.AUTHORED_SEO_ENABLED === "true";
@@ -10,7 +11,8 @@ export const authoredPath = (problemId: string) => `/dashboard/authored/${proble
 
 type Block = AuthoredDocument["context"][number];
 
-const normalize = (text: string) => text.normalize("NFKC").replace(/\s+/gu, " ").trim();
+// Bold and italic marks are left out, so search and the page description get the plain words.
+const normalize = (text: string) => withoutEmphasis(text).normalize("NFKC").replace(/\s+/gu, " ").trim();
 const unsafeText = /<\/?[a-z][^>]*>|[\u0000-\u0008\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/iu;
 const link = /(?:https?:\/\/|www\.)[^\s]+/giu;
 const placeholder = /^(?:test|placeholder|draft|todo|untitled|lorem ipsum|coming soon)[\s.!?]*$/iu;

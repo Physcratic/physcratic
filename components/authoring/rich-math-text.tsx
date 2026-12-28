@@ -9,6 +9,7 @@ import { primeKeyboard } from "@/components/physics/mathfield-touch";
 import { spokenEquation } from "@/lib/equation-spoken";
 import { EquationPlacement } from "@/components/authoring/editor-fields";
 import { EQUATION_LIMIT, KEEP_WITH_TEXT, canKeepWithText, equationAloneAt, keepsWithText, withKeepMark, withoutKeepMark } from "@/lib/lone-equation";
+import { emphasisRuns, encodeEmphasis, type EmphasisRun } from "@/lib/inline-emphasis";
 
 /** The same text and maths spans a text block saves. Nothing new is stored. */
 export type Span = { kind: "text"; text: string } | { kind: "math"; latex: string };
@@ -58,7 +59,10 @@ function fillChip(chip: HTMLElement, latex: string) {
   else chip.removeAttribute("aria-description");
 }
 
-/** Puts the spans into the box. The box always ends with one line break, which the browser needs to show the last line. */
+/**
+ * Puts the spans into the box. The box always ends with one line break, which the browser needs to show the last line. Bold
+ * and italic words go in <b> and <i>, the elements the browser itself uses for Ctrl+B and Ctrl+I.
+ */
 function renderSpans(box: HTMLElement, spans: readonly Span[]) {
   box.replaceChildren();
   for (const span of spans) {
@@ -66,12 +70,40 @@ function renderSpans(box: HTMLElement, spans: readonly Span[]) {
       box.append(makeChip(span.latex, crypto.randomUUID()));
       continue;
     }
-    span.text.split("\n").forEach((line, i) => {
-      if (i > 0) box.append(document.createElement("br"));
-      if (line) box.append(document.createTextNode(line));
-    });
+    for (const run of emphasisRuns(span.text)) {
+      run.text.split("\n").forEach((line, i) => {
+        if (i > 0) box.append(document.createElement("br"));
+        if (!line) return;
+        let node: Node = document.createTextNode(line);
+        if (run.italic) {
+          const em = document.createElement("i");
+          em.append(node);
+          node = em;
+        }
+        if (run.bold) {
+          const strong = document.createElement("b");
+          strong.append(node);
+          node = strong;
+        }
+        box.append(node);
+      });
+    }
   }
   box.append(document.createElement("br"));
+}
+
+/** Whether an element in the box turns bold or italic on or off for the words inside it. Undefined leaves it as it was. */
+function elementEmphasis(el: HTMLElement): { bold?: boolean; italic?: boolean } {
+  const out: { bold?: boolean; italic?: boolean } = {};
+  if (el.tagName === "B" || el.tagName === "STRONG") out.bold = true;
+  if (el.tagName === "I" || el.tagName === "EM") out.italic = true;
+  const weight = el.style.fontWeight;
+  if (weight === "bold" || weight === "bolder" || Number(weight) >= 600) out.bold = true;
+  else if (weight === "normal" || weight === "lighter" || (weight && Number(weight) < 600)) out.bold = false;
+  const style = el.style.fontStyle;
+  if (style === "italic" || style === "oblique") out.italic = true;
+  else if (style === "normal") out.italic = false;
+  return out;
 }
 
 /**
@@ -80,18 +112,27 @@ function renderSpans(box: HTMLElement, spans: readonly Span[]) {
  */
 export function boxToSpans(box: HTMLElement, keep?: HTMLElement): Span[] {
   const out: Span[] = [];
-  let text = "";
+  let runs: EmphasisRun[] = [];
+  let length = 0;
+  let bold = false;
+  let italic = false;
+  const add = (piece: string, plain = false) => {
+    if (!piece) return;
+    runs.push({ text: piece, bold: !plain && bold, italic: !plain && italic });
+    length += piece.length;
+  };
   const flush = () => {
-    if (text) out.push({ kind: "text", text });
-    text = "";
+    if (length) out.push({ kind: "text", text: encodeEmphasis(runs) });
+    runs = [];
+    length = 0;
   };
   const walk = (parent: Node) => {
     const children = Array.from(parent.childNodes);
     children.forEach((node, i) => {
       if (node.nodeType === Node.TEXT_NODE) {
-        text += (node.nodeValue ?? "").replace(/ /g, " ").replace(/​/g, "");
+        add((node.nodeValue ?? "").replace(/ /g, " ").replace(/​/g, ""));
       } else if (node instanceof HTMLBRElement) {
-        if (!(parent === box && i === children.length - 1)) text += "\n";
+        if (!(parent === box && i === children.length - 1)) add("\n", true);
       } else if (node instanceof HTMLElement) {
         if (node.dataset.mathId !== undefined) {
           const latex = node.dataset.latex ?? "";
@@ -100,8 +141,13 @@ export function boxToSpans(box: HTMLElement, keep?: HTMLElement): Span[] {
             out.push({ kind: "math", latex });
           }
         } else {
-          if ((node.tagName === "DIV" || node.tagName === "P") && (text || out.length)) text += "\n";
+          if ((node.tagName === "DIV" || node.tagName === "P") && (length || out.length)) add("\n", true);
+          const was = { bold, italic };
+          const set = elementEmphasis(node);
+          bold = set.bold ?? bold;
+          italic = set.italic ?? italic;
           walk(node);
+          ({ bold, italic } = was);
         }
       }
     });
@@ -259,6 +305,11 @@ export function RichMathText({
     const el = box.current;
     if (!el) return;
     const onBeforeInput = (event: InputEvent) => {
+      // Bold and italic are kept. Other formatting, such as Ctrl+U, would show here and then be lost, so the box refuses it.
+      if (event.inputType.startsWith("format") && event.inputType !== "formatBold" && event.inputType !== "formatItalic") {
+        event.preventDefault();
+        return;
+      }
       if (event.inputType !== "insertText" || event.data !== "$" || event.isComposing) return;
       // Over a selection the browser types the $ in place of it, so Ctrl+Z gives the text back.
       if (!collapsedInBox()) return;
@@ -488,9 +539,6 @@ export function RichMathText({
           onBlur={emit}
           // Start loading the maths field now, so tapping an equation can open it and the keyboard at once.
           onFocus={() => void import("mathlive")}
-          onBeforeInput={(e) => {
-            if ((e.nativeEvent as InputEvent).inputType?.startsWith("format")) e.preventDefault();
-          }}
           onKeyDown={(e) => {
             if ((e.key === "$" && collapsedInBox()) || (e.altKey && e.code === "Equal")) {
               e.preventDefault();

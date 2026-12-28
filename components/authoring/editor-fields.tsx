@@ -6,6 +6,7 @@ import {
   useEffect,
   cloneElement,
   isValidElement,
+  Fragment,
   type ReactNode,
 } from "react";
 import katex from "katex";
@@ -13,6 +14,7 @@ import { AlignCenter, AlignLeft, ArrowDown, Check, ArrowUp, BookOpen, Lightbulb,
 import { Button } from "@/components/ui/button";
 import { TextareaPad } from "@/components/physics/math-pad";
 import { dollarInsertedAt, splitForEquation, textAfter, undoDollar, type DollarSpan } from "@/lib/studio-dollar";
+import { editEmphasis, emphasisRuns, hasEmphasis, splitEmphasis, withoutEmphasis } from "@/lib/inline-emphasis";
 import {
   moveItem,
   newBlock,
@@ -117,6 +119,22 @@ export function MathPreview({
     />
   );
 }
+
+/**
+ * Bold and italic words of a stored text, as <strong> and <em>. The words are React text children, never HTML, and nothing but
+ * bold and italic is read from the text. Text with no marks never comes here, so it renders exactly as before.
+ */
+function EmphasisText({ text }: { text: string }) {
+  return (
+    <>
+      {emphasisRuns(text).map((run, i) => {
+        const inner = run.italic ? <em>{run.text}</em> : run.text;
+        return run.bold ? <strong key={i}>{inner}</strong> : <Fragment key={i}>{inner}</Fragment>;
+      })}
+    </>
+  );
+}
+
 /**
  * A community text block as readers see it. An equation alone on its line is centred and large, like a display equation on an
  * Arena problem, and the text around it stays a paragraph. A block with no such line is the same paragraph as before.
@@ -134,7 +152,7 @@ export function MathTextBlock({
     <p key={key} className={className}>
       {run.map((s, i) =>
         s.kind === "text" ? (
-          <span key={i}>{s.text}</span>
+          <span key={i}>{hasEmphasis(s.text) ? <EmphasisText text={s.text} /> : s.text}</span>
         ) : (
           <MathPreview key={i} latex={s.latex} inline keyboardScrollable={keyboardScrollable} />
         ),
@@ -512,13 +530,14 @@ export function BlocksEditor({
                           id={id}
                           className={inputClass}
                           rows={3}
-                          value={span.text}
+                          // Bold and italic from the Simple text box are kept but not shown here, so the box holds only the words.
+                          value={withoutEmphasis(span.text)}
                           maxLength={12000}
                           data-span={`${block.id}:${si}`}
                           onChange={(e) => {
                             // A $ typed at a caret opens an equation, read from the change so phone keyboards count too. A $ that
                             // replaced a selection changes the length by less than one, so it stays a $ and Ctrl+Z gives the text back.
-                            const at = dollarInsertedAt(span.text, e.target.value);
+                            const at = dollarInsertedAt(withoutEmphasis(span.text), e.target.value);
                             if (at >= 0 && !(e.nativeEvent as InputEvent).isComposing && openEquation(block, si, at)) return;
                             onChange(
                               blocks.map((b) =>
@@ -529,7 +548,7 @@ export function BlocksEditor({
                                         i === si
                                           ? {
                                               kind: "text",
-                                              text: e.target.value,
+                                              text: editEmphasis(span.text, e.target.value),
                                             }
                                           : s,
                                       ),
@@ -547,11 +566,12 @@ export function BlocksEditor({
                           aria-label={`Insert equation in ${label} text ${index + 1}`}
                           onClick={() => {
                             const el = document.getElementById(id) as HTMLTextAreaElement | null;
-                            const at = el?.selectionStart ?? span.text.length;
+                            const at = el?.selectionStart ?? withoutEmphasis(span.text).length;
+                            const [before, after] = splitEmphasis(span.text, at);
                             const insert = [
-                              { kind: "text" as const, text: span.text.slice(0, at) },
+                              { kind: "text" as const, text: before },
                               { kind: "math" as const, latex: "" },
-                              { kind: "text" as const, text: span.text.slice(at) },
+                              { kind: "text" as const, text: after },
                             ].filter((s2) => s2.kind === "math" || s2.text);
                             onChange(
                               blocks.map((b) =>
