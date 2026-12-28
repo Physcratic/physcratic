@@ -1,3 +1,14 @@
+## One header and problem cards for the archive pages (28 December 2026)
+
+- **Why.** The owner reported the "Olympiad problem archive" title clipped under the Christmas lights, and a top of plain underlined links with no order.
+- **Lights.** They hang 24px below the bar, but on phones the shared dashboard layout started its content 20px below it. It now starts 32px below at phone widths, in every theme, on every page that uses the layout (`components/kokonutui/layout.tsx`). Wider screens already had 32px or 40px.
+- **Header.** `components/problems/archive-header.tsx` is shared by the archive, olympiad and year pages: breadcrumb, title, one line with the problem count, an olympiad switcher, and "Search and filter the problem library" as an outline button. The switcher has an "All" segment for the whole archive, so the archive page has a marked segment too.
+- **Years.** Chips that wrap from 640px and scroll sideways in their own row on phones (`year-chips.tsx`). On the archive and olympiad pages they jump to the year. On a year page they open other years, and the current one is marked and brought into view.
+- **Cards.** The year table and the olympiad list of years are gone. Both pages use the existing archive cards, grouped by year, newest first. Year headings are headings, with a small "All IPhO 2026 problems" link beside them that keeps every year page linked. Cards go to two columns from 1440px, not 1280px, because at 1280px tag words broke in the middle. This applies to the archive page too.
+- **Not on the new pages.** The table's topic links and its answer checker column. Topics show as tags, and a year page's intro says how many problems have an answer checker.
+- **SEO unchanged.** Titles, descriptions, canonicals, structured data, sitemap, `llms-full.txt` and "More from this year". The old year fragments on the archive page still work.
+- **Checked.** Typecheck, lint, server tests, UI tests, build, `tests/archive.browser.mjs` (now also covers the olympiad and year pages, the jumps and the space under the lights), all three pages in seven colours, light and dark, at 375, 768 and 1280, and the guest sweep: every guest page in Christmas, the three archive pages in the other six colours. 0 failures, lowest text 4.63:1, lowest border 3.10:1. Screenshots are in `docs/engineering/evidence/archive-header`.
+- **Not checked.** The signed in sweep, real phones and screen readers. No pinned file, `ci.yml`, schema or flag change.
 ## Studio browser suites without the repeated checks (27 December 2026)
 
 - **Why.** PR 583 found that the PDF Studio job (Authored student browser) and the Problem Studio job (Database browser suites) both ran the same four parts of `tests/problem-authoring.browser.mjs` before their own part: Studio landing, steps, solution PDF and PDF drop, about 4.8 minutes each time.
