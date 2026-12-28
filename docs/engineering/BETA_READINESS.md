@@ -1,3 +1,9 @@
+## Malaysia national guide rebuilt from official sources (27 December 2026)
+
+- **Change.** `lib/learn/guides/ofm-malaysia-ipho.ts` is rewritten from the AMISO OFM pages and the IPhO site only. The Instagram poster, the UTAR document and the DISTED report are gone, along with the 29 November 2025 round details that only they carried. The calendar now lists IPhO 2027 as Hungary, as the IPhO site's future table gives it, with city and dates not decided yet. Still `published: false` and `reviewedBy: null`. No names.
+- **Notes.** Every source and every unconfirmed item is in `docs/engineering/national-guides/ofm-malaysia-ipho-notes.md`.
+- **Tests.** Learn, copy and national guide tests run locally. Full CI runs on the pull request.
+- **Not checked.** The sweep, since the guide is unpublished and has no reachable page.
 ## One header and problem cards for the archive pages (28 December 2026)
 
 - **Why.** The owner reported the "Olympiad problem archive" title clipped under the Christmas lights, and a top of plain underlined links with no order.
