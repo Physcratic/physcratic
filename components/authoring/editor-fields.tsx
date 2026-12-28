@@ -452,7 +452,7 @@ export function BlocksEditor({
           </p>
         )}
         <span className="text-xs text-muted-foreground">
-          {blocks.length} blocks
+          {blocks.length} {blocks.length === 1 ? "block" : "blocks"}
         </span>
       </div>
       {tone === "hint" && <p id={helpId} className="text-sm text-muted-foreground">Students will see these hints.</p>}
