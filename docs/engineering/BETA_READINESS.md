@@ -1,3 +1,15 @@
+## One header and problem cards for the archive pages (28 December 2026)
+
+- **Why.** The owner reported the "Olympiad problem archive" title clipped under the Christmas lights, and a top of plain underlined links with no order.
+- **Lights.** They hang 24px below the bar, but on phones the shared dashboard layout started its content 20px below it. It now starts 32px below at phone widths, in every theme, on every page that uses the layout (`components/kokonutui/layout.tsx`). Wider screens already had 32px or 40px.
+- **Header.** `components/problems/archive-header.tsx` is shared by the archive, olympiad and year pages: breadcrumb, title, one line with the problem count, an olympiad switcher, and "Search and filter the problem library" as an outline button. The switcher has an "All" segment for the whole archive, so the archive page has a marked segment too.
+- **Years.** Chips that wrap from 640px and scroll sideways in their own row on phones (`year-chips.tsx`). On the archive and olympiad pages they jump to the year. On a year page they open other years, and the current one is marked and brought into view.
+- **Cards.** The year table and the olympiad list of years are gone. Both pages use the existing archive cards, grouped by year, newest first. Year headings are headings, with a small "All IPhO 2026 problems" link beside them that keeps every year page linked. Cards go to two columns from 1440px, not 1280px, because at 1280px tag words broke in the middle. This applies to the archive page too.
+- **Not on the new pages.** The table's topic links and its answer checker column. Topics show as tags, and a year page's intro says how many problems have an answer checker.
+- **SEO unchanged.** Titles, descriptions, canonicals, structured data, sitemap, `llms-full.txt` and "More from this year". The old year fragments on the archive page still work.
+- **Checked.** Typecheck, lint, server tests, UI tests, build, `tests/archive.browser.mjs` (now also covers the olympiad and year pages, the jumps and the space under the lights), all three pages in seven colours, light and dark, at 375, 768 and 1280, and the guest sweep: every guest page in Christmas, the three archive pages in the other six colours. 0 failures, lowest text 4.63:1, lowest border 3.10:1. Screenshots are in `docs/engineering/evidence/archive-header`.
+- **Not checked.** The signed in sweep, real phones and screen readers. No pinned file, `ci.yml`, schema or flag change.
+
 ## Sign in without a database call, steady problem library (27 December 2026)
 
 - **Why.** Neon hit its quota on 22 to 24 December and the failing calls came from `/sign-in` and `/sign-up`, which looked up the session on every render to send a signed-in visitor on. Most visitors to those pages have no session cookie, so the lookup could never find one.
@@ -6,6 +18,15 @@
 - **Problem library layout shift.** On `/problems` the prerendered page holds a one-line fallback where the library goes, so the directory below ("Browse by topic or source") was on screen until the library arrived and pushed it down. With JavaScript on, the fallback line now has a minimum height of one screen (`[@media(scripting:enabled)]:min-h-[100svh]`), so nothing on screen moves. Without JavaScript the page is unchanged. CLS before and after: 1440 px 0.208 to 0.004, 768 px 0.300 to 0.002, 390 px 0.296 to 0, 375 px 0.295 to 0. Text and pixels were identical before and after with JavaScript off and once loaded, and the page heights matched (1033 and 8002 px).
 - **Math editor, not changed.** MathLive already loads in its own chunk after the page. Loading it only when the answer field is used would change what the field looks like before that (the plain text box in place of the maths field and its hint), and the answer suites wait for the maths field before any input. With MathLive blocked, TBT on `/dashboard/problems/ipho-2025-t1` fell from about 3,000 to 1,800 ms at 1440 px and from 2,500 to 1,800 ms at 390 px, and on an Arena problem from 1,150 to 840 ms. That gain would need a visible change, so it is left for a separate decision. Loading it when the field comes near the screen would help phones only, where the field starts below the fold.
 - **Checks.** Typecheck, lint, server tests (2112, 0 failed), UI tests (609, 0 failed), CSP tests, the auth errors, auth spacing and verified notice suites, public library (two runs), public home, library tags, header and tablet, answer undo, tour phone tap, changelog, contest session and the guest sweep.
+
+## Studio browser suites without the repeated checks (27 December 2026)
+
+- **Why.** PR 583 found that the PDF Studio job (Authored student browser) and the Problem Studio job (Database browser suites) both ran the same four parts of `tests/problem-authoring.browser.mjs` before their own part: Studio landing, steps, solution PDF and PDF drop, about 4.8 minutes each time.
+- **Change.** `PROBLEM_AUTHORING_PARTS` picks parts of that script (landing, steps, solution-pdf, pdf-drop, pdf-studio, editor), and an unknown name fails at once. Without it the script runs as before, `PDF_STUDIO_ONLY=1` included. The PDF Studio job now runs only `pdf-studio`. The Problem Studio job runs the other five in three processes side by side, each with its own schema, harness server and browser: landing and steps, PDF drop, solution PDF and the editor workflow. Every part runs once across the two workflows.
+- **Path filters.** `studio-landing.browser.mjs` left the Authored student filter and `pdf-studio.browser.mjs` left the Database filter, since neither runs there now. Database browser suites already starts on every app, library, harness and migration change that starts Authored student browser.
+- **Before, CI medians of five runs on 26 December.** PDF Studio job 7.3 minutes (test step 6.0), Problem Studio job 6.4 (test step 5.4). Simple Studio editor, 6.6, is unchanged and is now the longest Database job.
+- **Checked locally.** On a throwaway PostgreSQL 16 (loopback only) with Chromium: the three lanes side by side in 122 seconds, PDF Studio alone in 94, the default run unchanged in 273, each part passing alone. CI timings are in the pull request.
+- **Not changed.** `ci.yml`, the files in the four enforced manifests (activation, runtime-role, authoring-release, authoring-release-production), app code, schema, migrations, flags. `tests/studio-simple.browser.mjs` is one sequential flow whose later sections use the earlier ones, so it is not split here.
 
 ## Site performance, first pass (26 December 2026)
 
@@ -44,6 +65,7 @@
 - **After merging main.** Typecheck, lint, server tests (2059 pass, 0 fail, 49 skipped), UI tests (608 pass, 0 fail), the build (`/` and `/dashboard` still 202 kB first load), the Open Graph check, the CSP unit tests, the public library suite three times, the browser suites listed above and the guest sweep (0 failures, lowest text 4.65:1, lowest border 3.14:1), all passing.
 - **Not checked.** The signed in sweep and the signed in Lobby (no database here). Field Web Vitals, because Speed Insights is off. Nothing on Vercel was changed.
 - **Pinned files.** No file in the four enforced manifests and no `ci.yml`, schema, migration, flag or environment change. `package.json` and `pnpm-lock.yaml` change only by the four removals.
+
 ## Robots allow list and eight national guide drafts (26 December 2026)
 
 - **Robots.** `app/robots.ts` no longer names GPTBot or ClaudeBot, because Cloudflare's managed block on the live site tells AI training crawlers to stay out and the owner keeps that block. ChatGPT-User, Claude-SearchBot and Claude-User are now named next to OAI-SearchBot, Googlebot, Bingbot and PerplexityBot. A test puts Cloudflare's block above ours, as on the live site, and checks that no crawler is named in both, the training crawlers are blocked and the rest are allowed.

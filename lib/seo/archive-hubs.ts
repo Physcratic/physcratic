@@ -103,11 +103,15 @@ export function yearHubCopy(competition: ArchiveCompetition, year: number) {
   return { title: `${head}${checkers > 0 ? " with answer checker" : ""}`, description };
 }
 
+export const archiveCrumbs: readonly Crumb[] = [
+  { name: "Physcratic", path: "/" },
+  { name: "Problems", path: "/problems" },
+  { name: "Archive", path: "/problems/archive" },
+];
+
 export function competitionHubCrumbs(competition: ArchiveCompetition): Crumb[] {
   return [
-    { name: "Physcratic", path: "/" },
-    { name: "Problems", path: "/problems" },
-    { name: "Archive", path: "/problems/archive" },
+    ...archiveCrumbs,
     { name: competition.code, path: competitionHubPath(competition) },
   ];
 }

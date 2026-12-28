@@ -25,7 +25,6 @@ on:
       - 'tests/community-achievements.browser.mjs'
       - 'tests/community-verification.browser.mjs'
       - 'tests/pdf-drop.browser.mjs'
-      - 'tests/pdf-studio.browser.mjs'
       - 'tests/personal-completions.browser.mjs'
       - 'tests/problem-authoring.browser.mjs'
       - 'tests/solution-pdf-studio.browser.mjs'
@@ -169,10 +168,19 @@ jobs:
             mkdir -p ~/browser-debs
             cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
           fi
-      - name: Problem Studio, all steps, failed card picture upload, publish and student view
+      - name: Problem Studio, all steps, failed card picture upload, publish and student view, in three lanes
+        shell: bash
         run: |
           PGPASSWORD=local-test-only psql -h 127.0.0.1 -U postgres -d postgres -c "DROP DATABASE IF EXISTS physcratic_authoring_test WITH (FORCE)" -c "CREATE DATABASE physcratic_authoring_test"
-          node --require ./tests/server-only-register.cjs --import tsx tests/problem-authoring.browser.mjs
+          # Each lane is its own process with its own schema, harness server and browser. PDF Studio runs once, in
+          # authored-student-browser.yml. Together the two cover every part of tests/problem-authoring.browser.mjs once.
+          lane() { ( set -o pipefail; PROBLEM_AUTHORING_PARTS="$2" node --require ./tests/server-only-register.cjs --import tsx tests/problem-authoring.browser.mjs 2>&1 | sed -u "s/^/[$1] /" ) & pids+=("$!"); }
+          pids=(); code=0
+          lane landing-steps landing,steps
+          lane pdf-drop pdf-drop
+          lane solution-pdf-editor solution-pdf,editor
+          for pid in "${pids[@]}"; do wait "$pid" || code=1; done
+          exit "$code"
 
   studio-simple:
     name: Simple Studio editor
