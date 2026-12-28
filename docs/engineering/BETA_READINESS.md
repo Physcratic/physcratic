@@ -9,6 +9,22 @@
 - **SEO unchanged.** Titles, descriptions, canonicals, structured data, sitemap, `llms-full.txt` and "More from this year". The old year fragments on the archive page still work.
 - **Checked.** Typecheck, lint, server tests, UI tests, build, `tests/archive.browser.mjs` (now also covers the olympiad and year pages, the jumps and the space under the lights), all three pages in seven colours, light and dark, at 375, 768 and 1280, and the guest sweep: every guest page in Christmas, the three archive pages in the other six colours. 0 failures, lowest text 4.63:1, lowest border 3.10:1. Screenshots are in `docs/engineering/evidence/archive-header`.
 - **Not checked.** The signed in sweep, real phones and screen readers. No pinned file, `ci.yml`, schema or flag change.
+## Studio browser suites without the repeated checks (27 December 2026)
+
+- **Why.** PR 583 found that the PDF Studio job (Authored student browser) and the Problem Studio job (Database browser suites) both ran the same four parts of `tests/problem-authoring.browser.mjs` before their own part: Studio landing, steps, solution PDF and PDF drop, about 4.8 minutes each time.
+- **Change.** `PROBLEM_AUTHORING_PARTS` picks parts of that script (landing, steps, solution-pdf, pdf-drop, pdf-studio, editor), and an unknown name fails at once. Without it the script runs as before, `PDF_STUDIO_ONLY=1` included. The PDF Studio job now runs only `pdf-studio`. The Problem Studio job runs the other five in three processes side by side, each with its own schema, harness server and browser: landing and steps, PDF drop, solution PDF and the editor workflow. Every part runs once across the two workflows.
+- **Path filters.** `studio-landing.browser.mjs` left the Authored student filter and `pdf-studio.browser.mjs` left the Database filter, since neither runs there now. Database browser suites already starts on every app, library, harness and migration change that starts Authored student browser.
+- **Before, CI medians of five runs on 26 December.** PDF Studio job 7.3 minutes (test step 6.0), Problem Studio job 6.4 (test step 5.4). Simple Studio editor, 6.6, is unchanged and is now the longest Database job.
+- **Checked locally.** On a throwaway PostgreSQL 16 (loopback only) with Chromium: the three lanes side by side in 122 seconds, PDF Studio alone in 94, the default run unchanged in 273, each part passing alone. CI timings are in the pull request.
+- **Not changed.** `ci.yml`, the files in the four enforced manifests (activation, runtime-role, authoring-release, authoring-release-production), app code, schema, migrations, flags. `tests/studio-simple.browser.mjs` is one sequential flow whose later sections use the earlier ones, so it is not split here.
+## Robots allow list and eight national guide drafts (26 December 2026)
+
+- **Robots.** `app/robots.ts` no longer names GPTBot or ClaudeBot, because Cloudflare's managed block on the live site tells AI training crawlers to stay out and the owner keeps that block. ChatGPT-User, Claude-SearchBot and Claude-User are now named next to OAI-SearchBot, Googlebot, Bingbot and PerplexityBot. A test puts Cloudflare's block above ours, as on the live site, and checks that no crawler is named in both, the training crawlers are blocked and the rest are allowed.
+- **Guides.** Edits after checking the sources on 26 December. UK: the missing solutions are for the booklet, not Round 2. Indonesia: 2026 medal counts. Thailand: the March 2027 contest leads to the 2028 team on IPST's timetable. Australia: online exam and Saudi Arabia for 2027. Canada: 2025 medals confirmed and the eligibility wording from CAP. Bangladesh: passed dates, home page cited for the rules, an unclear notice removed. Singapore: SPhO 2026 dates and format from the notices, and SPOT without the entry rules we could not find. India matched its sources, so only the dates the sources were opened changed.
+- **Unchanged.** Every guide is still `published: false` with `reviewedBy: null`. The Malaysia and US drafts were not touched.
+- **To do.** The robots change shows on the live site only after the owner deploys, and Cloudflare can keep the old file for up to 4 hours.
+- **Not done.** No flag, database, setting or deployment was touched.
+
 
 ## Copy pass outside Learn, guides and volumes (26 December 2026)
 
