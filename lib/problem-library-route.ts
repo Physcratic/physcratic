@@ -17,18 +17,33 @@ export function parseLibraryFilters(params: Params) {
     competition: (params.get("competition") ?? "").slice(0, 100),
     difficulty: difficulty === "unrated" || bandFilterIds.includes(difficulty) ? difficulty : "all",
     exercise: (params.get("exercise") ?? "").slice(0, 100),
+    page: parseLibraryPage(params.get("page")),
   };
 }
 
-type FilterKey = "collection" | "q" | "tag" | "difficulty" | "competition" | "exercise";
+/** The Arena list page, counted from 1. Anything that is not a whole number from 1 to 999 is page 1. */
+export function parseLibraryPage(value: string | null): number {
+  if (!value || !/^[1-9]\d{0,2}$/.test(value)) return 1;
+  return Number(value);
+}
 
-/** Keep the current route, unrelated parameters and fragment. A tag replaces the sidebar's topic. */
+type FilterKey = "collection" | "q" | "tag" | "difficulty" | "competition" | "exercise" | "page";
+
+/**
+ * Keep the current route, unrelated parameters and fragment. A tag replaces the sidebar's topic. Any filter change goes
+ * back to the first page. Page 1 has no page parameter, so the first page keeps its clean URL.
+ */
 export function libraryFilterHref(href: string, changes: Partial<Record<FilterKey, string>>) {
   const url = new URL(href);
+  const before = new URLSearchParams(url.searchParams);
+  before.delete("page");
   if ("tag" in changes) url.searchParams.delete("topic");
   for (const [key, value] of Object.entries(changes)) {
-    if (!value || ((key === "tag" || key === "difficulty") && value === "all")) url.searchParams.delete(key);
-    else url.searchParams.set(key, value);
+    if (!value || ((key === "tag" || key === "difficulty") && value === "all") || (key === "page" && parseLibraryPage(value) === 1)) url.searchParams.delete(key);
+    else url.searchParams.set(key, key === "page" ? String(parseLibraryPage(value)) : value);
   }
+  const after = new URLSearchParams(url.searchParams);
+  after.delete("page");
+  if (after.toString() !== before.toString()) url.searchParams.delete("page");
   return `${url.pathname}${url.search}${url.hash}`;
 }

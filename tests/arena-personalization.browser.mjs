@@ -20,6 +20,13 @@ async function noPrevious(page) {
   assert.equal(await prev(page).isDisabled(),true);
 }
 
+// The Arena list keeps its page in the URL, so a return lands on the same page, and Previous is open.
+async function onPage(page, number) {
+  await page.waitForFunction(n=>new URL(location.href).searchParams.get("page")===String(n),number);
+  await prev(page).waitFor();
+  await page.waitForFunction(()=>[...document.querySelectorAll("#arena-results nav button")].find(b=>b.textContent==="Previous page")?.disabled===false);
+}
+
 export async function verifyArenaPersonalization({ origin, pool, open, users, switchSession, toggle, screenshots, AxeBuilder, authoredId }) {
   const { a, b, anotherA, unverified } = users;
   // Clear the history population from the Phase 2 browser check before testing catalogue order.
@@ -44,9 +51,11 @@ export async function verifyArenaPersonalization({ origin, pool, open, users, sw
     const keys = () => cards(page).evaluateAll(nodes=>nodes.map(n=>n.getAttribute("data-problem-card")));
     let tail = await keys();
     const seen = [...tail];
+    let pageNumber = 1;
     while (await completed(page,target).count() === 0) {
       assert.ok(seen.length < 500, "The marked problem never appeared.");
       await next(page).click();
+      pageNumber++;
       await page.waitForFunction(key=>document.querySelector("#arena-results [data-problem-card]")?.getAttribute("data-problem-card")!==key,tail[0]);
       tail = await keys();
       seen.push(...tail);
@@ -58,7 +67,7 @@ export async function verifyArenaPersonalization({ origin, pool, open, users, sw
     // The real authored attempt predates republication. Its indicator is still independent of the mark.
     await card(page,`authored:${authoredId}`).getByText("Saved attempt",{exact:true}).waitFor();
 
-    // Mark an unfinished second-page problem from its real reader, then return to a restarted collection.
+    // Mark an unfinished problem on this page from its real reader, then return to the same page, reloaded.
     const candidate = cards(page).filter({hasNotText:"Marked complete"}).first();
     const key = await candidate.getAttribute("data-problem-card");
     assert.ok(key?.startsWith("arena:"));
@@ -69,7 +78,8 @@ export async function verifyArenaPersonalization({ origin, pool, open, users, sw
     await toggle(page,false);
     await page.goBack();
     await cards(page).first().waitFor();
-    await noPrevious(page);
+    assert.ok(pageNumber > 1);
+    await onPage(page,pageNumber);
 
     // An exact title search still finds the marked problem and retains a working reader link.
     await search(page).fill(title);
@@ -95,8 +105,9 @@ export async function verifyArenaPersonalization({ origin, pool, open, users, sw
       const stale = page.waitForResponse(r=>getCollection(r)&&r.status()===409);
       await next(page).click();
       assert.deepEqual(await (await stale).json(),{code:"COMPLETION_ORDER_CHANGED"});
+      // The stale cursor is dropped and page 2 is reached again from fresh cursors.
       await cards(page).first().waitFor();
-      await noPrevious(page);
+      await onPage(page,2);
       assert.notEqual(await cards(page).first().getAttribute("data-problem-card"),first);
     } finally { await other.context.close(); }
 
@@ -145,7 +156,7 @@ export async function verifyArenaPersonalization({ origin, pool, open, users, sw
     assert.equal(await completed(page,target).count(),0);
     try { assert.equal((await changeTarget(true)).status(),200); }
     finally { await freshA.context.close(); }
-    console.log("PASS Arena reader round trip, attempted and completed, exact search, stale restart and delayed A to B to A");
+    console.log("PASS Arena reader round trip on the same page, attempted and completed, exact search, stale cursor restart and delayed A to B to A");
   } finally { await context.close(); }
 
   for (const [cookie, status] of [[undefined,undefined],[unverified,"active"]]) {
