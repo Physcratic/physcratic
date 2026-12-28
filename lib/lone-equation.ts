@@ -89,7 +89,8 @@ export function equationAloneAt(spans: readonly InlineSpan[], index: number): bo
   return isAloneOnLine(splitLines(spans)[found] ?? []);
 }
 
-function joinLines(lines: readonly InlineSpan[][]): InlineSpan[] {
+/** The spans of the lines joined back with "\n". The opposite of splitLines. */
+export function joinLines(lines: readonly InlineSpan[][]): InlineSpan[] {
   const out: InlineSpan[] = [];
   const pushText = (text: string) => {
     const last = out[out.length - 1];
