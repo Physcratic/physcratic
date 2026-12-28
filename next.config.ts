@@ -10,6 +10,11 @@ const cspOptions = {
 };
 const contentSecurityPolicy = buildCsp(cspOptions);
 
+const submissionSources = [
+  "./public/corpus/problems/*.json",
+  "./public/corpus/english-problems/*.json",
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Render metadata in <head> for every user agent (incl. AI crawlers and link unfurlers).
@@ -21,8 +26,17 @@ const nextConfig: NextConfig = {
     // Metadata routes read this logo from disk. Public/CDN assets are not otherwise
     // guaranteed to be traced into their functions. No corpus statements are needed.
     "/**/opengraph-image": ["./public/logo-mark-transparent.png"],
-    "/api/submissions": ["./public/corpus/problems/*.json"],
-    "/api/submission-info/*": ["./public/corpus/problems/*.json"],
+    "/api/submissions": submissionSources,
+    "/api/submission-info/*": submissionSources,
+  },
+  outputFileTracingExcludes: {
+    // PDFs are fetched by URL from public. Dynamic catalogue paths must not
+    // cause Next to copy those CDN assets into each server function.
+    "/**": ["./public/**/*.pdf"],
+    // Submission routes hash the source JSON. Only the archive reader needs
+    // the rendered statement pages on disk to check image availability.
+    "/api/submissions": ["./public/corpus/documents/**/*"],
+    "/api/submission-info/*": ["./public/corpus/documents/**/*"],
   },
   async redirects() {
     return legacyPracticeRedirects();

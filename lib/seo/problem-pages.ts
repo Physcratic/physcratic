@@ -74,7 +74,7 @@ export interface PdfStatement {
 }
 
 export function pdfStatement(problem: CatalogProblem): PdfStatement {
-  const file = path.join(process.cwd(), "public", problem.importPath);
+  const file = path.join(process.cwd(), "public/corpus", problem.importPath.slice("/corpus/".length));
   const parsed = JSON.parse(readFileSync(file, "utf8")) as {
     importedOn?: string;
     statement: {
