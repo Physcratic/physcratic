@@ -11,7 +11,7 @@ import { shortcutsFor } from "./math-typing";
 import { ConversionUndo, convertPlainNames, keptAtCaret, type ConvertibleField, type KeptRun } from "./mathfield-convert";
 import { LatexAnswerPreview } from "./latex-answer-preview";
 import { applyMathfieldTheme } from "./mathfield-theme";
-import { backspaceBracket, typeBracket, type TextEdit } from "@/lib/bracket-pairs";
+import { backspaceBracket, leftBracket, typeBracket, type TextEdit } from "@/lib/bracket-pairs";
 
 /** The pair an opening bracket key puts in the maths field, as LaTeX. */
 const MATHLIVE_FENCES: Readonly<Record<string, readonly [string, string]>> = { "(": ["(", ")"], "[": ["\\lbrack", "\\rbrack"], "{": ["\\lbrace", "\\rbrace"] };
@@ -290,6 +290,23 @@ export function MathAnswerField({
             true,
           );
         }
+        // MathLive moves the caret out of the group it is in when Space is pressed, which is how it leaves a power or an index.
+        // Inside brackets that left the rest of the typing outside them, so "(n-1 n)" became (n-1)n) with a stray bracket.
+        // Space still leaves a power or an index, but it no longer leaves a bracket.
+        element.addEventListener(
+          "keydown",
+          (event) => {
+            if (event.key !== " " || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (element.mode !== "math" || !element.selectionIsCollapsed) return;
+            const at = element.position;
+            const depth = element.getElementInfo(at)?.depth ?? 0;
+            // MathLive handles the key after this listener, so look once it has moved the caret.
+            window.setTimeout(() => {
+              if (element.position !== at && leftBracket(element, depth)) element.position = at;
+            }, 0);
+          },
+          true,
+        );
         host.current.appendChild(element);
         mounted = element;
         field.current = element;
