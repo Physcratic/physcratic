@@ -35,7 +35,8 @@ export default function Layout({
       <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
         <TopNav view={view} topic={topic} sticky={stickyHeader} />
         <FestiveLights />
-        <main data-festive-page={view === "overview" ? "" : undefined} id="main-content" tabIndex={-1} className={`flex-1 p-5 focus:outline-none sm:p-8 xl:p-10${stickyHeader ? " scroll-mt-[72px]" : ""}${legal ? " min-h-dvh" : ""}`}>
+        {/* The Christmas lights hang 24px below the bar, so every width starts its content at least 32px below it, in every theme. */}
+        <main data-festive-page={view === "overview" ? "" : undefined} id="main-content" tabIndex={-1} className={`flex-1 px-5 pb-5 pt-8 focus:outline-none sm:p-8 xl:p-10${stickyHeader ? " scroll-mt-[72px]" : ""}${legal ? " min-h-dvh" : ""}`}>
           <div className="mx-auto w-full max-w-7xl">{communityProfilesEnabled() && <ProfileSetupPrompt />}{children}</div>
         </main>
         {legal && <LegalFooter className="px-5 py-2 sm:px-8 xl:px-10" />}
