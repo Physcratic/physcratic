@@ -1,6 +1,8 @@
 // Typing $ in a Studio text field: the text ends, an equation opens after it, and the rest of the text moves after the equation.
 // Pure helpers over the text and maths spans a text block saves, so the rules can be tested without a browser.
 
+import { splitEmphasis, withoutEmphasis } from "./inline-emphasis";
+
 export type DollarSpan = { kind: "text"; text: string } | { kind: "math"; latex: string };
 
 const isEmptyMath = (span: DollarSpan | undefined) => span?.kind === "math" && span.latex.trim() === "";
@@ -13,8 +15,8 @@ const isEmptyMath = (span: DollarSpan | undefined) => span?.kind === "math" && s
 export function splitForEquation(spans: readonly DollarSpan[], index: number, caret: number): { spans: DollarSpan[]; math: number } {
   const span = spans[index];
   if (span?.kind !== "text") return { spans: [...spans], math: -1 };
-  const before = span.text.slice(0, caret);
-  const after = span.text.slice(caret);
+  // The caret is a place in the words the text box shows. Bold and italic stay with their words on both sides.
+  const [before, after] = splitEmphasis(span.text, caret);
   if (!before && isEmptyMath(spans[index - 1])) {
     const next = [...spans];
     if (after) next[index] = { kind: "text", text: after };
@@ -48,7 +50,7 @@ export function undoDollar(spans: readonly DollarSpan[], math: number): { spans:
   const from = prev?.kind === "text" ? math - 1 : math;
   const to = next?.kind === "text" ? math + 2 : math + 1;
   const joined: DollarSpan = { kind: "text", text: `${before}$${after}` };
-  return { spans: [...spans.slice(0, from), joined, ...spans.slice(to)], index: from, caret: before.length + 1 };
+  return { spans: [...spans.slice(0, from), joined, ...spans.slice(to)], index: from, caret: withoutEmphasis(before).length + 1 };
 }
 
 /** Leaving an equation forward (Escape, or the right arrow at its end): the text span after it, made if there is none. */
