@@ -1,7 +1,8 @@
 // Bold and italic from the real Studio editors to the Studio preview and the published readers, for
 // tests/inline-emphasis.browser.mjs. No API, no database. "Save" runs the draft through the same strict draft schema the
 // save route parses, after a JSON round trip like the request body. "Publish" runs it through the same public projections the
-// problem page and the public solution reply use. ?view=legacy shows a problem written before bold and italic existed.
+// problem page and the public solution reply use. The worked solution a student opens after an attempt is the real component,
+// with its one request answered here from the saved draft. ?view=legacy shows a problem written before bold and italic existed.
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BlocksEditor, ReaderBlocks } from "../components/authoring/editor-fields";
@@ -11,6 +12,7 @@ import { ConfirmProvider } from "../components/authoring/confirm-sheet";
 import { AuthoredBlocks } from "../components/authored/authored-blocks";
 import { PublicSolutionView } from "../components/authored/public-solution-panel";
 import { PublicHints } from "../components/authored/public-hints";
+import { WorkedSolution } from "../components/authored/worked-solution";
 import { authoredDraftSchema, publicAuthoredRevision, type AuthoredDocument } from "../lib/problem-authoring";
 import { parsePublicSolution } from "../lib/authored-public-hints";
 import { publicSolutionPolicy } from "../lib/authored-solution-policy";
@@ -37,6 +39,18 @@ function save(statement: EditorBlock[], hints: EditorBlock[], solution: EditorBl
   return authoredDraftSchema.parse(JSON.parse(body));
 }
 
+// The worked solution request answered from the saved draft, in the shape the view route replies with. Every other request
+// still goes to the test server.
+const realFetch = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  if (!url.endsWith(`/api/authored-problems/${problemId}/solutions/${partId}/view`) || !window.__saved) return realFetch(input, init);
+  return new Response(JSON.stringify({
+    problemId, revisionId, partId, media: [], solution: window.__saved.privateParts[0].solution,
+    reveal: { id: "00000000-0000-4000-8000-000000000005", createdAt: "2026-12-28T00:00:00.000Z", replayed: false, policy: "explicit-solution-v1" },
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+};
+
 function Published({ saved }: { saved: Saved }) {
   const revision = publicAuthoredRevision(JSON.parse(JSON.stringify({ id: revisionId, problemId, number: 1, schemaVersion: 1, content: saved.content, publishedAt: "2026-12-28T00:00:00.000Z" })));
   const solution = parsePublicSolution(JSON.parse(JSON.stringify({
@@ -53,6 +67,9 @@ function Published({ saved }: { saved: Saved }) {
         <PublicHints solution={solution} shown={shown} onShownChange={(p, n) => setShown((s) => ({ ...s, [p]: n }))} />
       </div>
       <div data-view="published-solution"><PublicSolutionView solution={solution} /></div>
+      <div data-view="revealed-solution">
+        <WorkedSolution problemId={problemId} revisionId={revisionId} partId={partId} partLabel="a" onStale={() => {}} onAuth={() => {}} />
+      </div>
     </>
   );
 }

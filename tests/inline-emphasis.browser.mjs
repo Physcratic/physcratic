@@ -1,7 +1,7 @@
 // Bold and italic survive save, preview and publish, in real Chromium against the real Studio editors, the Studio preview and the
 // published readers (tests/inline-emphasis-harness.tsx, no API, no database). The author types into the statement, a hint and
 // the worked solution with Ctrl+B and Ctrl+I. The saved draft keeps the marks, the preview and the published statement, hints and
-// worked solution show <strong> and <em> with no stray characters, opening the saved draft shows them in the editor again, and a
+// worked solution, and the worked solution opened after an attempt, show <strong> and <em> with no stray characters, opening the saved draft shows them in the editor again, and a
 // problem written before this reads exactly as it did. At 375 light and 1440 dark.
 // Run: node --import tsx tests/inline-emphasis.browser.mjs   (CHROMIUM_PATH and AUTHORING_BROWSER_TOOLS optional)
 import assert from "node:assert/strict";
@@ -102,6 +102,8 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 500 });
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(e.message));
+    // Viewing the worked solution asks first, as it makes later attempts assisted.
+    page.on("dialog", (d) => d.accept());
     await page.goto(`${origin}/?view=studio&theme=${theme}`);
     await page.locator("h1").waitFor();
     const where = `${width} ${theme}`;
@@ -143,6 +145,10 @@ try {
     await page.locator('[data-view="published-hints"]').getByRole("button").first().click();
     assertShown(await emphasis(page.locator('[data-view="published-hints"] li').first()), `${where} published hint`);
     assertShown(await emphasis(page.locator('[data-view="published-solution"]')), `${where} published worked solution`);
+    await page.locator('[data-view="revealed-solution"]').getByRole("button", { name: "View worked solution" }).click();
+    const revealed = page.getByRole("group", { name: "Approved worked solution" });
+    await revealed.waitFor();
+    assertShown(await emphasis(revealed), `${where} worked solution opened after an attempt`);
 
     // 5. Opening the saved draft shows them in the editor again, and saving it again changes nothing.
     await page.getByRole("button", { name: "Open saved draft" }).click();
@@ -161,12 +167,15 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("dialog", (d) => d.accept());
   await page.goto(`${origin}/?view=legacy`);
   await page.locator("h1").waitFor();
   await page.locator('[data-view="published-hints"]').getByRole("button").first().click();
+  await page.locator('[data-view="revealed-solution"]').getByRole("button", { name: "View worked solution" }).click();
+  await page.getByRole("group", { name: "Approved worked solution" }).waitFor();
   const legacy = await emphasis(page.locator("main"));
   assert.deepEqual([legacy.italic, legacy.tags], [[], 0], "an older problem has no italic and no <strong> or <em>");
-  for (const selector of ['[data-view="preview"] p', '[data-view="published-statement"] p', '[data-view="published-hints"] li p:not([id])', '[data-view="published-solution"] p']) {
+  for (const selector of ['[data-view="preview"] p', '[data-view="published-statement"] p', '[data-view="published-hints"] li p:not([id])', '[data-view="published-solution"] p', '[role="group"][aria-label="Approved worked solution"] p']) {
     for (const p of await page.locator(selector).all()) assert.deepEqual((await emphasis(p)).bold, [], `older text is not bold: ${selector}`);
   }
   checks += 2;
