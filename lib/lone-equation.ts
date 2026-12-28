@@ -9,6 +9,8 @@
  * LaTeX command for inline sized maths, so nothing new is stored and older readers show it exactly as before.
  */
 
+import { withoutEmphasis } from "./inline-emphasis";
+
 export type InlineSpan = { kind: "text"; text: string } | { kind: "math"; latex: string };
 
 /** A run of text lines shown as one paragraph, or one centred equation. */
@@ -58,7 +60,8 @@ export function splitLines(spans: readonly InlineSpan[]): InlineSpan[][] {
   return lines;
 }
 
-const blank = (span: InlineSpan) => span.kind === "text" && !span.text.trim();
+// Bold or italic marks around spaces are still only spaces.
+const blank = (span: InlineSpan) => span.kind === "text" && !withoutEmphasis(span.text).trim();
 
 /** The line holds exactly one equation and nothing else but spaces. The equation may be empty, as while it is being typed. */
 export function isAloneOnLine(line: readonly InlineSpan[]): boolean {

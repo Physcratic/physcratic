@@ -30,7 +30,7 @@ const MUTATIONS = {
   dollar: [["components/authoring/rich-math-text.tsx", 'if ((e.key === "$" && collapsedInBox()) || (e.altKey', 'if ((e.altKey'], ["components/authoring/rich-math-text.tsx", 'event.data !== "$"', "true"]],
   leave: [["components/authoring/rich-math-text.tsx", "live.position === live.lastOffset", "false"]],
   dollarBack: [["components/authoring/rich-math-text.tsx", "              dollarBack();", "              closeEditor(true);"]],
-  hintDollar: [["components/authoring/editor-fields.tsx", "const at = dollarInsertedAt(span.text, e.target.value);", "const at = -1;"]],
+  hintDollar: [["components/authoring/editor-fields.tsx", "const at = dollarInsertedAt(withoutEmphasis(span.text), e.target.value);", "const at = -1;"]],
   hintLeave: [["components/authoring/editor-fields.tsx", "const next = textAfter(block.spans, si);", "const next = { spans: block.spans, index: si };"]],
   hintBack: [["components/authoring/editor-fields.tsx", "const back = undoDollar(block.spans, si);", "const back = { spans: block.spans, index: -1, caret: 0 };"]],
   keep: [["components/physics/math-answer-field.tsx", "                kept = keptAtCaret(convertible);", "                kept = null;"]],
