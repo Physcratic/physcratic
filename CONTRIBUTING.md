@@ -202,4 +202,4 @@ Before and after:
 
 ## Security problems
 
-Report a security problem privately by email to [physcratic@gmail.com](mailto:physcratic@gmail.com), not in a public issue. Say what you found and how to reproduce it.
+Report a security problem privately, not in a public issue. The preferred route is GitHub private vulnerability reporting, from the Security tab of the repository, once a maintainer has enabled it. Until then, or if the Security tab does not offer it, email [physcratic@gmail.com](mailto:physcratic@gmail.com). Say what you found and how to reproduce it.

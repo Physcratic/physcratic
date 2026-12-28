@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting this. Please search the open issues first. Do not post passwords, session cookies, API keys or other people's personal details. For a security problem, email physcratic@gmail.com instead of opening an issue.
+        Thanks for reporting this. Please search the open issues first. Do not post passwords, session cookies, API keys or other people's personal details. For a security problem, do not open an issue. Follow the Security problems section of CONTRIBUTING.md.
   - type: textarea
     id: what-happened
     attributes:
