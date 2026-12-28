@@ -11,12 +11,15 @@ export default function Dashboard({
   topic,
   query,
   discovery,
+  guidedReading = false,
   children,
 }: {
   view: View;
   topic?: string;
   query?: string;
   discovery?: ReactNode;
+  /** The URL opens a guided problem in the library (lib/library-reading.ts), so the page title starts as a paragraph. */
+  guidedReading?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -27,6 +30,7 @@ export default function Dashboard({
         topic={topic}
         query={query}
         discovery={discovery}
+        initialReading={guidedReading}
         completionsEnabled={personalCompletionsEnabled()}
         favouritesEnabled={favouriteHistoryEnabled()}
         pointsEnabled={practicePointsEnabled()}
