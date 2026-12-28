@@ -2,13 +2,15 @@ import { competitionHubCrumbs, competitionYears, yearHubCrumbs, yearHubPath, yea
 import { ArchiveCardGrid, ArchiveYearGroup, yearGroupId } from "./archive-cards";
 import { ArchiveHeader } from "./archive-header";
 import { YearChips } from "./year-chips";
+import { OpenYearOnHash } from "./open-year-on-hash";
 
-/** One olympiad: its cards under a heading for each year, newest first. The year chips jump to each group. */
+/** One olympiad: a closed group of cards for each year, newest first. The year chips jump to and open each group. */
 export function CompetitionHub({ competition }: { competition: ArchiveCompetition }) {
   const years = competitionYears(competition);
   const total = years.reduce((sum, y) => sum + y.count, 0);
   return (
     <div className="flex min-w-0 flex-col gap-8">
+      <OpenYearOnHash />
       <ArchiveHeader
         crumbs={competitionHubCrumbs(competition)}
         title={`${competition.code} problems`}
@@ -17,7 +19,9 @@ export function CompetitionHub({ competition }: { competition: ArchiveCompetitio
       >
         <YearChips label={`${competition.code} years`} years={years.map(({ year }) => ({ year, href: `#${yearGroupId(competition, year)}` }))} />
       </ArchiveHeader>
-      {years.map(({ year }) => <ArchiveYearGroup key={year} competition={competition} year={year} headingLevel={2} />)}
+      <div className="flex min-w-0 flex-col border-t border-border">
+        {years.map(({ year }) => <ArchiveYearGroup key={year} competition={competition} year={year} headingLevel={2} />)}
+      </div>
     </div>
   );
 }

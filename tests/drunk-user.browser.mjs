@@ -73,8 +73,9 @@ await task("topic", "Arrive at / and open a Waves problem", async ({ page, tap }
   await home(page);
   const waves = page.locator('nav[aria-label="Problems by topic"]').getByRole("link", { name: "Waves", exact: true });
   assert.ok(await waves.evaluate(link => {
-    const history = document.querySelector('section[aria-label="Your problem history"]');
-    return history && (link.compareDocumentPosition(history) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+    // A guest has no history box. The coaching card is the last Lobby card.
+    const last = document.querySelector('[aria-labelledby="coaching-card-heading"]');
+    return last && (link.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
   }), "topic navigation follows the original Lobby content");
   await tap(waves, "Waves link");
   await tap(page.locator("main a[href*='/dashboard/problems/']").first(), "first Waves problem");

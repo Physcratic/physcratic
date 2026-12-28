@@ -32,6 +32,13 @@ try {
     await page.goto(`${origin}/problems`);
     await page.locator('[data-problem-card^="arena:"]').first().waitFor();
     ok(await page.locator('h1').count() === 1, "one page heading");
+    // Under 640px the filters are in a bottom sheet behind one Filters button, so the list starts near the top.
+    const narrow = width < 640;
+    if (narrow) {
+      ok(await page.locator('[data-problem-card^="arena:"]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY) < 900, `${width}/${theme} the first problem is near the top`);
+      await page.getByRole("button", { name: /^Filters/ }).click();
+      await page.getByRole("dialog", { name: "Filters" }).waitFor();
+    }
     const ratingHelp = page.getByRole("button", { name: "What do the ratings mean?" });
     ok(await ratingHelp.count() === 1 && await ratingHelp.isVisible(), `${width}/${theme} the ratings help is on the public library, under the rating filter`);
     // Next to the filter: directly under it (within 60px), and in the same filter card, not just somewhere on the page.
@@ -45,6 +52,10 @@ try {
       return { ok: gap >= 0 && gap <= 60 && height < 700, gap: Math.round(gap), height: Math.round(height) };
     });
     ok(nextTo.ok, `${width}/${theme} the ratings help sits with the rating filter (${JSON.stringify(nextTo)})`);
+    if (narrow) {
+      await page.keyboard.press("Escape");
+      await page.getByRole("dialog", { name: "Filters" }).waitFor({ state: "detached" });
+    }
     ok(await page.locator('h1').textContent() === "Problem library", "library heading");
     ok(await page.locator('[data-problem-card^="arena:"]').count() === 24, "a full first page of the 29 Arena entries");
     ok(await page.getByText("Community problems could not be loaded, so this list is incomplete.", { exact: true }).count() === 0, "actual community collection query succeeds");

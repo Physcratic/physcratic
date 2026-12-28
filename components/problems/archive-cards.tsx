@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { OlympiadProblemCard } from "@/components/physics/olympiad-problem-card";
 import { catalogProblems } from "@/lib/corpus-catalog";
 import { yearHubPath, yearHubRows, type ArchiveCompetition } from "@/lib/seo/archive-hubs";
@@ -22,23 +23,32 @@ export function ArchiveCardGrid({ pages, headingLevel }: { pages: readonly Probl
 /** The id a year chip jumps to, such as ipho-2025. */
 export const yearGroupId = (competition: ArchiveCompetition, year: number) => `${competition.slug}-${year}`;
 
-/** One year of one olympiad: its heading, a link to its own page and its cards. */
+/**
+ * One year of one olympiad, closed until opened, so a long archive is a short list of years on a phone. The heading and the
+ * problem count sit in the summary. The cards and the link to the year's own page are in the HTML either way, so every problem
+ * stays reachable and crawlable, and a details element opens without JavaScript. A year chip that jumps here opens it.
+ */
 export function ArchiveYearGroup({ competition, year, headingLevel }: { competition: ArchiveCompetition; year: number; headingLevel: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const id = yearGroupId(competition, year);
   const name = `${competition.code} ${year}`;
+  const rows = yearHubRows(competition, year);
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="flex min-w-0 scroll-mt-24 flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-4">
+    <details id={id} data-archive-year className="group min-w-0 scroll-mt-24 border-b border-border">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-md py-2 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none" />
         <Heading id={`${id}-heading`} className="text-lg font-medium">{name}</Heading>
+        <span className="text-sm text-muted-foreground">{rows.length} {rows.length === 1 ? "problem" : "problems"}</span>
+      </summary>
+      <div className="flex min-w-0 flex-col gap-4 pb-6 pt-2">
         <Link
           href={yearHubPath(competition, year)}
-          className="inline-flex min-h-11 items-center rounded-md text-sm text-accent-foreground underline underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-11 w-fit items-center rounded-md text-sm text-accent-foreground underline underline-offset-4 hover:decoration-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           All {name} problems
         </Link>
+        <ArchiveCardGrid pages={rows.map((row) => row.page)} headingLevel={headingLevel === 2 ? 3 : 4} />
       </div>
-      <ArchiveCardGrid pages={yearHubRows(competition, year).map((row) => row.page)} headingLevel={headingLevel === 2 ? 3 : 4} />
-    </section>
+    </details>
   );
 }
