@@ -7,7 +7,6 @@ on:
       - 'components/physics/pdf-page-viewer.tsx'
       - 'lib/author-media*.ts'
       - 'tests/pdf-studio.browser.mjs'
-      - 'tests/studio-landing.browser.mjs'
       - 'components/authoring/workspace.tsx'
       - 'tests/problem-authoring.browser.mjs'
       - 'tests/problem-authoring-harness.tsx'
@@ -193,10 +192,12 @@ jobs:
             mkdir -p ~/browser-debs
             cp /var/cache/apt/archives/*.deb ~/browser-debs/ || echo "No system packages to keep, the next run installs in full."
           fi
+      # Only the PDF Studio part. The Studio landing, steps, solution PDF and PDF drop parts of the same script run once,
+      # in database-browser-suites.yml, which also starts on every app, library, harness and migration change listed above.
       - name: PDF-first Studio, publication and private solution boundaries
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/authored-browser-tools
-          PDF_STUDIO_ONLY: "1"
+          PROBLEM_AUTHORING_PARTS: pdf-studio
           PDF_STUDIO_SCREENSHOTS: ${{ runner.temp }}/studio-screenshots
         run: node --require ./tests/server-only-register.cjs --import tsx tests/problem-authoring.browser.mjs
       - name: Studio desktop and mobile visual evidence

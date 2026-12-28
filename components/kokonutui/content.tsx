@@ -6,12 +6,17 @@ import { useState, type ReactNode } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { viewTitles, type Problem, type View } from "@/lib/physics";
-import { Overview } from "@/components/physics/overview";
-import { ProblemLibrary } from "@/components/physics/problem-library";
-import { LearningGuide } from "@/components/physics/learning-guide";
-import { Contests } from "@/components/physics/contests";
+import dynamic from "next/dynamic";
 import { Rankings, RANKINGS_COMING_SOON } from "@/components/physics/rankings";
 import { RANKINGS_SEARCH_MAX_LENGTH } from "@/lib/rankings";
+
+// Each view is its own chunk, so a page downloads only the view it shows. The server still renders the view into the HTML,
+// so the first paint is unchanged. The home page imports this file for signed-in visitors only, and without this split a
+// signed-out visitor downloaded the Lobby, the library, Contests and the guide too.
+const Overview = dynamic(() => import("@/components/physics/overview").then((m) => m.Overview));
+const ProblemLibrary = dynamic(() => import("@/components/physics/problem-library").then((m) => m.ProblemLibrary));
+const LearningGuide = dynamic(() => import("@/components/physics/learning-guide").then((m) => m.LearningGuide));
+const Contests = dynamic(() => import("@/components/physics/contests").then((m) => m.Contests));
 
 const subtitles: Partial<Record<View, string>> = {
   contests: "Upcoming and past contests.",
@@ -23,6 +28,7 @@ export default function Content({
   topic,
   query,
   discovery,
+  initialReading = false,
   completionsEnabled = false,
   favouritesEnabled = false,
   pointsEnabled = false,
@@ -31,6 +37,7 @@ export default function Content({
   topic?: string;
   query?: string;
   discovery?: ReactNode;
+  initialReading?: boolean;
   completionsEnabled?: boolean;
   favouritesEnabled?: boolean;
   pointsEnabled?: boolean;
@@ -38,7 +45,8 @@ export default function Content({
   const router = useRouter();
   const [rankingSearch, setRankingSearch] = useState("");
   // A guided problem open in the library is the page, so its title is the h1 and this heading steps aside.
-  const [reading, setReading] = useState(false);
+  // The server already knows from the URL, so the server HTML never has two h1 elements while the library chunk loads.
+  const [reading, setReading] = useState(initialReading);
   const PageTitle = reading ? "p" : "h1";
   function openProblem(problem: Problem) {
     router.push(`/dashboard/problems/${problem.id}`);
