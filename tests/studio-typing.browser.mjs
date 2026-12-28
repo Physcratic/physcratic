@@ -4,8 +4,9 @@
 // turns it back into the letters typed, and that spot does not convert again. At 375 and 1440 in light and dark, with axe and
 // the keyboard only, and with the maths field loading late. Brackets: an opening bracket puts its closing one in with the caret
 // between, the closing one steps over it, Backspace between an empty pair takes both out, in the maths field and in its plain box
-// while it loads. Closing an equation puts the cursor back where it was before it opened, by mouse and by keyboard. The empty slot
-// is the theme's text colour at low opacity, 3:1 on the field, selected or not, in all seven colour themes, light and dark.
+// while it loads. Space inside brackets keeps the caret inside them and still leaves a power. Closing an equation puts the cursor
+// back where it was before it opened, by mouse and by keyboard. The empty slot is the theme's text colour at low opacity, 3:1 on
+// the field, selected or not, in all seven colour themes, light and dark.
 // Each rule is also checked against a build with that rule broken, and must fail there.
 // Run: node --import tsx tests/studio-typing.browser.mjs   (CHROMIUM_PATH and AUTHORING_BROWSER_TOOLS optional)
 import assert from "node:assert/strict";
@@ -30,7 +31,7 @@ const MUTATIONS = {
   dollar: [["components/authoring/rich-math-text.tsx", 'if ((e.key === "$" && collapsedInBox()) || (e.altKey', 'if ((e.altKey'], ["components/authoring/rich-math-text.tsx", 'event.data !== "$"', "true"]],
   leave: [["components/authoring/rich-math-text.tsx", "live.position === live.lastOffset", "false"]],
   dollarBack: [["components/authoring/rich-math-text.tsx", "              dollarBack();", "              closeEditor(true);"]],
-  hintDollar: [["components/authoring/editor-fields.tsx", "const at = dollarInsertedAt(span.text, e.target.value);", "const at = -1;"]],
+  hintDollar: [["components/authoring/editor-fields.tsx", "const at = dollarInsertedAt(withoutEmphasis(span.text), e.target.value);", "const at = -1;"]],
   hintLeave: [["components/authoring/editor-fields.tsx", "const next = textAfter(block.spans, si);", "const next = { spans: block.spans, index: si };"]],
   hintBack: [["components/authoring/editor-fields.tsx", "const back = undoDollar(block.spans, si);", "const back = { spans: block.spans, index: -1, caret: 0 };"]],
   keep: [["components/physics/math-answer-field.tsx", "                kept = keptAtCaret(convertible);", "                kept = null;"]],
@@ -48,6 +49,7 @@ const MUTATIONS = {
   late: [["components/authoring/rich-math-text.tsx", "    document.getElementById(`${id}-equation`)?.focus();\n", ""]],
   lateBack: [["components/authoring/rich-math-text.tsx", "const box = e.target instanceof HTMLInputElement && e.target.id === `${id}-equation` ? e.target : null;", "const box = null as HTMLInputElement | null;"]],
   brackets: [["components/authoring/rich-math-text.tsx", "            pairBrackets\n", ""]],
+  spaceInBrackets: [["components/physics/math-answer-field.tsx", "if (element.position !== at && leftBracket(element, depth)) element.position = at;", ""]],
   lateBrackets: [["components/physics/math-answer-field.tsx", "typeBracket(input.value, start, end, event.key)", "null"], ["components/physics/math-answer-field.tsx", "backspaceBracket(input.value, start, end)", "null"]],
   cursorBack: [["components/authoring/rich-math-text.tsx", "if (back?.range && back.range.startContainer.isConnected", "if (false && back?.range"]],
   cursorBackKey: [["components/authoring/rich-math-text.tsx", "if (backChip && backChip.isConnected) {", "if (false) {"]],
@@ -213,6 +215,16 @@ try {
       assert.deepEqual(await caret(page), { value: "\\left(\\right)v", at: 1, end: 3 }, "in front of v, an empty pair at the caret");
       await page.keyboard.press("Escape");
       assert.deepEqual(await spans(page), [{ kind: "text", text: "a" }, { kind: "math", latex: "()v" }, { kind: "text", text: "b" }], "the pair is saved, as plain brackets");
+    },
+    // Space inside brackets keeps the caret inside them, so what follows stays in the brackets and the closing one steps over.
+    // Space still leaves a power.
+    async spaceInBrackets(page) {
+      await startEquation(page);
+      await page.keyboard.type("g(n-1 n)", { delay: 40 });
+      assert.deepEqual(await caret(page), { value: "g\\left(n-1n\\right)", at: 7, end: 7 }, `Space stays inside the brackets ${JSON.stringify(await caret(page))}`);
+      await equation(page).evaluate((el) => { el.value = ""; });
+      await page.keyboard.type("x^a b", { delay: 40 });
+      assert.equal(await mathValue(page), "x^{a}b", "Space still leaves a power");
     },
     // The same rules in the plain box that takes the keys while the maths field loads.
     async lateBrackets(page) {
@@ -703,7 +715,7 @@ try {
   }
 
   assert.deepEqual(errors, [], "no page errors");
-  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, with the maths field loading late the cursor is in the equation right after $ and no key typed meanwhile is lost in the question, the worked solution or a hint, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and brackets pair, step over and come out together in the maths field and its plain box, closing an equation puts the cursor back where it was by mouse and keyboard, the empty slot keeps 3:1 at low opacity in all seven themes light and dark, and every rule fails on its mutation.`);
+  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, with the maths field loading late the cursor is in the equation right after $ and no key typed meanwhile is lost in the question, the worked solution or a hint, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and brackets pair, step over and come out together in the maths field and its plain box, Space stays inside brackets, closing an equation puts the cursor back where it was by mouse and keyboard, the empty slot keeps 3:1 at low opacity in all seven themes light and dark, and every rule fails on its mutation.`);
 } finally {
   await browser?.close();
   server?.close();
