@@ -55,6 +55,10 @@ try {
     if (narrow) {
       await page.keyboard.press("Escape");
       await page.getByRole("dialog", { name: "Filters" }).waitFor({ state: "detached" });
+      ok(await page.getByRole("button", { name: /^Filters/ }).evaluate((el) => el === document.activeElement), `${width}/${theme} closing the sheet returns focus to Filters`);
+      // Start the keyboard checks below from a fresh page, so Tab begins at the skip link.
+      await page.reload();
+      await page.locator('[data-problem-card^="arena:"]').first().waitFor();
     }
     ok(await page.locator('h1').textContent() === "Problem library", "library heading");
     ok(await page.locator('[data-problem-card^="arena:"]').count() === 24, "a full first page of the 29 Arena entries");
