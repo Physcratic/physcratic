@@ -24,6 +24,9 @@ type FaqItem = { question: string; answer: string; link?: { label: string; href:
 export const practiceHref = "/problems";
 export const prefetchFor = (href: string) => (href === practiceHref ? false : undefined);
 
+/** The one label for the main button, everywhere it appears: header, hero, phone bar, last section and the consultation page. */
+export const bookLabel = "Book a consultation";
+
 export const coachAnchorId = (slug: string) => `coach-${slug}`;
 export const coachImageAlt = (name: string, country: string) => `${name}, physics coach from ${country}`;
 export const programHref = (pathway: CoachingPathway) => `/coaching?goal=${encodeURIComponent(pathway)}#hero-cta`;
@@ -69,7 +72,8 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       menu: "Menu",
       desktopNavLabel: "Coaching navigation",
       mobileNavLabel: "Mobile coaching navigation",
-      consultationCta: "Get a consultation",
+      consultationCta: bookLabel,
+      backToPractice: "Back to practice",
     },
     nav: [
       { href: "#programs", label: "Programs" },
@@ -99,7 +103,6 @@ export function buildCoachingContent(list: readonly Medallist[]) {
         "IB or A-Level": "School physics with more problem-solving",
         "Not sure yet": "We will help you find your level",
       } satisfies Record<CoachingPathway, string>,
-      bookLabel: "Book a consultation",
       note: "Opens our consultation form in a new tab. An admin replies on WhatsApp within 2 business days.",
       slideshowLabel: "Featured Physcratic coaches",
       slideshowPause: "Pause coach slideshow",
@@ -251,7 +254,6 @@ export function buildCoachingContent(list: readonly Medallist[]) {
         { title: "Get matched", body: "We recommend a program and package with your local price, then match your class, coach and time." },
         { title: "Start training", body: "Live classes begin, with recordings, notes, homework and solutions." },
       ],
-      startLabel: "Start step 1",
       coachesLabel: "Meet the coaches",
     },
     reviews: {
@@ -307,18 +309,17 @@ export function buildCoachingContent(list: readonly Medallist[]) {
     finalCta: {
       title: "Find your level",
       text: "Tell us where you are now. We will recommend a program and find your class.",
-      primary: "Get a consultation",
       secondary: "Try free practice problems",
     },
     consultationPage: {
       meta: {
-        title: "Get a coaching consultation",
+        title: "Book a coaching consultation",
         description: "Tell Physcratic Coaching your level and goals in a short form. An admin replies on WhatsApp within 2 business days, then we find your class.",
       },
-      title: "Get a consultation",
+      title: "Book a consultation",
       intro: "Tell us where you are now, what you are aiming for and when you are free. We will recommend a program and find your class.",
       note: "Opens our consultation form in a new tab. An admin replies on WhatsApp within 2 business days.",
-      button: "Continue to the consultation form",
+      button: bookLabel,
       back: "Back to coaching",
     },
     tutorPage: {
@@ -336,7 +337,7 @@ export function buildCoachingContent(list: readonly Medallist[]) {
       tagline: definition,
       navLabel: "Coaching footer",
       links: [
-        { href: "/coaching/consultation", label: "Get a consultation" },
+        { href: "/coaching/consultation", label: bookLabel },
         { href: "/coaching/become-a-tutor", label: "Tutor with Physcratic" },
         { href: practiceHref, label: "Free practice" },
         { href: "/learn", label: "Free guides" },

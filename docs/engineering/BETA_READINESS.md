@@ -1,3 +1,13 @@
+## Coaching page: one booking button (28 December 2026)
+
+- **Why.** The ease of use review found eight differently worded buttons on the coaching pages that all led to the same consultation form: Get a consultation, Book a consultation, Ask about this program, Ask for your local price, Start step 1, the last section's Get a consultation, the phone bar and Continue to the consultation form.
+- **Change.** One main button, "Book a consultation" (`bookLabel` in `lib/coaching/content.ts`), used in the header, the hero, the phone bar, the last section and on `/coaching/consultation`, whose title and footer link now say the same. The mid-page button under Programs and the Start step 1 button are removed. Ask about this program (it still picks that level in the hero) and Ask for your local price are plain links. The last section's practice button is a plain link.
+- **Back to practice.** The hero starts with a "Back to practice" link to `/problems`. The hero's top padding below 1024px shrank so the booking button sits where it was on phones.
+- **Tests.** `lib/coaching-content.test.ts` checks the one label, that only the header and last section carry a filled button in source, that the mid-page button is gone and that the hero has the back link. `tests/coaching-sections.test.ts` checks programs and packages have no button.
+- **Checked.** Typegen and TypeScript, zero warning lint, server tests (2102 pass) and UI tests (620 pass), the production build, the four enforced manifests, and the sweep on the coaching, consultation and tutor pages in all seven colour themes at 375 and 1440, light and dark, 0 failures each. Screenshots of every theme at 375 and 1280 by hand: one filled button label, no sideways scroll, the program link still picks its level. `tests/drunk-user.browser.mjs` coaching task passes in 2 taps. Its solve task times out here the same way on main.
+- **Not checked.** The Tally form itself, which this container cannot reach. Real phones and screen readers.
+- **Pinned files.** None of the files in the four enforced manifests is touched. No schema, migration, flag or environment change.
+
 ## Bug bash on main 897734cb (28 December 2026)
 
 - **Setup.** A clean worktree of main 897734cb, a production build against a throwaway PostgreSQL 18.7 on loopback (all numbered migrations and the auth rate limit table), synthetic verified accounts and sessions, `AUTHORED_PUBLIC_SOLUTIONS_ENABLED` and `PRACTICE_CHECKS_ENABLED` on. Deleted afterwards.

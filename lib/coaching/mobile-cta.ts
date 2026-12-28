@@ -1,5 +1,5 @@
 /**
- * What is on screen, for the fixed "Get a consultation" bar on phones.
+ * What is on screen, for the fixed "Book a consultation" bar on phones.
  * hero: the hero's own call to action. footer: any part of the footer.
  * button: another filled accent button in the page. heading: a heading inside the band the bar sits on.
  */
