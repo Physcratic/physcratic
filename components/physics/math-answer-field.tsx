@@ -10,6 +10,26 @@ import { MathPad, useKeyboardDock, type PadMode } from "./math-pad";
 import { shortcutsFor } from "./math-typing";
 import { ConversionUndo, convertPlainNames, keptAtCaret, type ConvertibleField, type KeptRun } from "./mathfield-convert";
 import { LatexAnswerPreview } from "./latex-answer-preview";
+import { applyMathfieldTheme } from "./mathfield-theme";
+import { backspaceBracket, typeBracket, type TextEdit } from "@/lib/bracket-pairs";
+
+/** The pair an opening bracket key puts in the maths field, as LaTeX. */
+const MATHLIVE_FENCES: Readonly<Record<string, readonly [string, string]>> = { "(": ["(", ")"], "[": ["\\lbrack", "\\rbrack"], "{": ["\\lbrace", "\\rbrace"] };
+
+const EMPTY_PAIR = /^\\left(?:\(|\\lbrack|\\lbrace)\\right(?:\)|\\rbrack|\\rbrace)$/;
+
+/**
+ * The caret's place inside an empty bracket pair the caret is in or right after, or -1. MathLive reads a range by the groups it
+ * touches: inside an empty pair nothing is before the caret in its group and the pair is just after it, and right after a pair the
+ * pair is just before it.
+ */
+function emptyPairAt(field: MathfieldElement): number {
+  const at = field.position;
+  const read = (from: number, to: number) => (from < 0 || to > field.lastOffset ? "" : field.getValue(from, to, "latex"));
+  if (read(at - 1, at) === "" && EMPTY_PAIR.test(read(at, at + 1))) return at;
+  if (EMPTY_PAIR.test(read(at - 1, at))) return at - 1;
+  return -1;
+}
 
 /** How long a name that a longer one starts with (sin, as sinh may follow) waits before it turns into the command. */
 const NAME_SETTLE_MS = 600;
@@ -39,6 +59,7 @@ export function MathAnswerField({
   checkSymbols = true,
   padMode = "answer",
   undoConversions = false,
+  pairBrackets = false,
 }: {
   id: string;
   /** The id of the visible label. */
@@ -71,6 +92,8 @@ export function MathAnswerField({
   padMode?: PadMode;
   /** Backspace straight after a name or symbol turned into maths turns it back into the letters typed (Studio equations). */
   undoConversions?: boolean;
+  /** An opening bracket puts its closing one in at once, with the cursor between them (Studio equations). */
+  pairBrackets?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const field = useRef<MathfieldElement | null>(null);
@@ -103,6 +126,7 @@ export function MathAnswerField({
     let Element: typeof MathfieldElement | undefined;
     let mounted: MathfieldElement | undefined;
     let settleTimer = 0;
+    let untheme = () => {};
     const inputArea = wrapper.current;
     const start = upgradeOnBlur || loadWithValue || value.trim() === "";
     if (!start || !host.current) return;
@@ -230,9 +254,46 @@ export function MathAnswerField({
           },
           true,
         );
+        if (pairBrackets) {
+          // MathLive closes a bracket typed at the end of a group, but one typed in front of something takes in everything up to
+          // the end of the group. Here every opening bracket is a pair at the caret, with the caret between them. MathLive steps
+          // over the closing bracket when it is typed, and Backspace between an empty pair takes both out. Over a selection, and
+          // in a LaTeX command (\left( and the like, finished with Space, Tab or Enter), MathLive's own rules apply.
+          element.addEventListener(
+            "keydown",
+            (event) => {
+              if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+              if (element.mode !== "math" || !element.selectionIsCollapsed || element.disabled) return;
+              if (event.key === "Backspace" && !event.shiftKey) {
+                // MathLive takes out both brackets only for a pair it made itself. This takes out a pair put in here too, from
+                // inside it or right after it.
+                const inside = emptyPairAt(element);
+                if (inside < 0) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                element.selection = { ranges: [[inside - 1, inside + 1]], direction: "forward" };
+                element.executeCommand("deleteBackward");
+                reported.current = cleanLatex(element.value);
+                change.current(reported.current);
+                return;
+              }
+              const fence = MATHLIVE_FENCES[event.key];
+              if (!fence) return;
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              element.insert(`\\left${fence[0]}\\right${fence[1]}`, { focus: true, feedback: false, format: "latex", mode: "math", selectionMode: "after" });
+              // The empty pair is one place wide, and the caret goes inside it.
+              element.position = element.position - 1;
+              reported.current = cleanLatex(element.value);
+              change.current(reported.current);
+            },
+            true,
+          );
+        }
         host.current.appendChild(element);
         mounted = element;
         field.current = element;
+        untheme = applyMathfieldTheme(element);
         // Names turn into maths as you type, and a declared symbol is left alone.
         baseShortcuts.current = element.inlineShortcuts as Record<string, never>;
         element.inlineShortcuts = shortcutsFor(baseShortcuts.current, declared.current) as typeof element.inlineShortcuts;
@@ -393,6 +454,7 @@ export function MathAnswerField({
       inputArea?.removeEventListener("focusout", scheduleMount);
       inputArea?.removeEventListener("compositionstart", beginComposition);
       inputArea?.removeEventListener("compositionend", endComposition);
+      untheme();
       mounted?.remove();
       if (field.current === mounted) field.current = null;
     };
@@ -500,6 +562,18 @@ export function MathAnswerField({
             aria-invalid={invalid}
             aria-describedby={[describedBy, hintId].filter(Boolean).join(" ") || undefined}
             onChange={(event) => onChange(event.target.value)}
+            onKeyDown={pairBrackets ? (event) => {
+              if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
+              const input = event.currentTarget;
+              const start = input.selectionStart ?? input.value.length;
+              const end = input.selectionEnd ?? start;
+              const edit: TextEdit | null = event.key === "Backspace" ? backspaceBracket(input.value, start, end) : event.key.length === 1 ? typeBracket(input.value, start, end, event.key) : null;
+              if (!edit || (maxLength !== null && edit.value.length > maxLength)) return;
+              event.preventDefault();
+              if (edit.value !== input.value) onChange(edit.value);
+              input.setSelectionRange(edit.caret, edit.caret);
+              requestAnimationFrame(() => input.setSelectionRange(edit.caret, edit.caret));
+            } : undefined}
           />
           <LatexAnswerPreview value={value} />
           {upgradeOnBlur && <p className="text-sm text-muted-foreground">The math editor could not load. You can type plain expressions or LaTeX here. <button type="button" className="inline-flex min-h-11 items-center underline underline-offset-4" onClick={() => window.location.reload()}>Reload math editor</button></p>}
