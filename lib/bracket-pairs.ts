@@ -53,3 +53,16 @@ export function backspaceBracket(value: string, start: number, end: number): Tex
   }
   return null;
 }
+
+/** What the maths field reports about the atom just before an offset: how deep it sits and its LaTeX. */
+export type CaretField = { position: number; getElementInfo: (offset: number) => { depth?: number; latex?: string } | undefined };
+
+/**
+ * Whether the caret has just stepped out of a bracket pair in the maths field: it sits right after a \left...\right group one
+ * level above `depth`, the level it was on. MathLive's Space leaves the group the caret is in, which is how it leaves a power or
+ * an index. Inside brackets it should not, or the rest of the typing ends up outside them.
+ */
+export function leftBracket(field: CaretField, depth: number): boolean {
+  const info = field.getElementInfo(field.position);
+  return !!info && (info.depth ?? 0) < depth && /^\\left/.test(info.latex ?? "");
+}
