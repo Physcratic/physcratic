@@ -69,8 +69,11 @@ export async function documentBrowsers({browser,name,local,root,artifact,invento
     ['/learn/x3e-missing-slug',null,'Page not found'],['/settings',null,'Account Settings'],
     ['/admin/moderation',null,'Moderation review is not available yet.'],['/admin/verification',null,'Verification review is not available yet.']];
   for(const [route,state,expected] of cases) {
-    const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:state?{'x-csp-document-fixture':state,cookie:'better-auth.session_token=synthetic-document-fixture'}:{}});
+    const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:state?{'x-csp-document-fixture':state}:{}});
     try{
+      // A real cookie, not a Cookie header in extraHTTPHeaders, which WebKit does not send. With it "/" is rewritten
+      // to the member document. Without it a fixture would get the prerendered guest page.
+      if(state)await context.addCookies([{name:'better-auth.session_token',value:'synthetic-document-fixture',url:local.origin}]);
       await context.route('**/*',r=>new URL(r.request().url()).origin===local.origin?r.continue():r.abort());
       await context.addInitScript(()=>{
         localStorage.setItem('theme','dark');window.__documentViolations=[];
