@@ -17,6 +17,18 @@ await mkdir(output,{recursive:true});
 const pages = allProblemPages().filter(p=>p.kind==='archive');
 const expected = ['IPhO','APhO','EuPhO'].flatMap(c=>pages.filter(p=>p.competition===c).sort((a,b)=>b.year-a.year||a.number-b.number));
 let checks=0;const ok=(condition,message)=>{assert.ok(condition,message);checks++;};
+const newest=code=>Math.max(...pages.filter(p=>p.competition===code).map(p=>p.year));
+// The Christmas lights hang 24px below the bar. The space is the same in every theme, so it is checked in whichever one shows.
+const checkHeader=async(page,current)=>{
+ ok(await page.evaluate(()=>document.querySelector('[data-archive-header]').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom>=32),'content starts clear of the lights');
+ const nav=page.getByRole('navigation',{name:'Olympiads',exact:true});
+ assert.deepEqual(await nav.locator('[aria-current]').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label'))),[current]);checks++;
+ ok(await page.locator('[data-archive-header] a').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().height>=43.5)),'44px targets');
+ ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow');
+};
+const checkJump=async(page,id)=>{
+ await page.waitForFunction(id=>{const top=document.getElementById(`${id}-heading`).getBoundingClientRect().top;return top>=72&&top<=innerHeight/2;},id,{timeout:5000});checks++;
+};
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 try {
  for(const theme of ['light','dark'])for(const width of [375,768,1440]){
@@ -32,8 +44,25 @@ try {
   ok(await page.locator('link[rel=canonical]').getAttribute('href')===`${siteUrl()}/problems/archive`,'canonical unchanged');
   await page.keyboard.press('Tab');ok(await page.evaluate(()=>document.activeElement.textContent.includes('Skip to content')),'keyboard skip first');
   await page.keyboard.press('Enter');ok(await page.evaluate(()=>document.activeElement.id==='main-content'),'skip focuses main');
-  await page.getByRole('navigation',{name:'Olympiads',exact:true}).getByRole('link',{name:'APhO: Asian Physics Olympiad',exact:true}).click();
-  ok(await page.locator('#h-APhO').evaluate(e=>e.getBoundingClientRect().top>=72),'fragment heading clears sticky header');
+  await checkHeader(page,'All olympiads');
+  await page.getByRole('navigation',{name:'APhO years',exact:true}).getByRole('link',{name:String(newest('APhO')),exact:true}).click();
+  await checkJump(page,`apho-${newest('APhO')}`);
+  // The olympiad and year pages: the same header and cards.
+  await page.goto(origin+'/problems/archive/ipho');
+  const ipho=expected.filter(p=>p.competition==='IPhO');
+  assert.deepEqual(await page.locator('[data-problem-card]').evaluateAll(es=>es.map(e=>e.dataset.problemCard)),ipho.map(p=>p.id));checks++;
+  await checkHeader(page,'IPhO: International Physics Olympiad');
+  await page.getByRole('navigation',{name:'IPhO years',exact:true}).getByRole('link',{name:'2024',exact:true}).click();
+  await checkJump(page,'ipho-2024');
+  for(const year of [2025,Math.min(...ipho.map(p=>p.year))]){
+   await page.goto(origin+`/problems/archive/ipho/${year}`);
+   assert.deepEqual(await page.locator('[data-problem-card]').evaluateAll(es=>es.map(e=>e.dataset.problemCard)),ipho.filter(p=>p.year===year).map(p=>p.id));checks++;
+   await checkHeader(page,'IPhO: International Physics Olympiad');
+   const chip=page.getByRole('navigation',{name:'IPhO years',exact:true}).locator('[aria-current=page]');
+   ok(await chip.textContent()===String(year),`${year} chip marked`);
+   await page.waitForFunction(()=>{const c=document.querySelector('nav[aria-label="IPhO years"] [aria-current=page]').getBoundingClientRect();return c.left>=0&&c.right<=innerWidth;},undefined,{timeout:5000});checks++;
+   ok(await page.evaluate(()=>scrollY===0),'marking the year does not scroll the page');
+  }
   await page.goto(origin+'/problems/archive');
   const result=await new AxeBuilder({page}).analyze();ok(!result.violations.some(v=>['serious','critical'].includes(v.impact)),JSON.stringify(result.violations));
   await page.screenshot({path:`${output}/after-${width}-${theme}.png`});
