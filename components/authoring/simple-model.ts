@@ -208,6 +208,67 @@ export function tryExtraEdit(latest: readonly EditorBlock[], prev: readonly Edit
 export function applyExtraEdit(latest: readonly EditorBlock[], prev: readonly EditorBlock[], next: readonly EditorBlock[], picture = true, hidePictures = false): EditorBlock[] {
   return tryExtraEdit(latest, prev, next, picture, hidePictures) ?? [...latest];
 }
+/**
+ * Moves one block of a question, the main question or a worked solution from `from` to `to`, so an author can put a picture
+ * anywhere among the text and equations. Only the order changes, and the student page, the Student preview and the card follow
+ * it. Returns null for a move that would change which block Simple's own text field or picture box edits (a second text going
+ * above the question text, say), as the More options list refuses it too. A picture passing text or equations is always fine.
+ */
+export function moveBlockTo(blocks: readonly EditorBlock[], from: number, to: number, picture = true): EditorBlock[] | null {
+  if (from === to || from < 0 || to < 0 || from >= blocks.length || to >= blocks.length) return null;
+  const next = [...blocks];
+  const [block] = next.splice(from, 1);
+  next.splice(to, 0, block);
+  const was = ownIds(blocks, picture);
+  const now = ownIds(next, picture);
+  return was.text === now.text && was.image === now.image ? next : null;
+}
+export const canMoveBlockTo = (blocks: readonly EditorBlock[], from: number, to: number, picture = true) => moveBlockTo(blocks, from, to, picture) !== null;
+
+/**
+ * Splits the text block at `index` at each line break, so a picture can go between its lines. The first piece keeps the
+ * block's id, so the question field still edits it, and the others follow as their own text blocks. Inline equations stay in
+ * their line. Returns null when there is no line break with words on both sides, or the list would pass 100 blocks.
+ */
+export function splitTextAt(blocks: readonly EditorBlock[], index: number): EditorBlock[] | null {
+  const block = blocks[index];
+  if (!block || block.kind !== "text") return null;
+  const lines: Span[][] = [[]];
+  for (const span of block.spans) {
+    if (span.kind === "math") { lines[lines.length - 1].push({ ...span }); continue; }
+    span.text.split("\n").forEach((piece, i) => {
+      if (i > 0) lines.push([]);
+      if (piece) lines[lines.length - 1].push({ kind: "text", text: piece });
+    });
+  }
+  const filled = lines.filter((line) => line.some((s) => (s.kind === "text" ? s.text : s.latex).trim()));
+  if (filled.length < 2 || blocks.length - 1 + filled.length > 100) return null;
+  const pieces: EditorBlock[] = filled.map((spans, i) => ({ id: i === 0 ? block.id : crypto.randomUUID(), kind: "text", spans }));
+  return [...blocks.slice(0, index), ...pieces, ...blocks.slice(index + 1)];
+}
+export const canSplitTextAt = (blocks: readonly EditorBlock[], index: number) => splitTextAt(blocks, index) !== null;
+
+/** A short name of a block for the order list and its announcements: the image description, the first words of a text, or "Equation". */
+export function blockName(block: EditorBlock): string {
+  const cut = (s: string) => {
+    const t = s.replace(/\s+/g, " ").trim();
+    return t.length > 48 ? `${t.slice(0, 47).trimEnd()}…` : t;
+  };
+  if (block.kind === "image") return cut(block.alt || block.caption) ? `Image, ${cut(block.alt || block.caption)}` : "Image";
+  if (block.kind === "math") return cut(block.latex) ? `Equation, ${cut(block.latex)}` : "Equation";
+  const words = cut(block.spans.map((s) => (s.kind === "text" ? s.text : s.latex)).join(""));
+  return words ? `Text, ${words}` : "Empty text";
+}
+
+/** What a screen reader hears after a move, such as "Image moved to position 2 of 4, before Text, Concepts and results." */
+export function movedMessage(blocks: readonly EditorBlock[], to: number): string {
+  const block = blocks[to];
+  if (!block) return "";
+  const kind = block.kind === "image" ? "Image" : block.kind === "math" ? "Equation" : "Text";
+  const where = blocks[to + 1] ? `, before ${blockName(blocks[to + 1])}` : to > 0 ? `, after ${blockName(blocks[to - 1])}` : "";
+  return `${kind} moved to position ${to + 1} of ${blocks.length}${where}.`;
+}
+
 /** The shared setup is the extra blocks of the main question. */
 export const sharedSetupBlocks = (blocks: readonly EditorBlock[]): EditorBlock[] => extraBlocks(blocks, true);
 export const withSharedSetupBlocks = (blocks: readonly EditorBlock[], shown: readonly EditorBlock[]): EditorBlock[] => withExtraBlocks(blocks, shown, true);

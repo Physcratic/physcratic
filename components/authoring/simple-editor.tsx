@@ -13,6 +13,7 @@ import { PartOptions } from "./advanced-part-options";
 import { CaptionField, ExtraBlocksGroup, moreBlocksText } from "./simple-blocks";
 import { DifficultyRatingField } from "./difficulty-rating-field";
 import { MediaImage } from "./media-controls";
+import { BlockOrder } from "./block-order";
 import { useImageUpload } from "./image-upload";
 import { RichMathText } from "./rich-math-text";
 import { MediaAttachments, SolutionPdfField } from "./media-controls";
@@ -64,6 +65,8 @@ import {
   removeContextPicture,
   removePart,
   replacePartImages,
+  moveBlockTo,
+  splitTextAt,
   removePicture,
   replaceContextPicture,
   replacePicture,
@@ -572,6 +575,7 @@ function MainQuestion({ draft, edit, provisional, touch, issue, withPicture = tr
         onRemove={() => edit((d) => removeContextPicture(d))}
         touch={() => touch("picture:main")}
       />}
+      {withPicture && <BlockOrder heading="Order of the main question" blocks={draft.content.context} onMove={(from, to) => edit((d) => void (d.content.context = moveBlockTo(d.content.context, from, to) ?? d.content.context))} onSplit={(index) => edit((d) => void (d.content.context = splitTextAt(d.content.context, index) ?? d.content.context))} />}
     </section>
   );
 }
@@ -863,6 +867,22 @@ function PartEditor({
       update={(change) => edit((d) => setQuestionBlocks(d, partId, change(allParts(d).find((r) => r.part.id === partId)?.part.blocks ?? [])))}
     />
   );
+  const order = (
+    <BlockOrder
+      heading={multipart ? `Order of part ${letter}` : "Order of the question"}
+      blocks={part.blocks}
+      onMove={(from, to) => edit((d) => {
+        const latest = allParts(d).find((r) => r.part.id === partId)?.part.blocks ?? [];
+        const next = moveBlockTo(latest, from, to);
+        if (next) setQuestionBlocks(d, partId, next);
+      })}
+      onSplit={(index) => edit((d) => {
+        const latest = allParts(d).find((r) => r.part.id === partId)?.part.blocks ?? [];
+        const next = splitTextAt(latest, index);
+        if (next) setQuestionBlocks(d, partId, next);
+      })}
+    />
+  );
   return (
     <section
       aria-label={multipart ? `Part ${letter}` : "Question and answer"}
@@ -903,7 +923,8 @@ function PartEditor({
         <legend className="sr-only">Statement images</legend>
         <BlocksEditor imagesOnly label={multipart ? `Part ${letter} statement` : "Question statement"} blocks={part.blocks.filter(b => b.kind === "image")} onChange={images => edit(d => replacePartImages(d, partId, images))} />
         <div className={`mt-4 ${SIMPLE_TEXT_SCOPE}`}>{statementExtras}</div>
-      </fieldset> : <ImageField
+        <div className="mt-4">{order}</div>
+      </fieldset> : <><ImageField
         base={`${base}-image`}
         fieldKey={`p:${partId}`}
         picture={picture}
@@ -918,7 +939,7 @@ function PartEditor({
         onCaption={(caption) => edit((d) => void setQuestionBlocks(d, partId, withFirstCaption(allParts(d).find((r) => r.part.id === partId)?.part.blocks ?? [], caption)))}
         onRemove={() => edit((d) => removePicture(d, partId))}
         touch={() => touch(`picture:${partId}`)}
-      />}
+      />{order}</>}
       {!fileFirst && disclosure(questionOptionsName, `o:${partId}`, optionsIssue, <>
         <Field label="Part label shown to students">
           {(id) => <input id={id} className={fieldClass} maxLength={80} value={part.label} onChange={(e) => edit((d) => { const ref = allParts(d).find((r) => r.part.id === partId); if (ref) ref.part.label = e.target.value; })} />}
