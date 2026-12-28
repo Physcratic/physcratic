@@ -60,7 +60,7 @@ export function ProblemLibrary({
   onReadingChange?: (reading: boolean) => void;
 }) {
   const params = useSearchParams();
-  const { collection, search, topic: selectedTopic, tagInput, competition, difficulty, exercise } = parseLibraryFilters(params);
+  const { collection, search, topic: selectedTopic, tagInput, competition, difficulty, exercise, page } = parseLibraryFilters(params);
   const pilotProblemId = corpusProblems.find(problem => problem.id === exercise)?.id;
 
   function updateFilters(changes: Parameters<typeof libraryFilterHref>[1], replace = false) {
@@ -86,6 +86,11 @@ export function ProblemLibrary({
     ...arena.problems,
     ...corpusProblems,
   ]);
+
+  // The Arena list page is in the URL, so back, reload and a shared link keep it. Page 1 has no parameter.
+  function changePage(value: number, replace = false) {
+    updateFilters({ page: String(value) }, replace);
+  }
 
   function reset() {
     updateFilters({ q: "", tag: "all", difficulty: "all", competition: "" });
@@ -200,7 +205,7 @@ export function ProblemLibrary({
         </>}
         {favouritesEnabled && (collection === "arena" || collection === "authored") && <Button asChild variant="outline" className="min-h-11 w-fit"><Link href="/dashboard#problem-favourites">View your favourites</Link></Button>}
         <TabsContent value="authored" className="min-w-0">
-          <UnifiedArenaCollection query={search} topic={selectedTopic} difficulty={difficultyForCollection} source="authored" onReset={reset} completionsEnabled={completionsEnabled} />
+          <UnifiedArenaCollection query={search} topic={selectedTopic} difficulty={difficultyForCollection} source="authored" onReset={reset} completionsEnabled={completionsEnabled} page={page} onPageChange={changePage} />
         </TabsContent>
         <TabsContent value="arena" className="min-w-0">
           <UnifiedArenaCollection
@@ -209,6 +214,8 @@ export function ProblemLibrary({
             difficulty={difficultyForCollection}
             completionsEnabled={completionsEnabled}
             onReset={reset}
+            page={page}
+            onPageChange={changePage}
           />
         </TabsContent>
         <TabsContent value="catalog" className="min-w-0">

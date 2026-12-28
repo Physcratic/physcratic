@@ -11,9 +11,12 @@ export function archiveBackHref(page: { kind: string; competition?: string; year
   return `/problems/archive/${page.competition.toLowerCase()}/${page.year}`;
 }
 
-/** An archive problem returns to its year hub, for everyone. Any other problem returns to the library the person uses. */
-export function problemBackHref({ signedIn, archiveHref }: { signedIn: boolean; archiveHref?: string }): string {
-  return archiveHref ?? (signedIn ? signedInProblemsHref : guestProblemsHref);
+/**
+ * An archive problem returns to its year hub, for everyone. Any other problem returns to the Arena list it was opened
+ * from, with its page and filters, when there is one. Otherwise it returns to the library the person uses.
+ */
+export function problemBackHref({ signedIn, archiveHref, returnHref }: { signedIn: boolean; archiveHref?: string; returnHref?: string }): string {
+  return archiveHref ?? returnHref ?? (signedIn ? signedInProblemsHref : guestProblemsHref);
 }
 
 /** The breadcrumb is for guests and crawlers. A signed-in person has the back link and does not see it. */
