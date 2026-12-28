@@ -12,6 +12,7 @@ import {
   readNumber,
 } from "@/lib/answer-reader";
 import { bareLabel } from "@/lib/part-colors";
+import { withoutEmphasis } from "@/lib/inline-emphasis";
 import { canParent, isLeadInPart, roman, subPartOf, type LeadInAnswer } from "@/lib/part-groups";
 import { parseRating } from "@/lib/rating-bands";
 import { checkSampled, undecidedMessage } from "@/lib/sampled-check";
@@ -256,7 +257,8 @@ export function blockName(block: EditorBlock): string {
   };
   if (block.kind === "image") return cut(block.alt || block.caption) ? `Image, ${cut(block.alt || block.caption)}` : "Image";
   if (block.kind === "math") return cut(block.latex) ? `Equation, ${cut(block.latex)}` : "Equation";
-  const words = cut(block.spans.map((s) => (s.kind === "text" ? s.text : s.latex)).join(""));
+  // Bold and italic marks are left out, so the list and the announcement give only the words.
+  const words = cut(block.spans.map((s) => (s.kind === "text" ? withoutEmphasis(s.text) : s.latex)).join(""));
   return words ? `Text, ${words}` : "Empty text";
 }
 

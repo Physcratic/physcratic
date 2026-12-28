@@ -28,6 +28,7 @@ on:
       - 'tests/checkbox-radius.browser.mjs'
       - 'tests/contest-session.browser.mjs'
       - 'tests/header-tablet.browser.mjs'
+      - 'tests/inline-emphasis.browser.mjs'
       - 'tests/library-tags.browser.mjs'
       - 'tests/olympiad-host-flags.browser.mjs'
       - 'tests/public-home.browser.mjs'
@@ -181,6 +182,8 @@ jobs:
             echo "Sign-in verified notice and failed verification links, with axe"
             node --import tsx tests/verified-notice.browser.mjs
             echo "Centred equations in community content, editor control, preview and readers, with axe"
-            node --import tsx tests/centred-equations.browser.mjs'
+            node --import tsx tests/centred-equations.browser.mjs
+            echo "Bold and italic survive save, preview and publish"
+            node --import tsx tests/inline-emphasis.browser.mjs'
           for pid in "${pids[@]}"; do wait "$pid" || code=1; done
           exit "$code"

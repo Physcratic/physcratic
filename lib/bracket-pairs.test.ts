@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { backspaceBracket, typeBracket, type TextEdit } from "./bracket-pairs";
+import { backspaceBracket, leftBracket, typeBracket, type TextEdit } from "./bracket-pairs";
 
 /** Types `key` at the caret marked | in `text` (or over the selection marked [[ ]]) and shows the result the same way. */
 function typed(text: string, key: string): string | null {
@@ -72,4 +72,13 @@ test("Backspace anywhere else deletes as usual", () => {
   assert.equal(backspaced("(|]"), null);
   assert.equal(backspaced("|()"), null);
   assert.equal(backspaced("[[()]]"), null);
+});
+
+test("the caret has left a bracket only when it now sits after a bracket group one level up", () => {
+  const at = (depth: number, latex: string) => ({ position: 5, getElementInfo: () => ({ depth, latex }) });
+  assert.equal(leftBracket(at(0, "\\left(n-1\\right)"), 1), true, "Space took the caret out of (n-1)");
+  assert.equal(leftBracket(at(1, "\\left(a\\right)"), 2), true, "out of an inner pair into an outer one");
+  assert.equal(leftBracket(at(0, "x^2"), 1), false, "out of a power is what Space is for");
+  assert.equal(leftBracket(at(1, "\\left(n\\right)"), 1), false, "the same level, after a pair it never was in");
+  assert.equal(leftBracket({ position: 0, getElementInfo: () => undefined }, 1), false, "nothing before the caret");
 });
