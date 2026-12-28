@@ -188,7 +188,7 @@ test("the write guide names the five Studio steps in the editor's order and cove
   assert.match(guide, /one hint at a time/);
   // Words the guide quotes from Studio, the solution PDF field and the reader.
   const reader = source("components/authored/public-hints.tsx", "components/authored/public-statement.tsx", "components/physics/answer-check-form.tsx", "components/authored/student-workspace.tsx", "components/physics/problem-card.tsx");
-  for (const label of ["No answer needed here", "Students explain, no automatic check", "Only you see this", "Upload a solution PDF", "Card picture", "Picture for the card only", "Keep with the text", "Upload PDFs instead", "Student preview", "Publish new version", "Remove from public", "Unit (optional)", "Symbols we found"]) {
+  for (const label of ["No answer needed here", "Students explain, no automatic check", "Only you see this", "Upload a solution PDF", "Card picture", "Picture for the card only", "Keep with the text", "Upload PDFs instead", "Student preview", "Publish your changes", "Remove from public", "Unit (optional)", "Symbols we found"]) {
     assert.ok(studio.includes(label) || source("components/authoring/media-controls.tsx", "components/authoring/simple-more-options.tsx").includes(label), `Problem Studio has no "${label}"`);
   }
   for (const label of ["Hints", "Check answer", "Choose part", "Community"]) assert.ok(reader.includes(label), `the reader has no "${label}"`);
