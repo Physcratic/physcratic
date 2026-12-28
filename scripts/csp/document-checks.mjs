@@ -9,7 +9,9 @@ import {resolve} from 'node:path';
 
 export async function documentHeaders(local, artifact, inventory, enforced) {
   const results=[];
-  for(const route of ['/', '/_not-found', '/x3e-missing-document', '/learn/x3e-missing-slug', '/settings', '/admin/moderation', '/admin/verification', '/forgot-password', '/reset-password', '/email-change']) {
+  // "/" for a guest is a prerendered build artifact, checked with the other static routes. With a session cookie it
+  // is a nonce document, covered by the synthetic member and error fixtures below.
+  for(const route of ['/_not-found', '/x3e-missing-document', '/learn/x3e-missing-slug', '/settings', '/admin/moderation', '/admin/verification', '/forgot-password', '/reset-password', '/email-change']) {
     const nonces=[];
     for(let i=0;i<2;i++) {
       const response=await fetch(local.origin+route,{redirect:'manual'}), html=await response.text();
