@@ -10,7 +10,7 @@ import { catalogProblems } from "@/lib/corpus-catalog";
 export async function getSubmissionSource(problemId: string) {
   const problem = catalogProblems.find((item) => item.id === problemId);
   if (!problem) return null;
-  const source = await readFile(path.join(process.cwd(), "public", problem.importPath));
+  const source = await readFile(path.join(process.cwd(), "public/corpus", problem.importPath.slice("/corpus/".length)));
   const problemVersion = createHash("sha256").update(source).digest("hex");
   const [configuration] = await db.select().from(problemRatings).where(eq(problemRatings.problemId, problemId)).limit(1);
   const checks = problemAnswerChecksSchema.safeParse(configuration?.checks);
