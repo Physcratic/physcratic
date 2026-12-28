@@ -1,0 +1,64 @@
+name: Bug report
+description: Something on the site is broken, wrong or hard to use.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Please search the open issues first. Do not post passwords, session cookies, API keys or other people's personal details. For a security problem, do not open an issue. Follow the Security problems section of CONTRIBUTING.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Say what you saw. Add the page address if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, starting from the home page or a page address.
+      placeholder: |
+        1. Open ...
+        2. Press ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: account
+    attributes:
+      label: Signed in or guest
+      options:
+        - Guest
+        - Signed in
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      description: For example, Firefox 140 on Windows 11, or Safari on an iPhone 15.
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Colour theme and mode
+      description: Settings, then Appearance. For example, Ocean, dark. Fill this in for anything visual.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or console errors
+      description: Drag images in here. Cover anything private first.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Fixing it
+      options:
+        - label: I would like to try fixing this myself.

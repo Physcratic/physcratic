@@ -2,8 +2,11 @@
 // 8a: $ in a text field ends the text and opens an equation after it, Escape or the right arrow at its end goes on into the
 // text, Backspace in the new empty equation puts a real $ back. 8b: Backspace right after a conversion in the equation field
 // turns it back into the letters typed, and that spot does not convert again. At 375 and 1440 in light and dark, with axe and
-// the keyboard only, and with the maths field loading late. Each rule is also checked against a build with that rule broken,
-// and must fail there.
+// the keyboard only, and with the maths field loading late. Brackets: an opening bracket puts its closing one in with the caret
+// between, the closing one steps over it, Backspace between an empty pair takes both out, in the maths field and in its plain box
+// while it loads. Closing an equation puts the cursor back where it was before it opened, by mouse and by keyboard. The empty slot
+// is the theme's text colour at low opacity, 3:1 on the field, selected or not, in all seven colour themes, light and dark.
+// Each rule is also checked against a build with that rule broken, and must fail there.
 // Run: node --import tsx tests/studio-typing.browser.mjs   (CHROMIUM_PATH and AUTHORING_BROWSER_TOOLS optional)
 import assert from "node:assert/strict";
 import { goStep } from "./studio-steps.helpers.mjs";
@@ -44,6 +47,11 @@ const MUTATIONS = {
   // again, and the plain box it shows meanwhile loses the Backspace and right arrow rules.
   late: [["components/authoring/rich-math-text.tsx", "    document.getElementById(`${id}-equation`)?.focus();\n", ""]],
   lateBack: [["components/authoring/rich-math-text.tsx", "const box = e.target instanceof HTMLInputElement && e.target.id === `${id}-equation` ? e.target : null;", "const box = null as HTMLInputElement | null;"]],
+  brackets: [["components/authoring/rich-math-text.tsx", "            pairBrackets\n", ""]],
+  lateBrackets: [["components/physics/math-answer-field.tsx", "typeBracket(input.value, start, end, event.key)", "null"], ["components/physics/math-answer-field.tsx", "backspaceBracket(input.value, start, end)", "null"]],
+  cursorBack: [["components/authoring/rich-math-text.tsx", "if (back?.range && back.range.startContainer.isConnected", "if (false && back?.range"]],
+  cursorBackKey: [["components/authoring/rich-math-text.tsx", "if (backChip && backChip.isConnected) {", "if (false) {"]],
+  slot: [["components/physics/math-answer-field.tsx", "        untheme = applyMathfieldTheme(element);\n", ""]],
   lateLeave: [["components/authoring/rich-math-text.tsx", "? box.selectionStart === box.value.length && box.selectionEnd === box.value.length", "? false"]],
 };
 /** Rules named late* run on a build that loads the maths field as a separate file, served after LATE_MS. */
@@ -93,10 +101,11 @@ try {
     }
     if (url.pathname.startsWith("/api/")) { res.writeHead(404); return res.end("{}"); }
     const theme = url.searchParams.get("theme") === "light" ? "light" : "dark";
+    const colour = /^[a-z]+$/.test(url.searchParams.get("colour") ?? "") ? ` data-colour="${url.searchParams.get("colour")}"` : "";
     const name = url.searchParams.get("build") ?? "real";
     const script = isLate(name) ? `${name}/index.js" type="module` : `${name}.js`;
     res.setHeader("Content-Type", "text/html");
-    res.end(`<!doctype html><html lang="en" class="${theme}"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio typing test</title><style>:root{--font-plex-sans:Arial,sans-serif}body{font-family:Arial,sans-serif}</style><link rel="stylesheet" href="/style.css"></head><body class="bg-background text-foreground"><div id="root"></div><script src="/${script}"></script></body></html>`);
+    res.end(`<!doctype html><html lang="en" class="${theme}"${colour}><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Studio typing test</title><style>:root{--font-plex-sans:Arial,sans-serif}body{font-family:Arial,sans-serif}</style><link rel="stylesheet" href="/style.css"></head><body class="bg-background text-foreground"><div id="root"></div><script src="/${script}"></script></body></html>`);
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -104,13 +113,13 @@ try {
   let checks = 0;
   const errors = [];
 
-  async function open({ width = 1440, theme = "dark", build: name = "real", step = "Question", query = "" } = {}) {
+  async function open({ width = 1440, theme = "dark", build: name = "real", step = "Question", query = "", colour = "" } = {}) {
     const context = await browser.newContext({ viewport: { width, height: 1000 }, hasTouch: width < 500 });
     // A problem with a picture opens in the files view. This keeps the text view, which has the steps.
     await context.addInitScript(() => sessionStorage.setItem("physcratic.studio.files.v1:browser-author:00000000-0000-4000-8000-000000000001", "text"));
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto(`${origin}/?state=draft&theme=${theme}&build=${name}${query}`);
+    await page.goto(`${origin}/?state=draft&theme=${theme}&build=${name}${query}${colour ? `&colour=${colour}` : ""}`);
     await page.locator("#simple-title").waitFor({ state: "attached" });
     if (step !== "Question") await goStep(page, step);
     return { context, page };
@@ -134,8 +143,155 @@ try {
     await waitField(page);
   }
 
+  /** The maths field's value and caret, with the caret's last place. */
+  const caret = (page) => equation(page).evaluate((el) => ({ value: el.value, at: el.position, end: el.lastOffset }));
+  /** A CSS colour as red, green, blue (0 to 255) and alpha. */
+  const parseColour = (text) => {
+    let m = /^rgba?\(([\d.]+),?\s*([\d.]+),?\s*([\d.]+)(?:\s*[,/]\s*([\d.]+))?\)$/.exec(text);
+    if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+    m = /^color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)$/.exec(text);
+    assert.ok(m, `a colour the test reads: ${text}`);
+    return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, m[4] === undefined ? 1 : Number(m[4])];
+  };
+  const over = ([r, g, b, a], [R, G, B]) => [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a)];
+  const lum = (rgb) => { const [r, g, b] = rgb.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  /** The empty slot as drawn: its colour, any tint behind it, the field's background, the text colour and its opacity. */
+  const slotLook = (page) => equation(page).evaluate((el) => {
+    const slot = [...el.shadowRoot.querySelectorAll("span")].find((s) => s.childElementCount === 0 && s.textContent === "\u25A2");
+    if (!slot) return null;
+    const look = getComputedStyle(slot);
+    return { colour: look.color, tint: look.backgroundColor, opacity: Number(look.opacity), field: getComputedStyle(el).backgroundColor, text: getComputedStyle(el).color };
+  });
+  /** The slot keeps 3:1 on the field, selected (on its tint) or not, is never solid, and typed text stays the stronger mark. */
+  async function checkSlot(page, where) {
+    for (const state of ["selected", "not selected"]) {
+      const look = await slotLook(page);
+      assert.ok(look, `${where} ${state}: an empty slot is drawn`);
+      const field = parseColour(look.field), colour = parseColour(look.colour), text = parseColour(look.text);
+      assert.ok(look.opacity === 1 || colour[3] === 1, `${where} ${state}: one translucency, not two`);
+      const alpha = colour[3] * look.opacity;
+      assert.ok(alpha > 0.3 && alpha <= 0.6, `${where} ${state}: the slot is translucent (${alpha.toFixed(2)})`);
+      // The slot follows the text colour, not a fixed white or blue.
+      assert.ok(colour.slice(0, 3).every((v, i) => Math.abs(v - text[i]) < 2), `${where} ${state}: the slot is the text colour ${look.colour} vs ${look.text}`);
+      const under = over(parseColour(look.tint), field);
+      const drawn = over([colour[0], colour[1], colour[2], alpha], under);
+      const r = ratio(drawn, under);
+      assert.ok(r >= 3, `${where} ${state}: the slot keeps 3:1 (${r.toFixed(2)})`);
+      assert.ok(ratio(text, field) / ratio(over([...text.slice(0, 3), alpha], field), field) >= 2, `${where} ${state}: typed text stays stronger than the slot (${JSON.stringify(look)})`);
+      // Move into the numerator, which unselects the slot.
+      if (state === "selected") await page.keyboard.press("ArrowUp");
+    }
+  }
+
   // Each rule as a check. It throws when the rule does not hold.
   const rules = {
+    // ( puts ) in at once with the caret between. ) steps over it. The same for [ and {. Backspace between an empty pair takes both
+    // out. In front of something, the pair goes in at the caret and does not take in what follows.
+    async brackets(page) {
+      await startEquation(page);
+      await page.keyboard.type("(");
+      assert.deepEqual(await caret(page), { value: "\\left(\\right)", at: 1, end: 2 }, "( makes a pair, the caret inside");
+      await page.keyboard.type("x");
+      await page.keyboard.type(")");
+      assert.deepEqual(await caret(page), { value: "\\left(x\\right)", at: 3, end: 3 }, ") steps over the closing bracket");
+      await page.keyboard.type("[");
+      assert.deepEqual(await caret(page), { value: "\\left(x\\right)\\left\\lbrack\\right\\rbrack", at: 4, end: 5 }, "[ makes a pair");
+      await page.keyboard.press("Backspace");
+      assert.deepEqual(await caret(page), { value: "\\left(x\\right)", at: 3, end: 3 }, "Backspace takes out the empty pair");
+      await page.keyboard.type("[]");
+      assert.deepEqual(await caret(page), { value: "\\left(x\\right)\\left\\lbrack\\right\\rbrack", at: 5, end: 5 }, "] steps over");
+      await page.keyboard.press("Backspace");
+      assert.deepEqual(await caret(page), { value: "\\left(x\\right)", at: 3, end: 3 }, "Backspace right after an empty pair takes both out");
+      await page.keyboard.type("{");
+      await page.keyboard.type("y");
+      await page.keyboard.type("}");
+      assert.deepEqual(await caret(page), { value: "\\left(x\\right)\\left\\lbrace y\\right\\rbrace", at: 6, end: 6 }, "{ and } pair and step over");
+      // In front of v the pair goes in at the caret: (v) would be MathLive's own rule, taking in v.
+      await equation(page).evaluate((el) => { el.value = "v"; el.position = 0; });
+      await page.keyboard.type("(");
+      assert.deepEqual(await caret(page), { value: "\\left(\\right)v", at: 1, end: 3 }, "in front of v, an empty pair at the caret");
+      await page.keyboard.press("Escape");
+      assert.deepEqual(await spans(page), [{ kind: "text", text: "a" }, { kind: "math", latex: "()v" }, { kind: "text", text: "b" }], "the pair is saved, as plain brackets");
+    },
+    // The same rules in the plain box that takes the keys while the maths field loads.
+    async lateBrackets(page) {
+      await question(page).click();
+      await page.keyboard.press("$");
+      const box = page.locator('input[id$="-equation"]');
+      await box.waitFor();
+      const state = () => box.evaluate((el) => ({ value: el.value, at: el.selectionStart }));
+      await page.keyboard.type("(");
+      assert.deepEqual(await state(), { value: "()", at: 1 }, "plain box: ( makes a pair");
+      await page.keyboard.type("x)");
+      assert.deepEqual(await state(), { value: "(x)", at: 3 }, "plain box: ) steps over");
+      await page.keyboard.type("[");
+      await page.keyboard.press("Backspace");
+      assert.deepEqual(await state(), { value: "(x)", at: 3 }, "plain box: Backspace takes out the empty pair");
+      assert.equal(await page.locator('[role="group"] math-field').count(), 0, "all of that while the maths field loads");
+    },
+    // Closing an equation puts the cursor back where it was before it opened. Here it was at the end of the text, and the author
+    // clicked the equation in the middle to change it. Done, Escape and Remove equation all go back there. The right arrow at the
+    // end of the equation still goes on into the text just after it.
+    async cursorBack(page) {
+      await startEquation(page);
+      await page.keyboard.type("x");
+      await page.keyboard.press("Escape");
+      // Escape on a new equation leaves the cursor where the equation went in, just after it.
+      await page.keyboard.type("1");
+      await page.keyboard.press("End");
+      const chip = question(page).locator("[data-math-id]").first();
+      await chip.click();
+      await waitField(page);
+      await page.keyboard.press("End");
+      await page.keyboard.type("+y");
+      await page.getByRole("button", { name: "Done", exact: true }).click();
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "textbox");
+      await page.keyboard.type("2");
+      assert.deepEqual(await spans(page), [{ kind: "text", text: "a" }, { kind: "math", latex: "x+y" }, { kind: "text", text: "1b2" }], `Done: the cursor is back at the end ${JSON.stringify(await spans(page))}`);
+      await page.keyboard.press("ArrowLeft");
+      await chip.click();
+      await waitField(page);
+      await page.keyboard.press("Escape");
+      await page.keyboard.type("3");
+      assert.deepEqual(await spans(page), [{ kind: "text", text: "a" }, { kind: "math", latex: "x+y" }, { kind: "text", text: "1b32" }], "Escape: the cursor is back where it was");
+      await chip.click();
+      await waitField(page);
+      await page.keyboard.press("End");
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "textbox");
+      await page.keyboard.type("4");
+      assert.deepEqual(await spans(page), [{ kind: "text", text: "a" }, { kind: "math", latex: "x+y" }, { kind: "text", text: "41b32" }], "the right arrow at the end goes on just after the equation");
+      await page.keyboard.press("End");
+      await question(page).locator("[data-math-id]").first().click();
+      await waitField(page);
+      await page.getByRole("button", { name: "Remove equation", exact: true }).click();
+      await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "textbox");
+      await page.keyboard.type("5");
+      assert.deepEqual(await spans(page), [{ kind: "text", text: "a41b325" }], "Remove equation: the cursor is back at the end");
+    },
+    // By keyboard the cursor was on the equation itself, so closing it puts the focus back on the same equation.
+    async cursorBackKey(page) {
+      await startEquation(page);
+      await page.keyboard.type("x");
+      await page.keyboard.press("Escape");
+      const chip = question(page).locator("[data-math-id]").first();
+      await chip.focus();
+      await page.keyboard.press("Enter");
+      await waitField(page);
+      await page.keyboard.press("End");
+      await page.keyboard.type("+1");
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(() => document.activeElement?.dataset?.mathId !== undefined);
+      assert.equal(await chip.evaluate((el) => el === document.activeElement), true, "the focus is back on the equation");
+      assert.equal(await chip.getAttribute("data-latex"), "x+1", "the change is kept");
+    },
+    // The empty slot in an empty denominator follows the theme.
+    async slot(page) {
+      await startEquation(page);
+      await page.keyboard.type("v=x/");
+      await checkSlot(page, "slot");
+    },
     // $ in the middle: a text, an equation, b. Focus in the equation, the status said, no $ anywhere.
     async dollar(page) {
       await startEquation(page);
@@ -518,7 +674,20 @@ try {
     await context.close();
   }
 
-  // 4. Mutation checks: each rule must fail with that rule broken.
+  // 4. The empty slot in all seven colour themes, light and dark, whatever the system's own setting.
+  for (const colour of ["ink", "paper", "sky", "dusk", "ocean", "sand", "christmas"]) {
+    for (const theme of ["light", "dark"]) {
+      const { context, page } = await open({ theme, colour });
+      await page.emulateMedia({ colorScheme: theme === "light" ? "dark" : "light" });
+      await startEquation(page);
+      await page.keyboard.type("v=x/");
+      await checkSlot(page, `${colour} ${theme}`);
+      checks++;
+      await context.close();
+    }
+  }
+
+  // 5. Mutation checks: each rule must fail with that rule broken.
   for (const [name, check] of Object.entries(rules)) {
     const { context, page } = await openFor(name, { build: name });
     page.setDefaultTimeout(3000);
@@ -534,7 +703,7 @@ try {
   }
 
   assert.deepEqual(errors, [], "no page errors");
-  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, with the maths field loading late the cursor is in the equation right after $ and no key typed meanwhile is lost in the question, the worked solution or a hint, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and every rule fails on its mutation.`);
+  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, with the maths field loading late the cursor is in the equation right after $ and no key typed meanwhile is lost in the question, the worked solution or a hint, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and brackets pair, step over and come out together in the maths field and its plain box, closing an equation puts the cursor back where it was by mouse and keyboard, the empty slot keeps 3:1 at low opacity in all seven themes light and dark, and every rule fails on its mutation.`);
 } finally {
   await browser?.close();
   server?.close();
