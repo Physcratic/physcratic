@@ -10,9 +10,11 @@ import { ProblemCard } from "./problem-card";
 export function OlympiadProblemCard({
   problem,
   onOpen,
+  headingLevel = 4,
 }: {
   problem: CatalogProblem;
   onOpen?: (id: string) => void;
+  headingLevel?: 3 | 4;
 }) {
   const description = [
     problem.titleLanguage === "ru" && "Source title in Russian",
@@ -27,7 +29,7 @@ export function OlympiadProblemCard({
       id={problem.id}
       title={problem.title}
       titleLanguage={problem.titleLanguage}
-      headingLevel={4}
+      headingLevel={headingLevel}
       source={problem.competition}
       competition={problem.competition}
       host={olympiadHost(problem.competition, problem.year)}
