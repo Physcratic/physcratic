@@ -161,6 +161,11 @@ export function RichMathText({
   const [announce, setAnnounce] = useState("");
   // An equation just opened. Its field takes the cursor as soon as it is drawn, before the next key.
   const focusField = useRef(false);
+  // Where the cursor was before the equation opened, so closing it puts the cursor back there. A range in the text (it moves with
+  // the text around it), or the equation the keyboard was on. Null puts the cursor after the equation.
+  const returnTo = useRef<{ range: Range | null; chip: string | null } | null>(null);
+  // The cursor when a pointer went down on an equation, before the click moves it.
+  const pressedAt = useRef<{ range: Range | null; chip: string | null } | null>(null);
   const isEmpty = spans.length === 0 || spans.every((s) => s.kind === "text" && !s.text);
 
   // Draw the spans when they change from outside (opening a draft, switching mode, restoring work).
@@ -300,7 +305,25 @@ export function RichMathText({
     saved.current = range.cloneRange();
   }
 
-  function openChip(chip: HTMLElement) {
+  /** Where the cursor is in the box now: a caret in its text, or an equation that has the focus. Null when it is somewhere else. */
+  function cursorInBox(): { range: Range | null; chip: string | null } | null {
+    const el = box.current;
+    if (!el) return null;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && focused !== el && el.contains(focused) && focused.dataset.mathId !== undefined) return { range: null, chip: focused.dataset.mathId };
+    if (focused !== el) return null;
+    const selection = document.getSelection();
+    if (!selection || selection.rangeCount === 0) return null;
+    const range = selection.getRangeAt(0);
+    if (!el.contains(range.commonAncestorContainer) || range.commonAncestorContainer === el.parentNode) return null;
+    const caret = range.cloneRange();
+    caret.collapse(false);
+    return { range: caret, chip: null };
+  }
+
+  function openChip(chip: HTMLElement, back: { range: Range | null; chip: string | null } | null = null) {
+    // Switching from one open equation to another keeps where the cursor was before the first one opened.
+    if (!editing) returnTo.current = back;
     // Phones open their keyboard only for focus that happens during the tap, and the maths field loads a moment later.
     primeKeyboard();
     focusField.current = true;
@@ -328,7 +351,11 @@ export function RichMathText({
     const chip = makeChip("", crypto.randomUUID());
     insertAtCursor([chip]);
     emit();
-    openChip(chip);
+    // A new equation goes in at the cursor, so the cursor was there, and it comes back after the equation.
+    const after = document.createRange();
+    after.setStartAfter(chip);
+    after.collapse(true);
+    openChip(chip, { range: after, chip: null });
     fresh.current = dollar ? chip.dataset.mathId! : "";
     // Cleared first, so the same words are read again on the next equation.
     setAnnounce("");
@@ -339,6 +366,7 @@ export function RichMathText({
     const chip = currentChip();
     const el = box.current;
     fresh.current = "";
+    returnTo.current = null;
     setEditing(null);
     if (!chip || !el) return;
     const dollar = document.createTextNode("$");
@@ -369,7 +397,8 @@ export function RichMathText({
     setEditing((e) => (e ? { ...e, latex } : e));
     emit();
   }
-  function closeEditor(remove: boolean) {
+  /** `stepOut` is the right arrow at the end of the equation, which goes on into the text just after it. */
+  function closeEditor(remove: boolean, stepOut = false) {
     const chip = currentChip();
     const el = box.current;
     // MathLive reports a key a moment after it is typed. Take what the field holds now, not the last report.
@@ -380,14 +409,28 @@ export function RichMathText({
     if (chip && now !== undefined) fillChip(chip, stored(cleanLatex(now)));
     setEditing(null);
     fresh.current = "";
+    let back = returnTo.current;
+    returnTo.current = null;
     if (!chip || !el) return;
     chip.removeAttribute("data-open");
-    const range = document.createRange();
-    if (remove || !chip.dataset.latex?.trim()) {
+    let range = document.createRange();
+    const gone = remove || !chip.dataset.latex?.trim();
+    if (gone) {
       range.setStartBefore(chip);
       chip.remove();
     } else range.setStartAfter(chip);
     range.collapse(true);
+    // The cursor goes back where it was before the equation opened: the same equation for the keyboard, or the same place in the
+    // text. A range in the text moves with the edits around it, so it still marks that place. If that place has gone, the cursor
+    // goes where the equation is, as before.
+    if (stepOut) back = null;
+    const backChip = back?.chip ? el.querySelector<HTMLElement>(`[data-math-id="${CSS.escape(back.chip)}"]`) : null;
+    if (backChip && backChip.isConnected) {
+      emit();
+      backChip.focus();
+      return;
+    }
+    if (back?.range && back.range.startContainer.isConnected && el.contains(back.range.startContainer)) range = back.range.cloneRange();
     saved.current = range.cloneRange();
     emit();
     el.focus();
@@ -462,12 +505,18 @@ export function RichMathText({
               closeEditor(false);
             } else if ((e.key === "Enter" || e.key === " ") && e.target instanceof HTMLElement && e.target.dataset.mathId !== undefined) {
               e.preventDefault();
-              openChip(e.target);
+              openChip(e.target, { range: null, chip: e.target.dataset.mathId });
             }
+          }}
+          onPointerDown={(e) => {
+            const chip = (e.target as HTMLElement).closest<HTMLElement>("[data-math-id]");
+            pressedAt.current = chip ? cursorInBox() : null;
           }}
           onClick={(e) => {
             const chip = (e.target as HTMLElement).closest<HTMLElement>("[data-math-id]");
-            if (chip && !disabled) openChip(chip);
+            const back = pressedAt.current;
+            pressedAt.current = null;
+            if (chip && !disabled) openChip(chip, back);
           }}
           onPaste={(e) => {
             const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
@@ -533,7 +582,7 @@ export function RichMathText({
               // The right arrow at the end of the equation goes on into the text after it.
               e.preventDefault();
               e.stopPropagation();
-              closeEditor(false);
+              closeEditor(false, true);
             } else if (inField && e.key === "$" && editing?.chip === fresh.current && !typed?.trim()) {
               // A second quick $ (as in $$) keeps the one new equation.
               e.preventDefault();
@@ -558,6 +607,7 @@ export function RichMathText({
             autoFocus
             loadWithValue
             undoConversions
+            pairBrackets
             checkSymbols={false}
             padMode="full"
             placeholder=""

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { libraryFilterHref, parseLibraryFilters } from "./problem-library-route";
+import { libraryFilterHref, parseLibraryFilters, parseLibraryPage } from "./problem-library-route";
 
 test("library URL restores every public filter and guided exercise", () => {
   const state = parseLibraryFilters(new URLSearchParams("collection=catalog&q=clock&topic=mechanics&competition=IPhO+2025&difficulty=advanced&exercise=ipho-2025-t2"));
-  assert.deepEqual(state, { collection: "catalog", search: "clock", topic: "Mechanics", tagInput: "mechanics", competition: "IPhO 2025", difficulty: "advanced", exercise: "ipho-2025-t2" });
+  assert.deepEqual(state, { collection: "catalog", search: "clock", topic: "Mechanics", tagInput: "mechanics", competition: "IPhO 2025", difficulty: "advanced", exercise: "ipho-2025-t2", page: 1 });
   assert.equal(parseLibraryFilters(new URLSearchParams("tag=waves&topic=mechanics")).topic, "Waves");
   assert.equal(parseLibraryFilters(new URLSearchParams("collection=authored&difficulty=unrated")).collection, "authored");
   assert.equal(parseLibraryFilters(new URLSearchParams("collection=unknown&difficulty=unknown")).difficulty, "all");
@@ -44,4 +44,29 @@ test("does not erase literal search text that equals a filter sentinel", () => {
   assert.equal(url.searchParams.get("competition"), "all");
   assert.equal(url.searchParams.has("tag"), false);
   assert.equal(url.searchParams.has("difficulty"), false);
+});
+
+test("the Arena page is kept in the URL and page 1 has a clean URL", () => {
+  assert.equal(parseLibraryFilters(new URLSearchParams("page=3")).page, 3);
+  for (const bad of ["0", "-2", "1.5", "abc", "01", "1000", ""]) assert.equal(parseLibraryPage(bad), 1, bad);
+  assert.equal(parseLibraryPage(null), 1);
+  for (const path of ["/problems", "/dashboard?view=problems"]) {
+    const base = new URL(path, "https://physcratic.com");
+    base.searchParams.set("q", "clock");
+    base.searchParams.set("difficulty", "advanced");
+    const third = new URL(libraryFilterHref(base.href, { page: "3" }), base);
+    assert.equal(third.searchParams.get("page"), "3");
+    assert.equal(third.searchParams.get("q"), "clock");
+    assert.equal(third.searchParams.get("difficulty"), "advanced");
+    assert.equal(third.searchParams.get("view"), base.searchParams.get("view"));
+    // Page 1 never carries ?page=1.
+    const first = libraryFilterHref(third.href, { page: "1" });
+    assert.equal(new URL(first, base).searchParams.has("page"), false);
+    assert.equal(first.includes("page="), false);
+    // A filter change starts again at page 1. Setting a filter to the value it already has keeps the page.
+    assert.equal(new URL(libraryFilterHref(third.href, { q: "spring" }), base).searchParams.has("page"), false);
+    assert.equal(new URL(libraryFilterHref(third.href, { collection: "authored" }), base).searchParams.has("page"), false);
+    assert.equal(new URL(libraryFilterHref(third.href, { q: "clock" }), base).searchParams.get("page"), "3");
+  }
+  assert.equal(libraryFilterHref("https://physcratic.com/problems", { page: "1" }), "/problems");
 });

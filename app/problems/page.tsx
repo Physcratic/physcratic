@@ -41,7 +41,10 @@ export default function ProblemLibraryPage() {
               Explore {pages.length} physics olympiad problems from Physcratic Arena and the IPhO, APhO and EuPhO archive. Search by problem, topic or rating band, or work through guided exercises.
             </p>
           </div>
-          <Suspense fallback={<p className="text-sm text-muted-foreground">Filters are loading. The full problem list is below.</p>}>
+          {/* The library reads the URL, so the prerendered page has only this line in its place. With JavaScript on, the line holds one
+              screen of height, so the directory below stays out of view until the library arrives and nothing on screen moves. Without
+              JavaScript the library never comes, and the directory follows straight after the line as before. */}
+          <Suspense fallback={<p className="text-sm text-muted-foreground [@media(scripting:enabled)]:min-h-[100svh]">Filters are loading. The full problem list is below.</p>}>
             <ProblemLibrary readerTitleAs="h2" navigateToReader completionsEnabled={personalCompletionsEnabled()} favouritesEnabled={favouriteHistoryEnabled()} />
           </Suspense>
         </div>

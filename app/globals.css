@@ -730,6 +730,19 @@
   ::selection {
     background: hsl(var(--primary) / 0.3);
   }
+  /* MathLive takes its colours from the system's light or dark setting. These follow the theme instead. The empty slot and the
+     expected closing bracket are the text colour at an opacity that keeps 3:1 on the field in all fourteen themes, and a selection
+     is a light tint under the text, the same as the page's. lib/mathfield-theme.test.ts measures them, and
+     components/physics/mathfield-theme.ts carries the slot colour into MathLive's shadow root. */
+  math-field {
+    --placeholder-color: hsl(var(--foreground));
+    --placeholder-opacity: 0.6;
+    --smart-fence-color: hsl(var(--foreground));
+    --smart-fence-opacity: 0.55;
+    --selection-color: hsl(var(--foreground));
+    --selection-background-color: hsl(var(--primary) / 0.3);
+    --contains-highlight-background-color: hsl(var(--foreground) / 0.08);
+  }
 }
 
 @layer components {
