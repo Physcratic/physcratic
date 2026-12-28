@@ -93,6 +93,17 @@ async function until(check, label) {
   throw Error(`Timed out: ${label}`);
 }
 class GuideDone extends Error {}
+// PROBLEM_AUTHORING_PARTS picks the parts to run, comma separated, so CI can run them as separate processes side by side.
+// Each process has its own schema, server and browser. Without it the suite runs as before: the four Studio parts, then
+// the editor workflow, or PDF Studio in its place with PDF_STUDIO_ONLY=1.
+const allParts = ["landing", "steps", "solution-pdf", "pdf-drop", "pdf-studio", "editor"];
+const parts = new Set(
+  process.env.PROBLEM_AUTHORING_PARTS
+    ? process.env.PROBLEM_AUTHORING_PARTS.split(",").map((part) => part.trim()).filter(Boolean)
+    : ["landing", "steps", "solution-pdf", "pdf-drop", process.env.PDF_STUDIO_ONLY === "1" ? "pdf-studio" : "editor"],
+);
+for (const part of parts) assert.ok(allParts.includes(part), `Unknown part "${part}". Parts: ${allParts.join(", ")}`);
+assert.ok(parts.size > 0, "PROBLEM_AUTHORING_PARTS names no part");
 try {
   await admin.query(`CREATE SCHEMA ${fixtureSchema}`);
   await pool.query(
@@ -268,23 +279,32 @@ try {
     headless: true,
     args: ["--no-sandbox"],
   });
-  // Problem Studio opens on My drafts. This runs in both modes, so the PDF-only CI run covers it too.
-  {
+  // Problem Studio opens on My drafts.
+  if (parts.has("landing")) {
     const {runStudioLandingBrowser} = await import("./studio-landing.browser.mjs");
     await runStudioLandingBrowser({browser, origin, pool});
-    // The five Studio steps, in both modes too.
+  }
+  // The five Studio steps.
+  if (parts.has("steps")) {
     const {runStudioStepsBrowser} = await import("./studio-steps.browser.mjs");
     await runStudioStepsBrowser({browser, origin, pool, AxeBuilder});
-    // The solution PDF on the Worked solution step, in both modes too.
+  }
+  // The solution PDF on the Worked solution step.
+  if (parts.has("solution-pdf")) {
     const {runSolutionPdfStudioBrowser} = await import("./solution-pdf-studio.browser.mjs");
     await runSolutionPdfStudioBrowser({browser, origin, pool, AxeBuilder});
-    // PDF drops on My drafts and in the editor, in both modes too.
+  }
+  // PDF drops on My drafts and in the editor.
+  if (parts.has("pdf-drop")) {
     const {runPdfDropBrowser} = await import("./pdf-drop.browser.mjs");
     await runPdfDropBrowser({browser, origin, pool, AxeBuilder, storage: mediaStorage, setFail: (count) => { failNext = count; }});
   }
-  if (process.env.PDF_STUDIO_ONLY === "1") {
+  if (parts.has("pdf-studio")) {
     const {runPdfStudioBrowser} = await import("./pdf-studio.browser.mjs");
     await runPdfStudioBrowser({browser,origin,pool,storage:mediaStorage,setFail:count=>{failNext=count;}});
+  }
+  if (!parts.has("editor")) {
+    console.log(`PASS problem-authoring parts: ${[...parts].join(", ")}`);
     throw new GuideDone();
   }
   const context = await browser.newContext({
