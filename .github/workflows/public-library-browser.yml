@@ -187,6 +187,10 @@ jobs:
           git diff --exit-code -- lib/corpus public/corpus docs/engineering/native-archive-*.json lib/olympiad/answer-field-ids.json
           untracked="$(git status --porcelain --untracked-files=all -- lib/corpus public/corpus docs/engineering lib/olympiad)"
           if [ -n "$untracked" ]; then echo "$untracked"; echo "Commit the generated files above."; exit 1; fi
+      - name: Arena list keeps its page and scroll after back, the back link and a reload
+        env:
+          AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
+        run: node --require ./tests/server-only-register.cjs --import tsx tests/arena-page-return.browser.mjs
       - name: One worked solution look on Arena, archive and community problems, every state at 375px and 1440px with axe
         env:
           AUTHORING_BROWSER_TOOLS: ${{ runner.temp }}/library-tools
