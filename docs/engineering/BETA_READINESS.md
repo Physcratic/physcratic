@@ -1,3 +1,12 @@
+## Guest session checks off the database (29 December 2026)
+
+- **Why.** Every page reads `/api/auth/get-session`, 7,035 calls in production from 22 to 28 December. With `storage: "database"` each call read and wrote a `rateLimit` row before anything else. For a guest there is no session to read, so the limit was the only database work, and it kept the Neon compute awake for visitors who are not signed in.
+- **Change.** In `lib/auth-config.ts` the `/get-session` rule is now a function. A request with a `better-auth.session_token` or `__Secure-better-auth.session_token` cookie (the same test as `hasSessionCookie`) keeps the 1000 a minute cap per IP, now named `GET_SESSION_RULE`. A request without one returns `false`, which Better Auth 1.7.14 treats as not rate limited, so no row is read or written. The reply for a guest is null as before. Every other limit is unchanged.
+- **Safety.** A cookieless call has no credential to guess and does no session read, so leaving it uncounted opens nothing to brute force. A call with any session cookie, valid or not, is still counted per IP.
+- **Guard.** `lib/auth-config.test.ts` checks the rule for both cookie names, an empty cookie, a lookalike name and no cookie. Against the real limiter on a disposable PostgreSQL, 1000 calls with a cookie pass and the 1001st is refused, 1500 calls without one all return 200, and no row is written for that IP.
+- **Not done.** Better Auth's `session.cookieCache` would also skip the session read for signed-in users, but it delays sign-out on other devices, password reset revocation and the verified email state by up to its lifetime. Left for an owner decision.
+- **Checks.** Typecheck, lint, server tests (2156, 0 failed), the four enforced manifests, `lib/auth-config.test.ts` and `lib/auth-rate-limit.pg.test.ts` on a disposable PostgreSQL 16, and `lib/auth-account.pg.test.ts` and `lib/auth-google.pg.test.ts`. `lib/profile-signup.pg.test.ts` and `lib/staging-auth-review.test.ts` need the restricted login role and staging setup from CI, and fail the same way on main locally.
+
 ## Link preview image for /guides (28 December 2026)
 
 - **Why.** `/guides` declared a large image card but had no `og:image` or `twitter:image`, so links to it showed no picture. Setting `openGraph` on the page replaced the image the root layout would have given it.
