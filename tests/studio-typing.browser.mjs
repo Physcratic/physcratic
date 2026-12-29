@@ -4,7 +4,8 @@
 // turns it back into the letters typed, and that spot does not convert again. At 375 and 1440 in light and dark, with axe and
 // the keyboard only, and with the maths field loading late. Brackets: an opening bracket puts its closing one in with the caret
 // between, the closing one steps over it, Backspace between an empty pair takes both out, in the maths field and in its plain box
-// while it loads. Space inside brackets keeps the caret inside them and still leaves a power. Closing an equation puts the cursor
+// while it loads. Space inside brackets keeps the caret inside them and still leaves a power. After ^ or _ everything typed
+// stays in the exponent or subscript until the right arrow, like Desmos. Closing an equation puts the cursor
 // back where it was before it opened, by mouse and by keyboard. The empty slot is the theme's text colour at low opacity, 3:1 on
 // the field, selected or not, in all seven colour themes, light and dark.
 // Each rule is also checked against a build with that rule broken, and must fail there.
@@ -53,6 +54,8 @@ const MUTATIONS = {
   lateBrackets: [["components/physics/math-answer-field.tsx", "typeBracket(input.value, start, end, event.key)", "null"], ["components/physics/math-answer-field.tsx", "backspaceBracket(input.value, start, end)", "null"]],
   cursorBack: [["components/authoring/rich-math-text.tsx", "if (back?.range && back.range.startContainer.isConnected", "if (false && back?.range"]],
   cursorBackKey: [["components/authoring/rich-math-text.tsx", "if (backChip && backChip.isConnected) {", "if (false) {"]],
+  // MathLive's smart superscript back on: the exponent ends after one character, so x^23 is x^{2}3.
+  exponents: [["components/physics/math-answer-field.tsx", "        element.smartSuperscript = false;\n", ""]],
   slot: [["components/physics/math-answer-field.tsx", "        untheme = applyMathfieldTheme(element);\n", ""]],
   lateLeave: [["components/authoring/rich-math-text.tsx", "? box.selectionStart === box.value.length && box.selectionEnd === box.value.length", "? false"]],
 };
@@ -225,6 +228,21 @@ try {
       await equation(page).evaluate((el) => { el.value = ""; });
       await page.keyboard.type("x^a b", { delay: 40 });
       assert.equal(await mathValue(page), "x^{a}b", "Space still leaves a power");
+    },
+    // Like Desmos: after ^ or _ everything typed stays in the exponent or subscript until the right arrow.
+    async exponents(page) {
+      await startEquation(page);
+      const clear = () => equation(page).evaluate((el) => { el.value = ""; });
+      await page.keyboard.type("x^23", { delay: 40 });
+      assert.equal(await mathValue(page), "x^{23}", "x^23 keeps both digits in the exponent");
+      await clear();
+      await page.keyboard.type("x^2", { delay: 40 });
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.type("+1", { delay: 40 });
+      assert.match(await mathValue(page), /^x\^\{?2\}?\+1$/, "the right arrow leaves the exponent, x^{2}+1");
+      await clear();
+      await page.keyboard.type("a_12", { delay: 40 });
+      assert.equal(await mathValue(page), "a_{12}", "a_12 keeps both digits in the subscript");
     },
     // The same rules in the plain box that takes the keys while the maths field loads.
     async lateBrackets(page) {
@@ -715,7 +733,7 @@ try {
   }
 
   assert.deepEqual(errors, [], "no page errors");
-  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, with the maths field loading late the cursor is in the equation right after $ and no key typed meanwhile is lost in the question, the worked solution or a hint, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and brackets pair, step over and come out together in the maths field and its plain box, Space stays inside brackets, closing an equation puts the cursor back where it was by mouse and keyboard, the empty slot keeps 3:1 at low opacity in all seven themes light and dark, and every rule fails on its mutation.`);
+  console.log(`PASS Studio typing: ${checks} checks. $ splits text into an equation, Escape and the right arrow go on, Backspace puts a real $ back, in question text and hints, a $ over a selection stays a $ and Ctrl+Z restores the text in every text field, a composed $ stays a $, two quick presses make one equation, with the maths field loading late the cursor is in the equation right after $ and no key typed meanwhile is lost in the question, the worked solution or a hint, at 375 and 1440 in light and dark, keyboard and phone text, not in title or Details fields, axe clean, Backspace right after a conversion undoes it and the letters stay, another key or a caret move makes it final, and brackets pair, step over and come out together in the maths field and its plain box, Space stays inside brackets, x^23 and a_12 stay in the exponent and subscript until the right arrow, closing an equation puts the cursor back where it was by mouse and keyboard, the empty slot keeps 3:1 at low opacity in all seven themes light and dark, and every rule fails on its mutation.`);
 } finally {
   await browser?.close();
   server?.close();
