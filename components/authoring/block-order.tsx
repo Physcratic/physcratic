@@ -457,7 +457,7 @@ export function BlockOrder({
   const DragIcon = drag?.kind === "image" ? ImageIcon : drag?.kind === "math" ? Sigma : Type;
 
   return (
-    <section aria-labelledby={headingId} className="space-y-2" data-block-order>
+    <section aria-labelledby={headingId} className="space-y-2" data-block-order data-tour="studio-order">
       <h3 id={headingId} className="text-base font-medium">{heading}</h3>
       <p className="text-sm text-muted-foreground">Press and hold a block or an equation to move it, or tap its handle.</p>
       <p className="sr-only" role="status" aria-live="polite">{notice}</p>

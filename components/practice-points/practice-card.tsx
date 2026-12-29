@@ -42,7 +42,10 @@ export function PracticeCard() {
     <Card className="min-w-0 shadow-none">
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-4 space-y-0">
         <CardTitle><h2 className="text-base font-medium">Practice</h2></CardTitle>
-        {account && summary.data && !failed && <GoalDialog key={account} account={account} summary={summary.data} />}
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/learn/how-to-use-physcratic#how-practice-points-work" className="inline-flex min-h-11 items-center rounded px-1 text-sm underline underline-offset-4">How points work</Link>
+          {account && summary.data && !failed && <GoalDialog key={account} account={account} summary={summary.data} />}
+        </div>
       </CardHeader>
       <CardContent>
         {failed ? (
