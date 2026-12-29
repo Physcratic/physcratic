@@ -7,7 +7,7 @@ export const howToUsePhyscratic: ArticleDraft = {
   slug: "how-to-use-physcratic",
   title: "How to use Physcratic",
   description: "Find a physics problem, type your answer in the maths field, read what the checker says, open worked solutions, and replay the tour.",
-  updated: "2026-12-18",
+  updated: "2026-12-29",
   reviewedBy: null,
   sources: [],
   published: true,
@@ -43,6 +43,17 @@ export const howToUsePhyscratic: ArticleDraft = {
     { type: "heading", level: 2, text: "Worked solutions" },
     { type: "paragraph", text: "Arena, archive and community problems have a Worked solution tab that you can open at any time, and it looks the same on all three. Arena and community problems also have a Hints card that opens one hint at a time. Both contain spoilers. Guided exercises keep their reading notes." },
     { type: "image", src: `${dir}/arena-parts.webp`, alt: "The Arena problem Mind the Gap with its rating, the Read, Answer, Check and Solution steps, the Problem statement and Worked solution tabs, and answer cards for parts a and b, each marked with its letter.", width: 1280, height: 1000, caption: "An Arena problem with an answer card for each part." },
+
+    { type: "heading", level: 2, text: "How practice points work" },
+    { type: "paragraph", text: "The Practice card on the dashboard shows your points and your streak." },
+    { type: "list", items: [
+      "Solve every checked part of an Arena or community problem to earn points.",
+      "Harder problems pay more.",
+      "Each hint you open lowers the points. Opening the worked solution before you solve a part gives that part 0.",
+      "Only your first solve of a problem earns points.",
+      "Your streak counts the days you solved at least one part. One missed day a week does not break it.",
+      "Points are private to you and separate from your contest rating.",
+    ] },
 
     { type: "heading", level: 2, text: "Other problems and your account" },
     { type: "paragraph", text: "Your previous work in the problem-page header opens your existing history. It lists available saved checks against current problem versions. Unsaved checks do not become account history." },

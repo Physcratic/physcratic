@@ -10,6 +10,31 @@
 - **Not checked.** Real phones and screen readers. The signed in sweep, which needs a database.
 - **Pinned files.** None of the files in the four enforced manifests is touched. No schema, migration, flag or environment change.
 
+## Guides and tours: new Studio editing and how practice points work (29 December 2026)
+
+- **Why.** The owner asked for the author guide and the Studio tour to cover the Studio changes of 28 December, and for a short explanation of practice points in the student guide to replace the note being removed from the practice card (PR 637).
+- **How to write a problem.** One line each for auto brackets, powers (keep typing, the right arrow leaves, written for the exponent fix that may land alongside), pictures going anywhere in the question, and the bar's list of what is left ("Things left" replaces the old "Review lists anything still missing"). Bold and italic, moving and copying equations and the block handle were already there and are unchanged.
+- **Studio tour.** The typing step mentions brackets and powers, the image step says a picture can go anywhere, a new "Move and copy" step (after the image, steps mode only) covers press and hold, the handle and Ctrl+C with Ctrl+V, and the last step points at the bar's list instead of "Check Review". It targets the "Order of" list (new `data-tour="studio-order"` in `components/authoring/block-order.tsx`) and falls back to the question box when there is no list.
+- **How to use Physcratic.** New "How practice points work" section, checked against `lib/practice-points.ts`. The practice card gets one "How points work" link in its header to `/learn/how-to-use-physcratic#how-practice-points-work`.
+- **No Welcome tour step.** Practice points are off by default behind a server flag, and the Welcome tour shows a card without a ring when its target is missing, so a step would describe a card most people cannot see. Adding one needs the flag passed to the tour first.
+- **Word caps.** Both guides were at their caps (1145 of 1150, 694 of 700). They are now 1223 and 787, and the caps in `lib/product-guides.test.ts` and `lib/learn-articles.test.ts` are 1250 and 800.
+- **Manifests first.** None of the changed files is in the four enforced manifests, checked before editing.
+- **Tests.** New checks in `lib/product-guides.test.ts` for the new lines and the card link. Step lists and the last card text updated in `lib/tour-steps.test.ts`, `tests/tour-targets.test.ts`, `tests/studio-steps.test.ts`, `tests/studio-tour.browser.mjs` and `tests/tours.browser.mjs`. `tests/practice-points.browser.mjs` checks the link. The note under the card is left to PR 637, and this branch merges with it without a conflict in code.
+- **Checked locally.** Offline safety, typegen and TypeScript, lint on the changed files, server tests (2122 pass), UI tests (624 pass), `tests/studio-tour.browser.mjs` (640 checks). The practice points and tours browser suites need a database and are left to CI. No sweep run, as the only visual change is one link.
+## One navigation, PR 1 of 10: the list keeps its page (29 December 2026)
+
+- **Why.** The ease-of-use review found several ways to the problem list, and some lost your place. Arena already kept its page in the address. The Olympiad archive and Guided exercises tabs did not, and Search opened the list without putting the cursor in the box.
+- **Change.** The archive and Guided tabs use the same `page` parameter as Arena, so browser back, reload and a shared link return to the same page. Page 1 has a clean address, a filter or tab change starts at page 1 and a page past the end is corrected. Opening and closing a guided exercise keeps the page. Search, its shortcut and the phone menu's Search problems put the cursor in Find a problem. On the list itself they keep the filters and page.
+- **Unchanged.** The All problems link on archive problems still goes to the year page (owner decision, 29 December 2026). No address, canonical, schema, migration, flag or pinned file changes.
+- **Tests.** `lib/problem-library-route.test.ts` covers the page with a guided exercise and the search request. `tests/public-library.browser.mjs` covers the archive page, reload, back and forward, the end correction and search focus at 375 and 1440, on both list addresses. The old unit test for a page reset inside the list card is gone, because the address helper now does that reset and has its own test.
+- **Checked locally.** Typecheck, lint, server tests (2126 pass), UI tests (623 pass), build, the four enforced manifests, `home-session.live` with the library suite (779 and 374 checks, rerun after the merge with the phone filter sheet), the Arena page return suite, the seven suites of the UI regressions workflow, and the sweep with `SWEEP=1`, signed in and guest, light and dark, 0 failures.
+- **Not checked.** Real phones. iOS may not open its keyboard when a page moves the cursor by itself. `tests/problem-library.browser.mjs`, which CI does not run, passes its list checks and then stops at a practice page that was retired earlier.
+## Practice card note removed (29 December 2026)
+
+- **Why.** The owner asked for the note at the bottom of the practice points card to be deleted, not reworded.
+- **Change.** The paragraph under the week row in `components/practice-points/practice-card.tsx` is gone, element and all, so no gap is left. It appeared nowhere else. `tests/practice-points.browser.mjs` no longer waits for it.
+- **Manifests first.** None of the changed files is in the four enforced manifests, and all four pass.
+- **Checked locally.** Typecheck and lint on the changed files. The browser suite is left to CI.
 ## Coaching page: one booking button (28 December 2026)
 
 - **Why.** The ease of use review found eight differently worded buttons on the coaching pages that all led to the same consultation form: Get a consultation, Book a consultation, Ask about this program, Ask for your local price, Start step 1, the last section's Get a consultation, the phone bar and Continue to the consultation form.
@@ -2980,3 +3005,10 @@ The Phase 2B.1 source checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`, 
 ## Phase 3A Indonesia editorial revision (14 December 2026)
 
 The OSN Fisika draft now covers the verified 2026 stage limits, the April 2026 training report, the July delegation announcement and a practice progression from OSN-K to international papers. Both national guides remain unpublished. All 118 focused Learn, discovery and sitemap checks passed. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
+## Exponents stay open until the right arrow (29 December 2026)
+
+Typing x^23 in a maths field gave x^{2}3, because MathLive's smart superscript left the exponent after one character. Every maths field now works like Desmos. After ^ or _ everything typed stays in the exponent or subscript until the right arrow, a click elsewhere or Tab. So x^23 is x^{23}, a_12 is a_{12}, and x^2+1 needs a right arrow before the +. Fractions and brackets work as before.
+
+- **Change:** `components/physics/math-answer-field.tsx` sets `smartSuperscript = false` on the field. Studio equations, the Studio answer key and student answer fields all mount through it. The bracket pairs from #607, Space inside brackets from #620 and the cursor return after an equation closes are unchanged.
+- **Tests:** `tests/studio-typing.browser.mjs` has an exponents rule at 375 and 1440 in light and dark, with a mutation that turns smart superscript back on and must fail. `tests/authored-expression.browser.mjs` checks the student field on desktop and touch, then turns smart superscript back on in the page and requires the same check to fail. Studio typing, expression field, math typing, answer undo and Android delete suites pass locally.
