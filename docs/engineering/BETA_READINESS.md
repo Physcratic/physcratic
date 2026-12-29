@@ -5,7 +5,7 @@
 - **Safety.** A cookieless call has no credential to guess and does no session read, so leaving it uncounted opens nothing to brute force. A call with any session cookie, valid or not, is still counted per IP.
 - **Guard.** `lib/auth-config.test.ts` checks the rule for both cookie names, an empty cookie, a lookalike name and no cookie. Against the real limiter on a disposable PostgreSQL, 1000 calls with a cookie pass and the 1001st is refused, 1500 calls without one all return 200, and no row is written for that IP.
 - **Not done.** Better Auth's `session.cookieCache` would also skip the session read for signed-in users, but it delays sign-out on other devices, password reset revocation and the verified email state by up to its lifetime. Left for an owner decision.
-- **Checks.** Typecheck, lint, server tests (2156, 0 failed), the four enforced manifests, `lib/auth-config.test.ts` and `lib/auth-rate-limit.pg.test.ts` on a disposable PostgreSQL 16, and `lib/auth-account.pg.test.ts` and `lib/auth-google.pg.test.ts`. `lib/profile-signup.pg.test.ts` and `lib/staging-auth-review.test.ts` need the restricted login role and staging setup from CI, and fail the same way on main locally.
+- **Checks.** Typecheck, lint, server tests (2156, 0 failed), the four enforced manifests, `lib/auth-config.test.ts` and `lib/auth-rate-limit.pg.test.ts` on a disposable PostgreSQL 16, and `lib/auth-account.pg.test.ts` and `lib/auth-google.pg.test.ts`. `lib/staging-auth-review.test.ts` compared the rules with deepEqual and now checks the function the same way, run as CI runs it on a disposable PostgreSQL. `lib/profile-signup.pg.test.ts` needs the restricted login role from CI and fails the same way on main locally.
 
 ## Prerendered guest home and /coaching (28 December 2026)
 
