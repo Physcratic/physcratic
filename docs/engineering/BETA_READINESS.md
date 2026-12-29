@@ -1,3 +1,9 @@
+## Practice retention: two owner decisions recorded (29 December 2026)
+
+- **Decision.** The owner approved two changes on 29 December 2026, recorded in `docs/engineering/PRODUCT_DECISIONS.md`. Effects may move the after-solve result and a streak milestone once, briefly, with Effects Subtle and no reduced motion only. After a solve, Next problem may be picked from the rating of the problem just solved, without the hidden level or saved progress.
+- **Still blocked.** Email, public boards, leagues and Commit to 7 days. The Lobby's random Arena problem keeps its rule.
+- **Scope.** Docs only. No code, flag, migration or provider change.
+
 ## Guest session checks off the database (29 December 2026)
 
 - **Why.** Every page reads `/api/auth/get-session`, 7,035 calls in production from 22 to 28 December. With `storage: "database"` each call read and wrote a `rateLimit` row before anything else. For a guest there is no session to read, so the limit was the only database work, and it kept the Neon compute awake for visitors who are not signed in.
