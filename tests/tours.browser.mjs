@@ -178,7 +178,7 @@ for (const theme of ["light", "dark"]) {
       await card(page).waitFor({ timeout: 8000 });
       const titles = await walk(page, `${tag} studio`);
       log(`${tag} studio:`, titles.join(" > "));
-      ok(titles.join("|") === "The main question|Part a|Equations|Type it like you say it|An image|Final answer|Answer preview|The worked solution|Where it's from|Difficulty rating|More options|Publish", `${tag} studio: all twelve steps (${titles.join(", ")})`);
+      ok(titles.join("|") === "The main question|Part a|Equations|Type it like you say it|An image|Move and copy|Final answer|Answer preview|The worked solution|Where it's from|Difficulty rating|More options|Publish", `${tag} studio: all thirteen steps (${titles.join(", ")})`);
       ok((await page.evaluate(() => localStorage.getItem("physcratic.tour.studio.v1"))) === "seen", `${tag} studio: remembered as seen`);
       // PDF mode has no steps. The tour leaves out what is not there and counts only what it shows.
       await goStep(page, "Details");

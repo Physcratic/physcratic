@@ -164,7 +164,7 @@ test("jumping to a blocker opens the step that holds its field", () => {
 
 test("every Studio tour step names the step its target is on", () => {
   const where: Record<string, string> = {
-    "studio-main": "question", "studio-question": "question", "studio-equation": "question", "studio-image": "question",
+    "studio-main": "question", "studio-question": "question", "studio-order": "question", "studio-equation": "question", "studio-image": "question",
     "studio-answer": "answer", "studio-try": "answer", "studio-solution": "worked-solution",
     "studio-source": "details", "studio-difficulty": "details", "studio-more": "details", "studio-publish": "review",
   };
