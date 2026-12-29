@@ -74,6 +74,10 @@ server.stderr.on("data", (chunk) => (serverLog += chunk));
 let checks = 0;
 const ok = (value: unknown, message: string) => { assert.ok(value, message); checks++; };
 const visible = (html: string) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+// The guest home is the prerendered page, cacheable and the same for everyone. The member home is private.
+const prerendered = (cache: string) => /s-maxage/.test(cache) && !/private|no-store/.test(cache);
+const privateNoStore = (cache: string) => /private/.test(cache) && /no-store/.test(cache);
+
 async function home(cookie?: string) {
   const response = await fetch(`${origin}/`, { headers: { "user-agent": "home-session-test", ...(cookie ? { cookie } : {}) }, redirect: "manual" });
   return { status: response.status, cache: response.headers.get("cache-control") ?? "", body: await response.text() };
@@ -93,11 +97,16 @@ try {
   ok(member.status === 200, `member status ${member.status}`);
   ok(isLobby(member.body), `a signed-in fetch of "/" shows the Lobby. Server log:\n${serverLog.slice(-1500)}`);
   ok(/private/.test(member.cache) && /no-store/.test(member.cache), `signed-in Cache-Control: ${member.cache}`);
+  // The member route has no URL of its own. A direct visit, with or without a session, goes to "/".
+  for (const cookie of [memberCookie, undefined]) {
+    const direct = await fetch(`${origin}/member-home`, { redirect: "manual", headers: cookie ? { cookie } : {} });
+    ok(direct.status === 307 && new URL(direct.headers.get("location") ?? "", origin).pathname === "/", `direct /member-home redirects home (${direct.status})`);
+  }
 
   // 2. A signed-out fetch straight after gets the landing page, with no trace of the signed-in user.
   const visitor = await home();
   ok(isLanding(visitor.body), "a signed-out fetch right after a signed-in one shows the landing page");
-  ok(/private/.test(visitor.cache) && /no-store/.test(visitor.cache), `signed-out Cache-Control: ${visitor.cache}`);
+  ok(prerendered(visitor.cache), `signed-out Cache-Control: ${visitor.cache}`);
   for (const secretValue of [user.name, user.email, user.id, token, signed, "Zelda", "session-home-test"]) {
     ok(!visitor.body.includes(secretValue), `the signed-out response must not contain "${secretValue}"`);
     ok(!decodeURIComponent(visitor.body).includes(secretValue), `the signed-out response must not contain "${secretValue}" (decoded)`);
@@ -108,7 +117,7 @@ try {
   const results = await Promise.all(Array.from({ length: 24 }, (_, index) => home(index % 2 === 0 ? memberCookie : undefined).then((r) => ({ member: index % 2 === 0, ...r }))));
   for (const result of results) {
     ok(result.member ? isLobby(result.body) : isLanding(result.body), `${result.member ? "signed-in" : "signed-out"} fetch got the wrong page`);
-    ok(/private/.test(result.cache) && /no-store/.test(result.cache), `Cache-Control ${result.cache}`);
+    ok(result.member ? privateNoStore(result.cache) : prerendered(result.cache), `Cache-Control ${result.cache}`);
     if (!result.member) ok(!result.body.includes(user.email) && !result.body.includes(token), "no user data in a signed-out response");
   }
 
@@ -122,7 +131,8 @@ try {
     }));
     for (const { actor, response, body } of representations) {
       ok(response.status === 200, `${rsc ? "RSC" : "HTML"} status`);
-      ok(/private/.test(response.headers.get("cache-control") ?? "") && /no-store/.test(response.headers.get("cache-control") ?? ""), "representations are private/no-store");
+      const cache = response.headers.get("cache-control") ?? "";
+      ok(actor === 0 ? prerendered(cache) : privateNoStore(cache), `${actor === 0 ? "guest representation is prerendered" : "member representation is private/no-store"}: ${cache}`);
       if (rsc) ok(/text\/x-component/.test(response.headers.get("content-type") ?? ""), "RSC response content type");
       ok(body.includes("data-home-sentence") === (actor === 0), "A/B/guest audience in representation");
       const forbidden = actor === 0 ? [user.name, user.email, user.id, secondUser.name, secondUser.email, secondUser.id] : actor === 1 ? [secondUser.name, secondUser.email, secondUser.id] : [user.name, user.email, user.id];

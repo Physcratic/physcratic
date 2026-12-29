@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { digest, hashPolicy, inlineScripts, nonceMiddleware, staticHeaderProposal,publicArtifact,verifyArtifact,verifyStaticResponse,decodeStaticBody } from '../scripts/csp/policy-artifact.mjs';
+import { digest, hashPolicy, inlineScripts, nonceMiddleware, staticHeaderProposal,publicArtifact,verifyArtifact,verifyStaticResponse,decodeStaticBody,hasSessionCookie } from '../scripts/csp/policy-artifact.mjs';
 import { AttributionBudget, attribution, routeTemplate } from '../scripts/csp/attribution.mjs';
 import { providerReadiness } from '../scripts/csp/providers.mjs';
 
@@ -67,9 +67,10 @@ test('trusted static artifacts reject stale builds and mismatched bytes, never h
   await writeFile(join(root,'.next/BUILD_ID'),'synthetic-build');
   await writeFile(join(root,'.next/prerender-manifest.json'),JSON.stringify({routes:{'/learn':{},'/terms':{},'/_not-found':{},'/settings':{},'/admin/moderation':{},'/':{}}}));
   const html='<script>localStorage; colorScheme;</script><script>trusted framework</script>';
-  for(const name of ['learn','terms','_not-found'])await writeFile(join(root,'.next/server/app/'+name+'.html'),html);
+  // The guest home is prerendered and hashed. Private documents never are.
+  for(const name of ['learn','terms','_not-found','index'])await writeFile(join(root,'.next/server/app/'+name+'.html'),html);
   const a=await publicArtifact(root);
-  assert.deepEqual(Object.keys(a.routes),['/learn','/terms','/_not-found']);
+  assert.deepEqual(Object.keys(a.routes),['/learn','/terms','/_not-found','/']);
   await verifyArtifact(root,a);
   await assert.rejects(verifyArtifact(root,{...a,buildId:'old-build'}),/mismatch/);
   verifyStaticResponse(a.routes['/_not-found'],404,html);
@@ -82,6 +83,22 @@ test('trusted static artifacts reject stale builds and mismatched bytes, never h
   await writeFile(join(root,'.next/server/app/learn.html'),html+'<script>new framework</script>');
   await assert.rejects(verifyArtifact(root,a),/differs from trusted build/);
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('the guest home uses build hashes only without a session cookie',()=>{
+ const source=nonceMiddleware(digest('theme'),['/','/learn']);
+ assert.ok(source.includes('&&!(session&&["/"].includes(request.nextUrl.pathname))'));
+ assert.ok(source.includes('"/member-home"'));
+ assert.ok(!source.includes('"/coaching"'));
+ const session=new RegExp(source.match(/const session=\/(.+)\/\.test/)![1]);
+ for(const cookie of ['better-auth.session_token=x','a=1; __Secure-better-auth.session_token=x'])assert.ok(session.test(cookie),cookie);
+ assert.ok(!session.test('theme=dark; other-better-auth.session_tokens=x'));
+ // An empty value is no session, as for Next's rewrite and hasSessionCookie.
+ assert.ok(!session.test('better-auth.session_token=')&&!hasSessionCookie('better-auth.session_token=; a=1'));
+ assert.ok(hasSessionCookie('a=1; better-auth.session_token=x'));
+ const [home,learn]=staticHeaderProposal({routes:{'/':{policy:'home'},'/learn':{policy:'learn'}}}) as any[];
+ assert.deepEqual(home.missing,[{type:'cookie',key:'better-auth.session_token'},{type:'cookie',key:'__Secure-better-auth.session_token'}]);
+ assert.equal(learn.missing,undefined);
 });
 
 test('synthetic document gates cannot be activated outside their detached fixture',async()=>{
