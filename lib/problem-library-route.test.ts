@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { libraryFilterHref, parseLibraryFilters, parseLibraryPage } from "./problem-library-route";
+import { libraryFilterHref, parseLibraryFilters, parseLibraryPage, wantsSearchFocus, withoutSearchRequest } from "./problem-library-route";
 
 test("library URL restores every public filter and guided exercise", () => {
   const state = parseLibraryFilters(new URLSearchParams("collection=catalog&q=clock&topic=mechanics&competition=IPhO+2025&difficulty=advanced&exercise=ipho-2025-t2"));
@@ -46,7 +46,7 @@ test("does not erase literal search text that equals a filter sentinel", () => {
   assert.equal(url.searchParams.has("difficulty"), false);
 });
 
-test("the Arena page is kept in the URL and page 1 has a clean URL", () => {
+test("the list page is kept in the URL and page 1 has a clean URL", () => {
   assert.equal(parseLibraryFilters(new URLSearchParams("page=3")).page, 3);
   for (const bad of ["0", "-2", "1.5", "abc", "01", "1000", ""]) assert.equal(parseLibraryPage(bad), 1, bad);
   assert.equal(parseLibraryPage(null), 1);
@@ -69,4 +69,19 @@ test("the Arena page is kept in the URL and page 1 has a clean URL", () => {
     assert.equal(new URL(libraryFilterHref(third.href, { q: "clock" }), base).searchParams.get("page"), "3");
   }
   assert.equal(libraryFilterHref("https://physcratic.com/problems", { page: "1" }), "/problems");
+});
+
+test("opening and closing a guided exercise keeps the list page, and a tab change does not", () => {
+  const base = "https://physcratic.com";
+  const open = libraryFilterHref(`${base}/problems?collection=pilot&page=2`, { exercise: "ipho-2025-t1" });
+  assert.equal(open, "/problems?collection=pilot&page=2&exercise=ipho-2025-t1");
+  assert.equal(libraryFilterHref(base + open, { exercise: "" }), "/problems?collection=pilot&page=2");
+  assert.equal(libraryFilterHref(`${base}/problems?collection=catalog&page=4`, { collection: "pilot", exercise: "ipho-2025-t1" }), "/problems?collection=pilot&exercise=ipho-2025-t1");
+});
+
+test("the header's search request is read once and leaves the filters alone", () => {
+  assert.equal(wantsSearchFocus(new URLSearchParams("view=problems&search=1")), true);
+  for (const other of ["", "search=0", "search=", "q=1"]) assert.equal(wantsSearchFocus(new URLSearchParams(other)), false, other);
+  assert.equal(withoutSearchRequest("https://physcratic.com/dashboard?view=problems&search=1"), "/dashboard?view=problems");
+  assert.equal(withoutSearchRequest("https://physcratic.com/problems?search=1&tag=Waves&page=2#results"), "/problems?tag=Waves&page=2#results");
 });
