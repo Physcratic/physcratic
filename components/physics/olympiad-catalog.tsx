@@ -1,10 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { ProblemCollection } from "./problem-collection";
 import { catalogProblems, filterCatalog } from "@/lib/corpus-catalog";
 import { OlympiadProblemCard } from "./olympiad-problem-card";
-import { ImportedProblemReader } from "./imported-problem-reader";
+import { LoadingLines } from "@/components/loading-lines";
+
+// The reader brings KaTeX and the answer editor. It loads when a problem opens here, not with the list.
+const ImportedProblemReader = dynamic(() => import("./imported-problem-reader").then((m) => m.ImportedProblemReader), {
+  loading: () => <LoadingLines label="Loading problem…" />,
+});
 import { filterProblemsByTag } from "@/lib/problem-tags";
 
 export function OlympiadCatalog({

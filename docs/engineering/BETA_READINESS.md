@@ -8,6 +8,14 @@
 - **Tests.** `lib/dashboard-route.test.ts` covers the redirect. `tests/public-library.browser.mjs` opens the old addresses, checks the 307 and checks that eight pages have no link to the old address. The sweep now also opens the list signed in, and its heading check counts headings that are only hidden from sight.
 - **Checked locally.** Typecheck, lint, server tests (2128 pass), UI tests (623 pass), builds, the four enforced manifests, `home-session.live` with the library and topic suites, personal completions with real sessions, the suites of the UI regressions workflow this change can reach, both CSP suites in Chromium, and the sweep with `SWEEP=1`, signed in and guest, light and dark, 0 failures.
 - **Not checked.** Real phones, and Firefox and WebKit, which only CI runs. Three suites that CI does not run stop at older gaps, not at this change: `problem-library` at a retired page, `dashboard-loading` at the phone Tag field, which moved into the filter sheet, and `legacy-practice` at an answer check that fails the same way without this change.
+## Lighter /problems, readers load when a problem opens (29 December 2026)
+
+- **Why.** `/problems` sent KaTeX and both problem readers with the list, even though its archive cards go to their own page and only a guided exercise opens in place. That was about 130 KB of compressed script parsed and run on every visit.
+- **Change.** `components/physics/corpus-collection.tsx` and `components/physics/olympiad-catalog.tsx` load `CorpusProblemReader` and `ImportedProblemReader` with `next/dynamic`. The list, the cards and the filters are unchanged. Opening a guided exercise in place, or an archive problem in the dashboard list, shows the existing "Loading problem…" lines for the moment the reader takes to arrive. A guided exercise shows its title above them at the heading level the reader will use, so the page always has exactly one h1. Server rendering of the readers is unchanged.
+- **Measured.** Production builds of main and this branch, `next start`, a 412 px window, CPU slowed 4 times, median of 7 loads of `/problems`. Script listed in the page went from 36 files and 513 KB compressed to 31 files and 381 KB, with no KaTeX. Bytes by the load event 691 KB to 555 KB, main thread blocking time 702 ms to 577 ms, load event 1045 ms to 890 ms, LCP 276 ms to 260 ms. Next.js still prefetches a visible problem page after load, which can fetch KaTeX in the background without running it.
+- **Same output.** 280 of 282 prerendered HTML files are identical after normalizing the build ID and chunk names. `/` and `/problems` differ only in their chunk lists. A guided exercise opened by click and by deep link, and an archive problem opened in the dashboard list, all render their math.
+- **Checks.** Typecheck, lint, server tests (2170, 0 failed), UI tests (625, 0 failed), `tests/library-tags.browser.mjs` (48) and the guest sweep. `tests/problem-library.browser.mjs` is not in CI and opens a practice route that now redirects. `tests/public-library.browser.mjs` needs the CI database and runs there.
+- **Not done.** The client catalogue data on `/problems` (about 45 KB compressed) and the math editor lazy load on problem pages, which would show a plain answer box for a moment.
 
 ## Guides and tours: new Studio editing and how practice points work (29 December 2026)
 
@@ -3004,3 +3012,10 @@ The Phase 2B.1 source checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`, 
 ## Phase 3A Indonesia editorial revision (14 December 2026)
 
 The OSN Fisika draft now covers the verified 2026 stage limits, the April 2026 training report, the July delegation announcement and a practice progression from OSN-K to international papers. Both national guides remain unpublished. All 118 focused Learn, discovery and sitemap checks passed. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
+## Exponents stay open until the right arrow (29 December 2026)
+
+Typing x^23 in a maths field gave x^{2}3, because MathLive's smart superscript left the exponent after one character. Every maths field now works like Desmos. After ^ or _ everything typed stays in the exponent or subscript until the right arrow, a click elsewhere or Tab. So x^23 is x^{23}, a_12 is a_{12}, and x^2+1 needs a right arrow before the +. Fractions and brackets work as before.
+
+- **Change:** `components/physics/math-answer-field.tsx` sets `smartSuperscript = false` on the field. Studio equations, the Studio answer key and student answer fields all mount through it. The bracket pairs from #607, Space inside brackets from #620 and the cursor return after an equation closes are unchanged.
+- **Tests:** `tests/studio-typing.browser.mjs` has an exponents rule at 375 and 1440 in light and dark, with a mutation that turns smart superscript back on and must fail. `tests/authored-expression.browser.mjs` checks the student field on desktop and touch, then turns smart superscript back on in the page and requires the same check to fail. Studio typing, expression field, math typing, answer undo and Android delete suites pass locally.

@@ -96,6 +96,31 @@ try {
     await context.close();
     console.log('PASS delayed hardware key pairing and subsequent software text');
   }
+  // Like Desmos: after ^ or _ everything typed stays in the exponent or subscript until the right arrow.
+  {
+    const typed=async(page,keys,thenRight='')=>{
+      await writeMath(page,'');await page.locator('math-field').click();
+      await page.keyboard.type(keys,{delay:30});
+      if(thenRight){await page.keyboard.press('ArrowRight');await page.keyboard.type(thenRight,{delay:30});}
+      return page.locator('math-field').evaluate(el=>el.value);
+    };
+    const exponents=async page=>{
+      assert.equal(await typed(page,'x^23'),'x^{23}','x^23 keeps both digits in the exponent');
+      assert.match(await typed(page,'x^2','+1'),/^x\^\{?2\}?\+1$/,'the right arrow leaves the exponent, x^{2}+1');
+      assert.equal(await typed(page,'a_12'),'a_{12}','a_12 keeps both digits in the subscript');
+    };
+    for (const mobile of [false,true]) {
+      const context=await browser.newContext({viewport:{width:mobile?375:1440,height:900},isMobile:mobile,hasTouch:mobile});
+      const page=await open(context);await page.locator('math-field').waitFor();
+      await exponents(page);checks+=3;
+      // MathLive's smart superscript, the old behaviour, leaves the exponent after one digit. The same check must fail on it.
+      await page.locator('math-field').evaluate(el=>{el.smartSuperscript=true;});
+      assert.match(await typed(page,'x^23'),/^x\^\{?2\}?3$/,'smart superscript leaves after one digit, x^{2}3');
+      await assert.rejects(exponents(page),/x\^23 keeps both digits/,'the exponent check fails with the old behaviour');checks+=2;
+      await context.close();
+    }
+    console.log('PASS exponents and subscripts stay open until the right arrow, and the check fails with smart superscript');
+  }
   for (const mobile of [false,true]) for (const theme of ['light','dark']) {
     const context=await browser.newContext({viewport:{width:mobile?375:1440,height:900},isMobile:mobile,hasTouch:mobile});
     await context.addInitScript(theme=>document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.toggle('dark',theme==='dark')),theme);
