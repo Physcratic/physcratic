@@ -4,7 +4,7 @@
  */
 import type { EditorDraft } from "@/lib/problem-authoring-editor";
 import { PUBLISH_STEPS, blockerField, publishBlockers, type PublishBlocker, type PublishStep } from "./publish-blockers";
-import { withLeadInKeys } from "./simple-model";
+import { issueTarget, withLeadInKeys, type SimpleIssue } from "./simple-model";
 
 export const STUDIO_STEPS = PUBLISH_STEPS;
 export type StudioStep = PublishStep;
@@ -65,4 +65,42 @@ export function stepSummary(d: EditorDraft) {
   const counts = Object.fromEntries(STUDIO_STEPS.map((s) => [s, 0])) as Record<StudioStep, number>;
   for (const b of blockers) counts[blockerJump(b, d).step]++;
   return { blockers, counts, text: barText(blockers.length) };
+}
+
+/** The fields of Details, top to bottom. */
+const DETAILS_ORDER = ["title", "source", "difficulty", "topics", "options:problem", "picture:card", "rights"];
+
+/** One thing left before Publish: the step and field it opens, and the words the bar shows. */
+export type LeftItem = { key: string; step: StudioStep; field: string; label: string };
+
+/**
+ * Everything left before Publish, for the bar, the step list and the Publish button. It is every server blocker, worded by
+ * Simple where Simple has a message at that field, plus each of Simple's own asks that no blocker covers, such as the
+ * worked solution on a problem that has never been published. Publish takes the author to these same fields, so the
+ * bar never says "Ready to publish" while Publish would still stop.
+ */
+export function leftToPublish(d: EditorDraft, issues: readonly SimpleIssue[]) {
+  const summary = stepSummary(d);
+  const used = new Set<SimpleIssue>();
+  const items: LeftItem[] = summary.blockers.map((b, i) => {
+    const jump = blockerJump(b, d);
+    // Simple words most rules at its own field. When this blocker's field has no message of Simple's, the first one on the same step says it.
+    const own = issues.find((issue) => issueTarget(issue.field) === issueTarget(jump.field)) ?? issues.find((issue) => fieldStep(issue.field) === jump.step);
+    if (own) used.add(own);
+    const field = own?.field ?? jump.field;
+    // A rule Simple has no message for is said in the server's own words.
+    const said = own?.message ?? b.message;
+    return { key: `${b.code}:${b.partId ?? ""}:${b.blockId ?? ""}:${i}`, step: jump.step, field, label: said ? `${STEP_NAMES[jump.step]}: ${said}` : STEP_NAMES[jump.step] };
+  });
+  for (const issue of issues) {
+    if (used.has(issue)) continue;
+    const step = fieldStep(issue.field) ?? "review";
+    items.push({ key: `simple:${issue.field}:${items.length}`, step, field: issue.field, label: `${STEP_NAMES[step]}: ${issue.message}` });
+  }
+  // In step order, and on Details in the order the fields are on the page. Everything else keeps its order.
+  const rank = (item: LeftItem) => STUDIO_STEPS.indexOf(item.step);
+  const place = (item: LeftItem) => Math.max(0, DETAILS_ORDER.indexOf(item.field));
+  items.sort((x, y) => rank(x) - rank(y) || place(x) - place(y));
+  const counts = Object.fromEntries(STUDIO_STEPS.map((s) => [s, items.filter((item) => item.step === s).length])) as Record<StudioStep, number>;
+  return { items, counts, text: barText(items.length) };
 }

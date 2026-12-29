@@ -103,7 +103,7 @@ export const howToWriteAProblem: ArticleDraft = {
     { type: "heading", level: 2, text: "After you publish" },
     { type: "paragraph", text: "Open the problem from My drafts to change it. Your edits save as a draft." },
     { type: "terms", items: [
-      { term: "Publish new version", text: "Students see the old version until you press it. Answers they already saved are not marked again." },
+      { term: "Publish your changes", text: "Students see the old version until you press it. Answers they already saved are not marked again." },
       { term: "Remove from public", text: "In My drafts. Takes the problem out of the library and keeps earlier versions." },
     ] },
 
