@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   FilePenLine,
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sheet";
 import { coachingEntryHandlers } from "@/lib/coaching/analytics";
 import { topics, type View } from "@/lib/physics";
+import { SEARCH_FIELD_ID } from "@/lib/problem-library-route";
 import { cn } from "@/lib/utils";
 
 export default function Sidebar({
@@ -46,6 +47,8 @@ export default function Sidebar({
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
+  // Closing the menu gives focus back to the Menu button, except after Search problems, which hands it to the box.
+  const searching = useRef(false);
   const entry = coachingEntryHandlers("sidebar");
   const mainItems = [
     { view: "overview", label: "Lobby", icon: LayoutGrid },
@@ -154,7 +157,12 @@ export default function Sidebar({
           <div className="flex flex-col gap-1">
             <Link
               href="/dashboard?view=problems&search=1"
-              onClick={() => setMobileOpen(false)}
+              onClick={(event) => {
+                searching.current = true;
+                // On the library itself the box is already there, so its filters and page stay as they are.
+                if (document.getElementById(SEARCH_FIELD_ID)) event.preventDefault();
+                setMobileOpen(false);
+              }}
               className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <Search className="size-[18px]" strokeWidth={1.7} />
@@ -208,7 +216,14 @@ export default function Sidebar({
               <span>Menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent data-festive-band="" side={phone ? "right" : "left"} className="w-72 p-0">
+          <SheetContent data-festive-band="" side={phone ? "right" : "left"} className="w-72 p-0" onCloseAutoFocus={(event) => {
+            if (!searching.current) return;
+            searching.current = false;
+            const field = document.getElementById(SEARCH_FIELD_ID);
+            if (!field) return;
+            event.preventDefault();
+            field.focus();
+          }}>
             <SheetTitle className="sr-only">Physcratic navigation</SheetTitle>
             <SheetDescription className="sr-only">
               Browse your physics workspace and topics.

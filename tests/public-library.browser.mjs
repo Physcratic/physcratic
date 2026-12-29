@@ -63,6 +63,91 @@ try {
     await context.close();
   }
 
+  // The archive and Guided tabs keep their page in the URL, like Arena. The header's Search puts the cursor in the box.
+  for (const width of [375, 1440]) for (const entry of ["/problems", "/dashboard?view=problems"]) {
+    const { context, page } = await contextFor(width);
+    const at = `${width} ${entry}`;
+    const param = name => new URL(page.url()).searchParams.get(name);
+    const ids = () => page.locator("#catalog-results [data-problem-card]").evaluateAll(cards => cards.map(card => card.dataset.problemCard).join());
+    const top = name => page.getByRole("navigation", { name: "Catalog pages (top)", exact: true }).getByRole("button", { name, exact: true });
+    const onPage = number => page.locator("#catalog-results").getByText(new RegExp(`^Page ${number} of `)).first().waitFor();
+    await page.goto(origin + entry);
+    await page.getByRole("tab", { name: /Olympiad archive/ }).click();
+    await onPage(1);
+    ok(param("page") === null, `${at}: archive page 1 has a clean URL`);
+    await top("Next").click();
+    await onPage(2);
+    await top("Next").click();
+    await onPage(3);
+    ok(param("page") === "3", `${at}: the archive page is in the URL`);
+    const third = await ids();
+    await page.reload();
+    await onPage(3);
+    ok(await ids() === third, `${at}: reload keeps the archive page`);
+    await page.goBack();
+    await onPage(2);
+    await page.goForward();
+    await onPage(3);
+    ok(await ids() === third, `${at}: browser back and forward move between archive pages`);
+    if (entry === "/problems") {
+      await page.locator('#catalog-results a[href^="/dashboard/problems/"]').first().click();
+      await page.waitForURL(/\/dashboard\/problems\//);
+      await page.goBack();
+      await onPage(3);
+      ok(await ids() === third, `${at}: browser back from an archive problem returns to page 3`);
+    }
+    await page.getByLabel("Find a problem", { exact: true }).fill("a");
+    await onPage(1);
+    ok(param("page") === null, `${at}: a filter change starts at page 1`);
+    await page.goto(`${origin}${entry}${entry.includes("?") ? "&" : "?"}collection=catalog&page=999`);
+    await page.locator("#catalog-results").waitFor();
+    const last = (await page.locator("#catalog-results").getByText(/^Page \d+ of \d+$/).first().textContent()).match(/\d+/g);
+    ok(last[0] === last[1], `${at}: a page past the end shows the last page`);
+    await page.waitForFunction(value => new URL(location.href).searchParams.get("page") === value, last[1]);
+    // The Guided tab stays mounted behind the others. It must not correct their page.
+    await page.waitForTimeout(300);
+    ok(param("page") === last[1], `${at}: the hidden Guided tab leaves the page alone`);
+    if (entry !== "/problems") {
+      await top("Previous").click();
+      await page.waitForFunction(value => new URL(location.href).searchParams.get("page") === value, String(last[1] - 1));
+      await page.locator("#catalog-results").getByRole("link", { name: /^Open problem/ }).first().click();
+      await page.locator("#catalog-results").waitFor({ state: "detached" });
+      ok(param("page") === String(last[1] - 1), `${at}: a problem opened in place keeps the page`);
+    }
+
+    const box = page.getByLabel("Find a problem", { exact: true });
+    const focused = () => page.waitForFunction(() => document.activeElement?.id === "problem-search");
+    const search = async () => {
+      if (width === 375) {
+        await page.getByRole("button", { name: "Menu", exact: true }).click();
+        await page.getByRole("link", { name: "Search problems", exact: true }).click();
+        await page.getByRole("dialog").waitFor({ state: "detached" });
+      } else await page.getByRole("button", { name: "Search problems", exact: true }).click();
+    };
+    await page.goto(origin + "/");
+    await search();
+    await box.waitFor();
+    await focused();
+    // Focus must still be in the box after the menu has closed and the page has settled.
+    await page.waitForTimeout(600);
+    await focused();
+    ok(await box.evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), `${at}: the focused box is on screen`);
+    ok(param("search") === null, `${at}: the search request leaves the URL`);
+    await page.goto(`${origin}${entry}${entry.includes("?") ? "&" : "?"}collection=catalog&tag=Waves`);
+    await box.waitFor();
+    await search();
+    await focused();
+    ok(param("tag") === "Waves" && param("collection") === "catalog", `${at}: Search on the library keeps its filters`);
+    if (width !== 375) {
+      await page.locator("body").click({ position: { x: 5, y: 5 } });
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press("Control+k");
+      await focused();
+      ok(param("tag") === "Waves", `${at}: the keyboard shortcut does the same`);
+    }
+    await context.close();
+  }
+
   // Both entry routes use the same URL-driven library, including initially supplied dashboard filters.
   for (const entry of ["/problems", "/dashboard?view=problems&topic=Mechanics&q=clock"]) {
     const { context, page } = await contextFor();

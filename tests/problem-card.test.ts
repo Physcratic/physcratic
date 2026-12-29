@@ -264,7 +264,7 @@ test("Arena cards use the archive template and retain their individual difficult
   assert.match(html, /aria-label="Arena pages \(bottom\)"/);
 });
 
-function renderCollection(count: number, totalCount = count, page?: number, paginationKey = "all") {
+function renderCollection(count: number, totalCount = count, page?: number) {
   return renderToStaticMarkup(createElement(ProblemCollection, {
     id: "test-results",
     title: "Test collection",
@@ -272,7 +272,7 @@ function renderCollection(count: number, totalCount = count, page?: number, pagi
     items: Array.from({ length: count }, (_, index) => ({ id: `problem-${index + 1}` })),
     totalCount,
     filterKey: "all",
-    pagination: page === undefined ? undefined : { key: paginationKey, page, onChange() {} },
+    pagination: page === undefined ? undefined : { page, onChange() {} },
     renderProblem: (problem) => createElement("article", { "data-problem-card": problem.id }, problem.id),
     emptyMessage: "No matching problems.",
     onReset() {},
@@ -306,13 +306,6 @@ test("retained collection pages show the remaining problems and clamp out-of-ran
     assert.match(html, /data-problem-card="problem-18"/);
     assert.doesNotMatch(html, /data-problem-card="problem-1"/);
   }
-});
-
-test("changing collection filters resets a retained page to the first page", () => {
-  const html = renderCollection(12, 18, 2, "previous-filters");
-  assert.match(html, /12 of 18 problems<\/span><span>Showing 1 to 10/);
-  assert.match(html, /Page 1 of 2/);
-  assert.match(html, /data-problem-card="problem-1"/);
 });
 
 test("the shared collection reports filtered results against the topic total", () => {

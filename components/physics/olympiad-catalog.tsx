@@ -13,6 +13,8 @@ export function OlympiadCatalog({
   competition,
   difficulty,
   onReset,
+  page,
+  onPageChange,
   onOpenImported,
   navigateToReader = false,
 }: {
@@ -21,6 +23,9 @@ export function OlympiadCatalog({
   competition: string;
   difficulty: string;
   onReset: () => void;
+  /** The page from the URL, counted from 1. */
+  page: number;
+  onPageChange: (page: number, replace?: boolean) => void;
   onOpenImported: (id: string) => void;
   navigateToReader?: boolean;
 }) {
@@ -37,7 +42,6 @@ export function OlympiadCatalog({
       a.code.localeCompare(b.code),
   );
   const filterKey = JSON.stringify([query, topic, competition, difficulty]);
-  const [pagination, setPagination] = useState({ key: filterKey, page: 1 });
   const [activeProblemId, setActiveProblemId] = useState<string | null>(null);
   const activeProblem = catalogProblems.find(
     (problem) => problem.id === activeProblemId,
@@ -60,7 +64,7 @@ export function OlympiadCatalog({
       items={filtered}
       totalCount={topicProblems.length}
       filterKey={filterKey}
-      pagination={{ ...pagination, onChange: setPagination }}
+      pagination={{ page, onChange: onPageChange }}
       status="Self-review only"
       renderProblem={(problem) => (
         <OlympiadProblemCard problem={problem} onOpen={navigateToReader ? undefined : setActiveProblemId} />
