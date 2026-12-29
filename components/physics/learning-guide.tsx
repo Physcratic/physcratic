@@ -28,7 +28,7 @@ export function LearningGuide() {
             title: "Find a problem",
             description:
               "Pick a topic or search for a concept. Arena problems and the olympiad archives are both here.",
-            href: "/dashboard?view=problems",
+            href: "/problems",
             action: "Browse problems",
           },
           {

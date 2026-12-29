@@ -17,7 +17,7 @@ import { TourHelpButton } from "@/components/tour/tour-help";
 function openSearch(router: ReturnType<typeof useRouter>) {
   const field = document.getElementById(SEARCH_FIELD_ID);
   if (field) field.focus();
-  else router.push("/dashboard?view=problems&search=1");
+  else router.push("/problems?search=1");
 }
 
 export default function TopNav({

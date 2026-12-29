@@ -34,7 +34,7 @@ function PracticeProblem({ problem }: { problem: Problem }) {
   };
   return <section className={`flex min-w-0 flex-col gap-6 ${solveTokens}`} aria-labelledby="practice-title">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Button variant="ghost" size="sm" className="min-h-11" asChild><Link href="/dashboard?view=problems&collection=practice"><ArrowLeft data-icon="inline-start" />Back to collection</Link></Button>
+      <Button variant="ghost" size="sm" className="min-h-11" asChild><Link href="/problems?collection=practice"><ArrowLeft data-icon="inline-start" />Back to collection</Link></Button>
       <Badge variant="outline">{problem.minutes} min</Badge>
     </div>
     <ProblemHeading id="practice-title" title={problem.title} source="Quick practice" estimate={String(problem.elo)} tags={getProblemTags(problem)} />

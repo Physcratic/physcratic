@@ -34,5 +34,5 @@ export function SubmissionHistory() {
 
 /** With the archive form hidden, the empty state does not point to it. */
 export function SubmissionsEmpty({ showWrittenSolution = SHOW_WRITTEN_SOLUTION }: { showWrittenSolution?: boolean }) {
-  return <Empty><EmptyHeader>{showWrittenSolution ? <><EmptyTitle>Your first solution starts here.</EmptyTitle><EmptyDescription>Open an imported problem, select Your solution, and save your reasoning or handwritten work.</EmptyDescription></> : <><EmptyTitle>No saved solutions</EmptyTitle><EmptyDescription>Written solutions saved to your account are listed here.</EmptyDescription></>}</EmptyHeader><Button asChild><Link href="/dashboard?view=problems">Browse problems</Link></Button></Empty>;
+  return <Empty><EmptyHeader>{showWrittenSolution ? <><EmptyTitle>Your first solution starts here.</EmptyTitle><EmptyDescription>Open an imported problem, select Your solution, and save your reasoning or handwritten work.</EmptyDescription></> : <><EmptyTitle>No saved solutions</EmptyTitle><EmptyDescription>Written solutions saved to your account are listed here.</EmptyDescription></>}</EmptyHeader><Button asChild><Link href="/problems">Browse problems</Link></Button></Empty>;
 }

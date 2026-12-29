@@ -15,7 +15,7 @@ const dashboard = { user: null, savedAttempts: 0, practiceAttempts: 0, solvedPro
  const browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),args:['--no-sandbox']});
  const results=[];
  const rounds=Number(process.env.P1_ROUNDS || 1);
- const scenarios=[['overview','/dashboard'],['problems','/dashboard?view=problems'],['practice','/dashboard/problems/incline'],['arena','/dashboard/problems/arena-mind-the-gap'],['imported','/dashboard/problems/ipho-2025-t1']];
+ const scenarios=[['overview','/dashboard'],['problems','/problems'],['practice','/dashboard/problems/incline'],['arena','/dashboard/problems/arena-mind-the-gap'],['imported','/dashboard/problems/ipho-2025-t1']];
  const selected=process.env.P1_NAMES?.split(',');
  try {
   for (let round=0;round<rounds;round++) for (const [name,path] of scenarios.filter(([name])=>!selected||selected.includes(name))) {
@@ -48,7 +48,7 @@ const dashboard = { user: null, savedAttempts: 0, practiceAttempts: 0, solvedPro
    const perf=await page.evaluate(()=>({fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,lcp:window.__p1.largest,cls:window.__p1.shifts,domContentLoaded:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd}));
    const metrics=await cdp.send('Performance.getMetrics');
    perf.scriptMs=metrics.metrics.find(x=>x.name==='ScriptDuration')?.value*1000;
-   if(name==='overview') await step('enter Problems',async()=>{await page.locator('a[href="/dashboard?view=problems"]').first().evaluate(e=>e.click());await page.getByLabel('Find a problem',{exact:true}).waitFor();});
+   if(name==='overview') await step('enter Problems',async()=>{await page.locator('a[href="/problems"]').first().evaluate(e=>e.click());await page.getByLabel('Find a problem',{exact:true}).waitFor();});
    if(name==='problems') await step('open Arena reader',async()=>{await page.locator('#arena-results a[href^="/dashboard/problems/"]').first().evaluate(e=>e.click());await page.getByRole('tab',{name:'Problem statement',exact:true}).waitFor();});
    if(name==='imported') {
     await step('open Your solution',async()=>{await page.getByRole('tab',{name:'Your solution',exact:true}).click();await page.getByRole('tab',{name:'Your solution',exact:true,selected:true}).waitFor();});

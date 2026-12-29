@@ -35,7 +35,7 @@ export default function NotFound() {
             <Link href="/dashboard">Go to dashboard</Link>
           </Button>
           <Button asChild variant="secondary">
-            <Link href="/dashboard?view=problems">Browse problems</Link>
+            <Link href="/problems">Browse problems</Link>
           </Button>
           <FeedbackLink variant="inline" />
         </CardContent>
