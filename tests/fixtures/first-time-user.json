@@ -51,8 +51,16 @@
         "path": "/guides/mathematical-prerequisites"
       },
       {
+        "name": "guides volume 2, available",
+        "path": "/guides/mechanics-i"
+      },
+      {
+        "name": "guides volume, in review",
+        "path": "/guides/mechanics-ii"
+      },
+      {
         "name": "guides volume, coming soon",
-        "path": "/guides/classical-mechanics"
+        "path": "/guides/oscillations-and-waves"
       },
       {
         "name": "guide: how to use",
