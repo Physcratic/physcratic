@@ -24,17 +24,17 @@ test("the Arena entry keeps hint text out of the props sent to the browser and p
   assert.equal(JSON.stringify(element.props).includes(Object.values(withHints.hints!)[0][0]), false);
 });
 
-test("the server HTML of an Arena problem has the Answer and Hints headings but no hint text", () => {
+test("the server HTML of an Arena problem has the Answer heading and no hint text", () => {
   const render = (entry: ArenaCatalogEntry) => renderToStaticMarkup(createElement(ArenaProblemReader, {
     problem: entry,
     statement: createElement(ArenaDocument, { content: arenaStatementText(entry.id)!, staticFigures: true }),
   }));
   const html = render(withHints);
   assert.match(html, /<h2[^>]*id="step-answer-title"[\s\S]*?Answer<\/span><\/h2>/);
-  assert.match(html, /<h2>Hints<\/h2>/);
-  for (const part of Object.keys(withHints.hints!)) assert.match(html, new RegExp(`Part \\(${part}\\)`));
+  // Hints live in each part's answer card, which is drawn once the answer fields load, so no separate Hints card is left.
+  assert.doesNotMatch(html, /<h2>Hints<\/h2>/);
   for (const hint of Object.values(withHints.hints!).flat()) assert.equal(html.includes(hint.slice(0, 40)), false);
-  assert.doesNotMatch(render(withoutHints), /<h2>Hints<\/h2>/, "a problem with no hints has no Hints heading");
+  assert.doesNotMatch(render(withoutHints), /<h2>Hints<\/h2>/);
 });
 
 test("an archive problem with checked answers has the answer heading in the server HTML while the statement loads", () => {

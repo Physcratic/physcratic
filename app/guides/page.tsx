@@ -18,6 +18,8 @@ export const metadata: Metadata = {
     title: GUIDES_TITLE,
     description: GUIDES_DESCRIPTION,
     url: guidesPath(),
+    // The Learn preview already reads "Physcratic Physics Guides", so this page shares it instead of adding a route.
+    images: [{ url: "/learn/opengraph-image", width: 1200, height: 630, type: "image/png", alt: "Physcratic Physics Guides and olympiad articles" }],
   },
 };
 

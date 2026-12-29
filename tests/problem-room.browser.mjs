@@ -53,7 +53,7 @@ try {
     if(kind==='arena') {
       const next = page.getByRole('link',{name:'Next in Arena',exact:true});
       await next.waitFor();assert.match(await next.getAttribute('href'), /^\/dashboard\/problems\/arena-/);
-      await page.getByRole('link',{name:'View worked solution',exact:true}).click();
+      await page.getByRole('tab',{name:'Worked solution',exact:true}).click();
       assert.equal(await next.isVisible(),true,'manual solution review does not require a correct check to continue');
       assert.equal(await page.getByRole('status').filter({hasText:/^All checkable answers correct$/}).count(),0);
       assert.equal(await page.getByRole('button',{name:'Marked complete',exact:true}).count(),0);
