@@ -2,10 +2,12 @@
  * One model of every public problem page: Arena and imported archive problems. The sitemap, llms.txt, the library pages, metadata and structured data all read from it, so a
  * problem cannot be listed in one place and missing from another. Authored discovery uses the live publication projection separately from this static registry.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { importedProblemSchema, type ImportedProblem } from "../imported-corpus-schema"
 import path from "node:path";
 import arena from "../arena/index.json";
+import statementPageImages from "./statement-page-images.json";
+import { corpusSourceFile } from "../corpus-source-file";
 import { catalogProblems, type CatalogProblem } from "../corpus-catalog";
 import { physicsTopics, physicsTagLabel } from "../physics-taxonomy";
 import { archiveTitle, arenaMetaTitle, plainPunctuation } from "./problem-titles";
@@ -74,8 +76,7 @@ export interface PdfStatement {
 }
 
 export function pdfStatement(problem: CatalogProblem): PdfStatement {
-  const file = path.join(process.cwd(), "public/corpus", problem.importPath.slice("/corpus/".length));
-  const parsed = JSON.parse(readFileSync(file, "utf8")) as {
+  const parsed = JSON.parse(readFileSync(corpusSourceFile(problem.importPath), "utf8")) as {
     importedOn?: string;
     statement: {
       text?: string
@@ -228,6 +229,11 @@ export interface ArchiveStatementView {
   pdfHref?: string;
 }
 
+/** Page numbers with a rendered page-N.webp in a statement folder, from the list scripts/statement-page-images.mjs writes. */
+export function renderedPages(folder: string): readonly number[] {
+  return (statementPageImages as Record<string, number[]>)[folder] ?? [];
+}
+
 export function archiveStatementView(page: ProblemPage): ArchiveStatementView | undefined {
   const problem = catalogProblems.find((item) => item.id === page.id);
   if (!problem) return undefined;
@@ -237,7 +243,7 @@ export function archiveStatementView(page: ProblemPage): ArchiveStatementView | 
   const numbers = statement.sourcePages.length ? statement.sourcePages.map((_, index) => index + 1) : [];
   const pageImages = folder
     ? numbers
-        .filter((n) => existsSync(path.join(process.cwd(), "public", folder, `page-${n}.webp`)))
+        .filter((n) => renderedPages(folder).includes(n))
         .map((n) => ({ src: `${folder}/page-${n}.webp`, alt: `${label}, statement page ${n} of ${numbers.length}, with the figures and equations` }))
     : [];
   return { paragraphs: statementParagraphs(statement.text, problem.title), pageImages, pdfHref: statement.pdf, ...(statement.native ? { native: statement.native } : {}) }
@@ -247,7 +253,9 @@ export function archiveStatementView(page: ProblemPage): ArchiveStatementView | 
 export function arenaStatementText(id: string): string | undefined {
   const entry = arena.problems.find((item) => item.id === id);
   if (!entry) return undefined;
-  const parsed = JSON.parse(readFileSync(path.join(process.cwd(), "public", entry.path), "utf8")) as { statement?: string };
+  const name = /^\/corpus\/arena\/([a-z0-9-]+\.json)$/.exec(entry.path)?.[1];
+  if (!name) return undefined;
+  const parsed = JSON.parse(readFileSync(path.join(process.cwd(), "public/corpus/arena", name), "utf8")) as { statement?: string };
   return parsed.statement;
 }
 
