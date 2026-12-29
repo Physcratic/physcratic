@@ -535,15 +535,17 @@ try {
   await f.getByRole("button", { name: /Continue your last draft/ }).waitFor();
   assert.equal((await pool.query("SELECT count(*)::int AS n FROM authored_problem")).rows[0].n, 1 + spacingDrafts, "no draft is created before the first edit");
   // Nothing is filled in. The bar lists what blocks Publish, each item opens its step, and Publish waits on Review.
-  assert.equal(await barStatus(f), "4 things left");
+  assert.equal(await barStatus(f), "6 things left");
   await goStep(f, "Review");
   assert.equal(await f.getByRole("button", { name: "Publish", exact: true }).isDisabled(), true, "Publish waits while anything is left");
-  await studioBar(f).getByRole("button", { name: "4 things left" }).click();
+  await studioBar(f).getByRole("button", { name: "6 things left" }).click();
   assert.deepEqual((await studioBar(f).getByRole("listitem").allInnerTexts()).map((t) => t.trim()), [
     "Question: Write the question first.",
     "Answer: Add the final answer.",
+    "Worked solution: Add the worked solution, or upload a solution PDF.",
     "Details: Add a title.",
     "Details: Add a difficulty rating from 0 to 4,000.",
+    "Details: Tick the box to say you wrote this problem.",
   ], "the bar names what is left, in step order");
   await studioBar(f).getByRole("button", { name: "Details: Add a title." }).click();
   assert.equal(await currentStep(f), "Details", "the item opens its step");
@@ -569,17 +571,17 @@ try {
   await until(async () => { const c = await savedContent(second); const sp = c?.sections?.[0]?.parts?.[0]?.blocks?.[0]?.spans; return JSON.stringify(sp) === JSON.stringify([{ kind: "text", text: "A cart of mass " }, { kind: "math", latex: "m" }, { kind: "text", text: " rolls down a slope." }]); }, "fast typing saved");
   assert.equal((await pool.query("SELECT count(*)::int AS n FROM authored_problem")).rows[0].n, 2 + spacingDrafts, "exactly one draft per problem");
   log("Fast typing across the first save kept every character.");
-  // With a rating in, the bar names what else blocks Publish on the server. A new part is an expression with no answer yet, so the
-  // final answer counts, with the tick. The worked solution is still a nudge on its step: not counted, and its step is not marked done.
+  // With a rating in, the bar names what else blocks Publish. A new part is an expression with no answer yet, so the final answer
+  // counts, with the worked solution and the tick.
   await goStep(f, "Details");
   await f.getByLabel("Difficulty rating", { exact: true }).fill("2100");
-  await until(async () => (await barStatus(f)) === "2 things left", "the bar counts two");
-  await studioBar(f).getByRole("button", { name: "2 things left" }).click();
-  assert.deepEqual((await studioBar(f).getByRole("listitem").allInnerTexts()).map((t) => t.trim()), ["Answer: Add the final answer.", "Details: Tick the box to say you wrote this problem."]);
-  await studioBar(f).getByRole("button", { name: "2 things left" }).click();
+  await until(async () => (await barStatus(f)) === "3 things left", "the bar counts three");
+  await studioBar(f).getByRole("button", { name: "3 things left" }).click();
+  assert.deepEqual((await studioBar(f).getByRole("listitem").allInnerTexts()).map((t) => t.trim()), ["Answer: Add the final answer.", "Worked solution: Add the worked solution, or upload a solution PDF.", "Details: Tick the box to say you wrote this problem."]);
+  await studioBar(f).getByRole("button", { name: "3 things left" }).click();
   const railItem = (name) => f.getByRole("navigation", { name: "Steps" }).getByRole("listitem").filter({ hasText: new RegExp(`^${name}`) });
   assert.equal((await railItem("Answer").innerText()).replace(/\s+/g, " ").trim(), "Answer 1 thing left", "the answer step counts the missing final answer");
-  assert.equal((await railItem("Worked solution").innerText()).trim(), "Worked solution", "Worked solution is not marked done while Simple asks for something there");
+  assert.equal((await railItem("Worked solution").innerText()).replace(/\s+/g, " ").trim(), "Worked solution 1 thing left", "the worked solution step counts what is missing");
   assert.equal((await railItem("Question").innerText()).replace(/\s+/g, " ").trim(), "Question Done", "the question step is done");
   assert.equal((await pool.query("SELECT count(*)::int AS n FROM authored_problem WHERE state='published'")).rows[0].n >= 1, true);
   await fresh.context.close();
@@ -763,11 +765,13 @@ try {
     await tp.getByLabel("Source", { exact: true }).waitFor();
     await tp.getByLabel("Difficulty rating", { exact: true }).fill("1200");
     await tp.getByText("1,200 Intermediate", { exact: true }).waitFor();
-    await until(async () => (await barStatus(tp)) === "1 thing left", "one rule left");
-    await studioBar(tp).getByRole("button", { name: "1 thing left" }).click();
+    // The source and the tick are listed one by one, each at its own field.
+    await until(async () => (await barStatus(tp)) === "2 things left", "the source and the tick left");
+    await studioBar(tp).getByRole("button", { name: "2 things left" }).click();
+    assert.deepEqual((await studioBar(tp).getByRole("listitem").allInnerTexts()).map((t) => t.trim()), ["Details: Say where it's from.", "Details: Tick the box to say you have permission to share it."]);
     await studioBar(tp).getByRole("button", { name: "Details: Tick the box to say you have permission to share it." }).click();
     await tp.getByText("Tick the box to say you have permission to share it.", { exact: true }).waitFor({ timeout: 3000 });
-    // With the tick in, the same rule still needs the source. The bar says so and the item focuses the Source field.
+    // With the tick in, the source is still left. The bar says so and the item focuses the Source field.
     await tp.getByLabel(/I have permission to share this adapted problem on Physcratic/).check();
     await until(async () => (await barStatus(tp)) === "1 thing left", "the source is still left");
     await studioBar(tp).getByRole("button", { name: "1 thing left" }).click();
@@ -947,7 +951,7 @@ try {
     // Publish, with the one label a new problem has.
     await ep.getByRole("button", { name: "Publish", exact: true }).click();
     await until(async () => (await pool.query("SELECT state FROM authored_problem WHERE id=$1", [eid])).rows[0].state === "published", "the end to end problem publishes");
-    await ep.getByRole("button", { name: "Publish new version", exact: true }).waitFor();
+    await ep.getByRole("button", { name: "Publish your changes", exact: true }).waitFor();
     // Reload: everything is still there, and the label for a published problem stays.
     await ep.reload();
     await ep.getByRole("heading", { level: 2, name: "Question", exact: true }).waitFor({ timeout: 20000 });
@@ -955,7 +959,7 @@ try {
     await goStep(ep, "Details");
     assert.equal(await ep.getByLabel("Title", { exact: true }).inputValue(), "Cart on a Ramp");
     await goStep(ep, "Review");
-    await ep.getByRole("button", { name: "Publish new version", exact: true }).waitFor();
+    await ep.getByRole("button", { name: "Publish your changes", exact: true }).waitFor();
     assert.equal(await ep.getByRole("button", { name: "Publish", exact: true }).count(), 0, "a published problem has only the new version label");
     const stored = await savedContent(eid);
     assert.deepEqual(stored.sections[0].parts.map((x) => x.label), ["a", "b"]);

@@ -256,3 +256,20 @@ test("a unit written in LaTeX shows its symbol beside the box and in the label",
   assert.match(card(out, "b"), /Part b label<span[^>]*> \(μm\)<\/span>/);
   assert.doesNotMatch(out, /\\Omega|\\mu/);
 });
+
+test("a part's hints sit in its own card, between its label and its box, before Check", () => {
+  const out = render({ parts: [part("a", "numeric"), part("b", "expression")], fieldOptions: (p) => ({ before: createElement("p", null, `HINTS ${p.id}`) }) });
+  for (const id of ["a", "b"]) {
+    const piece = card(out, id);
+    const label = piece.indexOf(`Part ${id} label`), hints = piece.indexOf(`HINTS ${id}`), box = id === "a" ? piece.indexOf("<input") : piece.indexOf("Loading math editor");
+    assert.ok(label >= 0 && label < hints && hints < box, `part ${id}: label, then hints, then box`);
+  }
+  assert.ok(out.indexOf("HINTS b") < out.indexOf('id="step-check"'), "hints come before the Check heading");
+  assert.doesNotMatch(render({}), /HINTS/);
+});
+
+test("Check is numbered only with a steps strip, and a check that is not saved says so once", () => {
+  assert.match(render({}), /Step 3: /);
+  assert.doesNotMatch(render({ stepNumbers: false }), /Step 3: /);
+  assert.equal(text(render({ results: [result("a", "incorrect")] })).match(/not saved|nothing is saved|without saving/gi)?.length, 1);
+});
