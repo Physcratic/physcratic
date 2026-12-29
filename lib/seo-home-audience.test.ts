@@ -29,10 +29,23 @@ describe("home page audience", () => {
     assert.equal(hasSessionCookie("better-auth.session_token=x"), true);
     assert.equal(hasSessionCookie("better-auth.session_token="), false);
   });
-  it("renders the home page on every request and nothing in next.config makes it cacheable", async () => {
-    const source = read("app/page.tsx");
-    assert.match(source, /export const dynamic = "force-dynamic"/);
-    assert.doesNotMatch(source, /export const (revalidate|fetchCache)|unstable_cache|generateStaticParams/);
+  it("prerenders the guest home, renders the member home on every request, and sends every session cookie there", async () => {
+    const guest = read("app/page.tsx");
+    assert.match(guest, /export const dynamic = "force-static"/);
+    assert.doesNotMatch(guest, /next\/headers|cookies\(|getSession|@\/lib\/auth|kokonutui\/dashboard/);
+    const member = read("app/member-home/page.tsx");
+    assert.match(member, /export const dynamic = "force-dynamic"/);
+    assert.doesNotMatch(member, /export const (revalidate|fetchCache)|unstable_cache|generateStaticParams/);
+    const rewrites = await nextConfig.rewrites!();
+    assert.ok(!Array.isArray(rewrites));
+    const toMember = (rewrites.beforeFiles ?? []).filter((r) => r.source === "/" && r.destination === "/member-home");
+    assert.deepEqual(toMember.map((r) => r.has?.map((h) => [h.type, h.key])), [
+      [["cookie", "better-auth.session_token"]],
+      [["cookie", "__Secure-better-auth.session_token"]],
+    ]);
+    for (const cookie of toMember.map((r) => `${r.has![0].key}=x`)) assert.equal(hasSessionCookie(cookie), true, cookie);
+    const redirects = await nextConfig.redirects!();
+    assert.ok(redirects.some((r) => r.source === "/member-home" && r.destination === "/" && !r.permanent));
     const rules = await nextConfig.headers!();
     for (const rule of rules.filter((r) => r.source === "/" || r.source === "/:path*")) {
       const cache = rule.headers.find((h) => h.key.toLowerCase() === "cache-control");
@@ -67,10 +80,12 @@ describe("home page audience", () => {
           return next(id, context);
         },
       });
-      const { default: Home } = require("./app/page.tsx");
+      const { default: Home } = require("./app/member-home/page.tsx");
+      const { default: GuestHome } = require("./app/page.tsx");
       (async () => {
+        assert.equal(GuestHome().props.children[1].type, HomeLanding);
         const guest = await Home();
-        assert.equal(guest.props.children[1].type, HomeLanding);
+        assert.equal(guest.type, GuestHome);
         cookie = "better-auth.session_token=fixture";
         const member = await Home();
         assert.equal(member.type, Dashboard);
