@@ -49,6 +49,8 @@ export type AnswerFieldOptions = {
   invalid?: boolean;
   /** More ids that describe the box. */
   describedBy?: string;
+  /** Shown between the part's label and its box, such as the part's hints. */
+  before?: ReactNode;
   /** Shown under the box, before its result line. */
   after?: ReactNode;
   /** Show the part's help under its box whatever its length, linked to the box, instead of in the notes. */
@@ -92,8 +94,11 @@ export type AnswerCheckFormProps = {
   notices?: ReactNode;
   /** Shown after the Check button in its row. */
   footer?: ReactNode;
-  onSeeHint?: () => void;
+  /** See hint in the result box. It is given the label of the first part that is not correct yet. */
+  onSeeHint?: (sourcePart?: string) => void;
   nextHref?: string;
+  /** Number the Check heading as step 3. Pages without a steps strip leave it plain. */
+  stepNumbers?: boolean;
   /** Settings for one part's box, given its id. */
   fieldOptions?: (part: AnswerPart, fieldId: string) => AnswerFieldOptions | undefined;
   /** The boxes take no edits, for example while a saved attempt is shown. Unlike busy, Check keeps its label, or reads this text when it is one. */
@@ -111,7 +116,7 @@ export type AnswerCheckFormProps = {
  * and the error. It holds no answers or results of its own. Whoever renders it decides how a check is sent and kept.
  * An expression is typed in one maths field with a palette under it. A number is a plain box.
  */
-export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, showCheckIntro = true, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false }: AnswerCheckFormProps) {
+export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results, saved = false, correctAnswers, correctMessages, busy, error, errorAction, inputError = "", workedSolution = true, showCheckIntro = true, checkDisabled = false, reasoningBoxes = false, notices, footer, onSeeHint, nextHref, fieldOptions, locked = false, onTryAgain, tryAgainDisabled, focusableCheckHeading = false, stepNumbers = true }: AnswerCheckFormProps) {
   const fieldPrefix = useId();
   const summary = results ? (saved ? summariseSavedCheck(results) : summariseCheck(results)) : null;
   const gradable = parts.filter((part) => part.kind !== "self-review");
@@ -126,9 +131,11 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
   useEffect(() => { if (error || inputError) celebration.current?.cancel(); }, [error, inputError]);
   /** The first part still empty, outlined. Only when there is more than one part to choose from. */
   const nextPartId = gradable.length > 1 ? gradable.find((part) => !answers[part.id]?.trim())?.id : undefined;
+  /** The first checkable part the last check did not mark correct. Try again and See hint both go to it. */
+  const firstToRevisit = () => parts.find((part) => part.kind !== "self-review" && results?.find((item) => item.partId === part.id)?.status !== "correct");
   const tryAgain = () => {
     // Moves focus only. It keeps the typed answers and the result, and nothing is counted or reset here.
-    const target = parts.find((part) => part.kind !== "self-review" && results?.find((item) => item.partId === part.id)?.status !== "correct");
+    const target = firstToRevisit();
     const focus = () => { if (target) document.getElementById(`${fieldPrefix}-${target.id}`)?.focus(); };
     if (!onTryAgain) return focus();
     // The caller may unlock the boxes, so focus waits for that render.
@@ -161,6 +168,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
         return <div key={part.id} data-tour={position === 0 ? "answer-box" : undefined} className={card}><Field data-invalid={invalid} data-disabled={off} className={invalidFieldText}>
           <FieldLabel id={`${id}-label`} htmlFor={id} className="flex-wrap items-center"><PartChip>{bareLabel(part.sourcePart)}</PartChip><span className="min-w-0 text-base font-medium [overflow-wrap:anywhere]">{part.label}{part.unit && <span className="font-normal text-muted-foreground"> ({displayUnit(part.unit)})</span>}</span></FieldLabel>
           <ConditionsLine phrases={conditions} />
+          {options?.before}
           {part.kind === "numeric"
             ? <>
               <div className="flex min-w-0 items-center gap-2">
@@ -180,7 +188,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
     {inputError && <p role="alert" className="flex items-start gap-2 text-sm text-danger-ink"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{inputError}</p>}
     {notes.length > 0 && <details className="min-w-0 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Notes for each part</summary><ul className="flex flex-col gap-2 pt-4 text-sm leading-relaxed text-muted-foreground">{notes.map((part) => <li key={part.id} id={part.kind === "numeric" ? `${fieldId(part.id)}-help` : undefined}><strong className="font-medium text-foreground">{bareLabel(part.sourcePart)} {part.label}.</strong> {part.help}</li>)}</ul></details>}
     <div className="flex min-w-0 flex-col gap-4">
-      <StepHeading step={3} as="h3" id="step-check" tabIndex={focusableCheckHeading ? -1 : undefined} className={focusableCheckHeading ? "scroll-mt-24 focus:outline-none" : undefined}>Check</StepHeading>
+      <StepHeading step={stepNumbers ? 3 : undefined} as="h3" id="step-check" tabIndex={focusableCheckHeading ? -1 : undefined} className={focusableCheckHeading ? "scroll-mt-24 focus:outline-none" : undefined}>Check</StepHeading>
       {showCheckIntro && <p className="text-sm text-muted-foreground">{checkIntro(workedSolution)}</p>}
       {notices}
       {error && <Alert variant="destructive"><AlertTitle>{checkErrorTitle}</AlertTitle><AlertDescription>{error} {checkErrorKept} {errorAction}</AlertDescription></Alert>}
@@ -195,7 +203,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
           <p>{summary.detail}</p>
           <div className="flex flex-wrap gap-2 pt-2">
             {summary.needsAnotherTry && <Button type="button" variant="outline" className="min-h-11 bg-background" disabled={tryAgainDisabled} onClick={tryAgain}><RotateCcw data-icon="inline-start" />Try again</Button>}
-            {summary.needsAnotherTry && onSeeHint && <Button type="button" variant="outline" className="min-h-11 bg-background" onClick={onSeeHint}><Lightbulb data-icon="inline-start" className="text-amber" />See hint</Button>}
+            {summary.needsAnotherTry && onSeeHint && <Button type="button" variant="outline" className="min-h-11 bg-background" onClick={() => onSeeHint(firstToRevisit()?.sourcePart)}><Lightbulb data-icon="inline-start" className="text-amber" />See hint</Button>}
             {summary.allCorrect && nextHref && <Button asChild className="min-h-11"><Link href={nextHref}>Next problem<ArrowRight data-icon="inline-end" /></Link></Button>}
           </div>
         </FeedbackBox>}
