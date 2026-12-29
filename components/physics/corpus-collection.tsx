@@ -1,15 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useArchiveProgress } from "@/hooks/use-archive-progress";
 import { Button } from "@/components/ui/button";
 import { ProblemCollection } from "./problem-collection";
 import { corpusProblems, filterCorpus } from "@/lib/corpus-pilot";
 import { filterProblemsByTag, getProblemTags } from "@/lib/problem-tags";
 import { getEstimatedProblemElo } from "@/lib/problem-archive";
-import { CorpusProblemReader } from "./corpus-problem-reader";
 import { ProblemCard } from "./problem-card";
 import { LoadingLines } from "@/components/loading-lines";
+
+// The reader brings KaTeX and the working editor. It loads when an exercise opens, not with the list.
+const CorpusProblemReader = dynamic(() => import("./corpus-problem-reader").then((m) => m.CorpusProblemReader), {
+  loading: () => <LoadingLines label="Loading problem…" />,
+});
 
 export function CorpusCollection({
   query,
