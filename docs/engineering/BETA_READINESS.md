@@ -9,6 +9,13 @@
 - **Checked locally.** Typecheck, lint, server tests (2131 pass), UI tests (624 pass), production builds with points on and off, the practice points browser suite in both modes, the new database test on PostgreSQL 16, and the sweep signed in and as a guest (0 failures, lowest text 4.73:1). The sweep ran one build earlier, before the community badge line moved, and that line is empty on sweep pages.
 - **Not checked.** Real phones and screen readers, PostgreSQL 18 (CI runs it), and the badge line after a real community problem solve (the browser suite solves an Arena problem).
 
+## Practice card note removed (29 December 2026)
+
+- **Why.** The owner asked for the note at the bottom of the practice points card to be deleted, not reworded.
+- **Change.** The paragraph under the week row in `components/practice-points/practice-card.tsx` is gone, element and all, so no gap is left. It appeared nowhere else. `tests/practice-points.browser.mjs` no longer waits for it.
+- **Manifests first.** None of the changed files is in the four enforced manifests, and all four pass.
+- **Checked locally.** Typecheck and lint on the changed files. The browser suite is left to CI.
+
 ## Coaching page: one booking button (28 December 2026)
 
 - **Why.** The ease of use review found eight differently worded buttons on the coaching pages that all led to the same consultation form: Get a consultation, Book a consultation, Ask about this program, Ask for your local price, Start step 1, the last section's Get a consultation, the phone bar and Continue to the consultation form.
