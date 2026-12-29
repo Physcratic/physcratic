@@ -136,7 +136,7 @@ test("competition names and tags are neutral, and an active tag filter uses the 
   assert.doesNotMatch(competition, /elo-|band-|ipho|apho|eupho/);
   const withFilter = (active: string) =>
     renderToStaticMarkup(createElement(TagFilterContext.Provider, { value: { active, toggle() {} } }, createElement(ProblemCard, { ...base, onOpen() {} })));
-  // The tag buttons only. The filled "Open problem" button is the one other thing on the card that uses the primary token.
+  // The tag buttons only. The quiet "Open problem" link uses no primary fill.
   const tagButtons = (html: string) => [...html.matchAll(/<button[^>]*aria-label="Filter by[^>]*>/g)].map((match) => match[0]);
   const idle = tagButtons(withFilter("all"));
   assert.equal(idle.length, 2);
@@ -152,7 +152,7 @@ test("competition names and tags are neutral, and an active tag filter uses the 
   assert.equal(active.filter((button) => /aria-pressed="false"/.test(button) && !/bg-primary/.test(button)).length, 1);
 });
 
-test("the whole card opens the problem through the one control, which is the filled primary button", () => {
+test("the whole card opens the problem through the one control, a quiet link with the focus ring on the card", () => {
   for (const props of [{ href: "/dashboard/problems/test-problem" }, { onOpen() {} }] as const) {
     const html = render({ ...base, ...props });
     // The control stretches over the card, so a press anywhere on it opens the problem, with no second link or button.
@@ -160,9 +160,12 @@ test("the whole card opens the problem through the one control, which is the fil
     assert.match(html, /after:absolute after:inset-0/);
     assert.equal((html.match(/after:absolute/g) ?? []).length, 1);
     assert.equal((html.match(/<(a|button)[\s>]/g) ?? []).length, 1);
-    // A filled primary button, not the outline style the card used before.
-    assert.match(html, /bg-primary/);
+    // A quiet text link, not a filled primary button, so the page's own main action keeps that colour.
+    assert.doesNotMatch(html, /bg-primary/);
     assert.doesNotMatch(html, /outline-transparent/);
+    assert.match(html, /data-card-open/);
+    // Keyboard focus rings the whole card.
+    assert.match(html, /has-\[\[data-card-open\]:focus-visible\]:ring-2/);
     // Tap target of at least 44 by 44.
     assert.match(html, /min-h-11 min-w-11/);
     assert.match(html, /aria-label="Open problem: Quick practice, A block on an incline"/);
