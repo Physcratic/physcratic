@@ -6,6 +6,12 @@
 - **Tests.** `lib/problem-library-route.test.ts` covers the page with a guided exercise and the search request. `tests/public-library.browser.mjs` covers the archive page, reload, back and forward, the end correction and search focus at 375 and 1440, on both list addresses. The old unit test for a page reset inside the list card is gone, because the address helper now does that reset and has its own test.
 - **Checked locally.** Typecheck, lint, server tests (2126 pass), UI tests (623 pass), build, the four enforced manifests, `home-session.live` with the library suite (779 and 374 checks, rerun after the merge with the phone filter sheet), the Arena page return suite, the seven suites of the UI regressions workflow, and the sweep with `SWEEP=1`, signed in and guest, light and dark, 0 failures.
 - **Not checked.** Real phones. iOS may not open its keyboard when a page moves the cursor by itself. `tests/problem-library.browser.mjs`, which CI does not run, passes its list checks and then stops at a practice page that was retired earlier.
+## Practice card note removed (29 December 2026)
+
+- **Why.** The owner asked for the note at the bottom of the practice points card to be deleted, not reworded.
+- **Change.** The paragraph under the week row in `components/practice-points/practice-card.tsx` is gone, element and all, so no gap is left. It appeared nowhere else. `tests/practice-points.browser.mjs` no longer waits for it.
+- **Manifests first.** None of the changed files is in the four enforced manifests, and all four pass.
+- **Checked locally.** Typecheck and lint on the changed files. The browser suite is left to CI.
 ## Coaching page: one booking button (28 December 2026)
 
 - **Why.** The ease of use review found eight differently worded buttons on the coaching pages that all led to the same consultation form: Get a consultation, Book a consultation, Ask about this program, Ask for your local price, Start step 1, the last section's Get a consultation, the phone bar and Continue to the consultation form.
