@@ -10,7 +10,15 @@ import { FeedbackLink } from "@/components/feedback-link";
 import { AccountNav } from "@/components/account-nav";
 import { coachingEntryHandlers } from "@/lib/coaching/analytics";
 import { viewTitles, type View } from "@/lib/physics";
+import { SEARCH_FIELD_ID } from "@/lib/problem-library-route";
 import { TourHelpButton } from "@/components/tour/tour-help";
+
+/** On the library itself the box is already there, so its filters and page stay as they are. */
+function openSearch(router: ReturnType<typeof useRouter>) {
+  const field = document.getElementById(SEARCH_FIELD_ID);
+  if (field) field.focus();
+  else router.push("/dashboard?view=problems&search=1");
+}
 
 export default function TopNav({
   view,
@@ -26,7 +34,7 @@ export default function TopNav({
     function handleSearch(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        router.push("/dashboard?view=problems&search=1");
+        openSearch(router);
       }
     }
     window.addEventListener("keydown", handleSearch);
@@ -64,7 +72,7 @@ export default function TopNav({
             variant="ghost"
             size="sm"
             className="min-w-11 px-2 text-sm sm:px-3"
-            onClick={() => router.push("/dashboard?view=problems&search=1")}
+            onClick={() => openSearch(router)}
             aria-label="Search problems"
           >
             <Search data-icon="inline-start" />

@@ -6,7 +6,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { activeFilterChips } from "@/lib/active-library-filters";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { libraryFilterHref, parseLibraryFilters } from "@/lib/problem-library-route";
+import { libraryFilterHref, parseLibraryFilters, SEARCH_FIELD_ID, wantsSearchFocus, withoutSearchRequest } from "@/lib/problem-library-route";
 import { corpusProblems } from "@/lib/corpus-pilot";
 import {
   filterProblemsByTag,
@@ -90,10 +90,18 @@ export function ProblemLibrary({
     ...corpusProblems,
   ]);
 
-  // The Arena list page is in the URL, so back, reload and a shared link keep it. Page 1 has no parameter.
+  // The page of the open list is in the URL, so back, reload and a shared link keep it. Page 1 has no parameter.
   function changePage(value: number, replace = false) {
     updateFilters({ page: String(value) }, replace);
   }
+
+  // The header's Search opens the library with search=1. Put the cursor in the box, then drop the request from the URL.
+  const searchRequested = wantsSearchFocus(params);
+  useEffect(() => {
+    if (!searchRequested) return;
+    document.getElementById(SEARCH_FIELD_ID)?.focus();
+    window.history.replaceState(null, "", withoutSearchRequest(window.location.href));
+  }, [searchRequested]);
 
   function reset() {
     updateFilters({ q: "", tag: "all", difficulty: "all", competition: "" });
@@ -209,9 +217,9 @@ export function ProblemLibrary({
             {!sheetOpen && <div className="flex min-w-0 flex-col max-sm:hidden"><TopicChips topics={physicsTopicLabels} value={selectedTopic} onChange={chooseTag} /></div>}
             <FieldGroup className="max-sm:flex-row max-sm:items-end max-sm:gap-2 sm:flex-row sm:flex-wrap sm:items-end">
               <Field className="min-w-0 flex-1">
-                <FieldLabel htmlFor="problem-search">Find a problem</FieldLabel>
+                <FieldLabel htmlFor={SEARCH_FIELD_ID}>Find a problem</FieldLabel>
                 <Input
-                  id="problem-search"
+                  id={SEARCH_FIELD_ID}
                   className="h-11"
                   maxLength={200}
                   placeholder="Search by problem or tag…"
@@ -318,6 +326,8 @@ export function ProblemLibrary({
             competition={competition}
             difficulty={difficultyForCollection}
             onReset={reset}
+            page={page}
+            onPageChange={changePage}
             onOpenImported={(id) => {
               updateFilters({ collection: "pilot", exercise: id });
             }}
@@ -337,6 +347,9 @@ export function ProblemLibrary({
             topic={selectedTopic}
             difficulty={difficultyForCollection}
             onReset={reset}
+            // This tab stays mounted while hidden, and must not read or correct another tab's page.
+            page={collection === "pilot" ? page : 1}
+            onPageChange={changePage}
           />
         </TabsContent>
       </Tabs>
