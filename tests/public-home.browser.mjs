@@ -18,7 +18,8 @@ try {
   const response = await fetch(origin);
   const html = await response.text();
   ok(response.status === 200, "public root status");
-  ok(/private/.test(response.headers.get("cache-control") ?? "") && /no-store/.test(response.headers.get("cache-control") ?? ""), "root private/no-store");
+  // The guest home is prerendered. Requests with a session cookie are rewritten to the private member home.
+  ok(/s-maxage/.test(response.headers.get("cache-control") ?? "") && !/private|no-store/.test(response.headers.get("cache-control") ?? ""), "guest root is the prerendered page");
   ok(html.includes(`rel="canonical" href="${process.env.HOME_CANONICAL_ORIGIN ?? "https://physcratic.com"}"`), "root canonical");
   ok(!/<meta name="robots" content="[^"]*noindex/.test(html), "root indexable");
   ok(html.includes(`href="/dashboard/problems/${arena[0].id}"`), "server-rendered Arena reader link");

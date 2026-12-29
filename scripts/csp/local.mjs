@@ -11,7 +11,7 @@ import { buildCsp } from '../../lib/security/csp.ts';
 import { childEnvironment, localOrigin, safeViolation } from './support.mjs';
 import { codecPdf } from './fixtures.mjs';
 import { collectionFixture } from './collection-fixture.mjs';
-import { verifyStaticResponse,decodeStaticBody } from './policy-artifact.mjs';
+import { verifyStaticResponse,decodeStaticBody,SESSION_STATIC_ROUTES,hasSessionCookie } from './policy-artifact.mjs';
 import { documentFixtureEnvironment } from './document-fixtures.mjs';
 const require = createRequire(import.meta.url);
 const { build } = createRequire(require.resolve('tsx'))('esbuild');
@@ -130,7 +130,9 @@ export async function startLocal(mode, root = process.cwd(), options = {}) {
         // Trusted, build-bound policies supplied only by isolated experiments.
         // Intersect with a route's existing stricter policy; never replace it.
         const html = String(response.headers['content-type'] || '').startsWith('text/html');
-        const staticDocument = html && (options.staticArtifact?.routes[url.pathname] ||
+        // "/" with a session cookie is the rewritten member document, never the guest build bytes.
+        const sessionDocument = SESSION_STATIC_ROUTES.includes(url.pathname) && hasSessionCookie(req.headers.cookie);
+        const staticDocument = html && ((!sessionDocument && options.staticArtifact?.routes[url.pathname]) ||
           (response.statusCode === 404 && !result['content-security-policy'] ? options.staticArtifact?.routes['/_not-found'] : undefined));
         if (mode === 'enforce') {
           // Intersection, never replacement, of existing restrictive media CSP.

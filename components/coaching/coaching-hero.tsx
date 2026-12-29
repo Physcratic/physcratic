@@ -7,23 +7,30 @@ import { coachingPathways, consultationHref, consultationSource } from "@/lib/co
 import { content } from "@/lib/coaching/content";
 import { Highlighted } from "./coaching-highlight";
 import { BookingButton } from "./booking-button";
+import { useCoachingGoal } from "./coaching-goal";
 
 const { hero } = content;
 
-export function CoachingHero({ initialGoal }: { initialGoal?: string }) {
-  const startingPathway = coachingPathways.find((option) => option === initialGoal) ?? "";
-  const [pathway, setPathway] = useState<string>(startingPathway);
+export function CoachingHero() {
+  const goal = useCoachingGoal();
+  const [pathway, setPathway] = useState<string>("");
+  const [appliedGoal, setAppliedGoal] = useState("");
   const [source, setSource] = useState("");
+  // A new ?goal= picks its program, as a fresh hero would. Set during render so it lands with the goal.
+  if (goal !== appliedGoal) {
+    setAppliedGoal(goal);
+    setPathway(coachingPathways.find((option) => option === goal) ?? "");
+  }
 
   useEffect(() => {
     setSource(consultationSource(window.location.search, document.referrer));
-    // "Ask about this program" links change ?goal= and remount the hero without a router scroll,
-    // so glide to the picker here. On a first load the browser has already jumped, so this is a no-op.
+    // "Ask about this program" links change ?goal= without a router scroll, so glide to the picker here.
+    // On a first load the browser has already jumped, so this is a no-op.
     if (window.location.hash === "#hero-cta") {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById("hero-cta")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     }
-  }, []);
+  }, [goal]);
 
   // The button always works. Choosing where you are is optional and is passed on when it is chosen.
   const href = consultationHref({ pathway, source });
