@@ -14,8 +14,8 @@ export function CoachingPackages() {
         <p className="mt-auto leading-relaxed"><span className="font-bold">{packages.bestForLabel}:</span> <span className="text-muted-foreground">{item.bestFor}</span></p>
       </li>)}</ul>
       <div className="flex flex-col items-center gap-3 text-center">
-        <a href="#hero-cta" className="coaching-button w-full">{packages.cta}</a>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground"><span className="font-semibold">{packages.pricingTitle}</span> <Highlighted text={packages.pricingText} phrase={packages.highlight} /></p>
+        <a href="#hero-cta" className="coaching-link coaching-tap inline-flex items-center font-semibold text-foreground underline decoration-accent underline-offset-4">{packages.cta}</a>
       </div>
     </div>
   </section>;
