@@ -137,8 +137,8 @@ const words = (slug: string) => text(slug).split(/\s+/).filter(Boolean).length;
 
 test("the guides keep to their word counts", () => {
   // About five minutes of reading at 220 words a minute.
-  assert.ok(words("how-to-write-a-problem") >= 400 && words("how-to-write-a-problem") <= 1150, `write guide has ${words("how-to-write-a-problem")} words`);
-  assert.ok(words("how-to-use-physcratic") >= 400 && words("how-to-use-physcratic") <= 700, `use guide has ${words("how-to-use-physcratic")} words`);
+  assert.ok(words("how-to-write-a-problem") >= 400 && words("how-to-write-a-problem") <= 1250, `write guide has ${words("how-to-write-a-problem")} words`);
+  assert.ok(words("how-to-use-physcratic") >= 400 && words("how-to-use-physcratic") <= 800, `use guide has ${words("how-to-use-physcratic")} words`);
   assert.equal(findArticle("how-to-write-a-problem")!.title, "How to write a problem in Problem Studio");
   assert.equal(findArticle("how-to-use-physcratic")!.title, "How to use Physcratic");
 });
@@ -230,4 +230,29 @@ test("the write guide covers bold and italic, moving blocks and equations, and c
     assert.ok(order.includes(label), `Problem Studio has no "${label}"`);
   }
   assert.match(tours.studio.steps.find((s) => s.id === "question")!.text, /\[\[Ctrl\+B\]\] for bold or \[\[Ctrl\+I\]\] for italic/);
+});
+
+test("the write guide covers brackets, powers, pictures anywhere and the list of what is left, with Studio's own words", () => {
+  const guide = text("how-to-write-a-problem");
+  for (const line of ["adds the closing bracket for you", "keep typing the power, then press the right arrow to leave it", "It can then go anywhere in the question", "a picture included", "Press it for the list, and press an item to go to its field", "Publish stays off until it says Ready to publish"]) {
+    assert.ok(guide.includes(line), `the guide says "${line}"`);
+  }
+  assert.doesNotMatch(guide, /Lists anything still missing, step by step|Split button/);
+  assert.match(source("components/authoring/studio-steps.ts"), /"Ready to publish"/);
+  assert.match(tours.studio.steps.find((s) => s.id === "typing")!.text, /Brackets close by themselves, and a power keeps what you type until you press the right arrow/);
+  assert.match(tours.studio.steps.find((s) => s.id === "move")!.text, /\[\[Ctrl\+C\]\] and \[\[Ctrl\+V\]\] copy an equation/);
+});
+
+test("the use guide explains practice points, and the practice card links to that section", async () => {
+  const guide = text("how-to-use-physcratic");
+  for (const line of ["Solve every checked part of an Arena or community problem", "Harder problems pay more", "Each hint you open lowers the points", "Opening the worked solution before you solve a part gives that part 0", "Only your first solve", "at least one part", "One missed day a week does not break it", "private to you and separate from your contest rating"]) {
+    assert.ok(guide.includes(line), `the guide says "${line}"`);
+  }
+  const { headingId } = await import("./learn/reading");
+  const heading = findArticle("how-to-use-physcratic")!.body.find((b) => b.type === "heading" && b.text === "How practice points work");
+  assert.ok(heading, "the guide has a How practice points work section");
+  const card = readFileSync("components/practice-points/practice-card.tsx", "utf8");
+  assert.ok(card.includes(`href="/learn/how-to-use-physcratic#${headingId("How practice points work")}"`), "the card links to the section");
+  assert.match(card, />How points work<\/Link>/);
+  assert.doesNotMatch(card, /One missed day a week does not end a streak/);
 });

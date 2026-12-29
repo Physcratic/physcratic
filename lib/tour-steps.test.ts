@@ -53,12 +53,12 @@ test("only known modes are read", () => {
 
 test("the Studio tour in each mode, and its last card", () => {
   const studio = tours.studio.steps;
-  assert.deepEqual(walk(studio, "steps"), ["main", "question", "equation", "typing", "picture", "answer", "try", "solution", "source", "difficulty", "more", "publish"]);
+  assert.deepEqual(walk(studio, "steps"), ["main", "question", "equation", "typing", "picture", "move", "answer", "try", "solution", "source", "difficulty", "more", "publish"]);
   assert.deepEqual(walk(studio, "pdf"), ["pdf", "question", "equation", "typing", "answer", "try", "source", "difficulty", "more", "publish"]);
   assert.deepEqual(stepCounter(studio, "pdf", studio.length - 1), { position: 10, total: 10 });
-  assert.deepEqual(stepCounter(studio, "steps", studio.length - 1), { position: 12, total: 12 });
+  assert.deepEqual(stepCounter(studio, "steps", studio.length - 1), { position: 13, total: 13 });
   const publish = studio.at(-1)!;
-  assert.equal(publish.text, "Check Review, tick the rights box in Details, then press Publish.");
+  assert.equal(publish.text, "The bar at the bottom lists anything still missing. Press an item to fix it, then press Publish.");
   assert.equal(publish.modeText?.pdf, "Tick the rights box above, then press Publish.");
   assert.equal(studio.find((s) => s.id === "equation")!.text, "Press Equation, or type [[$]], to drop a formula into your text, and click a formula to change it. Press Backspace right after an automatic change, such as $ or a Greek letter, to undo it.");
   // The Welcome tour has no modes, so nothing in it is skipped for a mode.
