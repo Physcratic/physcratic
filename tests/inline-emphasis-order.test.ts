@@ -1,8 +1,8 @@
 // Bold and italic in the Studio block order list from #610: the names and announcements give only the words, and splitting a
-// text at its line breaks keeps each line's bold and italic.
+// text by dropping a picture between its lines keeps each line's bold and italic.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { blockName, movedMessage, splitTextAt } from "../components/authoring/simple-model";
+import { blockName, movedMessage, placeInStatement } from "../components/authoring/simple-model";
 import { BOLD_CLOSE as b1, BOLD_OPEN as b0, ITALIC_CLOSE as i1, ITALIC_OPEN as i0, emphasisRuns, encodeEmphasis } from "../lib/inline-emphasis";
 import type { EditorBlock } from "../lib/problem-authoring-editor";
 
@@ -28,15 +28,16 @@ test("an older text is named exactly as before", () => {
   assert.equal(blockName(text("00000000-0000-4000-8000-000000000004", "Use a*b*c and **this**.")), "Text, Use a*b*c and **this**.");
 });
 
-test("splitting a text at its line breaks keeps each line's bold and italic", () => {
+test("splitting a text by a drop between its lines keeps each line's bold and italic", () => {
   const stored = encodeEmphasis([
     { text: "First ", bold: false, italic: false },
     { text: "bold line\nstill bold", bold: true, italic: false },
     { text: " then ", bold: false, italic: false },
     { text: "slanted", bold: false, italic: true },
   ]);
-  const pieces = splitTextAt([text("00000000-0000-4000-8000-000000000005", stored)], 0);
-  assert.ok(pieces);
+  const placed = placeInStatement([text("00000000-0000-4000-8000-000000000005", stored), image], { block: image.id }, { inside: "00000000-0000-4000-8000-000000000005", afterLine: 0 });
+  assert.ok(placed);
+  const pieces = placed.blocks.filter((b) => b.kind === "text");
   const runs = pieces.map((b) => (b.kind === "text" ? b.spans.flatMap((s) => (s.kind === "text" ? emphasisRuns(s.text) : [])) : []));
   assert.deepEqual(runs, [
     [{ text: "First ", bold: false, italic: false }, { text: "bold line", bold: true, italic: false }],

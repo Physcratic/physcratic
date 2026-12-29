@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import katex from "katex";
-import { Sigma } from "lucide-react";
+import { Copy, Sigma } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MathAnswerField } from "@/components/physics/math-answer-field";
 import { cleanLatex } from "@/components/physics/answer-palette";
@@ -9,7 +9,8 @@ import { primeKeyboard } from "@/components/physics/mathfield-touch";
 import { spokenEquation } from "@/lib/equation-spoken";
 import { EquationPlacement } from "@/components/authoring/editor-fields";
 import { EQUATION_LIMIT, KEEP_WITH_TEXT, canKeepWithText, equationAloneAt, keepsWithText, withKeepMark, withoutKeepMark } from "@/lib/lone-equation";
-import { emphasisRuns, encodeEmphasis, type EmphasisRun } from "@/lib/inline-emphasis";
+import { emphasisRuns, encodeEmphasis, withoutEmphasis, type EmphasisRun } from "@/lib/inline-emphasis";
+import { copyPlain } from "./clipboard";
 
 /** The same text and maths spans a text block saves. Nothing new is stored. */
 export type Span = { kind: "text"; text: string } | { kind: "math"; latex: string };
@@ -158,6 +159,39 @@ export function boxToSpans(box: HTMLElement, keep?: HTMLElement): Span[] {
 }
 
 /**
+ * The text a copy takes from the box: the selection, or the equation that has the focus, with each equation between dollar signs
+ * so pasting it anywhere in Studio makes the same equation again. Bold and italic marks are left out. Null when nothing in the box
+ * is selected. A selection that starts or ends inside an equation takes the whole equation.
+ */
+export function copiedText(box: HTMLElement): string | null {
+  const focused = document.activeElement;
+  if (focused instanceof HTMLElement && box.contains(focused) && focused.dataset.mathId !== undefined) {
+    const bare = withoutKeepMark(focused.dataset.latex ?? "").trim();
+    return bare ? `$${bare}$` : null;
+  }
+  const range = selectedRange(box);
+  if (!range) return null;
+  const holder = document.createElement("div");
+  holder.append(range.cloneContents());
+  return boxToSpans(holder)
+    .map((s) => (s.kind === "text" ? withoutEmphasis(s.text) : `$${withoutKeepMark(s.latex).trim()}$`))
+    .join("");
+}
+/** The selection in the box, widened to whole equations, or null when it is empty or somewhere else. */
+function selectedRange(box: HTMLElement): Range | null {
+  const selection = document.getSelection();
+  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null;
+  const range = selection.getRangeAt(0).cloneRange();
+  if (!box.contains(range.commonAncestorContainer)) return null;
+  const chipOf = (node: Node) => (node instanceof HTMLElement ? node : node.parentElement)?.closest<HTMLElement>("[data-math-id]");
+  const startChip = chipOf(range.startContainer);
+  const endChip = chipOf(range.endContainer);
+  if (startChip && box.contains(startChip)) range.setStartBefore(startChip);
+  if (endChip && box.contains(endChip)) range.setEndAfter(endChip);
+  return range;
+}
+
+/**
  * A text box where equations work like in a word processor. Press $ or Alt+=, or use the Equation button, and an
  * equation drops in at the cursor. It shows as rendered maths inside the text, and clicking it edits it.
  * It reads and writes the existing text and maths spans, so every view shows the same content.
@@ -205,6 +239,11 @@ export function RichMathText({
   // The equation $ just made, while it is still empty. Backspace there turns it back into a $.
   const fresh = useRef("");
   const [announce, setAnnounce] = useState("");
+  const say = (words: string) => {
+    // Cleared first, so the same words are read again.
+    setAnnounce("");
+    requestAnimationFrame(() => setAnnounce(words));
+  };
   // An equation just opened. Its field takes the cursor as soon as it is drawn, before the next key.
   const focusField = useRef(false);
   // Where the cursor was before the equation opened, so closing it puts the cursor back there. A range in the text (it moves with
@@ -551,6 +590,12 @@ export function RichMathText({
             } else if (e.key === "Escape" && editing) {
               e.preventDefault();
               closeEditor(false);
+            } else if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "c" && e.target instanceof HTMLElement && e.target.dataset.mathId !== undefined) {
+              // An equation that has the focus has nothing selected, so the browser would copy nothing.
+              const text = box.current ? copiedText(box.current) : null;
+              if (!text) return;
+              e.preventDefault();
+              void copyPlain(text).then((ok) => ok && say("Equation copied."));
             } else if ((e.key === "Enter" || e.key === " ") && e.target instanceof HTMLElement && e.target.dataset.mathId !== undefined) {
               e.preventDefault();
               openChip(e.target, { range: null, chip: e.target.dataset.mathId });
@@ -565,6 +610,23 @@ export function RichMathText({
             const back = pressedAt.current;
             pressedAt.current = null;
             if (chip && !disabled) openChip(chip, back);
+          }}
+          onCopy={(e) => {
+            const text = box.current ? copiedText(box.current) : null;
+            if (text === null) return;
+            e.preventDefault();
+            e.clipboardData.setData("text/plain", text);
+          }}
+          onCut={(e) => {
+            const el = box.current;
+            const range = el ? selectedRange(el) : null;
+            const text = el ? copiedText(el) : null;
+            if (!el || !range || text === null || disabled) return;
+            e.preventDefault();
+            e.clipboardData.setData("text/plain", text);
+            range.extractContents();
+            if (!(el.lastChild instanceof HTMLBRElement)) el.append(document.createElement("br"));
+            emit();
           }}
           onPaste={(e) => {
             const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
@@ -673,6 +735,17 @@ export function RichMathText({
           <div className="flex flex-wrap gap-2">
             <Button type="button" className="min-h-11" onClick={() => closeEditor(false)}>
               Done
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              aria-keyshortcuts="Control+C"
+              disabled={!editing.latex.trim()}
+              onClick={() => void copyPlain(`$${editing.latex.trim()}$`).then((ok) => say(ok ? "Equation copied. Paste it with Ctrl+V in any text box." : "Could not copy the equation."))}
+            >
+              <Copy aria-hidden="true" className="mr-2 size-4" />
+              Copy equation
             </Button>
             <Button type="button" variant="outline" className="min-h-11" onClick={() => closeEditor(true)}>
               Remove equation

@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { ProblemHeading } from "./problem-heading";
 import { getEstimatedProblemElo } from "@/lib/problem-archive";
 import { getProblemTags } from "@/lib/problem-tags";
-import { AnswerWorkspace, DocumentNav } from "./answer-workspace";
+import { AnswerWorkspace } from "./answer-workspace";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import {
   Card,
@@ -48,7 +48,7 @@ import { ImportedSourceContent } from "./imported-source-content";
 import { ArchiveAnswerPanel } from "./archive-answer-panel";
 import { hasOlympiadAnswerFields } from "@/lib/olympiad/catalog";
 import { SolutionSubmissionForm } from "./solution-submission-form";
-import { SolveSteps, StepHeading, StepNumber, solveTokens } from "./solve-ui";
+import { StepHeading, solveTokens } from "./solve-ui";
 import { SHOW_WRITTEN_SOLUTION } from "@/lib/written-solution-visibility";
 
 const PdfPageViewer = dynamic(() => import("./pdf-page-viewer"), {
@@ -229,7 +229,7 @@ export function ImportedProblemReader({
   const readiness = data ? assessSolutionSource(data) : undefined;
   const missingSolution = readiness?.status === "missing-derivation";
   const checkedFields = hasOlympiadAnswerFields(problem.id);
-  const answerColumn = archiveAnswer({ problemId: problem.id, checkedFields, onShow: setTab });
+  const answerColumn = archiveAnswer({ problemId: problem.id, checkedFields });
   const loadingDocument = (isLoading && !data) || translationLoading;
   const loadingBox = (
     <div role="status" className="flex flex-col gap-4">
@@ -367,7 +367,6 @@ export function ImportedProblemReader({
           </AlertDescription>
         </Alert>
       )}
-      {readingData && answerColumn && <SolveSteps hrefs={{ 1: "#archive-document", 2: "#step-answer", 3: "#step-check", 4: "#archive-document" }} onNavigate={step => { if (step === 1) setTab("statement"); if (step === 4) setTab("solution"); }} />}
       {/* With checked answers the answer column is drawn while the statement loads, so its heading is in the server HTML. */}
       {(readingData || (loadingDocument && answerColumn)) && (
         <ProblemFrame
@@ -377,9 +376,8 @@ export function ImportedProblemReader({
               value={tab}
               onValueChange={setTab}
               listLabel="Problem steps"
-              // Step numbers only make sense beside an answer column, so a student never sees 1 then 4.
-              statementLabel={<>{answerColumn && <StepNumber>1</StepNumber>}Problem statement</>}
-              solutionLabel={<>{answerColumn && <StepNumber>4</StepNumber>}Worked solution</>}
+              statementLabel="Problem statement"
+              solutionLabel="Worked solution"
               // As before this frame, the statement is mounted only on its own tab, so a scanned PDF is not kept
               // rendered while hidden. The answer column sits outside the tabs, so nothing typed is lost.
               statement={tab !== "statement" ? null : (
@@ -457,24 +455,23 @@ export { SHOW_WRITTEN_SOLUTION };
  * The archive answer column, or null for none. With the written solution hidden, a problem with automatic checks keeps only its answer
  * check, and a problem without them has no answer column, because its worked solution has its own tab.
  */
-export function archiveAnswer({ problemId, checkedFields, showWrittenSolution = SHOW_WRITTEN_SOLUTION, onShow }: { problemId: string; checkedFields: boolean; showWrittenSolution?: boolean; onShow?: (view: "statement" | "solution") => void }) {
+export function archiveAnswer({ problemId, checkedFields, showWrittenSolution = SHOW_WRITTEN_SOLUTION }: { problemId: string; checkedFields: boolean; showWrittenSolution?: boolean }) {
   if (!showWrittenSolution) {
     if (!checkedFields) return null;
-    // The same answer column as the Arena: the shared panel with a card per part, Check, then the document links.
+    // The same answer column as the Arena: the shared panel with a card per part, then Check. The tabs above the statement are the one way between statement and solution.
     // Saved checks, progress and hints are not offered for archive problems, so the panel never saves here.
     return (
       <AnswerWorkspace>
         <section aria-label="Check your answer" className="min-w-0">
-          <ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} />
+          <ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} stepNumbers={false} />
         </section>
-        {onShow && <DocumentNav href="#archive-document" onShow={onShow} />}
       </AnswerWorkspace>
     );
   }
   return (
     <AnswerWorkspace>
       <section aria-label="Your solution" className="min-w-0 rounded-xl border bg-card p-5">
-        {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units. These checks are not saved to account progress and do not award marks or ELO.</p><ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problemId} problemId={problemId} /></details></> : <><StepHeading step={2} className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution in step 4.</p><SolutionSubmissionForm key={problemId} problemId={problemId} /></>}
+        {checkedFields ? <><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Check final answers using the displayed symbols and units.</p><ArchiveAnswerPanel key={problemId} problemId={problemId} saveProgress={false} stepNumbers={false} /><details className="mt-5 rounded-lg border p-4"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Save full working or attachments</summary><SolutionSubmissionForm key={problemId} problemId={problemId} /></details></> : <><StepHeading className="pb-2">Answer</StepHeading><p className="pb-4 text-sm leading-relaxed text-muted-foreground">Write your solution below. This problem has no automatic check. Compare your work with the worked solution.</p><SolutionSubmissionForm key={problemId} problemId={problemId} /></>}
       </section>
     </AnswerWorkspace>
   );

@@ -49,7 +49,14 @@ test("actual Better Auth configuration on the candidate stable Preview origin, d
   const { sendVerificationEmail } = await import("./verification-email");
   const context = await auth.$context;
   assert.equal(context.rateLimit.storage, "database");
-  assert.deepEqual(context.options.rateLimit?.customRules, {
+  // get-session is a function: the 1000 a minute cap with a session cookie, not counted without one (lib/auth-config.ts).
+  const { "/get-session": getSessionRule, ...fixedRules } = context.options.rateLimit?.customRules ?? {};
+  assert.equal(typeof getSessionRule, "function");
+  const getSessionFor = (cookie?: string) => (getSessionRule as (request: Request, current: { window: number; max: number }) => unknown)(
+    new Request(`${candidateOrigin}/api/auth/get-session`, { headers: cookie ? { cookie } : {} }), { window: 60, max: 60 });
+  assert.deepEqual(getSessionFor("__Secure-better-auth.session_token=x"), { window: 60, max: 1000 });
+  assert.equal(getSessionFor(), false);
+  assert.deepEqual(fixedRules, {
     "/sign-in/email": { window: 60, max: 5 },
     "/sign-up/email": { window: 60, max: 3 },
     "/send-verification-email": { window: 60, max: 3 },
@@ -58,7 +65,6 @@ test("actual Better Auth configuration on the candidate stable Preview origin, d
     "/request-password-reset": { window: 60, max: 3 },
     "/reset-password": { window: 60, max: 5 },
     "/verify-email": { window: 60, max: 10 },
-    "/get-session": { window: 60, max: 1000 },
   });
   const originalSender = context.options.emailVerification!.sendVerificationEmail;
   const outgoing: string[] = [];

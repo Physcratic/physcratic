@@ -72,7 +72,7 @@ try{
   const context=await browser.newContext({viewport:{width:mobile?375:1440,height:1000},isMobile:mobile,hasTouch:mobile});
   await context.addInitScript(theme=>document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.toggle('dark',theme==='dark')),theme);
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin);
-  await grade(page,'4.9');await waitText(page,'Checked without saving.');assert.ok(guestPosts>0);assert.equal(await page.getByText(/Nothing is saved\./).count(),1);
+  await grade(page,'4.9');await waitText(page,'Nothing is saved.');assert.ok(guestPosts>0);assert.equal(await page.getByText(/Nothing is saved\./).count(),1);
   {// Clear answers forgets what was correct. The same answer typed again is correct only after the next check.
    const correct=page.locator('strong').filter({hasText:/^Correct\.$/}),solved=page.getByRole('status').filter({hasText:/^All checkable answers correct$/});
    await correct.waitFor();await solved.waitFor();
@@ -123,7 +123,7 @@ try{
  assert.equal(await offPage.getByText('Saved to your account. Your dashboard will update.',{exact:true}).count(),0);assert.equal(await count('Disabled'),0);
  // Check without saving saves nothing, so the line under the boxes keeps the refusal and never reads Saving your answer.
  await offPage.evaluate(()=>{window.__sawSaving=false;const look=()=>{if(document.body.innerText.includes('Saving your answer'))window.__sawSaving=true;};look();new MutationObserver(look).observe(document.body,{subtree:true,childList:true,characterData:true});});
- const disabledPosts=posts;await offPage.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(offPage,'Checked without saving.');
+ const disabledPosts=posts;await offPage.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(offPage,'Nothing is saved.');
  assert.equal(await offPage.evaluate(()=>window.__sawSaving),false,'Check without saving never shows Saving your answer');
  assert.equal(await offPage.getByText("This check wasn't saved. You can still use Check without saving.",{exact:true}).count(),1,'the line keeps the refusal through Check without saving');
  const readsBefore=progressReads;await offPage.clock.fastForward(45000);await offPage.waitForTimeout(50);
@@ -153,7 +153,7 @@ try{
  // Provider/storage outage must preserve working guest feedback and an immutable pending save.
  const context=await browser.newContext(),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(origin);unavailable=true;await session(page,'Failure');
  await grade(page,'4.9');await waitText(page,"We haven't saved it yet. We'll try again shortly, or you can check without saving.");await waitText(page,"We couldn't load your progress. Try again.");
- await page.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(page,'Checked without saving.');assert.equal(await count('Failure'),0);
+ await page.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(page,'Nothing is saved.');assert.equal(await count('Failure'),0);
  unavailable=false;await page.getByRole('button',{name:'Check answer',exact:true}).click();await waitText(page,'Saved to your account. Your dashboard will update.');assert.equal(await count('Failure'),1);
  await page.getByRole('button',{name:'Start over fixture',exact:true}).click();assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'');
  // A dropped connection makes fetch itself throw. One plain message shows, never the browser's own words. A saving check adds the unconfirmed save note, a guest check does not, and the save is still sent later.
@@ -163,11 +163,11 @@ try{
  await page.getByRole('button',{name:'Check answer',exact:true}).click();await waitText(page,'Saved to your account.');assert.equal(await count('Offline'),1);
  await page.getByRole('button',{name:'Start over fixture',exact:true}).click();
  await session(page,'OfflineGuest',false);const beforeOffline=guestPosts;offline=true;dropped=0;await grade(page,'4.9');await offlineText(false);offline=false;assert.ok(dropped>0);assert.equal(guestPosts,beforeOffline,'a guest check that never arrived is not graded');
- await session(page,'Unverified',false);const beforeGuest=guestPosts;await grade(page,'4.9');await waitText(page,'Checked without saving.');assert.ok(guestPosts>beforeGuest);assert.equal(await count('Unverified'),0);
+ await session(page,'Unverified',false);const beforeGuest=guestPosts;await grade(page,'4.9');await waitText(page,'Nothing is saved.');assert.ok(guestPosts>beforeGuest);assert.equal(await count('Unverified'),0);
  await session(page,'Invalid');await grade(page,'banana');await waitText(page,'Saved to your account.');await page.getByRole('heading',{name:'Not graded 1',exact:true}).waitFor();
  await session(page,'Storage');await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('physcratic.practice.v1:'))throw Error('quota fixture');return original.call(this,key,value);};});
  const beforePosts=posts;await grade(page,'4.9');await waitText(page,"We can't keep a backup in this browser, so we can't save this check.");assert.equal(await page.getByText('Could not check your answers').count(),0,'an input problem has no request error title');assert.equal(posts,beforePosts);assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'4.9');
- await page.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(page,'Checked without saving.');assert.equal(await count('Storage'),0);
+ await page.getByRole('button',{name:'Check without saving',exact:true}).click();await waitText(page,'Nothing is saved.');assert.equal(await count('Storage'),0);
  await page.reload();await session(page,'Slow');holdNext=true;await grade(page,'4.9');
  for(let n=0;!releaseHeld&&n<100;n++)await new Promise(r=>setTimeout(r,20));assert.equal(typeof releaseHeld,'function');
  await session(page,'SlowB');assert.equal(await page.locator('input[inputmode="decimal"]').inputValue(),'');releaseHeld();releaseHeld=undefined;

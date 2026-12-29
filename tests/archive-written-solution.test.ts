@@ -86,9 +86,9 @@ test("mutation: turning the constant on brings the form back unchanged", () => {
   for (const pattern of FORM) assert.doesNotMatch(off(true), pattern);
 });
 
-test("tabs carry step numbers only beside an answer column", () => {
-  assert.deepEqual(tabs(page(checked)), ["1 Problem statement", "4 Worked solution"]);
-  assert.deepEqual(tabs(page(unchecked)), ["Problem statement", "Worked solution"], "no 1 then 4 without an answer column");
+test("tabs carry no step numbers, with or without an answer column", () => {
+  assert.deepEqual(tabs(page(checked)), ["Problem statement", "Worked solution"]);
+  assert.deepEqual(tabs(page(unchecked)), ["Problem statement", "Worked solution"]);
 });
 
 const OLD_EMPTY = [/Your first solution starts here\./, /select Your solution/];
