@@ -254,5 +254,4 @@ test("the use guide explains practice points, and the practice card links to tha
   const card = readFileSync("components/practice-points/practice-card.tsx", "utf8");
   assert.ok(card.includes(`href="/learn/how-to-use-physcratic#${headingId("How practice points work")}"`), "the card links to the section");
   assert.match(card, />How points work<\/Link>/);
-  assert.doesNotMatch(card, /One missed day a week does not end a streak/);
 });

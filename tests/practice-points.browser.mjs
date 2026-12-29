@@ -131,9 +131,10 @@ try {
     }
 
     const { page, context } = await open(student);
-    // The first visit keeps the browser's time zone, and the empty card shows zero points.
+    // The first visit keeps the browser's time zone, and the empty card explains how points work.
     await page.goto(origin + "/dashboard");
     await card(page).getByText("0 points", { exact: true }).waitFor();
+    await card(page).getByText(/Solve every checked part/).waitFor();
     await until(async () => (await rows("SELECT time_zone FROM practice_point_settings WHERE user_id='student'"))[0]?.time_zone === zone, "the time zone");
     await capture(page, "card-empty");
 
