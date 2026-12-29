@@ -70,9 +70,15 @@ try {
       ok(await primary.locator('a[href^="/problems/topics/"]').count() === 0, "topics do not clutter the primary navigation");
       ok(await secondary.getByRole("link").count() === 6, "all six topic anchors in secondary navigation");
       ok(await secondary.evaluate(nav => {
-        const history = document.querySelector('section[aria-label="Your problem history"]');
-        return history && (nav.compareDocumentPosition(history) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
+        // A guest has no history box. The coaching card is the last Lobby card.
+        const last = document.querySelector('[aria-labelledby="coaching-card-heading"]');
+        return last && (nav.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
       }), "secondary navigation follows the full Lobby content");
+      // One short start replaces the guest's empty rating and history boxes. The contest card stays.
+      ok(await page.locator('main [data-lobby-start] a[href="/problems"]').count() === 1, "guest start links to the problem list");
+      ok(await page.locator("main [data-lobby-start]").evaluate(el => el.textContent.includes("Physcratic is a free place")), "guest start says what Physcratic is");
+      ok(await page.getByText(/^(No rating yet|Not signed in)$/).count() === 0, "no empty rating or history box for a guest");
+      ok(await page.getByRole("heading", { name: "Featured contest", exact: true }).count() === 1, "the contest card stays");
       await page.keyboard.press("Tab");
       ok(await page.evaluate(() => document.activeElement?.textContent?.includes("Skip to content")), "skip link first");
       await page.keyboard.press("Enter");
@@ -100,7 +106,7 @@ try {
         const rect = card.getBoundingClientRect();
         return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
       }));
-      ok(cardGeometry.length === referenceGeometry.length && cardGeometry.length === 5, "same five original Lobby cards");
+      ok(cardGeometry.length === referenceGeometry.length && cardGeometry.length === 4, "same four guest Lobby cards");
       // The random problem card shows a different problem on each page, so its height follows that problem's text.
       // At wide widths the Featured contest card shares a grid row with it and stretches to the same height, so a card is
       // exempt from the height check when any card in its row is the random one. Every other height must match.
