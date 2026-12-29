@@ -3005,3 +3005,10 @@ The Phase 2B.1 source checkpoint is `c6458d7f6212bd99bbd62cc61f2483258fe7e4a0`, 
 ## Phase 3A Indonesia editorial revision (14 December 2026)
 
 The OSN Fisika draft now covers the verified 2026 stage limits, the April 2026 training report, the July delegation announcement and a practice progression from OSN-K to international papers. Both national guides remain unpublished. All 118 focused Learn, discovery and sitemap checks passed. [Source verification](ORGANIC_DISCOVERY_PHASE_3A.md)
+
+## Exponents stay open until the right arrow (29 December 2026)
+
+Typing x^23 in a maths field gave x^{2}3, because MathLive's smart superscript left the exponent after one character. Every maths field now works like Desmos. After ^ or _ everything typed stays in the exponent or subscript until the right arrow, a click elsewhere or Tab. So x^23 is x^{23}, a_12 is a_{12}, and x^2+1 needs a right arrow before the +. Fractions and brackets work as before.
+
+- **Change:** `components/physics/math-answer-field.tsx` sets `smartSuperscript = false` on the field. Studio equations, the Studio answer key and student answer fields all mount through it. The bracket pairs from #607, Space inside brackets from #620 and the cursor return after an equation closes are unchanged.
+- **Tests:** `tests/studio-typing.browser.mjs` has an exponents rule at 375 and 1440 in light and dark, with a mutation that turns smart superscript back on and must fail. `tests/authored-expression.browser.mjs` checks the student field on desktop and touch, then turns smart superscript back on in the page and requires the same check to fail. Studio typing, expression field, math typing, answer undo and Android delete suites pass locally.
