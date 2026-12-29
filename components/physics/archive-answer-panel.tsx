@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useSWRConfig } from "swr";
 import { authClient } from "@/lib/auth-client";
 import { PracticeCheckJournal, practiceSessionStorage } from "@/lib/practice-check-client";
@@ -14,6 +14,7 @@ import { archiveMetadataSchema, archiveGradeResponseSchema, type ArchiveGradeRes
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { StepHeading } from "./solve-ui";
+import { bareLabel } from "@/lib/part-colors";
 import { PartProgressBar } from "./part-progress";
 import { AnswerCheckForm, partIsCorrect } from "./answer-check-form";
 import { markSolved } from "./solved-problems";
@@ -29,10 +30,12 @@ async function loadMetadata(url: string) {
  * Steps 2 and 3 of a problem: type an answer for each part, then check it. AnswerCheckForm draws the fields, the
  * results and the summary. This panel loads the fields, keeps the practice journal, sends checks and retries a pending save.
  * `onSeeHint` and `nextHref` are optional. Without them the matching buttons are left out, so a screen with
- * no hint or no next problem shows neither. Saved checks use the same trusted grader as guest checks.
+ * no hint or no next problem shows neither. `beforeBox` puts something, such as a part's hints, between a part's label and its box.
+ * `stepNumbers` numbers the Answer and Check headings 2 and 3, for pages that show the steps strip.
+ * Whether a check was saved is said once, in the result. Saved checks use the same trusted grader as guest checks.
  * A problem counts as solved in this browser when every part with an answer box is correct.
  */
-type PanelProps = { problemId: string; onCorrect?: () => void; onSeeHint?: () => void; nextHref?: string; resetToken?: number; saveProgress?: boolean };
+type PanelProps = { problemId: string; onCorrect?: () => void; onSeeHint?: (sourcePart?: string) => void; nextHref?: string; resetToken?: number; saveProgress?: boolean; beforeBox?: (part: ArchiveMetadata["parts"][number]) => ReactNode; stepNumbers?: boolean };
 export function ArchiveAnswerPanel(props: PanelProps) {
   const { data, error, mutate } = useSWRImmutable(`/corpus/grading/${encodeURIComponent(props.problemId)}.json`, loadMetadata);
   const session = authClient.useSession();
@@ -46,7 +49,7 @@ export function ArchiveAnswerPanel(props: PanelProps) {
   }
   const saveAccount = props.saveProgress !== false && !session.isPending && !session.error && session.data?.user.emailVerified ? account : undefined;
   // The heading is the one the loaded panel shows, so it is in the server HTML and nothing moves when the fields arrive.
-  if (!data && !error) return <section aria-labelledby="step-answer-title" className="flex min-w-0 flex-col gap-6"><StepHeading step={2} id="step-answer-title">Answer</StepHeading><div role="status" className="flex min-w-0 flex-col gap-4"><span className="sr-only">Loading answer fields…</span><Skeleton className="h-11 w-full" /></div></section>;
+  if (!data && !error) return <section aria-labelledby="step-answer-title" className="flex min-w-0 flex-col gap-6"><StepHeading step={props.stepNumbers === false ? undefined : 2} id="step-answer-title">Answer</StepHeading><div role="status" className="flex min-w-0 flex-col gap-4"><span className="sr-only">Loading answer fields…</span><Skeleton className="h-11 w-full" /></div></section>;
   if (error || !data || data.problemId !== props.problemId) return <Alert variant="destructive"><AlertTitle>Answer fields unavailable</AlertTitle><AlertDescription><Button variant="outline" className="min-h-11" onClick={() => mutate()}>Retry loading fields</Button></AlertDescription></Alert>;
   return <ArchiveAnswerWorkspace key={`${boundary.current.epoch}:${data.problemId}:${data.version}`} {...props} data={data} account={account} saveAccount={saveAccount} resolving={session.isPending} refreshMetadata={() => { void mutate(); }} />;
 }
@@ -56,10 +59,12 @@ export function NotationLine({ text, id }: { text?: string; id?: string }) {
   return text ? <p id={id} className="text-sm leading-relaxed text-muted-foreground">{text}</p> : null;
 }
 
-function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, resetToken, saveProgress, data, account, saveAccount, resolving, refreshMetadata }: PanelProps & { data: ArchiveMetadata; account: string; saveAccount?: string; resolving: boolean; refreshMetadata: () => void }) {
+function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, resetToken, saveProgress, beforeBox, stepNumbers = true, data, account, saveAccount, resolving, refreshMetadata }: PanelProps & { data: ArchiveMetadata; account: string; saveAccount?: string; resolving: boolean; refreshMetadata: () => void }) {
   /** Unique per panel, so two panels on one page never share a notation id. */
   const notationId = `${useId()}-notation`;
-  const describeNotation = data.referenceNotation ? () => ({ describedBy: notationId }) : undefined;
+  /** The first checkable box of each lettered part. Only it gets `beforeBox`, so a part with two boxes shows its hints once. */
+  const firstBoxes = new Set(data.parts.filter((part, index, all) => part.kind !== "self-review" && all.findIndex((other) => other.kind !== "self-review" && bareLabel(other.sourcePart) === bareLabel(part.sourcePart)) === index).map((part) => part.id));
+  const fieldOptions = data.referenceNotation || beforeBox ? (part: ArchiveMetadata["parts"][number]) => ({ describedBy: data.referenceNotation ? notationId : undefined, before: firstBoxes.has(part.id) ? beforeBox?.(part) : undefined }) : undefined;
   const [journal, setJournal] = useState(() => new PracticeCheckJournal(account, problemId, data.version, practiceSessionStorage()));
   const [answers, setAnswers] = useState<Record<string, string>>(() => journal.book.answers);
   const currentAnswers = useRef(answers);
@@ -149,7 +154,8 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
       // If the tab could not clear its backup, the next send of it is a safe replay of this saved check. The student needs no note.
       setSaveMessage("Saved to your account. Your dashboard will update.");
       void mutate(key => Array.isArray(key) && key[1] === account && ["/api/practice-progress", "/api/problem-progress", "/api/dashboard", "/api/practice-points"].includes(key[0]));
-    } else setSaveMessage("Checked without saving. This result does not update account progress.");
+    }
+    // A check that is not saved says so once, in the result box ("Nothing is saved."), so no second line here.
     const gradedAnswers = receipt?.attempt.answers ?? checkedInput;
     const visible = data.parts.filter(part => part.kind !== "self-review" && currentAnswers.current[part.id]?.trim()).map(part => ({ partId: part.id, latex: currentAnswers.current[part.id] }));
     if (gradedAnswers.length !== visible.length || gradedAnswers.some(answer => !visible.some(current => current.partId === answer.partId && current.latex === answer.latex))) {
@@ -241,13 +247,12 @@ function ArchiveAnswerWorkspace({ problemId, onCorrect, onSeeHint, nextHref, res
 
   return <section id="step-answer" aria-labelledby="step-answer-title" className="flex min-w-0 scroll-mt-24 flex-col gap-6">
     <header className="flex flex-col gap-2">
-      <StepHeading step={2} id="step-answer-title">Answer</StepHeading>
-      {!saveAccount && <p className="text-sm leading-relaxed text-muted-foreground">Checks are not saved and do not change your rating.</p>}
+      <StepHeading step={stepNumbers ? 2 : undefined} id="step-answer-title">Answer</StepHeading>
       <NotationLine text={data.referenceNotation} id={notationId} />
       <PartProgressBar parts={barParts} />
     </header>
     {data?.problemId === problemId && <AnswerCheckForm
-      parts={data.parts} answers={answers} onAnswerChange={set} fieldOptions={describeNotation}
+      parts={data.parts} answers={answers} onAnswerChange={set} fieldOptions={fieldOptions} stepNumbers={stepNumbers}
       check={() => {
         // A pending save is sent again first. Typed answers are checked on the next press once it is saved.
         if (journal.book.pending && saveAccount && !conflict && journal.account === account) { void retrierRef.current?.trigger("check"); return; }

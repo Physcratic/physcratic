@@ -94,7 +94,7 @@ export const tours: Record<TourId, Tour> = {
     steps: [
       { id: "pdf", targets: ["studio-pdf"], title: "Your PDF", text: "Drop the problem PDF here, or upload it. Add the solution PDF too if you have one.", modes: ["pdf"] },
       { id: "main", targets: ["studio-main"], title: "The main question", text: "Put the setup every part shares here, if you have one. You can add equations and an image too.", reveal: "question", modes: ["steps"] },
-      { id: "question", targets: ["studio-question"], title: "Part a", text: "Then type the first question, just like you would write it.", reveal: "question", modeText: { pdf: "Add instructions for part a here, if the PDF needs any." } },
+      { id: "question", targets: ["studio-question"], title: "Part a", text: "Then type the first question, just like you would write it. Select words and press [[Ctrl+B]] for bold or [[Ctrl+I]] for italic.", reveal: "question", modeText: { pdf: "Add instructions for part a here, if the PDF needs any." } },
       { id: "equation", targets: ["studio-equation"], title: "Equations", text: "Press Equation, or type [[$]], to drop a formula into your text, and click a formula to change it. Press Backspace right after an automatic change, such as $ or a Greek letter, to undo it.", reveal: "question" },
       { id: "typing", targets: ["studio-equation"], title: "Type it like you say it", text: "Inside an equation, type sin and it turns into the function. Type [[\\theta]] and press Space to get [[θ]].", reveal: "question" },
       { id: "picture", targets: ["studio-image"], title: "An image", text: "Got a diagram? Add an image here, or paste or drop one in.", reveal: "question", modes: ["steps"] },

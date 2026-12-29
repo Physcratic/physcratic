@@ -23,6 +23,7 @@ import { normalizeNumericUnits, type GradeEvaluation } from "@/lib/authored-grad
 import { authoredKeySchema, hasAuthoredStatement, publishableDraftSchema } from "@/lib/problem-authoring";
 import { draftPayload, moveItem, setPartAnswerMode, type EditorBlock, type EditorDraft } from "@/lib/problem-authoring-editor";
 import { codeOfIssue, type IssueCode } from "@/lib/problem-authoring-codes";
+import { placeBlock, type PlaceSource, type PlaceTarget } from "@/lib/block-placement";
 import { blockerField, type PublishBlocker } from "./publish-blockers";
 
 export type Key = EditorDraft["privateParts"][number]["key"];
@@ -210,44 +211,27 @@ export function applyExtraEdit(latest: readonly EditorBlock[], prev: readonly Ed
   return tryExtraEdit(latest, prev, next, picture, hidePictures) ?? [...latest];
 }
 /**
- * Moves one block of a question, the main question or a worked solution from `from` to `to`, so an author can put a picture
- * anywhere among the text and equations. Only the order changes, and the student page, the Student preview and the card follow
- * it. Returns null for a move that would change which block Simple's own text field or picture box edits (a second text going
- * above the question text, say), as the More options list refuses it too. A picture passing text or equations is always fine.
+ * Whether Simple's own text field and picture box still edit the same blocks after a change. A question owns its first text and
+ * its first picture, and a worked solution its first text only (`picture` is false). A second text going above the question text,
+ * say, would turn into the question, so Studio refuses that move, as the More options list does. A picture passing text or
+ * equations is always fine.
  */
-export function moveBlockTo(blocks: readonly EditorBlock[], from: number, to: number, picture = true): EditorBlock[] | null {
-  if (from === to || from < 0 || to < 0 || from >= blocks.length || to >= blocks.length) return null;
-  const next = [...blocks];
-  const [block] = next.splice(from, 1);
-  next.splice(to, 0, block);
-  const was = ownIds(blocks, picture);
-  const now = ownIds(next, picture);
-  return was.text === now.text && was.image === now.image ? next : null;
+export function keepsOwnBlocks(before: readonly EditorBlock[], after: readonly EditorBlock[], picture = true): boolean {
+  const was = ownIds(before, picture);
+  const now = ownIds(after, picture);
+  // With no text or picture yet, the first one added becomes the field's own, as in mergeExtraBlocks.
+  return (was.text === undefined || was.text === now.text) && (was.image === undefined || was.image === now.image);
 }
-export const canMoveBlockTo = (blocks: readonly EditorBlock[], from: number, to: number, picture = true) => moveBlockTo(blocks, from, to, picture) !== null;
 
 /**
- * Splits the text block at `index` at each line break, so a picture can go between its lines. The first piece keeps the
- * block's id, so the question field still edits it, and the others follow as their own text blocks. Inline equations stay in
- * their line. Returns null when there is no line break with words on both sides, or the list would pass 100 blocks.
+ * Moves a block, or an equation out of a text, to a place in a statement: before a block, the end, or between two lines of a
+ * text, which splits it. Only the order changes, and the student page, the Student preview and the card follow it. Null when
+ * nothing would change or the move would change which block Simple's own fields edit.
  */
-export function splitTextAt(blocks: readonly EditorBlock[], index: number): EditorBlock[] | null {
-  const block = blocks[index];
-  if (!block || block.kind !== "text") return null;
-  const lines: Span[][] = [[]];
-  for (const span of block.spans) {
-    if (span.kind === "math") { lines[lines.length - 1].push({ ...span }); continue; }
-    span.text.split("\n").forEach((piece, i) => {
-      if (i > 0) lines.push([]);
-      if (piece) lines[lines.length - 1].push({ kind: "text", text: piece });
-    });
-  }
-  const filled = lines.filter((line) => line.some((s) => (s.kind === "text" ? s.text : s.latex).trim()));
-  if (filled.length < 2 || blocks.length - 1 + filled.length > 100) return null;
-  const pieces: EditorBlock[] = filled.map((spans, i) => ({ id: i === 0 ? block.id : crypto.randomUUID(), kind: "text", spans }));
-  return [...blocks.slice(0, index), ...pieces, ...blocks.slice(index + 1)];
+export function placeInStatement(blocks: readonly EditorBlock[], source: PlaceSource, target: PlaceTarget, picture = true, makeId?: () => string) {
+  const placed = placeBlock(blocks, source, target, makeId);
+  return placed && keepsOwnBlocks(blocks, placed.blocks, picture) ? placed : null;
 }
-export const canSplitTextAt = (blocks: readonly EditorBlock[], index: number) => splitTextAt(blocks, index) !== null;
 
 /** A short name of a block for the order list and its announcements: the image description, the first words of a text, or "Equation". */
 export function blockName(block: EditorBlock): string {
@@ -268,7 +252,9 @@ export function movedMessage(blocks: readonly EditorBlock[], to: number): string
   if (!block) return "";
   const kind = block.kind === "image" ? "Image" : block.kind === "math" ? "Equation" : "Text";
   const where = blocks[to + 1] ? `, before ${blockName(blocks[to + 1])}` : to > 0 ? `, after ${blockName(blocks[to - 1])}` : "";
-  return `${kind} moved to position ${to + 1} of ${blocks.length}${where}.`;
+  const message = `${kind} moved to position ${to + 1} of ${blocks.length}${where}`;
+  // A neighbour whose words end a sentence, or are cut short, gets no second full stop.
+  return /[.!?\u2026]$/.test(message) ? message : `${message}.`;
 }
 
 /** The shared setup is the extra blocks of the main question. */

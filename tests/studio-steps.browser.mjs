@@ -219,11 +219,12 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     assert.equal(await items.nth(0).getAttribute("aria-current"), "step");
     assert.match((await items.nth(0).innerText()).replace(/\s+/g, " "), /^Question 1 thing left$/, `${tag}: Question says what is left in words`);
     assert.match((await items.nth(1).innerText()).replace(/\s+/g, " "), /^Answer 1 thing left$/, `${tag}: a new part has no answer yet`);
-    assert.match((await items.nth(3).innerText()).replace(/\s+/g, " "), /^Details 2 things left$/);
+    assert.match((await items.nth(2).innerText()).replace(/\s+/g, " "), /^Worked solution 1 thing left$/, `${tag}: the worked solution is counted`);
+    assert.match((await items.nth(3).innerText()).replace(/\s+/g, " "), /^Details 3 things left$/);
     if (width < 768) await toggle.click();
 
     // The bar: what is left, Back and Next. Publish waits on Review.
-    assert.equal(await barStatus(page), "4 things left");
+    assert.equal(await barStatus(page), "6 things left");
     assert.equal(await studioBar(page).getByRole("button", { name: "Back", exact: true }).isDisabled(), true, `${tag}: no Back on the first step`);
     assert.equal(await publish().count(), 0);
     await noSideways("Question");
@@ -238,7 +239,7 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     const id = new URL(page.url()).searchParams.get("draft");
     await page.getByText("All changes saved").first().waitFor();
     assert.equal(await currentStep(page), "Question", `${tag}: the step is kept while the author edits and it saves`);
-    assert.equal(await barStatus(page), "3 things left", `${tag}: the title came from the question, the answer, the rating and the tick are left`);
+    assert.equal(await barStatus(page), "4 things left", `${tag}: the title came from the question, the answer, the worked solution, the rating and the tick are left`);
 
     // Next moves focus to the step heading and scrolls to the top.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -274,7 +275,7 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     await page.keyboard.type("12");
     await part.getByLabel("Unit (optional)").fill("N");
     await page.getByText("All changes saved").first().waitFor();
-    assert.equal(await barStatus(page), "2 things left", `${tag}: the answer is in`);
+    assert.equal(await barStatus(page), "3 things left", `${tag}: the answer is in`);
 
     await next().click();
     await page.getByRole("heading", { level: 2, name: "Worked solution", exact: true }).waitFor();
@@ -330,12 +331,12 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
       assert.ok(Date.now() < end, `${tag}: publishes`);
       await page.waitForTimeout(100);
     }
-    await studioBar(page).getByRole("button", { name: "Publish new version", exact: true }).waitFor();
+    await studioBar(page).getByRole("button", { name: "Publish your changes", exact: true }).waitFor();
     assert.deepEqual(errors, [], `${tag}: no page errors`);
     await context.close();
   }
 
-  // Publish with nothing left on the server, while Simple still asks for the worked solution: it opens that step.
+  // Nothing left on the server, but no worked solution yet: the bar is not ready, Publish waits and the bar opens that step.
   {
     const owner = "pdf-studio-9390-light";
     await pool.query('INSERT INTO "user"(id) VALUES($1) ON CONFLICT DO NOTHING', [owner]);
@@ -356,11 +357,13 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     await page.getByLabel("Difficulty rating", { exact: true }).fill("900");
     await page.getByLabel(/I wrote this problem and I'm happy to share it on Physcratic/).check();
     await page.getByText("All changes saved").first().waitFor();
-    assert.equal(await barStatus(page), "Ready to publish", "the worked solution is not counted");
+    assert.equal(await barStatus(page), "1 thing left", "the worked solution is counted");
     await goStep(page, "Review");
-    await studioBar(page).getByRole("button", { name: "Publish", exact: true }).click();
+    assert.equal(await studioBar(page).getByRole("button", { name: "Publish", exact: true }).isDisabled(), true, "Publish waits for the worked solution");
+    await studioBar(page).getByRole("button", { name: "1 thing left" }).click();
+    await studioBar(page).getByRole("button", { name: "Worked solution: Add the worked solution, or upload a solution PDF." }).click();
     await page.getByRole("heading", { level: 2, name: "Worked solution", exact: true }).waitFor();
-    assert.equal(await currentStep(page), "Worked solution", "Publish opens the step Simple still asks about");
+    assert.equal(await currentStep(page), "Worked solution", "the bar opens the step that is missing");
     await page.getByText("Add the worked solution, or upload a solution PDF.", { exact: true }).waitFor();
     await context.close();
   }

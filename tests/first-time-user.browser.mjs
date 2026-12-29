@@ -167,7 +167,9 @@ try {
     // 3. Arena problem: open, read the steps, check a wrong answer.
     await page.goto(`${origin}/dashboard/problems/${fixtures.arena.id}`);
     await page.getByRole("heading", { level: 1 }).waitFor();
-    await page.getByRole("list", { name: "Steps" }).waitFor();
+    // One way to move around: the breadcrumb and the two tabs. No steps strip.
+    await page.getByRole("tab", { name: "Problem statement", exact: true }).waitFor();
+    ok(await page.getByRole("list", { name: "Steps" }).count() === 0, `arena page has no steps strip (${tag})`);
     await page.getByRole("button", { name: "Check answer" }).waitFor();
     // The worked solution stays on its own tab until it is asked for, as before.
     const statementTab = page.getByRole("tab", { name: "Problem statement", exact: true });

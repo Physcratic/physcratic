@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { authoredDraftSchema } from "../lib/problem-authoring";
 import { draftPayload, editorDraftSchema, newProblem, type EditorBlock, type EditorDraft } from "../lib/problem-authoring-editor";
-import { blockName, canMoveBlockTo, splitTextAt, canSplitTextAt, ensureSimpleShape, moveBlockTo, movedMessage, pictureOf, blocksSpans, setQuestionBlocks, allParts } from "../components/authoring/simple-model";
+import { blockName, ensureSimpleShape, movedMessage, pictureOf, placeInStatement, blocksSpans, setQuestionBlocks, allParts } from "../components/authoring/simple-model";
 import { BlockOrder } from "../components/authoring/block-order";
 import { PublicStatement } from "../components/authored/public-statement";
 
@@ -18,6 +18,14 @@ const text = (t: string): EditorBlock => ({ id: uuid(), kind: "text", spans: [{ 
 const math = (latex: string): EditorBlock => ({ id: uuid(), kind: "math", latex });
 const image = (alt: string, caption = ""): EditorBlock => ({ id: uuid(), kind: "image", mediaId: uuid(), alt, caption });
 const ids = (blocks: readonly EditorBlock[]) => blocks.map((b) => b.id);
+/** Moves the block at `from` so it ends up at `to`, as a drop or Move up and Move down does. */
+function moveBlockTo(blocks: readonly EditorBlock[], from: number, to: number): EditorBlock[] | null {
+  if (!blocks[from] || to < 0 || to >= blocks.length || from === to) return null;
+  const before = to < from ? blocks[to].id : blocks[to + 1]?.id ?? null;
+  return placeInStatement(blocks, { block: blocks[from].id }, { before })?.blocks ?? null;
+}
+const wordsOf = (b: EditorBlock) => (b.kind === "text" ? b.spans.map((s) => (s.kind === "text" ? s.text : `$${s.latex}$`)).join("") : b.kind === "image" ? `<${b.alt}>` : `[${b.latex}]`);
+const canMoveBlockTo = (blocks: readonly EditorBlock[], from: number, to: number) => moveBlockTo(blocks, from, to) !== null;
 
 /** The author's case: the question, a heading of concepts, and the picture that the old editor always put last. */
 function authorsProblem() {
@@ -121,57 +129,45 @@ test("the main question picture moves among the shared setup text the same way",
   assert.ok(ascending(order(render(d), ["Two blocks on a table", "Two blocks joined by a spring", "Concepts and results"])));
 });
 
-test("an old problem renders unchanged: opening it moves nothing, and the order list needs a picture to show", () => {
+test("an old problem renders unchanged: opening it moves nothing, and the order list shows blocks with one handle each", () => {
   const { blocks } = authorsProblem();
   const d = draftWith(blocks, [text("Setup"), image("Setup picture"), math("k = 1")]);
   const before = render(d);
   const content = structuredClone(d.content);
   ensureSimpleShape(d);
-  // Rendering the order lists runs no move.
-  let moves = 0;
-  const list = (bs: EditorBlock[]) => renderToStaticMarkup(createElement(BlockOrder, { heading: "Order of the question", blocks: bs, onMove: () => void moves++ }));
+  // Rendering the order lists runs no change.
+  let changes = 0;
+  const list = (bs: EditorBlock[]) => renderToStaticMarkup(createElement(BlockOrder, { heading: "Order of the question", blocks: bs, onChange: () => void changes++ }));
   const out = list(allParts(d)[0].part.blocks) + list(d.content.context);
-  assert.equal(moves, 0);
+  assert.equal(changes, 0);
   assert.deepEqual(d.content, content, "the content is the same");
   assert.equal(render(d), before, "the published statement is the same markup");
-  // Rows in stored order, each with both arrows named after the block.
-  assert.ok(ascending(order(out, ["Text, A block slides down", "Text, Concepts and results", "Equation, mgh", "Image, A block on a ramp"])));
-  assert.match(out, /aria-label="Move Image, A block on a ramp of height h up"/);
-  assert.match(out, /disabled=""[^>]*aria-label="Move Image, A block on a ramp of height h down"/);
-  assert.match(out, /data-move="up" aria-label="Move Image, A block on a ramp of height h up"/, "an allowed move is enabled");
-  // Every arrow is a 44px target, always shown.
-  assert.equal((out.match(/h-11 w-11/g) ?? []).length, 2 * (4 + 3));
-  // The concepts text cannot go above the question.
-  assert.match(out, /disabled=""[^>]*aria-label="Move Text, Concepts and results used in this problem up"/);
-  // No picture, or nothing to move past: no list at all.
-  assert.equal(list([text("Only text"), math("x")]), "");
+  // Blocks in stored order, each with one 44px handle named after the block and its position.
+  assert.ok(ascending(order(out, ["Actions for Text, A block slides down", "Actions for Text, Concepts and results", "Actions for Equation, mgh", "Actions for Image, A block on a ramp"])));
+  assert.match(out, /aria-label="Actions for Image, A block on a ramp of height h, position 4 of 4"/);
+  assert.equal((out.match(/size-11 cursor-grab/g) ?? []).length, 4 + 3, "one handle per block");
+  // No Move up, Move down or Split buttons until a handle is opened.
+  assert.doesNotMatch(out, /Move up|Move down|Split|data-act=/);
+  // Fewer than two blocks: no list at all. Text and an equation now show one, since equations move too.
   assert.equal(list([image("Alone")]), "");
+  assert.equal(list([text("Only text")]), "");
+  assert.notEqual(list([text("Only text"), math("x")]), "");
 });
 
-test("a question typed as one text splits at its line breaks so the picture can go between the lines", () => {
+test("a picture dropped between two lines of the question splits the text there", () => {
   const question: EditorBlock = { id: uuid(), kind: "text", spans: [{ kind: "text", text: "A block slides down a ramp of height " }, { kind: "math", latex: "h" }, { kind: "text", text: ".\n\nConcepts and results used in this problem\nEnergy is conserved." }] };
   const picture = image("A block on a ramp of height h");
-  const blocks = [question, picture];
-  const split = splitTextAt(blocks, 0);
-  assert.ok(split);
-  assert.equal(split.length, 4, "three lines with words, then the picture");
-  assert.equal(split[0].id, question.id, "the first line keeps the block, so the question field still edits it");
-  assert.deepEqual(blocksSpans(split), [{ kind: "text", text: "A block slides down a ramp of height " }, { kind: "math", latex: "h" }, { kind: "text", text: "." }]);
-  assert.deepEqual(split.slice(1, 3).map(blockName), ["Text, Concepts and results used in this problem", "Text, Energy is conserved."]);
-  assert.equal(split[3].id, picture.id);
-  // Then the picture goes up to sit right before the concepts.
-  const placed = moveBlockTo(split, 3, 1);
-  assert.ok(placed);
-  assert.deepEqual(placed.map(blockName), ["Text, A block slides down a ramp of height h.", "Image, A block on a ramp of height h", "Text, Concepts and results used in this problem", "Text, Energy is conserved."]);
+  const placed = placeInStatement([question, picture], { block: picture.id }, { inside: question.id, afterLine: 0 })!.blocks;
+  assert.equal(placed[0].id, question.id, "the first line keeps the block, so the question field still edits it");
+  assert.deepEqual(blocksSpans(placed), [{ kind: "text", text: "A block slides down a ramp of height " }, { kind: "math", latex: "h" }, { kind: "text", text: "." }]);
+  assert.deepEqual(placed.map(wordsOf), ["A block slides down a ramp of height $h$.", "<A block on a ramp of height h>", "Concepts and results used in this problem\nEnergy is conserved."]);
   // Published in that order.
   const d = draftWith(placed);
   assert.ok(ascending(order(render(d), ["A block slides down", "A block on a ramp of height h", "Concepts and results", "Energy is conserved"])));
-  // Nothing to split: one line, blank lines only, an equation or a picture.
-  assert.equal(canSplitTextAt([text("One line only"), picture], 0), false);
-  assert.equal(canSplitTextAt([text("Line\n\n   \n"), picture], 0), false);
-  assert.equal(canSplitTextAt([math("x"), picture], 0), false);
-  assert.equal(canSplitTextAt(blocks, 1), false);
-  // Never past the 100 block limit of the schema.
-  const full = [text("a\nb"), ...Array.from({ length: 99 }, () => math("y"))];
-  assert.equal(splitTextAt(full, 0), null);
+  // A second text dropped between the question's lines is fine too, since the question keeps its first line.
+  const note = text("A note");
+  const between = placeInStatement([question, note], { block: note.id }, { inside: question.id, afterLine: 2 })!.blocks;
+  assert.deepEqual(between.map(wordsOf), ["A block slides down a ramp of height $h$.\n\nConcepts and results used in this problem", "A note", "Energy is conserved."]);
+  // But not above the question, where it would become the question.
+  assert.equal(placeInStatement([question, note], { block: note.id }, { before: question.id }), null);
 });

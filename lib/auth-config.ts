@@ -7,6 +7,10 @@ import { signupCaptcha } from "@/lib/signup-captcha";
 import { authoringStagingAuth } from "@/lib/authoring-staging";
 import { accountEmailOptions, accountSecurity, type Defer } from "@/lib/auth-account";
 import { assertAccountCanSignIn } from "@/lib/community/account-restriction";
+import { hasSessionCookie } from "@/lib/seo/home-audience";
+
+/** The get-session cap per IP for requests that carry a session cookie. */
+export const GET_SESSION_RULE = { window: 60, max: 1000 };
 
 // One place for the auth settings, so the database tests run the same flows and limits as the app.
 export function createAuthOptions({ pool, defer, profileSignupEnabled = false, overrides = {} }: {
@@ -92,7 +96,9 @@ export function createAuthOptions({ pool, defer, profileSignupEnabled = false, o
         // 1000 a minute covers about 300 active students at three reads a minute each. Each request costs a read
         // and a write on its rate limit row, then the session read. 1000 a minute from one IP is about 17 requests
         // a second against that one row.
-        "/get-session": { window: 60, max: 1000 },
+        // Without a session cookie there is no session to read and the reply is null, so the limit would be the
+        // only database work. Those calls are not counted, which keeps guest page views off the database.
+        "/get-session": (request) => (hasSessionCookie(request?.headers.get("cookie")) ? GET_SESSION_RULE : false),
       },
     },
     trustedOrigins: stagingAuth?.trustedOrigins ?? [
