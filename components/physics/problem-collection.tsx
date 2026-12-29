@@ -84,11 +84,8 @@ export function ProblemCollection<T extends { id: string }>({
   items: readonly T[];
   totalCount: number;
   filterKey: string;
-  pagination?: {
-    key: string;
-    page: number;
-    onChange: (next: { key: string; page: number }) => void;
-  };
+  /** The page from the URL, counted from 1. `replace` corrects a page past the end without a new history entry. Without this the list keeps its own page. */
+  pagination?: { page: number; onChange: (page: number, replace?: boolean) => void };
   status?: string;
   renderProblem: (problem: T) => React.ReactNode;
   /** One plain line that says what happened, for example "No Arena problems match these filters." */
@@ -96,18 +93,22 @@ export function ProblemCollection<T extends { id: string }>({
   onReset: () => void;
 }) {
   const [internalPagination, setInternalPagination] = React.useState({ key: filterKey, page: 1 });
-  const currentPagination = pagination ?? internalPagination;
+  const ownPage = internalPagination.key === filterKey ? internalPagination.page : 1;
   const pageSize = 10;
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
-  const page =
-    currentPagination.key === filterKey ? Math.min(currentPagination.page, pageCount) : 1;
+  const page = Math.min(pagination?.page ?? ownPage, pageCount);
   const visible = items.slice((page - 1) * pageSize, page * pageSize);
   const headingId = `${id}-heading`;
 
+  const pastEnd = pagination !== undefined && pagination.page > pageCount;
+  const correctPage = pagination?.onChange;
+  React.useEffect(() => {
+    if (pastEnd) correctPage?.(pageCount, true);
+  }, [pastEnd, pageCount, correctPage]);
+
   function changePage(next: number) {
-    const nextPagination = { key: filterKey, page: next };
-    if (pagination) pagination.onChange(nextPagination);
-    else setInternalPagination(nextPagination);
+    if (pagination) pagination.onChange(next);
+    else setInternalPagination({ key: filterKey, page: next });
     document.getElementById(headingId)?.focus({ preventScroll: true });
     document
       .getElementById(id)

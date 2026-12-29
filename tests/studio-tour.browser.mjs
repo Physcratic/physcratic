@@ -41,9 +41,9 @@ try {
   let checks = 0;
   const ok = (cond, msg) => { checks++; assert.ok(cond, msg); };
 
-  const STEPS = ["The main question", "Part a", "Equations", "Type it like you say it", "An image", "Final answer", "Answer preview", "The worked solution", "Where it's from", "Difficulty rating", "More options", "Publish"];
+  const STEPS = ["The main question", "Part a", "Equations", "Type it like you say it", "An image", "Move and copy", "Final answer", "Answer preview", "The worked solution", "Where it's from", "Difficulty rating", "More options", "Publish"];
   const PDF = ["Your PDF", "Part a", "Equations", "Type it like you say it", "Final answer", "Answer preview", "Where it's from", "Difficulty rating", "More options", "Publish"];
-  const LAST = { steps: "Check Review, tick the rights box in Details, then press Publish.", pdf: "Tick the rights box above, then press Publish." };
+  const LAST = { steps: "The bar at the bottom lists anything still missing. Press an item to fix it, then press Publish.", pdf: "Tick the rights box above, then press Publish." };
 
   for (const width of [375, 1440]) {
     for (const mode of ["steps", "pdf"]) {

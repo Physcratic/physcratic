@@ -18,6 +18,8 @@ export function CorpusCollection({
   topic,
   difficulty,
   onReset,
+  page,
+  onPageChange,
   activeProblemId,
   onActiveProblemChange,
   titleAs,
@@ -26,6 +28,9 @@ export function CorpusCollection({
   topic: string;
   difficulty: string;
   onReset: () => void;
+  /** The page from the URL, counted from 1. */
+  page: number;
+  onPageChange: (page: number, replace?: boolean) => void;
   activeProblemId?: string;
   onActiveProblemChange: (id: string | undefined) => void;
   /** The level of the open problem's title. It is the page heading when a problem is open. */
@@ -72,7 +77,6 @@ export function CorpusCollection({
     !!saved.progress.error;
   const filtered = filterCorpus({ query, topic, difficulty });
   const filterKey = JSON.stringify([query, topic, difficulty]);
-  const [pagination, setPagination] = useState({ key: filterKey, page: 1 });
 
   if (active)
     return (
@@ -149,7 +153,7 @@ export function CorpusCollection({
       items={filtered}
       totalCount={filterProblemsByTag(corpusProblems, topic).length}
       filterKey={filterKey}
-      pagination={{ ...pagination, onChange: setPagination }}
+      pagination={{ page, onChange: onPageChange }}
       status="Self-review only"
       renderProblem={(problem) => (
         <ProblemCard
