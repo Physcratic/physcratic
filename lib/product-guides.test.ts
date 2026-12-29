@@ -15,6 +15,7 @@ import { evaluateNumericAnswer } from "./authored-numeric-grading";
 import { evaluateExpressionAnswer } from "./authored-symbolic-grading";
 import { physicsTagLabel } from "./physics-taxonomy";
 import { parseProblemCollection } from "./problem-collection-route";
+import { tours } from "../components/tour/tours";
 
 const slugs = ["how-to-use-physcratic", "how-to-write-a-problem"];
 
@@ -217,4 +218,16 @@ test("every button, tab and result the use guide names exists on the solving scr
   for (const label of ["Open problem", "Physcratic Arena", "Olympiad archive", "Guided exercises", "Find a problem", "Random Arena problem", "Another problem", "Next in Arena", "Your previous work", "Need a hint?", "Show solution", "Check answer", "Try again", "Next problem", "Worked solution", "Reading notes", "Could not read this answer", "Could not be decided", "Not answered", "Not correct yet", "Welcome to Physcratic", "Replay tours", "Settings", "Coaching", "Problem Studio"]) {
     assert.ok(solving.includes(label) || readFileSync("components/kokonutui/layout.tsx", "utf8").includes(label) || readFileSync("components/kokonutui/top-nav.tsx", "utf8").includes(label), `no "${label}" on the solving screens`);
   }
+});
+
+test("the write guide covers bold and italic, moving blocks and equations, and copying equations, with Studio's own words", () => {
+  const guide = text("how-to-write-a-problem");
+  for (const line of ["Select words and press Ctrl+B or Ctrl+I.", "drop it where the line shows", "Between two lines of text, it splits the text.", "Press and hold an equation inside a line", "press Ctrl+C, or choose Copy in its menu, then press Ctrl+V in any text box", "Move up, Move down, Copy and Delete"]) {
+    assert.ok(guide.includes(line), `the guide says "${line}"`);
+  }
+  const order = source("components/authoring/block-order.tsx", "components/authoring/rich-math-text.tsx", "components/authoring/simple-editor.tsx");
+  for (const label of ["Order of the question", "Move up", "Move down", "Copy", "Delete", "Copy equation", "Press and hold a block or an equation to move it"]) {
+    assert.ok(order.includes(label), `Problem Studio has no "${label}"`);
+  }
+  assert.match(tours.studio.steps.find((s) => s.id === "question")!.text, /\[\[Ctrl\+B\]\] for bold or \[\[Ctrl\+I\]\] for italic/);
 });

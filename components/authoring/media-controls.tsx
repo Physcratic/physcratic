@@ -214,6 +214,29 @@ export function MediaImage({
     </figure>
   );
 }
+/** A small picture for the block order list. The block's name says what it is, so the picture itself is not read out. */
+export function MediaThumb({ mediaId }: { mediaId: string }) {
+  const ctx = useContext(context),
+    [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [mediaId]);
+  if (!ctx || failed) return null;
+  return (
+    <Image
+      unoptimized
+      width={0}
+      height={0}
+      style={{ width: "auto", height: "auto" }}
+      src={authorMediaPath(ctx.problemId, mediaId)}
+      alt=""
+      draggable={false}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      className="max-h-16 max-w-24 shrink-0 rounded-md object-contain"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export function StatementPdfLinks({ ids }: { ids: string[] }) {
   const ctx = useContext(context);
   return ctx ? <StatementPdfs problemId={ctx.problemId} ids={ids} /> : null;

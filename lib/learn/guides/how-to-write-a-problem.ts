@@ -7,7 +7,7 @@ export const howToWriteAProblem: ArticleDraft = {
   slug: "how-to-write-a-problem",
   title: "How to write a problem in Problem Studio",
   description: "Write a physics problem in Problem Studio step by step: the question, parts, final answers, worked solution, hints, details and publishing.",
-  updated: "2026-12-18",
+  updated: "2026-12-28",
   reviewedBy: null,
   sources: [],
   published: true,
@@ -39,6 +39,13 @@ export const howToWriteAProblem: ArticleDraft = {
       { term: "Describe the image", text: "For readers who cannot see the image. You cannot publish until every image has one." },
     ] },
     { type: "image", src: `${dir}/studio-image.webp`, alt: "The image box with a drawing of Bob on a cliff throwing a ball straight up, the Describe the image field filled in, an empty Caption field, and the Choose a different image and Remove image buttons.", width: 1280, height: 1204, caption: "Every image needs a description." },
+    { type: "terms", items: [
+      { term: "Bold and italic", text: "Select words and press Ctrl+B or Ctrl+I." },
+      { term: "Move a block", text: "Under Order of the question, press and hold a block and drop it where the line shows. Between two lines of text, it splits the text." },
+      { term: "Move an equation", text: "Press and hold an equation inside a line and drop it anywhere to give it its own line." },
+      { term: "Copy an equation", text: "Select it and press Ctrl+C, or choose Copy in its menu, then press Ctrl+V in any text box, in this problem or another." },
+      { term: "Handle", text: "Tap a block’s handle, or Tab to it, for Move up, Move down, Copy and Delete." },
+    ] },
 
     { type: "heading", level: 2, text: "Parts, sub-parts and lead-ins" },
     { type: "terms", items: [

@@ -65,8 +65,6 @@ import {
   removeContextPicture,
   removePart,
   replacePartImages,
-  moveBlockTo,
-  splitTextAt,
   removePicture,
   replaceContextPicture,
   replacePicture,
@@ -564,7 +562,7 @@ function MainQuestion({ draft, edit, provisional, touch, issue, withPicture = tr
         onRemove={() => edit((d) => removeContextPicture(d))}
         touch={() => touch("picture:main")}
       />}
-      {withPicture && <BlockOrder heading="Order of the main question" blocks={draft.content.context} onMove={(from, to) => edit((d) => void (d.content.context = moveBlockTo(d.content.context, from, to) ?? d.content.context))} onSplit={(index) => edit((d) => void (d.content.context = splitTextAt(d.content.context, index) ?? d.content.context))} />}
+      {withPicture && <BlockOrder heading="Order of the main question" blocks={draft.content.context} onChange={(change) => edit((d) => void (d.content.context = change(d.content.context) ?? d.content.context))} />}
     </section>
   );
 }
@@ -860,14 +858,8 @@ function PartEditor({
     <BlockOrder
       heading={multipart ? `Order of part ${letter}` : "Order of the question"}
       blocks={part.blocks}
-      onMove={(from, to) => edit((d) => {
-        const latest = allParts(d).find((r) => r.part.id === partId)?.part.blocks ?? [];
-        const next = moveBlockTo(latest, from, to);
-        if (next) setQuestionBlocks(d, partId, next);
-      })}
-      onSplit={(index) => edit((d) => {
-        const latest = allParts(d).find((r) => r.part.id === partId)?.part.blocks ?? [];
-        const next = splitTextAt(latest, index);
+      onChange={(change) => edit((d) => {
+        const next = change(allParts(d).find((r) => r.part.id === partId)?.part.blocks ?? []);
         if (next) setQuestionBlocks(d, partId, next);
       })}
     />

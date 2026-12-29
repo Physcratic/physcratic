@@ -21,6 +21,7 @@ on:
       - '!lib/**/*.test.ts'
       - 'tests/android-delete.browser.mjs'
       - 'tests/answer-undo.browser.mjs'
+      - 'tests/block-drag.browser.mjs'
       - 'tests/card-only-picture.browser.mjs'
       - 'tests/card-picture.browser.mjs'
       - 'tests/centred-equations.browser.mjs'
@@ -175,7 +176,9 @@ jobs:
             echo "Checkbox size and radius"
             node --import tsx tests/checkbox-radius.browser.mjs
             echo "Contest session"
-            node --import tsx tests/contest-session.browser.mjs'
+            node --import tsx tests/contest-session.browser.mjs
+            echo "Studio block order: drag and drop, keyboard moves and equation copy"
+            node --import tsx tests/block-drag.browser.mjs'
           lane b '
             echo "Card picture control, steps and PDF mode, with axe"
             node --import tsx tests/card-picture.browser.mjs
