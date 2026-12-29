@@ -43,7 +43,6 @@ function CoachingPath() {
           <h3 className="text-xl font-semibold tracking-tight">{step.title}</h3>
           <p className="leading-relaxed text-muted-foreground"><Highlighted text={step.body} phrase={index === 1 ? path.highlight : undefined} /></p>
         </li>)}
-        <li className="coaching-step-end"><a href="#hero-cta" className="coaching-button">{path.startLabel}</a></li>
       </ol>
       <p className="text-center"><a href="#tutors" className="coaching-link coaching-tap text-sm font-semibold text-muted-foreground hover:text-foreground">{path.coachesLabel}</a></p>
     </div>
