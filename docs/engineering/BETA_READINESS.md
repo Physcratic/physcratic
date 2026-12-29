@@ -7,6 +7,12 @@
 - **Checks.** Typecheck, lint, server tests (2170, 0 failed), UI tests (625, 0 failed), `tests/library-tags.browser.mjs` (48) and the guest sweep. `tests/problem-library.browser.mjs` is not in CI and opens a practice route that now redirects. `tests/public-library.browser.mjs` needs the CI database and runs there.
 - **Not done.** The client catalogue data on `/problems` (about 45 KB compressed) and the math editor lazy load on problem pages, which would show a plain answer box for a moment.
 
+## Practice card note removed (29 December 2026)
+
+- **Why.** The owner asked for the note at the bottom of the practice points card to be deleted, not reworded.
+- **Change.** The paragraph under the week row in `components/practice-points/practice-card.tsx` is gone, element and all, so no gap is left. It appeared nowhere else. `tests/practice-points.browser.mjs` no longer waits for it.
+- **Manifests first.** None of the changed files is in the four enforced manifests, and all four pass.
+- **Checked locally.** Typecheck and lint on the changed files. The browser suite is left to CI.
 ## Coaching page: one booking button (28 December 2026)
 
 - **Why.** The ease of use review found eight differently worded buttons on the coaching pages that all led to the same consultation form: Get a consultation, Book a consultation, Ask about this program, Ask for your local price, Start step 1, the last section's Get a consultation, the phone bar and Continue to the consultation form.
