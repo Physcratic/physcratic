@@ -58,6 +58,9 @@ try {
   const ipho=expected.filter(p=>p.competition==='IPhO');
   assert.deepEqual(await page.locator('[data-problem-card]').evaluateAll(es=>es.map(e=>e.dataset.problemCard)),ipho.map(p=>p.id));checks++;
   await checkHeader(page,'IPhO: International Physics Olympiad');
+  // The newest year starts open and every other year is closed, with its cards still in the page.
+  assert.deepEqual(await page.locator('details[data-archive-year][open]').evaluateAll(es=>es.map(e=>e.id)),[`ipho-${newest('IPhO')}`]);checks++;
+  ok(await page.locator(`#ipho-${newest('IPhO')} [data-problem-card]`).first().isVisible(),'the newest year shows its cards');
   await page.getByRole('navigation',{name:'IPhO years',exact:true}).getByRole('link',{name:'2024',exact:true}).click();
   await checkJump(page,'ipho-2024');
   ok(await page.evaluate(()=>document.getElementById('ipho-2024').open),'the hub year chip opens its year');
@@ -91,6 +94,9 @@ try {
  }
  for(const c of ['IPhO','APhO','EuPhO'])for(const y of new Set(pages.filter(p=>p.competition===c).map(p=>p.year)))ok(await page.locator(`[id="${c.toLowerCase()}-${y}"]`).count()===1,`${c} ${y} preserved fragment`);
  const graph=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());ok(JSON.stringify(graph).includes('ItemList'),'structured list');
+ await page.goto(origin+'/problems/archive/ipho');ok(await page.locator('details[data-archive-year][open]').count()===1,'one open year without JavaScript');ok(await page.locator('details[data-archive-year]:not([open]) a[href^="/dashboard/problems/"]').count()===pages.filter(p=>p.competition==='IPhO'&&p.year!==newest('IPhO')).length,'closed years keep their links');
+ ok(await page.locator('a[href^="/dashboard/problems/ipho-"]').count()>=pages.filter(p=>p.competition==='IPhO').length,'every IPhO problem link is in the olympiad page HTML');
+ await page.goto(origin+'/problems/archive');
  await page.locator('#ipho-2025 > summary').click();ok(await page.evaluate(()=>document.getElementById('ipho-2025').open),'a year opens without JavaScript');
  await page.locator('a[href="/dashboard/problems/ipho-2025-t2"]').click();ok(page.url().endsWith('/dashboard/problems/ipho-2025-t2'),'no-JS reader navigation');
  // Topic routes now share the Dashboard shell, with their own registry-derived directory.

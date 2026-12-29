@@ -4,7 +4,7 @@ import { ArchiveHeader } from "./archive-header";
 import { YearChips } from "./year-chips";
 import { OpenYearOnHash } from "./open-year-on-hash";
 
-/** One olympiad: a closed group of cards for each year, newest first. The year chips jump to and open each group. */
+/** One olympiad: a group of cards for each year, newest first and open, the rest closed. The year chips jump to and open each group. */
 export function CompetitionHub({ competition }: { competition: ArchiveCompetition }) {
   const years = competitionYears(competition);
   const total = years.reduce((sum, y) => sum + y.count, 0);
@@ -20,7 +20,8 @@ export function CompetitionHub({ competition }: { competition: ArchiveCompetitio
         <YearChips label={`${competition.code} years`} years={years.map(({ year }) => ({ year, href: `#${yearGroupId(competition, year)}` }))} />
       </ArchiveHeader>
       <div className="flex min-w-0 flex-col border-t border-border">
-        {years.map(({ year }) => <ArchiveYearGroup key={year} competition={competition} year={year} headingLevel={2} />)}
+        {/* The newest year starts open. The others are closed, with their cards and links still in the HTML. */}
+        {years.map(({ year }, index) => <ArchiveYearGroup key={year} competition={competition} year={year} headingLevel={2} open={index === 0} />)}
       </div>
     </div>
   );

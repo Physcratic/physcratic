@@ -24,17 +24,17 @@ export function ArchiveCardGrid({ pages, headingLevel }: { pages: readonly Probl
 export const yearGroupId = (competition: ArchiveCompetition, year: number) => `${competition.slug}-${year}`;
 
 /**
- * One year of one olympiad, closed until opened, so a long archive is a short list of years on a phone. The heading and the
+ * One year of one olympiad, closed until opened unless `open` is set, so a long archive is a short list of years on a phone. The heading and the
  * problem count sit in the summary. The cards and the link to the year's own page are in the HTML either way, so every problem
  * stays reachable and crawlable, and a details element opens without JavaScript. A year chip that jumps here opens it.
  */
-export function ArchiveYearGroup({ competition, year, headingLevel }: { competition: ArchiveCompetition; year: number; headingLevel: 2 | 3 }) {
+export function ArchiveYearGroup({ competition, year, headingLevel, open = false }: { competition: ArchiveCompetition; year: number; headingLevel: 2 | 3; open?: boolean }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const id = yearGroupId(competition, year);
   const name = `${competition.code} ${year}`;
   const rows = yearHubRows(competition, year);
   return (
-    <details id={id} data-archive-year className="group min-w-0 scroll-mt-24 border-b border-border">
+    <details id={id} data-archive-year open={open || undefined} className="group min-w-0 scroll-mt-24 border-b border-border">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-md py-2 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none" />
         <Heading id={`${id}-heading`} className="text-lg font-medium">{name}</Heading>
