@@ -34,6 +34,11 @@ for (const [name, profile] of Object.entries(profiles)) {
   const total = await cards.count();
   const tagUrl = () => new URL(page.url()).searchParams.get("tag");
   const tagInput = page.locator("#topic-filter");
+  // On a phone the filters live in a bottom sheet behind one Filters button, and the filters that are on show as chips.
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  const openFilters = async () => { if (touch) { await press(page.getByRole("button", { name: /^Filters/ })); await sheet.waitFor(); } };
+  const closeFilters = async () => { if (touch) { await press(sheet.getByRole("button", { name: "Close filters" })); await sheet.waitFor({ state: "detached" }); } };
+  const chip = (tag) => page.getByRole("list", { name: "Filters on" }).getByRole("button", { name: new RegExp(`^Remove filter ${tag}$`, "i") });
 
   // Every tag on a card is a real button with an accessible name, at least 44px tall.
   const tagButtons = page.locator("[data-problem-card]:visible button[aria-label^='Filter by ']");
@@ -58,8 +63,15 @@ for (const [name, profile] of Object.entries(profiles)) {
   if (chosen) {
     const tag = chosen.replace("Filter by ", "");
     ok(tagUrl() !== null && tagUrl().toLowerCase() === tag.toLowerCase(), `${name}: the filter is in the address (${page.url()})`);
+    if (touch) {
+      ok(await chip(tag).isVisible(), `${name}: a removable chip shows ${tag}`);
+      ok(await page.getByRole("button", { name: "Filters 1 on" }).isVisible(), `${name}: the Filters button counts it`);
+      ok((await page.locator("[data-problem-card]:visible").first().evaluate((el) => el.getBoundingClientRect().top + scrollY)) < 900, `${name}: the list starts near the top`);
+    }
+    await openFilters();
     ok((await tagInput.inputValue()).toLowerCase() === tag.toLowerCase(), `${name}: the Tag filter shows ${tag}`);
     ok(await page.getByText(`Showing problems tagged`).isVisible(), `${name}: the page says which tag is on`);
+    await closeFilters();
     ok(await cards.evaluateAll((els, label) => els.every((el) => el.querySelector(`button[aria-label="${label}"]`)), chosen), `${name}: every card left has the tag`);
     ok(await page.locator(`[data-problem-card]:visible button[aria-label="${chosen}"][aria-pressed="true"]`).count() === narrowed, `${name}: the tag shows as pressed on every card left`);
 
@@ -68,26 +80,29 @@ for (const [name, profile] of Object.entries(profiles)) {
     await shared.goto(page.url());
     await shared.locator("[data-problem-card]:visible").first().waitFor({ timeout: 30000 });
     ok(await shared.locator("[data-problem-card]:visible").count() === narrowed, `${name}: the shared link gives the same ${narrowed} problems`);
-    ok((await shared.locator("#topic-filter").inputValue()).toLowerCase() === tag.toLowerCase(), `${name}: the shared link shows the tag in the filter`);
+    if (touch) ok(await shared.getByRole("list", { name: "Filters on" }).getByRole("button", { name: new RegExp(`^Remove filter ${tag}$`, "i") }).isVisible(), `${name}: the shared link shows the tag as a chip`);
+    else ok((await shared.locator("#topic-filter").inputValue()).toLowerCase() === tag.toLowerCase(), `${name}: the shared link shows the tag in the filter`);
     await shared.close();
 
     // Pressing it again clears it.
     await press(page.locator(`[data-problem-card]:visible button[aria-label="${chosen}"]`).first());
     await page.waitForTimeout(400);
-    ok(await cards.count() === total && tagUrl() === null && (await tagInput.inputValue()) === "", `${name}: pressing the tag again clears the filter and the address`);
+    ok(await cards.count() === total && tagUrl() === null && (touch ? await chip(tag).count() === 0 : (await tagInput.inputValue()) === ""), `${name}: pressing the tag again clears the filter and the address`);
 
     // The clear button does the same.
     await press(page.locator(`[data-problem-card]:visible button[aria-label="${chosen}"]`).first());
     await page.waitForTimeout(400);
-    await press(page.getByRole("button", { name: "Clear tag filter" }));
+    // On a phone the chip's own remove button is the clear button. Clear tag filter is in the sheet.
+    await press(touch ? chip(tag) : page.getByRole("button", { name: "Clear tag filter" }));
     await page.waitForTimeout(400);
-    ok(await cards.count() === total && tagUrl() === null, `${name}: Clear tag filter removes it`);
+    ok(await cards.count() === total && tagUrl() === null, `${name}: ${touch ? "the chip" : "Clear tag filter"} removes it`);
   }
 
   // Ratings: the band name is on the card, the filter has the four bands, the popover has the table.
   const badge = page.locator("[data-problem-card][data-level]:visible [data-rating-block]").first();
   const badgeText = await badge.innerText();
   ok(bands.some((band) => badgeText.includes(band)), `${name}: a card shows its band next to the rating (${badgeText.replace(/\n/g, " ")})`);
+  await openFilters();
   await press(page.locator("#difficulty-filter"));
   const options = await page.getByRole("option").allInnerTexts();
   for (const band of bands) ok(options.some((text) => text.startsWith(band)), `${name}: the rating filter lists ${band}`);
@@ -105,6 +120,7 @@ for (const [name, profile] of Object.entries(profiles)) {
     ["Mastery", "2,601+", "Hard IPhO, APhO and EuPhO problems"],
   ]) ok(text.includes(band) && text.includes(range) && text.includes(like), `${name}: the popover row for ${band}`);
   await page.keyboard.press("Escape");
+  if (touch && await sheet.count()) await closeFilters();
   ok(errors.length === 0, `${name}: page errors ${errors}`);
   await context.close();
 }
