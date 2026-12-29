@@ -91,7 +91,10 @@ try {
     await page.getByRole("heading", { level: 1 }).first().waitFor();
     await shot(page, `01-library-${tag}`);
 
-    // 2. Library: filter by a topic with the chips.
+    // 2. Library: filter by a topic with the chips. Under 640px they are in the Filters sheet.
+    const filtersButton = page.getByRole("button", { name: /^Filters/ });
+    const narrow = width < 640;
+    if (narrow) { await filtersButton.click(); await page.getByRole("dialog", { name: "Filters" }).waitFor(); }
     const group = page.getByRole("group", { name: "Topic" });
     const chip = group.getByRole("button", { name: fixtures.library.topic, exact: true });
     await chip.waitFor();
@@ -122,6 +125,7 @@ try {
     await noSidewaysScroll(page, `library chips ${tag}`);
     // Tab order: each library card is one tab stop. Show all topics, then walk from card to card with the keyboard.
     await group.getByRole("button", { name: "All topics" }).click();
+    if (narrow) await page.getByRole("button", { name: "Show problems", exact: true }).click();
     await page.locator("[data-problem-card]").nth(2).waitFor({ timeout: 20000 });
     const cards = page.locator("[data-problem-card]");
     for (let i = 0; i < 3; i++) {
@@ -144,11 +148,17 @@ try {
     for (let i = 0; i < tagsInCard2; i++) await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     ok(await cards.nth(2).evaluate((el) => el.contains(document.activeElement)), `Tab from card 2 lands in card 3 (${tag})`);
+    if (narrow) { await filtersButton.click(); await page.getByRole("dialog", { name: "Filters" }).waitFor(); }
     await group.getByRole("button", { name: fixtures.library.topic, exact: true }).click();
 
     await chip.click();
     ok(await chip.getAttribute("aria-pressed") === "true", `topic chip is pressed (${tag})`);
     ok(await group.getByRole("button", { name: "All topics" }).getAttribute("aria-pressed") === "false", `All topics is not pressed (${tag})`);
+    if (narrow) {
+      await page.getByRole("button", { name: "Close filters" }).click();
+      ok(await filtersButton.evaluate((el) => el === document.activeElement), `closing the sheet returns focus to Filters (${tag})`);
+      ok(await page.getByRole("list", { name: "Filters on" }).getByRole("button", { name: `Remove filter ${fixtures.library.topic}` }).isVisible(), `the topic shows as a removable chip (${tag})`);
+    }
     await page.locator("#arena-results").waitFor();
     await page.locator("[data-problem-card]").first().waitFor({ timeout: 20000 });
     await noSidewaysScroll(page, `library filtered ${tag}`);
@@ -361,8 +371,11 @@ try {
       await route.fulfill({ response, json });
     });
     await page.goto(origin + fixtures.library.path);
+    const narrowGuide = fixtures.guide.width < 640;
+    if (narrowGuide) { await page.getByRole("button", { name: /^Filters/ }).click(); await page.getByRole("dialog", { name: "Filters" }).waitFor(); }
     const group = page.getByRole("group", { name: "Topic" });
     await group.getByRole("button", { name: fixtures.guide.topic, exact: true }).click();
+    if (narrowGuide) await page.getByRole("button", { name: "Show problems", exact: true }).click();
     await page.locator("[data-problem-card]").nth(2).waitFor({ timeout: 20000 });
     await top(page.getByRole("heading", { name: "Search & filters" }));
     await save("library-topic");

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Highlighted } from "./coaching-highlight";
-import { CoachingMidCta } from "./coaching-mid-cta";
 import { TagList } from "./coaching-tags";
 import { content, programHref } from "@/lib/coaching/content";
 
@@ -11,7 +10,7 @@ const isOlympiad = (item: Program) => item.pathway.startsWith("Olympiad");
 const levels = programs.items.filter(isOlympiad);
 const tracks = programs.items.filter((item) => !isOlympiad(item));
 
-/** Card order: level name, "For" as the largest line, "Covers" as chips, "Goal" in bold, then the button. */
+/** Card order: level name, "For" as the largest line, "Covers" as chips, "Goal" in bold, then a plain link that picks this level in the hero. */
 function ProgramCard({ item, track = false }: { item: Program; track?: boolean }) {
   return <article className={`coaching-lift coaching-program flex h-full flex-col gap-5 rounded-2xl border p-6 text-foreground ${track ? "border-dashed border-accent/50 bg-transparent lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10 lg:p-8" : "border-border bg-background"}`}>
     <div className="flex flex-col gap-4">
@@ -22,7 +21,7 @@ function ProgramCard({ item, track = false }: { item: Program; track?: boolean }
     <div className="flex flex-1 flex-col gap-5">
       <div className="flex flex-col gap-2"><p className="text-sm text-muted-foreground">{programs.coversLabel}</p><TagList items={item.covers} label={`${item.title}: ${programs.coversLabel}`} /></div>
       <p className="leading-relaxed"><span className="font-bold">{programs.goalLabel}:</span> <span className="font-bold">{item.goal}</span></p>
-      <Link href={programHref(item.pathway)} scroll={false} className="coaching-button coaching-button-secondary mt-auto self-start">{programs.linkLabel}</Link>
+      <Link href={programHref(item.pathway)} scroll={false} className="coaching-link coaching-tap mt-auto inline-flex w-fit items-center font-semibold text-foreground underline decoration-accent underline-offset-4">{programs.linkLabel}</Link>
     </div>
   </article>;
 }
@@ -39,7 +38,6 @@ export function CoachingPrograms() {
         {levels.map((item) => <li key={item.title} className="coaching-ladder-step"><span className="coaching-ladder-dot" aria-hidden="true" /><ProgramCard item={item} /></li>)}
       </ol>
       {tracks.map((item) => <ProgramCard key={item.title} item={item} track />)}
-      <CoachingMidCta />
     </div>
   </section>;
 }

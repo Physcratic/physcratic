@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
 import {
   buildCoachingContent,
+  bookLabel,
   coachAnchorId,
   coachCount,
   coachImageAlt,
@@ -73,11 +74,31 @@ test("the consultation and tutor pages have the agreed copy and make no promises
   assert.ok(/review applications and reply/.test(content.tutorPage.note));
   const promises = strings(content.tutorPage).filter(([, s]) => /\b(paid|pay|salary|income|earn|hours?|days?|weeks?|within|guarantee)\b/i.test(s));
   assert.deepEqual(promises, []);
-  assert.equal(content.consultationPage.title, "Get a consultation");
+  assert.equal(content.consultationPage.title, "Book a consultation");
   assert.ok(content.consultationPage.note.includes("within 2 business days"));
   assert.ok(content.footer.links.some((l) => l.href === "/coaching/become-a-tutor" && l.label === name()));
   assert.ok(content.footer.links.some((l) => l.href === "/coaching/consultation"));
   assert.ok(!content.footer.links.some((l) => l.href.includes("training")));
+});
+
+test("the form has one main button with one label, and every other way to it is a plain link", () => {
+  assert.equal(bookLabel, "Book a consultation");
+  for (const label of [content.ui.consultationCta, content.consultationPage.button]) assert.equal(label, bookLabel);
+  assert.ok(content.footer.links.some((l) => l.href === "/coaching/consultation" && l.label === bookLabel));
+  const dir = new URL("../components/coaching/", import.meta.url);
+  const filled: string[] = [];
+  for (const file of readdirSync(dir)) {
+    const source = readFileSync(new URL(file, dir), "utf8");
+    for (const match of source.matchAll(/className="(coaching-button(?![-\w])[^"]*)"[^>]*>\{([^}]+)\}/g)) {
+      if (!match[1].includes("coaching-button-secondary")) filled.push(`${file}: ${match[2]}`);
+    }
+  }
+  // The header and the last section. The hero, the phone bar and the consultation page take the label as a prop.
+  assert.deepEqual(filled.sort(), ["coaching-final-cta.tsx: ui.consultationCta", "coaching-sections.tsx: ui.consultationCta", "coaching-sections.tsx: ui.consultationCta"]);
+  assert.ok(!existsSync(new URL("coaching-mid-cta.tsx", dir)));
+  const hero = readFileSync(new URL("coaching-hero.tsx", dir), "utf8");
+  assert.ok(hero.includes("label={ui.consultationCta}") && hero.includes("href={practiceHref}") && hero.includes("{ui.backToPractice}"));
+  assert.equal(content.ui.backToPractice, "Back to practice");
 });
 
 function name() {

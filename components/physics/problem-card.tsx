@@ -123,7 +123,10 @@ export function ProblemCard({
   // with the visible words so voice control matches, then names the problem.
   const actionLabel = `Open problem: ${[source, year, task, title].filter(Boolean).join(", ")}`;
   // The link or button covers the whole card with its ::after layer, so a press anywhere on the card opens the problem.
-  const actionClass = "min-h-11 min-w-11 w-full shrink-0 after:absolute after:inset-0 sm:w-auto";
+  // It is a quiet text link, not a filled button, so the one bright main action on a page stays the page's own. Its
+  // focus ring goes round the whole card (see the Card below), because the whole card is what it opens.
+  const actionClass =
+    "min-h-11 min-w-11 shrink-0 justify-start self-start px-0 font-medium text-foreground underline-offset-4 hover:bg-transparent hover:underline focus-visible:ring-0 focus-visible:ring-offset-0 after:absolute after:inset-0";
   const actionContent = (
     <>
       Open problem
@@ -134,7 +137,7 @@ export function ProblemCard({
   // The rating block sits on the left, and on a narrow screen it moves to the top. The whole card is the tap surface
   // because the one link or button stretches over it. Anything else that can be pressed sits above that layer.
   const action = href ? (
-    <Button variant="default" className={actionClass} asChild>
+    <Button variant="ghost" data-card-open className={actionClass} asChild>
       <Link
         href={href}
         prefetch={prefetch}
@@ -149,7 +152,7 @@ export function ProblemCard({
       </Link>
     </Button>
   ) : (
-    <Button type="button" variant="default" className={actionClass} onClick={onOpen} aria-label={actionLabel}>
+    <Button type="button" variant="ghost" data-card-open className={actionClass} onClick={onOpen} aria-label={actionLabel}>
       {actionContent}
     </Button>
   );
@@ -298,7 +301,8 @@ export function ProblemCard({
       data-problem-card={id}
       data-competition={competition}
       data-level={band?.id}
-      className={cardClass}
+      // The ring sits on the card itself, outside its clipped corners, while the open link inside has keyboard focus.
+      className={cn(cardClass, "ring-offset-background has-[[data-card-open]:focus-visible]:ring-2 has-[[data-card-open]:focus-visible]:ring-ring has-[[data-card-open]:focus-visible]:ring-offset-2")}
     >
       {elo !== undefined && band ? (
         <div

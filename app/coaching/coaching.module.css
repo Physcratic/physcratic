@@ -47,7 +47,7 @@
 .page :global(.coaching-button-secondary) { border: 1px solid hsl(var(--accent)); background: transparent; color: hsl(var(--foreground)); }
 .page :global(.coaching-button:disabled), .page :global(.coaching-button[aria-disabled="true"]) { opacity: .35; cursor: not-allowed; pointer-events: none; }
 .page :global(a:focus-visible), .page :global(button:focus-visible), .page :global(summary:focus-visible), .page :global(input:focus-visible), .page :global(select:focus-visible) { outline: 2px solid hsl(var(--accent)); outline-offset: 4px; }
-.page :global(.coaching-hero) { display: grid; gap: 2.5rem; padding-top: 3rem; }
+.page :global(.coaching-hero) { display: grid; gap: 2.5rem; padding-top: .25rem; }
 .page :global(.coaching-marquee) { display: grid; height: 26rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; overflow: hidden; mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent); }
 .page :global(.coaching-marquee-column) { align-self: start; will-change: transform; backface-visibility: hidden; animation: coaching-marquee var(--marquee-duration, 220s) linear infinite var(--marquee-direction, normal); }
 .page :global([data-paused="true"] .coaching-marquee-column) { animation-play-state: paused; }
@@ -117,13 +117,12 @@
 .page :global(.coaching-ladder-step) { position: relative; }
 .page :global(.coaching-ladder-dot) { position: absolute; left: -2rem; top: 1.75rem; z-index: 1; width: 11px; height: 11px; border-radius: 50%; background: hsl(var(--accent)); box-shadow: 0 0 0 4px hsl(var(--background)); }
 
-/* How to get started: numbered steps on one connected line, with the button at its end. */
+/* How to get started: numbered steps on one connected line. */
 .page :global(.coaching-steps) { position: relative; display: grid; gap: 2rem; padding-left: 3rem; list-style: none; }
 .page :global(.coaching-steps::before) { content: ""; position: absolute; left: 13px; top: 14px; bottom: 24px; width: 1px; background: hsl(var(--border)); }
 .page :global(.coaching-step) { position: relative; display: flex; flex-direction: column; gap: .5rem; }
 .page :global(.coaching-step-number) { position: absolute; left: -3rem; top: -2px; z-index: 1; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); font-size: .875rem; font-weight: 700; box-shadow: 0 0 0 4px hsl(var(--background)); }
 .page :global(.coaching-step > h3) { padding-top: 1px; }
-.page :global(.coaching-step-end) { position: relative; z-index: 1; }
 .page :global(.coaching-guide-row) { scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / .4) transparent; }
 
 @keyframes coaching-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -50%, 0); } }
@@ -136,11 +135,10 @@
   .page :global(.coaching-ladder) { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2rem 0 0; }
   .page :global(.coaching-ladder::before) { left: 0; right: 0; top: 5px; bottom: auto; width: auto; height: 1px; }
   .page :global(.coaching-ladder-dot) { left: 1.75rem; top: -2rem; }
-  .page :global(.coaching-steps) { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 2rem; padding-left: 0; }
+  .page :global(.coaching-steps) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; padding-left: 0; }
   .page :global(.coaching-steps::before) { left: 0; right: 0; top: 13px; bottom: auto; width: auto; height: 1px; }
   .page :global(.coaching-step) { padding-top: 2.75rem; }
   .page :global(.coaching-step-number) { left: 0; top: 0; }
-  .page :global(.coaching-step-end) { align-self: start; margin-top: -10px; }
 }
 @media (min-width: 1024px) { .page :global(.coaching-hero) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; padding-block: 4rem; } .page :global(.coaching-marquee) { height: 44rem; gap: 1rem; } .page :global(.coaching-hero-slideshow) { margin-top: -2rem; } }
 @media (forced-colors: active) { .page :global(.coaching-medal) { border: 2px solid CanvasText; background: none; box-shadow: none; forced-color-adjust: none; } }
