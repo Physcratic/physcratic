@@ -257,6 +257,36 @@ try {
       await capture(page, "settings-badges");
       await context.close();
     }
+    // Community problem: the badge line sits under the answer once the last checked part is solved.
+    {
+      const climber = await person("climber");
+      await setup.query("INSERT INTO practice_point_settings(user_id,time_zone,zone_changed_at) VALUES('climber',$1,now())", [zone]);
+      await seedAwards("climber", seeded.slice(0, 9));
+      const { page, context } = await open(climber, { width: 375 });
+      await page.goto(`${origin}/dashboard/authored/${community.id}`);
+      await page.getByText("120 points for a first solve", { exact: true }).waitFor();
+      for (const index of [0, 1]) {
+        await page.getByLabel("Choose part", { exact: true }).selectOption({ index });
+        await page.getByLabel(/Numerical answer$/).fill("2");
+        await page.getByLabel("Units", { exact: true }).fill("1");
+        await page.getByRole("button", { name: "Check answer", exact: true }).click();
+        await page.locator("#answer-workspace").getByText("Correct.", { exact: true }).first().waitFor();
+      }
+      const message = page.getByRole("status").filter({ hasText: /^New badges?:/ });
+      await message.waitFor();
+      assert.equal(await message.textContent(), "New badge: 10 solved. See your badges in Settings.");
+      assert.equal(await message.count(), 1, "one message only");
+      // Under the answer, not in the heading.
+      const below = await page.evaluate(() => {
+        const line = [...document.querySelectorAll("[role=status]")].find(item => item.textContent.startsWith("New badge"));
+        return Boolean(line && document.getElementById("answer-workspace").compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      assert.equal(below, true, "the badge line follows the answer");
+      await message.scrollIntoViewIfNeeded();
+      await capture(page, "community-badge-message");
+      await context.close();
+    }
+
     // Public profile reads never carry practice badges, even for a student who earned some.
     await setup.query("INSERT INTO community_profile(user_id,handle,publication_basis,publication_policy_version,publication_recorded_at) VALUES('badger','synthetic_badger','legacy_acknowledgement','b1-v1',now())");
     for (const url of ["/u/synthetic_badger", "/api/community/achievements?handle=synthetic_badger"]) {

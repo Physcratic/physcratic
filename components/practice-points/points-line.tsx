@@ -5,7 +5,7 @@ import type { ProblemPoints } from "@/hooks/use-practice-points";
 
 /**
  * What a first solve pays, or what this one paid. Nothing shows until the score is known.
- * With `badge` the new badge line follows it. The Arena page turns that off and shows the line under its answer instead.
+ * With `badge` the new badge line follows it. The Arena and community problem pages turn that off and show it under the answer.
  */
 export function PointsLine({ points, badge = true }: { points: ProblemPoints; badge?: boolean }) {
   const text = points.data && practicePointsLine(points.data);
