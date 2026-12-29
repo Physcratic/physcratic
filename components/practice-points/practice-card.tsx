@@ -101,10 +101,6 @@ function Summary({ summary: { total, streak, freezeUsed, today, nextGoal, week }
           );
         })}
       </ol>
-      <p className="text-sm text-muted-foreground">
-        {total === 0 && "Solve every checked part of an Arena or community problem to earn points. "}
-        One missed day a week does not end a streak. Private to you. Separate from your contest rating.
-      </p>
     </div>
   );
 }
