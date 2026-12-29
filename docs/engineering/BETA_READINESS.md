@@ -10,6 +10,15 @@
 - **Not checked.** Real phones and screen readers. The signed in sweep, which needs a database.
 - **Pinned files.** None of the files in the four enforced manifests is touched. No schema, migration, flag or environment change.
 
+## Lighter /problems, readers load when a problem opens (29 December 2026)
+
+- **Why.** `/problems` sent KaTeX and both problem readers with the list, even though its archive cards go to their own page and only a guided exercise opens in place. That was about 130 KB of compressed script parsed and run on every visit.
+- **Change.** `components/physics/corpus-collection.tsx` and `components/physics/olympiad-catalog.tsx` load `CorpusProblemReader` and `ImportedProblemReader` with `next/dynamic`. The list, the cards and the filters are unchanged. Opening a guided exercise in place, or an archive problem in the dashboard list, shows the existing "Loading problem…" lines for the moment the reader takes to arrive. A guided exercise shows its title above them at the heading level the reader will use, so the page always has exactly one h1. Server rendering of the readers is unchanged.
+- **Measured.** Production builds of main and this branch, `next start`, a 412 px window, CPU slowed 4 times, median of 7 loads of `/problems`. Script listed in the page went from 36 files and 513 KB compressed to 31 files and 381 KB, with no KaTeX. Bytes by the load event 691 KB to 555 KB, main thread blocking time 702 ms to 577 ms, load event 1045 ms to 890 ms, LCP 276 ms to 260 ms. Next.js still prefetches a visible problem page after load, which can fetch KaTeX in the background without running it.
+- **Same output.** 280 of 282 prerendered HTML files are identical after normalizing the build ID and chunk names. `/` and `/problems` differ only in their chunk lists. A guided exercise opened by click and by deep link, and an archive problem opened in the dashboard list, all render their math.
+- **Checks.** Typecheck, lint, server tests (2170, 0 failed), UI tests (625, 0 failed), `tests/library-tags.browser.mjs` (48) and the guest sweep. `tests/problem-library.browser.mjs` is not in CI and opens a practice route that now redirects. `tests/public-library.browser.mjs` needs the CI database and runs there.
+- **Not done.** The client catalogue data on `/problems` (about 45 KB compressed) and the math editor lazy load on problem pages, which would show a plain answer box for a moment.
+
 ## Guides and tours: new Studio editing and how practice points work (29 December 2026)
 
 - **Why.** The owner asked for the author guide and the Studio tour to cover the Studio changes of 28 December, and for a short explanation of practice points in the student guide to replace the note being removed from the practice card (PR 637).
