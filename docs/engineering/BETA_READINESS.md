@@ -1,3 +1,10 @@
+## Practice card note removed (29 December 2026)
+
+- **Why.** The owner asked for the note at the bottom of the practice points card to be deleted, not reworded.
+- **Change.** The paragraph under the week row in `components/practice-points/practice-card.tsx` is gone, element and all, so no gap is left. It appeared nowhere else. `tests/practice-points.browser.mjs` no longer waits for it.
+- **Manifests first.** None of the changed files is in the four enforced manifests, and all four pass.
+- **Checked locally.** Typecheck and lint on the changed files. The browser suite is left to CI.
+
 ## Guest session checks off the database (29 December 2026)
 
 - **Why.** Every page reads `/api/auth/get-session`, 7,035 calls in production from 22 to 28 December. With `storage: "database"` each call read and wrote a `rateLimit` row before anything else. For a guest there is no session to read, so the limit was the only database work, and it kept the Neon compute awake for visitors who are not signed in.
