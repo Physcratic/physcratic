@@ -1,3 +1,11 @@
+## Link preview image for /guides (28 December 2026)
+
+- **Why.** `/guides` declared a large image card but had no `og:image` or `twitter:image`, so links to it showed no picture. Setting `openGraph` on the page replaced the image the root layout would have given it.
+- **Fix.** `app/guides/page.tsx` points its Open Graph image at `/learn/opengraph-image`, which already reads "Physcratic Physics Guides" with a Learn label. Next fills the Twitter image from it. No new route, so the CSP route lists are untouched. The volume pages under `/guides/[slug]` still have no image and were left as they are.
+- **Same output elsewhere.** Of the 856 prerendered files only `guides.html` and `guides.rsc` change, after removing build ids and chunk names. The image returns 200 as a 31 KB PNG.
+- **Not done.** Prerendering the signed-out home page and making `/coaching` static were stopped. Both are request nonce pages in `NONCE_MATCHERS` (`scripts/csp/policy-artifact.mjs`), so serving them as prerendered HTML means moving them into the reviewed static pages of the CSP plan, which this task was told not to touch. For the home page a future nonce middleware matching `/` would also run before a rewrite to a static copy.
+- **Checks.** Typecheck, lint, server tests (2141, 0 failed), UI tests (617, 0 failed), the four enforced manifests, `scripts/check-seo.mjs` (269 pages, no problems) and the guest sweep.
+
 ## Smaller server functions, no corpus images in each one (28 December 2026)
 
 - **Why.** Function Storage was $45 of the $76 Vercel bill for the last 30 days, more than compute. Each deployment kept 1.84 GB of server code, and 13 pages (home, `/dashboard`, `/problems`, the archive and topic pages, problem pages, the sitemap and llms files) each carried about 60 MB of statement page images and figures they never read.
