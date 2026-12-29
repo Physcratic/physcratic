@@ -156,3 +156,10 @@ export function changeGoal(settings: GoalSettings | null, goal: PracticeGoal, to
 export function mayChangeZone(changedAt: Date | null, now: Date) {
   return changedAt === null || now.getTime() - changedAt.getTime() >= 7 * 86_400_000;
 }
+
+/** Streak lengths the after-solve moment marks. */
+export const streakMilestones = [1, 3, 7, 14, 30] as const;
+
+export function streakMilestone(count: number) {
+  return (streakMilestones as readonly number[]).includes(count) ? count : null;
+}

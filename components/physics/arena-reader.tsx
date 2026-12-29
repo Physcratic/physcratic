@@ -20,7 +20,8 @@ import { bareLabel } from "@/lib/part-colors";
 import arenaIndex from "@/lib/arena/index.json";
 import { solveTokens } from "./solve-ui";
 import { PointsLine } from "@/components/practice-points/points-line";
-import { useProblemPoints } from "@/hooks/use-practice-points";
+import { useProblemPoints, useSolveMoment } from "@/hooks/use-practice-points";
+import { SolveResult } from "@/components/practice-points/solve-result";
 import { authClient } from "@/lib/auth-client";
 import { practicePointsCopy } from "@/lib/practice-points-contracts";
 import { SignedInReaderCompletion } from "@/components/personal-completions/reader-completion";
@@ -42,6 +43,12 @@ export function ArenaReader({ problem,statement,hintParts,statsEnabled=false,com
   const session = authClient.useSession();
   const student = pointsEnabled && !session.isPending && !session.error && session.data?.user.emailVerified ? session.data.user.id : undefined;
   const points = useProblemPoints(`arena:${problem.id}`, student);
+  const solve = useSolveMoment(student, `arena:${problem.id}`);
+  // From the after-solve result: the solution tab, with focus on the document so the next key press is there.
+  const readSolution = useCallback(() => {
+    setView("solution");
+    requestAnimationFrame(() => { const target = document.getElementById("arena-document"); target?.scrollIntoView({ block: "start" }); target?.focus({ preventScroll: true }); });
+  }, []);
   const { note } = points;
   const hintShown = useCallback((part: string, count: number) => note({ opened: "hint", part, count }), [note]);
   // The tab opens the solution, and so does signing in with it open.
@@ -86,7 +93,7 @@ export function ArenaReader({ problem,statement,hintParts,statsEnabled=false,com
       document={<ProblemDocumentTabs id="arena-document" key={problem.id} value={view} onValueChange={setView}
         statementLabel="Problem statement" solutionLabel="Worked solution" solutionTour="solution-tab" solutionNote={points.earning ? practicePointsCopy.solution : undefined}
         statement={statementCard} solution={solutionCard} />}
-      answer={<AnswerWorkspace><ArchiveAnswerPanel key={problem.id} problemId={problem.id} stepNumbers={false} beforeBox={beforeBox} onSeeHint={hintLetters.length ? seeHint : undefined} /></AnswerWorkspace>} />}
+      answer={<AnswerWorkspace><ArchiveAnswerPanel key={problem.id} problemId={problem.id} stepNumbers={false} beforeBox={beforeBox} onSeeHint={hintLetters.length ? seeHint : undefined} />{pointsEnabled && <SolveResult {...solve} rating={getEstimatedProblemElo(problem.id)} currentId={problem.id} onReadSolution={readSolution} />}</AnswerWorkspace>} />}
     {nextProblem && <nav aria-label="Arena continuation" className="flex flex-col items-start gap-2 border-t pt-4"><Button asChild variant="outline" className="min-h-11"><Link href={`/dashboard/problems/${nextProblem.id}`}>Next in Arena</Link></Button><p className="text-sm text-muted-foreground">Follows Arena catalogue order.</p></nav>}
     {commentsEnabled&&<Discussions moderationEnabled={moderationEnabled} problemKey={`arena:${problem.id}`}/>}
   </section>;

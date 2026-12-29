@@ -964,6 +964,33 @@
     color: CanvasText;
   }
 }
+/* The after-solve result and a streak milestone move once, for 300ms, with Effects Subtle and no reduced motion only. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-effects="off"]) .solve-moment {
+    animation: solve-moment 300ms ease-out both;
+  }
+  :root:not([data-effects="off"]) .solve-moment-mark {
+    animation: solve-moment-mark 300ms ease-out both;
+  }
+}
+@keyframes solve-moment {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes solve-moment-mark {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1);
+  }
+}
 .workspace-enter {
   animation: workspace-enter 450ms ease-out both;
 }

@@ -8,7 +8,9 @@ import { publicSolutionPolicy } from "@/lib/authored-solution-policy";
 import { PublicStatement } from "./public-statement";
 import { useSWRConfig } from "swr";
 import { PointsLine } from "@/components/practice-points/points-line";
-import { isPracticePointsKey, useProblemPoints } from "@/hooks/use-practice-points";
+import { isPracticePointsKey, useProblemPoints, useSolveMoment } from "@/hooks/use-practice-points";
+import { SolveResult } from "@/components/practice-points/solve-result";
+import { shownRating } from "@/lib/practice-points-next";
 import { practicePointsCopy } from "@/lib/practice-points-contracts";
 import { ReaderCompletion } from "@/components/personal-completions/reader-completion";
 import {ProblemStatsPanel} from '@/components/community/problem-stats';
@@ -218,7 +220,14 @@ export function StudentWorkspace({
   // Hints show exactly when the worked solution would: the flag, the public policy and the published current revision
   // the server read them for. They come from that same read, so a stale or newer revision shows none.
   // Open hints are kept here, for this revision only, because the answer column holding them changes once the session loads.
-  const points = useProblemPoints(`authored:${problemId.toLowerCase()}`, pointsEnabled && availability === "ready" && viewer.state === "verified" && !authDenied ? viewer.id : undefined);
+  const pointsAccount = pointsEnabled && availability === "ready" && viewer.state === "verified" && !authDenied ? viewer.id : undefined;
+  const points = useProblemPoints(`authored:${problemId.toLowerCase()}`, pointsAccount);
+  const solve = useSolveMoment(pointsAccount, `authored:${problemId.toLowerCase()}`);
+  // From the after-solve result: the solution tab, with focus on the document.
+  const readSolution = useCallback(() => {
+    setReadingTab("solution");
+    requestAnimationFrame(() => { const target = document.getElementById("problem-document"); target?.scrollIntoView({ block: "start" }); target?.focus({ preventScroll: true }); });
+  }, []);
   const { note } = points;
   const [openHints, setOpenHints] = useState<{ revision: string; shown: Record<string, number> }>({ revision: "", shown: {} });
   const showHint = useCallback((partId: string, count: number) => setOpenHints(current => ({ revision: revision?.id ?? "", shown: { ...(current.revision === revision?.id ? current.shown : {}), [partId]: count } })), [revision?.id]);
@@ -290,6 +299,7 @@ export function StudentWorkspace({
             workedSolution={workedSolution}
             pointsNote={points.earning ? practicePointsCopy.partSolution : undefined}
             onSolution={(part) => note({ opened: "solution", part })}
+            afterAnswer={pointsEnabled && <SolveResult {...solve} rating={shownRating(revision?.content.estimatedDifficulty)} onReadSolution={workedSolution ? readSolution : undefined} />}
           />
         ) : (
           frame(
@@ -334,6 +344,7 @@ function PrivateWorkspace({
   workedSolution,
   pointsNote,
   onSolution,
+  afterAnswer,
 }: {
   userId: string;
   problemId: string;
@@ -351,6 +362,8 @@ function PrivateWorkspace({
   pointsNote?: string;
   /** A per-part solution was revealed. */
   onSolution: (partId: string) => void;
+  /** The after-solve result, at the end of the answer column. */
+  afterAnswer?: ReactNode;
 }) {
   const { mutate } = useSWRConfig();
   const [session] = useState(() => {
@@ -798,6 +811,7 @@ function PrivateWorkspace({
             </section>
             {availability === "ready" && revision && !revision.solutionPolicy && part && <WorkedSolution key={`${revision.id}:${part.id}`} partLabel={bareLabel(part.label) || String(parts.indexOf(part) + 1)} problemId={problemId} revisionId={revision.id} partId={part.id} onStale={invalidate} onAuth={denyAuth} pointsNote={pointsNote} onOpened={() => onSolution(part.id)} />}
             {hints}
+            {afterAnswer}
           </AnswerWorkspace>,
           Boolean(availability === "ready" && revision && part && buffer),
         )}

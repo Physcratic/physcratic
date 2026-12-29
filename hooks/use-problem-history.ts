@@ -5,11 +5,12 @@ import { authClient } from "@/lib/auth-client";
 import { apiReadSWRConfig, fetchJson } from "@/lib/api-client";
 import { problemProgressSchema, type ProblemProgress } from "@/lib/problem-progress-contracts";
 
-export function useProblemHistory() {
+/** `enabled` false reads nothing, for a page that needs the history only after something happens. */
+export function useProblemHistory(enabled = true) {
   const session = authClient.useSession();
   const account = !session.isPending && !session.error ? session.data?.user.id : undefined;
   const result = useSWR<ProblemProgress>(
-    account ? ["/api/problem-progress", account] : null,
+    enabled && account ? ["/api/problem-progress", account] : null,
     async ([url, actor]: [string, string]) => problemProgressSchema.parse(await fetchJson(url, { headers: { "X-Practice-Account": actor, "X-Progress-Source-States": "1" } })),
     { ...apiReadSWRConfig, keepPreviousData: false },
   );
