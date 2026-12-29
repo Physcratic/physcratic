@@ -43,7 +43,7 @@ export function DifficultyRatingField({ stored, save, tour, attempted }: { store
           pattern="[0-9,]*"
           autoComplete="off"
           maxLength={6}
-          placeholder="2100"
+          placeholder="e.g. 2100"
           required
           data-simple-field="difficulty"
           value={text}

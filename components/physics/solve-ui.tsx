@@ -62,12 +62,12 @@ export function StepNumber({ children }: { children: React.ReactNode }) {
   return <span aria-hidden="true" className="mr-2 inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold">{children}</span>;
 }
 
-/** Heading for one numbered step. */
-export function StepHeading({ step, as: Tag = "h2", id, children, className, tabIndex }: { step: 1 | 2 | 3 | 4; as?: "h2" | "h3"; id?: string; children: React.ReactNode; className?: string; tabIndex?: number }) {
+/** Heading for one step. Without `step` it is a plain heading, for pages that have no steps strip. */
+export function StepHeading({ step, as: Tag = "h2", id, children, className, tabIndex }: { step?: 1 | 2 | 3 | 4; as?: "h2" | "h3"; id?: string; children: React.ReactNode; className?: string; tabIndex?: number }) {
   return (
     <Tag id={id} tabIndex={tabIndex} className={cn("flex items-center gap-3 text-lg font-semibold tracking-tight", className)}>
-      <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground text-sm font-semibold">{step}</span>
-      <span><span className="sr-only">Step {step}: </span>{children}</span>
+      {step !== undefined && <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground text-sm font-semibold">{step}</span>}
+      {step !== undefined ? <span><span className="sr-only">Step {step}: </span>{children}</span> : <span>{children}</span>}
     </Tag>
   );
 }

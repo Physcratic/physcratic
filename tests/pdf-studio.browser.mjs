@@ -100,7 +100,7 @@ export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail})
    await region.getByLabel('Part '+String.fromCharCode(96+n)+' statement image 1 alt text',{exact:true}).fill('Synthetic setup and question for part '+n);
   }
   await first.getByLabel('Upload image to part a statement',{exact:true}).setInputFiles(file('detail.png',png,'image/png'));await first.getByLabel('Part a statement image 2 alt text',{exact:true}).fill('Synthetic additional diagram for part one');await saved();
-  await page.getByRole('button',{name:'Publish new version',exact:true}).click();await wait(async()=>(await pool.query('SELECT count(*)::int AS n FROM authored_revision WHERE problem_id=$1',[id])).rows[0].n===2,'image publication');
+  await page.getByRole('button',{name:'Publish your changes',exact:true}).click();await wait(async()=>(await pool.query('SELECT count(*)::int AS n FROM authored_revision WHERE problem_id=$1',[id])).rows[0].n===2,'image publication');
   const updated=await(await context.request.get(base+'/'+id)).json();assert.notEqual(updated.id,rev);assert.equal(updated.content.attachments.some(a=>a.purpose==='statement-pdf'),false);
   assert.equal((await guest.request.get(base+'/'+id+'/media/'+statement+'?revision='+rev)).status(),200);assert.equal((await context.request.get(base+'/'+id+'/media/'+statement+'?revision='+rev)).status(),200);
   await reader.reload();await reader.getByAltText('Synthetic additional diagram for part one',{exact:true}).waitFor();assert.equal(await reader.getByRole('button',{name:'Read statement PDF 1',exact:true}).count(),0);

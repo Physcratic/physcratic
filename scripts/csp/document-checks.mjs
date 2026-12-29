@@ -9,7 +9,9 @@ import {resolve} from 'node:path';
 
 export async function documentHeaders(local, artifact, inventory, enforced) {
   const results=[];
-  for(const route of ['/', '/_not-found', '/x3e-missing-document', '/learn/x3e-missing-slug', '/settings', '/admin/moderation', '/admin/verification', '/forgot-password', '/reset-password', '/email-change']) {
+  // "/" for a guest is a prerendered build artifact, checked with the other static routes. With a session cookie it
+  // is a nonce document, covered by the synthetic member and error fixtures below.
+  for(const route of ['/_not-found', '/x3e-missing-document', '/learn/x3e-missing-slug', '/settings', '/admin/moderation', '/admin/verification', '/forgot-password', '/reset-password', '/email-change']) {
     const nonces=[];
     for(let i=0;i<2;i++) {
       const response=await fetch(local.origin+route,{redirect:'manual'}), html=await response.text();
@@ -67,8 +69,11 @@ export async function documentBrowsers({browser,name,local,root,artifact,invento
     ['/learn/x3e-missing-slug',null,'Page not found'],['/settings',null,'Account Settings'],
     ['/admin/moderation',null,'Moderation review is not available yet.'],['/admin/verification',null,'Verification review is not available yet.']];
   for(const [route,state,expected] of cases) {
-    const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:state?{'x-csp-document-fixture':state,cookie:'better-auth.session_token=synthetic-document-fixture'}:{}});
+    const context=await browser.newContext({serviceWorkers:'block',extraHTTPHeaders:state?{'x-csp-document-fixture':state}:{}});
     try{
+      // A real cookie, not a Cookie header in extraHTTPHeaders, which WebKit does not send. With it "/" is rewritten
+      // to the member document. Without it a fixture would get the prerendered guest page.
+      if(state)await context.addCookies([{name:'better-auth.session_token',value:'synthetic-document-fixture',url:local.origin}]);
       await context.route('**/*',r=>new URL(r.request().url()).origin===local.origin?r.continue():r.abort());
       await context.addInitScript(()=>{
         localStorage.setItem('theme','dark');window.__documentViolations=[];

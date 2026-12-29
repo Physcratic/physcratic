@@ -57,13 +57,17 @@ test("the one accent button is Check answer", () => {
   assert.doesNotMatch(html, /group\/calculator/, "no calculator wrapper is left behind");
 });
 
-test("the archive column carries the Arena's document links and no outer card", () => {
-  const html = renderToStaticMarkup(createElement("div", null, archiveAnswer({ problemId: "eupho-2018-t1", checkedFields: true, showWrittenSolution: false, onShow: () => {} })));
+test("the archive and Arena columns have no document links, no steps strip and no outer card", () => {
+  const html = renderToStaticMarkup(createElement("div", null, archiveAnswer({ problemId: "eupho-2018-t1", checkedFields: true, showWrittenSolution: false })));
   assert.match(html, /<section aria-label="Check your answer" class="min-w-0">/, "no border or padding around the part cards");
-  assert.match(html, /<nav aria-label="Problem documents"/);
-  assert.match(html, /href="#archive-document"[^>]*>Back to statement</);
-  assert.match(html, /href="#archive-document"[^>]*>View worked solution</);
+  // The tabs above the statement are the one way between statement and solution.
+  assert.doesNotMatch(html, /Back to statement|View worked solution|aria-label="Problem documents"/);
+  assert.doesNotMatch(html, /Step 2: /, "the Answer heading is not numbered without a steps strip");
   const arena = readFileSync("components/physics/arena-reader.tsx", "utf8");
-  assert.match(arena, /<DocumentNav href="#arena-document"/, "both readers share the same links");
+  const archive = readFileSync("components/physics/imported-problem-reader.tsx", "utf8");
+  for (const source of [arena, archive]) {
+    assert.doesNotMatch(source, /<SolveSteps|<DocumentNav|<StepNumber/, "one way to move around: breadcrumb and the two tabs");
+    assert.match(source, /stepNumbers=\{false\}/);
+  }
   assert.doesNotMatch(arena, /<Card className="min-w-0 shadow-none"><CardContent className="pt-6"><ArchiveAnswerPanel/, "the Arena has no outer card either");
 });

@@ -22,7 +22,7 @@ import { BlocksEditor } from "./editor-fields";
 import { useConfirm } from "./confirm-sheet";
 import { REVEAL_EVENT } from "@/components/tour/tours";
 import { StepButton, StepNav, StudioBar, type StepStatus } from "./studio-flow";
-import { STEP_NAMES, STUDIO_STEPS, blockerJump, fieldStep, stepSummary, type StudioStep } from "./studio-steps";
+import { STEP_NAMES, STUDIO_STEPS, fieldStep, leftToPublish, type StudioStep } from "./studio-steps";
 import {
   ADAPTED_RIGHTS_TEXT,
   RIGHTS_TEXT,
@@ -90,7 +90,7 @@ import {
   type Key,
 } from "./simple-model";
 
-export const TITLE_PLACEHOLDER = "Bending Beams";
+export const TITLE_PLACEHOLDER = "e.g. Bending Beams";
 
 const labelClass = "block text-lg font-semibold leading-snug";
 const fieldClass = `${inputClass} min-h-12 border-2 text-base focus-visible:border-ring`;
@@ -256,33 +256,22 @@ export function SimpleEditor(props: SimpleProps) {
     }
     onPublish();
   }
-  const summary = stepSummary(draft);
-  // Simple asks for a worked solution. It is a nudge, so the step is not marked done while it is asked, and it is not counted.
-  const nudged = (s: StudioStep) => issues.some((i) => fieldStep(i.field) === s);
+  // The server's blockers and Simple's own asks, such as the worked solution, together. Publish stays off until this is empty.
+  const left = leftToPublish(draft, issues);
   const statusOf = (s: StudioStep): StepStatus => {
-    const left = s === "review" ? summary.counts.review : summary.counts[s];
-    if (left > 0) return "left";
-    if (s === "review") return summary.blockers.length === 0 ? "done" : "open";
-    return nudged(s) ? "open" : "done";
+    if (left.counts[s] > 0) return "left";
+    if (s === "review") return left.items.length === 0 ? "done" : "open";
+    return "done";
   };
-  const barItems = summary.blockers.map((b, i) => {
-    const jump = blockerJump(b, draft);
-    // Simple words most rules at its own field. When this blocker's field has no message of Simple's, the first one on the same step says it.
-    const own = issues.find((issue) => issueTarget(issue.field) === issueTarget(jump.field)) ?? issues.find((issue) => fieldStep(issue.field) === jump.step);
-    if (own) jump.field = own.field;
-    const target = issueTarget(jump.field);
-    // A rule Simple has no message for is said in the server's own words.
-    const said = own?.message ?? b.message;
-    return {
-      key: `${b.code}:${b.partId ?? ""}:${b.blockId ?? ""}:${i}`,
-      label: said ? `${STEP_NAMES[jump.step]}: ${said}` : STEP_NAMES[jump.step],
-      onGo: () => {
-        touch(jump.field);
-        if (jump.field === "options:problem" || jump.field === "picture:card") setMoreOpen(true);
-        goStep(jump.step, [target]);
-      },
-    };
-  });
+  const barItems = left.items.map((item) => ({
+    key: item.key,
+    label: item.label,
+    onGo: () => {
+      touch(item.field);
+      if (item.field === "options:problem" || item.field === "picture:card") setMoreOpen(true);
+      goStep(item.step, [issueTarget(item.field)]);
+    },
+  }));
 
   const titleField = <>
       <div className="space-y-3">
@@ -400,7 +389,7 @@ export function SimpleEditor(props: SimpleProps) {
             {shown("rights") && <ErrorLine id="simple-rights-error">{shown("rights")!.message}</ErrorLine>}
           </div>
         );
-  const publishLabel = publishing ? "Working…" : provisional && !blocked ? "Saving your first draft…" : draft.state === "published" ? "Publish new version" : "Publish";
+  const publishLabel = publishing ? "Working…" : provisional && !blocked ? "Saving your first draft…" : draft.state === "published" ? "Publish your changes" : "Publish";
   const studentLink = draft.state === "published" && (
           <a
             href={`/dashboard/authored/${draft.problemId}`}
@@ -467,8 +456,8 @@ export function SimpleEditor(props: SimpleProps) {
       type="button"
       data-tour="studio-publish"
       className="min-h-11 px-6 text-base"
-      aria-describedby={summary.blockers.length ? "studio-bar-left" : undefined}
-      disabled={locked || summary.blockers.length > 0 || (provisional && !blocked)}
+      aria-describedby={left.items.length ? "studio-bar-left" : undefined}
+      disabled={locked || left.items.length > 0 || (provisional && !blocked)}
       onClick={publish}
     >
       {publishLabel}
@@ -476,7 +465,7 @@ export function SimpleEditor(props: SimpleProps) {
   );
   return (
     <div ref={root} className="mx-auto w-full min-w-0 max-w-5xl scroll-mt-4 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8" data-tour-mode="steps">
-      <StepNav step={step} statusOf={statusOf} counts={summary.counts} onGo={(to) => goStep(to)} />
+      <StepNav step={step} statusOf={statusOf} counts={left.counts} onGo={(to) => goStep(to)} />
       <div className="min-w-0">
         <fieldset disabled={locked} className="min-w-0 max-w-2xl disabled:opacity-70">
           <legend className="sr-only">Problem</legend>
@@ -499,7 +488,7 @@ export function SimpleEditor(props: SimpleProps) {
           {stepSection("review", <>
             <ul className="space-y-1">
               {STUDIO_STEPS.filter((s) => s !== "review").map((s) => (
-                <li key={s}><StepButton step={s} status={statusOf(s)} count={summary.counts[s]} current={false} onGo={(to) => goStep(to)} /></li>
+                <li key={s}><StepButton step={s} status={statusOf(s)} count={left.counts[s]} current={false} onGo={(to) => goStep(to)} /></li>
               ))}
             </ul>
             {otherIssues.length > 0 && (
@@ -519,7 +508,7 @@ export function SimpleEditor(props: SimpleProps) {
           </>, "review")}
         </fieldset>
         <StudioBar
-          count={summary.blockers.length}
+          count={left.items.length}
           items={barItems}
           back={at > 0 ? () => goStep(STUDIO_STEPS[at - 1]) : undefined}
           next={step === "review" ? publishButton : (
@@ -1008,7 +997,7 @@ function PartEditor({
               data-simple-field={`u:${partId}`}
               list={`${base}-units`}
               className={`${fieldClass} sm:max-w-56`}
-              placeholder="m/s^2"
+              placeholder="e.g. m/s^2"
               maxLength={80}
               autoComplete="off"
               value={key.units}
@@ -1135,11 +1124,11 @@ function TryAnswer({ draft, partId, label, tour }: { draft: EditorDraft; partId:
             inputMode="decimal"
             autoComplete="off"
             maxLength={80}
-            placeholder="9.8"
+            placeholder="e.g. 9.8"
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
-          <input aria-label={`Unit for part ${label}`} className={fieldClass} autoComplete="off" maxLength={80} placeholder="m/s^2" value={units} onChange={(e) => setUnitsText(e.target.value)} />
+          <input aria-label={`Unit for part ${label}`} className={fieldClass} autoComplete="off" maxLength={80} placeholder="e.g. m/s^2" value={units} onChange={(e) => setUnitsText(e.target.value)} />
         </div>
       ) : key?.kind === "expression" ? (
         <MathAnswerField id={`${base}-t`} labelId={`${base}-label`} value={text} onChange={setText} symbols={symbols} maxLength={180} placeholder="" />

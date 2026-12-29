@@ -116,7 +116,7 @@ try {
     }
     await page.getByRole('button',{name:'Check answer',exact:true}).focus();
     await page.keyboard.press('Enter');
-    await page.getByText('Checked without saving. This result does not update account progress.',{exact:true}).waitFor();checks++;
+    await page.getByText(/Nothing is saved\./).waitFor();assert.equal(await page.getByText(/not saved|without saving/i).count(),0,'not saved is said once');checks++;
     const feedback=await page.locator('[id$="-result"]').allTextContents();
     assert.ok(feedback.length>=definition.parts.filter(p=>p.kind!=='self-review').length);checks++;
     assert.ok(feedback.every(t=>t.startsWith('Correct.')),feedback.join('\n'));checks++;

@@ -6,7 +6,7 @@ import type { EditorDraft } from "../lib/problem-authoring-editor";
 import { newProblem } from "../lib/problem-authoring-editor";
 import { blockerField, publishBlockers, STEP_OF_CODE } from "../components/authoring/publish-blockers";
 import { ensureSimpleShape, issueTarget, simpleIssues } from "../components/authoring/simple-model";
-import { STUDIO_STEPS, barText, blockerJump, fieldStep, stepSummary } from "../components/authoring/studio-steps";
+import { STUDIO_STEPS, barText, blockerJump, fieldStep, leftToPublish, stepSummary } from "../components/authoring/studio-steps";
 import { tours } from "../components/tour/tours";
 import { BREAKS, broken, payload, validDraft } from "./publish-rule-fixtures";
 
@@ -101,7 +101,7 @@ test("the bar counts exactly what publishBlockers lists, and is empty exactly wh
   assert.deepEqual([0, 1, 2, 7].map(barText), ["Ready to publish", "1 thing left", "2 things left", "7 things left"]);
 });
 
-test("the worked solution Simple asks for is a nudge, and a new part's missing answer is a counted blocker on Answer", () => {
+test("Simple asks for the worked solution itself, and a new part's missing answer is a server blocker on Answer", () => {
   const d = blank();
   const asks = simpleIssues(d).map((i) => i.field.split(":")[0]);
   assert.ok(asks.includes("solution") && asks.includes("answer"), "Simple asks for both");
@@ -111,6 +111,38 @@ test("the worked solution Simple asks for is a nudge, and a new part's missing a
   const key = publishBlockers(d).find((b) => b.code === "part-needs-key")!;
   assert.deepEqual(blockerJump(key, d), { step: "answer", field: `answer:${d.privateParts[0].partId}` });
   assert.equal(stepSummary(d).counts.answer, 1);
+});
+
+test("the bar is ready only when the worked solution and every required field are filled", () => {
+  // The server accepts this draft, but part b has no worked solution and the problem was never published.
+  const d = validDraft();
+  const b = d.content.sections[0].parts[1].id;
+  assert.equal(publishBlockers(d).length, 0, "the server alone would accept it");
+  let left = leftToPublish(d, simpleIssues(d));
+  assert.deepEqual(left.items.map((i) => [i.step, i.field, i.label]), [["worked-solution", `solution:${b}`, "Worked solution: Add the worked solution, or upload a solution PDF."]]);
+  assert.equal(left.text, "1 thing left", "not Ready to publish");
+  assert.equal(left.counts["worked-solution"], 1, "the step shows it is left");
+  // Typing the worked solution clears it.
+  d.privateParts[1].solution = structuredClone(d.privateParts[0].solution).map((block) => ({ ...block, id: randomUUID() }));
+  left = leftToPublish(d, simpleIssues(d));
+  assert.deepEqual(left.items, []);
+  assert.equal(left.text, "Ready to publish");
+  // An uploaded solution PDF counts as the worked solution for every part.
+  const pdf = validDraft();
+  pdf.content.attachments.push({ id: randomUUID(), purpose: "solution-pdf" } as never);
+  assert.equal(leftToPublish(pdf, simpleIssues(pdf)).items.length, 0, "a solution PDF is enough");
+  // A problem already published can republish without one, as before.
+  const old = validDraft();
+  old.state = "published";
+  assert.equal(leftToPublish(old, simpleIssues(old)).items.length, 0, "older problems publish without one");
+  // A blank draft lists each thing once, server rule or Simple's own ask, in step order.
+  const blankDraft = blank();
+  const items = leftToPublish(blankDraft, simpleIssues(blankDraft)).items;
+  assert.deepEqual(items.map((i) => i.step), ["question", "answer", "worked-solution", "details", "details", "details"]);
+  assert.equal(new Set(items.map((i) => i.field)).size, items.length, "no field is listed twice");
+  assert.equal(items.find((i) => i.step === "worked-solution")?.label, "Worked solution: Add the worked solution, or upload a solution PDF.");
+  // Every server blocker is still in the list, so the bar is never shorter than what the server refuses.
+  for (const [name, x] of drafts()) assert.ok(leftToPublish(x, simpleIssues(x)).items.length >= publishBlockers(x).length, name);
 });
 
 test("jumping to a blocker opens the step that holds its field", () => {
