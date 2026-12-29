@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import dynamic from "next/dynamic";
+import { Suspense, lazy, useState } from "react";
 import { useArchiveProgress } from "@/hooks/use-archive-progress";
 import { Button } from "@/components/ui/button";
 import { ProblemCollection } from "./problem-collection";
@@ -12,9 +11,7 @@ import { ProblemCard } from "./problem-card";
 import { LoadingLines } from "@/components/loading-lines";
 
 // The reader brings KaTeX and the working editor. It loads when an exercise opens, not with the list.
-const CorpusProblemReader = dynamic(() => import("./corpus-problem-reader").then((m) => m.CorpusProblemReader), {
-  loading: () => <LoadingLines label="Loading problem…" />,
-});
+const CorpusProblemReader = lazy(() => import("./corpus-problem-reader").then((m) => ({ default: m.CorpusProblemReader })));
 
 export function CorpusCollection({
   query,
@@ -100,38 +97,41 @@ export function CorpusCollection({
           </div>
         )}
         <div className="min-w-0">
-          <CorpusProblemReader
-            key={active.id}
-            titleAs={titleAs}
-            problem={active}
-            notes={notes}
-            reviewed={reviewed}
-            onBack={() => onActiveProblemChange(undefined)}
-            onNotesChange={(id, value) => {
-              saved.setSavedTask(null);
-              setNotes((current) => ({ ...current, [id]: value }));
-            }}
-            onReviewToggle={(id) => {
-              saved.setSavedTask(null);
-              setReviewed((current) => ({
-                ...current,
-                [id]: !reviewed.has(id),
-              }));
-            }}
-            onSaveProgress={(id) =>
-              saved.saveTask({
-                taskId: id,
-                notes: notes[id] ?? "",
-                answer: "",
-                reviewed: reviewed.has(id),
-              })
-            }
-            signedIn={!!saved.session.data?.user}
-            sessionPending={saved.session.isPending}
-            disabled={disabled}
-            savedTask={saved.savedTask}
-            saving={saved.saving}
-          />
+          {/* While the reader loads, the exercise title holds the heading level the reader will use. */}
+          <Suspense fallback={<ReaderLoading title={active.title} as={titleAs ?? "h2"} />}>
+            <CorpusProblemReader
+              key={active.id}
+              titleAs={titleAs}
+              problem={active}
+              notes={notes}
+              reviewed={reviewed}
+              onBack={() => onActiveProblemChange(undefined)}
+              onNotesChange={(id, value) => {
+                saved.setSavedTask(null);
+                setNotes((current) => ({ ...current, [id]: value }));
+              }}
+              onReviewToggle={(id) => {
+                saved.setSavedTask(null);
+                setReviewed((current) => ({
+                  ...current,
+                  [id]: !reviewed.has(id),
+                }));
+              }}
+              onSaveProgress={(id) =>
+                saved.saveTask({
+                  taskId: id,
+                  notes: notes[id] ?? "",
+                  answer: "",
+                  reviewed: reviewed.has(id),
+                })
+              }
+              signedIn={!!saved.session.data?.user}
+              sessionPending={saved.session.isPending}
+              disabled={disabled}
+              savedTask={saved.savedTask}
+              saving={saved.saving}
+            />
+          </Suspense>
         </div>
         {saved.saveError && (
           <p role="alert" className="text-sm text-destructive">
@@ -170,5 +170,14 @@ export function CorpusCollection({
       emptyMessage="No pilot problems match these filters."
       onReset={onReset}
     />
+  );
+}
+
+function ReaderLoading({ title, as: Title }: { title: string; as: "h1" | "h2" }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Title className="text-balance text-2xl font-medium tracking-tight [overflow-wrap:anywhere] sm:text-3xl">{title}</Title>
+      <LoadingLines label="Loading problem…" />
+    </div>
   );
 }
