@@ -87,15 +87,21 @@ for (const path of pages) {
     if (path === pages[4]) assert.ok(html.includes(`href="${pdfs[1]}`), 'Missing PDF-only reader link.');
   });
 }
-await check('/sitemap.xml', async (response) => {
-  assert.ok((await response.text()).includes(origin + '/sitemap-static.xml'), 'Missing static sitemap.');
-});
-await check('/sitemap-static.xml', async (response) => {
-  const xml = await response.text();
+function verifyPublicUrls(xml) {
+  assert.match(xml, /<urlset(?:\s|>)/, 'Unexpected static sitemap format.');
   for (const path of pages.slice(0, 3)) {
     assert.ok(xml.includes(`<loc>${origin}${path}</loc>`), 'Missing public sitemap URL.');
   }
+}
+await check('/sitemap.xml', async (response) => {
+  const xml = await response.text();
+  if (/<sitemapindex(?:\s|>)/.test(xml)) {
+    assert.ok(xml.includes(`<loc>${origin}/sitemap-static.xml</loc>`), 'Missing static sitemap.');
+  } else {
+    verifyPublicUrls(xml);
+  }
 });
+await check('/sitemap-static.xml', async (response) => verifyPublicUrls(await response.text()));
 for (const page of graphPages) {
   await check(page + '/opengraph-image', async (response) => {
     assert.match(response.headers.get('content-type') ?? '', /^image\/png\b/i);
