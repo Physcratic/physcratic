@@ -31,14 +31,14 @@ try {
       checks++;
     };
     for (const suffix of ["", "&collection=practice", "&collection=unknown"]) {
-      await page.goto(`${origin}/dashboard?view=problems${suffix}`);
+      await page.goto(`${origin}/problems${suffix.replace(/^&/, "?")}`);
       await waitSelected(/Physcratic Arena/);
       assert.equal(await page.getByRole("tab", { name: /Quick practice/ }).count(), 0);
       assert.equal(await page.getByRole("tab").count(), 3);
       assert.equal(await page.getByRole("tab", { name: /Authored problems/ }).count(), 0);
       await page.locator("#arena-results").waitFor();
     }
-    await page.goto(`${origin}/dashboard?view=problems&collection=practice&topic=Mechanics&q=force#results`);
+    await page.goto(`${origin}/problems?collection=practice&topic=Mechanics&q=force#results`);
     await waitSelected(/Physcratic Arena/);
     await page.getByRole("tab", { name: /Physcratic Arena/ }).focus();
     await page.keyboard.press("ArrowRight");
@@ -75,14 +75,14 @@ try {
       assert.ok(bounds.height >= 44, "tabs remain touch sized");
     }
     // A same-page history transition must update the controlled collection too.
-    await page.evaluate(() => history.pushState(null, "", "/dashboard?view=problems&collection=catalog"));
+    await page.evaluate(() => history.pushState(null, "", "/problems?collection=catalog"));
     await waitSelected(/Olympiad archive/);
     await page.goBack();
     await waitSelected(/Physcratic Arena/);
     await page.goForward();
     await waitSelected(/Olympiad archive/);
     // Authored collection deep links remain supported inside the Arena tab.
-    await page.goto(`${origin}/dashboard?view=problems&collection=authored&topic=Mechanics&q=force#results`);
+    await page.goto(`${origin}/problems?collection=authored&topic=Mechanics&q=force#results`);
     await waitSelected(/Physcratic Arena/);
     await page.getByRole("heading", { name: "Published authored problems", exact: true }).waitFor();
     assert.equal(await page.getByRole("tab").count(), 3);
@@ -97,7 +97,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.get("topic"), "Mechanics");
     assert.equal(new URL(page.url()).searchParams.get("q"), "force");
     assert.equal(new URL(page.url()).hash, "#results");
-    await page.evaluate(() => history.pushState(null, "", "/dashboard?view=problems&collection=authored"));
+    await page.evaluate(() => history.pushState(null, "", "/problems?collection=authored"));
     await waitSelected(/Physcratic Arena/);
     await page.reload();
     await waitSelected(/Physcratic Arena/);
@@ -105,9 +105,9 @@ try {
     await page.getByRole("tab", { name: /Physcratic Arena/ }).focus();
     await page.keyboard.press("ArrowRight");
     await waitSelected(/Olympiad archive/);
-    await page.evaluate(() => history.pushState(null, "", "/dashboard?view=problems&collection=authored"));
+    await page.evaluate(() => history.pushState(null, "", "/problems?collection=authored"));
     await waitSelected(/Physcratic Arena/);
-    await page.evaluate(() => history.pushState(null, "", "/dashboard?view=problems&collection=pilot"));
+    await page.evaluate(() => history.pushState(null, "", "/problems?collection=pilot"));
     await waitSelected(/Guided exercises/);
     await page.goBack();
     await waitSelected(/Physcratic Arena/);

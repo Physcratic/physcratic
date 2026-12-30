@@ -56,7 +56,7 @@ function inventory() {
 const screens = [
   { id: "practice", name: "Practice problem (incline)", open: async (page) => { await page.goto(`${origin}/dashboard/problems/incline`); await page.getByRole("heading", { level: 1 }).waitFor(); } },
   { id: "arena", name: "Arena problem (arena-a-grin-and-a-wiggle)", open: async (page) => { await page.goto(`${origin}/dashboard/problems/arena-a-grin-and-a-wiggle`); await page.getByRole("heading", { level: 1 }).waitFor(); await page.getByRole("button", { name: "Check answer" }).waitFor(); } },
-  { id: "guided", name: "Olympiad archive Guided reader (pilot collection, first problem)", open: async (page) => { await page.goto(`${origin}/dashboard?view=problems&collection=pilot`); await page.getByRole("button", { name: /^Open problem:/ }).first().click(); await page.getByRole("heading", { name: "Step 1: Read the problem" }).waitFor(); } },
+  { id: "guided", name: "Olympiad archive Guided reader (pilot collection, first problem)", open: async (page) => { await page.goto(`${origin}/problems?collection=pilot`); await page.getByRole("button", { name: /^Open problem:/ }).first().click(); await page.getByRole("heading", { name: "Step 1: Read the problem" }).waitFor(); } },
 ];
 
 const report = [];

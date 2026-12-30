@@ -133,7 +133,7 @@ try {
               await page.locator('nav[aria-label="Main navigation"] a[href="/dashboard?view=contests"]:visible').click();
               await page.waitForURL('**/dashboard?view=contests');
             }
-            await page.locator('nav[aria-label="Main navigation"] a[href="/dashboard?view=problems"]:visible').click();
+            await page.locator('nav[aria-label="Main navigation"] a[href="/problems"]:visible').click();
             await page.getByLabel('Find a problem', { exact: true }).fill('Mind the Gap');
             // SPA history boundary back to the original public document.
             if (initial.startsWith('/learn')) { for (let back = 0; back < 3; back++) await page.goBack(); await page.waitForURL('**/learn?source=synthetic'); }

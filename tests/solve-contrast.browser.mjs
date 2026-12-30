@@ -83,8 +83,9 @@ function audit(coaching) {
   const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 1 && r.height > 1 && s.visibility !== "hidden" && s.display !== "none" && Number(s.opacity) > 0; };
   const name = (el) => `${el.tagName.toLowerCase()}${typeof el.className === "string" && el.className ? "." + el.className.split(/\s+/).slice(0, 2).join(".") : ""}`;
   const levelOf = (h) => Number(h.getAttribute("aria-level") || h.tagName[1]);
-  const headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")].filter(visible);
-  const h1 = headings.filter((h) => levelOf(h) === 1);
+  // The order counts every heading a screen reader meets, so a heading that is only hidden from sight still counts.
+  const headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")].filter((h) => h.checkVisibility({ visibilityProperty: true }));
+  const h1 = headings.filter((h) => levelOf(h) === 1 && visible(h));
   if (h1.length !== 1) issues.push({ kind: "h1", el: "h1", text: `${h1.length} visible h1 elements` });
   let previous = 0;
   for (const heading of headings) {
@@ -150,7 +151,7 @@ const stages = [
   ["arena pad, Greek tab with capitals", async (page) => { await page.goto(`${origin}/dashboard/problems/${fixtures.arena.id}`); await page.locator("#step-answer [data-field]").first().scrollIntoViewIfNeeded(); const field = page.locator("#step-answer math-field").first(); await field.waitFor({ timeout: 20000 }); await field.click(); await page.waitForTimeout(500); const pad = page.locator("[data-math-pad]").first(); await pad.getByRole("tab", { name: "Greek" }).click(); await pad.getByRole("button", { name: "Show more" }).click(); await page.waitForTimeout(200); }],
   ["arena worked solution", async (page) => { await page.goto(`${origin}/dashboard/problems/${fixtures.arena.id}`); await page.getByRole("tab", { name: "Worked solution", exact: true }).click(); await page.getByText("Contains spoilers", { exact: false }).waitFor(); }],
   ["archive reader", async (page) => { await page.goto(`${origin}/dashboard/problems/${fixtures.archive.id}`); await page.getByRole("tablist", { name: "Problem steps" }).waitFor({ timeout: 30000 }); }],
-  ["guided reader", async (page) => { await page.goto(origin + "/dashboard?view=problems&collection=pilot"); await page.getByRole("button", { name: /^Open problem:/ }).first().click(); await page.getByRole("heading", { name: "Step 1: Read the problem" }).waitFor(); }],
+  ["guided reader", async (page) => { await page.goto(origin + "/problems?collection=pilot"); await page.getByRole("button", { name: /^Open problem:/ }).first().click(); await page.getByRole("heading", { name: "Step 1: Read the problem" }).waitFor(); }],
   ["contests", async (page) => {
     // The Contests page shows the "Published contests" card with a "Coming soon" empty state (#361). It lists nothing from /api/dashboard.
     await page.route("**/api/auth/get-session*", (route) => route.fulfill({ json: null }));
@@ -219,6 +220,8 @@ if (sessionCookie) {
     ["signed in: Problem Studio draft list", async (page) => { await ensureDraft(page); await page.goto(`${origin}/dashboard/author`, { waitUntil: "networkidle" }); await page.getByRole("button", { name: /^Open/ }).first().waitFor(); await page.getByRole("heading", { level: 1 }).first().waitFor(); }],
     ["signed in: Problem Studio student preview", async (page) => { await openSimple(page); await page.getByRole("button", { name: "Student preview", exact: true }).click(); await page.getByRole("article", { name: "Student-facing preview" }).waitFor(); }],
     ["signed in: submissions", async (page) => { await page.goto(`${origin}/dashboard/submissions`, { waitUntil: "domcontentloaded" }); await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 20000 }); await page.waitForTimeout(1500); }],
+    ["signed in: problem list", async (page) => { await page.goto(`${origin}/problems`, { waitUntil: "networkidle" }); await page.getByLabel("Find a problem", { exact: true }).waitFor(); await page.locator("#arena-results [data-problem-card]").first().waitFor({ timeout: 20000 }); }],
+    ["signed in: problem list, archive tab", async (page) => { await page.goto(`${origin}/problems?collection=catalog`, { waitUntil: "networkidle" }); await page.locator("#catalog-results [data-problem-card]").first().waitFor({ timeout: 20000 }); }],
     ["signed in: settings", async (page) => { await page.goto(`${origin}/settings`, { waitUntil: "networkidle" }); }],
   );
   // INCLUDE_ADMIN=1 adds the admin pages. They stay behind their flags and belong to the moderation work, so they are

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { SITE } from "./site";
-import { dashboardMetadata, parseDashboardParams } from "./dashboard-route";
+import { dashboardMetadata, parseDashboardParams, problemListRedirect } from "./dashboard-route";
 
 const meta = (p: Record<string, string | undefined>) =>
   dashboardMetadata(parseDashboardParams(p), p) as {
@@ -73,5 +73,20 @@ describe("dashboardMetadata", () => {
   });
   it("topic is dropped from the canonical outside the problems view", () => {
     assert.equal(meta({ view: "guide", topic: "Waves" }).alternates.canonical, "/dashboard?view=guide");
+  });
+});
+
+describe("problemListRedirect", () => {
+  it("sends the old problems view to the one list with every other parameter", () => {
+    assert.equal(problemListRedirect({ view: "problems" }), "/problems");
+    assert.equal(problemListRedirect({ view: "problems", collection: "pilot", exercise: "ipho-2025-t1", page: "2" }), "/problems?collection=pilot&exercise=ipho-2025-t1&page=2");
+    assert.equal(problemListRedirect({ topic: "Modern physics", view: "problems", q: "a&b=c", search: "1" }), "/problems?topic=Modern+physics&q=a%26b%3Dc&search=1");
+    assert.equal(problemListRedirect({ view: "problems", tag: ["Waves", "Optics"], q: undefined }), "/problems?tag=Waves&tag=Optics");
+  });
+  it("leaves every other view alone", () => {
+    for (const params of [{}, { view: "overview" }, { view: "contests" }, { view: "rankings" }, { view: "guide" }, { view: ["problems"] }, { topic: "Waves" }]) assert.equal(problemListRedirect(params), undefined);
+  });
+  it("cannot be sent to another site", () => {
+    assert.equal(problemListRedirect({ view: "problems", "//evil.example": "x", next: "https://evil.example" }), "/problems?%2F%2Fevil.example=x&next=https%3A%2F%2Fevil.example");
   });
 });

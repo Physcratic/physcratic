@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Dashboard from "@/components/kokonutui/dashboard";
 import {
   dashboardMetadata,
   parseDashboardParams,
+  problemListRedirect,
   type DashboardParams,
 } from "@/lib/dashboard-route";
-import { firstValueParams, guidedProblemOpen } from "@/lib/library-reading";
 
 type Props = { searchParams: Promise<DashboardParams> };
 
@@ -19,11 +20,13 @@ export async function generateMetadata({
 
 export default async function DashboardPage({ searchParams }: Props) {
   const params = await searchParams;
+  // Temporary (307), so nothing is cached for good while the navigation is still changing.
+  const list = problemListRedirect(params);
+  if (list) redirect(list);
   const { view, topic, query } = parseDashboardParams(params);
-  const guidedReading = view === "problems" && guidedProblemOpen(firstValueParams(params));
   return (
     <>
-      <Dashboard view={view} topic={topic} query={query} guidedReading={guidedReading} />
+      <Dashboard view={view} topic={topic} query={query} />
     </>
   );
 }

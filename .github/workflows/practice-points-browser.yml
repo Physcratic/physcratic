@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'lib/practice-points*'
+      - 'lib/practice-badges*'
+      - 'app/settings/**'
+      - 'components/account/account-security.tsx'
       - 'lib/practice-check-*'
       - 'lib/authored-attempt-*'
       - 'hooks/use-practice-points.ts'
@@ -50,6 +53,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Awards, notes, settings and guards with the proposed grants
         run: pnpm exec tsx --conditions=react-server --test lib/practice-points-api.test.ts
+      - name: Practice badges from awards and streak days, never in the showcase
+        run: pnpm exec tsx --conditions=react-server --test lib/practice-badges-api.test.ts
       - name: Runner image, for the browser cache key
         id: image
         run: echo "id=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
@@ -82,7 +87,7 @@ jobs:
           PRACTICE_CHECKS_ENABLED: "true"
           AUTHORED_PUBLIC_SOLUTIONS_ENABLED: "true"
         run: pnpm build
-      - name: Card, goal, problem lines and notes in six themes, light and dark
+      - name: Card, goal, problem lines, notes and practice badges in seven themes, light and dark
         env:
           PRACTICE_POINTS_ENABLED: "true"
           PRACTICE_CHECKS_ENABLED: "true"

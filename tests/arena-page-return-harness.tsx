@@ -38,7 +38,7 @@ function Library() {
 function Problem() {
   const [returnHref, setReturnHref] = useState<string>();
   useEffect(() => setReturnHref(arenaReturnHref()), []);
-  const href = problemBackHref({ signedIn: false, returnHref });
+  const href = problemBackHref({ returnHref });
   return <main className="min-h-screen bg-background p-5 text-foreground">
     <a href={href} onClick={returnHref && href === returnHref ? markArenaReturn : undefined}>{problemBackLabel}</a>
     <h1>{window.location.pathname.split('/').pop()}</h1>
