@@ -6,7 +6,8 @@
 - **SEO.** Both pages are noindex like the old views, have their own canonical and stay out of the sitemap and llms.txt. They can be indexed once they show contests and results.
 - **Security policy.** Both pages are prerendered, so `scripts/csp/policy-artifact.mjs` lists them with the other prerendered pages. `lib/security` is unchanged. No schema, migration, flag or pinned file changes.
 - **Tests.** `lib/dashboard-route.test.ts` covers the redirects. `tests/public-library.browser.mjs` opens the old addresses, checks the 307, the menu mark, canonical and noindex, and that eight pages have no link to an old view. The sweep opens both pages signed in too.
-RESULTS
+- **Checked locally.** Typecheck, lint, server tests (2134 pass), UI tests (623 pass), builds, the four enforced manifests, `home-session.live` with the library (387) and topic (937) suites, the UI regressions suites this change can reach, `first-time-user`, the CSP architecture suite in Chromium, and the sweep with `SWEEP=1`, signed in and guest, light and dark, 0 failures. The sweep ran just before main's Guides Volume 2 change was merged in.
+- **Not checked.** Real phones, and Firefox and WebKit, which only CI runs.
 ## Physcratic Physics Guides Volume 2, Mechanics I, and a nine volume series (29 December 2026)
 
 - **Volume 2.** The owner's official PDF, 86 pages, 910,404 bytes, SHA-256 8c7777427767b60139a811060f2f978b7569af448eff45779bde01548607ab71, copied unchanged to `public/guides/mechanics-i/physcratic-physics-guides-volume-2-mechanics-i-v1.0.pdf`. Its metadata names Team Physcratic and no person or path. Version v1.0, updated 29 December 2026, the owner's ten chapters with their start pages, checked against the PDF, the owner's two prerequisites, a summary under 155 characters and who it is for from the preface. Cover from page 1, 1280 by 1811 WebP, 14,066 bytes, which is also the page's link preview image.
