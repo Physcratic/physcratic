@@ -1,3 +1,10 @@
+## Block drag test: the flaky menu wait (30 December 2026)
+
+- **Why.** `tests/block-drag.browser.mjs` failed now and then on PRs that do not touch Studio, waiting 2 seconds for the picture's menu (line 245 in both recent CI failures).
+- **Cause.** Escape in an open menu puts focus back on its handle in the next animation frame. The test moved to the picture's handle straight after. When the frame came late, focus was pulled back to the first handle and the picture's menu closed. A person cannot press Escape and move on within one frame, so app code is unchanged.
+- **Change.** After Escape the test waits for that frame, then runs the same checks. No check or timeout is changed.
+- **Checked.** With frames made late and a short pause after moving to the picture's handle, the old test gives the CI error at the same wait and the fixed one passes all 454 checks. Unforced, 20 of 20 local runs passed before the change and 20 of 20 after, so the local runs alone do not show the difference.
+
 ## Physcratic Physics Guides Volume 2, Mechanics I, and a nine volume series (29 December 2026)
 
 - **Volume 2.** The owner's official PDF, 86 pages, 910,404 bytes, SHA-256 8c7777427767b60139a811060f2f978b7569af448eff45779bde01548607ab71, copied unchanged to `public/guides/mechanics-i/physcratic-physics-guides-volume-2-mechanics-i-v1.0.pdf`. Its metadata names Team Physcratic and no person or path. Version v1.0, updated 29 December 2026, the owner's ten chapters with their start pages, checked against the PDF, the owner's two prerequisites, a summary under 155 characters and who it is for from the preface. Cover from page 1, 1280 by 1811 WebP, 14,066 bytes, which is also the page's link preview image.
