@@ -845,13 +845,13 @@ export function movePart(d: EditorDraft, partId: string, delta: -1 | 1) {
   const plan = planMove(d, partId, delta);
   if (plan) plan.section.parts = plan.parts;
 }
-/** Not a publish rule: a unit that is not in the list is a custom unit. Students type it with the same capitals, spelled any way lib/numeric-units.ts reads as the same unit. */
+/** Not a publish rule: a unit that is not in the list is a custom unit. Students type it with the same capitals, in any spelling lib/numeric-units.ts reads as the same unit. */
 export function unitHint(key: Key): string {
   if (key?.kind !== "numeric" || knownUnit(key.units)) return "";
   const label = key.units.trim();
-  // A unit the shared rule can read also matches the same unit spelled another way, so the hint says so.
-  return canonicalUnit(label) !== null && /[\s*·⋅/^⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺()]/.test(label)
-    ? `Custom unit. Students must type "${label}" with the same capitals. Spaces and how powers are written can differ.`
+  // A label the shared rule reads matches any standard spelling of the same unit. One it cannot read (kg/m s) still needs the exact label.
+  return canonicalUnit(label) !== null
+    ? "Custom unit. Any standard spelling works, capitals count, for example m/s^2 or m s^-2."
     : `Custom unit. Students must type "${label}" exactly like this, with the same capitals.`;
 }
 
