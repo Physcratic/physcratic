@@ -884,7 +884,7 @@ try {
   const learner = await studentContext.newPage();
   learner.on("dialog", (d) => d.accept());
   learner.on("pageerror", (e) => errors.push(e.message));
-  await learner.goto(`${origin}/dashboard?view=problems&collection=authored`);
+  await learner.goto(`${origin}/problems?collection=authored`);
   // Each library card has one link to its problem.
   const cardLinks = learner.locator(`a[href="/dashboard/authored/${id}"]`);
   await cardLinks.first().waitFor();

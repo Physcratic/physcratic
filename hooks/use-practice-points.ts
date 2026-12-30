@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import {
-  practiceProblemKey, practiceSummaryKey, readPracticeProblem, readPracticeSummary, savePracticeSetting, sendPracticeNote,
+  practiceBadgesKey, practiceProblemKey, practiceSummaryKey, readPracticeBadges, readPracticeProblem, readPracticeSummary, savePracticeSetting, sendPracticeNote,
 } from "@/lib/practice-points-client";
 import { practicePointsPath, type PracticeNote } from "@/lib/practice-points-contracts";
 import type { ProblemKey } from "@/lib/unified-arena";
+import { newPracticeBadges, type PracticeBadgeId } from "@/lib/practice-badges";
 
 /** Stores the browser's time zone once it is known. The server accepts a change at most once every seven days. */
 function useTimeZone(account: string | undefined, saved: { timeZone: string; zoneMayChange: boolean } | undefined) {
@@ -29,6 +30,31 @@ export function usePracticeSummary(account: string | undefined) {
   return summary;
 }
 
+/** Private badge progress for Settings. */
+export function usePracticeBadges(account: string | undefined) {
+  return useSWR(account ? practiceBadgesKey(account) : null, readPracticeBadges, { shouldRetryOnError: false });
+}
+
+/**
+ * Badges that appeared while this problem was open, so the page can say so once after the solve. The first answer from
+ * the server is the starting point, so badges earned earlier never show here.
+ */
+function useNewBadges(account: string | undefined, earned: readonly string[] | undefined) {
+  const start = useRef<{ account: string; earned: readonly string[] } | null>(null);
+  const [fresh, setFresh] = useState<PracticeBadgeId[]>([]);
+  useEffect(() => {
+    if (!account || !earned) return;
+    if (start.current?.account !== account) {
+      start.current = { account, earned };
+      setFresh([]);
+      return;
+    }
+    const added = newPracticeBadges(start.current.earned, earned);
+    if (added.length) setFresh(added);
+  }, [account, earned]);
+  return fresh;
+}
+
 /** The private score state of one problem. `account` is the signed-in verified student, or undefined to do nothing. */
 export function useProblemPoints(problemKey: ProblemKey, account: string | undefined) {
   const { data } = useSWR(account ? practiceProblemKey(account, problemKey) : null, readPracticeProblem, { shouldRetryOnError: false });
@@ -45,7 +71,8 @@ export function useProblemPoints(problemKey: ProblemKey, account: string | undef
       .then(() => mutate(practiceProblemKey(account, problemKey)))
       .catch(() => { sent.current.delete(id); });
   }, [account, problemKey, mutate]);
-  return { data, note, earning: Boolean(data && !data.award && data.available) };
+  const newBadges = useNewBadges(account, data?.badges);
+  return { data, note, newBadges, earning: Boolean(data && !data.award && data.available) };
 }
 export type ProblemPoints = ReturnType<typeof useProblemPoints>;
 

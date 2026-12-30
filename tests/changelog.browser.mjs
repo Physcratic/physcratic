@@ -180,13 +180,17 @@ const scenarios = {
     ok(await focusReaches(page, "#main-content"), "sheet: focus goes to the page content when nothing had it");
     ok(await page.evaluate(() => getComputedStyle(document.body).pointerEvents) !== "none", "sheet: the page takes taps again");
     await context.close();
-    const link = await open({ viewport: phone, keys: returning });
-    await link.page.goto(`${origin}/problems`);
-    await shows(link.page);
-    await panel(link.page).getByRole("link", { name: "physcratic.com/learn" }).click();
-    await link.page.waitForURL(`${origin}/learn`);
-    ok(await panel(link.page).count() === 0, "sheet: the Learn link closes it and opens Learn");
-    await link.context.close();
+    // The first link in the latest release, whatever it is, closes the sheet and opens its page.
+    const first = latest.items.map((item) => /\[([^\]]+)\]\((\/[^)]*)\)/.exec(item)).find(Boolean);
+    if (first) {
+      const link = await open({ viewport: phone, keys: returning });
+      await link.page.goto(`${origin}/problems`);
+      await shows(link.page);
+      await panel(link.page).getByRole("link", { name: first[1], exact: true }).click();
+      await link.page.waitForURL(`${origin}${first[2]}`);
+      ok(await panel(link.page).count() === 0, `sheet: the ${first[1]} link closes it and opens ${first[2]}`);
+      await link.context.close();
+    }
   },
   async "Settings link"() {
     const at = latest.items.findIndex((item) => item.includes("New Christmas theme!"));

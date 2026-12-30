@@ -107,7 +107,7 @@ export const howToWriteAProblem: ArticleDraft = {
     ] },
     { type: "image", src: `${dir}/studio-review.webp`, alt: "The Review step with Question, Answer, Worked solution and Details all marked Done, the Student preview button, and the bottom bar showing Ready to publish with Back and Publish.", width: 1280, height: 894, caption: "Ready to publish." },
     { type: "paragraph", text: "Your problem appears in the library under Physcratic Arena, on a card marked Community." },
-    { type: "siteLink", href: "/dashboard?view=problems&collection=authored", label: "Browse published community problems" },
+    { type: "siteLink", href: "/problems?collection=authored", label: "Browse published community problems" },
 
     { type: "heading", level: 2, text: "After you publish" },
     { type: "paragraph", text: "Open the problem from My drafts to change it. Your edits save as a draft." },

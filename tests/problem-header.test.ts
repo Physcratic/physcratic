@@ -15,7 +15,7 @@ import { aphoA2OwnerRatings, euphoA3OwnerRatings, iphoA1OwnerRatings } from "../
 import arena from "../lib/arena/index.json";
 import { jsonLdScript, problemCrumbs, problemPageGraph } from "../lib/seo/json-ld";
 import { allProblemPages, findProblemPage } from "../lib/seo/problem-pages";
-import { archiveBackHref, guestProblemsHref, problemBackHref, showProblemCrumbs, signedInProblemsHref } from "../lib/problem-back";
+import { archiveBackHref, problemBackHref, problemsHref, showProblemCrumbs } from "../lib/problem-back";
 import type { ArenaCatalogEntry } from "../lib/arena-schema";
 
 // Some components use the classic JSX transform, which needs React in scope under the test runner.
@@ -24,15 +24,12 @@ Object.assign(globalThis, { React });
 const room = (backHref?: string, body = "Body") => renderToStaticMarkup(createElement(ProblemRoom, { backHref } as ComponentProps<typeof ProblemRoom>, createElement("h1", null, body)));
 const links = (html: string) => [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
 
-test("the back link target depends on the state, and an archive problem always returns to its year hub", () => {
-  assert.equal(guestProblemsHref, "/problems");
-  assert.equal(signedInProblemsHref, "/dashboard?view=problems");
-  assert.equal(problemBackHref({ signedIn: false }), "/problems");
-  assert.equal(problemBackHref({ signedIn: true }), "/dashboard?view=problems");
+test("the back link goes to the one list, and an archive problem always returns to its year hub", () => {
+  assert.equal(problemsHref, "/problems");
+  assert.equal(problemBackHref({}), "/problems");
   const archive = archiveBackHref({ kind: "archive", competition: "IPhO", year: 2025 });
   assert.equal(archive, "/problems/archive/ipho/2025");
-  assert.equal(problemBackHref({ signedIn: false, archiveHref: archive }), archive);
-  assert.equal(problemBackHref({ signedIn: true, archiveHref: archive }), archive);
+  assert.equal(problemBackHref({ archiveHref: archive }), archive);
   assert.equal(archiveBackHref({ kind: "arena" }), undefined);
   assert.equal(archiveBackHref({ kind: "authored" }), undefined);
   for (const page of allProblemPages().filter((p) => p.kind === "archive")) {

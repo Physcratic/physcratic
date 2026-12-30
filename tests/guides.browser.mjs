@@ -30,7 +30,8 @@ if (shotDir) mkdirSync(shotDir, { recursive: true });
 const fixtureDir = new URL("./fixtures/guides/fixture-edition/", import.meta.url);
 const FIXTURE = "/guides/fixture-edition";
 const PDF = `${FIXTURE}/fixture-handout-v0.1.pdf`;
-const { guideEditions, nextEdition, editionPageTitle } = await import("../lib/guides/editions.ts");
+const { guideEditions, nextEdition, editionPageTitle, statusText } = await import("../lib/guides/editions.ts");
+const { guideRedirects } = await import("../lib/guides/redirects.ts");
 // The same data the server built with: the real editions, plus the fixture only in a flagged build.
 const env = withFixture ? { PHYSCRATIC_GUIDES_FIXTURE: "1" } : {};
 const editions = guideEditions(env);
@@ -221,7 +222,7 @@ async function cards(page, tag, download) {
     const card = items.nth(index);
     const text = oneLine(await card.innerText());
     ok(text.includes(`Volume ${edition.number}`) && text.includes(edition.title) && text.includes(edition.topics), `${tag}: row ${index + 1} is Volume ${edition.number}, ${edition.title}`);
-    ok(text.includes(edition.status === "available" ? "Available" : "Coming soon"), `${tag}: ${edition.title} status in words`);
+    ok(text.includes(statusText(edition)), `${tag}: ${edition.title} says ${statusText(edition)}`);
     ok(await card.locator(`[data-status="${edition.status}"] svg`).count() === 1, `${tag}: ${edition.title} status has its own icon`);
     ok(await card.locator(`a[href="/guides/${edition.slug}"]`).count() === 1, `${tag}: ${edition.title} links its page`);
     const links = edition.status === "available" && download ? 2 : 1;
@@ -285,6 +286,12 @@ try {
   // The server itself never has the fixture files, with or without the flag.
   for (const path of [PDF, `${FIXTURE}/cover.webp`]) ok((await fetch(`${origin}${path}`)).status === 404, `${path} is not served by the build`);
   ok((await fetch(`${origin}/guides/no-such-edition`)).status === 404, "/guides/no-such-edition is a 404");
+  // A moved volume slug answers a permanent redirect to its new page, which answers 200.
+  for (const move of guideRedirects()) {
+    const answer = await fetch(`${origin}${move.source}`, { redirect: "manual" });
+    ok(answer.status === 308 && new URL(answer.headers.get("location") ?? "", origin).pathname === move.destination, `${move.source} redirects for good to ${move.destination}`);
+    ok((await fetch(`${origin}${move.destination}`)).status === 200, `${move.destination} answers 200`);
+  }
   // Every coming soon volume has a preview page, marked noindex in its HTML. Released pages are indexable.
   for (const edition of comingSoon) {
     const answer = await fetch(`${origin}/guides/${edition.slug}`);
@@ -303,6 +310,19 @@ try {
   for (const edition of released) {
     ok((await fetch(`${origin}/guides/${edition.slug}`)).status === 200, `/guides/${edition.slug} answers 200`);
     for (const path of [edition.pdf, edition.cover.src]) ok((await fetch(`${origin}${path}`)).status === 200, `${path} is served`);
+  }
+  // Every released volume is in the static sitemap and both llms files, with its own title, description and cover as
+  // its link preview image.
+  {
+    const served = Object.fromEntries(await Promise.all(["/sitemap-static.xml", "/llms.txt", "/llms-full.txt"].map(async (path) => [path, await (await fetch(`${origin}${path}`)).text()])));
+    for (const edition of released) {
+      for (const [path, body] of Object.entries(served)) ok(body.includes(`/guides/${edition.slug}${path.endsWith(".xml") ? "<" : ")"}`), `${path} lists /guides/${edition.slug}`);
+      const html = await (await fetch(`${origin}/guides/${edition.slug}`)).text();
+      const meta = (key) => new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`).exec(html)?.[1]?.replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+      ok(meta("og:title") === editionPageTitle(edition), `/guides/${edition.slug} og:title`);
+      ok(meta("description") === edition.summary && meta("og:description") === edition.summary, `/guides/${edition.slug} description`);
+      ok(new URL(meta("og:image") ?? "", origin).pathname === edition.cover.src, `/guides/${edition.slug} og:image is its cover`);
+    }
   }
   ok((await fetch(`${origin}${FIXTURE}`)).status === (withFixture ? 200 : 404), `fixture page ${withFixture ? "exists in the test build" : "is a 404"}`);
 
@@ -393,7 +413,8 @@ try {
       ok(await page.locator('meta[name="robots"]').getAttribute("content") === "noindex, follow", `${tag}: noindex`);
       const text = oneLine(await page.locator("main").innerText());
       ok(!/not out yet|When it is out/.test(text), `${tag}: no not out yet lines`);
-      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.topics, "What this volume covers", "Coming soon"]) ok(text.includes(part), `${tag}: shows ${part}`);
+      for (const part of [`Physcratic Physics Guides, Volume ${edition.number}`, edition.topics, "What this volume covers"]) ok(text.includes(part), `${tag}: shows ${part}`);
+      ok(oneLine(await page.locator("main header [data-status]").innerText()) === statusText(edition), `${tag}: header says ${statusText(edition)}`);
       ok(await page.locator('main header [data-status="coming-soon"] svg').count() === 1, `${tag}: status has an icon and words, not colour alone`);
       await mainAction(page, tag, width, firstAvailable && `/guides/${firstAvailable.slug}`, firstAvailable && `Read Volume ${firstAvailable.number}`);
       await layout(page, tag, width);

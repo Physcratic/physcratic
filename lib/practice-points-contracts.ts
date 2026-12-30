@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ProblemKey } from "./unified-arena";
 import { practiceGoals } from "./practice-points";
+import { practiceBadgeIds, practiceTopicIds } from "./practice-badges";
 
 export const practicePointsPath = "/api/practice-points";
 /** Hint and solution notes and settings share one allowance. */
@@ -48,8 +49,17 @@ export const practiceProblemSchema = z.strictObject({
   available: count.nullable(),
   zoneMayChange: z.boolean(),
   timeZone: z.string(),
+  /** Practice badges earned so far. Private to the student, so a change after a save can say what is new. */
+  badges: z.array(z.enum(practiceBadgeIds)).max(practiceBadgeIds.length),
 });
 export type PracticeProblem = z.infer<typeof practiceProblemSchema>;
+
+/** Private badge progress for Settings. Never part of a public profile or the showcase. */
+export const practiceBadgesSchema = z.strictObject({
+  badges: z.array(z.strictObject({ id: z.enum(practiceBadgeIds), earned: z.boolean(), value: count, threshold: z.int().positive() })).length(practiceBadgeIds.length),
+  topics: z.array(z.strictObject({ id: z.enum(practiceTopicIds), solved: count })).length(practiceTopicIds.length),
+});
+export type PracticeBadges = z.infer<typeof practiceBadgesSchema>;
 
 const points = (value: number) => `${value.toLocaleString("en-US")} ${value === 1 ? "point" : "points"}`;
 

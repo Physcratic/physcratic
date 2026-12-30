@@ -22,11 +22,9 @@ test("only problem page links from the list record the way back", () => {
 });
 
 test("the back link returns to the list page it came from, and an archive problem keeps its year hub", () => {
-  assert.equal(problemBackHref({ signedIn: false, returnHref: "/problems?page=3" }), "/problems?page=3");
-  assert.equal(problemBackHref({ signedIn: true, returnHref: "/dashboard?view=problems&page=3" }), "/dashboard?view=problems&page=3");
-  assert.equal(problemBackHref({ signedIn: false }), "/problems");
-  assert.equal(problemBackHref({ signedIn: true }), "/dashboard?view=problems");
-  assert.equal(problemBackHref({ signedIn: false, archiveHref: "/problems/archive/ipho/2025", returnHref: "/problems?page=3" }), "/problems/archive/ipho/2025");
+  assert.equal(problemBackHref({ returnHref: "/problems?page=3" }), "/problems?page=3");
+  assert.equal(problemBackHref({}), "/problems");
+  assert.equal(problemBackHref({ archiveHref: "/problems/archive/ipho/2025", returnHref: "/problems?page=3" }), "/problems/archive/ipho/2025");
 });
 
 test("a saved position is read back only when it is well formed", () => {

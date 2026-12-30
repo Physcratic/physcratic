@@ -94,7 +94,7 @@ for (const name of browserNames) {
           assert.equal(response.status(), 200);
           assert.equal(Boolean(response.headers()['content-security-policy']), mode !== 'report');
           await page.getByRole('heading', { name: 'Random Arena problem', exact: true }).waitFor();
-          await page.locator('nav[aria-label="Main navigation"] a[href="/dashboard?view=problems"]:visible').click();
+          await page.locator('nav[aria-label="Main navigation"] a[href="/problems"]:visible').click();
           await page.getByLabel('Find a problem', { exact: true }).fill('Mind the Gap');
           await page.locator('#arena-results a[href="/dashboard/problems/arena-mind-the-gap"]').first().click();
           await page.getByRole('tab', { name: 'Problem statement', exact: true }).waitFor();
@@ -105,7 +105,7 @@ for (const name of browserNames) {
         });
         await check('guided reader without the calculator', async (page, server) => {
           // The Equation calculator was removed from every problem page (owner decision, 18 December 2026), so MathJS no longer loads in the browser.
-          await page.goto(server.origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
+          await page.goto(server.origin + '/problems?collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
           await page.getByText('Sign in to keep working notes.', { exact: false }).first().waitFor();
           assert.equal(await page.getByText('Equation calculator', { exact: true }).count(), 0, 'no calculator on the guided reader');
           assert.equal(await page.getByRole('button', { name: 'Calculate', exact: true }).count(), 0, 'no Calculate button on the guided reader');
