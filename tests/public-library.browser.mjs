@@ -181,6 +181,7 @@ try {
       ok(await page.locator('a[href*="/dashboard?view="]').count() === 0, `${path}: no link to an old address`);
     }
     const main = page.getByRole("navigation", { name: "Main navigation" });
+    await page.goto(origin + "/problems");
     for (const name of ["Rankings", "Contests"]) {
       await main.getByRole("link", { name, exact: true }).click();
       await page.waitForURL(`${origin}/${name.toLowerCase()}`);
