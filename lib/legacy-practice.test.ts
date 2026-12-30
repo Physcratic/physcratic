@@ -35,10 +35,12 @@ test("retained dashboard topic and concept aliases still resolve after retiremen
 
 test("Next config redirects exactly the legacy reader paths to the default Arena collection", async () => {
   const redirects = await nextConfig.redirects!();
-  // Plus the one non-legacy redirect: the member home has no URL of its own (lib/home-rewrite.ts).
+  // Plus two non-legacy redirects: the member home has no URL of its own (lib/home-rewrite.ts), and the moved Volume 2
+  // preview goes to its new page (lib/guides/redirects.ts).
   assert.deepEqual(redirects, [
     ...expected.map(id => ({ source: `/dashboard/problems/${id}`, destination: ARENA_LIBRARY_HREF, permanent: true })),
     { source: "/member-home", destination: "/", permanent: false },
+    { source: "/guides/classical-mechanics", destination: "/guides/mechanics-i", permanent: true },
   ]);
   assert.equal(parseProblemCollection(null), "arena");
   assert.equal(parseProblemCollection("arena"), "arena");

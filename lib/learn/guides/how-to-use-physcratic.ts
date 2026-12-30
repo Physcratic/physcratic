@@ -15,7 +15,7 @@ export const howToUsePhyscratic: ArticleDraft = {
     { type: "heading", level: 2, text: "Find a problem" },
     { type: "paragraph", text: "Choose Problems in the sidebar. The library opens Physcratic Arena, with the Olympiad archive and Guided exercises in the other tabs. Pick a topic with the Topic buttons, or type in Find a problem. Choose Open problem on a card to start." },
     { type: "paragraph", text: "The dashboard has a Random Arena problem card. It shows a random Arena problem without using your saved attempts or personal completion marks, and Another problem swaps it for a different one. Arena is the default practice collection." },
-    { type: "siteLink", href: "/dashboard?view=problems", label: "Open the problem library" },
+    { type: "siteLink", href: "/problems", label: "Open the problem library" },
     { type: "image", src: `${dir}/library-topic.webp`, alt: "The problem library with the Waves topic button selected and two Physcratic Arena problem cards below the search boxes, Pulses on a Stretched Cord and The Unknown Pipe.", width: 1280, height: 1000, caption: "Pick a topic, then open a card." },
 
     { type: "heading", level: 2, text: "Type your answer" },

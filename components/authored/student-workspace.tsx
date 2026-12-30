@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { publicSolutionPolicy } from "@/lib/authored-solution-policy";
 import { PublicStatement } from "./public-statement";
 import { useSWRConfig } from "swr";
-import { PointsLine } from "@/components/practice-points/points-line";
+import { BadgeLine, PointsLine } from "@/components/practice-points/points-line";
 import { isPracticePointsKey, useProblemPoints } from "@/hooks/use-practice-points";
 import { practicePointsCopy } from "@/lib/practice-points-contracts";
 import { ReaderCompletion } from "@/components/personal-completions/reader-completion";
@@ -242,6 +242,7 @@ export function StudentWorkspace({
           solution={solutionTab && revision ? (publicSolutionsEnabled ? <PublicSolutionPanel key={revision.id} problemId={problemId} revisionId={revision.id} onStale={invalidate} initialSolution={initialSolution} /> : <PublicSolutionUnavailable />) : undefined} />}
         answer={answer}
       />
+      {pointsEnabled && ready && <BadgeLine points={points} />}
     </>;
   };
   return (
@@ -249,7 +250,7 @@ export function StudentWorkspace({
         <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">
           <ProblemHeading title={availability === "ready" ? revision?.content.title ?? "Physics problem" : "Physics problem"} source="Community-authored problem" estimate={availability === "ready" ? revision?.content.estimatedDifficulty : null} tags={availability === "ready" ? [...(revision?.content.topicTags ?? []), ...(revision?.content.methodTags ?? [])] : []}>
             {availability === "ready" && revision && (attributionEnabled ? <PublicAuthorName key={`${problemId}:${revision.id}`} problemId={problemId} revisionId={revision.id} /> : <p className="min-h-6 text-sm text-muted-foreground">Published by Community author</p>)}
-            {pointsEnabled && availability === "ready" && <PointsLine points={points} />}
+            {pointsEnabled && availability === "ready" && <PointsLine points={points} badge={false} />}
           </ProblemHeading>
           {completionsEnabled && availability === "ready" && revision && viewer.state === "verified" && !authDenied &&
             <ReaderCompletion key={viewer.id} account={viewer.id} problemKey={`authored:${problemId}`} />}

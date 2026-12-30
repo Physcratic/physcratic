@@ -17,7 +17,7 @@ export function HomeLanding() {
           Physcratic offers free physics Olympiad practice with Arena, IPhO, APhO and EuPhO problems.
         </p>
         <nav aria-label="Practice and guides" className="mt-2 flex flex-wrap gap-x-5 text-sm text-muted-foreground">
-          <Link href="/dashboard?view=problems&collection=arena" className={linkClass}>Practise in Arena</Link>
+          <Link href="/problems?collection=arena" className={linkClass}>Practise in Arena</Link>
           <Link href="/problems" className={linkClass}>Problem library</Link>
           <Link href="/problems/archive" className={linkClass}>Olympiad archive</Link>
           <Link href="/learn" className={linkClass}>Guides</Link>

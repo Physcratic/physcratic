@@ -28,7 +28,7 @@ for (const [name, profile] of Object.entries(profiles)) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const press = (locator) => (touch ? locator.tap() : locator.click());
-  await page.goto(`${origin}/dashboard?view=problems`);
+  await page.goto(`${origin}/problems`);
   const cards = page.locator("[data-problem-card]:visible");
   await cards.first().waitFor({ timeout: 30000 });
   const total = await cards.count();

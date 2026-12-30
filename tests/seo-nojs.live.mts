@@ -133,8 +133,10 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
   const dashboard = await get("/dashboard");
   same(dashboard.status, 200, "dashboard status");
   ok(/noindex/.test(meta(dashboard.body, "robots")) && /follow/.test(meta(dashboard.body, "robots")), `dashboard robots: ${meta(dashboard.body, "robots")}`);
-  const topic = await get("/dashboard?view=problems&topic=Mechanics");
-  ok(/noindex/.test(meta(topic.body, "robots")), "old topic URL is noindex");
+  // The old list address sends everyone to the one list, with its filters.
+  const old = await fetch(`${origin}/dashboard?view=problems&topic=Mechanics&page=2`, { redirect: "manual" });
+  same(old.status, 307, "old list address redirects");
+  same(old.headers.get("location")!.replace(origin, ""), "/problems?topic=Mechanics&page=2", "old list address keeps its parameters");
 }
 
 // 3. Library, archive and topic pages: real links to every problem.
