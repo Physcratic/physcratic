@@ -20,6 +20,8 @@ for (const width of [375, 1440]) {
   await page.route("**/api/archive-grade", (route) => { posted.push(route.request().postDataJSON()); route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"test"}' }); });
   await page.route("**/api/practice-checks", (route) => { posted.push(route.request().postDataJSON()); route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"test"}' }); });
   await page.goto(`${origin}/dashboard/problems/${problem}`, { waitUntil: "networkidle" });
+  // The editor loads when its answer box comes near the screen, so go to the box first, as a reader would.
+  await page.locator("[data-field]").first().scrollIntoViewIfNeeded();
   const field = page.locator("math-field").first();
   await field.waitFor({ timeout: 20000 });
   const value = () => field.evaluate((el) => el.value);

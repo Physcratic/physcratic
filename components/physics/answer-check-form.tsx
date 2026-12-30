@@ -169,6 +169,8 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
           <FieldLabel id={`${id}-label`} htmlFor={id} className="flex-wrap items-center"><PartChip>{bareLabel(part.sourcePart)}</PartChip><span className="min-w-0 text-base font-medium [overflow-wrap:anywhere]">{part.label}{part.unit && <span className="font-normal text-muted-foreground"> ({displayUnit(part.unit)})</span>}</span></FieldLabel>
           <ConditionsLine phrases={conditions} />
           {options?.before}
+          {/* An expression field loads its editor when it comes near the screen. A caller with a stall deadline loads at once,
+              so the deadline still counts from the page. */}
           {part.kind === "numeric"
             ? <>
               <div className="flex min-w-0 items-center gap-2">
@@ -178,7 +180,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
               </div>
               {helpUnderBox(part) && <FieldDescription id={`${id}-help`}>{options?.inlineHelpContent ?? part.help}</FieldDescription>}
             </>
-            : <MathAnswerField id={id} labelId={`${id}-label`} value={answers[part.id] ?? ""} onChange={(latex) => onAnswerChange(part.id, latex)} symbols={part.symbols} extraItems={part.kind === "special" ? [infinity] : undefined} upgradeOnBlur undoConversions disabled={off} invalid={invalid} describedBy={`${id}-result${inlineHelp ? ` ${id}-help` : ""}${describedBy}`} maxLength={options && "maxLength" in options ? options.maxLength ?? null : archiveAnswerLimit} loadTimeoutMs={options?.loadTimeoutMs} checkSymbols={options?.checkSymbols} />}
+            : <MathAnswerField id={id} labelId={`${id}-label`} value={answers[part.id] ?? ""} onChange={(latex) => onAnswerChange(part.id, latex)} symbols={part.symbols} extraItems={part.kind === "special" ? [infinity] : undefined} upgradeOnBlur loadNearView={options?.loadTimeoutMs === undefined} undoConversions disabled={off} invalid={invalid} describedBy={`${id}-result${inlineHelp ? ` ${id}-help` : ""}${describedBy}`} maxLength={options && "maxLength" in options ? options.maxLength ?? null : archiveAnswerLimit} loadTimeoutMs={options?.loadTimeoutMs} checkSymbols={options?.checkSymbols} />}
           {inlineHelp && part.kind !== "numeric" && <FieldDescription id={`${id}-help`}>{part.help}</FieldDescription>}
           {options?.after}
           {feedback && <ResultLine id={`${id}-result`} status={feedback.status} message={feedback.message} />}
