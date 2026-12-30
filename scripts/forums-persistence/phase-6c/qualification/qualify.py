@@ -72,7 +72,7 @@ def qualify(cluster, package):
     baseline = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     assert re.fullmatch("[a-f0-9]{40}", baseline)
     variables = dict(baseline_source=baseline, source_commit=baseline, plan_sha="2"*64, recovery_sha="3"*64,
-                     migration_sha=hashlib.sha256((package/"0035_forums_persistence.up.sql").read_bytes()).hexdigest(),
+                     migration_sha=hashlib.sha256((package/"0036_forums_persistence.up.sql").read_bytes()).hexdigest(),
                      number_approval="synthetic-only", window_starts="2020-01-01 UTC", window_ends="2099-01-01 UTC",
                      database_oid=cluster.admin(f"SELECT oid FROM pg_database WHERE datname='{DATABASE}';"))
 
@@ -93,11 +93,34 @@ def qualify(cluster, package):
     expect(entry("Bootstrap", True), "public schema is not empty", failed=True)
     capture = expect(entry("Capture"), "FORUMS_SYNTHETIC_PREDECESSOR_VERIFIED")
     variables["predecessor_sha"] = re.search(r"^([a-f0-9]{64})\|", capture, re.M)[1]
+    ledger = "public.physcratic_forums_qualification_migrations"
+    for predecessor in ("0034_authored_discovery_fingerprint", "0035_practice_points"):
+        expected_sha = cluster.admin(f"SELECT sha256 FROM {ledger} WHERE id='{predecessor}';", DATABASE)
+        assert re.fullmatch("[a-f0-9]{64}", expected_sha)
+        cluster.admin(f"UPDATE {ledger} SET sha256=repeat('0',64) WHERE id='{predecessor}';", DATABASE)
+        expect(entry("Capture"), "predecessor is incomplete", failed=True)
+        cluster.admin(f"UPDATE {ledger} SET sha256='{expected_sha}' WHERE id='{predecessor}';", DATABASE)
+    cluster.admin("ALTER FUNCTION public.authored_statement_v1(jsonb,integer) STABLE;", DATABASE)
+    expect(entry("Capture"), "0034 or 0035 predecessor catalogue differs", failed=True)
+    cluster.admin("ALTER FUNCTION public.authored_statement_v1(jsonb,integer) IMMUTABLE;", DATABASE)
+    cluster.admin("GRANT SELECT ON public.practice_point_award TO PUBLIC;", DATABASE)
+    expect(entry("Install", True), "0034 or 0035 predecessor catalogue differs", failed=True)
+    cluster.admin("REVOKE SELECT ON public.practice_point_award FROM PUBLIC;", DATABASE)
+    conflict = f"""INSERT INTO {ledger}(id,sha256,source_commit,result)
+      VALUES ('0036_conflicting_receipt',repeat('a',64),'{baseline}','verified');"""
+    remove_conflict = f"DELETE FROM {ledger} WHERE id='0036_conflicting_receipt';"
+    cluster.admin(conflict, DATABASE)
+    expect(entry("Capture"), "0036 already exists", failed=True)
+    expect(entry("Install", True), "approval window, checksum, ledger or namespace differs", failed=True)
+    cluster.admin(remove_conflict, DATABASE)
     expect(entry("Install", True, overrides={"predecessor_sha": "0"*64}), "predecessor ledger", failed=True)
-    expect(entry("Install", True), "FORUMS_0035_SCHEMA_ONLY_COMMITTED")
-    expect(entry("Verify"), "FORUMS_0035_SCHEMA_ONLY_VERIFIED")
+    expect(entry("Install", True), "FORUMS_0036_SCHEMA_ONLY_COMMITTED")
+    expect(entry("Verify"), "FORUMS_0036_SCHEMA_ONLY_VERIFIED")
+    cluster.admin(conflict, DATABASE)
+    expect(entry("Verify"), "installation receipt differs or conflicts", failed=True)
+    cluster.admin(remove_conflict, DATABASE)
     expect(entry("Grant", True), 'role "forums_qualification_auth" does not exist', failed=True)
-    expect(entry("Verify"), "FORUMS_0035_SCHEMA_ONLY_VERIFIED")
+    expect(entry("Verify"), "FORUMS_0036_SCHEMA_ONLY_VERIFIED")
 
     fixture_path = package.parent / "private-fixtures.json"
     subprocess.run(["node", str(KIT / "fixtures.mjs"), str(fixture_path)], cwd=ROOT, check=True)
@@ -123,6 +146,7 @@ def qualify(cluster, package):
         expect(run(lane, "SELECT forum_canonical_bridge.schema_only_exposure_off();"), "permission denied", failed=True)
     expect(run("read", "SELECT forum_persistence.feed('all','new',1,NULL,NULL,NULL);"), "[]")
     expect(run("read", 'SELECT token FROM public."session";'), "permission denied", failed=True)
+    expect(run("read", "SELECT * FROM public.practice_point_award;"), "permission denied", failed=True)
     expect(run("auth", 'SELECT count(*) FROM public."session";'), "\n0")
     expect(run("auth", "SELECT forum_persistence.thread(NULL);"), "permission denied", failed=True)
     expect(run("admit", "SELECT forum_admission.reserve_network('public','unknown');"), "\n0")
@@ -150,6 +174,16 @@ def qualify(cluster, package):
         VALUES ('qa-credential','qa-recovery-subject','credential','qa-recovery-subject','synthetic-proof',now(),now());
       INSERT INTO public.session(id,"userId",token,"createdAt","updatedAt","expiresAt")
         VALUES ('qa-session','qa-recovery-subject','synthetic-bearer',now(),now(),now()+interval '1 hour');
+      INSERT INTO public.practice_point_award
+        (user_id,problem_key,version,problem_rating,points,wrong_answers,hints_opened,solution_opened,local_day)
+        SELECT id,'arena:arena-fixture',repeat('a',64),1200,30,0,0,false,current_date
+        FROM (VALUES ('qa-recovery-subject'),('forum-qa-b')) AS fixtures(id);
+      INSERT INTO public.practice_point_day SELECT user_id,local_day,1,points,30 FROM public.practice_point_award;
+      INSERT INTO public.practice_point_assist (user_id,problem_key,scope,hints_opened)
+        SELECT user_id,problem_key,'a',1 FROM public.practice_point_award;
+      INSERT INTO public.practice_point_settings(user_id) SELECT user_id FROM public.practice_point_award;
+      INSERT INTO public.practice_point_rate
+        SELECT user_id,clock_timestamp(),1 FROM public.practice_point_award;
       INSERT INTO public.solution_evidence(id,"userId",pathname,filename,"mediaType",bytes,sha256,"createdAt")
         VALUES (gen_random_uuid(),'qa-recovery-subject','solution-evidence/qa-held','qa.txt','text/plain',1,repeat('a',64),now());
       BEGIN;
@@ -289,6 +323,11 @@ def qualify(cluster, package):
     assert held_sha == next(path["hold_sha256"] for path in dispositions if path["held"])
     assert cluster.admin("SELECT count(*) FROM forum_persistence.post WHERE deleted AND body IS NULL;", restored) == "1"
     assert cluster.admin("SELECT count(*) FROM public.account_deletion_pending_upload WHERE pathname='qualification/held';", restored) == "1"
+    for db in (DATABASE, restored):
+        for name in ("award", "day", "assist", "settings", "rate"):
+            owners = cluster.admin(f"SELECT user_id FROM public.practice_point_{name} ORDER BY user_id;", db)
+            assert owners == "forum-qa-b", (db, name, owners)
+    print("FORUMS_0036_PRACTICE_POINTS_ERASURE_AND_REPLAY_VERIFIED", flush=True)
     print("FORUMS_PROTECTED_QUALIFICATION_DISPOSABLE_PASSED", flush=True)
 
 

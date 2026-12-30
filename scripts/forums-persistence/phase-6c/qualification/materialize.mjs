@@ -9,7 +9,8 @@ const phase6b = new URL("../../phase-6b/", import.meta.url);
 const source = (base, name) => readFile(new URL(name, base), "utf8");
 const hash = value => createHash("sha256").update(value).digest("hex");
 const ledger = "physcratic_forums_qualification_migrations";
-const payload = "0035_forums_persistence.up.sql";
+const archivedPayload = "0035_forums_persistence.up.sql";
+const payload = "0036_forums_persistence.up.sql";
 const kit = new Map();
 const output = process.argv[2];
 assert.ok(output && process.argv.length === 3, "Choose a new offline output directory.");
@@ -23,7 +24,7 @@ for (const line of (await source(phase6b, "SHA256SUMS")).trim().split("\n")) {
 }
 
 const manifest = (await source(root, "scripts/forums-persistence/phase-6c/SYNTHETIC_PREDECESSORS_SHA256SUMS")).trim().split("\n");
-assert.equal(manifest.length, 29);
+assert.equal(manifest.length, 31);
 manifest.push("1ff0d0ba1ab40a60264a2cd60661cd7cf51a22c9610c8dff1761bbba34a999c0  migrations/20261031_auth_rate_limit.sql");
 const entries = [];
 for (const line of manifest) {
@@ -38,18 +39,24 @@ for (const line of manifest) {
   assert.ok(starts.length <= 1 && starts.length === ends.length, path);
   entries.push({ id, sha, body: body.replace(/^(BEGIN|COMMIT);$/gm, "") });
 }
+assert.equal(new Set(entries.map(({ id }) => id.split("_", 1)[0])).size, entries.length);
+assert.deepEqual(entries.slice(-3).map(({ id }) => id), [
+  "0034_authored_discovery_fingerprint", "0035_practice_points", "20261031_auth_rate_limit",
+]);
 
 for (const name of [payload, "idle.sql", "fence.sql", "pins.sql", "check-attribution.sql", "check-owner.sql",
   "catalogue.sql", "check-exposure-off.sql", "check-receipt.sql", "target.sql", "Install.sql", "Verify.sql",
   "check-predecessor.sql"]) {
-  let file = await source(phase6b, name);
+  let file = await source(phase6b, name === payload ? archivedPayload : name);
+  if (["Install.sql", "Verify.sql", "check-receipt.sql"].includes(name)) file = file.replaceAll("0035", "0036");
   if (name === "target.sql") file = file.replace("current_database()='neondb'", "current_database()='forums_qualification'");
   file = file.replaceAll("physcratic_production_migrations", ledger);
   if (name === "check-predecessor.sql") {
-    const at = file.indexOf("SELECT count(*)=29");
+    const at = file.indexOf("-- Install requires an empty 0035 prefix.");
     const end = file.indexOf("WITH anchors", at);
     assert.ok(at >= 0 && end > at);
     file = file.slice(0, at) + `\\ir qualification-ledger.sql
+\\ir check-upstream.sql
 SELECT :'ledger_contents_ok'::boolean AND :'captured_predecessor_sha'=:'predecessor_sha' AS predecessor_ok \\gset
 
 ` + file.slice(end);
@@ -66,7 +73,7 @@ kit.set("check-restore-owner.sql", ownerCheck.replace(runtimeSelection,
 kit.set("qualification-ledger.sql", `WITH expected(id,sha) AS (VALUES
  ${entries.map(({id,sha})=>`('${id}','${sha}')`).join(",\n ") }
 ), actual AS (
- SELECT * FROM public.${ledger} WHERE id !~ '^0035(_|$)'
+ SELECT * FROM public.${ledger} WHERE id !~ '^0036(_|$)'
 )
 SELECT count(*)=${entries.length}
  AND bool_and(e.id IS NOT NULL AND a.sha256=e.sha AND a.source_commit=:'baseline_source'
@@ -120,11 +127,11 @@ SET LOCAL statement_timeout='15s';
 \\ir target.sql
 \\ir qualification-ledger.sql
 SELECT :'ledger_contents_ok'::boolean AND NOT EXISTS(
- SELECT FROM public.${ledger} WHERE id ~ '^0035(_|$)'
+ SELECT FROM public.${ledger} WHERE id ~ '^0036(_|$)'
 ) AS fresh \\gset
 \\if :fresh
 \\else
-DO $$ BEGIN RAISE EXCEPTION 'Synthetic predecessor is incomplete or 0035 already exists'; END $$;
+DO $$ BEGIN RAISE EXCEPTION 'Synthetic predecessor is incomplete or 0036 already exists'; END $$;
 \\endif
 -- Apply the same independent key and routine checks without changing this snapshot.
 \\set applied false
@@ -135,7 +142,7 @@ SELECT :'captured_predecessor_sha' AS synthetic_predecessor_sha256, :'database_o
 ROLLBACK;
 \\echo FORUMS_SYNTHETIC_PREDECESSOR_VERIFIED
 `);
-for (const name of ["check-window.sql", "Grant.sql", "VerifyGrants.sql", "role-contract.sql", "check-granted-catalogue.sql", "check-restore.sql", "Recover.sql", "Reconcile.sql", "Seed.sql", "VerifyReplay.sql", "check-replay-approval.sql", "check-replay-receipt.sql", "verify-approval.mjs"]) kit.set(name, await read(name));
+for (const name of ["check-upstream.sql", "check-window.sql", "Grant.sql", "VerifyGrants.sql", "role-contract.sql", "check-granted-catalogue.sql", "check-restore.sql", "Recover.sql", "Reconcile.sql", "Seed.sql", "VerifyReplay.sql", "check-replay-approval.sql", "check-replay-receipt.sql", "verify-approval.mjs"]) kit.set(name, await read(name));
 kit.set("OWNER_PLAN.example.json", await read("OWNER_PLAN.example.json"));
 kit.set("OWNER_PLAN.md", await source(root, "docs/engineering/FORUMS_PHASE_6C_OWNER_PLAN.md"));
 const fenceInspector = await source(import.meta.url, "../inspect-fence.readonly.sql");

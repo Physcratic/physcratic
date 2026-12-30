@@ -42,7 +42,7 @@ def prepare_source(cluster):
         );
     """]
     entries = (KIT / "SYNTHETIC_PREDECESSORS_SHA256SUMS").read_text().splitlines()
-    assert len(entries) == 29
+    assert len(entries) == 31
     for line in entries:
         sha, path = line.split("  ", 1)
         assert re.fullmatch(r"migrations/\d{4}_[a-z0-9_]+\.up\.sql", path)
@@ -60,7 +60,7 @@ def prepare_source(cluster):
         """, "COMMIT;"])
     cluster.admin("\n".join(sql), SOURCE)
     state = cluster.admin(f"""
-        SELECT count(*)=29 AND bool_and(applied_by='{OPERATOR}' AND source_commit='{source_commit}')
+        SELECT count(*)=31 AND bool_and(applied_by='{OPERATOR}' AND source_commit='{source_commit}')
             AND to_regprocedure('public.account_deletion_execute_exception(uuid,text,text)') IS NOT NULL
             AND to_regnamespace('forum_persistence') IS NULL
         FROM public.physcratic_integration_migrations;

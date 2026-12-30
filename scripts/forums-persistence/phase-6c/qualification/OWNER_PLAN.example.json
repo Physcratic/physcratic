@@ -1,8 +1,8 @@
 {
   "mode": "protected-synthetic-only",
   "migration": {
-    "number": "0035",
-    "id": "0035_forums_persistence",
+    "number": "0036",
+    "id": "0036_forums_persistence",
     "baselineCommit": "32b91b024c658162eeb63a9244129553cad02338",
     "candidateCommit": null,
     "candidateTree": null,
