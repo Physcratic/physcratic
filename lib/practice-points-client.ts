@@ -1,9 +1,10 @@
 import {
-  practicePointsPath, practiceProblemSchema, practiceSummarySchema, type PracticeNote, type PracticeSetting,
+  practiceBadgesSchema, practicePointsPath, practiceProblemSchema, practiceSummarySchema, type PracticeNote, type PracticeSetting,
 } from "./practice-points-contracts";
 import type { ProblemKey } from "./unified-arena";
 
 export const practiceSummaryKey = (account: string) => [practicePointsPath, account] as const;
+export const practiceBadgesKey = (account: string) => [practicePointsPath, account, "badges"] as const;
 export const practiceProblemKey = (account: string, key: ProblemKey) => [practicePointsPath, account, key] as const;
 
 async function request(account: string, options: { query?: string; method?: "POST" | "PUT"; body?: unknown } = {}): Promise<unknown> {
@@ -20,6 +21,8 @@ async function request(account: string, options: { query?: string; method?: "POS
 
 export const readPracticeSummary = async ([, account]: ReturnType<typeof practiceSummaryKey>) =>
   practiceSummarySchema.parse(await request(account));
+export const readPracticeBadges = async ([, account]: ReturnType<typeof practiceBadgesKey>) =>
+  practiceBadgesSchema.parse(await request(account, { query: "?view=badges" }));
 export async function readPracticeProblem([, account, key]: ReturnType<typeof practiceProblemKey>) {
   const problem = practiceProblemSchema.parse(await request(account, { query: `?${new URLSearchParams({ key })}` }));
   if (problem.key !== key) throw new Error("Unexpected practice problem.");
