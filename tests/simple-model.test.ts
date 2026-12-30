@@ -251,6 +251,11 @@ test("a number answer uses the default tolerance of the Arena checker, and a uni
   assert.equal(unitHint(privateFor(d, allParts(d)[0].part.id).key), 'Custom unit. Students must type "furlong" exactly like this, with the same capitals.');
   setUnits(d, allParts(d)[0].part.id, " deg ");
   assert.equal(unitHint(privateFor(d, allParts(d)[0].part.id).key), 'Custom unit. Students must type "deg" exactly like this, with the same capitals.');
+  // A custom unit with powers or a product also matches the same unit spelled another way, and the hint says so.
+  setUnits(d, allParts(d)[0].part.id, "kg m/s");
+  assert.equal(unitHint(privateFor(d, allParts(d)[0].part.id).key), 'Custom unit. Students must type "kg m/s" with the same capitals. Spaces and how powers are written can differ.');
+  setUnits(d, allParts(d)[0].part.id, "kg/m s");
+  assert.equal(unitHint(privateFor(d, allParts(d)[0].part.id).key), 'Custom unit. Students must type "kg/m s" exactly like this, with the same capitals.');
   const preset = easyDraft("9.8", "m/s^2");
   assert.equal(unitHint(privateFor(preset, allParts(preset)[0].part.id).key), "");
 });
@@ -482,6 +487,31 @@ test("Test an answer matches the student route for number answers, on and around
     const mine = testAnswer({ key: numeric, seed: "x", text: String(value), units: "m" });
     const theirs = await studentResult(d2, part2, { kind: "numeric", value, units: "m" });
     assert.equal(mine.kind === "checked" && mine.verdict, theirs.status, String(value));
+  }
+});
+
+test("Test an answer and the student route agree on every unit spelling in the table", async () => {
+  const { ACCEPTED, REJECTED, UNREAD } = await import("../lib/numeric-units.cases");
+  const pairs: [string, string][] = [
+    ...ACCEPTED,
+    ...ACCEPTED.map(([k, s]): [string, string] => [s, k]),
+    ...REJECTED.map(([k, s]): [string, string] => [k, s]),
+    ...UNREAD.flatMap(([label]): [string, string][] => [[label, label], ["m", label], [label, "m"]]),
+  ];
+  const d = easyDraft("2", "m");
+  const partId = allParts(d)[0].part.id;
+  for (const [keyUnits, units] of pairs) {
+    const key = { kind: "numeric" as const, value: 2, units: keyUnits, absTol: 0, relTol: 0 };
+    d.privateParts = d.privateParts.map((p) => (p.partId === partId ? { ...p, key } : p));
+    for (const text of ["2", "3"]) {
+      const mine = testAnswer({ key, seed: "x", text, units });
+      const theirs = await studentResult(d, partId, { kind: "numeric", value: Number(text), units });
+      assert.equal(mine.kind, "checked", `${keyUnits} | ${units}`);
+      if (mine.kind === "checked") {
+        assert.equal(mine.verdict, theirs.status, `${text} ${JSON.stringify(units)} for ${JSON.stringify(keyUnits)}`);
+        assert.equal(mine.reason, theirs.reason, `${text} ${JSON.stringify(units)} for ${JSON.stringify(keyUnits)}`);
+      }
+    }
   }
 });
 

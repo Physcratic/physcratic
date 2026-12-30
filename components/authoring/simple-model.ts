@@ -19,7 +19,8 @@ import { checkSampled, undecidedMessage } from "@/lib/sampled-check";
 import { describeAuthoredResult } from "@/lib/authored-feedback";
 import { resultMessage } from "@/lib/solve-feedback";
 import { answerFromBuffer } from "@/lib/authored-student";
-import { normalizeNumericUnits, type GradeEvaluation } from "@/lib/authored-grading-contracts";
+import { type GradeEvaluation } from "@/lib/authored-grading-contracts";
+import { canonicalUnit, compareNumericUnits, isListedUnit, NUMERIC_UNITS } from "@/lib/numeric-units";
 import { authoredKeySchema, hasAuthoredStatement, publishableDraftSchema } from "@/lib/problem-authoring";
 import { draftPayload, moveItem, setPartAnswerMode, type EditorBlock, type EditorDraft } from "@/lib/problem-authoring-editor";
 import { codeOfIssue, type IssueCode } from "@/lib/problem-authoring-codes";
@@ -38,16 +39,10 @@ export const RIGHTS_TEXT =
 export const DEFAULT_ABS_TOL = 1e-9;
 export const DEFAULT_REL_TOL = 0.01;
 
-/**
- * The unit labels the authored-problem checker knows. A copy of the list in lib/authored-numeric-grading.ts
- * (that file is server only). tests/simple-model.test.ts checks every entry against the real checker.
- */
-export const UNITS = [
-  "m", "cm", "mm", "km", "s", "ms", "kg", "g", "A", "K", "mol", "cd", "rad", "sr", "Hz", "N", "Pa", "J", "W", "C",
-  "V", "F", "Ω", "S", "Wb", "T", "H", "lm", "lx", "Bq", "Gy", "Sv", "kat", "m/s", "m/s^2", "m^2", "m^3", "kg/m^3",
-] as const;
+/** The unit labels the authored-problem checker knows. The list and the unit rule are lib/numeric-units.ts, shared with the server. */
+export const UNITS = NUMERIC_UNITS;
 const unitSet = new Set<string>(["", ...UNITS]);
-export const knownUnit = (units: string) => unitSet.has(normalizeNumericUnits(units));
+export const knownUnit = isListedUnit;
 
 const nameShape = /^[a-zA-Z][a-zA-Z0-9_]{0,31}$/;
 
@@ -850,9 +845,14 @@ export function movePart(d: EditorDraft, partId: string, delta: -1 | 1) {
   const plan = planMove(d, partId, delta);
   if (plan) plan.section.parts = plan.parts;
 }
-/** Not a publish rule: a unit that is not in the list is a custom unit, which students must type exactly as the key spells it. */
+/** Not a publish rule: a unit that is not in the list is a custom unit. Students type it with the same capitals, spelled any way lib/numeric-units.ts reads as the same unit. */
 export function unitHint(key: Key): string {
-  return key?.kind === "numeric" && !knownUnit(key.units) ? `Custom unit. Students must type "${key.units.trim()}" exactly like this, with the same capitals.` : "";
+  if (key?.kind !== "numeric" || knownUnit(key.units)) return "";
+  const label = key.units.trim();
+  // A unit the shared rule can read also matches the same unit spelled another way, so the hint says so.
+  return canonicalUnit(label) !== null && /[\s*·⋅/^⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺()]/.test(label)
+    ? `Custom unit. Students must type "${label}" with the same capitals. Spaces and how powers are written can differ.`
+    : `Custom unit. Students must type "${label}" exactly like this, with the same capitals.`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1084,12 +1084,8 @@ function atMost(a: Dyadic, b: Dyadic) {
 type Evaluation = { status: Verdict; reason: string };
 /** The numeric rule of lib/authored-numeric-grading.ts, exact over binary64 values. Parity is tested. */
 export function checkNumberLikeStudent(answer: { value: number; units: string }, key: Extract<NonNullable<Key>, { kind: "numeric" }>): Evaluation {
-  const expectedUnits = normalizeNumericUnits(key.units);
-  const actualUnits = normalizeNumericUnits(answer.units);
-  // A custom unit, one the list does not have, matches only the same label, capitals included.
-  if (!unitSet.has(expectedUnits)) { if (actualUnits !== expectedUnits) return { status: "needs-review", reason: "units-mismatch" }; }
-  else if (!unitSet.has(actualUnits)) return { status: "needs-review", reason: "units-unsupported" };
-  else if (expectedUnits !== actualUnits) return { status: "needs-review", reason: "units-mismatch" };
+  const units = compareNumericUnits(key.units, answer.units);
+  if (!units.ok) return { status: "needs-review", reason: units.reason };
   const value = typeof key.value === "number" ? key.value : Number(key.value);
   const expected = dyadic(value);
   const relative = dyadic(Number(key.relTol));
