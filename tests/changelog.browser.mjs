@@ -108,7 +108,7 @@ const scenarios = {
   },
   async "where it stays away"() {
     const { context } = await open({ keys: returning });
-    await Promise.all(["/dashboard/problems/arena-a-lamp-under-a-raft", "/dashboard/author", "/sign-in", "/sign-up", "/settings", "/guides", "/dashboard?view=contests"].map(async (path) => {
+    await Promise.all(["/dashboard/problems/arena-a-lamp-under-a-raft", "/dashboard/author", "/sign-in", "/sign-up", "/settings", "/guides", "/contests", "/rankings"].map(async (path) => {
       const page = await context.newPage();
       ok(await quiet(page, path), `${path}: stays away`);
       ok(await seen(page) === null, `${path}: still unseen`);

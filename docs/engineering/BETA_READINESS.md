@@ -1,3 +1,12 @@
+## One navigation, PR 3 of 10: Contests and Rankings have their own pages (30 December 2026)
+
+- **Why.** Contests, Rankings and the getting started guide were views inside `/dashboard`, picked by a parameter. The new menu needs one address per page.
+- **Change.** New pages `/contests` and `/rankings` with the same content as before. The old views send people there with a temporary redirect (307) and keep every other parameter. The old guide view goes to `/learn/how-to-use-physcratic`, which covers the same ground in more detail, and its component is gone. The menu, the Lobby contest card, the rating card and the contest pages link to the new addresses.
+- **What stays.** One contest and Manage contests keep their addresses under `/dashboard/contests`. Both new pages still say Coming soon.
+- **SEO.** Both pages are noindex like the old views, have their own canonical and stay out of the sitemap and llms.txt. They can be indexed once they show contests and results.
+- **Security policy.** Both pages are prerendered, so `scripts/csp/policy-artifact.mjs` lists them with the other prerendered pages. `lib/security` is unchanged. No schema, migration, flag or pinned file changes.
+- **Tests.** `lib/dashboard-route.test.ts` covers the redirects. `tests/public-library.browser.mjs` opens the old addresses, checks the 307, the menu mark, canonical and noindex, and that eight pages have no link to an old view. The sweep opens both pages signed in too.
+RESULTS
 ## One navigation, PR 2 of 10: one problem list (29 December 2026)
 
 - **Why.** The same list had two addresses, `/problems` for guests and `/dashboard?view=problems` for signed-in people, with different titles and different ways to open an archive problem.

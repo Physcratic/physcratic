@@ -155,7 +155,7 @@ const stages = [
   ["contests", async (page) => {
     // The Contests page shows the "Published contests" card with a "Coming soon" empty state (#361). It lists nothing from /api/dashboard.
     await page.route("**/api/auth/get-session*", (route) => route.fulfill({ json: null }));
-    await page.goto(`${origin}/dashboard?view=contests`);
+    await page.goto(`${origin}/contests`);
     await page.getByRole("region", { name: "Published contests" }).locator('[data-slot="empty-title"]').getByText("Coming soon", { exact: true }).waitFor();
   }],
 ];
@@ -222,6 +222,8 @@ if (sessionCookie) {
     ["signed in: submissions", async (page) => { await page.goto(`${origin}/dashboard/submissions`, { waitUntil: "domcontentloaded" }); await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 20000 }); await page.waitForTimeout(1500); }],
     ["signed in: problem list", async (page) => { await page.goto(`${origin}/problems`, { waitUntil: "networkidle" }); await page.getByLabel("Find a problem", { exact: true }).waitFor(); await page.locator("#arena-results [data-problem-card]").first().waitFor({ timeout: 20000 }); }],
     ["signed in: problem list, archive tab", async (page) => { await page.goto(`${origin}/problems?collection=catalog`, { waitUntil: "networkidle" }); await page.locator("#catalog-results [data-problem-card]").first().waitFor({ timeout: 20000 }); }],
+    ["signed in: contests", async (page) => { await page.goto(`${origin}/contests`, { waitUntil: "networkidle" }); await page.getByRole("heading", { level: 1, name: "Contests", exact: true }).waitFor(); }],
+    ["signed in: rankings", async (page) => { await page.goto(`${origin}/rankings`, { waitUntil: "networkidle" }); await page.getByRole("heading", { level: 1, name: "Rankings", exact: true }).waitFor(); }],
     ["signed in: settings", async (page) => { await page.goto(`${origin}/settings`, { waitUntil: "networkidle" }); }],
   );
   // INCLUDE_ADMIN=1 adds the admin pages. They stay behind their flags and belong to the moderation work, so they are

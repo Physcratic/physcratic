@@ -155,7 +155,7 @@ try {
     await context.close();
   }
 
-  // One list. The old dashboard address opens it with every parameter kept, and nothing links to the old address any more.
+  // One address per page. The old dashboard views open it with every parameter kept, and nothing links to the old address any more.
   {
     const { context, page } = await contextFor(1440);
     for (const [from, to] of [
@@ -163,20 +163,32 @@ try {
       ["/dashboard?view=problems&collection=catalog&page=3", "/problems?collection=catalog&page=3"],
       ["/dashboard?view=problems&topic=Modern%20physics&q=clock#results", "/problems?topic=Modern+physics&q=clock#results"],
       ["/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1", "/problems?collection=pilot&exercise=ipho-2025-t1"],
+      ["/dashboard?view=contests", "/contests"],
+      ["/dashboard?utm_source=x&view=rankings", "/rankings?utm_source=x"],
+      ["/dashboard?view=guide", "/learn/how-to-use-physcratic"],
       ["/dashboard/problems/incline", "/problems?collection=arena"],
     ]) {
       await page.goto(origin + from);
       ok(page.url() === origin + to, `${from} opens ${to} (${page.url()})`);
       ok(await page.locator("h1").count() === 1, `${to}: one h1`);
     }
-    const old = await context.request.get(`${origin}/dashboard?view=problems`, { maxRedirects: 0 });
-    ok(old.status() === 307, `the old address answers with 307 (${old.status()})`);
-    for (const path of ["/", "/problems", "/dashboard", "/dashboard?view=contests", "/dashboard?view=guide", "/dashboard/problems/arena-cat-on-a-plank", "/no-such-page", "/learn/how-to-use-physcratic"]) {
-      await page.goto(origin + path);
-      ok(await page.locator('a[href*="view=problems"]').count() === 0, `${path}: no link to the old list address`);
+    for (const view of ["problems", "contests", "rankings", "guide"]) {
+      const old = await context.request.get(`${origin}/dashboard?view=${view}`, { maxRedirects: 0 });
+      ok(old.status() === 307, `the old ${view} address answers with 307 (${old.status()})`);
     }
-    await page.goto(origin + "/dashboard?view=contests");
+    for (const path of ["/", "/problems", "/dashboard", "/contests", "/rankings", "/dashboard/problems/arena-cat-on-a-plank", "/no-such-page", "/learn/how-to-use-physcratic"]) {
+      await page.goto(origin + path);
+      ok(await page.locator('a[href*="/dashboard?view="]').count() === 0, `${path}: no link to an old address`);
+    }
     const main = page.getByRole("navigation", { name: "Main navigation" });
+    for (const name of ["Rankings", "Contests"]) {
+      await main.getByRole("link", { name, exact: true }).click();
+      await page.waitForURL(`${origin}/${name.toLowerCase()}`);
+      await page.getByRole("heading", { level: 1, name, exact: true }).waitFor();
+      ok(await main.locator('[aria-current="page"]').innerText() === name, `the menu marks only ${name} as the current page`);
+      ok(await page.locator('meta[name="robots"]').getAttribute("content") === "noindex, follow", `${name} is not indexed`);
+      ok(await page.locator('link[rel="canonical"]').getAttribute("href") === `https://physcratic.com/${name.toLowerCase()}`, `${name}: canonical`);
+    }
     await main.getByRole("link", { name: "Problems", exact: true }).click();
     await page.waitForURL(origin + "/problems");
     ok(await main.getByRole("link", { name: "Problems", exact: true }).getAttribute("aria-current") === "page", "the menu marks Problems as the current page");

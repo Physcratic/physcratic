@@ -160,11 +160,7 @@
       },
       {
         "name": "rankings",
-        "path": "/dashboard?view=rankings"
-      },
-      {
-        "name": "learning guide view",
-        "path": "/dashboard?view=guide"
+        "path": "/rankings"
       },
       {
         "name": "coaching",

@@ -80,7 +80,7 @@ function FeaturedContest() {
       </CardContent>
       <CardFooter>
         <Button asChild variant="outline">
-          <Link href="/dashboard?view=contests">
+          <Link href="/contests">
             View contests
             <ArrowRight data-icon="inline-end" />
           </Link>
