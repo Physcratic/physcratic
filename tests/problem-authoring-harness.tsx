@@ -15,7 +15,7 @@ createRoot(document.getElementById("root")!).render(
         problemId={problemId}
         viewer={document.cookie.includes("viewer=guest") ? {state: "guest"} : { state: "verified", id: "workflow-student" }}
       />
-    ) : location.pathname === "/dashboard" ? (
+    ) : location.pathname === "/problems" ? (
       <SearchParamsContext.Provider
         value={new URLSearchParams(location.search)}
       >
