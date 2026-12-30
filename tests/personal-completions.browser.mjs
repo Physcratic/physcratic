@@ -144,7 +144,7 @@ try {
     assert.equal(disabled.status(), 503);
     assert.equal((await pool.query("SELECT to_regclass('personal_problem_completion') AS table")).rows[0].table, null);
     const publicPage = page.waitForResponse(r => new URL(r.url()).pathname === "/api/arena/collection");
-    await page.goto(origin + "/dashboard?view=problems");
+    await page.goto(origin + "/problems");
     const legacy = await publicPage;
     assert.equal(legacy.request().headers()["x-community-account"], undefined);
     assert.equal((await legacy.json()).personalization, undefined);

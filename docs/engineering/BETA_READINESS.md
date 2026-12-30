@@ -1,3 +1,13 @@
+## One navigation, PR 2 of 10: one problem list (29 December 2026)
+
+- **Why.** The same list had two addresses, `/problems` for guests and `/dashboard?view=problems` for signed-in people, with different titles and different ways to open an archive problem.
+- **Change.** Everyone uses `/problems`. The old address sends people there with a temporary redirect (307) and keeps every parameter, so saved links with a topic, a filter, a page or a guided exercise still work. Every link on the site points at `/problems`, except one in Settings, which is a pinned file and waits for its own PR. The redirect covers it until then. Links to the retired quick practice problems go straight to `/problems?collection=arena`.
+- **What signed-in people notice.** The page is called Problem library and has the short introduction. An archive problem opens on its own page instead of inside the list. A menu topic opens the list with that topic on, and the menu marks Problems instead of the topic.
+- **SEO.** `/problems` keeps its address, canonical and content. The old address was already noindex and now redirects. The sitemap does not change.
+- **Unchanged.** All problems on archive problems still goes to the year page. No schema, migration, flag or pinned file changes.
+- **Tests.** `lib/dashboard-route.test.ts` covers the redirect. `tests/public-library.browser.mjs` opens the old addresses, checks the 307 and checks that eight pages have no link to the old address. The sweep now also opens the list signed in, and its heading check counts headings that are only hidden from sight.
+- **Checked locally.** Typecheck, lint, server tests (2128 pass), UI tests (623 pass), builds, the four enforced manifests, `home-session.live` with the library and topic suites, personal completions with real sessions, the suites of the UI regressions workflow this change can reach, both CSP suites in Chromium, and the sweep with `SWEEP=1`, signed in and guest, light and dark, 0 failures.
+- **Not checked.** Real phones, and Firefox and WebKit, which only CI runs. Three suites that CI does not run stop at older gaps, not at this change: `problem-library` at a retired page, `dashboard-loading` at the phone Tag field, which moved into the filter sheet, and `legacy-practice` at an answer check that fails the same way without this change.
 ## Private practice badges (29 December 2026)
 
 - **Why.** The owner asked for practice badges tied to practice points, private for now. Showing them on a public profile needs migration 0036, which waits until after the account deletion 0029 install (see PRODUCT_DECISIONS).

@@ -12,7 +12,7 @@ test("library URL restores every public filter and guided exercise", () => {
 });
 
 test("filter updates retain either entry route, unrelated parameters and hash", () => {
-  for (const path of ["/problems", "/dashboard?view=problems"]) {
+  for (const path of ["/problems"]) {
     const url = new URL(path, "https://physcratic.com");
     url.searchParams.set("topic", "Mechanics");
     url.hash = "results";
@@ -50,7 +50,7 @@ test("the list page is kept in the URL and page 1 has a clean URL", () => {
   assert.equal(parseLibraryFilters(new URLSearchParams("page=3")).page, 3);
   for (const bad of ["0", "-2", "1.5", "abc", "01", "1000", ""]) assert.equal(parseLibraryPage(bad), 1, bad);
   assert.equal(parseLibraryPage(null), 1);
-  for (const path of ["/problems", "/dashboard?view=problems"]) {
+  for (const path of ["/problems"]) {
     const base = new URL(path, "https://physcratic.com");
     base.searchParams.set("q", "clock");
     base.searchParams.set("difficulty", "advanced");
@@ -80,8 +80,8 @@ test("opening and closing a guided exercise keeps the list page, and a tab chang
 });
 
 test("the header's search request is read once and leaves the filters alone", () => {
-  assert.equal(wantsSearchFocus(new URLSearchParams("view=problems&search=1")), true);
+  assert.equal(wantsSearchFocus(new URLSearchParams("collection=arena&search=1")), true);
   for (const other of ["", "search=0", "search=", "q=1"]) assert.equal(wantsSearchFocus(new URLSearchParams(other)), false, other);
-  assert.equal(withoutSearchRequest("https://physcratic.com/dashboard?view=problems&search=1"), "/dashboard?view=problems");
+  assert.equal(withoutSearchRequest("https://physcratic.com/problems?search=1"), "/problems");
   assert.equal(withoutSearchRequest("https://physcratic.com/problems?search=1&tag=Waves&page=2#results"), "/problems?tag=Waves&page=2#results");
 });

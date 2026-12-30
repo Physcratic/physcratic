@@ -29,6 +29,21 @@ export function parseDashboardParams(params: DashboardParams): ParsedDashboard {
   return { view, topic, query };
 }
 
+/**
+ * The problem list has one address, /problems. The old dashboard view sends people there with every other parameter kept,
+ * so a saved link with a topic, a filter, a page or a guided exercise still opens the same list.
+ */
+export function problemListRedirect(params: DashboardParams): string | undefined {
+  if (parseDashboardParams(params).view !== "problems") return undefined;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (key === "view" || value === undefined) continue;
+    for (const item of Array.isArray(value) ? value : [value]) search.append(key, item);
+  }
+  const query = search.toString();
+  return query ? `/problems?${query}` : "/problems";
+}
+
 const VIEW_COPY: Record<Exclude<View, "overview">, [string, string]> = {
   problems: [
     "Physics Olympiad problems",

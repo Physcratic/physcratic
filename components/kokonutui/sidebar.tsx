@@ -93,7 +93,7 @@ export default function Sidebar({
               return (
                 <Link
                   key={itemView}
-                  href={itemView === "overview" ? "/" : `/dashboard?view=${itemView}`}
+                  href={itemView === "overview" ? "/" : itemView === "problems" ? "/problems" : `/dashboard?view=${itemView}`}
                   onClick={() => setMobileOpen(false)}
                   aria-current={active ? "page" : undefined}
                   data-tour={itemView === "problems" ? "nav-problems" : undefined}
@@ -134,7 +134,7 @@ export default function Sidebar({
             {topics.map(({ name, icon: Icon }) => (
               <Link
                 key={name}
-                href={`/dashboard?view=problems&topic=${encodeURIComponent(name)}`}
+                href={`/problems?topic=${encodeURIComponent(name)}`}
                 onClick={() => setMobileOpen(false)}
                 aria-current={topic === name ? "page" : undefined}
                 className={cn(
@@ -156,7 +156,7 @@ export default function Sidebar({
           </h2>
           <div className="flex flex-col gap-1">
             <Link
-              href="/dashboard?view=problems&search=1"
+              href="/problems?search=1"
               onClick={(event) => {
                 searching.current = true;
                 // On the library itself the box is already there, so its filters and page stay as they are.
