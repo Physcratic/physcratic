@@ -20,6 +20,17 @@ export type Release = {
 
 export const releases: Release[] = [
   {
+    id: "2026-12-29",
+    date: "29/12/2026",
+    title: "volume 2 is here 📚",
+    intro: "Quick one before the new year:",
+    items: [
+      "**Volume 2 of Physcratic Physics Guides, Mechanics I** is out now, free PDF like always ✨ Kinematics, Newton's laws, strings and pulleys, energy, collisions and rolling, with problems and solutions in every chapter. Grab it at [physcratic.com/guides/mechanics-i](/guides/mechanics-i).",
+      "The series is **nine volumes** now. Mechanics got split in two, and **Mechanics II** is already in review.",
+    ],
+    outro: "If anything reads weird or a solution looks off, tell us through the Feedback link. **Happy problem solving!**",
+  },
+  {
     id: "2026-12-25",
     date: "25/12/2026",
     title: "waddup problem solvers 😎",

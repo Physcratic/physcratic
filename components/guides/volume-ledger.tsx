@@ -38,7 +38,7 @@ function VolumeRow({ edition, heading: Title, download }: { edition: GuideEditio
         </Title>
         <p className="max-w-prose text-sm text-muted-foreground">{edition.topics}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <StatusLabel status={edition.status} />
+          <StatusLabel edition={edition} />
           {available && (
             <span className="text-sm text-muted-foreground">
               {edition.version}, {edition.pages} pages, {formatBytes(edition.bytes)}
