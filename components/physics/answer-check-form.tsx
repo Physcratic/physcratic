@@ -172,7 +172,7 @@ export function AnswerCheckForm({ parts, answers, onAnswerChange, check, results
           {part.kind === "numeric"
             ? <>
               <div className="flex min-w-0 items-center gap-2">
-                <Input id={id} className="h-11 min-w-0 flex-1" inputMode="decimal" value={answers[part.id] ?? ""} maxLength={limit} autoComplete="off" spellCheck={false} disabled={off} placeholder="Number" aria-invalid={invalid} aria-describedby={`${id}-help ${id}-result${describedBy}`} onChange={(event) => onAnswerChange(part.id, event.target.value)} />
+                <Input id={id} className="h-11 min-w-0 flex-1 md:text-base" inputMode="decimal" value={answers[part.id] ?? ""} maxLength={limit} autoComplete="off" spellCheck={false} disabled={off} placeholder="Number" aria-invalid={invalid} aria-describedby={`${id}-help ${id}-result${describedBy}`} onChange={(event) => onAnswerChange(part.id, event.target.value)} />
                 {/* A long unit wraps beside the box instead of pushing the page sideways. The box keeps at least 60% of the row. */}
                 {part.unit && <span aria-hidden="true" className="min-w-0 max-w-[40%] break-words text-sm text-muted-foreground">{displayUnit(part.unit)}</span>}
               </div>

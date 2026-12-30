@@ -274,6 +274,7 @@ export async function runStudioStepsBrowser({ browser, origin, pool, AxeBuilder 
     assert.ok(Math.abs(parseFloat(cover.padding) - cover.bar) < 1, `${tag}: the scroll padding is the bar's height ${JSON.stringify(cover)}`);
     await page.keyboard.type("12");
     await part.getByLabel("Unit (optional)").fill("N");
+    await part.getByLabel("Unit (optional)").press("Escape");
     await page.getByText("All changes saved").first().waitFor();
     assert.equal(await barStatus(page), "3 things left", `${tag}: the answer is in`);
 

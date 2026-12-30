@@ -37,6 +37,7 @@ import { AnswerCheckForm, type AnswerFieldOptions } from "@/components/physics/a
 import { Input } from "@/components/ui/input";
 import { FieldDescription, FieldLabel } from "@/components/ui/field";
 import { InlineMath } from "@/components/physics/inline-math";
+import { studentUnitHint } from "@/lib/unit-entry";
 import { answerLimits, answerPart, answerableParts, bufferText, manualNote, savedResults, summaryOffersTryAgain, unitsLimit, withText } from "@/lib/authored-answer-form";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/authoring/editor-fields";
@@ -732,7 +733,7 @@ function PrivateWorkspace({
                     focusableCheckHeading
                     workedSolution={workedSolution}
                     showCheckIntro={false}
-                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next), manualNote(checkPart.help, workedSolution))}
+                    fieldOptions={(_, fieldId) => fieldOptions(buffer, fieldId, state.busy || Boolean(receipt) || pendingHere || state.rawRecovery !== null, (next) => session.edit(revision.id, part.id, next), manualNote(checkPart.help, workedSolution), partInfo?.unit ?? "")}
                     notices={receipt && verdict && (
                       <div ref={resultRef} tabIndex={-1} role="status" className="focus:outline-none">
                         <p className="break-words text-sm text-muted-foreground">
@@ -809,8 +810,10 @@ function attemptRecord(a: AuthoredAttempt) {
   return `${a.solutionEvidence ? "" : a.assisted ? "Assisted (server record). " : "Unassisted (server record). "}Submitted answer: ${answerText(a.answer)}`;
 }
 /** Input limits match the stored buffer. A numeric part adds its Units box and an expression its draft error. */
-function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onChange: (next: AnswerBuffer) => void, note: string): AnswerFieldOptions {
+function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onChange: (next: AnswerBuffer) => void, note: string, unit: string): AnswerFieldOptions {
   const maxLength = answerLimits[buffer.kind];
+  // The public unit is empty when the part has none and when the author hid it. Both show no hint.
+  const unitHint = studentUnitHint(unit);
   if (buffer.kind === "numeric")
     return {
       maxLength,
@@ -819,8 +822,9 @@ function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onCha
       after: (
         <div className="flex flex-col gap-2">
           <FieldLabel htmlFor={`${fieldId}-units`}>Units</FieldLabel>
-          <Input id={`${fieldId}-units`} className="h-11 min-w-0" value={buffer.units} maxLength={unitsLimit} autoComplete="off" spellCheck={false} disabled={off} aria-describedby={`${fieldId}-units-help`} onChange={(e) => onChange({ ...buffer, units: e.target.value })} />
-          <FieldDescription id={`${fieldId}-units-help`}>Empty if dimensionless</FieldDescription>
+          {/* The same height and 16px text as the number box. No capitals or corrections from a phone keyboard, since the unit is matched exactly. */}
+          <Input id={`${fieldId}-units`} className="h-11 min-w-0 md:text-base" value={buffer.units} maxLength={unitsLimit} inputMode="text" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="done" disabled={off} aria-describedby={unitHint ? `${fieldId}-units-help` : undefined} onChange={(e) => onChange({ ...buffer, units: e.target.value })} />
+          {unitHint && <FieldDescription id={`${fieldId}-units-help`}>{unitHint.listed ? <>Type the unit exactly as <span className="font-medium text-foreground">{unitHint.spelling}</span></> : <>Custom unit. Type it exactly as <span className="font-medium text-foreground">{unitHint.spelling}</span>, capitals included</>}</FieldDescription>}
         </div>
       ),
     };

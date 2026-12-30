@@ -16,6 +16,8 @@ import { MediaImage } from "./media-controls";
 import { BlockOrder } from "./block-order";
 import { useImageUpload } from "./image-upload";
 import { RichMathText } from "./rich-math-text";
+import { UnitCombobox } from "./unit-combobox";
+import { prettyUnit, studioUnitHint } from "@/lib/unit-entry";
 import { MediaAttachments, SolutionPdfField } from "./media-controls";
 import { PROBLEM_OPTIONS_ERROR_ID, ProblemMoreOptions, SIMPLE_TEXT_SCOPE } from "./simple-more-options";
 import { BlocksEditor } from "./editor-fields";
@@ -26,7 +28,6 @@ import { STEP_NAMES, STUDIO_STEPS, fieldStep, leftToPublish, type StudioStep } f
 import {
   ADAPTED_RIGHTS_TEXT,
   RIGHTS_TEXT,
-  UNITS,
   setQuestionBlocks,
   setSolutionBlocks,
   withFirstCaption,
@@ -86,7 +87,6 @@ import {
   hasSolutionPdf,
   describeTestResult,
   testAnswer,
-  unitHint,
   type Key,
 } from "./simple-model";
 
@@ -94,6 +94,20 @@ export const TITLE_PLACEHOLDER = "e.g. Bending Beams";
 
 const labelClass = "block text-lg font-semibold leading-snug";
 const fieldClass = `${inputClass} min-h-12 border-2 text-base focus-visible:border-ring`;
+
+/** Under the unit box: how the unit reads in print, next to the exact spelling in the box, and what students must type. */
+function UnitSummary({ id, units }: { id: string; units: string }) {
+  const label = units.trim();
+  const hint = studioUnitHint(label);
+  if (!hint) return null;
+  const pretty = prettyUnit(label);
+  return (
+    <div id={id} className="space-y-1 text-base" data-unit-summary="">
+      {pretty !== label && <p>Reads as <span className="font-medium">{pretty}</span></p>}
+      <p className="text-muted-foreground">{hint}</p>
+    </div>
+  );
+}
 
 function ErrorLine({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -992,23 +1006,18 @@ function PartEditor({
         {read.kind === "number" && key?.kind === "numeric" && (
           <div className="space-y-2 pt-1">
             <label htmlFor={`${base}-u`} className={labelClass}>Unit (optional)</label>
-            <input
+            <UnitCombobox
               id={`${base}-u`}
-              data-simple-field={`u:${partId}`}
-              list={`${base}-units`}
-              className={`${fieldClass} sm:max-w-56`}
-              placeholder="e.g. m/s^2"
-              maxLength={80}
-              autoComplete="off"
+              dataField={`u:${partId}`}
+              className="sm:max-w-72"
               value={key.units}
-              aria-invalid={unitIssue ? true : undefined}
-              aria-describedby={unitIssue ? `${base}-u-error` : undefined}
+              invalid={!!unitIssue}
+              describedBy={unitIssue ? `${base}-u-error` : key.units.trim() ? `${base}-u-hint` : undefined}
               onBlur={() => touch(`units:${partId}`)}
-              onChange={(e) => edit((d) => setUnits(d, partId, e.target.value))}
+              onChange={(units) => edit((d) => setUnits(d, partId, units))}
             />
-            <datalist id={`${base}-units`}>{UNITS.map((u) => <option key={u} value={u} />)}</datalist>
             {unitIssue && <ErrorLine id={`${base}-u-error`}>{unitIssue}</ErrorLine>}
-            {!unitIssue && unitHint(key) && <p className="text-base text-muted-foreground">{unitHint(key)}</p>}
+            {!unitIssue && <UnitSummary id={`${base}-u-hint`} units={key.units} />}
             {key.units.trim() !== "" && (
               <label className="flex min-h-11 items-center gap-3 text-base">
                 <input type="checkbox" className="size-5" checked={key.hideUnit === true} onChange={(e) => edit((d) => setHideUnit(d, partId, e.target.checked))} />

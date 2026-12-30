@@ -53,7 +53,7 @@ export async function runPdfStudioBrowser({browser,origin,pool,storage,setFail})
   const first=page.getByRole('region',{name:/^(Question and answer|Part a)$/,exact:true});
   // Phase 9a: no explain button, a new part is an expression, and the choice is in the answer type list.
   assert.equal(await page.getByRole('button',{name:'Students explain, no automatic check'}).count(),0);assert.equal(await first.getByLabel('Answer type',{exact:true}).inputValue(),'expression');
-  await typeAnswer(page,first,'2');await first.getByLabel('Unit (optional)',{exact:true}).fill('m');await openOptions(first,'More options');await first.getByLabel('Relative tolerance',{exact:true}).fill('0');
+  await typeAnswer(page,first,'2');await first.getByLabel('Unit (optional)',{exact:true}).fill('m');await first.getByLabel('Unit (optional)',{exact:true}).press('Escape');await openOptions(first,'More options');await first.getByLabel('Relative tolerance',{exact:true}).fill('0');
   await page.getByRole('button',{name:'Add part b',exact:true}).click();const second=page.getByRole('region',{name:'Part b',exact:true});
   await typeAnswer(page,second,'x+x');
   await page.getByRole('button',{name:'Add part c',exact:true}).click();await page.getByRole('button',{name:'Add part d',exact:true}).click();await page.getByRole('button',{name:'Remove part d',exact:true}).click();
