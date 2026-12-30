@@ -148,6 +148,9 @@ export function MathAnswerField({
         element.id = id;
         element.setAttribute("aria-labelledby", labelId);
         element.mathVirtualKeyboardPolicy = "manual";
+        // Like Desmos: after ^ or _ everything typed stays in the exponent or subscript until the right arrow, a click or Tab.
+        // MathLive's smart superscript would leave after one digit, so x^23 became x^{2}3.
+        element.smartSuperscript = false;
         element.className =
           "block w-full min-h-11 rounded-md border border-input bg-background px-3 py-1 text-lg text-foreground shadow-none focus-within:outline-none focus-within:ring-2 focus-within:ring-ring aria-[invalid=true]:border-destructive [&::part(virtual-keyboard-toggle)]:hidden [&::part(menu-toggle)]:hidden";
         element.addEventListener("input", () => {
