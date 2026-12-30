@@ -7,6 +7,7 @@ import { accountErrorMessage, EMAIL_NOT_READY_MESSAGE } from "@/lib/account-mess
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingLines } from "@/components/loading-lines";
+import { PracticeBadgesSlot } from "@/components/practice-points/practice-badges";
 import { actionRow, fieldClass, inputClass, labelClass, SaveFeedback as Feedback, SectionHeader, settingsCard as sectionClass, SettingsNotice } from "./settings-section";
 
 export function EmailNotReady() {
@@ -100,7 +101,18 @@ export function PasswordSection({ email, hasPassword, emailReady }: { email: str
   </section>;
 }
 
-export function AccountSecurity({ email, emailReady = true }: { email: string; emailReady?: boolean }) {
+/**
+ * Sign-in details, then the private practice badges card. The card sits here because Settings renders this section
+ * only for a signed-in account, and the Settings layout file is pinned. The card shows only when the page turns it on.
+ */
+export function AccountSecurity(props: { email: string; emailReady?: boolean }) {
+  return <>
+    <SignInDetails {...props} />
+    <PracticeBadgesSlot />
+  </>;
+}
+
+function SignInDetails({ email, emailReady = true }: { email: string; emailReady?: boolean }) {
   const [hasPassword, setHasPassword] = useState<boolean | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {

@@ -60,7 +60,7 @@ export async function practicePointsDatabase(url: string) {
 }
 
 /** Publishes a synthetic community problem with checked numeric parts and returns its ids. */
-export async function publishAuthored(setup: Pool, owner: string, options: { rating?: string; parts?: number; problemId?: string; number?: number } = {}) {
+export async function publishAuthored(setup: Pool, owner: string, options: { rating?: string; parts?: number; problemId?: string; number?: number; topicTags?: string[] } = {}) {
   const problemId = options.problemId ?? randomUUID(), revisionId = randomUUID();
   const parts = Array.from({ length: options.parts ?? 1 }, () => randomUUID());
   const client = await setup.connect();
@@ -73,6 +73,7 @@ export async function publishAuthored(setup: Pool, owner: string, options: { rat
     }
     await client.query("INSERT INTO authored_revision(id,problem_id,number,content) VALUES($1,$2,$3,$4)", [revisionId, problemId, options.number ?? 1, {
       title: "Synthetic motion", ...(options.rating !== undefined && { estimatedDifficulty: options.rating }),
+      ...(options.topicTags && { topicTags: options.topicTags }),
       sections: [{ parts: parts.map(id => ({ id, answerMode: "numeric" })) }],
     }]);
     await client.query("UPDATE authored_problem SET state='published',published_revision_id=$1 WHERE id=$2", [revisionId, problemId]);
