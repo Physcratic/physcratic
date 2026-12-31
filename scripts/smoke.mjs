@@ -124,28 +124,24 @@ const checks = [
     name: '/',
     async run() {
       const res = await get('/')
-      if (res.status === 200) return '200'
-      if (res.status >= 300 && res.status < 400) {
-        const location = res.headers.get('location') || ''
-        const target = new URL(location, base)
-        if (target.pathname !== '/dashboard') fail(`redirects to ${location}, wanted /dashboard`)
-        const next = await get('/dashboard')
-        expectStatus(next, 200)
-        return `redirects to /dashboard, which answers 200`
-      }
-      return fail(`status ${res.status}, wanted 200 or a redirect to /dashboard`)
-    },
-  },
-  {
-    name: '/dashboard',
-    async run() {
-      const res = await get('/dashboard')
       expectStatus(res, 200)
       const head = headOf(res.text)
       if (!head) fail('no <head> in the HTML')
       const title = titleIn(head)
       if (!title) fail('no <title> inside <head>')
       return `200, title "${title}"`
+    },
+  },
+  {
+    name: '/dashboard',
+    async run() {
+      // The old start page. It goes Home. A deployment from before that change still answers 200.
+      const res = await get('/dashboard')
+      if (res.status === 200) return '200, a deployment from before the redirect'
+      expectStatus(res, 307)
+      const target = new URL(res.headers.get('location') || '', base)
+      if (target.pathname !== '/') fail(`redirects to ${target.pathname}, wanted /`)
+      return '307 to /'
     },
   },
   {

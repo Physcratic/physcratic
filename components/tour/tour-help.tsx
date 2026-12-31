@@ -42,7 +42,7 @@ export function ReplayTours() {
         Replay tours
       </Button>
       <p role="status" className="text-sm leading-6 text-muted-foreground">
-        {done ? "Done. Each tour starts again the next time you open the dashboard or Problem Studio." : ""}
+        {done ? "Done. Each tour starts again the next time you open Home or Problem Studio." : ""}
       </p>
       </div>
     </section>

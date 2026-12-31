@@ -8,7 +8,7 @@ import { topicsWithProblems } from "@/lib/seo/problem-pages";
 const linkClass =
   "inline-flex min-h-11 items-center rounded-md underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** The existing Lobby, with a small server-rendered public discovery header. */
+/** Home for a guest: the same cards as for a member, with a small server-rendered public discovery header. */
 export function HomeLanding() {
   return (
     <Dashboard discovery={

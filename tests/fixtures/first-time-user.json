@@ -163,8 +163,8 @@
         "path": "/settings"
       },
       {
-        "name": "lobby",
-        "path": "/dashboard"
+        "name": "home",
+        "path": "/"
       },
       {
         "name": "rankings",

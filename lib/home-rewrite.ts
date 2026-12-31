@@ -1,6 +1,6 @@
 /**
  * "/" is a prerendered landing page. A request with a Better Auth session cookie is rewritten to /member-home, which
- * looks the session up and renders the Lobby or, for an expired cookie, the same landing page. The names match
+ * looks the session up and renders the member Home or, for an expired cookie, the same landing page. The names match
  * hasSessionCookie in lib/seo/home-audience.ts.
  */
 export const SESSION_COOKIE_NAMES = ["better-auth.session_token", "__Secure-better-auth.session_token"] as const;

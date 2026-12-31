@@ -80,7 +80,7 @@ test("the header has one back link, the home wordmark and no Problem room label"
   assert.match(wordmark, /href="\/"/);
   assert.doesNotMatch(wordmark, /lucide-arrow-left|All problems|back/i, "the wordmark does not read as a back link");
   assert.match(wordmark, /min-h-11/);
-  assert.match(html, /href="\/dashboard#problem-history"[^>]*>Your previous work<\/a>/);
+  assert.match(html, /href="\/#problem-history"[^>]*>Your previous work<\/a>/);
 });
 
 test("the skip link comes first, then the back link, then the wordmark, then the main region", () => {

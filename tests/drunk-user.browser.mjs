@@ -120,8 +120,8 @@ await task("signUp", "Create an account (up to the Create account tap)", async (
   await tap(page.getByRole("button", { name: "Create account" }), "Create account");
 });
 
-await task("publish", "From the dashboard, write a problem and publish it", async ({ page, tap }) => {
-  await page.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+await task("publish", "From Home, write a problem and publish it", async ({ page, tap }) => {
+  await page.goto(`${origin}/`, { waitUntil: "networkidle" });
   const menu = page.getByRole("button", { name: "Menu" });
   await tap(menu, "menu");
   await tap(page.getByRole("link", { name: /^Problem Studio/ }), "Problem Studio");

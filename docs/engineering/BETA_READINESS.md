@@ -1,3 +1,14 @@
+## One navigation, PR 4 of 10: one start page called Home (31 December 2026)
+
+- **Why.** The start page had two addresses, `/` and `/dashboard`, and three names, Lobby, Dashboard and Workspace.
+- **Change.** The start page is `/` and it is called Home. `/dashboard` sends people there with a temporary redirect (307) and keeps every parameter and the part after `#`, so `/dashboard#problem-history` still opens the history card. The old views still go to their own pages. Signing in without a page to return to, and signing out, land on Home. Error pages, the 404 page, the account pages, profiles, the admin pages and the Learn menu link to `/`.
+- **Welcome tour.** It opens by itself on Home for a signed-in person's first visit. A guest starts it with Help. Before, a guest saw it on `/dashboard`.
+- **Installed app.** The app now starts at `/`. Its id stays `/dashboard`, which is what browsers already know it by, so an installed app is not treated as a second one.
+- **SEO.** Title, description, canonical and content of `/` stay, only the heading changes from Lobby to Home. `/dashboard` was noindex and now redirects. The sitemap does not change.
+- **Still on the old address.** Two links in Settings (pinned, waits for its own PR), the Studio back link (PR 9) and the Google sign-in fallback in `lib/auth-google.ts`. The redirect covers all of them. No schema, migration, flag, auth or pinned file changes.
+- **Smoke test.** `scripts/smoke.mjs` accepts the redirect, and also 200 from a deployment made before this change.
+- **Tests.** `tests/home-session.live.mts` signs in through the form and signs out from Home and from another page, on a phone and a desktop width, and checks that the right Home shows each time. It also checks when the tour starts. `tests/public-library.browser.mjs` covers the old addresses and that eight pages do not link to them.
+RESULTS
 ## One navigation, PR 3 of 10: Contests and Rankings have their own pages (30 December 2026)
 
 - **Why.** Contests, Rankings and the getting started guide were views inside `/dashboard`, picked by a parameter. The new menu needs one address per page.

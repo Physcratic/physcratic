@@ -117,7 +117,7 @@ try{
   assert.equal(await page.getByRole('button',{name:/^Show hint/}).count(),0,'no button once every hint is open');
   // The button went away with the last hint, so focus moved to that hint.
   await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-labelledby')&&document.getElementById(document.activeElement.getAttribute('aria-labelledby'))?.textContent==='Hint 2',undefined,{timeout:5000});
-  assert.equal(await page.getByRole('link',{name:'Your previous work',exact:true}).getAttribute('href'),'/dashboard#problem-history');
+  assert.equal(await page.getByRole('link',{name:'Your previous work',exact:true}).getAttribute('href'),'/#problem-history');
   assert.equal(await page.getByText('The public derivation follows conservation of momentum.').count(),0,'solution tab starts closed');
   await page.getByRole('tab',{name:'Problem statement',exact:true}).focus();await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
   await page.getByText('The public derivation follows conservation of momentum.').waitFor();

@@ -1,7 +1,7 @@
 // The What's new pop up, its dot and /changelog, in real Chromium against a local production build with no database.
 //   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 node --import tsx tests/changelog.browser.mjs   (AUTHORING_BROWSER_TOOLS, CHROMIUM_PATH optional)
 // - Who sees it: not on a first visit (nor on its second page), a returning visitor once, a signed-in visitor, nobody with storage blocked.
-// - Where: the Lobby, Learn and the problem lists. Not on a problem, in Studio or on an auth page.
+// - Where: Home, Learn and the problem lists. Not on a problem, in Studio or on an auth page.
 // - Phone sheet and desktop panel: place, focus in and back, Esc, Close, Got it, 44px targets, all text at 4.5 to 1 in seven themes,
 //   light and dark, with axe. - The snow falls, then ends, and is off with reduced motion or Effects Off, and never runs with the Christmas theme's page snow. - The dot, and every release on /changelog.
 // BROWSER_SCREENSHOTS=<folder> saves the sheet and the panel in each theme.
@@ -82,13 +82,16 @@ function measure(selector) {
 const scenarios = {
   async "first visit"() {
     const { context, page } = await open();
-    ok(await quiet(page, "/"), "first visit: nothing on the Lobby");
+    ok(await quiet(page, "/"), "first visit: nothing on Home");
     ok(await quiet(page, "/problems"), "first visit: nothing on its second page");
-    // The Welcome tour starts here and writes its own key. With the tour over, the visit is still the first one.
-    ok(await quiet(page, "/dashboard"), "first visit: nothing while the Welcome tour runs");
+    // The Welcome tour writes its own key. With the tour over, the visit is still the first one. A guest starts it with Help, and it goes on after a reload.
+    await page.goto(`${origin}/`);
+    await page.getByRole("button", { name: /^Help: Welcome to Physcratic/ }).click();
+    await page.locator("[data-tour-card]").waitFor();
+    ok(await quiet(page, "/"), "first visit: nothing while the Welcome tour runs");
     ok(await page.locator("[data-tour-card]").count() === 1, "first visit: the Welcome tour runs");
     await page.keyboard.press("Escape");
-    ok(await quiet(page, "/dashboard"), "first visit: nothing after the tour");
+    ok(await quiet(page, "/"), "first visit: nothing after the tour");
     ok(await seen(page) === null, "first visit: the release is not marked as seen");
     await page.close();
     const later = await context.newPage();
@@ -120,7 +123,7 @@ const scenarios = {
     await robot.context.close();
   },
   async "where it shows, once"() {
-    await Promise.all(["/", "/dashboard", "/dashboard?view=problems", "/learn", "/problems", "/problems/archive", "/problems/topics/mechanics"].map(async (path) => {
+    await Promise.all(["/", "/dashboard?view=problems", "/learn", "/problems", "/problems/archive", "/problems/topics/mechanics"].map(async (path) => {
       const { context, page } = await open({ keys: returning });
       await page.goto(origin + path);
       ok(await shows(page), `${path}: shows`);
@@ -268,7 +271,7 @@ const scenarios = {
     }
   },
   async "one snow layer"() {
-    for (const [name, viewport] of [["sheet", phone], ["panel", desktop]]) for (const path of ["/", "/dashboard", "/learn"]) {
+    for (const [name, viewport] of [["sheet", phone], ["panel", desktop]]) for (const path of ["/", "/learn"]) {
       const { context, page } = await open({ viewport, keys: { ...returning, "physcratic-colour": "christmas" }, reducedMotion: "no-preference" });
       // Counts the layers on screen in every frame, from before the pop up opens until after it has closed.
       await page.addInitScript(() => {

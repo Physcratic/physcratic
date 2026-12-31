@@ -1,6 +1,6 @@
 /**
  * Where the Christmas snow may fall and the lights may twinkle. It is an allow list of calm pages, so nothing moves while a person solves a problem or edits in Studio.
- * The lobby is /dashboard with no view. Any other dashboard view (problems, the guided reader, rankings) and every problem page stay still.
+ * Home was /dashboard with no view, which now redirects. Any other dashboard view (problems, the guided reader, rankings) and every problem page stay still.
  */
 const calmPaths = ["/", "/dashboard", "/changelog"];
 const calmTrees = ["/learn", "/guides"];

@@ -26,13 +26,13 @@ export default function NotFound() {
             Page not found
           </h1>
           <CardDescription>
-            We could not find this page. Check the address, or go to the
-            dashboard.
+            We could not find this page. Check the address, or go to
+            Home.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link href="/dashboard">Go to dashboard</Link>
+            <Link href="/">Go to Home</Link>
           </Button>
           <Button asChild variant="secondary">
             <Link href="/problems">Browse problems</Link>

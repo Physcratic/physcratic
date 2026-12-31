@@ -48,7 +48,7 @@ export type View =
   | "rankings";
 
 export const viewTitles: Record<View, string> = {
-  overview: "Lobby",
+  overview: "Home",
   problems: "Problems",
   contests: "Contests",
   rankings: "Rankings",

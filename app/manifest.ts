@@ -6,7 +6,9 @@ export default function manifest(): MetadataRoute.Manifest {
     name: SITE.name,
     short_name: "Physcratic",
     description: SITE.description,
-    start_url: "/dashboard",
+    start_url: "/",
+    // The first installs had /dashboard as their start page, and a browser knows an installed app by this id. It never changes.
+    id: "/dashboard",
     display: "standalone",
     background_color: "#141416",
     theme_color: "#141416",

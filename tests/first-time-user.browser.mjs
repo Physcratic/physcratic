@@ -81,12 +81,12 @@ try {
     await page.goto(origin + fixtures.library.path);
     await page.getByRole("heading", { level: 1 }).first().waitFor();
     await noSidewaysScroll(page, `library ${tag}`);
-    // MathLive is loaded only where there is an answer box. The library and the lobby have none.
+    // MathLive is loaded only where there is an answer box. The library and Home have none.
     ok(await page.evaluate(() => !customElements.get("math-field")), `MathLive is not loaded on the library (${tag})`);
-    await page.goto(`${origin}/dashboard`);
+    await page.goto(`${origin}/`);
     await page.getByRole("heading", { name: "Random Arena problem" }).waitFor();
     await page.waitForTimeout(1500);
-    ok(await page.evaluate(() => !customElements.get("math-field")), `MathLive is not loaded on the lobby (${tag})`);
+    ok(await page.evaluate(() => !customElements.get("math-field")), `MathLive is not loaded on Home (${tag})`);
     await page.goto(origin + fixtures.library.path);
     await page.getByRole("heading", { level: 1 }).first().waitFor();
     await shot(page, `01-library-${tag}`);

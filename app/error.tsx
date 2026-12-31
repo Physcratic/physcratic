@@ -33,14 +33,14 @@ export default function Error({
             This page could not be shown
           </h1>
           <CardDescription>
-            Try again. If the error keeps happening, go back to the dashboard.
+            Try again. If the error keeps happening, go back to Home.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-3">
             <Button onClick={() => reset()}>Try again</Button>
             <Button asChild variant="secondary">
-              <Link href="/dashboard">Go to dashboard</Link>
+              <Link href="/">Go to Home</Link>
             </Button>
             <FeedbackLink variant="inline" errorRef={error.digest} />
           </div>

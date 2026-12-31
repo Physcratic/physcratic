@@ -64,9 +64,12 @@ test("the Welcome tour covers the places the owner asked for, in order", () => {
 });
 
 
-test("manual Welcome tour supports both lobby URLs without auto-starting on public home", () => {
+test("the Welcome tour lives on Home, and the public home page starts it only when asked", () => {
   const open = tours.welcome.steps.find(step => step.id === "open")!;
-  for (const path of ["/", "/dashboard", "/dashboard/"]) assert.ok(open.path?.test(path), path);
-  assert.ok(!tours.welcome.autoStart.test("/"));
-  assert.ok(tours.welcome.autoStart.test("/dashboard"));
+  for (const pattern of [open.path!, tours.welcome.autoStart]) {
+    assert.ok(pattern.test("/"));
+    for (const path of ["/problems", "/dashboard", "/dashboard/author", "/learn"]) assert.ok(!pattern.test(path), path);
+  }
+  // The guest home page passes a public header. tests/home-session.live.mts checks both sides in a browser.
+  assert.match(readFileSync("components/kokonutui/dashboard.tsx", "utf8"), /welcomeTour=\{!discovery\}/);
 });

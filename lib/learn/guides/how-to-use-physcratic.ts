@@ -14,7 +14,7 @@ export const howToUsePhyscratic: ArticleDraft = {
   body: [
     { type: "heading", level: 2, text: "Find a problem" },
     { type: "paragraph", text: "Choose Problems in the sidebar. The library opens Physcratic Arena, with the Olympiad archive and Guided exercises in the other tabs. Pick a topic with the Topic buttons, or type in Find a problem. Choose Open problem on a card to start." },
-    { type: "paragraph", text: "The dashboard has a Random Arena problem card. It shows a random Arena problem without using your saved attempts or personal completion marks, and Another problem swaps it for a different one. Arena is the default practice collection." },
+    { type: "paragraph", text: "Home has a Random Arena problem card. It shows a random Arena problem without using your saved attempts or personal completion marks, and Another problem swaps it for a different one. Arena is the default practice collection." },
     { type: "siteLink", href: "/problems", label: "Open the problem library" },
     { type: "image", src: `${dir}/library-topic.webp`, alt: "The problem library with the Waves topic button selected and two Physcratic Arena problem cards below the search boxes, Pulses on a Stretched Cord and The Unknown Pipe.", width: 1280, height: 1000, caption: "Pick a topic, then open a card." },
 
@@ -45,7 +45,7 @@ export const howToUsePhyscratic: ArticleDraft = {
     { type: "image", src: `${dir}/arena-parts.webp`, alt: "The Arena problem Mind the Gap with its rating, the Read, Answer, Check and Solution steps, the Problem statement and Worked solution tabs, and answer cards for parts a and b, each marked with its letter.", width: 1280, height: 1000, caption: "An Arena problem with an answer card for each part." },
 
     { type: "heading", level: 2, text: "How practice points work" },
-    { type: "paragraph", text: "The Practice card on the dashboard shows your points and your streak." },
+    { type: "paragraph", text: "The Practice card on Home shows your points and your streak." },
     { type: "list", items: [
       "Solve every checked part of an Arena or community problem to earn points.",
       "Harder problems pay more.",

@@ -1,7 +1,7 @@
 // Where sign-up and sign-in send someone afterwards. The address comes from the page's ?returnTo=, which anyone can write, so only a
 // same-site path is accepted: one slash, then the path. Anything else (another site, a scheme such as javascript:,
 // a backslash, which some browsers read as a slash, or a control character that the URL parser strips) falls back.
-export const returnFallbackPath = "/dashboard";
+export const returnFallbackPath = "/";
 const base = "http://same-site.invalid";
 
 export function safeReturnTo(value: unknown): string {

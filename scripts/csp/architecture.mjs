@@ -77,7 +77,7 @@ try {
         if (data.status === 200) assert.ok(response.headers.get('cache-control').includes('s-maxage'));
         metrics.verifiedStaticDocuments++;
       }
-      for (const route of ['/learn', '/terms', '/dashboard']) {
+      for (const route of ['/learn', '/terms', '/dashboard/submissions']) {
         const samples = []; let cache, previousNonce; let fresh = true;
         const coldStart = performance.now(); await (await fetch(local.origin + route)).text();
         const coldResponseMs = performance.now() - coldStart;
@@ -88,13 +88,13 @@ try {
           samples.push(performance.now() - start); await response.text();
           cache = response.headers.get('cache-control');
           const nonce = response.headers.get('content-security-policy')?.match(/nonce-([^']+)/)?.[1];
-          if (variant === 'hybrid' && route === '/dashboard' && (!nonce || nonce === previousNonce)) fresh = false;
+          if (variant === 'hybrid' && route === '/dashboard/submissions' && (!nonce || nonce === previousNonce)) fresh = false;
           previousNonce = nonce;
         }
         const cpuAfter = await cpu(local.processId); samples.sort((a,b) => a-b);
-        metrics.paths.push({ route, coldResponseMs, warmupRequests: 5, medianTtfbMs: samples[7], p95TtfbMs: samples[14], serverCpuMs: cpuBefore === null ? null : cpuAfter - cpuBefore, cacheControl: cache, freshDashboardNonces: route === '/dashboard' && variant === 'hybrid' ? fresh : null });
-        if (route !== '/dashboard') assert.ok(cache.includes('s-maxage'), 'Public caching must remain');
-        if (variant === 'hybrid' && route === '/dashboard') assert.ok(fresh);
+        metrics.paths.push({ route, coldResponseMs, warmupRequests: 5, medianTtfbMs: samples[7], p95TtfbMs: samples[14], serverCpuMs: cpuBefore === null ? null : cpuAfter - cpuBefore, cacheControl: cache, freshDashboardNonces: route === '/dashboard/submissions' && variant === 'hybrid' ? fresh : null });
+        if (route !== '/dashboard/submissions') assert.ok(cache.includes('s-maxage'), 'Public caching must remain');
+        if (variant === 'hybrid' && route === '/dashboard/submissions') assert.ok(fresh);
       }
       for (const name of browserNames) {
         let browser;
@@ -103,7 +103,7 @@ try {
         try {
           result.browsers.push(...await documentBrowsers({browser,name,local,root:path,artifact,inventory,enforced:variant==='hybrid'}));
           if(fixtureLocal)result.browsers.push(...await documentBrowsers({browser,name,local:fixtureLocal,root:path,artifact,inventory,enforced:true,fixtures:true}));
-          for (const initial of ['/learn?source=synthetic', '/dashboard']) {
+          for (const initial of ['/learn?source=synthetic', '/dashboard/submissions']) {
             const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 1000 } });
             context.setDefaultTimeout(20000);
             await context.route('**/*', route => new URL(route.request().url()).origin === local.origin ? route.continue() : route.abort());
@@ -126,7 +126,7 @@ try {
             }
             const interactionStart = performance.now();
             if (initial.startsWith('/learn')) {
-              // Learn has no Dashboard link on desktop. Its header links to the public Problems library, which has the app navigation.
+              // Learn has no Home link in words on desktop. Its header links to the public Problems library, which has the app navigation.
               await page.locator('header a[href="/problems"]').first().click();
               await page.getByRole('heading', { name: 'Problem library', exact: true }).waitFor();
               // Public library to another app page without a reload.

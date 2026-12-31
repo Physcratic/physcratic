@@ -13,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 function Shell({ children }: { children: ReactNode }) {
   return <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10 font-sans">
     <div className="flex w-full max-w-md flex-col gap-6">
-      <Button variant="ghost" className="w-fit" asChild><Link href="/dashboard"><ArrowLeft data-icon="inline-start" /> Back to Physcratic</Link></Button>
+      <Button variant="ghost" className="w-fit" asChild><Link href="/"><ArrowLeft data-icon="inline-start" /> Back to Physcratic</Link></Button>
       {children}
     </div>
   </main>;

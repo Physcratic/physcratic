@@ -24,7 +24,7 @@ export function AccountNav({ narrow = false }: { narrow?: boolean } = {}) {
     try {
       const result = await authClient.signOut();
       if (result.error) { setFailed(signOutCause(result.error, false, navigator.onLine)); return; }
-      router.push("/dashboard");
+      router.push("/");
       router.refresh();
     } catch { setFailed(signOutCause(null, true)); } finally { setBusy(false); }
   }

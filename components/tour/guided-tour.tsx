@@ -39,7 +39,11 @@ const editable = (el: EventTarget | null) =>
  * A guided tour. It is one small card pointing at a real element with a ring around it. It has no overlay and takes no
  * clicks outside the card, so it never blocks the page. Skip, Esc or Done ends it, and it is remembered as seen.
  */
-export function GuidedTour({ tourId }: { tourId: TourId }) {
+export function GuidedTour({ tourId, autoStart = true }: {
+  tourId: TourId;
+  /** False on a page where the tour only runs when asked, such as the public home page. */
+  autoStart?: boolean;
+}) {
   const tour = tours[tourId];
   const pathname = usePathname();
   const router = useRouter();
@@ -119,7 +123,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
       return;
     }
     const automated = typeof navigator !== "undefined" && navigator.webdriver === true;
-    if (hasSeen(tourId) || automated || !tour.autoStart.test(window.location.pathname)) return;
+    if (!autoStart || hasSeen(tourId) || automated || !tour.autoStart.test(window.location.pathname)) return;
     // Starts as soon as the page has finished loading, with a moment for the first paint. It never waits for a click.
     let timer: ReturnType<typeof setTimeout> | undefined;
     const begin = () => {
@@ -138,7 +142,7 @@ export function GuidedTour({ tourId }: { tourId: TourId }) {
       clearTimeout(timer);
       window.removeEventListener("load", whenReady);
     };
-  }, [tour, tourId]);
+  }, [tour, tourId, autoStart]);
   useEffect(() => {
     const onStart = (event: Event) => {
       if ((event as CustomEvent<{ id: TourId }>).detail?.id !== tourId) return;

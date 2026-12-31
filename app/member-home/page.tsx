@@ -25,7 +25,7 @@ export default async function MemberHome() {
     const { auth } = await import("@/lib/auth");
     return auth.api.getSession({ headers: requestHeaders });
   });
-  // Signed-in users get the Lobby, exactly as /dashboard shows it. An expired or tampered cookie gets the landing page.
+  // Signed-in users get their Home. An expired or tampered cookie gets the landing page.
   if (audience === "member") return <Dashboard />;
   return <Home />;
 }
