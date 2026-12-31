@@ -60,6 +60,7 @@ export function MathAnswerField({
   padMode = "answer",
   undoConversions = false,
   pairBrackets = false,
+  loadNearView = false,
 }: {
   id: string;
   /** The id of the visible label. */
@@ -94,6 +95,9 @@ export function MathAnswerField({
   undoConversions?: boolean;
   /** An opening bracket puts its closing one in at once, with the cursor between them (Studio equations). */
   pairBrackets?: boolean;
+  /** Wait to load MathLive until the field is near the screen (200 px) or takes focus. A page of many parts then
+   *  builds only the editors someone can reach, and none at all while the answers are off screen. */
+  loadNearView?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const field = useRef<MathfieldElement | null>(null);
@@ -131,9 +135,8 @@ export function MathAnswerField({
     const start = upgradeOnBlur || loadWithValue || value.trim() === "";
     if (!start || !host.current) return;
     // A pending import can stall without rejecting. The caller chooses a fallback deadline.
-    const fallbackTimer = loadTimeoutMs === undefined ? undefined : window.setTimeout(() => {
-      if (!cancelled) setLoadingEditor(false);
-    }, loadTimeoutMs);
+    // It starts with the load, so a field waiting to come near the screen is not counted as stalled.
+    let fallbackTimer: number | undefined;
     const mount = () => {
       try {
         if (cancelled || !Element || !host.current || mounted) return;
@@ -463,11 +466,53 @@ export function MathAnswerField({
       inputArea?.addEventListener("compositionstart", beginComposition);
       inputArea?.addEventListener("compositionend", endComposition);
     }
-    import("mathlive")
-      .then((module) => { Element = module.MathfieldElement; mount(); })
-      .catch(() => { clearTimeout(fallbackTimer); if (!cancelled) setLoadingEditor(false); });
+    let loading = false;
+    const load = () => {
+      if (loading || cancelled) return;
+      loading = true;
+      if (loadTimeoutMs !== undefined) fallbackTimer = window.setTimeout(() => { if (!cancelled) setLoadingEditor(false); }, loadTimeoutMs);
+      observer?.disconnect();
+      inputArea?.removeEventListener("focusin", load);
+      import("mathlive")
+        .then((module) => { Element = module.MathfieldElement; mount(); })
+        .catch(() => { clearTimeout(fallbackTimer); if (!cancelled) setLoadingEditor(false); });
+    };
+    let observer: IntersectionObserver | undefined;
+    let nearTimer = 0;
+    let stopSettling = () => {};
+    // Watch once the page has loaded and gone idle, and load a field that stays near for a moment. While the page settles
+    // it can shrink for a moment, and a field passed in a fast scroll is not needed either.
+    const watch = () => {
+      if (cancelled || loading || !inputArea) return;
+      observer = new IntersectionObserver((entries) => {
+        clearTimeout(nearTimer);
+        if (entries[entries.length - 1]?.isIntersecting) nearTimer = window.setTimeout(load, 250);
+      }, { rootMargin: "200px 0px" });
+      observer.observe(inputArea);
+    };
+    if (loadNearView && inputArea && typeof IntersectionObserver !== "undefined") {
+      inputArea.addEventListener("focusin", load);
+      const settled = () => {
+        if (typeof requestIdleCallback === "function") {
+          const idle = requestIdleCallback(watch, { timeout: 2000 });
+          stopSettling = () => cancelIdleCallback(idle);
+        } else {
+          const timer = window.setTimeout(watch, 500);
+          stopSettling = () => clearTimeout(timer);
+        }
+      };
+      if (document.readyState === "complete") settled();
+      else {
+        window.addEventListener("load", settled, { once: true });
+        stopSettling = () => window.removeEventListener("load", settled);
+      }
+    } else load();
     return () => {
       cancelled = true;
+      observer?.disconnect();
+      inputArea?.removeEventListener("focusin", load);
+      stopSettling();
+      clearTimeout(nearTimer);
       cancelAnimationFrame(frame);
       clearTimeout(settleTimer);
       clearTimeout(fallbackTimer);
