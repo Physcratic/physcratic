@@ -256,6 +256,8 @@ try {
         await page.getByRole("button", { name: "Sign out", exact: true }).click();
         await page.waitForURL(`${origin}/`);
         await page.locator("[data-public-home]").waitFor({ timeout: 10000 });
+        // The account button in the closing menu can hold the name for a moment longer.
+        for (let i = 0; i < 25 && (await page.content()).includes(secondUser.name); i++) await page.waitForTimeout(200);
         ok(!(await page.content()).includes(secondUser.name), `${width}: signing out on another page lands on guest Home`);
         await context.close();
       }

@@ -77,7 +77,7 @@ try {
         if (data.status === 200) assert.ok(response.headers.get('cache-control').includes('s-maxage'));
         metrics.verifiedStaticDocuments++;
       }
-      for (const route of ['/learn', '/terms', '/dashboard/submissions']) {
+      for (const route of ['/learn', '/terms', '/sign-in']) {
         const samples = []; let cache, previousNonce; let fresh = true;
         const coldStart = performance.now(); await (await fetch(local.origin + route)).text();
         const coldResponseMs = performance.now() - coldStart;
@@ -88,13 +88,13 @@ try {
           samples.push(performance.now() - start); await response.text();
           cache = response.headers.get('cache-control');
           const nonce = response.headers.get('content-security-policy')?.match(/nonce-([^']+)/)?.[1];
-          if (variant === 'hybrid' && route === '/dashboard/submissions' && (!nonce || nonce === previousNonce)) fresh = false;
+          if (variant === 'hybrid' && route === '/sign-in' && (!nonce || nonce === previousNonce)) fresh = false;
           previousNonce = nonce;
         }
         const cpuAfter = await cpu(local.processId); samples.sort((a,b) => a-b);
-        metrics.paths.push({ route, coldResponseMs, warmupRequests: 5, medianTtfbMs: samples[7], p95TtfbMs: samples[14], serverCpuMs: cpuBefore === null ? null : cpuAfter - cpuBefore, cacheControl: cache, freshDashboardNonces: route === '/dashboard/submissions' && variant === 'hybrid' ? fresh : null });
-        if (route !== '/dashboard/submissions') assert.ok(cache.includes('s-maxage'), 'Public caching must remain');
-        if (variant === 'hybrid' && route === '/dashboard/submissions') assert.ok(fresh);
+        metrics.paths.push({ route, coldResponseMs, warmupRequests: 5, medianTtfbMs: samples[7], p95TtfbMs: samples[14], serverCpuMs: cpuBefore === null ? null : cpuAfter - cpuBefore, cacheControl: cache, freshNonces: route === '/sign-in' && variant === 'hybrid' ? fresh : null });
+        if (route !== '/sign-in') assert.ok(cache.includes('s-maxage'), 'Public caching must remain');
+        if (variant === 'hybrid' && route === '/sign-in') assert.ok(fresh);
       }
       for (const name of browserNames) {
         let browser;
@@ -103,7 +103,7 @@ try {
         try {
           result.browsers.push(...await documentBrowsers({browser,name,local,root:path,artifact,inventory,enforced:variant==='hybrid'}));
           if(fixtureLocal)result.browsers.push(...await documentBrowsers({browser,name,local:fixtureLocal,root:path,artifact,inventory,enforced:true,fixtures:true}));
-          for (const initial of ['/learn?source=synthetic', '/dashboard/submissions']) {
+          for (const initial of ['/learn?source=synthetic', '/sign-in']) {
             const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 1000 } });
             context.setDefaultTimeout(20000);
             await context.route('**/*', route => new URL(route.request().url()).origin === local.origin ? route.continue() : route.abort());
@@ -133,6 +133,8 @@ try {
               await page.locator('nav[aria-label="Main navigation"] a[href="/contests"]:visible').click();
               await page.waitForURL('**/contests');
             }
+            // Sign in is a nonce document. Its back link opens Home, which is prerendered.
+            else await page.locator('a[href="/"]:visible').first().click();
             await page.locator('nav[aria-label="Main navigation"] a[href="/problems"]:visible').click();
             await page.getByLabel('Find a problem', { exact: true }).fill('Mind the Gap');
             // SPA history boundary back to the original public document.
