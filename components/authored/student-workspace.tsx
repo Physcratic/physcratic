@@ -19,6 +19,7 @@ import { PublicAuthorName } from "./public-author-name";
 import { AnswerWorkspace } from "@/components/physics/answer-workspace";
 import { ProblemRoom } from "@/components/physics/problem-room";
 import { WorkedSolution } from "./worked-solution";
+import { useSolutionWarning, type SolutionWarning } from "@/components/practice-points/solution-warning";
 import {
   useCallback,
   useEffect,
@@ -220,6 +221,7 @@ export function StudentWorkspace({
   // Open hints are kept here, for this revision only, because the answer column holding them changes once the session loads.
   const points = useProblemPoints(`authored:${problemId.toLowerCase()}`, pointsEnabled && availability === "ready" && viewer.state === "verified" && !authDenied ? viewer.id : undefined);
   const { note } = points;
+  const solutionWarning = useSolutionWarning(points.warnSolution);
   const [openHints, setOpenHints] = useState<{ revision: string; shown: Record<string, number> }>({ revision: "", shown: {} });
   const showHint = useCallback((partId: string, count: number) => setOpenHints(current => ({ revision: revision?.id ?? "", shown: { ...(current.revision === revision?.id ? current.shown : {}), [partId]: count } })), [revision?.id]);
   // Private notes for the score. They repeat once the session is known, so help opened before that still counts.
@@ -234,14 +236,15 @@ export function StudentWorkspace({
     const ready = availability === "ready" && revision;
     const show = [1, 2, ...(hasCheck ? [3] : []), ...(solutionTab ? [4] : [])] as (1 | 2 | 3 | 4)[];
     return <>
-      {ready && <SolveSteps show={show} hrefs={{ 1: "#problem-document", 2: "#answer-workspace", 3: "#step-check", 4: "#problem-document" }} onNavigate={(step) => { if (step === 1) setReadingTab("statement"); if (step === 4) setReadingTab("solution"); }} />}
+      {ready && <SolveSteps show={show} hrefs={{ 1: "#problem-document", 2: "#answer-workspace", 3: "#step-check", 4: "#problem-document" }} onNavigate={(step) => { if (step === 1) setReadingTab("statement"); if (step === 4) { if (workedSolution) solutionWarning.guard(() => setReadingTab("solution")); else setReadingTab("solution"); } }} />}
       <ProblemFrame
-        document={<ProblemDocumentTabs id="problem-document" value={readingTab} onValueChange={setReadingTab} listLabel="Problem steps" solutionNote={points.earning && workedSolution ? practicePointsCopy.solution : undefined} statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={solutionTab ? <><StepNumber>{show.length}</StepNumber>Worked solution</> : undefined}
+        document={<ProblemDocumentTabs id="problem-document" value={readingTab} onValueChange={setReadingTab} listLabel="Problem steps" solutionNote={points.earning && workedSolution ? practicePointsCopy.solution : undefined} solutionWarning={workedSolution ? solutionWarning : undefined} statementLabel={<><StepNumber>1</StepNumber>Problem statement</>} solutionLabel={solutionTab ? <><StepNumber>{show.length}</StepNumber>Worked solution</> : undefined}
           statement={ready ? <DocumentCard title="Problem statement" description={null}>{statement}</DocumentCard> : statement}
           solution={solutionTab && revision ? (publicSolutionsEnabled ? <PublicSolutionPanel key={revision.id} problemId={problemId} revisionId={revision.id} onStale={invalidate} initialSolution={initialSolution} /> : <PublicSolutionUnavailable />) : undefined} />}
         answer={answer}
       />
       {pointsEnabled && ready && <BadgeLine points={points} />}
+      {solutionWarning.sheet}
     </>;
   };
   return (
@@ -291,6 +294,7 @@ export function StudentWorkspace({
             workedSolution={workedSolution}
             pointsNote={points.earning ? practicePointsCopy.partSolution : undefined}
             onSolution={(part) => note({ opened: "solution", part })}
+            solutionWarning={solutionWarning}
           />
         ) : (
           frame(
@@ -335,6 +339,7 @@ function PrivateWorkspace({
   workedSolution,
   pointsNote,
   onSolution,
+  solutionWarning,
 }: {
   userId: string;
   problemId: string;
@@ -352,6 +357,8 @@ function PrivateWorkspace({
   pointsNote?: string;
   /** A per-part solution was revealed. */
   onSolution: (partId: string) => void;
+  /** Asks before a per-part solution that would cost practice points. */
+  solutionWarning: SolutionWarning;
 }) {
   const { mutate } = useSWRConfig();
   const [session] = useState(() => {
@@ -797,7 +804,7 @@ function PrivateWorkspace({
                 </p>
               )}
             </section>
-            {availability === "ready" && revision && !revision.solutionPolicy && part && <WorkedSolution key={`${revision.id}:${part.id}`} partLabel={bareLabel(part.label) || String(parts.indexOf(part) + 1)} problemId={problemId} revisionId={revision.id} partId={part.id} onStale={invalidate} onAuth={denyAuth} pointsNote={pointsNote} onOpened={() => onSolution(part.id)} />}
+            {availability === "ready" && revision && !revision.solutionPolicy && part && <WorkedSolution key={`${revision.id}:${part.id}`} partLabel={bareLabel(part.label) || String(parts.indexOf(part) + 1)} problemId={problemId} revisionId={revision.id} partId={part.id} onStale={invalidate} onAuth={denyAuth} pointsNote={pointsNote} solutionWarning={solutionWarning} onOpened={() => onSolution(part.id)} />}
             {hints}
           </AnswerWorkspace>,
           Boolean(availability === "ready" && revision && part && buffer),

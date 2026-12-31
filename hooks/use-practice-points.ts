@@ -8,6 +8,7 @@ import {
 import { practicePointsPath, type PracticeNote } from "@/lib/practice-points-contracts";
 import type { ProblemKey } from "@/lib/unified-arena";
 import { newPracticeBadges, type PracticeBadgeId } from "@/lib/practice-badges";
+import { warnBeforeSolution } from "@/lib/solution-warning";
 
 /** Stores the browser's time zone once it is known. The server accepts a change at most once every seven days. */
 function useTimeZone(account: string | undefined, saved: { timeZone: string; zoneMayChange: boolean } | undefined) {
@@ -61,9 +62,12 @@ export function useProblemPoints(problemKey: ProblemKey, account: string | undef
   const { mutate } = useSWRConfig();
   useTimeZone(account, data);
   const sent = useRef(new Set<string>());
+  // A solution opened on this page. The server answer catches up after the note, and this keeps the warning to once.
+  const [solutionOpened, setSolutionOpened] = useState<string | null>(null);
   /** Says that help was opened. It never delays the help, and a failure is silent. */
   const note = useCallback((opened: { opened: "hint"; part: string; count: number } | { opened: "solution"; part?: string }) => {
     if (!account) return;
+    if (opened.opened === "solution") setSolutionOpened(`${account}:${problemKey}`);
     const body: PracticeNote = { key: problemKey, ...opened }, id = JSON.stringify([account, body]);
     if (sent.current.has(id)) return;
     sent.current.add(id);
@@ -72,7 +76,12 @@ export function useProblemPoints(problemKey: ProblemKey, account: string | undef
       .catch(() => { sent.current.delete(id); });
   }, [account, problemKey, mutate]);
   const newBadges = useNewBadges(account, data?.badges);
-  return { data, note, newBadges, earning: Boolean(data && !data.award && data.available) };
+  const warnSolution = warnBeforeSolution({
+    // Pages pass an account only to a verified signed-in student with practice points on.
+    signedIn: Boolean(account), pointsEnabled: Boolean(account), solvedForPoints: Boolean(data?.award),
+    available: data ? data.available : null, openedBefore: solutionOpened === `${account}:${problemKey}`,
+  });
+  return { data, note, newBadges, earning: Boolean(data && !data.award && data.available), warnSolution };
 }
 export type ProblemPoints = ReturnType<typeof useProblemPoints>;
 

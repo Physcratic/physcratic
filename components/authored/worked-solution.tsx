@@ -9,6 +9,7 @@ import {
 import { studentRequest, StudentRequestError } from "@/lib/authored-student";
 import { MathPreview, MathTextBlock } from "@/components/authoring/editor-fields";
 import { Button } from "@/components/ui/button";
+import type { SolutionWarning } from "@/components/practice-points/solution-warning";
 export function WorkedSolution({
   problemId,
   revisionId,
@@ -17,6 +18,7 @@ export function WorkedSolution({
   onStale,
   onAuth,
   pointsNote,
+  solutionWarning,
   onOpened,
 }: {
   problemId: string;
@@ -28,6 +30,8 @@ export function WorkedSolution({
   onAuth: () => void;
   /** One line about practice points, when this part can still earn them. */
   pointsNote?: string;
+  /** Asks before the reveal when it would cost practice points, the same sheet as the solution tab. */
+  solutionWarning?: SolutionWarning;
   onOpened?: () => void;
 }) {
   const [value, setValue] = useState<ReturnType<
@@ -141,12 +145,6 @@ export function WorkedSolution({
   }
   async function reveal() {
     if (running.current) return;
-    if (
-      !window.confirm(
-        "View this worked solution? Revealing any part makes subsequent new attempts on this entire revision assisted, even before your first submission. Existing attempts stay unchanged.",
-      )
-    )
-      return;
     running.current = true;
     const serial = ++epoch.current;
     controller.current = new AbortController();
@@ -222,12 +220,20 @@ export function WorkedSolution({
       <p className="text-sm text-muted-foreground">
         Optional, before or after any attempt. No private marking key or hints are shown.
       </p>
+      {/* This was a browser confirm. The one warning sheet now asks only about practice points, so this stays visible. */}
+      <p className="text-sm text-muted-foreground">
+        Opening it makes your new attempts on this version assisted. Attempts you already saved stay the same.
+      </p>
       {pointsNote && <p className="text-sm text-muted-foreground">{pointsNote}</p>}
       <Button
         type="button"
         variant="outline"
         disabled={busy}
-        onClick={() => void reveal()}
+        onClick={(event) => {
+          const button = event.currentTarget;
+          if (solutionWarning) solutionWarning.guard(() => void reveal(), button);
+          else void reveal();
+        }}
       >
         {busy ? "Checking solution access…" : "View worked solution"}
       </Button>

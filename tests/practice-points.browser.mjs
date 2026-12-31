@@ -59,6 +59,18 @@ async function capture(page, name) {
   await mkdir(screenshots, { recursive: true });
   await page.screenshot({ path: join(screenshots, `${name}.png`) });
 }
+const warningSheet = page => page.getByRole("alertdialog", { name: "Open the solution?" });
+/** The warning says only its title, one line and two buttons, and focus starts on Keep trying. A sheet on a phone. */
+async function checkWarning(page, width = 1440) {
+  const sheet = warningSheet(page);
+  await sheet.waitFor();
+  assert.equal((await sheet.innerText()).replace(/\n+/g, "\n"), "Open the solution?\nYou won't earn practice points for this problem if you open the solution before solving it.\nKeep trying\nOpen solution");
+  assert.deepEqual(await sheet.getByRole("button").allInnerTexts(), ["Keep trying", "Open solution"]);
+  await until(() => sheet.getByRole("button", { name: "Keep trying" }).evaluate(button => button === document.activeElement), "focus on Keep trying");
+  const box = await sheet.boundingBox(), viewport = page.viewportSize();
+  if (width < 640) assert.ok(Math.abs(box.y + box.height - viewport.height) < 2 && box.width === viewport.width, "a bottom sheet on a phone");
+  else assert.ok(box.width <= 448 && box.y > 0 && box.y + box.height < viewport.height, "a small dialog on a desktop");
+}
 /** axe, 44 px targets, the spacing scale and no sideways scroll for one region. */
 async function audit(page, root, label) {
   const violations = (await new AxeBuilder({ page }).include(root).analyze()).violations;
@@ -130,6 +142,11 @@ try {
       await page.goto(`${origin}/dashboard/problems/${hinted}`, { waitUntil: "networkidle" });
       await page.getByRole("button", { name: /^Show hint 1 of/ }).first().click();
       assert.equal(await page.getByText(/points for a first solve/).count(), 0);
+      // No warning before the solution, it just opens.
+      const tab = page.getByRole("tab", { name: "Worked solution", exact: true });
+      await tab.click();
+      await until(async () => await tab.getAttribute("aria-selected") === "true", "the solution with no warning");
+      assert.equal(await page.getByRole("alertdialog").count(), 0, "no warning when signed out or unverified");
       assert.deepEqual(calls, []);
       await context.close();
     }
@@ -160,9 +177,31 @@ try {
     assert.ok(parseInt(after) < parseInt(before), `${before} then ${after}`);
     assert.equal((await rows("SELECT count(*)::int AS n FROM practice_point_assist WHERE user_id='student' AND hints_opened=1"))[0].n > 0, true);
     await page.locator("#arena-document").getByText(/removes the points/).waitFor();
-    await page.getByRole("tab", { name: "Worked solution", exact: true }).click();
+    // The warning before the first opening. Keep trying and Escape both keep the solution hidden and the points intact.
+    const solutionTab = page.getByRole("tab", { name: "Worked solution", exact: true });
+    const openedNotes = async () => (await rows("SELECT count(*)::int AS n FROM practice_point_assist WHERE user_id='student' AND scope='*' AND solution_opened_at IS NOT NULL"))[0].n;
+    for (const close of [() => warningSheet(page).getByRole("button", { name: "Keep trying" }).click(), () => page.keyboard.press("Escape")]) {
+      await solutionTab.click();
+      await checkWarning(page);
+      await close();
+      await warningSheet(page).waitFor({ state: "hidden" });
+      assert.equal(await solutionTab.evaluate(tab => tab === document.activeElement), true, "focus goes back to the tab");
+      assert.equal(await solutionTab.getAttribute("aria-selected"), "false", "the solution stays hidden");
+      await delay(300);
+      assert.equal(await page.getByText(/^\d+ points for a first solve$/).textContent(), after, "the points stay");
+      assert.equal(await openedNotes(), 0, "no note that the solution was opened");
+    }
+    await solutionTab.click();
+    await warningSheet(page).getByRole("button", { name: "Open solution" }).click();
+    await warningSheet(page).waitFor({ state: "hidden" });
+    assert.equal(await solutionTab.getAttribute("aria-selected"), "true");
     await page.getByText("No points left for this problem, because the solution was opened first.").waitFor();
-    assert.equal((await rows("SELECT count(*)::int AS n FROM practice_point_assist WHERE user_id='student' AND scope='*' AND solution_opened_at IS NOT NULL"))[0].n, 1);
+    assert.equal(await openedNotes(), 1);
+    // Only the first time.
+    await page.getByRole("tab", { name: "Problem statement", exact: true }).click();
+    await solutionTab.click();
+    await until(async () => await solutionTab.getAttribute("aria-selected") === "true", "the solution again with no warning");
+    assert.equal(await page.getByRole("alertdialog").count(), 0, "no warning the second time");
     await page.unroute(`**${path}`);
 
     // A wrong answer lowers the line, the right one pays, and the dashboard follows.
@@ -193,8 +232,20 @@ try {
     await page.goto(`${origin}/dashboard/authored/${community.id}`);
     await page.getByText("120 points for a first solve", { exact: true }).waitFor();
     await page.getByRole("tab", { name: /Worked solution/ }).click();
+    await checkWarning(page);
+    await warningSheet(page).getByRole("button", { name: "Open solution" }).click();
     await page.getByText("No points left for this problem, because the solution was opened first.").waitFor();
     await capture(page, "community-solution-opened");
+    // A solve after opening the solution pays 0.
+    for (const index of [0, 1]) {
+      await page.getByLabel("Choose part", { exact: true }).selectOption({ index });
+      await page.getByLabel(/Numerical answer$/).fill("2");
+      await page.getByLabel("Units", { exact: true }).fill("1");
+      await page.getByRole("button", { name: "Check answer", exact: true }).click();
+      await page.locator("#answer-workspace").getByText("Correct.", { exact: true }).first().waitFor();
+    }
+    await page.getByText("Solved. No points, because the solution was opened first.").first().waitFor();
+    assert.deepEqual(await rows(`SELECT points,solution_opened FROM practice_point_award WHERE user_id='student' AND problem_key=$1`, [`authored:${community.id}`]), [{ points: 0, solution_opened: true }]);
 
     // Goal: outline trigger, keyboard, starts tomorrow, failure keeps the dialog open.
     await page.goto(origin + "/dashboard");
@@ -318,6 +369,14 @@ try {
       const lines = (await new AxeBuilder({ page: view.page }).withRules(["color-contrast"]).analyze()).violations;
       assert.deepEqual(lines.map(item => item.nodes.map(node => node.target)), [], label);
       if (width === 375) await capture(view.page, `problem-${colour}-${theme}-375`);
+      // The warning before the solution: contrast, 44 px targets and the spacing scale in this theme, then Escape.
+      await view.page.getByRole("tab", { name: "Worked solution", exact: true }).click();
+      await checkWarning(view.page, width);
+      await view.page.locator("[data-solution-warning]").evaluate(element => { element.id = "solution-warning"; });
+      await audit(view.page, "#solution-warning", `warning ${label}`);
+      await capture(view.page, `warning-${colour}-${theme}-${width}`);
+      await view.page.keyboard.press("Escape");
+      await warningSheet(view.page).waitFor({ state: "hidden" });
       // Practice badges in Settings: earned and locked states in words, the spacing scale and contrast in this theme.
       await view.page.goto(origin + "/settings");
       await view.page.locator("#practice-badges").getByText("Progress: 12 of 50").waitFor();
