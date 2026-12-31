@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { answerLimits, answerPart, manualNote, bufferText, missingUnitMessage, savedResults, summaryOffersTryAgain, unitsLimit, withText, wrongUnitMessage } from "./authored-answer-form";
+import { answerLimits, answerPart, manualNote, bufferText, missingUnitMessage, savedResults, summaryOffersTryAgain, unitsLimit, withText, wrongUnitMessage, exactUnitMessage } from "./authored-answer-form";
 import { StudentSolverSession, type AnswerBuffer } from "./authored-student";
 import { unreadableAnswerMessage } from "./authored-feedback";
 
@@ -99,6 +99,15 @@ test("a number whose unit was not accepted says why in words, missing or not mat
     assert.deepEqual(savedResults(attempt(reason, "")), [{ partId: "p1", status: "inconclusive", message: missingUnitMessage }], reason);
     assert.deepEqual(savedResults(attempt(reason, "  ")), [{ partId: "p1", status: "inconclusive", message: missingUnitMessage }], reason);
     assert.deepEqual(savedResults(attempt(reason, "Deg")), [{ partId: "p1", status: "inconclusive", message: wrongUnitMessage }], reason);
+  }
+  // Any standard spelling works, so the words say so, unless the shown unit is a label the rule cannot read.
+  assert.equal(wrongUnitMessage, "Check the unit. Any standard spelling works, capitals count.");
+  for (const reason of ["units-mismatch", "units-unsupported"]) {
+    for (const unit of ["", "m/s^2", "deg", "kg m/s", " 1 "])
+      assert.deepEqual(savedResults(attempt(reason, "Deg"), unit), [{ partId: "p1", status: "inconclusive", message: wrongUnitMessage }], `${reason} ${unit}`);
+    for (const unit of ["kg/m s", "m/m", "m2"])
+      assert.deepEqual(savedResults(attempt(reason, "kg/(m s)"), unit), [{ partId: "p1", status: "inconclusive", message: exactUnitMessage }], `${reason} ${unit}`);
+    assert.deepEqual(savedResults(attempt(reason, ""), "kg/m s"), [{ partId: "p1", status: "inconclusive", message: missingUnitMessage }], reason);
   }
   // Other outcomes keep the words they had.
   assert.deepEqual(savedResults(attempt("symbolic-inconclusive", "")), [{ partId: "p1", status: "inconclusive", message: "" }]);

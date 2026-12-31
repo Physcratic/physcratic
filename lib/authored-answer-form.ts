@@ -3,6 +3,7 @@ import type { AuthoredAttempt } from "./authored-attempt-contracts";
 import type { GradeEvaluation } from "./authored-grading-contracts";
 import type { AnswerBuffer } from "./authored-student";
 import { describeAuthoredResult } from "./authored-feedback";
+import { canonicalUnit } from "./numeric-units";
 import { bareLabel } from "./part-colors";
 import { publishedLeadIns } from "./part-groups";
 import { summariseSavedCheck } from "./solve-feedback";
@@ -70,18 +71,26 @@ export function withText(buffer: AnswerBuffer, value: string): AnswerBuffer {
  * The form's result for a saved attempt, with the archive's words. Null when the attempt was not judged for an access
  * reason (not authorised, revision unavailable). Those keep the page's own box.
  */
-export function savedResults(attempt: Pick<AuthoredAttempt, "partId" | "status" | "reason"> & Partial<Pick<AuthoredAttempt, "answer">>): ArchivePartResult[] | null {
+export function savedResults(attempt: Pick<AuthoredAttempt, "partId" | "status" | "reason"> & Partial<Pick<AuthoredAttempt, "answer">>, unit = ""): ArchivePartResult[] | null {
   // The attempt API only stores matching status and reason pairs.
   const verdict = describeAuthoredResult({ status: attempt.status, reason: attempt.reason } as GradeEvaluation);
-  return verdict ? [{ partId: attempt.partId, status: verdict.status, message: verdict.message ?? unitMessage(attempt) }] : null;
+  return verdict ? [{ partId: attempt.partId, status: verdict.status, message: verdict.message ?? unitMessage(attempt, unit) }] : null;
 }
 
 /** Words for a number whose unit was not accepted, so the reason is never shown by colour alone. */
 export const missingUnitMessage = "Add the unit. This part needs one.";
-export const wrongUnitMessage = "The unit does not match. Type it exactly as the problem asks, with the same capitals.";
-function unitMessage(attempt: Pick<AuthoredAttempt, "reason"> & Partial<Pick<AuthoredAttempt, "answer">>): string {
+/** Any standard spelling of the problem's unit is accepted (lib/numeric-units.ts), so the words do not ask for an exact label. */
+export const wrongUnitMessage = "Check the unit. Any standard spelling works, capitals count.";
+/** For a unit label the shared rule cannot read (kg/m s), where only that exact label is accepted. */
+export const exactUnitMessage = "The unit does not match. Type it exactly as the problem asks, with the same capitals.";
+/**
+ * `unit` is the unit the page shows beside the box, blank when the part has none or the author hid it.
+ * A hidden unit gets the general words, so nothing about it is given away.
+ */
+function unitMessage(attempt: Pick<AuthoredAttempt, "reason"> & Partial<Pick<AuthoredAttempt, "answer">>, unit: string): string {
   if (attempt.reason !== "units-mismatch" && attempt.reason !== "units-unsupported") return "";
-  return attempt.answer?.kind === "numeric" && !attempt.answer.units.trim() ? missingUnitMessage : wrongUnitMessage;
+  if (attempt.answer?.kind === "numeric" && !attempt.answer.units.trim()) return missingUnitMessage;
+  return canonicalUnit(unit) === null ? exactUnitMessage : wrongUnitMessage;
 }
 
 /** The summary already offers Try again. Otherwise the page adds its own button to start another attempt. */

@@ -535,10 +535,10 @@ function PrivateWorkspace({
   }, [state.retryAt]);
   const remaining = Math.max(0, Math.ceil((state.retryAt - Date.now()) / 1000));
   // The saved attempt drawn with the archive's words. Access outcomes have no archive label and keep their own box.
-  const results = receipt ? savedResults(receipt.attempt) : null,
+  const partInfo = part ? info?.parts.find((p) => p.partId === part.id) : undefined,
+    results = receipt ? savedResults(receipt.attempt, partInfo?.unit ?? "") : null,
     verdict = Boolean(results),
     offersTryAgain = results ? summaryOffersTryAgain(results) : false,
-    partInfo = part ? info?.parts.find((p) => p.partId === part.id) : undefined,
     checkPart = part ? answerPart(part, parts.indexOf(part), partInfo?.symbols ?? [], partInfo?.unit ?? "") : null;
   return (
     <div className="space-y-5">
