@@ -220,8 +220,14 @@ try {
         await context.close();
       }
       // Guest Home and member Home share one address. Signing in and out through the page must never show the stored copy of the other one.
+      // Each real sign out above and below deletes its session, so every pass starts by putting it back.
+      const restore = async (id: string, value: string, userId: string) => {
+        await pool.query("DELETE FROM session WHERE token=$1", [value]);
+        await pool.query(`INSERT INTO session(id,"expiresAt",token,"userId") VALUES($1, now() + interval '1 day', $2, $3)`, [id, value, userId]);
+      };
       for (const width of [375, 1440]) {
         const mobile = width < 1024;
+        await restore("second-session-home-test", secondToken, secondUser.id);
         const context = await browser.newContext({ viewport: { width, height: 1000 } });
         await context.route("**/*", (route: any) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
         // The form is real. Only the password check is answered here, with the cookie of a real session.
@@ -252,13 +258,14 @@ try {
         await page.locator("[data-public-home]").waitFor({ timeout: 10000 });
         ok(!(await page.content()).includes(secondUser.name), `${width}: signing out on another page lands on guest Home`);
         await context.close();
-        await pool.query(`INSERT INTO session(id,"expiresAt",token,"userId") VALUES($1, now() + interval '1 day', $2, $3) ON CONFLICT DO NOTHING`, [`session-home-again-${width}`, secondToken, secondUser.id]);
       }
       // The Welcome tour opens by itself for a member's first visit to Home, and never for a guest.
+      await restore("session-home-test", token, user.id);
       for (const cookie of [signed, undefined]) {
         const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
         await context.route("**/*", (route: any) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-        await context.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+        // As text, because tsx adds a helper to functions that the page does not have.
+        await context.addInitScript({ content: 'Object.defineProperty(navigator, "webdriver", { get: () => false });' });
         if (cookie) await context.addCookies([{ name: "better-auth.session_token", value: cookie, url: origin }]);
         const page = await context.newPage();
         await page.goto(origin, { waitUntil: "networkidle" });
@@ -268,8 +275,6 @@ try {
         await context.close();
       }
     } finally { await browser.close(); }
-    // Restore the HTTP expiry fixture's session removed by the browser logout.
-    await pool.query(`INSERT INTO session(id,"expiresAt",token,"userId") VALUES($1, now() + interval '1 day', $2, $3)`, ["session-home-test", token, user.id]);
   }
 
   for (const id of retiredPracticeIds) for (const cookie of [undefined, memberCookie, secondCookie]) {
