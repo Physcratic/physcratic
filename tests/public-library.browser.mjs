@@ -79,7 +79,8 @@ try {
   }
 
   // The archive and Guided tabs keep their page in the URL, like Arena. The header's Search puts the cursor in the box.
-  for (const width of [375, 1440]) for (const entry of ["/problems", "/dashboard?view=problems"]) {
+  for (const width of [375, 1440]) {
+    const entry = "/problems";
     const { context, page } = await contextFor(width);
     const at = `${width} ${entry}`;
     const param = name => new URL(page.url()).searchParams.get(name);
@@ -104,17 +105,15 @@ try {
     await page.goForward();
     await onPage(3);
     ok(await ids() === third, `${at}: browser back and forward move between archive pages`);
-    if (entry === "/problems") {
-      await page.locator('#catalog-results a[href^="/dashboard/problems/"]').first().click();
-      await page.waitForURL(/\/dashboard\/problems\//);
-      await page.goBack();
-      await onPage(3);
-      ok(await ids() === third, `${at}: browser back from an archive problem returns to page 3`);
-    }
+    await page.locator('#catalog-results a[href^="/dashboard/problems/"]').first().click();
+    await page.waitForURL(/\/dashboard\/problems\//);
+    await page.goBack();
+    await onPage(3);
+    ok(await ids() === third, `${at}: browser back from an archive problem returns to page 3`);
     await page.getByLabel("Find a problem", { exact: true }).fill("a");
     await onPage(1);
     ok(param("page") === null, `${at}: a filter change starts at page 1`);
-    await page.goto(`${origin}${entry}${entry.includes("?") ? "&" : "?"}collection=catalog&page=999`);
+    await page.goto(`${origin}${entry}?collection=catalog&page=999`);
     await page.locator("#catalog-results").waitFor();
     const last = (await page.locator("#catalog-results").getByText(/^Page \d+ of \d+$/).first().textContent()).match(/\d+/g);
     ok(last[0] === last[1], `${at}: a page past the end shows the last page`);
@@ -122,13 +121,6 @@ try {
     // The Guided tab stays mounted behind the others. It must not correct their page.
     await page.waitForTimeout(300);
     ok(param("page") === last[1], `${at}: the hidden Guided tab leaves the page alone`);
-    if (entry !== "/problems") {
-      await top("Previous").click();
-      await page.waitForFunction(value => new URL(location.href).searchParams.get("page") === value, String(last[1] - 1));
-      await page.locator("#catalog-results").getByRole("link", { name: /^Open problem/ }).first().click();
-      await page.locator("#catalog-results").waitFor({ state: "detached" });
-      ok(param("page") === String(last[1] - 1), `${at}: a problem opened in place keeps the page`);
-    }
 
     const box = page.getByLabel("Find a problem", { exact: true });
     const focused = () => page.waitForFunction(() => document.activeElement?.id === "problem-search");
@@ -148,7 +140,7 @@ try {
     await focused();
     ok(await box.evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), `${at}: the focused box is on screen`);
     ok(param("search") === null, `${at}: the search request leaves the URL`);
-    await page.goto(`${origin}${entry}${entry.includes("?") ? "&" : "?"}collection=catalog&tag=Waves`);
+    await page.goto(`${origin}${entry}?collection=catalog&tag=Waves`);
     await box.waitFor();
     await search();
     await focused();
@@ -163,7 +155,52 @@ try {
     await context.close();
   }
 
-  // Both entry routes use the same URL-driven library, including initially supplied dashboard filters.
+  // One address per page. The old dashboard views open it with every parameter kept, and nothing links to the old address any more.
+  {
+    const { context, page } = await contextFor(1440);
+    for (const [from, to] of [
+      ["/dashboard?view=problems", "/problems"],
+      ["/dashboard?view=problems&collection=catalog&page=3", "/problems?collection=catalog&page=3"],
+      ["/dashboard?view=problems&topic=Modern%20physics&q=clock#results", "/problems?topic=Modern+physics&q=clock#results"],
+      ["/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1", "/problems?collection=pilot&exercise=ipho-2025-t1"],
+      ["/dashboard?view=contests", "/contests"],
+      ["/dashboard?utm_source=x&view=rankings", "/rankings?utm_source=x"],
+      ["/dashboard?view=guide", "/learn/how-to-use-physcratic"],
+      ["/dashboard/problems/incline", "/problems?collection=arena"],
+    ]) {
+      await page.goto(origin + from);
+      ok(page.url() === origin + to, `${from} opens ${to} (${page.url()})`);
+      ok(await page.locator("h1").count() === 1, `${to}: one h1`);
+    }
+    for (const view of ["problems", "contests", "rankings", "guide"]) {
+      const old = await context.request.get(`${origin}/dashboard?view=${view}`, { maxRedirects: 0 });
+      ok(old.status() === 307, `the old ${view} address answers with 307 (${old.status()})`);
+    }
+    for (const path of ["/", "/problems", "/dashboard", "/contests", "/rankings", "/dashboard/problems/arena-cat-on-a-plank", "/no-such-page", "/learn/how-to-use-physcratic"]) {
+      await page.goto(origin + path);
+      ok(await page.locator('a[href*="/dashboard?view="]').count() === 0, `${path}: no link to an old address`);
+    }
+    const main = page.getByRole("navigation", { name: "Main navigation" });
+    await page.goto(origin + "/problems");
+    for (const name of ["Rankings", "Contests"]) {
+      await main.getByRole("link", { name, exact: true }).click();
+      await page.waitForURL(`${origin}/${name.toLowerCase()}`);
+      await page.getByRole("heading", { level: 1, name, exact: true }).waitFor();
+      ok(await main.locator('[aria-current="page"]').innerText() === name, `the menu marks only ${name} as the current page`);
+      ok(await page.locator('meta[name="robots"]').getAttribute("content") === "noindex, follow", `${name} is not indexed`);
+      ok(await page.locator('link[rel="canonical"]').getAttribute("href") === `https://physcratic.com/${name.toLowerCase()}`, `${name}: canonical`);
+    }
+    await main.getByRole("link", { name: "Problems", exact: true }).click();
+    await page.waitForURL(origin + "/problems");
+    ok(await main.getByRole("link", { name: "Problems", exact: true }).getAttribute("aria-current") === "page", "the menu marks Problems as the current page");
+    await main.getByRole("link", { name: "Waves", exact: true }).click();
+    await page.waitForURL(origin + "/problems?topic=Waves");
+    await page.getByText("Showing problems tagged Waves.").waitFor();
+    ok(true, "a menu topic opens the one list with its filter");
+    await context.close();
+  }
+
+  // The old dashboard address with filters lands on the same URL-driven library.
   for (const entry of ["/problems", "/dashboard?view=problems&topic=Mechanics&q=clock"]) {
     const { context, page } = await contextFor();
     await page.goto(origin + entry);

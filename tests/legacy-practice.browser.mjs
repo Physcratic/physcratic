@@ -22,7 +22,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(`${origin}/dashboard?view=problems`, { waitUntil: "networkidle" });
+    await page.goto(`${origin}/problems`, { waitUntil: "networkidle" });
     ok(await page.getByRole("tab", { name: "Physcratic Arena", exact: true }).getAttribute("aria-selected") === "true", "Arena is the default collection");
     await page.locator('[data-problem-card] a[href^="/dashboard/problems/arena-"]').first().waitFor();
     const links = await page.locator("main a").evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
@@ -40,7 +40,7 @@ try {
     }
     await page.goto(`${origin}/dashboard/problems/incline`, { waitUntil: "networkidle" });
     const landed = new URL(page.url());
-    ok(landed.pathname === "/dashboard" && landed.searchParams.get("collection") === "arena", "direct retired visit reaches Arena");
+    ok(landed.pathname === "/problems" && landed.searchParams.get("collection") === "arena", "direct retired visit reaches Arena");
     ok(await page.getByRole("tab", { name: "Physcratic Arena", exact: true }).getAttribute("aria-selected") === "true", "redirect activates Arena tab");
     await page.goto(`${origin}/dashboard/problems/${arena[0].id}`, { waitUntil: "networkidle" });
     const field = page.getByRole("textbox", { name: /Fitted lens radius/ });

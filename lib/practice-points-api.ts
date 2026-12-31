@@ -5,10 +5,12 @@ import type { PracticeCheckCatalogEntry } from "./practice-check-catalog";
 import { practiceCheckCatalog } from "./practice-check-catalog";
 import { awardPoints, changeGoal, goalOn, knownTimeZone, mayChangeZone, practiceStreak, practiceWeek, addDays } from "./practice-points";
 import {
-  practiceKeySchema, practiceNoteSchema, practicePointWritesPerMinute, practiceProblemSchema, practiceSettingSchema, practiceSummarySchema,
-  type PracticeProblem, type PracticeSummary,
+  practiceBadgesSchema, practiceKeySchema, practiceNoteSchema, practicePointWritesPerMinute, practiceProblemSchema, practiceSettingSchema, practiceSummarySchema,
+  type PracticeBadges, type PracticeProblem, type PracticeSummary,
 } from "./practice-points-contracts";
 import { arenaProblem, authoredProblem, awardTerms, partRecords, practiceClock } from "./practice-points-store";
+import { earnedPracticeBadges, practiceBadgeStates, practiceTopicIds } from "./practice-badges";
+import { readPracticeBadgeFacts } from "./practice-badges-store";
 import { readRequestBytes, RequestBodyTimeoutError } from "./submission-request";
 import type { ProblemKey } from "./unified-arena";
 
@@ -30,6 +32,12 @@ export function practicePointsReply(data: unknown, status = 200) {
 }
 
 const problemQuery = z.strictObject({ key: practiceKeySchema });
+const badgesQuery = z.strictObject({ view: z.literal("badges") });
+
+async function readBadges(pool: Pool, userId: string): Promise<PracticeBadges> {
+  const facts = await readPracticeBadgeFacts(pool, userId);
+  return practiceBadgesSchema.parse({ badges: practiceBadgeStates(facts), topics: practiceTopicIds.map(id => ({ id, solved: facts.topics[id] })) });
+}
 
 async function readSummary(pool: Pool, userId: string): Promise<PracticeSummary> {
   const clock = await practiceClock(pool, userId);
@@ -59,11 +67,12 @@ export function createPracticePointsApi(deps: Dependencies) {
   };
 
   async function readProblem(userId: string, key: ProblemKey): Promise<PracticeProblem> {
-    const [problem, clock, { rows: [award] }] = await Promise.all([
+    const [problem, clock, { rows: [award] }, facts] = await Promise.all([
       findProblem(key), practiceClock(deps.pool, userId),
       deps.pool.query<{ points: number; hintsOpened: number; solutionOpened: boolean; authorLimited: boolean }>(
         `SELECT points,hints_opened AS "hintsOpened",solution_opened AS "solutionOpened",author_limited AS "authorLimited"
          FROM practice_point_award WHERE user_id=$1 AND problem_key=$2`, [userId, key]),
+      readPracticeBadgeFacts(deps.pool, userId),
     ]);
     let available: number | null = null;
     if (!award && problem.required.length > 0 && problem.owner !== userId) {
@@ -73,6 +82,7 @@ export function createPracticePointsApi(deps: Dependencies) {
     }
     return practiceProblemSchema.parse({
       key, award: award ?? null, available, timeZone: clock.timeZone, zoneMayChange: mayChangeZone(clock.settings?.zoneChangedAt ?? null, clock.now),
+      badges: earnedPracticeBadges(facts),
     });
   }
 
@@ -154,6 +164,7 @@ export function createPracticePointsApi(deps: Dependencies) {
       if (request.url.length > 4096 || [...url.searchParams.keys()].some(key => url.searchParams.getAll(key).length !== 1)) throw new PointsError(400, "Reload the page and try again.");
       if (request.method === "GET") {
         if (!url.search) return practicePointsReply(await readSummary(deps.pool, user.id));
+        if (url.searchParams.has("view")) { badgesQuery.parse(Object.fromEntries(url.searchParams)); return practicePointsReply(await readBadges(deps.pool, user.id)); }
         return practicePointsReply(await readProblem(user.id, problemQuery.parse(Object.fromEntries(url.searchParams)).key));
       }
       if (user.emailVerified !== true) throw new PointsError(403, "Verify your email first.");

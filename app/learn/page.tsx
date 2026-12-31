@@ -54,7 +54,7 @@ function ArticleRow({ article }: { article: Article }) {
 }
 
 /**
- * Three columns from 1280 px: series progress (sticky), the eight volumes as the main focus, and the articles as a
+ * Three columns from 1280 px: series progress (sticky), the nine volumes as the main focus, and the articles as a
  * compact list. Two columns on a tablet, with the articles under the volumes. One column on a phone, in that order,
  * with Read Volume 1 at the bottom of the screen.
  */

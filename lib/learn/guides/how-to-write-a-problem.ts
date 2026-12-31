@@ -61,7 +61,7 @@ export const howToWriteAProblem: ArticleDraft = {
     { type: "heading", level: 2, text: "Answer" },
     { type: "paragraph", text: "Type each part’s answer under Final answer (solution). Students are checked against it, and it is never shown to them." },
     { type: "terms", items: [
-      { term: "Number with a unit", text: "Type only the number, then the unit under Unit (optional). A number within 1 percent counts as right, so 10.08 N is accepted for an answer of 10 N. Units are not converted, so students must type your unit exactly, capitals included. Any unit works, such as deg." },
+      { term: "Number with a unit", text: "Type only the number, then the unit under Unit (optional). A number within 1 percent counts as right, so 10.08 N is accepted for an answer of 10 N. Units are not converted, so students must type your unit with the same capitals. Spacing and how powers are written can differ, so m/s^2 and m s^-2 both count. Any unit works, such as deg." },
       { term: "Expression", text: "For an answer in symbols. Studio lists the symbols it found under the box. Write ln for the natural log or log₁₀ for base 10, because a bare log is not accepted." },
       { term: "Students explain, no automatic check", text: "For an answer in the student’s own words. Choose it under Answer type in More options." },
       { term: "Answer preview", text: "Type what a student might write to see Correct, Not correct or Could not be decided, as they would. Only you see it, and nothing is saved." },
@@ -107,7 +107,7 @@ export const howToWriteAProblem: ArticleDraft = {
     ] },
     { type: "image", src: `${dir}/studio-review.webp`, alt: "The Review step with Question, Answer, Worked solution and Details all marked Done, the Student preview button, and the bottom bar showing Ready to publish with Back and Publish.", width: 1280, height: 894, caption: "Ready to publish." },
     { type: "paragraph", text: "Your problem appears in the library under Physcratic Arena, on a card marked Community." },
-    { type: "siteLink", href: "/dashboard?view=problems&collection=authored", label: "Browse published community problems" },
+    { type: "siteLink", href: "/problems?collection=authored", label: "Browse published community problems" },
 
     { type: "heading", level: 2, text: "After you publish" },
     { type: "paragraph", text: "Open the problem from My drafts to change it. Your edits save as a draft." },

@@ -61,7 +61,7 @@ try {
       ok(await page.locator("header").first().evaluate(el => { const style = getComputedStyle(el); return style.zIndex === "40" && style.position === "sticky"; }), "public sticky header retains tour layer 40");
       ok(await page.locator("h1").textContent() === "Lobby", "meaningful h1");
       ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no horizontal overflow");
-      for (const href of ["/problems", "/problems/archive", "/learn", "/coaching", "/dashboard?view=contests", "/dashboard?view=problems&collection=arena", chosenHref]) {
+      for (const href of ["/problems", "/problems/archive", "/learn", "/coaching", "/contests", "/problems?collection=arena", chosenHref]) {
         ok(await page.locator(`main a[href="${href}"]`).count() > 0, `public action ${href}`);
       }
       const primary = page.getByRole("navigation", { name: "Practice and guides", exact: true });

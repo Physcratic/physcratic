@@ -5,7 +5,7 @@
     1440
   ],
   "library": {
-    "path": "/dashboard?view=problems&collection=arena",
+    "path": "/problems?collection=arena",
     "topic": "Mechanics"
   },
   "arena": {
@@ -51,8 +51,16 @@
         "path": "/guides/mathematical-prerequisites"
       },
       {
+        "name": "guides volume 2, available",
+        "path": "/guides/mechanics-i"
+      },
+      {
+        "name": "guides volume, in review",
+        "path": "/guides/mechanics-ii"
+      },
+      {
         "name": "guides volume, coming soon",
-        "path": "/guides/classical-mechanics"
+        "path": "/guides/oscillations-and-waves"
       },
       {
         "name": "guide: how to use",
@@ -160,11 +168,7 @@
       },
       {
         "name": "rankings",
-        "path": "/dashboard?view=rankings"
-      },
-      {
-        "name": "learning guide view",
-        "path": "/dashboard?view=guide"
+        "path": "/rankings"
       },
       {
         "name": "coaching",

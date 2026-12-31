@@ -19,7 +19,7 @@ export function guidesFixtureEnabled(env: GuidesEnv): boolean {
 }
 
 export const fixtureEdition: AvailableEdition = {
-  number: 9,
+  number: 10,
   slug: "fixture-edition",
   title: "Fixture Handout",
   topics: "Test pages, chapters and an outline for the reader",

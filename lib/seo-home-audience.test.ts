@@ -89,7 +89,7 @@ describe("home page audience", () => {
         cookie = "better-auth.session_token=fixture";
         const member = await Home();
         assert.equal(member.type, Dashboard);
-        assert.deepEqual(member.props, { view: "overview" });
+        assert.deepEqual(member.props, {});
       })().catch(error => { console.error(error); process.exitCode = 1; });
     `], { encoding: "utf8", timeout: 10000 });
   });

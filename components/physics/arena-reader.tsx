@@ -78,7 +78,7 @@ export function ArenaReader({ problem,statement,hintParts,statsEnabled=false,com
   const solutionCard = <SolutionCard description={problem.original ? null : "Contains spoilers. Transcribed from the supplied worked solution, including its assumptions and qualifications."}>{data ? <ArenaDocument content={data.solution} /> : error ? <SolutionRetry onRetry={() => mutate()} /> : <SolutionLoading />}</SolutionCard>;
   return <section className={`mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-6 ${solveTokens}`} aria-labelledby="arena-problem-title">
     <ProblemHeading id="arena-problem-title" title={problem.title} source="Physcratic Arena" estimate={String(getEstimatedProblemElo(problem.id))} tags={[problem.topic, ...problem.tags]}>
-      {pointsEnabled && <PointsLine points={points} />}
+      {pointsEnabled && <PointsLine points={points} badge={false} />}
       <p className="text-pretty leading-relaxed text-muted-foreground">{problem.summary}</p>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Published by Physcratic</p>
@@ -93,7 +93,7 @@ export function ArenaReader({ problem,statement,hintParts,statsEnabled=false,com
       document={<ProblemDocumentTabs id="arena-document" key={problem.id} value={view} onValueChange={setView}
         statementLabel="Problem statement" solutionLabel="Worked solution" solutionTour="solution-tab" solutionNote={points.earning ? practicePointsCopy.solution : undefined}
         statement={statementCard} solution={solutionCard} />}
-      answer={<AnswerWorkspace><ArchiveAnswerPanel key={problem.id} problemId={problem.id} stepNumbers={false} beforeBox={beforeBox} onSeeHint={hintLetters.length ? seeHint : undefined} />{pointsEnabled && <SolveResult {...solve} rating={getEstimatedProblemElo(problem.id)} currentId={problem.id} onReadSolution={readSolution} />}</AnswerWorkspace>} />}
+      answer={<AnswerWorkspace><ArchiveAnswerPanel key={problem.id} problemId={problem.id} stepNumbers={false} beforeBox={beforeBox} onSeeHint={hintLetters.length ? seeHint : undefined} />{pointsEnabled && <SolveResult {...solve} rating={getEstimatedProblemElo(problem.id)} currentId={problem.id} onReadSolution={readSolution} badges={points.newBadges} />}</AnswerWorkspace>} />}
     {nextProblem && <nav aria-label="Arena continuation" className="flex flex-col items-start gap-2 border-t pt-4"><Button asChild variant="outline" className="min-h-11"><Link href={`/dashboard/problems/${nextProblem.id}`}>Next in Arena</Link></Button><p className="text-sm text-muted-foreground">Follows Arena catalogue order.</p></nav>}
     {commentsEnabled&&<Discussions moderationEnabled={moderationEnabled} problemKey={`arena:${problem.id}`}/>}
   </section>;

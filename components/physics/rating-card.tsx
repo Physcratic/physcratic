@@ -109,7 +109,7 @@ export function RatingCard({
         </CardContent>
         <CardFooter>
           <Link
-            href="/dashboard?view=rankings"
+            href="/rankings"
             className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline underline-offset-4"
           >
             View rankings
@@ -235,7 +235,7 @@ export function RatingCard({
         </span>
         {expanded ? null : (
           <Link
-            href="/dashboard?view=rankings"
+            href="/rankings"
             className="flex min-h-11 items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             View rankings

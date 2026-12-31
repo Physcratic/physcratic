@@ -2,55 +2,11 @@ import "server-only";
 import { authoredKeySchema } from "./problem-authoring";
 import {
   numericAnswerSchema,
-  normalizeNumericUnits,
   type GradeEvaluation,
 } from "./authored-grading-contracts";
+import { compareNumericUnits } from "./numeric-units";
 
-// Only blank/ASCII "1" are aliases via the shared dimensionless policy.
-// No physical unit conversions, prefix expansion, algebra or Unicode folding.
-// These are exact unit labels, NOT an equivalence table. A student's unknown spelling needs review.
-// An author's label outside this list is a custom unit, matched exactly after trimming.
-const units = new Set([
-  "",
-  "m",
-  "cm",
-  "mm",
-  "km",
-  "s",
-  "ms",
-  "kg",
-  "g",
-  "A",
-  "K",
-  "mol",
-  "cd",
-  "rad",
-  "sr",
-  "Hz",
-  "N",
-  "Pa",
-  "J",
-  "W",
-  "C",
-  "V",
-  "F",
-  "Ω",
-  "S",
-  "Wb",
-  "T",
-  "H",
-  "lm",
-  "lx",
-  "Bq",
-  "Gy",
-  "Sv",
-  "kat",
-  "m/s",
-  "m/s^2",
-  "m^2",
-  "m^3",
-  "kg/m^3",
-]);
+// The unit rule and the unit list live in lib/numeric-units.ts, shared with the Studio preview.
 type Dyadic = { coefficient: bigint; exponent: number };
 const zero = BigInt(0),
   one = BigInt(1),
@@ -97,16 +53,9 @@ export function evaluateNumericAnswer(
   if (!answer.success) return { status: "ungraded", reason: "invalid-input" };
   if (!key.success)
     return { status: "needs-review", reason: "key-unavailable" };
-  const expectedUnits = normalizeNumericUnits(key.data.units),
-    actualUnits = answer.data.units;
-  // A unit the author typed that is not in the list is a custom unit. Only the same label, capitals included, matches.
-  if (!units.has(expectedUnits)) {
-    if (actualUnits !== expectedUnits)
-      return { status: "needs-review", reason: "units-mismatch" };
-  } else if (!units.has(actualUnits))
-    return { status: "needs-review", reason: "units-unsupported" };
-  else if (expectedUnits !== actualUnits)
-    return { status: "needs-review", reason: "units-mismatch" };
+  // Same unit after trimming, or the same unit spelled another way (m/s^2, m s^-2, m·s⁻²). No conversions.
+  const units = compareNumericUnits(key.data.units, answer.data.units);
+  if (!units.ok) return { status: "needs-review", reason: units.reason };
   const expected = dyadic(key.data.value),
     relative = dyadic(key.data.relTol);
   const relativeTolerance = {

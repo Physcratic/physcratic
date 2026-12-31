@@ -12,7 +12,7 @@ export interface GuideChapter {
 }
 
 interface EditionBase {
-  /** 1 to 8, the order of the series. */
+  /** 1 to 9, the order of the series. */
   number: number;
   /** Lower case with hyphens, used in /guides/<slug> and public/guides/<slug>/. */
   slug: string;
@@ -24,6 +24,8 @@ interface EditionBase {
 
 export interface ComingSoonEdition extends EditionBase {
   status: "coming-soon";
+  /** The draft is written and being checked. It still has no file and stays a noindex preview, but its label says In review. */
+  inReview?: true;
 }
 
 export interface AvailableEdition extends EditionBase {
@@ -57,7 +59,7 @@ export const EDITIONS: readonly GuideEdition[] = [
     number: 1,
     slug: "mathematical-prerequisites",
     title: "Mathematical Prerequisites",
-    topics: "Functions, trigonometry, geometry, vectors, calculus, approximations, complex numbers, differential equations",
+    topics: "Calculus, vectors, geometry, approximations, complex numbers, differential equations, vector calculus",
     status: "available",
     version: "v1.0",
     updated: "2026-12-22",
@@ -96,51 +98,86 @@ export const EDITIONS: readonly GuideEdition[] = [
   },
   {
     number: 2,
-    slug: "classical-mechanics",
-    title: "Classical Mechanics",
-    topics: "Kinematics, statics, dynamics, constraints, energy, momentum, rigid-body rotation, gravitation, fluids",
-    status: "coming-soon",
+    slug: "mechanics-i",
+    title: "Mechanics I",
+    topics: "Kinematics, Newton's laws, constraints, statics, energy, momentum, collisions, rigid bodies, rolling",
+    status: "available",
+    version: "v1.0",
+    updated: "2026-12-29",
+    pages: 86,
+    bytes: 910404,
+    pdf: "/guides/mechanics-i/physcratic-physics-guides-volume-2-mechanics-i-v1.0.pdf",
+    cover: {
+      src: "/guides/mechanics-i/cover.webp",
+      alt: "Cover of Physcratic Physics Guides Volume 2, Mechanics I, black serif title on a white page with Team Physcratic below.",
+      width: 1280,
+      height: 1811,
+    },
+    summary: "Olympiad mechanics from kinematics and force diagrams to strings, energy, collisions and rolling, with problems and solutions in every chapter.",
+    chapters: [
+      { title: "Kinematics", page: 5 },
+      { title: "Newton's Laws", page: 14 },
+      { title: "Constraints and Connected Systems", page: 23 },
+      { title: "Equilibrium and Statics", page: 31 },
+      { title: "Work, Energy and Power", page: 39 },
+      { title: "Momentum and Collisions", page: 48 },
+      { title: "Rigid-Body Kinematics and Moment of Inertia", page: 57 },
+      { title: "Rotational Dynamics and Angular Momentum", page: 65 },
+      { title: "Rolling and Combined Motion", page: 73 },
+      { title: "Mixed Mechanics Problems", page: 82 },
+    ],
+    prerequisites: ["School algebra and geometry", "Volume 1 as a reference for calculus and vectors"],
+    audience:
+      "Students preparing for physics olympiads, from algebra based contests to national and international rounds. The physics starts from the beginning.",
   },
   {
     number: 3,
-    slug: "oscillations-and-waves",
-    title: "Oscillations and Waves",
-    topics: "SHM, damping, forcing, resonance, coupled oscillators, travelling and standing waves, dispersion",
+    slug: "mechanics-ii",
+    title: "Mechanics II",
+    topics: "Gravitation, orbital mechanics, non-inertial frames, drag, variable mass, elasticity, fluids, spatial rotation, Lagrangian mechanics",
     status: "coming-soon",
+    inReview: true,
   },
   {
     number: 4,
-    slug: "electricity-and-magnetism",
-    title: "Electricity and Magnetism",
-    topics: "Electrostatics, capacitance, DC and AC circuits, magnetostatics, induction, electromagnetic fields",
+    slug: "oscillations-and-waves",
+    title: "Oscillations and Waves",
+    topics: "SHM, small oscillations, damping, driving, resonance, coupled oscillators, normal modes, waves, dispersion",
     status: "coming-soon",
   },
   {
     number: 5,
-    slug: "thermodynamics",
-    title: "Thermodynamics",
-    topics: "Kinetic theory, thermodynamic processes, heat engines, entropy, phase transitions, statistical physics",
+    slug: "electricity-and-magnetism",
+    title: "Electricity and Magnetism",
+    topics: "Electrostatics, capacitors, DC circuits, magnetostatics, induction, AC circuits, electromagnetic fields",
     status: "coming-soon",
   },
   {
     number: 6,
+    slug: "thermodynamics",
+    title: "Thermodynamics",
+    topics: "Kinetic theory, thermodynamic laws, processes, heat engines, entropy, phase transitions, elementary statistical physics",
+    status: "coming-soon",
+  },
+  {
+    number: 7,
     slug: "optics",
     title: "Optics",
     topics: "Geometrical optics, optical instruments, interference, diffraction, polarization",
     status: "coming-soon",
   },
   {
-    number: 7,
+    number: 8,
     slug: "relativity-and-modern-physics",
     title: "Relativity and Modern Physics",
-    topics: "Special relativity, quantum physics, atomic, nuclear and particle physics",
+    topics: "Special relativity, quantum mechanics, atomic physics, nuclear and particle physics",
     status: "coming-soon",
   },
   {
-    number: 8,
+    number: 9,
     slug: "experimental-physics",
     title: "Experimental Physics",
-    topics: "Measurement, instrumentation, uncertainty, probability, statistics, regression, experimental design",
+    topics: "Measurement, instruments, uncertainty, statistics, graphical analysis, regression, experimental design",
     status: "coming-soon",
   },
 ];
@@ -194,6 +231,12 @@ export function formatGuideDate(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** The status in words: Available, In review or Coming soon. Shown next to an icon, never as colour alone. */
+export function statusText(edition: GuideEdition): "Available" | "In review" | "Coming soon" {
+  if (edition.status === "available") return "Available";
+  return edition.inReview ? "In review" : "Coming soon";
+}
+
 /** "Volume 3". The name the PDFs use. */
 export function volumeLabel(edition: Pick<GuideEdition, "number">): string {
   return `Volume ${edition.number}`;
@@ -209,9 +252,14 @@ export function topicsInSentence(topics: string): string {
   return /^[A-Z][a-z]/.test(topics) ? topics[0].toLowerCase() + topics.slice(1) : topics;
 }
 
-/** What a coming soon volume covers, built only from its owner topic line. */
+/**
+ * What a coming soon volume covers, built only from its owner topic line. It names the title too when the sentence
+ * still fits a 155 character description, and leaves the title to the page title when it does not.
+ */
 export function coverageSentence(edition: GuideEdition): string {
-  return `${volumeLabel(edition)}, ${edition.title}, covers ${topicsInSentence(edition.topics)}.`;
+  const topics = topicsInSentence(edition.topics);
+  const named = `${volumeLabel(edition)}, ${edition.title}, covers ${topics}.`;
+  return named.length < 155 ? named : `${volumeLabel(edition)} covers ${topics}.`;
 }
 
 /** The page description: the summary of an available volume, the coverage sentence of a coming soon one. */

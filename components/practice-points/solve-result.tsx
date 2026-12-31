@@ -14,6 +14,7 @@ import type { PracticeProblem, PracticeSummary } from "@/lib/practice-points-con
 import { awardWords, goalWords, milestoneTitle } from "@/lib/practice-points-moment";
 import { nextByRating } from "@/lib/practice-points-next";
 import { getEstimatedProblemElo } from "@/lib/problem-archive";
+import { newBadgeMessage, type PracticeBadgeId } from "@/lib/practice-badges";
 import { cn } from "@/lib/utils";
 
 const arenaRatings = arenaIndex.problems.map(item => ({ id: item.id, rating: getEstimatedProblemElo(item.id), title: item.title }));
@@ -29,6 +30,8 @@ type Props = {
   currentId?: string;
   /** Opens the worked solution on this page. Left out when the page has none to show. */
   onReadSolution?: () => void;
+  /** Badges earned during this visit. They show once: in the result when it opens, otherwise as one line under the answer. */
+  badges: readonly PracticeBadgeId[];
 };
 
 /**
@@ -38,14 +41,22 @@ type Props = {
 export function SolveResult(props: Props) {
   const mobile = useIsMobile();
   const { moment } = props;
-  if (!moment) return null;
-  if (moment.kind === "part" && moment.milestone === null) {
-    return <p role="status" className="flex items-center gap-2 text-sm"><Check aria-hidden="true" className="size-4 shrink-0 text-success-ink" />Today counts for your streak.</p>;
-  }
-  return mobile ? <ResultSheet key={moment.id} {...props} moment={moment} /> : <ResultInline key={moment.id} {...props} moment={moment} />;
+  const message = newBadgeMessage(props.badges);
+  const card = moment !== null && !(moment.kind === "part" && moment.milestone === null);
+  // Badge news the result has already said is not repeated under the answer once the result closes.
+  const [carried, setCarried] = useState<string | null>(null);
+  useEffect(() => { if (card && message) setCarried(message); }, [card, message]);
+  const line = message && !card && message !== carried
+    ? <p role="status" className="flex items-start gap-2 rounded-xl border p-4 text-sm font-medium text-foreground"><Award aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-ink" />{message}</p>
+    : null;
+  if (!card) return <>
+    {moment && <p role="status" className="flex items-center gap-2 text-sm"><Check aria-hidden="true" className="size-4 shrink-0 text-success-ink" />Today counts for your streak.</p>}
+    {line}
+  </>;
+  return mobile ? <ResultSheet key={moment.id} {...props} moment={moment} badge={message} /> : <ResultInline key={moment.id} {...props} moment={moment} badge={message} />;
 }
 
-function ResultInline(props: Props & { moment: SolveMoment }) {
+function ResultInline(props: Card) {
   const heading = useRef<HTMLHeadingElement>(null);
   const id = useId();
   useEffect(() => {
@@ -59,7 +70,7 @@ function ResultInline(props: Props & { moment: SolveMoment }) {
   );
 }
 
-function ResultSheet(props: Props & { moment: SolveMoment }) {
+function ResultSheet(props: Card) {
   const heading = useRef<HTMLHeadingElement>(null);
   const reading = useRef(false);
   const { onReadSolution } = props;
@@ -90,8 +101,10 @@ function ResultSheet(props: Props & { moment: SolveMoment }) {
   </>);
 }
 
-function Body({ moment, close, award, summary, rating, currentId, onReadSolution, headingId, heading, layout }: Props & {
-  moment: SolveMoment; headingId?: string; heading: RefObject<HTMLHeadingElement | null>; layout: "inline" | "sheet";
+type Card = Props & { moment: SolveMoment; badge: string | null };
+
+function Body({ moment, close, award, summary, rating, currentId, onReadSolution, badge, headingId, heading, layout }: Card & {
+  headingId?: string; heading: RefObject<HTMLHeadingElement | null>; layout: "inline" | "sheet";
 }) {
   const solved = moment.kind === "solved";
   const title = moment.milestone !== null ? milestoneTitle(moment.milestone) : "Problem solved";
@@ -122,6 +135,7 @@ function Body({ moment, close, award, summary, rating, currentId, onReadSolution
         </div>
       )}
       {summary && <Stats summary={summary} streak={moment.milestone === null} />}
+      {badge && <p role="status" className="flex items-start gap-2 text-sm font-medium"><Award aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-ink" />{badge}</p>}
       {solved ? <NextProblem rating={rating} currentId={currentId} onReadSolution={onReadSolution} close={close} sheet={sheet} />
         : <div className="flex"><Button className={cn("min-h-11", sheet && "w-full")} onClick={close}>Back to the problem</Button></div>}
     </>

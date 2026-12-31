@@ -59,10 +59,10 @@ try {
     }
     const navigate = async (view, heading) => {
       if (width < 1024) await p.getByRole('button', { name: 'Menu', exact: true }).click();
-      await p.locator(`nav[aria-label="Main navigation"] a[href="/dashboard?view=${view}"]:visible`).click();
+      await p.locator(`nav[aria-label="Main navigation"] a[href="/${view}"]:visible`).click();
       await p.getByRole('heading', { name: heading, level: 1, exact: true }).waitFor();
     };
-    await navigate('problems', 'Problems');
+    await navigate('problems', 'Problem library');
     await p.getByLabel('Find a problem', { exact: true }).waitFor();
     await p.waitForLoadState('networkidle');
     assert.equal(await p.getByRole('tab', { name: /Physcratic Arena/ }).getAttribute('aria-selected'), 'true');
@@ -116,7 +116,7 @@ try {
     assert.equal(await p.locator('#rankings-table table').count(), 0);
     checks += 2;
     await p.goto(origin + '/dashboard?view=guide', { waitUntil: 'networkidle' });
-    await p.getByRole('heading', { name: 'Getting started', level: 1, exact: true }).waitFor();
+    await p.getByRole('heading', { name: 'How to use Physcratic', level: 1, exact: true }).waitFor();
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
     checks += 12;
@@ -186,7 +186,7 @@ try {
       assert.equal(await p.getByRole('region', { name: 'Check your answer', exact: true }).count() + await p.getByRole('region', { name: 'Your solution', exact: true }).count(), 0, 'no answer column without automatic checks');
       await noCalculator('the archive page');
     }
-    await p.goto(origin + '/dashboard?view=problems&collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
+    await p.goto(origin + '/problems?collection=pilot&exercise=ipho-2025-t1', { waitUntil: 'networkidle' });
     await p.getByText('Sign in to keep working notes.', { exact: false }).first().waitFor();
     await noCalculator('the guided reader');
     checks += 3;

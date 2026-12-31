@@ -53,14 +53,14 @@ export function problemSummary(problem: Pick<Problem, "prompt"> & Partial<Pick<P
 export function problemGraph(problem: Problem) {
   const base = siteUrl();
   const url = `${base}/dashboard/problems/${problem.id}`;
-  const topicUrl = `${base}/dashboard?view=problems&topic=${encodeURIComponent(problem.topic)}`;
+  const topicUrl = `${base}/problems?topic=${encodeURIComponent(problem.topic)}`;
   return [
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
         { name: "Dashboard", item: `${base}/dashboard` },
-        { name: "Problems", item: `${base}/dashboard?view=problems` },
+        { name: "Problems", item: `${base}/problems` },
         { name: problem.topic, item: topicUrl },
         { name: problem.title, item: url },
       ].map((entry, index) => ({

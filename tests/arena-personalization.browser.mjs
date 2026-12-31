@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 
 const collection = "/api/arena/collection";
-const arenaUrl = "/dashboard?view=problems";
+const arenaUrl = "/problems";
 const target = "arena:arena-mind-the-gap";
 const first = "arena:arena-cat-on-a-plank";
 const area = page => page.locator("#arena-results");

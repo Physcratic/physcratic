@@ -20,7 +20,7 @@ import { addDays, localDay } from "../lib/practice-points.ts";
 import { nextByRating } from "../lib/practice-points-next.ts";
 import { getEstimatedProblemElo } from "../lib/problem-archive.ts";
 import { effectsStorageKey } from "../lib/effects-setting.ts";
-import arenaIndex from "../lib/arena/index.json" with { type: "json" };
+import arena from "../lib/arena/index.json" with { type: "json" };
 
 const enabled = process.env.PRACTICE_POINTS_ENABLED === "true";
 const require = createRequire(join(process.env.AUTHORING_BROWSER_TOOLS, "package.json"));
@@ -59,7 +59,7 @@ async function open(cookie, { width = 1440, theme = "dark", colour = "ocean", mo
 const card = page => page.locator(".bg-card").filter({ has: page.getByRole("heading", { name: "Practice", exact: true }) });
 const result = page => page.locator("[data-solve-result]");
 /** The Next problem a student with only `solved` behind them should see after solving `answered`. */
-const expectedNext = (...solved) => nextByRating(arenaIndex.problems.map(item => ({ id: item.id, rating: getEstimatedProblemElo(item.id) })),
+const expectedNext = (...solved) => nextByRating(arena.problems.map(item => ({ id: item.id, rating: getEstimatedProblemElo(item.id) })),
   getEstimatedProblemElo(answered), new Set([answered, ...solved]));
 /** Fills the checked parts of `answered` with the server's own key, or a wrong number where `wrong` says so, and checks. */
 async function answer(page, wrong = []) {
@@ -101,7 +101,7 @@ async function audit(page, root, label) {
 }
 
 try {
-  const [student, busy, unverified] = [await person("student"), await person("busy"), await person("unverified", false)];
+  const [student, busy, unverified, badger] = [await person("student"), await person("busy"), await person("unverified", false), await person("badger")];
   await person("author");
   const fixture = achievementFixtures(setup);
   await setup.query("INSERT INTO community_profile(user_id,handle,publication_basis,publication_policy_version,publication_recorded_at) VALUES('author','synthetic_author','legacy_acknowledgement','b1-v1',now())");
@@ -130,9 +130,12 @@ try {
     }
     await page.goto(origin + "/privacy");
     assert.equal(await page.getByRole("heading", { name: "Practice points" }).count(), 0);
+    await page.goto(origin + "/settings", { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Account Settings" }).waitFor();
+    assert.equal(await page.getByRole("heading", { name: "Practice badges" }).count(), 0);
     assert.deepEqual(calls, []);
     assert.equal((await context.request.get(origin + path, { headers: { "X-Practice-Account": "student" } })).status(), 503);
-    console.log("practice points off: nothing shown, nothing requested, endpoint answers 503");
+    console.log("practice points off: nothing shown, no badges in Settings, nothing requested, endpoint answers 503");
   } else {
     // Signed out and unverified: a plain line, no private request.
     for (const [cookie, text] of [[undefined, "Sign in to earn practice points and keep a daily streak."], [unverified, "Verify your email to earn practice points."]]) {
@@ -308,9 +311,90 @@ try {
       await result(view.page).getByText("Today counts", { exact: true }).waitFor();
       await view.context.close();
     }
+    // Practice badges: nine earlier solves and six days in a row, then one solve earns two badges and says so once.
+    const seeded = arena.problems.filter(problem => ![hinted, answered].includes(problem.id));
+    const seedAwards = async (id, list, rating = 1200) => { for (const problem of list) await setup.query(
+      `INSERT INTO practice_point_award(user_id,problem_key,version,problem_rating,points,wrong_answers,hints_opened,solution_opened,local_day)
+       VALUES($1,$2,$3,$4,40,0,0,false,$5)`, [id, `arena:${problem.id}`, "b".repeat(64), rating, addDays(today, -10)]); };
+    await setup.query("INSERT INTO practice_point_settings(user_id,time_zone,zone_changed_at) VALUES('badger',$1,now())", [zone]);
+    await seedAwards("badger", seeded.slice(0, 9));
+    for (let back = 1; back <= 6; back++) await setup.query("INSERT INTO practice_point_day(user_id,local_day,parts_solved,points,daily_goal) VALUES('badger',$1,1,40,30)", [addDays(today, -back)]);
+    {
+      const { page, context } = await open(badger, { width: 375 });
+      await page.goto(`${origin}/dashboard/problems/${answered}`);
+      await page.getByText(/^\d+ points for a first solve$/).waitFor();
+      assert.equal(await page.getByText(/^New badge/).count(), 0, "earlier badges are not announced");
+      const parts = getArchiveDefinition(answered).parts.filter(part => part.kind === "numeric");
+      for (const [index, part] of parts.entries()) await page.locator('input[inputmode="decimal"]').nth(index).fill(String(part.target));
+      await page.getByRole("button", { name: "Check answer" }).click();
+      const message = page.getByRole("status").filter({ hasText: /^New badges?:/ });
+      await message.waitFor();
+      assert.equal(await message.textContent(), "New badges: 7-day streak and 10 solved. See your badges in Settings.");
+      assert.equal(await page.getByRole("status").filter({ hasText: /^New badges?:/ }).count(), 1, "one message only");
+      assert.equal(await message.evaluate(element => element.getAnimations({ subtree: true }).length), 0, "no animation");
+      await message.scrollIntoViewIfNeeded();
+      await capture(page, "badge-message");
+      // The news sits in the result, and closing the result does not repeat it under the answer.
+      const sheet = page.getByRole("dialog", { name: "7 day streak" });
+      assert.equal(await sheet.getByRole("status").filter({ hasText: /^New badges?:/ }).count(), 1, "the badge news is in the result");
+      await page.keyboard.press("Escape");
+      await sheet.waitFor({ state: "hidden" });
+      assert.equal(await page.getByText(/^New badge/).count(), 0, "not repeated after the result closes");
+      await page.goto(origin + "/settings");
+      const badges = page.locator("#practice-badges");
+      await badges.getByText("Progress: 10 of 50").waitFor();
+      for (const name of ["7-day streak", "10 solved"]) assert.equal(await badges.locator("li").filter({ hasText: name }).getByText("Earned", { exact: true }).count(), 1, name);
+      await badges.getByText("Progress: 7 of 30").waitFor();
+      await badges.getByText(/They can’t be shown on your public profile/).waitFor();
+      await capture(page, "settings-badges");
+      await context.close();
+    }
+    // Community problem: the badge line sits under the answer once the last checked part is solved.
+    {
+      const climber = await person("climber");
+      await setup.query("INSERT INTO practice_point_settings(user_id,time_zone,zone_changed_at) VALUES('climber',$1,now())", [zone]);
+      await seedAwards("climber", seeded.slice(0, 9));
+      const { page, context } = await open(climber, { width: 375 });
+      await page.goto(`${origin}/dashboard/authored/${community.id}`);
+      await page.getByText("120 points for a first solve", { exact: true }).waitFor();
+      for (const index of [0, 1]) {
+        await page.getByLabel("Choose part", { exact: true }).selectOption({ index });
+        await page.getByLabel(/Numerical answer$/).fill("2");
+        await page.getByLabel("Units", { exact: true }).fill("1");
+        await page.getByRole("button", { name: "Check answer", exact: true }).click();
+        await page.locator("#answer-workspace").getByText("Correct.", { exact: true }).first().waitFor();
+        // The first solved part of the day is a first streak day, so its sheet opens and closes first.
+        if (index === 0) {
+          const sheet = page.getByRole("dialog", { name: "First streak day" });
+          await sheet.getByRole("button", { name: "Back to the problem" }).click();
+          await sheet.waitFor({ state: "hidden" });
+        }
+      }
+      const message = page.getByRole("status").filter({ hasText: /^New badges?:/ });
+      await message.waitFor();
+      assert.equal(await message.textContent(), "New badge: 10 solved. See your badges in Settings.");
+      assert.equal(await message.count(), 1, "one message only");
+      // Under the answer, not in the heading.
+      const below = await page.evaluate(() => {
+        const line = [...document.querySelectorAll("[role=status]")].find(item => item.textContent.startsWith("New badge"));
+        return Boolean(line && document.getElementById("answer-workspace").compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      assert.equal(below, true, "the badge line follows the answer");
+      await message.scrollIntoViewIfNeeded();
+      await capture(page, "community-badge-message");
+      await context.close();
+    }
+
+    // Public profile reads never carry practice badges, even for a student who earned some.
+    await setup.query("INSERT INTO community_profile(user_id,handle,publication_basis,publication_policy_version,publication_recorded_at) VALUES('badger','synthetic_badger','legacy_acknowledgement','b1-v1',now())");
+    for (const url of ["/u/synthetic_badger", "/api/community/achievements?handle=synthetic_badger"]) {
+      const response = await fetch(origin + url);
+      assert.doesNotMatch(await response.text(), /practice-(streak|solved|tough|all-rounder)|7-day streak|Tough Ten|All Rounder/, url);
+    }
 
     // The full card in every theme, light and dark, on a phone and a desktop.
     await setup.query("INSERT INTO practice_point_settings(user_id,time_zone,zone_changed_at,daily_goal) VALUES('busy',$1,now(),60)", [zone]);
+    await seedAwards("busy", seeded.slice(0, 12), 2100);
     for (const [back, points] of [[0, 1250], [1, 0], [2, 40], [3, 25], [5, 90], [6, 30], [7, 60]]) {
       await setup.query("INSERT INTO practice_point_day(user_id,local_day,parts_solved,points,daily_goal) VALUES('busy',$1,1,$2,60)", [addDays(today, -back), points]);
     }
@@ -330,6 +414,11 @@ try {
       const lines = (await new AxeBuilder({ page: view.page }).withRules(["color-contrast"]).analyze()).violations;
       assert.deepEqual(lines.map(item => item.nodes.map(node => node.target)), [], label);
       if (width === 375) await capture(view.page, `problem-${colour}-${theme}-375`);
+      // Practice badges in Settings: earned and locked states in words, the spacing scale and contrast in this theme.
+      await view.page.goto(origin + "/settings");
+      await view.page.locator("#practice-badges").getByText("Progress: 12 of 50").waitFor();
+      await audit(view.page, "#practice-badges", `badges ${label}`);
+      if (width === 375) { await view.page.locator("#practice-badges").scrollIntoViewIfNeeded(); await capture(view.page, `badges-${colour}-${theme}-375`); }
       await view.context.close();
       // The after-solve result in this theme: a fresh student solves, then axe checks its contrast.
       if (width === 1440) {
@@ -343,7 +432,7 @@ try {
         await solver.context.close();
       }
     })));
-    console.log("practice points on: card, goal, problem lines, notes and the after-solve result passed in seven themes, light and dark, at 375 and 1440");
+    console.log("practice points on: card, goal, problem lines, notes, the after-solve result and practice badges passed in seven themes, light and dark, at 375 and 1440");
   }
   assert.doesNotMatch(serverLog, /Practice points were not recorded|permission denied/);
   if (process.env.HOLD) {

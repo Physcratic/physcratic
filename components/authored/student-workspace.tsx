@@ -257,7 +257,7 @@ export function StudentWorkspace({
         <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">
           <ProblemHeading title={availability === "ready" ? revision?.content.title ?? "Physics problem" : "Physics problem"} source="Community-authored problem" estimate={availability === "ready" ? revision?.content.estimatedDifficulty : null} tags={availability === "ready" ? [...(revision?.content.topicTags ?? []), ...(revision?.content.methodTags ?? [])] : []}>
             {availability === "ready" && revision && (attributionEnabled ? <PublicAuthorName key={`${problemId}:${revision.id}`} problemId={problemId} revisionId={revision.id} /> : <p className="min-h-6 text-sm text-muted-foreground">Published by Community author</p>)}
-            {pointsEnabled && availability === "ready" && <PointsLine points={points} />}
+            {pointsEnabled && availability === "ready" && <PointsLine points={points} badge={false} />}
           </ProblemHeading>
           {completionsEnabled && availability === "ready" && revision && viewer.state === "verified" && !authDenied &&
             <ReaderCompletion key={viewer.id} account={viewer.id} problemKey={`authored:${problemId}`} />}
@@ -299,7 +299,7 @@ export function StudentWorkspace({
             workedSolution={workedSolution}
             pointsNote={points.earning ? practicePointsCopy.partSolution : undefined}
             onSolution={(part) => note({ opened: "solution", part })}
-            afterAnswer={pointsEnabled && <SolveResult {...solve} rating={shownRating(revision?.content.estimatedDifficulty)} onReadSolution={workedSolution ? readSolution : undefined} />}
+            afterAnswer={pointsEnabled && <SolveResult {...solve} rating={shownRating(revision?.content.estimatedDifficulty)} onReadSolution={workedSolution ? readSolution : undefined} badges={points.newBadges} />}
           />
         ) : (
           frame(
@@ -547,10 +547,10 @@ function PrivateWorkspace({
   }, [state.retryAt]);
   const remaining = Math.max(0, Math.ceil((state.retryAt - Date.now()) / 1000));
   // The saved attempt drawn with the archive's words. Access outcomes have no archive label and keep their own box.
-  const results = receipt ? savedResults(receipt.attempt) : null,
+  const partInfo = part ? info?.parts.find((p) => p.partId === part.id) : undefined,
+    results = receipt ? savedResults(receipt.attempt, partInfo?.unit ?? "") : null,
     verdict = Boolean(results),
     offersTryAgain = results ? summaryOffersTryAgain(results) : false,
-    partInfo = part ? info?.parts.find((p) => p.partId === part.id) : undefined,
     checkPart = part ? answerPart(part, parts.indexOf(part), partInfo?.symbols ?? [], partInfo?.unit ?? "") : null;
   return (
     <div className="space-y-5">
