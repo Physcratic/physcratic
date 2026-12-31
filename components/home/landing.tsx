@@ -11,7 +11,7 @@ const linkClass =
 /** The existing Lobby, with a small server-rendered public discovery header. */
 export function HomeLanding() {
   return (
-    <Dashboard view="overview" discovery={
+    <Dashboard discovery={
       <div data-public-home>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground" data-home-sentence>
           Physcratic offers free physics Olympiad practice with Arena, IPhO, APhO and EuPhO problems.

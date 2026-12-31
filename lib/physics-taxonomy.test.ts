@@ -11,7 +11,7 @@ import { filterArena, type ArenaCatalogEntry } from "./arena-schema";
 import { catalogProblems, filterCatalog } from "./corpus-catalog";
 import { corpusProblems, filterCorpus } from "./corpus-pilot";
 import { filterProblemsByTag, getProblemTags, getTagOptions } from "./problem-tags";
-import { parseDashboardParams } from "./dashboard-route";
+import { parseDashboardTopic } from "./dashboard-route";
 import { authoredDocumentSchema, publicAuthoredContent, publicAuthoredMetadata } from "./problem-authoring";
 
 test("taxonomy IDs and kind-scoped aliases are unique; every spelling resolves idempotently", () => {
@@ -93,7 +93,7 @@ test("all actual collection values are inventoried and all shared filters agree"
   assert.deepEqual(filterArena(arena.problems as ArenaCatalogEntry[], { query: "Quantum tunnelling" }), filterArena(arena.problems as ArenaCatalogEntry[], { query: "Quantum tunneling" }));
   assert.deepEqual(getTagOptions(catalogProblems).slice(0, 6), physicsTopics.map((tag) => tag.label));
   for (const topic of ["Modern", "Modern physics", "modern-physics", " MODERN  PHYSICS "]) {
-    assert.equal(parseDashboardParams({ topic }).topic, "Modern");
+    assert.equal(parseDashboardTopic({ topic }), "Modern");
     assert.deepEqual(filterCatalog({ topic }), filterCatalog({ topic: "Modern" }));
   }
 });

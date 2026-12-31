@@ -104,7 +104,7 @@ function ContestWorkspace({ id, onJoined }: { id: string; onJoined: () => Promis
     <div className="flex flex-col gap-7">
       <div>
         <Button asChild variant="ghost" size="sm">
-          <Link href="/dashboard?view=contests">
+          <Link href="/contests">
             <ArrowLeft aria-hidden="true" data-icon="inline-start" />
             All contests
           </Link>

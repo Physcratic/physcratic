@@ -103,7 +103,7 @@ function ContestAdminWorkspace() {
     <div className="flex flex-col gap-7">
       <header className="flex flex-col items-start gap-4">
         <Button asChild variant="ghost" size="sm">
-          <Link href="/dashboard?view=contests">
+          <Link href="/contests">
             <ArrowLeft aria-hidden="true" data-icon="inline-start" />
             All contests
           </Link>

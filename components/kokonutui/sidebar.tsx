@@ -93,7 +93,7 @@ export default function Sidebar({
               return (
                 <Link
                   key={itemView}
-                  href={itemView === "overview" ? "/" : itemView === "problems" ? "/problems" : `/dashboard?view=${itemView}`}
+                  href={itemView === "overview" ? "/" : `/${itemView}`}
                   onClick={() => setMobileOpen(false)}
                   aria-current={active ? "page" : undefined}
                   data-tour={itemView === "problems" ? "nav-problems" : undefined}
