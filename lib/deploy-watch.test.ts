@@ -118,21 +118,15 @@ describe("close-deploy-blocked.sh", () => {
 });
 
 describe("deploy-watch.yml", () => {
-  it("runs on push to main and on status events, and the watch job only on push", () => {
-    assert.match(workflow, /on:\n {2}push:\n {4}branches: \[main\]\n {2}status:\n/);
-    assert.match(workflow, /watch:[\s\S]*?if: github\.event_name == 'push'/);
+  it("does not start a watcher on pushes to main", () => {
+    assert.match(workflow, /^on:\n {2}status:\n\n/m);
+    assert.doesNotMatch(workflow, /^ {2}push:|gh issue create|sleep 60/m);
   });
 
-  it("cleans up on a successful financial-dashboard status and after a successful push check", () => {
+  it("cleans up on a successful financial-dashboard status only", () => {
     assert.match(workflow, /cleanup:[\s\S]*?github\.event_name == 'status'[\s\S]*?github\.event\.state == 'success'[\s\S]*?contains\(github\.event\.context, 'financial-dashboard'\)/);
     assert.match(workflow, /LIVE_SHA: \$\{\{ github\.event\.sha \}\}/);
-    assert.match(workflow, /LIVE_SHA: \$\{\{ github\.sha \}\}/);
-    assert.equal((workflow.match(/bash scripts\/close-deploy-blocked\.sh/g) ?? []).length, 2);
-  });
-
-  it("keeps one issue per blocked SHA and the label", () => {
-    assert.match(workflow, /Never open a second issue for the same SHA/);
-    assert.match(workflow, /--label deploy-blocked/);
+    assert.equal((workflow.match(/bash scripts\/close-deploy-blocked\.sh/g) ?? []).length, 1);
   });
 
   it("can write issues", () => {
