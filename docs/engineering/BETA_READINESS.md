@@ -1,3 +1,10 @@
+## Block drag test: the flaky menu wait (30 December 2026)
+
+- **Why.** `tests/block-drag.browser.mjs` failed now and then on PRs that do not touch Studio, waiting 2 seconds for the picture's menu (line 245 in both recent CI failures).
+- **Cause.** Escape in an open menu puts focus back on its handle in the next animation frame. The test moved to the picture's handle straight after. When the frame came late, focus was pulled back to the first handle and the picture's menu closed. A person cannot press Escape and move on within one frame, so app code is unchanged.
+- **Change.** After Escape the test waits for that frame, then runs the same checks. No check or timeout is changed.
+- **Checked.** With frames made late and a short pause after moving to the picture's handle, the old test gives the CI error at the same wait and the fixed one passes all 454 checks. Unforced, 20 of 20 local runs passed before the change and 20 of 20 after, so the local runs alone do not show the difference.
+
 ## Answer editors load near the screen on problem pages (30 December 2026)
 
 - **Why.** Every expression answer box on an archive or Arena problem page built its own MathLive editor as soon as the page mounted. A page like `apho-2017-t1` built 16 at once, even on a phone where none of them was on screen, and froze the page while doing it.
