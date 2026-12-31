@@ -333,7 +333,7 @@ try {
     // 5. Contests. The page shows the "Published contests" card with a "Coming soon" empty state (#361).
     // It lists nothing from /api/dashboard, so no contest is mocked and no register or practice link is expected.
     await page.route("**/api/auth/get-session*", (route) => route.fulfill({ json: null }));
-    await page.goto(`${origin}/dashboard?view=contests`);
+    await page.goto(`${origin}/contests`);
     const published = page.getByRole("region", { name: "Published contests" });
     await published.locator('[data-slot="empty-title"]').getByText("Coming soon", { exact: true }).waitFor();
     ok(await page.getByRole("link", { name: "Sign in to register" }).count() === 0, `no contest registration link while contests are coming soon (${tag})`);

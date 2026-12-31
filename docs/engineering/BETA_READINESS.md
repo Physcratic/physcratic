@@ -7,6 +7,22 @@
 - **Manifests first.** None of the changed files is in the four enforced manifests, checked before editing.
 - **Tests.** `lib/numeric-units.cases.ts` is the table: 33 accepted pairs, 18 rejected pairs (capitals, `m` and `mm`, `m/s` and `km/h`, `N` and `kg m/s^2`, no unit) with the reason the old rule gave, and 16 unread labels. `lib/numeric-units.test.ts` checks them through the shared rule and the server grader, and checks over every pair of table labels that the new rule accepts everything the old one did and keeps the old reason for the rest. `tests/simple-model.test.ts` runs the whole table through Studio's Test an answer and the student route and requires the same verdict and reason, and covers the new hint.
 - **Checked locally.** Offline safety, typegen and TypeScript, lint, server tests (2147 pass, 0 failed, after merging main), UI tests (624 pass, 0 failed). Build and the browser suites left to CI. No sweep, as the only visible change is one hint sentence. `tests/studio-simple.browser.mjs` checks the new hint and runs in CI.
+## One navigation, PR 3 of 10: Contests and Rankings have their own pages (30 December 2026)
+
+- **Why.** Contests, Rankings and the getting started guide were views inside `/dashboard`, picked by a parameter. The new menu needs one address per page.
+- **Change.** New pages `/contests` and `/rankings` with the same content as before. The old views send people there with a temporary redirect (307) and keep every other parameter. The old guide view goes to `/learn/how-to-use-physcratic`, which covers the same ground in more detail, and its component is gone. The menu, the Lobby contest card, the rating card and the contest pages link to the new addresses.
+- **What stays.** One contest and Manage contests keep their addresses under `/dashboard/contests`. Both new pages still say Coming soon.
+- **SEO.** Both pages are noindex like the old views, have their own canonical and stay out of the sitemap and llms.txt. They can be indexed once they show contests and results.
+- **Security policy.** Both pages are prerendered, so `scripts/csp/policy-artifact.mjs` lists them with the other prerendered pages. `lib/security` is unchanged. No schema, migration, flag or pinned file changes.
+- **Tests.** `lib/dashboard-route.test.ts` covers the redirects. `tests/public-library.browser.mjs` opens the old addresses, checks the 307, the menu mark, canonical and noindex, and that eight pages have no link to an old view. The sweep opens both pages signed in too.
+- **Checked locally.** Typecheck, lint, server tests (2134 pass), UI tests (623 pass), builds, the four enforced manifests, `home-session.live` with the library (387) and topic (937) suites, the UI regressions suites this change can reach, `first-time-user`, the CSP architecture suite in Chromium, and the sweep with `SWEEP=1`, signed in and guest, light and dark, 0 failures. The sweep ran just before main's Guides Volume 2 change was merged in.
+- **Not checked.** Real phones, and Firefox and WebKit, which only CI runs.
+## Block drag test: the flaky menu wait (30 December 2026)
+
+- **Why.** `tests/block-drag.browser.mjs` failed now and then on PRs that do not touch Studio, waiting 2 seconds for the picture's menu (line 245 in both recent CI failures).
+- **Cause.** Escape in an open menu puts focus back on its handle in the next animation frame. The test moved to the picture's handle straight after. When the frame came late, focus was pulled back to the first handle and the picture's menu closed. A person cannot press Escape and move on within one frame, so app code is unchanged.
+- **Change.** After Escape the test waits for that frame, then runs the same checks. No check or timeout is changed.
+- **Checked.** With frames made late and a short pause after moving to the picture's handle, the old test gives the CI error at the same wait and the fixed one passes all 454 checks. Unforced, 20 of 20 local runs passed before the change and 20 of 20 after, so the local runs alone do not show the difference.
 
 ## Answer editors load near the screen on problem pages (30 December 2026)
 
