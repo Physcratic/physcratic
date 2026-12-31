@@ -1,11 +1,12 @@
 /**
  * Unit entry for Problem Studio and the community answer box. Display only. Grading never reads anything here.
  *
- * The groups hold the same labels as UNITS in components/authoring/simple-model.ts and the server list in
- * lib/authored-numeric-grading.ts. tests/unit-entry.test.ts checks all three agree. Every label, in or out of the list,
- * is matched exactly by the checker, so the hints below say "exactly" for both.
+ * The groups hold the same labels as NUMERIC_UNITS in lib/numeric-units.ts, which tests/unit-entry.test.ts checks.
+ * The checker matches any standard spelling of a unit it can read, from the list or custom, capitals counting
+ * (compareNumericUnits). A label it cannot read, such as kg/m s, still needs the exact spelling. The hints follow that.
  */
 import { normalizeNumericUnits } from "./authored-grading-contracts";
+import { canonicalUnit } from "./numeric-units";
 import { displayUnit } from "./unit-display";
 
 export type UnitOption = { label: string; name: string };
@@ -92,6 +93,8 @@ const factorShape = /^([^\s^*·/()0-9⁰¹²³⁴⁵⁶⁷⁸⁹⁻][^\s^*·/()�
 export function prettyUnit(units: string): string {
   const shown = displayUnit(units.trim());
   if (!shown) return "";
+  // A label the checker cannot read (kg/m s reads two ways) is shown as written, so the preview never picks a reading.
+  if (canonicalUnit(units) === null) return shown;
   const [top, ...bottom] = shown.split("/");
   if (bottom.some((b) => b.trim() === "") || (top.trim() === "" && bottom.length === 0)) return shown;
   const factors: { symbol: string; power: number }[] = [];
@@ -110,21 +113,31 @@ export function prettyUnit(units: string): string {
   return factors.map((f) => f.symbol + (f.power === 1 ? "" : [...String(f.power)].map((c) => superscript[c]).join(""))).join("·");
 }
 
+/**
+ * How a unit is matched, for the hints. `other` is a second spelling the checker accepts (m s^-2 for m/s^2), or null
+ * when the label has no other plain spelling. `exact` is a label the spelling rule cannot read, matched only as written.
+ */
+export function unitSpellings(units: string): { spelling: string; other: string | null; exact: boolean; listed: boolean } | null {
+  const label = normalizeNumericUnits(units);
+  if (!label) return null;
+  const canonical = canonicalUnit(label);
+  return { spelling: label, other: canonical && canonical !== label ? canonical : null, exact: canonical === null, listed: isListedUnit(label) };
+}
+
 /** The line under the Studio unit box once a unit is set. Empty when there is no unit. */
 export function studioUnitHint(units: string): string {
-  const label = normalizeNumericUnits(units);
-  if (!label) return "";
-  return isListedUnit(label)
-    ? `Students type this unit exactly, for example ${label}`
-    : "Custom unit: students must type it exactly, capitals included";
+  const u = unitSpellings(units);
+  if (!u) return "";
+  if (u.exact) return "Custom unit: students must type it exactly, capitals included";
+  const example = u.other ? `${u.spelling} or ${u.other}` : u.spelling;
+  return `${u.listed ? "Any" : "Custom unit: any"} standard spelling works, capitals count, for example ${example}`;
 }
 
 /**
  * The line under the student's unit box. `unit` is the public unit of the part, which is empty both when the part has
  * no unit and when the author hid it, so both show nothing.
  */
-export function studentUnitHint(unit: string): { listed: boolean; spelling: string } | null {
-  const label = normalizeNumericUnits(unit);
-  if (!label) return null;
-  return { listed: isListedUnit(label), spelling: label };
+export function studentUnitHint(unit: string): { spelling: string; other: string | null; exact: boolean } | null {
+  const u = unitSpellings(unit);
+  return u && { spelling: u.spelling, other: u.other, exact: u.exact };
 }

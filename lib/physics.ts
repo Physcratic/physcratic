@@ -45,15 +45,13 @@ export type View =
   | "overview"
   | "problems"
   | "contests"
-  | "rankings"
-  | "guide";
+  | "rankings";
 
 export const viewTitles: Record<View, string> = {
   overview: "Lobby",
   problems: "Problems",
   contests: "Contests",
   rankings: "Rankings",
-  guide: "Getting started",
 };
 
 export interface Problem {

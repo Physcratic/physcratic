@@ -663,7 +663,7 @@ try {
   await page.getByLabel("Units", { exact: true }).fill("m");
   await submit();
   await saved("Needs review");
-  await page.locator("#answer-workspace").getByText("The unit does not match. Type it exactly as the problem asks, with the same capitals.", { exact: false }).waitFor();
+  await page.locator("#answer-workspace").getByText("Check the unit. Any standard spelling works, capitals count.", { exact: false }).waitFor();
   // Back to the incorrect attempt the later steps expect for part A.
   await page.getByRole("button", { name: /^(Try again|Start another attempt)$/ }).click();
   await page.getByLabel(/Numerical answer$/).fill("3");

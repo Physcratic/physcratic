@@ -26,6 +26,6 @@ export default async function MemberHome() {
     return auth.api.getSession({ headers: requestHeaders });
   });
   // Signed-in users get the Lobby, exactly as /dashboard shows it. An expired or tampered cookie gets the landing page.
-  if (audience === "member") return <Dashboard view="overview" />;
+  if (audience === "member") return <Dashboard />;
   return <Home />;
 }

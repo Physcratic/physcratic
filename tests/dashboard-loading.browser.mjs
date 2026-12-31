@@ -59,7 +59,7 @@ try {
     }
     const navigate = async (view, heading) => {
       if (width < 1024) await p.getByRole('button', { name: 'Menu', exact: true }).click();
-      await p.locator(`nav[aria-label="Main navigation"] a[href="${view === "problems" ? "/problems" : `/dashboard?view=${view}`}"]:visible`).click();
+      await p.locator(`nav[aria-label="Main navigation"] a[href="/${view}"]:visible`).click();
       await p.getByRole('heading', { name: heading, level: 1, exact: true }).waitFor();
     };
     await navigate('problems', 'Problem library');
@@ -116,7 +116,7 @@ try {
     assert.equal(await p.locator('#rankings-table table').count(), 0);
     checks += 2;
     await p.goto(origin + '/dashboard?view=guide', { waitUntil: 'networkidle' });
-    await p.getByRole('heading', { name: 'Getting started', level: 1, exact: true }).waitFor();
+    await p.getByRole('heading', { name: 'How to use Physcratic', level: 1, exact: true }).waitFor();
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(errors, []);
     checks += 12;

@@ -536,10 +536,10 @@ function PrivateWorkspace({
   }, [state.retryAt]);
   const remaining = Math.max(0, Math.ceil((state.retryAt - Date.now()) / 1000));
   // The saved attempt drawn with the archive's words. Access outcomes have no archive label and keep their own box.
-  const results = receipt ? savedResults(receipt.attempt) : null,
+  const partInfo = part ? info?.parts.find((p) => p.partId === part.id) : undefined,
+    results = receipt ? savedResults(receipt.attempt, partInfo?.unit ?? "") : null,
     verdict = Boolean(results),
     offersTryAgain = results ? summaryOffersTryAgain(results) : false,
-    partInfo = part ? info?.parts.find((p) => p.partId === part.id) : undefined,
     checkPart = part ? answerPart(part, parts.indexOf(part), partInfo?.symbols ?? [], partInfo?.unit ?? "") : null;
   return (
     <div className="space-y-5">
@@ -823,9 +823,9 @@ function fieldOptions(buffer: AnswerBuffer, fieldId: string, off: boolean, onCha
       after: (
         <div className="flex flex-col gap-2">
           <FieldLabel htmlFor={`${fieldId}-units`}>Units</FieldLabel>
-          {/* The same height and 16px text as the number box. No capitals or corrections from a phone keyboard, since the unit is matched exactly. */}
+          {/* The same height and 16px text as the number box. No capitals or corrections from a phone keyboard, since capitals count in a unit. */}
           <Input id={`${fieldId}-units`} className="h-11 min-w-0 md:text-base" value={buffer.units} maxLength={unitsLimit} inputMode="text" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="done" disabled={off} aria-describedby={unitHint ? `${fieldId}-units-help` : undefined} onChange={(e) => onChange({ ...buffer, units: e.target.value })} />
-          {unitHint && <FieldDescription id={`${fieldId}-units-help`}>{unitHint.listed ? <>Type the unit exactly as <span className="font-medium text-foreground">{unitHint.spelling}</span></> : <>Custom unit. Type it exactly as <span className="font-medium text-foreground">{unitHint.spelling}</span>, capitals included</>}</FieldDescription>}
+          {unitHint && <FieldDescription id={`${fieldId}-units-help`}>{unitHint.exact ? <>Custom unit. Type it exactly as <span className="font-medium text-foreground">{unitHint.spelling}</span>, capitals included</> : <>Any standard spelling works, capitals count, for example <span className="font-medium text-foreground">{unitHint.spelling}</span>{unitHint.other && <> or <span className="font-medium text-foreground">{unitHint.other}</span></>}</>}</FieldDescription>}
         </div>
       ),
     };

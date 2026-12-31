@@ -21,7 +21,7 @@ test("prettyUnit writes powers and division the way print does", () => {
 });
 
 test("prettyUnit leaves what it cannot read with confidence as written", () => {
-  for (const unit of ["m", "Ω", "deg", "W/(m^2 K)", "10^19 J", "m/s²", "m/", "R_sun"]) assert.equal(prettyUnit(unit), unit);
+  for (const unit of ["m", "Ω", "deg", "W/(m^2 K)", "10^19 J", "m/s²", "m/", "R_sun", "kg/m s"]) assert.equal(prettyUnit(unit), unit);
   assert.equal(prettyUnit("  "), "");
 });
 
@@ -43,14 +43,18 @@ test("suggestions: a known label first, case ignored for finding, names searchab
   assert.equal(unitSuggestions("1").custom, null, "1 is no unit, not a custom one");
 });
 
-test("hints say exact for both kinds, and nothing when there is no unit", () => {
+test("hints: any standard spelling for a unit the checker reads, exact only for one it cannot, nothing without a unit", () => {
   assert.equal(studioUnitHint(""), "");
   assert.equal(studioUnitHint("1"), "", "1 means no unit to the checker");
-  assert.equal(studioUnitHint(" m/s^2 "), "Students type this unit exactly, for example m/s^2");
-  assert.equal(studioUnitHint("deg"), "Custom unit: students must type it exactly, capitals included");
+  assert.equal(studioUnitHint(" m/s^2 "), "Any standard spelling works, capitals count, for example m/s^2 or m s^-2");
+  assert.equal(studioUnitHint("N"), "Any standard spelling works, capitals count, for example N");
+  assert.equal(studioUnitHint("deg"), "Custom unit: any standard spelling works, capitals count, for example deg");
+  assert.equal(studioUnitHint("J/K"), "Custom unit: any standard spelling works, capitals count, for example J/K or J K^-1");
+  assert.equal(studioUnitHint("kg/m s"), "Custom unit: students must type it exactly, capitals included", "a label the rule cannot read keeps the exact match");
   assert.equal(studentUnitHint(""), null);
-  assert.deepEqual(studentUnitHint("N"), { listed: true, spelling: "N" });
-  assert.deepEqual(studentUnitHint("Deg"), { listed: false, spelling: "Deg" });
+  assert.deepEqual(studentUnitHint("kg/m^3"), { spelling: "kg/m^3", other: "kg m^-3", exact: false });
+  assert.deepEqual(studentUnitHint("Deg"), { spelling: "Deg", other: null, exact: false });
+  assert.deepEqual(studentUnitHint("kg/m s"), { spelling: "kg/m s", other: null, exact: true });
   assert.equal(isListedUnit("hz"), false);
   assert.equal(isListedUnit("Hz"), true);
 });

@@ -730,7 +730,7 @@ try {
     await sheet.waitFor({ state: "detached" });
     assert.equal(await unitBox.inputValue(), "kg/m^3", "choosing in the sheet fills the box");
     assert.ok(await listButton.evaluate((el) => el === document.activeElement), "focus goes back to the list button");
-    await mpart.getByText("Students type this unit exactly, for example kg/m^3", { exact: true }).waitFor();
+    await mpart.getByText("Any standard spelling works, capitals count, for example kg/m^3 or kg m^-3", { exact: true }).waitFor();
     // Closing without a choice keeps the unit.
     await listButton.click();
     await m.getByRole("dialog", { name: "Choose a unit" }).getByRole("button", { name: "Close", exact: true }).click();
@@ -747,7 +747,7 @@ try {
   await until(async () => /^Could not be decided\./.test(await mr.innerText()), "unit mismatch");
   // A unit that is not in the list is a custom unit. Test an answer accepts only the same label, capitals included.
   await mpart.getByLabel("Unit (optional)").fill("deg");
-  await mpart.getByText("Custom unit: students must type it exactly, capitals included", { exact: true }).waitFor();
+  await mpart.getByText("Custom unit: any standard spelling works, capitals count, for example deg", { exact: true }).waitFor();
   await mpart.getByLabel("Unit for part a").fill("deg");
   await until(async () => /^Correct\./.test(await mr.innerText()), "custom unit correct");
   await mpart.getByLabel("Unit for part a").fill("Deg");
@@ -997,7 +997,7 @@ try {
       await list.waitFor({ state: "detached" });
       assert.equal(await box.inputValue(), "Ω");
       assert.ok(await box.evaluate((el) => el === document.activeElement), "focus stays in the box");
-      await a.getByText("Students type this unit exactly, for example Ω", { exact: true }).waitFor();
+      await a.getByText("Any standard spelling works, capitals count, for example Ω", { exact: true }).waitFor();
       // A custom unit is always the first choice when the list does not have it.
       await box.fill("furlong");
       await list.waitFor();
@@ -1005,8 +1005,13 @@ try {
       await list.getByRole("option", { name: "Use \u201cfurlong\u201d as a custom unit", exact: true }).click();
       await list.waitFor({ state: "detached" });
       assert.equal(await box.inputValue(), "furlong");
+      await a.getByText("Custom unit: any standard spelling works, capitals count, for example furlong", { exact: true }).waitFor();
+      // A label the spelling rule cannot read keeps the exact match, and its hint says so.
+      await box.fill("kg/m s");
+      await box.press("Escape");
       await a.getByText("Custom unit: students must type it exactly, capitals included", { exact: true }).waitFor();
-      // Another capitalisation of a listed unit is custom too, since the checker matches it exactly. Hz stays one choice away.
+      assert.equal(await a.getByText("Reads as", { exact: false }).count(), 0, "no printed reading for a label that reads two ways");
+      // Another capitalisation of a listed unit is custom too, since capitals count. Hz stays one choice away.
       await box.fill("hz");
       assert.equal(await active(), "Use \u201chz\u201d as a custom unit");
       await list.getByRole("option", { name: /^Hz hertz/ }).waitFor();
@@ -1015,7 +1020,7 @@ try {
       await list.getByRole("option", { name: /^m\/s\^2/ }).click();
       assert.equal(await box.inputValue(), "m/s^2");
       await a.getByText("Reads as m·s⁻²", { exact: true }).waitFor();
-      await a.getByText("Students type this unit exactly, for example m/s^2", { exact: true }).waitFor();
+      await a.getByText("Any standard spelling works, capitals count, for example m/s^2 or m s^-2", { exact: true }).waitFor();
       // The list button opens it without a keyboard, and Tab to the next control closes it.
       await a.getByRole("button", { name: "Show unit list", exact: true }).click();
       await list.waitFor();
@@ -1100,7 +1105,7 @@ try {
       assert.deepEqual(await size(units), await size(number), "same height and text size as the number box");
       assert.deepEqual(await size(units), [44, "16px"]);
       assert.deepEqual(await units.evaluate((el) => [el.getAttribute("autocapitalize"), el.getAttribute("autocorrect"), el.spellcheck, el.inputMode]), ["none", "off", false, "text"]);
-      const hint = answerBox.getByText("Type the unit exactly as m/s", { exact: true });
+      const hint = answerBox.getByText("Any standard spelling works, capitals count, for example m/s or m s^-1", { exact: true });
       await hint.waitFor();
       assert.equal(await units.getAttribute("aria-describedby"), await hint.getAttribute("id"), "the hint describes the unit box");
       await unitShots(sp, "after-student-answer", () => around(sp, [answerBox.locator("[data-slot=field]").first()]));
@@ -1108,7 +1113,7 @@ try {
     await sp.getByLabel("Choose part", { exact: true }).selectOption(stored.sections[0].parts[1].id);
     await answerBox.getByLabel(/Numerical answer$/).waitFor();
     assert.equal(await answerBox.getByText("(s)", { exact: false }).count(), 0, "the hidden unit is not shown");
-    assert.equal(await answerBox.getByText("Type the unit exactly", { exact: false }).count(), 0, "a hidden unit has no hint");
+    assert.equal(await answerBox.getByText("standard spelling works", { exact: false }).count(), 0, "a hidden unit has no hint");
     assert.equal(await answerBox.getByLabel("Units", { exact: true }).getAttribute("aria-describedby"), null);
     await sp.waitForLoadState("networkidle");
     const bodies = await Promise.all(reading);

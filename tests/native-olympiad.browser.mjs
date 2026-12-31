@@ -104,7 +104,10 @@ try {
       if(part.kind==='self-review')await page.getByLabel('Your reasoning for '+part.sourcePart,{exact:true}).fill('My reasoning stays separate from automatic checking.');
       else if(part.kind==='numeric')await page.locator('input[inputmode="decimal"]').nth(definition.parts.filter(p=>p.kind==='numeric').indexOf(part)).fill(String(part.target));
       else{
-        const field=page.locator('math-field').filter({visible:true}).nth(definition.parts.filter(p=>p.kind==='expression').indexOf(part));
+        // Each editor loads when its answer box comes near the screen, so go to the box first, as a reader would.
+        const box=page.locator('[data-field]').filter({visible:true}).nth(definition.parts.filter(p=>p.kind==='expression').indexOf(part));
+        await box.scrollIntoViewIfNeeded();
+        const field=box.locator('math-field');
         await field.waitFor();await field.evaluate((el,value)=>{el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));},part.canonical);
       }
     }
