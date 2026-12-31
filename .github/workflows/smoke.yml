@@ -8,8 +8,7 @@ name: Smoke tests
 #   vercel.deployment.ready    finished building, not promoted to production (a preview)
 # A production deployment can send both, so each type only counts for its own environment:
 # ready for "preview", success for "production". That way one deployment starts one run.
-# GitHub runs repository_dispatch and workflow_dispatch workflows from the default branch, with the
-# default branch's latest commit checked out, so changes to this file only take effect once they are on main.
+# repository_dispatch uses the default branch. A manual workflow_dispatch can select a reviewed branch.
 on:
   repository_dispatch:
     types:
@@ -29,6 +28,10 @@ on:
           - preview
           - production
         default: preview
+      corpus_commit:
+        description: Optional full live commit for read-only Production corpus verification
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -65,6 +68,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Work out what to test
         id: target
         shell: bash
@@ -125,7 +129,13 @@ jobs:
         env:
           SMOKE_ENV: ${{ steps.target.outputs.smoke_env }}
           BASE_URL: ${{ steps.target.outputs.base_url }}
-        run: node scripts/smoke.mjs "$BASE_URL"
+          CORPUS_COMMIT: ${{ inputs.corpus_commit }}
+        run: |
+          if [[ -n "$CORPUS_COMMIT" ]]; then
+            node scripts/smoke-corpus.mjs "$BASE_URL" "$CORPUS_COMMIT"
+          else
+            node scripts/smoke.mjs "$BASE_URL"
+          fi
       - name: Report commit status
         # Manual runs have no deployment to attach a status to, they only write the step summary.
         if: always() && github.event_name == 'repository_dispatch'
