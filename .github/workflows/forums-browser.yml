@@ -18,6 +18,10 @@ on:
       - 'tests/forums-persistence*.tsx'
       - 'tests/fixtures/forums-persistence.sql'
       - 'tests/fixtures/forums-moderation.sql'
+      - 'scripts/forums-persistence/phase-6b/**'
+      - 'scripts/forums-persistence/phase-6c/**'
+      - 'migrations/0034_authored_discovery_fingerprint.*.sql'
+      - 'migrations/0035_practice_points.*.sql'
       - 'tests/axe-settle.cjs'
       - 'next.config.*'
       - 'tailwind.config.*'
@@ -79,3 +83,28 @@ jobs:
           name: forums-screenshots
           path: ${{ runner.temp }}/forums-screenshots/*.png
           if-no-files-found: ignore
+
+  offline-package:
+    name: Isolated Forums installation and recovery package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify source pins
+        run: |
+          sha256sum -c scripts/forums-persistence/phase-6c/PACKAGE_SHA256SUMS
+          sha256sum -c scripts/forums-persistence/phase-6c/SYNTHETIC_PREDECESSORS_SHA256SUMS
+          (cd scripts/forums-persistence/phase-6b && sha256sum -c SHA256SUMS)
+      - name: Qualify the disposable predecessor, fence and extracted package
+        run: |
+          python3 -B scripts/forums-persistence/phase-6c/qualify-fence.py
+          node --test scripts/forums-persistence/phase-6c/qualification/verify-approval.test.mjs
+          python3 -B scripts/forums-persistence/phase-6c/qualification/qualify.py
