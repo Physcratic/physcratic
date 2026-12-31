@@ -113,6 +113,6 @@ test("it opens on the Lobby, Learn and problem lists only", () => {
   for (const url of [
     "/dashboard/problems/arena-a-lamp-under-a-raft", "/dashboard/authored/1", "/dashboard?view=problems&collection=pilot&exercise=x", "/problems?collection=pilot&exercise=x",
     "/dashboard/author", "/dashboard/author?draft=1", "/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/email-change",
-    "/dashboard?view=contests", "/dashboard?view=rankings", "/dashboard/contests/1", "/settings", "/learn/some-guide", "/guides", "/coaching", "/changelog", "/problems/topics/a/b",
+    "/contests", "/rankings", "/dashboard/contests/1", "/settings", "/learn/some-guide", "/guides", "/coaching", "/changelog", "/problems/topics/a/b",
   ]) assert.equal(on(url), false, url);
 });

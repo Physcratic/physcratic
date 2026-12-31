@@ -21,6 +21,7 @@ import {
   formatGuideDate,
   guideEditions,
   guidesPath,
+  statusText,
   volumeLabel,
   type AvailableEdition,
   type ComingSoonEdition,
@@ -73,7 +74,7 @@ function VolumeHeader({ edition, lead }: { edition: AvailableEdition | ComingSoo
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{edition.title}</h1>
       </div>
       {lead && <p className="max-w-prose text-lg">{lead}</p>}
-      <StatusLabel status={edition.status} />
+      <StatusLabel edition={edition} />
     </header>
   );
 }
@@ -133,7 +134,7 @@ function ComingSoonPage({ edition }: { edition: ComingSoonEdition }) {
                     number={volume.number}
                     href={guidesPath(volume.slug)}
                     title={volume.title}
-                    detail={volume.status === "available" ? "Available" : "Coming soon"}
+                    detail={statusText(volume)}
                     current={volume.slug === edition.slug}
                     currentKind="page"
                   />

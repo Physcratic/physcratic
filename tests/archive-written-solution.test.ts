@@ -98,7 +98,7 @@ test("the saved solutions page does not point to the hidden form", () => {
   for (const pattern of OLD_EMPTY) assert.doesNotMatch(html, pattern);
   assert.match(html, /No saved solutions/);
   assert.match(html, /Written solutions saved to your account are listed here\./);
-  assert.match(html, /href="\/dashboard\?view=problems"/, "the way back to the library stays");
+  assert.match(html, /href="\/problems"/, "the way back to the library stays");
 });
 
 test("mutation: turning the constant on brings the old empty state back", () => {

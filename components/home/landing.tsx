@@ -11,13 +11,13 @@ const linkClass =
 /** The existing Lobby, with a small server-rendered public discovery header. */
 export function HomeLanding() {
   return (
-    <Dashboard view="overview" discovery={
+    <Dashboard discovery={
       <div data-public-home>
         <p className="max-w-prose text-sm leading-relaxed text-muted-foreground" data-home-sentence>
           Physcratic offers free physics Olympiad practice with Arena, IPhO, APhO and EuPhO problems.
         </p>
         <nav aria-label="Practice and guides" className="mt-2 flex flex-wrap gap-x-5 text-sm text-muted-foreground">
-          <Link href="/dashboard?view=problems&collection=arena" className={linkClass}>Practise in Arena</Link>
+          <Link href="/problems?collection=arena" className={linkClass}>Practise in Arena</Link>
           <Link href="/problems" className={linkClass}>Problem library</Link>
           <Link href="/problems/archive" className={linkClass}>Olympiad archive</Link>
           <Link href="/learn" className={linkClass}>Guides</Link>

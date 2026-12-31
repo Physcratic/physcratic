@@ -19,7 +19,7 @@ test("Random discovery renders a real Arena title, summary and enabled reader li
   assert.doesNotMatch(html, /<button[^>]+disabled[^>]*>Solve problem/);
   assert.match(html, /Random Arena problem/);
   assert.match(html, /Featured contest/);
-  assert.match(html, /href="\/dashboard\?view=contests"/);
+  assert.match(html, /href="\/contests"/);
   assert.doesNotMatch(html, /Chosen at random/);
   assert.doesNotMatch(html, /Recommended problem/);
 });

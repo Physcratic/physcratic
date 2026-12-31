@@ -22,11 +22,13 @@ import {
   formatGuideDate,
   guideEditions,
   nextEdition,
+  statusText,
   type AvailableEdition,
   type GuideEdition,
 } from "./guides/editions";
 import { FIXTURE_FLAG, fixtureEdition, guidesFixtureEnabled } from "./guides/fixture";
 import { GUIDES_CREDIT } from "./guides/credits";
+import { GUIDE_SLUG_MOVES, guideRedirects } from "./guides/redirects";
 import { chapterAt, clampPage, pageFromHash, parsePageInput } from "./pdf-reader";
 
 const root = process.cwd();
@@ -36,7 +38,8 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FILE_NAME = /^[A-Za-z0-9 ._-]+$/;
 const OWNER_TITLES = [
   "Mathematical Prerequisites",
-  "Classical Mechanics",
+  "Mechanics I",
+  "Mechanics II",
   "Oscillations and Waves",
   "Electricity and Magnetism",
   "Thermodynamics",
@@ -74,7 +77,9 @@ function checkRecord(edition: GuideEdition) {
   assert.ok(edition.topics.length > 0, `${edition.slug}: topics`);
   for (const text of visibleStrings(edition)) assert.doesNotMatch(text, BANNED, `${edition.slug}: banned punctuation in "${text}"`);
   if (edition.status !== "available") {
-    assert.deepEqual(Object.keys(edition).sort(), ["number", "slug", "status", "title", "topics"], `${edition.slug}: coming soon holds only its basics`);
+    const basics = ["number", "slug", "status", "title", "topics"];
+    assert.deepEqual(Object.keys(edition).filter((key) => key !== "inReview").sort(), basics, `${edition.slug}: coming soon holds only its basics`);
+    assert.ok(edition.inReview === undefined || edition.inReview === true, `${edition.slug}: inReview is true or left out`);
     return;
   }
   assert.match(edition.version, /^v\d+\.\d+$/, `${edition.slug}: version`);
@@ -105,14 +110,51 @@ function checkRecord(edition: GuideEdition) {
   assert.equal(readFileSync(cover).subarray(8, 12).toString("latin1"), "WEBP");
 }
 
-test("the eight owner editions, in order, with the owner's titles and slugs", () => {
+test("the nine owner volumes, in order, with the owner's titles, slugs and topic lines", () => {
   assert.deepEqual(EDITIONS.map((e) => e.title), OWNER_TITLES);
-  assert.deepEqual(EDITIONS.map((e) => e.number), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(EDITIONS.map((e) => e.number), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual(EDITIONS.map((e) => e.slug), [
-    "mathematical-prerequisites", "classical-mechanics", "oscillations-and-waves", "electricity-and-magnetism",
+    "mathematical-prerequisites", "mechanics-i", "mechanics-ii", "oscillations-and-waves", "electricity-and-magnetism",
     "thermodynamics", "optics", "relativity-and-modern-physics", "experimental-physics",
   ]);
   assert.equal(new Set(EDITIONS.map((e) => e.slug)).size, EDITIONS.length);
+  assert.deepEqual(EDITIONS.map((e) => e.topics), [
+    "Calculus, vectors, geometry, approximations, complex numbers, differential equations, vector calculus",
+    "Kinematics, Newton's laws, constraints, statics, energy, momentum, collisions, rigid bodies, rolling",
+    "Gravitation, orbital mechanics, non-inertial frames, drag, variable mass, elasticity, fluids, spatial rotation, Lagrangian mechanics",
+    "SHM, small oscillations, damping, driving, resonance, coupled oscillators, normal modes, waves, dispersion",
+    "Electrostatics, capacitors, DC circuits, magnetostatics, induction, AC circuits, electromagnetic fields",
+    "Kinetic theory, thermodynamic laws, processes, heat engines, entropy, phase transitions, elementary statistical physics",
+    "Geometrical optics, optical instruments, interference, diffraction, polarization",
+    "Special relativity, quantum mechanics, atomic physics, nuclear and particle physics",
+    "Measurement, instruments, uncertainty, statistics, graphical analysis, regression, experimental design",
+  ]);
+  assert.deepEqual(EDITIONS.map(statusText), ["Available", "Available", "In review", ...Array(6).fill("Coming soon")]);
+});
+
+test("Volume 2 is Mechanics I as the owner sent it", () => {
+  const volume = findAvailableEdition("mechanics-i", {});
+  assert.ok(volume);
+  assert.equal(volume.number, 2);
+  assert.equal(volume.version, "v1.0");
+  assert.equal(volume.updated, "2026-12-29");
+  assert.equal(volume.pages, 86);
+  assert.equal(volume.bytes, 910404);
+  assert.equal(volume.pdf, "/guides/mechanics-i/physcratic-physics-guides-volume-2-mechanics-i-v1.0.pdf");
+  assert.deepEqual(volume.prerequisites, ["School algebra and geometry", "Volume 1 as a reference for calculus and vectors"]);
+  assert.deepEqual(volume.chapters.map((c) => [c.title, c.page]), [
+    ["Kinematics", 5], ["Newton's Laws", 14], ["Constraints and Connected Systems", 23], ["Equilibrium and Statics", 31],
+    ["Work, Energy and Power", 39], ["Momentum and Collisions", 48], ["Rigid-Body Kinematics and Moment of Inertia", 57],
+    ["Rotational Dynamics and Angular Momentum", 65], ["Rolling and Combined Motion", 73], ["Mixed Mechanics Problems", 82],
+  ]);
+});
+
+test("a moved volume slug redirects for good to a volume that has a page, and no live slug is moved", () => {
+  assert.deepEqual(guideRedirects(), [{ source: "/guides/classical-mechanics", destination: "/guides/mechanics-i", permanent: true }]);
+  for (const [from, to] of Object.entries(GUIDE_SLUG_MOVES)) {
+    assert.equal(findEdition(from, {}), undefined, `${from} has no page of its own`);
+    assert.ok(findEdition(to, {}), `${to} has a page`);
+  }
 });
 
 test("every production record is valid", () => {
@@ -142,7 +184,8 @@ test("only an available volume is indexable, and a coming soon preview says what
   for (const edition of productionComingSoon) {
     assert.equal(editionIndexable(edition), false, `${edition.slug} is noindex`);
     assert.equal(editionDescription(edition), coverageSentence(edition));
-    assert.ok(coverageSentence(edition).startsWith(`Volume ${edition.number}, ${edition.title}, covers `));
+    const named = `Volume ${edition.number}, ${edition.title}, covers `;
+    assert.ok(coverageSentence(edition).startsWith(named) || (named.length + edition.topics.length + 1 >= 155 && coverageSentence(edition).startsWith(`Volume ${edition.number} covers `)), edition.slug);
     assert.ok(coverageSentence(edition).toLowerCase().includes(edition.topics.toLowerCase()));
   }
   assert.equal(topicsInSentence("Kinematics, statics"), "kinematics, statics");

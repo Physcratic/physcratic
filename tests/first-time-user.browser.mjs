@@ -333,7 +333,7 @@ try {
     // 5. Contests. The page shows the "Published contests" card with a "Coming soon" empty state (#361).
     // It lists nothing from /api/dashboard, so no contest is mocked and no register or practice link is expected.
     await page.route("**/api/auth/get-session*", (route) => route.fulfill({ json: null }));
-    await page.goto(`${origin}/dashboard?view=contests`);
+    await page.goto(`${origin}/contests`);
     const published = page.getByRole("region", { name: "Published contests" });
     await published.locator('[data-slot="empty-title"]').getByText("Coming soon", { exact: true }).waitFor();
     ok(await page.getByRole("link", { name: "Sign in to register" }).count() === 0, `no contest registration link while contests are coming soon (${tag})`);
@@ -342,16 +342,16 @@ try {
     assert.deepEqual(errors, []);
     await context.close();
   }
-  // An open Guided exercise is the whole page, so its title is the one h1 and "Problems" steps aside.
+  // An open Guided exercise keeps the list's page heading as the one h1, and its own title is an h2 under it.
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await context.newPage();
-    await page.goto(origin + "/dashboard?view=problems&collection=pilot");
-    await page.getByRole("heading", { level: 1, name: "Problems" }).waitFor();
+    await page.goto(origin + "/problems?collection=pilot");
+    await page.getByRole("heading", { level: 1, name: "Problem library" }).waitFor();
     await page.getByRole("button", { name: /^Open problem:/ }).first().click();
     await page.getByRole("heading", { name: "Step 1: Read the problem" }).waitFor();
     const titles = await page.getByRole("heading", { level: 1 }).allInnerTexts();
-    ok(titles.length === 1 && titles[0].trim() !== "Problems" && titles[0].trim().length > 3, `an open Guided exercise has its title as the only h1 (${JSON.stringify(titles)})`);
+    ok(titles.length === 1 && titles[0].trim() === "Problem library", `an open Guided exercise keeps one h1 (${JSON.stringify(titles)})`);
     await context.close();
   }
   // Screenshots for the Learn guides. Only when GUIDE_SHOT_DIR is set. Light mode, 1280px wide, no database.
@@ -389,7 +389,7 @@ try {
     await page.locator(".arena-document h3 > span").first().waitFor();
     await top(page.locator(".arena-document h3 > span").first().locator("xpath=ancestor::section[1]"));
     await save("arena-parts");
-    await page.goto(origin + "/dashboard?view=problems&collection=pilot");
+    await page.goto(origin + "/problems?collection=pilot");
     await page.getByRole("button", { name: /^Open problem:/ }).first().click();
     await page.getByRole("heading", { name: "Step 1: Read the problem" }).waitFor();
     await top(page.getByRole("list", { name: "Steps" }));

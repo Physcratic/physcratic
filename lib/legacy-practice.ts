@@ -2,7 +2,7 @@ import { problems } from "./physics";
 
 /** The complete closed legacy set, identified from its source model, never by rating. */
 export const retiredPracticeIds: readonly string[] = problems.map(({ id }) => id);
-export const ARENA_LIBRARY_HREF = "/dashboard?view=problems&collection=arena";
+export const ARENA_LIBRARY_HREF = "/problems?collection=arena";
 
 export function isRetiredPracticeProblem(id: string): boolean {
   return retiredPracticeIds.includes(id);

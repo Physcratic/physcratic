@@ -238,6 +238,9 @@ try {
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Escape");
     ok(!(await page.getByRole("group", { name: /^Actions for Text/ }).isVisible()), "keyboard: Escape closes the menu");
+    // Escape puts the focus back on the handle in the next animation frame. Moving on before that frame lets it take the focus back
+    // from the picture's handle below and close its menu. Frame callbacks run in the order asked for, so this one runs after it.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done())));
     same(await page.evaluate(() => document.activeElement.getAttribute("aria-label")?.startsWith("Actions for Text")), true, "keyboard: and leaves the focus on the handle");
 
     await handle(page, 1).focus();

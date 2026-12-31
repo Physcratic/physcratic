@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { homeClassRecordingReleaseApproved } from "./lib/home-class-recording";
 import { legacyPracticeRedirects } from "./lib/legacy-practice";
 import { homeRewrites, memberHomeRedirect } from "./lib/home-rewrite";
+import { guideRedirects } from "./lib/guides/redirects";
 import { buildCsp } from "./lib/security/csp";
 
 // Report-only: nothing is blocked. 'unsafe-eval' is added in development only (see lib/security/csp.ts).
@@ -40,7 +41,7 @@ const nextConfig: NextConfig = {
     "/api/submission-info/*": ["./public/corpus/documents/**/*"],
   },
   async redirects() {
-    return [...legacyPracticeRedirects(), memberHomeRedirect()];
+    return [...legacyPracticeRedirects(), memberHomeRedirect(), ...guideRedirects()];
   },
   async rewrites() {
     // Before the filesystem, so the prerendered "/" is served only to requests without a session cookie.
