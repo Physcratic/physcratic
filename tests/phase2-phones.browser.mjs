@@ -29,6 +29,8 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${origin}/dashboard/problems/arena-a-grin-and-a-wiggle`);
     const field = page.locator("math-field").first();
+    // The editor is built when its place comes near the screen.
+    await page.locator("#step-answer").scrollIntoViewIfNeeded();
     await field.waitFor({ timeout: 30000 });
     const value = () => field.evaluate((el) => el.value);
     const focused = () => page.evaluate(() => document.activeElement?.tagName === "MATH-FIELD");

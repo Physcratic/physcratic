@@ -184,6 +184,8 @@ try {
     ok(/^[a-z]$/.test((await firstChip.locator('[aria-hidden="true"]').innerText()).trim()), `part chip keeps its letter (${tag})`);
     ok(/^Part [a-z]$/.test((await firstChip.locator(".sr-only").textContent() ?? "").trim()), `part chip has a screen reader name (${tag})`);
     const arenaField = page.locator("#step-answer math-field").first();
+    // The editor is built when its place comes near the screen.
+    await page.locator("#step-answer").scrollIntoViewIfNeeded();
     await arenaField.waitFor({ timeout: 20000 });
     ok(await page.evaluate(() => Boolean(customElements.get("math-field"))), `MathLive loads on a problem with an answer box (${tag})`);
     await typeMath(page, arenaField, [fixtures.arena.wrongAnswer]);
@@ -204,6 +206,7 @@ try {
       const openPartA = async () => {
         await page.goto(`${origin}/dashboard/problems/arena-a-grin-and-a-wiggle`);
         const field = page.locator("#step-answer math-field").first();
+        await page.locator("#step-answer").scrollIntoViewIfNeeded();
         await field.waitFor({ timeout: 20000 });
         const fieldId = await field.getAttribute("id");
         return { field, palette: page.locator(`[data-field="${fieldId}"] [data-palette]`), fieldId };

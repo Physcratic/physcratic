@@ -8,7 +8,8 @@
 - **Still on the old address.** Two links in Settings (pinned, waits for its own PR), the Studio back link (PR 9) and the Google sign-in fallback in `lib/auth-google.ts`. The redirect covers all of them. No schema, migration, flag, auth or pinned file changes.
 - **Smoke test.** `scripts/smoke.mjs` accepts the redirect, and also 200 from a deployment made before this change.
 - **Tests.** `tests/home-session.live.mts` signs in through the form and signs out from Home and from another page, on a phone and a desktop width, and checks that the right Home shows each time. It also checks when the tour starts. `tests/public-library.browser.mjs` covers the old addresses and that eight pages do not link to them.
-RESULTS
+- **Checks.** Type check, lint, 2,132 server tests (50 skipped), 623 UI tests (1 skipped) and all four checksum manifests pass. Browser suites pass: sign-in, sign-out and session 803, library 393, topics 937, guest Home 253, What's new 253, tours 2,112, library tags 51, answer undo 16, phone tour tap 12, header widths, problem room 128, public solutions, practice points and both CSP suites. The sweep has 0 failures signed in and as a guest, light and dark, and now includes Home signed in.
+- **Known, not from this change.** `tests/first-time-user.browser.mjs` and `tests/phase2-phones.browser.mjs`, which CI does not run, stop at the maths pad's Problem tab. They stop at the same place on main without this change. Both got the scroll to the answer box that #660 needs.
 ## One navigation, PR 3 of 10: Contests and Rankings have their own pages (30 December 2026)
 
 - **Why.** Contests, Rankings and the getting started guide were views inside `/dashboard`, picked by a parameter. The new menu needs one address per page.
