@@ -17,6 +17,9 @@ import { practicePointsDatabase } from "./practice-points-database.ts";
 import { colourOptions, colourStorageKey } from "../lib/colour-theme.ts";
 import { getArchiveDefinition } from "../lib/archive-grading/catalog.ts";
 import { addDays, localDay } from "../lib/practice-points.ts";
+import { nextByRating } from "../lib/practice-points-next.ts";
+import { getEstimatedProblemElo } from "../lib/problem-archive.ts";
+import { effectsStorageKey } from "../lib/effects-setting.ts";
 import arena from "../lib/arena/index.json" with { type: "json" };
 
 const enabled = process.env.PRACTICE_POINTS_ENABLED === "true";
@@ -43,8 +46,8 @@ async function person(id, verified = true) {
   await setup.query(`INSERT INTO session(id,token,"userId","expiresAt","createdAt","updatedAt") VALUES($1,$2,$3,now()+interval '1 day',now(),now())`, [randomUUID(), token, id]);
   return encodeURIComponent(`${token}.${createHmac("sha256", secret).update(token).digest("base64")}`);
 }
-async function open(cookie, { width = 1440, theme = "dark", colour = "ocean" } = {}) {
-  const context = await browser.newContext({ viewport: { width, height: 960 }, timezoneId: zone, reducedMotion: "reduce", isMobile: width < 500, hasTouch: width < 500, deviceScaleFactor: screenshots ? 2 : 1 });
+async function open(cookie, { width = 1440, theme = "dark", colour = "ocean", motion = "reduce" } = {}) {
+  const context = await browser.newContext({ viewport: { width, height: 960 }, timezoneId: zone, reducedMotion: motion, isMobile: width < 500, hasTouch: width < 500, deviceScaleFactor: screenshots ? 2 : 1 });
   await context.addInitScript(([theme, key, colour]) => { localStorage.setItem("theme", theme); localStorage.setItem(key, colour); }, [theme, colourStorageKey, colour]);
   await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   if (cookie) await context.addCookies([{ name: cookieName, value: cookie, url: origin }]);
@@ -54,6 +57,18 @@ async function open(cookie, { width = 1440, theme = "dark", colour = "ocean" } =
   return { context, page, calls };
 }
 const card = page => page.locator(".bg-card").filter({ has: page.getByRole("heading", { name: "Practice", exact: true }) });
+const result = page => page.locator("[data-solve-result]");
+/** The Next problem a student with only `solved` behind them should see after solving `answered`. */
+const expectedNext = (...solved) => nextByRating(arena.problems.map(item => ({ id: item.id, rating: getEstimatedProblemElo(item.id) })),
+  getEstimatedProblemElo(answered), new Set([answered, ...solved]));
+/** Fills the checked parts of `answered` with the server's own key, or a wrong number where `wrong` says so, and checks. */
+async function answer(page, wrong = []) {
+  const parts = getArchiveDefinition(answered).parts.filter(part => part.kind === "numeric");
+  const fields = page.locator('input[inputmode="decimal"]');
+  for (const [index, part] of parts.entries()) await fields.nth(index).fill(wrong.includes(index) ? "123456" : String(part.target));
+  await page.getByRole("button", { name: "Check answer" }).click();
+}
+const focused = page => page.evaluate(() => document.activeElement?.textContent ?? "");
 async function capture(page, name) {
   if (!screenshots) return;
   await mkdir(screenshots, { recursive: true });
@@ -185,6 +200,20 @@ try {
     const [award] = await rows("SELECT points FROM practice_point_award WHERE user_id='student'");
     assert.equal(await solved.textContent(), `Solved. ${award.points} points.`);
     assert.ok(award.points < fresh);
+    // The after-solve result: inline at the end of the answer column, focused, the first streak day, one main action.
+    await result(page).getByRole("heading", { name: "First streak day" }).waitFor();
+    await until(async () => await focused(page) === "First streak day", "focus on the result heading");
+    const next = expectedNext();
+    assert.equal(await result(page).getByRole("link", { name: "Start next problem" }).getAttribute("href"), `/dashboard/problems/${next.id}`);
+    await result(page).getByText(`Arena, rating ${next.rating.toLocaleString("en-US")}. Similar rating to the one you just solved.`).waitFor();
+    await result(page).getByText(`${award.points} points`, { exact: true }).waitFor();
+    assert.equal(await result(page).locator("button.bg-primary, a.bg-primary").count(), 1, "one main action");
+    assert.equal(await result(page).evaluate(element => getComputedStyle(element).animationName), "none", "no motion with reduced motion");
+    await audit(page, "[data-solve-result]", "result 1440");
+    // A page that is already solved opens nothing.
+    await page.reload({ waitUntil: "networkidle" });
+    await solved.waitFor();
+    assert.equal(await result(page).count(), 0);
     await page.goto(origin + "/dashboard");
     await card(page).getByText(`${award.points} points`, { exact: true }).first().waitFor();
     await card(page).getByText("1 day", { exact: true }).waitFor();
@@ -226,8 +255,63 @@ try {
     await page.getByRole("heading", { name: "Practice points" }).waitFor();
     await context.close();
 
-    // Practice badges: nine earlier solves and six days in a row, then one solve earns two badges and says so once.
     const today = localDay(new Date(), zone);
+    // A phone: the result is a bottom sheet with its heading focused, and Escape closes it.
+    {
+      const view = await open(await person("phone"), { width: 375, colour: "christmas" });
+      await view.page.goto(`${origin}/dashboard/problems/${answered}`);
+      await view.page.getByText(/^\d+ points for a first solve$/).waitFor();
+      await answer(view.page);
+      const sheet = view.page.getByRole("dialog", { name: "First streak day" });
+      await sheet.waitFor();
+      await until(async () => await focused(view.page) === "First streak day", "focus on the sheet heading");
+      await sheet.getByRole("link", { name: "Start next problem" }).waitFor();
+      assert.equal(await sheet.locator("button.bg-primary, a.bg-primary").count(), 1, "one main action in the sheet");
+      await audit(view.page, "[data-solve-result]", "sheet 375");
+      await capture(view.page, "solve-christmas-dark-375");
+      await view.page.keyboard.press("Escape");
+      await sheet.waitFor({ state: "hidden" });
+      assert.equal(await view.page.evaluate(() => document.activeElement?.hasAttribute("data-answer-workspace")), true, "focus goes back to the answer column");
+      await view.context.close();
+    }
+    // A desktop with motion allowed: one 300ms entrance, and none with Effects Off.
+    {
+      const view = await open(await person("desk"), { width: 1280, colour: "christmas", motion: "no-preference" });
+      await view.page.goto(`${origin}/dashboard/problems/${answered}`);
+      await view.page.getByText(/^\d+ points for a first solve$/).waitFor();
+      await answer(view.page);
+      await result(view.page).getByRole("heading", { name: "First streak day" }).waitFor();
+      const motion = await result(view.page).evaluate(element => { const style = getComputedStyle(element); return [style.animationName, style.animationDuration, style.animationIterationCount]; });
+      assert.deepEqual(motion, ["solve-moment", "0.3s", "1"]);
+      await delay(400);
+      await result(view.page).scrollIntoViewIfNeeded();
+      await capture(view.page, "solve-christmas-dark-1280");
+      await view.page.evaluate(key => { localStorage.setItem(key, "off"); document.documentElement.setAttribute("data-effects", "off"); }, effectsStorageKey);
+      assert.equal(await result(view.page).evaluate(element => getComputedStyle(element).animationName), "none", "Effects Off");
+      // Read the worked solution closes the result and opens the solution tab.
+      await result(view.page).getByRole("button", { name: "Read the worked solution" }).click();
+      await view.page.getByRole("tab", { name: "Worked solution", selected: true }).waitFor();
+      assert.equal(await result(view.page).count(), 0);
+      await view.context.close();
+    }
+    // A fourth streak day from one part: a status line, then the solve without a milestone.
+    {
+      const id = "parts", cookie = await person(id);
+      await setup.query("INSERT INTO practice_point_settings(user_id,time_zone,zone_changed_at) VALUES($1,$2,now())", [id, zone]);
+      for (const back of [1, 2, 3]) await setup.query("INSERT INTO practice_point_day(user_id,local_day,parts_solved,points,daily_goal) VALUES($1,$2,1,0,30)", [id, addDays(today, -back)]);
+      const view = await open(cookie);
+      await view.page.goto(`${origin}/dashboard/problems/${answered}`);
+      await view.page.getByText(/^\d+ points for a first solve$/).waitFor();
+      await answer(view.page, [1]);
+      await view.page.getByRole("status").filter({ hasText: /^Today counts for your streak\.$/ }).waitFor();
+      assert.equal(await result(view.page).count(), 0);
+      await answer(view.page);
+      await result(view.page).getByRole("heading", { name: "Problem solved" }).waitFor();
+      await result(view.page).getByText("4 day streak", { exact: true }).waitFor();
+      await result(view.page).getByText("Today counts", { exact: true }).waitFor();
+      await view.context.close();
+    }
+    // Practice badges: nine earlier solves and six days in a row, then one solve earns two badges and says so once.
     const seeded = arena.problems.filter(problem => ![hinted, answered].includes(problem.id));
     const seedAwards = async (id, list, rating = 1200) => { for (const problem of list) await setup.query(
       `INSERT INTO practice_point_award(user_id,problem_key,version,problem_rating,points,wrong_answers,hints_opened,solution_opened,local_day)
@@ -250,6 +334,12 @@ try {
       assert.equal(await message.evaluate(element => element.getAnimations({ subtree: true }).length), 0, "no animation");
       await message.scrollIntoViewIfNeeded();
       await capture(page, "badge-message");
+      // The news sits in the result, and closing the result does not repeat it under the answer.
+      const sheet = page.getByRole("dialog", { name: "7 day streak" });
+      assert.equal(await sheet.getByRole("status").filter({ hasText: /^New badges?:/ }).count(), 1, "the badge news is in the result");
+      await page.keyboard.press("Escape");
+      await sheet.waitFor({ state: "hidden" });
+      assert.equal(await page.getByText(/^New badge/).count(), 0, "not repeated after the result closes");
       await page.goto(origin + "/settings");
       const badges = page.locator("#practice-badges");
       await badges.getByText("Progress: 10 of 50").waitFor();
@@ -273,6 +363,12 @@ try {
         await page.getByLabel("Units", { exact: true }).fill("1");
         await page.getByRole("button", { name: "Check answer", exact: true }).click();
         await page.locator("#answer-workspace").getByText("Correct.", { exact: true }).first().waitFor();
+        // The first solved part of the day is a first streak day, so its sheet opens and closes first.
+        if (index === 0) {
+          const sheet = page.getByRole("dialog", { name: "First streak day" });
+          await sheet.getByRole("button", { name: "Back to the problem" }).click();
+          await sheet.waitFor({ state: "hidden" });
+        }
       }
       const message = page.getByRole("status").filter({ hasText: /^New badges?:/ });
       await message.waitFor();
@@ -324,8 +420,19 @@ try {
       await audit(view.page, "#practice-badges", `badges ${label}`);
       if (width === 375) { await view.page.locator("#practice-badges").scrollIntoViewIfNeeded(); await capture(view.page, `badges-${colour}-${theme}-375`); }
       await view.context.close();
+      // The after-solve result in this theme: a fresh student solves, then axe checks its contrast.
+      if (width === 1440) {
+        const solver = await open(await person(`solver-${colour}-${theme}`), { width, theme, colour });
+        await solver.page.goto(`${origin}/dashboard/problems/${answered}`);
+        await solver.page.getByText(/^\d+ points for a first solve$/).waitFor();
+        await answer(solver.page);
+        await result(solver.page).getByRole("link", { name: "Start next problem" }).waitFor();
+        const contrast = (await new AxeBuilder({ page: solver.page }).include("[data-solve-result]").withRules(["color-contrast"]).analyze()).violations;
+        assert.deepEqual(contrast.map(item => item.nodes.map(node => node.target)), [], `result ${label}`);
+        await solver.context.close();
+      }
     })));
-    console.log("practice points on: card, goal, problem lines, notes and practice badges passed in seven themes, light and dark, at 375 and 1440");
+    console.log("practice points on: card, goal, problem lines, notes, the after-solve result and practice badges passed in seven themes, light and dark, at 375 and 1440");
   }
   assert.doesNotMatch(serverLog, /Practice points were not recorded|permission denied/);
   if (process.env.HOLD) {
