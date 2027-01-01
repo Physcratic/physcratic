@@ -402,6 +402,7 @@ try {
   // The Units help line is gone from the editor (Phase 9c). The box is still there, and "1" still means dimensionless.
   assert.equal(await page.getByText(numericUnitsHelp, { exact: true }).count(), 0);
   await numericPart.getByLabel("Unit (optional)", { exact: true }).fill("1");
+  await numericPart.getByLabel("Unit (optional)", { exact: true }).press("Escape");
   await openOptions(numericPart, "More options for part b");
   await numericPart.getByRole("button", { name: "Add text to worked solution", exact: true }).click();
   await numericPart.getByLabel("Worked solution text 1", { exact: true }).fill("PRIVATE_KEY_SENTINEL");

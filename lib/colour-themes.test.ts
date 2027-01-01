@@ -84,6 +84,8 @@ for (const [label, scope] of Object.entries(scopes)) {
       ["destructive text on the page", "destructive", "background"], ["destructive text on the card", "destructive", "card"],
       ["muted text on the page", "muted-foreground", "background"], ["muted text on the card", "muted-foreground", "card"], ["muted text on the muted surface", "muted-foreground", "muted"],
       ["main action text", "primary-foreground", "primary"], ["accent text", "accent-foreground", "accent"], ["destructive text", "destructive-foreground", "destructive"],
+      // The Studio unit list: its options, group headings and unit names sit on the popover surface.
+      ["list text on the popover", "popover-foreground", "popover"], ["muted text on the popover", "muted-foreground", "popover"],
     ]
     for (const [what, a, b] of text) assert.ok(contrast(t(a), t(b)) >= 4.5, `${label} ${what} is ${contrast(t(a), t(b)).toFixed(2)}`)
     for (const f of families) {
