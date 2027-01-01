@@ -5,7 +5,7 @@
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `.github/workflows/smoke.yml` | Vercel's `repository_dispatch` events `vercel.deployment.success` and `vercel.deployment.ready`, or a manual run | Runs `scripts/smoke.mjs` against the deployment URL and posts a commit status named "Smoke tests" on the deployed commit, so it shows on the PR. |
-| `.github/workflows/deploy-watch.yml` | GitHub commit status events | A successful `financial-dashboard` Vercel status runs `scripts/close-deploy-blocked.sh` to close legacy deployment issues for that commit and its ancestors when the commit is on `main`. |
+| `.github/workflows/deploy-watch.yml` | Vercel's `vercel.deployment.promoted` dispatch | For the Production project, verifies that `https://physcratic.com/api/health` reports the promoted commit and that the commit is on `main`. It closes legacy `deploy-blocked` issues for that commit and its ancestors. |
 
 Both workflows run from the default branch, so edits to them only take effect once merged. Neither is a required check.
 
@@ -36,7 +36,7 @@ Deployments on `*.vercel.app` URLs sit behind Vercel Deployment Protection, prev
 3. If Vercel reports a successful deployment but no run appears, check the Git integration and event delivery. If necessary, run the smoke workflow by hand against the approved live URL.
 4. If a manual deployment fails, inspect the failed deployment in Vercel and obtain approval before any retry. After an ordinary merge, main can be ahead of the serving deployment by design.
 
-When Vercel posts a successful `financial-dashboard` commit status, the cleanup workflow closes legacy `deploy-blocked` issues for that commit and its ancestors after confirming the commit is on main. The prior push watcher opened these issues when it saw no build after a merge. That absence is expected under the manual-only policy.
+Vercel's promotion dispatch identifies the Production project by ID and supplies the promoted commit SHA. Cleanup checks that commit against main and the version on the canonical public health route. It leaves issues open for a ready build, a successful commit status, a Preview event, an unrelated project, or a delayed event whose commit is no longer live. If the canonical health route cannot be verified, check the live alias and rerun cleanup after it serves the expected commit. [Vercel dispatch types](https://github.com/vercel/repository-dispatch/tree/bad8e8a0bbca4c5f5fa22483d080cb71ee5aad11/packages/repository-dispatch#events)
 
 ## Checks
 

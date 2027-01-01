@@ -6,9 +6,8 @@ import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
 /**
- * Runs scripts/close-deploy-blocked.sh against a fake `gh` that reads its answers from a JSON
- * fixture and logs every issue it is asked to close. It needs bash and jq, which are on
- * the GitHub runners and on most dev machines.
+ * Runs scripts/close-deploy-blocked.sh with local curl and gh fixtures.
+ * The script needs bash and jq, which are on the GitHub runners.
  */
 
 const script = new URL("../scripts/close-deploy-blocked.sh", import.meta.url).pathname;
@@ -36,6 +35,14 @@ fi
 writeFileSync(join(work, "gh"), FAKE_GH);
 chmodSync(join(work, "gh"), 0o755);
 
+const FAKE_CURL = `#!/usr/bin/env bash
+[[ "\${!#}" == https://physcratic.com/api/health ]] || exit 2
+if jq -e '.curlFails == true' "$GH_FIXTURE" >/dev/null; then exit 28; fi
+jq -r '.healthBody, (.healthStatus | tostring)' "$GH_FIXTURE"
+`;
+writeFileSync(join(work, "curl"), FAKE_CURL);
+chmodSync(join(work, "curl"), 0o755);
+
 const sha = (c: string) => c.repeat(40);
 const LIVE = sha("c");
 const issue = (number: number, commit: string) => ({
@@ -49,7 +56,11 @@ function run(fixture: Record<string, unknown>, liveSha = LIVE) {
   const id = ++counter;
   const fixturePath = join(work, `fixture-${id}.json`);
   const logPath = join(work, `log-${id}.txt`);
-  writeFileSync(fixturePath, JSON.stringify(fixture));
+  writeFileSync(fixturePath, JSON.stringify({
+    healthBody: JSON.stringify({ ok: true, version: LIVE.slice(0, 7) }),
+    healthStatus: 200,
+    ...fixture,
+  }));
   writeFileSync(logPath, "");
   const result = spawnSync("bash", [script], {
     encoding: "utf8",
@@ -95,6 +106,33 @@ describe("close-deploy-blocked.sh", () => {
     assert.deepEqual(r.closed, []);
   });
 
+  it("leaves issues open when the promoted SHA is on main but the public alias serves another build", () => {
+    const r = run({
+      compare: onMain,
+      issues: [issue(1, LIVE)],
+      healthBody: JSON.stringify({ ok: true, version: sha("a").slice(0, 7) }),
+    });
+    assert.equal(r.status, 1);
+    assert.deepEqual(r.closed, []);
+    assert.match(r.out, /Leaving issues open/);
+  });
+
+  it("leaves issues open on timeout, redirects and unverifiable health responses", () => {
+    const failures = [
+      { curlFails: true },
+      { healthStatus: 302 },
+      { healthStatus: 503 },
+      { healthBody: "invalid JSON" },
+      { healthBody: JSON.stringify({ ok: false, version: LIVE.slice(0, 7) }) },
+      { healthBody: JSON.stringify({ ok: true }) },
+    ];
+    for (const failure of failures) {
+      const r = run({ compare: onMain, issues: [issue(1, LIVE)], ...failure });
+      assert.equal(r.status, 1, JSON.stringify(failure));
+      assert.deepEqual(r.closed, [], JSON.stringify(failure));
+    }
+  });
+
   it("finds the commit from the short SHA in the title when the body has none", () => {
     const r = run({
       compare: { ...onMain, [`${sha("a")}...${LIVE}`]: "ahead" },
@@ -118,14 +156,14 @@ describe("close-deploy-blocked.sh", () => {
 });
 
 describe("deploy-watch.yml", () => {
-  it("does not start a watcher on pushes to main", () => {
-    assert.match(workflow, /^on:\n {2}status:\n\n/m);
+  it("subscribes only to promotions, without push polling, build events or commit statuses", () => {
+    assert.match(workflow, /^on:\n {2}repository_dispatch:\n {4}types: \[vercel\.deployment\.promoted\]\n\n/m);
     assert.doesNotMatch(workflow, /^ {2}push:|gh issue create|sleep 60/m);
   });
 
-  it("cleans up on a successful financial-dashboard status only", () => {
-    assert.match(workflow, /cleanup:[\s\S]*?github\.event_name == 'status'[\s\S]*?github\.event\.state == 'success'[\s\S]*?contains\(github\.event\.context, 'financial-dashboard'\)/);
-    assert.match(workflow, /LIVE_SHA: \$\{\{ github\.event\.sha \}\}/);
+  it("requires an exact Production promotion from the Production project", () => {
+    assert.match(workflow, /if: >-\n {6}github\.event_name == 'repository_dispatch' &&\n {6}github\.event\.action == 'vercel\.deployment\.promoted' &&\n {6}github\.event\.client_payload\.environment == 'production' &&\n {6}github\.event\.client_payload\.project\.id == 'prj_phm4794zl2QBICu5MMbLFxcHAfFq'\n/);
+    assert.match(workflow, /LIVE_SHA: \$\{\{ github\.event\.client_payload\.git\.sha \}\}/);
     assert.equal((workflow.match(/bash scripts\/close-deploy-blocked\.sh/g) ?? []).length, 1);
   });
 
