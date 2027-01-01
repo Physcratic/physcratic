@@ -16,7 +16,7 @@ describe("home page audience", () => {
     }
     assert.equal(calls, 0);
   });
-  it("gives the Lobby only to a verified session", async () => {
+  it("gives the member Home only to a verified session", async () => {
     assert.equal(await resolveHomeAudience("better-auth.session_token=abc.def", async () => ({ user: { id: "u" } })), "member");
     assert.equal(await resolveHomeAudience("theme=dark; __Secure-better-auth.session_token=abc.def", async () => ({ user: { id: "u" } })), "member");
     assert.equal(await resolveHomeAudience("better-auth.session_token=expired", async () => null), "visitor");
@@ -52,7 +52,7 @@ describe("home page audience", () => {
       assert.equal(cache, undefined, `no Cache-Control override for ${rule.source}`);
     }
   });
-  it("renders the guest landing only for guests and keeps the member Lobby props", () => {
+  it("renders the guest landing only for guests and keeps the member Home props", () => {
     execFileSync(process.execPath, ["--require", "./tests/server-only-register.cjs", "--import", "tsx", "-e", `
       const assert = require("node:assert/strict");
       const { Module, registerHooks } = require("node:module");

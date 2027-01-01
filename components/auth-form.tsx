@@ -147,7 +147,7 @@ export function AuthForm({ mode, returnTo, verified = false, verificationError, 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10 font-sans">
       <div className="flex w-full max-w-[30rem] flex-col gap-6">
-        <Button variant="ghost" className="w-fit" asChild><Link href="/dashboard"><ArrowLeft data-icon="inline-start" /> Back to Physcratic</Link></Button>
+        <Button variant="ghost" className="w-fit" asChild><Link href="/"><ArrowLeft data-icon="inline-start" /> Back to Physcratic</Link></Button>
         {verificationEmail !== null ? <VerificationNotice email={verificationEmail} returnTo={returnTo} onBack={() => setVerificationEmail(null)} /> : <Card>
           <CardHeader><CardTitle><h1>{creating ? "Create an account" : "Sign in"}</h1></CardTitle><CardDescription>{creating ? "Save your olympiad solutions privately." : "Sign in to see your saved attempts."}</CardDescription></CardHeader>
           <CardContent>

@@ -40,7 +40,7 @@ try {
     await c.addInitScript(value => localStorage.setItem('theme', value), theme);
     const p = await c.newPage(), errors = [];
     p.on('pageerror', e => errors.push(e.message));
-    const response = await p.goto(origin + '/dashboard', { waitUntil: 'networkidle' });
+    const response = await p.goto(origin + '/', { waitUntil: 'networkidle' });
     assert.ok((await response.text()).includes('Random Arena problem'), 'Overview remains server rendered');
     await p.getByRole('heading', { name: 'Random Arena problem', exact: true }).waitFor();
     await p.getByRole('heading', { name: 'Featured contest', exact: true }).waitFor();
@@ -132,7 +132,7 @@ try {
     } }));
     await c.route('**/api/dashboard', route => route.fulfill({ json: { ...dashboard, user: { name: 'P1 fixture' }, ratings: [1000, 1020, 1050].map((rating, i) => ({ rating, change: i ? 20 : 0, createdAt: new Date(Date.now() - (3 - i) * 86400000).toISOString(), contestName: 'Fixture contest' })) } }));
     await c.route('**/api/progress', route => route.fulfill({ json: { history: [] } }));
-    await p.goto(origin + '/dashboard', { waitUntil: 'networkidle' });
+    await p.goto(origin + '/', { waitUntil: 'networkidle' });
     await p.locator('.recharts-area').first().waitFor();
     for (const range of ['1M', 'All']) {
       const control = p.getByLabel(range === 'All' ? 'All rating history' : 'Last month', { exact: true });

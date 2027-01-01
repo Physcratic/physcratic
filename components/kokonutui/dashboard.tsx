@@ -4,21 +4,17 @@ import Layout from "./layout";
 import { practicePointsEnabled } from "@/lib/practice-points-flag";
 import { favouriteHistoryEnabled } from "@/lib/favourite-history-route";
 
-/** The Lobby. */
+/** Home. `discovery` is the public header of the guest home page. */
 export default function Dashboard({
-  topic,
   discovery,
   children,
 }: {
-  topic?: string;
   discovery?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <Layout view="overview" topic={topic} stickyHeader={!!discovery} legal={!!discovery}>
+    <Layout view="overview" stickyHeader={!!discovery} legal={!!discovery} welcomeTour={!discovery}>
       <Content
-        key={topic}
-        topic={topic}
         discovery={discovery}
         favouritesEnabled={favouriteHistoryEnabled()}
         pointsEnabled={practicePointsEnabled()}

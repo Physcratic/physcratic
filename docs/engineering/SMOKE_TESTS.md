@@ -42,8 +42,8 @@ Vercel's promotion dispatch identifies the Production project by ID and supplies
 
 Each prints one `PASS`, `FAIL` or `SKIP` line. Any `FAIL` makes the script exit 1.
 
-- `/` answers 200, or redirects to `/dashboard` which answers 200
-- `/dashboard` answers 200 and has a `<title>` inside `<head>`
+- `/` answers 200 and has a `<title>` inside `<head>`
+- `/dashboard` redirects to `/` with 307, or answers 200 on a deployment from before that change
 - `/dashboard/problems/incline` answers 200 and its `<head>` has a title, a canonical link and `og:image`
 - `/coaching` answers 200
 - `/learn` answers 200 and its `<head>` has a title and a canonical link. Any JSON-LD on it must parse

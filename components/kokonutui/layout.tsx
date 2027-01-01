@@ -16,6 +16,7 @@ export default function Layout({
   topic,
   stickyHeader = false,
   legal = false,
+  welcomeTour = true,
 }: {
   children: ReactNode;
   view: View;
@@ -25,11 +26,13 @@ export default function Layout({
   /** Public pages show the Privacy and Terms row under the content. The content is at least a screen tall, so the row starts
    *  below the fold and content that loads late cannot move it on screen. */
   legal?: boolean;
+  /** The Welcome tour may start by itself on Home. Off on the public home page, where only Help starts it. */
+  welcomeTour?: boolean;
 }) {
   return (
     <div className="flex min-h-dvh font-sans">
       <SkipLink targetId="main-content">Skip to content</SkipLink>
-      <GuidedTour tourId="welcome" />
+      <GuidedTour tourId="welcome" autoStart={welcomeTour} />
       <WhatsNew />
       <Sidebar view={view} topic={topic} />
       <div className="flex min-w-0 flex-1 flex-col lg:pl-60">

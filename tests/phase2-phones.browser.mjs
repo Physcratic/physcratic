@@ -29,6 +29,8 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`${origin}/dashboard/problems/arena-a-grin-and-a-wiggle`);
     const field = page.locator("math-field").first();
+    // The editor is built when its place comes near the screen.
+    await page.locator("#step-answer").scrollIntoViewIfNeeded();
     await field.waitFor({ timeout: 30000 });
     const value = () => field.evaluate((el) => el.value);
     const focused = () => page.evaluate(() => document.activeElement?.tagName === "MATH-FIELD");
@@ -98,7 +100,7 @@ try {
     ok(await page.locator(`[data-field="${fieldId}"] [data-docked]`).count() === 0, `${name}: with the keyboard closed the pad is back under the field`);
     if (shotDir) await page.screenshot({ path: join(shotDir, `phone-${name.replace(/ /g, "-")}-field.png`) });
     // The three-line menu button stays on top of the header and clickable after scrolling down and back up, and the menu opens above everything.
-    await page.goto(`${origin}/dashboard`);
+    await page.goto(`${origin}/`);
     const menuButton = page.getByRole("button", { name: "Menu", exact: true });
     await menuButton.waitFor({ timeout: 30000 });
     const onTop = () => menuButton.evaluate((el) => { const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && (top === el || el.contains(top)); });

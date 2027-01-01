@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 /**
- * One short start on the Lobby: a clear link to the problem list, and for a guest one line about what Physcratic is. It
+ * One short start on Home: a clear link to the problem list, and for a guest one line about what Physcratic is. It
  * replaces the guest's empty rating and history boxes. The link is an outline button, so the page keeps one bright action.
  */
 export function LobbyStart({ guest }: { guest: boolean }) {

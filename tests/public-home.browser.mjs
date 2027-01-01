@@ -40,7 +40,7 @@ try {
         localStorage.setItem("physcratic.solved.v1", JSON.stringify(solved));
       }, { theme, solved: arena.filter(p => p.id !== selected.id).map(p => p.id) });
       await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-      // Synthetic healthy guest data exercises the normal empty Lobby. Session isolation uses real local sessions separately.
+      // Synthetic healthy guest data exercises the normal empty Home. Session isolation uses real local sessions separately.
       await context.route("**/api/auth/get-session*", route => route.fulfill({ json: null }));
       await context.route("**/api/dashboard", route => route.fulfill({ json: { user: null, savedAttempts: 0, practiceAttempts: null, solvedProblems: null, archiveReviewed: 0, ratings: [], contests: [] } }));
       const playerRequests = [];
@@ -51,7 +51,7 @@ try {
       page.on("pageerror", error => hydrationErrors.push(error.message));
       await page.goto(origin, { waitUntil: "networkidle" });
       ok(hydrationErrors.length === 0, `no hydration errors: ${hydrationErrors.join("\n")}`);
-      // The Lobby picks a random Arena problem and ignores the solved memory in this browser, so the test reads which one it got.
+      // Home picks a random Arena problem and ignores the solved memory in this browser, so the test reads which one it got.
       const chosenHref = await page.getByRole("link", { name: "Solve problem", exact: true }).getAttribute("href");
       const chosen = arena.find(p => chosenHref === `/dashboard/problems/${p.id}`);
       ok(Boolean(chosen), "random selection is an Arena problem after hydration");
@@ -59,7 +59,7 @@ try {
       // The account status region is mounted empty for a healthy signed-out guest, so the failure text is announced when it fills in later.
       ok(await page.locator('header [role="status"].sr-only:empty').count() >= 1, "account status region is mounted and empty for a guest");
       ok(await page.locator("header").first().evaluate(el => { const style = getComputedStyle(el); return style.zIndex === "40" && style.position === "sticky"; }), "public sticky header retains tour layer 40");
-      ok(await page.locator("h1").textContent() === "Lobby", "meaningful h1");
+      ok(await page.locator("h1").textContent() === "Home", "meaningful h1");
       ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no horizontal overflow");
       for (const href of ["/problems", "/problems/archive", "/learn", "/coaching", "/contests", "/problems?collection=arena", chosenHref]) {
         ok(await page.locator(`main a[href="${href}"]`).count() > 0, `public action ${href}`);
@@ -70,10 +70,10 @@ try {
       ok(await primary.locator('a[href^="/problems/topics/"]').count() === 0, "topics do not clutter the primary navigation");
       ok(await secondary.getByRole("link").count() === 6, "all six topic anchors in secondary navigation");
       ok(await secondary.evaluate(nav => {
-        // A guest has no history box. The coaching card is the last Lobby card.
+        // A guest has no history box. The coaching card is the last card.
         const last = document.querySelector('[aria-labelledby="coaching-card-heading"]');
         return last && (nav.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
-      }), "secondary navigation follows the full Lobby content");
+      }), "secondary navigation follows the full content");
       // One short start replaces the guest's empty rating and history boxes. The contest card stays.
       ok(await page.locator('main [data-lobby-start] a[href="/problems"]').count() === 1, "guest start links to the problem list");
       ok(await page.locator("main [data-lobby-start]").evaluate(el => el.textContent.includes("Physcratic is a free place")), "guest start says what Physcratic is");
@@ -92,30 +92,7 @@ try {
       await practice.focus();
       ok(await practice.evaluate(el => { const s = getComputedStyle(el); return s.boxShadow !== "none" || s.outlineStyle !== "none"; }), "visible practice focus");
       await page.screenshot({ path: `${evidence}/home-${width}-${theme}.png`, fullPage: true });
-      const lobbyHeadings = await page.locator("main h2").allTextContents();
-      const cardGeometry = await page.locator('main .bg-card').evaluateAll(cards => cards.map(card => {
-        const rect = card.getBoundingClientRect();
-        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
-      }));
-      const reference = await context.newPage();
-      const dashboardResponse = await reference.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
-      ok(!dashboardResponse.headers()["content-security-policy-report-only"]?.includes(recording), "dashboard CSP does not allow the homepage preview");
-      ok(await reference.getByRole("region", { name: "Physics Olympiad coaching" }).count() === 0, "the dashboard does not show the guest section");
-      ok(JSON.stringify(await reference.locator("main h2").allTextContents()) === JSON.stringify(lobbyHeadings), "same Lobby sections and order as dashboard");
-      const referenceGeometry = await reference.locator("main .bg-card").evaluateAll(cards => cards.map(card => {
-        const rect = card.getBoundingClientRect();
-        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, random: card.textContent.includes("Solve problem") };
-      }));
-      ok(cardGeometry.length === referenceGeometry.length && cardGeometry.length === 4, "same four guest Lobby cards");
-      // The random problem card shows a different problem on each page, so its height follows that problem's text.
-      // At wide widths the Featured contest card shares a grid row with it and stretches to the same height, so a card is
-      // exempt from the height check when any card in its row is the random one. Every other height must match.
-      const rowHasRandom = cards => cards.map(card => cards.some(other => other.random && Math.abs(other.y - card.y) < 1));
-      const cardRowRandom = rowHasRandom(cardGeometry);
-      const referenceRowRandom = rowHasRandom(referenceGeometry);
-      ok(cardGeometry.every((card, index) => ["x", "width", ...(cardRowRandom[index] || referenceRowRandom[index] ? [] : ["height"])].every(key => Math.abs(card[key] - referenceGeometry[index][key]) < 1)), "original Lobby card widths, heights and columns preserved");
-      await reference.screenshot({ path: `${evidence}/dashboard-${width}-${theme}.png`, fullPage: true });
-      await reference.close();
+      ok(await page.locator("main .bg-card").count() === 4, "four guest cards");
       ok(await page.getByRole("region", { name: "Physics Olympiad coaching" }).count() === 0, "guest coaching recording stays hidden");
       ok(await page.locator(`a[href^="${recording}"], iframe[src^="${recording}"]`).count() === 0, "no recording link or frame after hydration");
       ok(playerRequests.length === 0, "no Drive player requests during guest navigation");
@@ -181,9 +158,9 @@ try {
   await context.close();
   const defaultContext = await browser.newContext();
   await defaultContext.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-  const dashboard = await defaultContext.newPage();
-  await dashboard.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
-  ok(await dashboard.locator("header").first().evaluate(el => { const style = getComputedStyle(el); return style.zIndex === "40" && style.position === "relative"; }), "default dashboard header retains relative position and tour layer 40");
+  const other = await defaultContext.newPage();
+  await other.goto(`${origin}/contests`, { waitUntil: "networkidle" });
+  ok(await other.locator("header").first().evaluate(el => { const style = getComputedStyle(el); return style.zIndex === "40" && style.position === "relative"; }), "a page without the public header retains relative position and tour layer 40");
   await defaultContext.close();
   console.log(`public-home.browser: ${checks} checks passed`);
 } finally { await browser.close(); }

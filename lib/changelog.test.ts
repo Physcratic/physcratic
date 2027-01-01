@@ -106,12 +106,12 @@ test("the first visit stays the first visit on every page of that tab, and the n
   assert.equal(onFirstVisit(() => local, () => store()), false);
 });
 
-test("it opens on the Lobby, Learn and problem lists only", () => {
+test("it opens on Home, Learn and problem lists only", () => {
   const on = (url: string) => { const { pathname, searchParams } = new URL(url, "http://x"); return announcesOn(pathname, searchParams); };
-  for (const url of ["/", "/dashboard", "/dashboard?view=overview", "/dashboard?view=problems&topic=Mechanics", "/learn", "/problems", "/problems?collection=arena", "/problems/archive", "/problems/topics/mechanics"])
+  for (const url of ["/", "/learn", "/problems", "/problems?collection=arena", "/problems/archive", "/problems/topics/mechanics"])
     assert.equal(on(url), true, url);
   for (const url of [
-    "/dashboard/problems/arena-a-lamp-under-a-raft", "/dashboard/authored/1", "/dashboard?view=problems&collection=pilot&exercise=x", "/problems?collection=pilot&exercise=x",
+    "/dashboard/problems/arena-a-lamp-under-a-raft", "/dashboard/authored/1", "/problems?collection=pilot&exercise=x",
     "/dashboard/author", "/dashboard/author?draft=1", "/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/email-change",
     "/contests", "/rankings", "/dashboard/contests/1", "/settings", "/learn/some-guide", "/guides", "/coaching", "/changelog", "/problems/topics/a/b",
   ]) assert.equal(on(url), false, url);

@@ -1,6 +1,6 @@
 // Runs both guided tours on a local production build at 375 and 1440 in light and dark.
 //   BROWSER_TEST_ORIGIN=http://127.0.0.1:3100 SESSION_COOKIE="better-auth.session_token=..." node tests/tours.browser.mjs
-// The Welcome tour runs signed out. The Studio tour needs SESSION_COOKIE (the throwaway PostgreSQL, see
+// The Welcome tour runs signed out, started with Help. Its first-visit start and the Studio tour need SESSION_COOKIE (the throwaway PostgreSQL, see
 // tests/solve-contrast.browser.mjs). AUTHORING_BROWSER_TOOLS points at a folder with playwright and @axe-core/playwright.
 // Checks, at every step: one card, the ring on the target, the card never over the target, everything inside the screen,
 // focus on the card, the step announced, 44px buttons, the page still scrolls and clicks. Then Back, the arrow keys, Esc,
@@ -128,9 +128,11 @@ for (const theme of ["light", "dark"]) {
     // ---------------------------------------------------------------- Welcome tour, signed out
     {
       const { context, page } = await open(theme, width, false);
-      await page.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+      await page.goto(`${origin}/`, { waitUntil: "networkidle" });
+      await page.waitForTimeout(1500);
+      ok((await card(page).count()) === 0, `${tag} welcome: stays off for a guest until asked`);
+      await page.getByRole("button", { name: /^Help: Welcome to Physcratic/ }).click();
       await card(page).waitFor({ timeout: 8000 });
-      ok(true, `${tag} welcome: starts on the first visit`);
       // The page is still usable with the card open: it scrolls and links work.
       const before = await page.evaluate(() => window.scrollY);
       await page.mouse.wheel(0, 300);
@@ -155,7 +157,7 @@ for (const theme of ["light", "dark"]) {
       ok(titles.includes("Your answer") && titles.includes("Check") && titles.includes("Hints and solutions"), `${tag} welcome: the solving steps are shown`);
       ok((await card(page).count()) === 0, `${tag} welcome: Done closes it`);
       ok((await page.evaluate(() => localStorage.getItem("physcratic.tour.welcome.v1"))) === "seen", `${tag} welcome: remembered as seen`);
-      await page.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+      await page.goto(`${origin}/`, { waitUntil: "networkidle" });
       await page.waitForTimeout(2000);
       ok((await card(page).count()) === 0, `${tag} welcome: does not start again after a reload`);
       // Help replays it. Esc closes it.
@@ -204,7 +206,7 @@ for (const theme of ["light", "dark"]) {
 // tours themselves. This block checks both sides on a fresh browser, with nothing clicked.
 for (const width of [375, 1440]) {
   const tag = `light ${width}`;
-  const pages = [["welcome", "/dashboard", false], ...(cookie ? [["studio", "/dashboard/author", true]] : [])];
+  const pages = cookie ? [["welcome", "/", true], ["studio", "/dashboard/author", true]] : [];
   for (const [id, path, signedIn] of pages) {
     // Under automation (navigator.webdriver is true, which is Playwright's own default) nothing starts by itself.
     {

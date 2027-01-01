@@ -303,7 +303,7 @@ export function ProblemLibrary({
           </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
         </>}
-        {favouritesEnabled && (collection === "arena" || collection === "authored") && <Button asChild variant="outline" className="min-h-11 w-fit"><Link href="/dashboard#problem-favourites">View your favourites</Link></Button>}
+        {favouritesEnabled && (collection === "arena" || collection === "authored") && <Button asChild variant="outline" className="min-h-11 w-fit"><Link href="/#problem-favourites">View your favourites</Link></Button>}
         <TabsContent value="authored" className="min-w-0">
           <UnifiedArenaCollection query={search} topic={selectedTopic} difficulty={difficultyForCollection} source="authored" onReset={reset} completionsEnabled={completionsEnabled} page={page} onPageChange={changePage} />
         </TabsContent>

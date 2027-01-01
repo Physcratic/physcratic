@@ -80,9 +80,9 @@ export function LearnHeader() {
                     Guides
                   </Link>
                   <WhatsNewLink onClick={() => setOpen(false)} className={rowClass} />
-                  <Link href="/dashboard" onClick={() => setOpen(false)} className={rowClass}>
+                  <Link href="/" onClick={() => setOpen(false)} className={rowClass}>
                     <LayoutGrid className="size-[18px]" aria-hidden="true" />
-                    Dashboard
+                    Home
                   </Link>
                     <Link href="/settings" onClick={() => setOpen(false)} className={rowClass}>
                       <Settings className="size-[18px]" aria-hidden="true" />

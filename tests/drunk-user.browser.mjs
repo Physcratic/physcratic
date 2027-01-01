@@ -20,7 +20,7 @@ const sessionCookie = process.env.SESSION_COOKIE;
 /** Taps before Phase 9, measured on 6b6abab. */
 const BEFORE = { understand: 3, topic: 2, solve: 4, hint: 1, signUp: 6, publish: 8, coaching: 3 };
 /** Taps allowed now. A task over its budget fails the run. */
-// Account creation follows the restored Lobby menu, Sign in and Create an account path.
+// Account creation follows the menu, Sign in and Create an account path.
 const BUDGET = { understand: 1, topic: 2, solve: 4, hint: 1, signUp: 8, publish: 8, coaching: 2 };
 
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { executablePath: "/opt/pw-browsers/chromium" }) });
@@ -73,10 +73,10 @@ await task("topic", "Arrive at / and open a Waves problem", async ({ page, tap }
   await home(page);
   const waves = page.locator('nav[aria-label="Problems by topic"]').getByRole("link", { name: "Waves", exact: true });
   assert.ok(await waves.evaluate(link => {
-    // A guest has no history box. The coaching card is the last Lobby card.
+    // A guest has no history box. The coaching card is the last card.
     const last = document.querySelector('[aria-labelledby="coaching-card-heading"]');
     return last && (link.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_PRECEDING) !== 0;
-  }), "topic navigation follows the original Lobby content");
+  }), "topic navigation follows the full content");
   await tap(waves, "Waves link");
   await tap(page.locator("main a[href*='/dashboard/problems/']").first(), "first Waves problem");
   await page.waitForURL(/\/dashboard\/problems\//);
@@ -120,8 +120,8 @@ await task("signUp", "Create an account (up to the Create account tap)", async (
   await tap(page.getByRole("button", { name: "Create account" }), "Create account");
 });
 
-await task("publish", "From the dashboard, write a problem and publish it", async ({ page, tap }) => {
-  await page.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+await task("publish", "From Home, write a problem and publish it", async ({ page, tap }) => {
+  await page.goto(`${origin}/`, { waitUntil: "networkidle" });
   const menu = page.getByRole("button", { name: "Menu" });
   await tap(menu, "menu");
   await tap(page.getByRole("link", { name: /^Problem Studio/ }), "Problem Studio");

@@ -24,7 +24,7 @@ const title = (page) => page.locator("[data-tour-card] p[tabindex]").textContent
 for (const width of [375, 390]) {
   const context = await browser.newContext({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
-  await page.goto(`${origin}/dashboard`, { waitUntil: "networkidle" });
+  await page.goto(`${origin}/`, { waitUntil: "networkidle" });
   await page.waitForTimeout(2500);
   await page.getByText("Help", { exact: true }).first().click();
   await page.locator("[data-tour-card]").waitFor({ timeout: 8000 });
@@ -38,7 +38,7 @@ for (const width of [375, 390]) {
     ok(where.onButton, `${width}: the point under ${name} is the button, not the menu behind it`);
     await page.touchscreen.tap(where.x, where.y);
     await page.waitForTimeout(900);
-    ok(new URL(page.url()).pathname === "/dashboard", `${width}: tapping ${name} did not navigate (${page.url()})`);
+    ok(new URL(page.url()).pathname === "/", `${width}: tapping ${name} did not navigate (${page.url()})`);
     if (name === "Next") {
       ok(await page.locator("[data-tour-card]").count() === 1 && (await title(page)) !== first, `${width}: Next moved to the next step`);
       if (!(await page.locator('[role=dialog]:not([data-tour-card])').count())) await page.locator('[data-tour="nav-open"]').tap().catch(() => {});

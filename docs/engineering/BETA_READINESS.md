@@ -1,3 +1,16 @@
+## One navigation, PR 4 of 10: one start page called Home (31 December 2026)
+
+- **Why.** The start page had two addresses, `/` and `/dashboard`, and three names, Lobby, Dashboard and Workspace.
+- **Change.** The start page is `/` and it is called Home. `/dashboard` sends people there with a temporary redirect (307) and keeps every parameter and the part after `#`, so `/dashboard#problem-history` still opens the history card. The old views still go to their own pages. Signing in without a page to return to, and signing out, land on Home. Error pages, the 404 page, the account pages, profiles, the admin pages and the Learn menu link to `/`.
+- **Welcome tour.** It opens by itself on Home for a signed-in person's first visit. A guest starts it with Help. Before, a guest saw it on `/dashboard`.
+- **Installed app.** The app now starts at `/`. Its id stays `/dashboard`, which is what browsers already know it by, so an installed app is not treated as a second one.
+- **SEO.** Title, description, canonical and content of `/` stay, only the heading changes from Lobby to Home. `/dashboard` was noindex and now redirects. The sitemap does not change.
+- **Still on the old address.** Two links in Settings (pinned, waits for its own PR), the Studio back link (PR 9) and the Google sign-in fallback in `lib/auth-google.ts`. The redirect covers all of them. No schema, migration, flag, auth or pinned file changes.
+- **Smoke test.** `scripts/smoke.mjs` accepts the redirect, and also 200 from a deployment made before this change.
+- **Tests.** `tests/home-session.live.mts` signs in through the form and signs out from Home and from another page, on a phone and a desktop width, and checks that the right Home shows each time. It also checks when the tour starts. `tests/public-library.browser.mjs` covers the old addresses and that eight pages do not link to them.
+- **Checks.** Type check, lint, 2,138 server tests (50 skipped), 624 UI tests (1 skipped) and all four checksum manifests pass. Browser suites pass: sign-in, sign-out and session 803, library 393, topics 937, guest Home 253, What's new 253, tours 2,112, library tags 51, answer undo 16, phone tour tap 12, header widths, problem room 128, public solutions, practice points and both CSP suites. The sweep has 0 failures signed in and as a guest, light and dark, and now includes Home signed in.
+- **Known, not from this change.** `tests/first-time-user.browser.mjs` and `tests/phase2-phones.browser.mjs`, which CI does not run, stop at the maths pad's Problem tab. They stop at the same place on main without this change. Both got the scroll to the answer box that #660 needs.
+
 ## Unit spellings match on community number answers (30 December 2026)
 
 - **Why.** A student who typed `m s^-2`, `m·s⁻²`, `m/s²` or extra spaces for a key of `m/s^2` got "Could not be decided", because the unit check compared labels exactly.

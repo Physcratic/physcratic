@@ -90,7 +90,7 @@ for (const name of browserNames) {
           await context.close();
         }
         await check('hydration, navigation, KaTeX and analytics loader', async (page, server) => {
-          const response = await page.goto(server.origin + '/dashboard', { waitUntil: 'networkidle' });
+          const response = await page.goto(server.origin + '/', { waitUntil: 'networkidle' });
           assert.equal(response.status(), 200);
           assert.equal(Boolean(response.headers()['content-security-policy']), mode !== 'report');
           await page.getByRole('heading', { name: 'Random Arena problem', exact: true }).waitFor();
@@ -124,9 +124,9 @@ for (const name of browserNames) {
           return 'MathLive loads on demand, takes keys, turns sin into the command and shows the Math Pad. Its styles are in its shadow root and its fonts are bundled.';
         });
         await check('guided tour card, ring and navigation', async (page, server) => {
-          // The tour stays off under automation, so tell the page it is not automated, as the tours suite does.
-          await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
-          await page.goto(server.origin + '/dashboard', { waitUntil: 'networkidle' });
+          // A guest starts the Welcome tour with Help.
+          await page.goto(server.origin + '/', { waitUntil: 'networkidle' });
+          await page.getByRole('button', { name: /^Help: Welcome to Physcratic/ }).click();
           const card = page.locator('[data-tour-card]');
           await card.waitFor({ timeout: 10000 });
           const title = async () => (await card.locator('[role="status"]').first().innerText()).trim();

@@ -82,8 +82,8 @@ async function home(cookie?: string) {
   const response = await fetch(`${origin}/`, { headers: { "user-agent": "home-session-test", ...(cookie ? { cookie } : {}) }, redirect: "manual" });
   return { status: response.status, cache: response.headers.get("cache-control") ?? "", body: await response.text() };
 }
-const isLobby = (body: string) => /<h1[^>]*>Lobby<\/h1>/.test(body) && !body.includes("data-home-sentence");
-const isLanding = (body: string) => body.includes("data-home-sentence") && /<h1[^>]*>Lobby<\/h1>/.test(body);
+const isMemberHome = (body: string) => /<h1[^>]*>Home<\/h1>/.test(body) && !body.includes("data-home-sentence");
+const isLanding = (body: string) => body.includes("data-home-sentence") && /<h1[^>]*>Home<\/h1>/.test(body);
 
 try {
   for (let attempt = 0; attempt < 60; attempt++) {
@@ -92,10 +92,10 @@ try {
     if (attempt === 59) throw new Error(`server did not start:\n${serverLog.slice(-2000)}`);
   }
 
-  // 1. A signed-in fetch gets the Lobby, private and not stored.
+  // 1. A signed-in fetch gets the member Home, private and not stored.
   const member = await home(memberCookie);
   ok(member.status === 200, `member status ${member.status}`);
-  ok(isLobby(member.body), `a signed-in fetch of "/" shows the Lobby. Server log:\n${serverLog.slice(-1500)}`);
+  ok(isMemberHome(member.body), `a signed-in fetch of "/" shows the member Home. Server log:\n${serverLog.slice(-1500)}`);
   ok(/private/.test(member.cache) && /no-store/.test(member.cache), `signed-in Cache-Control: ${member.cache}`);
   // The member route has no URL of its own. A direct visit, with or without a session, goes to "/".
   for (const cookie of [memberCookie, undefined]) {
@@ -116,7 +116,7 @@ try {
   // 3. Alternating and concurrent fetches never cross over.
   const results = await Promise.all(Array.from({ length: 24 }, (_, index) => home(index % 2 === 0 ? memberCookie : undefined).then((r) => ({ member: index % 2 === 0, ...r }))));
   for (const result of results) {
-    ok(result.member ? isLobby(result.body) : isLanding(result.body), `${result.member ? "signed-in" : "signed-out"} fetch got the wrong page`);
+    ok(result.member ? isMemberHome(result.body) : isLanding(result.body), `${result.member ? "signed-in" : "signed-out"} fetch got the wrong page`);
     ok(result.member ? privateNoStore(result.cache) : prerendered(result.cache), `Cache-Control ${result.cache}`);
     if (!result.member) ok(!result.body.includes(user.email) && !result.body.includes(token), "no user data in a signed-out response");
   }
@@ -198,22 +198,16 @@ try {
         await page.goto(origin);
         if (mobile) await page.getByRole("button", { name: "Menu", exact: true }).click();
         await page.getByRole("button", { name: "Sign out", exact: true }).waitFor();
-        ok(await page.locator("h1").textContent() === "Lobby", "member browser receives dashboard");
+        ok(await page.locator("h1").textContent() === "Home", "member browser receives dashboard");
         await page.getByRole("link", { name: "Learn", exact: true }).first().click();
         await page.waitForURL(`${origin}/learn`);
         await page.getByRole("link", { name: /Physcratic.*home/ }).click();
         await page.waitForURL(`${origin}/`);
-        ok(await page.locator("h1").textContent() === "Lobby", "client navigation returns member home");
+        ok(await page.locator("h1").textContent() === "Home", "client navigation returns member home");
         if (mobile) await page.getByRole("button", { name: "Menu", exact: true }).click();
         await page.getByRole("button", { name: "Sign out", exact: true }).click();
-        await page.waitForURL(`${origin}/dashboard`);
-        if (mobile) {
-          if (await page.getByRole("dialog").isVisible()) await page.keyboard.press("Escape");
-          await page.locator('header a[aria-label="Physcratic home"]').click();
-        } else await page.locator('aside a[aria-label="Physcratic home"]').click();
-        await page.waitForURL(`${origin}/`);
         await page.locator("[data-public-home]").waitFor();
-        ok(await page.locator("h1").textContent() === "Lobby", "client cache clears member home after actual sign out");
+        ok(await page.locator("h1").textContent() === "Home", "client cache clears member home after actual sign out");
         const rendered = await page.content();
         for (const value of [user.name, user.email, secondUser.name, secondUser.email]) ok(!rendered.includes(value), "no former account data in guest browser");
         if (mobile) await page.getByRole("button", { name: "Menu", exact: true }).click();
@@ -222,12 +216,67 @@ try {
         ok(await page.getByRole("heading", { name: "Sign in", exact: true }).isVisible(), "guest can reach the actual sign-in page");
         await page.getByRole("link", { name: "Create an account", exact: true }).click();
         await page.waitForURL(/\/sign-up/);
-        ok(await page.getByRole("heading", { name: "Create an account", exact: true }).isVisible(), "existing Lobby account path reaches sign-up");
+        ok(await page.getByRole("heading", { name: "Create an account", exact: true }).isVisible(), "existing account path reaches sign-up");
+        await context.close();
+      }
+      // Guest Home and member Home share one address. Signing in and out through the page must never show the stored copy of the other one.
+      // Each real sign out above and below deletes its session, so every pass starts by putting it back.
+      const restore = async (id: string, value: string, userId: string) => {
+        await pool.query("DELETE FROM session WHERE token=$1", [value]);
+        await pool.query(`INSERT INTO session(id,"expiresAt",token,"userId") VALUES($1, now() + interval '1 day', $2, $3)`, [id, value, userId]);
+      };
+      for (const width of [375, 1440]) {
+        const mobile = width < 1024;
+        await restore("second-session-home-test", secondToken, secondUser.id);
+        const context = await browser.newContext({ viewport: { width, height: 1000 } });
+        await context.route("**/*", (route: any) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+        // The form is real. Only the password check is answered here, with the cookie of a real session.
+        await context.route("**/api/auth/sign-in/email", (route: any) => route.fulfill({
+          json: { redirect: false, token: secondToken, user: { id: secondUser.id, name: secondUser.name, email: secondUser.email, emailVerified: true } },
+          headers: { "set-cookie": `better-auth.session_token=${secondSigned}; Path=/; HttpOnly; SameSite=Lax` },
+        }));
+        const page = await context.newPage();
+        const openMenu = async () => { if (mobile) await page.getByRole("button", { name: "Menu", exact: true }).click(); };
+        await page.goto(origin, { waitUntil: "networkidle" });
+        await page.locator("[data-public-home]").waitFor();
+        await openMenu();
+        await page.getByRole("link", { name: "Sign in", exact: true }).first().click();
+        await page.waitForURL(/\/sign-in/);
+        await page.getByLabel("Email", { exact: true }).fill(secondUser.email);
+        await page.getByLabel("Password", { exact: true }).fill("not-a-real-password-1");
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.waitForURL(`${origin}/`);
+        await page.locator("h1").waitFor();
+        await page.locator("[data-public-home]").waitFor({ state: "detached", timeout: 10000 });
+        ok(await page.locator("h1").textContent() === "Home", `${width}: signing in lands on member Home`);
+        await openMenu();
+        await page.getByRole("link", { name: "Problems", exact: true }).first().click();
+        await page.waitForURL(`${origin}/problems`);
+        await openMenu();
+        await page.getByRole("button", { name: "Sign out", exact: true }).click();
+        await page.waitForURL(`${origin}/`);
+        await page.locator("[data-public-home]").waitFor({ timeout: 10000 });
+        // The account button in the closing menu can hold the name for a moment longer.
+        for (let i = 0; i < 25 && (await page.content()).includes(secondUser.name); i++) await page.waitForTimeout(200);
+        ok(!(await page.content()).includes(secondUser.name), `${width}: signing out on another page lands on guest Home`);
+        await context.close();
+      }
+      // The Welcome tour opens by itself for a member's first visit to Home, and never for a guest.
+      await restore("session-home-test", token, user.id);
+      for (const cookie of [signed, undefined]) {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+        await context.route("**/*", (route: any) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+        // As text, because tsx adds a helper to functions that the page does not have.
+        await context.addInitScript({ content: 'Object.defineProperty(navigator, "webdriver", { get: () => false });' });
+        if (cookie) await context.addCookies([{ name: "better-auth.session_token", value: cookie, url: origin }]);
+        const page = await context.newPage();
+        await page.goto(origin, { waitUntil: "networkidle" });
+        if (cookie) await page.locator("[data-tour-card]").waitFor({ timeout: 8000 });
+        else await page.waitForTimeout(2500);
+        ok(await page.locator("[data-tour-card]").count() === (cookie ? 1 : 0), `the Welcome tour ${cookie ? "starts for a member" : "stays off for a guest"}`);
         await context.close();
       }
     } finally { await browser.close(); }
-    // Restore the HTTP expiry fixture's session removed by the browser logout.
-    await pool.query(`INSERT INTO session(id,"expiresAt",token,"userId") VALUES($1, now() + interval '1 day', $2, $3)`, ["session-home-test", token, user.id]);
   }
 
   for (const id of retiredPracticeIds) for (const cookie of [undefined, memberCookie, secondCookie]) {

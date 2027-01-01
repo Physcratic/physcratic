@@ -51,7 +51,7 @@ export default function Sidebar({
   const searching = useRef(false);
   const entry = coachingEntryHandlers("sidebar");
   const mainItems = [
-    { view: "overview", label: "Lobby", icon: LayoutGrid },
+    { view: "overview", label: "Home", icon: LayoutGrid },
     { view: "problems", label: "Problems", icon: BookOpen },
     { view: "contests", label: "Contests", icon: Trophy },
     { view: "rankings", label: "Rankings", icon: ChartNoAxesCombined },

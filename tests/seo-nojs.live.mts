@@ -110,7 +110,7 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
   ok(/private/.test(home.headers.get("cache-control") ?? "") && /no-store/.test(home.headers.get("cache-control") ?? ""), `home is private, no-store: ${home.headers.get("cache-control")}`);
   const h1 = tagText(home.body, "h1");
   same(h1.length, 1, "home has one h1");
-  same(h1[0], "Lobby", "home uses the existing Lobby heading");
+  same(h1[0], "Home", "home heading");
   ok(visible(home.body).includes("Physcratic offers free physics Olympiad practice with Arena, IPhO, APhO and EuPhO problems."), "home sentence");
   const links = hrefs(home.body);
   ok(links.includes(`/dashboard/problems/${arena.problems[0].id}`), "Arena recommendation in initial HTML");
@@ -128,11 +128,11 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
   }
 }
 
-// 2. The signed-in app is not indexed, and its links still work.
+// 2. The old start page sends everyone Home, and its views to their pages.
 {
-  const dashboard = await get("/dashboard");
-  same(dashboard.status, 200, "dashboard status");
-  ok(/noindex/.test(meta(dashboard.body, "robots")) && /follow/.test(meta(dashboard.body, "robots")), `dashboard robots: ${meta(dashboard.body, "robots")}`);
+  const dashboard = await fetch(`${origin}/dashboard?utm_source=x`, { redirect: "manual" });
+  same(dashboard.status, 307, "the old start page redirects");
+  same(dashboard.headers.get("location")!.replace(origin, ""), "/?utm_source=x", "the old start page goes Home");
   // The old list address sends everyone to the one list, with its filters.
   const old = await fetch(`${origin}/dashboard?view=problems&topic=Mechanics&page=2`, { redirect: "manual" });
   same(old.status, 307, "old list address redirects");

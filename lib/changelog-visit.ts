@@ -1,6 +1,6 @@
 /**
  * When the What's new pop up may open by itself. It shows each release once per browser, only to someone who has been here before, and
- * only on the Lobby, Learn and the problem lists. Every storage call is in try/catch, because storage can be missing, full or blocked.
+ * only on Home, Learn and the problem lists. Every storage call is in try/catch, because storage can be missing, full or blocked.
  */
 export const seenReleaseKey = "physcratic.changelog.seen";
 export const firstVisitKey = "physcratic.first-visit";
@@ -74,6 +74,5 @@ export function shouldAnnounce(visit: { latest: string; seen: string | null | un
 export function announcesOn(pathname: string, params: Pick<URLSearchParams, "get">): boolean {
   // A guided problem opens inside the problem list, with its id in the address.
   if (params.get("exercise")) return false;
-  if (pathname === "/dashboard") return !["contests", "rankings", "guide"].includes(params.get("view") ?? "");
   return ["/", "/learn", "/problems", "/problems/archive"].includes(pathname) || /^\/problems\/topics\/[^/]+$/.test(pathname);
 }

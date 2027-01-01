@@ -166,7 +166,7 @@ const allWidths = sweep || sessionCookie ? fixtures.sweep.widths : fixtures.widt
 const widths = process.env.WIDTHS ? allWidths.filter((width) => process.env.WIDTHS.split(",").includes(String(width))) : allWidths;
 assert.ok(widths.length, "WIDTHS matches none of the widths");
 if (sweep && !sessionCookie) {
-  stages.push(["dashboard with the Welcome tour open", async (page) => { await page.goto(`${origin}/dashboard`, { waitUntil: "networkidle" }); await page.getByRole("button", { name: /^Help: Welcome to Physcratic/ }).click(); await page.locator("[data-tour-card]").waitFor(); await page.waitForTimeout(900); }]);
+  stages.push(["dashboard with the Welcome tour open", async (page) => { await page.goto(`${origin}/`, { waitUntil: "networkidle" }); await page.getByRole("button", { name: /^Help: Welcome to Physcratic/ }).click(); await page.locator("[data-tour-card]").waitFor(); await page.waitForTimeout(900); }]);
   stages.push(["beginner arena problem page with every hint open", async (page) => {
     await page.goto(`${origin}/dashboard/problems/arena-a-lamp-under-a-raft`, { waitUntil: "networkidle" });
     const more = page.getByRole("button", { name: /^Show hint \d of 3/ });
@@ -222,6 +222,7 @@ if (sessionCookie) {
     ["signed in: submissions", async (page) => { await page.goto(`${origin}/dashboard/submissions`, { waitUntil: "domcontentloaded" }); await page.getByRole("heading", { level: 1 }).first().waitFor({ timeout: 20000 }); await page.waitForTimeout(1500); }],
     ["signed in: problem list", async (page) => { await page.goto(`${origin}/problems`, { waitUntil: "networkidle" }); await page.getByLabel("Find a problem", { exact: true }).waitFor(); await page.locator("#arena-results [data-problem-card]").first().waitFor({ timeout: 20000 }); }],
     ["signed in: problem list, archive tab", async (page) => { await page.goto(`${origin}/problems?collection=catalog`, { waitUntil: "networkidle" }); await page.locator("#catalog-results [data-problem-card]").first().waitFor({ timeout: 20000 }); }],
+    ["signed in: home", async (page) => { await page.goto(origin, { waitUntil: "networkidle" }); await page.getByRole("heading", { level: 1, name: "Home", exact: true }).waitFor(); assert.equal(await page.locator("[data-public-home]").count(), 0, "the member Home, not the public one"); }],
     ["signed in: contests", async (page) => { await page.goto(`${origin}/contests`, { waitUntil: "networkidle" }); await page.getByRole("heading", { level: 1, name: "Contests", exact: true }).waitFor(); }],
     ["signed in: rankings", async (page) => { await page.goto(`${origin}/rankings`, { waitUntil: "networkidle" }); await page.getByRole("heading", { level: 1, name: "Rankings", exact: true }).waitFor(); }],
     ["signed in: settings", async (page) => { await page.goto(`${origin}/settings`, { waitUntil: "networkidle" }); }],

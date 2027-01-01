@@ -97,8 +97,8 @@ export async function documentBrowsers({browser,name,local,root,artifact,invento
         assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('light')),true);
       }
       if(route.startsWith('/admin/')||route.includes('missing')||route==='/_not-found'){
-        await page.locator('a[href="/dashboard"]').first().click();
-        await page.waitForURL('**/dashboard');
+        await page.locator('a[href="/"]').first().click();
+        await page.waitForURL(url=>url.pathname==='/');
         await page.getByRole('heading',{name:'Random Arena problem',exact:true}).waitFor();
       }
       const before=await page.evaluate(()=>window.__documentViolations);

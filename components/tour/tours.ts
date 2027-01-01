@@ -35,20 +35,19 @@ export const REVEAL_EVENT = "physcratic:tour-reveal";
 export type Tour = {
   id: TourId;
   name: string;
-  /** Where the tour starts by itself on a first visit. */
+  /** Where the tour starts by itself on a first visit. The public home page keeps it off (components/kokonutui/layout.tsx). */
   autoStart: RegExp;
   steps: TourStep[];
 };
 
-const onDashboard = /^\/dashboard\/?$/;
-const onLobby = /^\/(?:dashboard\/?)?$/;
+const onHome = /^\/$/;
 const onProblem = /^\/dashboard\/problems\//;
 
 export const tours: Record<TourId, Tour> = {
   welcome: {
     id: "welcome",
     name: "Welcome to Physcratic",
-    autoStart: onDashboard,
+    autoStart: onHome,
     steps: [
       {
         id: "library",
@@ -75,7 +74,7 @@ export const tours: Record<TourId, Tour> = {
       {
         id: "open",
         targets: ["problem-card"],
-        path: onLobby,
+        path: onHome,
         title: "Open a problem",
         text: "Open a problem to start solving. Or I can open one for you, to show how solving works.",
         go: { label: "Open one for me", href: "/dashboard/problems/arena-mind-the-gap" },

@@ -48,7 +48,7 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);checks++;
     const rail = page.locator('[data-answer-workspace]');
     const previous = page.getByRole('link', { name:'Your previous work', exact:true });
-    assert.equal(await previous.getAttribute('href'), '/dashboard#problem-history');
+    assert.equal(await previous.getAttribute('href'), '/#problem-history');
     await previous.focus();assert.equal(await previous.evaluate(el=>document.activeElement===el),true);checks++;
     if(kind==='arena') {
       const next = page.getByRole('link',{name:'Next in Arena',exact:true});

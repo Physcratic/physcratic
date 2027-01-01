@@ -1,5 +1,5 @@
 /**
- * Who the home page is for. A signed-in visitor gets the Lobby, everyone else (crawlers included) gets the public
+ * Who the home page is for. A signed-in visitor gets the member Home, everyone else (crawlers included) gets the public
  * landing page. The decision starts from the session cookie: with no cookie there is no session to look up, so a
  * crawler never touches the database. Any failure counts as a visitor, so the landing page never errors.
  */

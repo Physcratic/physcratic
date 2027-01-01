@@ -159,6 +159,8 @@ try {
   {
     const { context, page } = await contextFor(1440);
     for (const [from, to] of [
+      ["/dashboard", "/"],
+      ["/dashboard?utm_source=x#problem-history", "/?utm_source=x#problem-history"],
       ["/dashboard?view=problems", "/problems"],
       ["/dashboard?view=problems&collection=catalog&page=3", "/problems?collection=catalog&page=3"],
       ["/dashboard?view=problems&topic=Modern%20physics&q=clock#results", "/problems?topic=Modern+physics&q=clock#results"],
@@ -172,13 +174,13 @@ try {
       ok(page.url() === origin + to, `${from} opens ${to} (${page.url()})`);
       ok(await page.locator("h1").count() === 1, `${to}: one h1`);
     }
-    for (const view of ["problems", "contests", "rankings", "guide"]) {
+    for (const view of ["overview", "problems", "contests", "rankings", "guide"]) {
       const old = await context.request.get(`${origin}/dashboard?view=${view}`, { maxRedirects: 0 });
       ok(old.status() === 307, `the old ${view} address answers with 307 (${old.status()})`);
     }
-    for (const path of ["/", "/problems", "/dashboard", "/contests", "/rankings", "/dashboard/problems/arena-cat-on-a-plank", "/no-such-page", "/learn/how-to-use-physcratic"]) {
+    for (const path of ["/", "/problems", "/terms", "/sign-in", "/contests", "/rankings", "/dashboard/problems/arena-cat-on-a-plank", "/no-such-page", "/learn/how-to-use-physcratic"]) {
       await page.goto(origin + path);
-      ok(await page.locator('a[href*="/dashboard?view="]').count() === 0, `${path}: no link to an old address`);
+      ok(await page.locator('a[href="/dashboard"], a[href^="/dashboard?"], a[href^="/dashboard#"]').count() === 0, `${path}: no link to an old address`);
     }
     const main = page.getByRole("navigation", { name: "Main navigation" });
     await page.goto(origin + "/problems");

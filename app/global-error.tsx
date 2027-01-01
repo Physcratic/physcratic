@@ -32,13 +32,14 @@ export default function GlobalError({
               This page could not be shown
             </h1>
             <p className="text-sm text-muted-foreground">
-              Try again. If the error keeps happening, go back to the dashboard.
+              Try again. If the error keeps happening, go back to Home.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button onClick={() => reset()}>Try again</Button>
               <Button asChild variant="secondary">
                 {/* Plain anchor: the router may be unavailable here. */}
-                <a href="/dashboard">Go to dashboard</a>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/">Go to Home</a>
               </Button>
               <FeedbackLink variant="inline" errorRef={error.digest} />
             </div>

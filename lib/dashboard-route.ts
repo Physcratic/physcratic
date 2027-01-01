@@ -1,15 +1,4 @@
-import type { Metadata } from "next";
-import { topics } from "./physics";
-import { SITE, baseOpenGraph } from "./site";
-import { resolvePhysicsTag } from "./physics-taxonomy";
-
 export type DashboardParams = Record<string, string | string[] | undefined>;
-
-/** The topic named in the address, as the site writes it. */
-export function parseDashboardTopic(params: DashboardParams): string | undefined {
-  const resolved = typeof params.topic === "string" ? resolvePhysicsTag(params.topic, "topic") : undefined;
-  return topics.find((item) => resolved && resolvePhysicsTag(item.name, "topic")?.id === resolved.id)?.name;
-}
 
 const VIEW_PATHS = new Map([
   ["problems", "/problems"],
@@ -19,12 +8,12 @@ const VIEW_PATHS = new Map([
 ]);
 
 /**
- * Every page has one address. The old dashboard views send people there with every other parameter kept, so a saved link
- * with a topic, a filter, a page or a guided exercise still opens the same thing. The Lobby itself has no redirect.
+ * Every page has one address. /dashboard was the signed-in start page and held other pages as views. It sends people to
+ * the page they mean, or Home, with every other parameter kept, so a saved link with a topic, a filter, a page or a
+ * guided exercise still opens the same thing. The browser keeps the part after # by itself.
  */
-export function dashboardViewRedirect(params: DashboardParams): string | undefined {
-  const path = typeof params.view === "string" ? VIEW_PATHS.get(params.view) : undefined;
-  if (!path) return undefined;
+export function dashboardRedirect(params: DashboardParams): string {
+  const path = (typeof params.view === "string" && VIEW_PATHS.get(params.view)) || "/";
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (key === "view" || value === undefined) continue;
@@ -33,19 +22,3 @@ export function dashboardViewRedirect(params: DashboardParams): string | undefin
   const query = search.toString();
   return query ? `${path}?${query}` : path;
 }
-
-/** The home page (/) is the public front door. The dashboard is the signed-in app, so it is not indexed. Its links still work. */
-export const dashboardMetadata: Metadata = {
-  title: { absolute: SITE.defaultTitle },
-  description: SITE.description,
-  alternates: { canonical: "/dashboard" },
-  robots: { index: false, follow: true },
-  openGraph: {
-    ...baseOpenGraph,
-    title: SITE.defaultTitle,
-    description: SITE.description,
-    url: "/dashboard",
-    // A page-level openGraph drops the root opengraph-image file convention.
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: SITE.defaultTitle }],
-  },
-};

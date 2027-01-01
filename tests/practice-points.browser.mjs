@@ -108,7 +108,7 @@ try {
 
   if (!enabled) {
     const { page, context, calls } = await open(student);
-    for (const url of ["/dashboard", `/dashboard/problems/${hinted}`, `/dashboard/authored/${community.id}`]) {
+    for (const url of ["/", `/dashboard/problems/${hinted}`, `/dashboard/authored/${community.id}`]) {
       await page.goto(origin + url, { waitUntil: "networkidle" });
       assert.equal(await page.getByRole("heading", { name: "Practice", exact: true }).count(), 0);
       assert.equal(await page.getByText(/points for a first solve|to the points for this part|removes the points/).count(), 0);
@@ -125,7 +125,7 @@ try {
     // Signed out and unverified: a plain line, no private request.
     for (const [cookie, text] of [[undefined, "Sign in to earn practice points and keep a daily streak."], [unverified, "Verify your email to earn practice points."]]) {
       const { page, context, calls } = await open(cookie, { width: 375 });
-      await page.goto(origin + "/dashboard");
+      await page.goto(origin + "/");
       await card(page).getByText(text).waitFor();
       await page.goto(`${origin}/dashboard/problems/${hinted}`, { waitUntil: "networkidle" });
       await page.getByRole("button", { name: /^Show hint 1 of/ }).first().click();
@@ -136,7 +136,7 @@ try {
 
     const { page, context } = await open(student);
     // The first visit keeps the browser's time zone, and the empty card shows zero points.
-    await page.goto(origin + "/dashboard");
+    await page.goto(origin + "/");
     await card(page).getByText("0 points", { exact: true }).waitFor();
     await until(async () => (await rows("SELECT time_zone FROM practice_point_settings WHERE user_id='student'"))[0]?.time_zone === zone, "the time zone");
     await capture(page, "card-empty");
@@ -185,7 +185,7 @@ try {
     const [award] = await rows("SELECT points FROM practice_point_award WHERE user_id='student'");
     assert.equal(await solved.textContent(), `Solved. ${award.points} points.`);
     assert.ok(award.points < fresh);
-    await page.goto(origin + "/dashboard");
+    await page.goto(origin + "/");
     await card(page).getByText(`${award.points} points`, { exact: true }).first().waitFor();
     await card(page).getByText("1 day", { exact: true }).waitFor();
 
@@ -197,7 +197,7 @@ try {
     await capture(page, "community-solution-opened");
 
     // Goal: outline trigger, keyboard, starts tomorrow, failure keeps the dialog open.
-    await page.goto(origin + "/dashboard");
+    await page.goto(origin + "/");
     await card(page).getByRole("button", { name: "Edit goal" }).click();
     const dialog = page.getByRole("dialog", { name: "Daily goal" });
     await dialog.getByRole("radio", { name: "30 points a day" }).focus();
@@ -304,7 +304,7 @@ try {
     }
     for (const { value: colour } of colourOptions) await Promise.all(["light", "dark"].flatMap(theme => [375, 1440].map(async width => {
       const view = await open(busy, { width, theme, colour }), label = `${colour} ${theme} ${width}`;
-      await view.page.goto(origin + "/dashboard");
+      await view.page.goto(origin + "/");
       await card(view.page).getByText(/goal reached/).waitFor();
       assert.equal(await view.page.evaluate(() => `${document.documentElement.dataset.colour} ${document.documentElement.classList.contains("dark") ? "dark" : "light"}`), `${colour} ${theme}`);
       await card(view.page).evaluate(element => { element.id = "practice-card"; });
