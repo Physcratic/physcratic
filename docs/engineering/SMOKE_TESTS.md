@@ -5,7 +5,7 @@
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `.github/workflows/smoke.yml` | Vercel's `repository_dispatch` events `vercel.deployment.success` and `vercel.deployment.ready`, or a manual run | Runs `scripts/smoke.mjs` against the deployment URL and posts a commit status named "Smoke tests" on the deployed commit, so it shows on the PR. |
-| `.github/workflows/deploy-watch.yml` | Push to `main`, and any commit status event | On a push it polls the commit status "Vercel – financial-dashboard" once a minute for up to 20 minutes. If it fails, errors, or never appears, it opens an issue. When the status is `success` (on the push, or later on a status event for a commit already on `main`), it closes the open `deploy-blocked` issues whose commit is that commit or one of its ancestors, with the comment "Live in `<short sha>`." (`scripts/close-deploy-blocked.sh`). |
+| `.github/workflows/deploy-watch.yml` | Vercel's `vercel.deployment.promoted` dispatch | For the Production project, verifies that `https://physcratic.com/api/health` reports the promoted commit and that the commit is on `main`. It closes legacy `deploy-blocked` issues for that commit and its ancestors. |
 
 Both workflows run from the default branch, so edits to them only take effect once merged. Neither is a required check.
 
@@ -31,16 +31,12 @@ Deployments on `*.vercel.app` URLs sit behind Vercel Deployment Protection, prev
 
 ### How to confirm it works on the next deploy
 
-1. Push a commit or open a PR from a branch that does not start with `codex/`, and wait for the Vercel build to finish.
-2. GitHub, Actions, "Smoke tests". A new run should appear with the event `repository_dispatch` within a minute of the build finishing (the first run ever means the trigger works). The run title shows the event, and its summary lists every check.
-3. The PR (or the commit) gets a "Smoke tests" status: pending while it runs, then success or failure, with a link to the run.
-4. In the run, the "Work out what to test" step logs `Testing https://... as preview (URL from the payload url)`. After a production deploy it says `as production`.
-5. Push a branch called `codex/anything`: an "Skipped codex preview" job runs and prints "Skipped: codex branch preview", and no "Smoke tests" status is posted.
-6. If no run appears at all, Vercel is not sending the event. Check Vercel, Project Settings, Git, that the GitHub integration is connected, and whether the project has an option for `repository_dispatch` events (the exact name is not something this repository can read). A blocked deployment (Hobby plan) never reaches `ready` or `success`, so it sends no event either.
+1. Open an owner-authorized manual deployment in the existing Vercel project. Check its source commit, target and state in the Vercel deployment card.
+2. Once a deployment for an eligible ref is ready or promoted, look for the `repository_dispatch` run in GitHub Actions under **Smoke tests**. The run publishes the check summary and a status for the deployed commit. A `codex/` Preview skips the dispatched checks.
+3. If Vercel reports a successful deployment but no run appears, check the Git integration and event delivery. If necessary, run the smoke workflow by hand against the approved live URL.
+4. If a manual deployment fails, inspect the failed deployment in Vercel and obtain approval before any retry. After an ordinary merge, main can be ahead of the serving deployment by design.
 
-### Blocked production deploys
-
-On the Vercel Hobby plan, a commit made by anyone but the owner is blocked and Vercel posts a `failure` status ("Deployment was blocked"). `deploy-watch.yml` then opens the issue "Production deploy did not go live for `<short sha>`" with the label `deploy-blocked`. The Vercel owner opens the blocked deployment and clicks Redeploy. One issue per SHA, open or closed. The workflow run is also marked failed so it is visible in the Actions tab.
+Vercel's promotion dispatch identifies the Production project by ID and supplies the promoted commit SHA. Cleanup checks that commit against main and the version on the canonical public health route. It leaves issues open for a ready build, a successful commit status, a Preview event, an unrelated project, or a delayed event whose commit is no longer live. If the canonical health route cannot be verified, check the live alias and rerun cleanup after it serves the expected commit. [Vercel dispatch types](https://github.com/vercel/repository-dispatch/tree/bad8e8a0bbca4c5f5fa22483d080cb71ee5aad11/packages/repository-dispatch#events)
 
 ## Checks
 

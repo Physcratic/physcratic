@@ -1,3 +1,7 @@
+## Manual Production deployments (1 January 2027)
+
+PR #667 removes main-push deployment polling. Legacy issue cleanup requires the exact Production project's promotion event and verification of the serving commit on the canonical domain. The next approved manual promotion can confirm event delivery. Forums 0036 remains offline-qualified on the integrated Forums branch. Verify included capacity, named tester access and isolated recovery before any hosted qualification. [Deployment checks](SMOKE_TESTS.md)
+
 ## Organic Discovery release reconciliation (17 December 2026)
 
 The reconciled successor is ready for independent review and separately authorized exact-head CI. Reuse Phase 5B and 5C evidence and keep the existing hosted release gates. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)

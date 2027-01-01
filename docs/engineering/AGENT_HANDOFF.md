@@ -1,3 +1,7 @@
+## Manual Production deployment watcher (1 January 2027)
+
+PR #667 replaces push polling and build-status cleanup with the Vercel Production promotion event, main ancestry and a bounded read of the canonical health route. CI covers eligibility and failure paths without replaying a hosted promotion. Existing manual deployment and approval rules apply. The GitHub PR records the exact-head checks. Forums 0036 remains qualified offline. Hosted entry still depends on verified zero-incremental-cost capacity, tester access and an isolated recovery target. [Deployment checks](SMOKE_TESTS.md)
+
 ## Organic Discovery release reconciliation (17 December 2026)
 
 The local `feature/organic-discovery-release-review` successor combines accepted Phase 5B with #488. Review its private archive, then confirm the no-deployment conditions and approve the exact-head CI ref. Production inspection remains with the operator. [Release reconciliation](ORGANIC_DISCOVERY_RELEASE_RECONCILIATION.md)

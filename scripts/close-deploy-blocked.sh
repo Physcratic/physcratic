@@ -3,10 +3,8 @@
 #
 #   GH_TOKEN=... REPO=owner/name LIVE_SHA=<40 hex> bash scripts/close-deploy-blocked.sh
 #
-# LIVE_SHA is a commit whose "Vercel - financial-dashboard" status is success. Every open issue
-# labelled deploy-blocked whose commit is that commit or one of its ancestors is closed with the
-# comment "Live in <short sha>.", because its changes are in the live build. Issues for newer
-# commits stay open. Used by .github/workflows/deploy-watch.yml, and tested in lib/deploy-watch.test.ts.
+# LIVE_SHA comes from the Production promotion event. Confirm the canonical
+# domain is serving that commit before closing issues for it or its ancestors.
 set -uo pipefail
 
 : "${REPO:?REPO is required}"
@@ -18,11 +16,23 @@ if ! [[ "$LIVE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
 fi
 short="${LIVE_SHA:0:7}"
 
-# A commit that is not on main (a preview deployment) never closes anything.
+# Only commits on main are eligible to close these issues.
 on_main=$(gh api "repos/$REPO/compare/main...$LIVE_SHA" --jq .status 2>/dev/null || echo unknown)
 if [[ "$on_main" != behind && "$on_main" != identical ]]; then
   echo "$short is not on main (compare says: $on_main), nothing to close."
   exit 0
+fi
+
+# A delayed promotion event can arrive after another promotion or a rollback.
+# Use the fixed public health URL, never the deployment URL in the event.
+if ! health=$(curl --disable --silent --show-error --fail --max-time 10 \
+  --header 'Cache-Control: no-cache' --write-out '\n%{http_code}' \
+  https://physcratic.com/api/health) ||
+  [[ "${health##*$'\n'}" != 200 ]] ||
+  ! jq -e --arg version "$short" '.ok == true and .version == $version' \
+    <<<"${health%$'\n'*}" >/dev/null; then
+  echo "Could not confirm that physcratic.com is serving $short. Leaving issues open." >&2
+  exit 1
 fi
 
 issues=$(gh issue list --repo "$REPO" --label deploy-blocked --state open --limit 200 --json number,title,body) || {
