@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { SolutionWarning } from "@/components/practice-points/solution-warning";
 
 /**
  * The frame both problem pages share. The main column holds the document tabs, and the answer column sits beside it
@@ -24,17 +25,27 @@ type DocumentTabsProps = {
   solution?: ReactNode;
   /** One line beside the tabs about opening the solution. Shown only while the statement is open. */
   solutionNote?: string;
+  /** Asks before the solution tab opens when that would cost practice points. The page renders its sheet. */
+  solutionWarning?: SolutionWarning;
 };
 
 /** The Statement and Worked solution tabs. The statement stays mounted, so what a person typed beside it is kept. */
-export function ProblemDocumentTabs({ id, value, onValueChange, statementLabel, solutionLabel, solutionTour, listLabel, statement, solution, solutionNote }: DocumentTabsProps) {
+export function ProblemDocumentTabs({ id, value, onValueChange, statementLabel, solutionLabel, solutionTour, listLabel, statement, solution, solutionNote, solutionWarning }: DocumentTabsProps) {
   const noteId = useId();
+  // Found by attribute, not a ref, because this file also renders on the server. Radix owns the tab's id.
+  const solutionTab = () => document.querySelector<HTMLElement>(`[data-solution-tab="${CSS.escape(noteId)}"]`);
+  const change = (next: string) => {
+    if (next === "solution" && solutionWarning) solutionWarning.guard(() => onValueChange(next), solutionTab());
+    else onValueChange(next);
+  };
   const hasSolution = solutionLabel !== undefined;
-  return <Tabs id={id} tabIndex={id ? -1 : undefined} value={hasSolution ? value : "statement"} onValueChange={onValueChange} className="flex min-w-0 scroll-mt-24 flex-col gap-4">
+  return <Tabs id={id} tabIndex={id ? -1 : undefined} value={hasSolution ? value : "statement"} onValueChange={change}
+    // While it would ask, focus alone never opens the solution, so returning focus to the tab after Keep trying does not ask again.
+    activationMode={solutionWarning?.warn ? "manual" : "automatic"} className="flex min-w-0 scroll-mt-24 flex-col gap-4">
     {/* A lone Statement tab is not a choice, so the row appears only when there is a solution to switch to. */}
     {hasSolution && <TabsList aria-label={listLabel} className="h-auto w-fit max-w-full flex-wrap">
       <TabsTrigger className="min-h-11" value="statement">{statementLabel}</TabsTrigger>
-      <TabsTrigger className="min-h-11" value="solution" data-tour={solutionTour} aria-describedby={solutionNote && value !== "solution" ? noteId : undefined}>{solutionLabel}</TabsTrigger>
+      <TabsTrigger data-solution-tab={noteId} className="min-h-11" value="solution" data-tour={solutionTour} aria-describedby={solutionNote && value !== "solution" ? noteId : undefined}>{solutionLabel}</TabsTrigger>
     </TabsList>}
     {hasSolution && solutionNote && value !== "solution" && <p id={noteId} className="text-sm text-muted-foreground">{solutionNote}</p>}
     <TabsContent value="statement" forceMount className="min-w-0 data-[state=inactive]:hidden"><div className="flex min-w-0 flex-col gap-6">{statement}</div></TabsContent>
